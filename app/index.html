@@ -27,6 +27,49 @@ nav svg{width:20px;height:20px;flex:none}
 .step.done .dot{background:var(--g);border-color:var(--g)}
 .soon{font-size:11px;font-weight:600;background:var(--mist);color:var(--gd);padding:2px 8px;border-radius:20px;margin-left:6px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+
+/* CRM */
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap}
+.search{flex:1;min-width:200px;font:16px Inter,sans-serif;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.funnel{display:flex;height:8px;border-radius:6px;overflow:hidden;margin:8px 0 4px;gap:2px;background:var(--line)}
+.funnel i{display:block}
+.legend{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.filt{display:flex;gap:6px;overflow-x:auto;padding:12px 0 6px;scrollbar-width:none}
+.filt button,.stages button{flex:none;min-height:34px;padding:6px 12px;font-size:13px;border-radius:20px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}
+.filt button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stages{display:flex;flex-wrap:wrap;gap:6px}
+.stages button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.lead{display:flex;gap:12px;cursor:pointer;margin-top:8px;padding:14px 16px;align-items:flex-start}
+.lead:hover{border-color:var(--g)}
+.lead.hotc{border:2px solid var(--g)}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 13px Inter,sans-serif;flex:none;background:var(--mist);color:var(--gd)}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.t{font-weight:600}
+.s{font-size:13px;color:var(--mute)}
+.chip{display:inline-block;font:600 11px Inter,sans-serif;padding:3px 8px;border-radius:20px;background:var(--mist);color:var(--gd);margin:6px 4px 0 0;white-space:nowrap}
+.chip.n{background:var(--line);color:var(--mute)}
+.tag{background:var(--g);color:#fff;font:700 11px Inter,sans-serif;padding:3px 8px;border-radius:20px;white-space:nowrap}
+.back{background:none;color:var(--gd);padding:0;min-height:36px;font-weight:500}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.acts .btn,.acts button{padding:10px 6px;font-size:14px}
+h3{font:600 13px Inter,sans-serif;color:var(--mute);margin:18px 2px 8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14px}
+.kv span{color:var(--mute)}.kv b{font-weight:500;text-align:right;overflow-wrap:anywhere}
+.task{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.task:first-child{border-top:0}
+.task .tx{flex:1;cursor:pointer}
+.box{width:22px;height:22px;border-radius:6px;border:2px solid var(--g);flex:none;display:grid;place-items:center;color:#fff;font-size:13px;cursor:pointer;background:none;padding:0;min-height:0}
+.task.done .box{background:var(--g)}
+.task.done .tx{text-decoration:line-through;color:var(--mute)}
+.x{background:none;color:var(--mute);min-height:30px;padding:0 6px;font-size:18px}
+.add{display:flex;gap:6px;margin-top:8px}
+.add input{margin:0}
+.add button{min-height:44px;padding:8px 14px}
+textarea{display:block;width:100%;margin-top:4px;font:15px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:80px;resize:vertical}
+select{display:block;width:100%;margin-top:4px;font:16px Inter,sans-serif;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px}
+.chk input{width:auto;margin:0}
+.danger{background:none;color:var(--err);padding:0;min-height:40px}
 @media(max-width:760px){
  .layout{grid-template-columns:1fr}
  aside{position:fixed;bottom:0;left:0;right:0;flex-direction:row;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);z-index:5}
@@ -92,6 +135,7 @@ function render(){
  if(tab==='home'){m.innerHTML=`<h1>Здравейте, ${esc(prof.full_name.split(' ')[0])}</h1><p class="mute" style="margin:0 0 20px">Това е вашият кабинет в Огледко. Ето първите стъпки.</p>
   <div class="card"><b>Първи стъпки</b><div class="steps">
    <div class="step done"><span class="dot">✓</span>Профилът е създаден</div>
+   <div class="step" data-t="cli" style="cursor:pointer"><span class="dot"></span>Добавете първия клиент в „Клиенти“</div>
    <div class="step"><span class="dot"></span>Добавете първия имот<span class="soon">скоро</span></div>
    <div class="step"><span class="dot"></span>Свържете Telegram за секретаря<span class="soon">скоро</span></div>
    <div class="step"><span class="dot"></span>Публикувайте в alo.bg<span class="soon">скоро</span></div></div></div>
@@ -103,8 +147,99 @@ function render(){
    <div class="grid2"><label>Град<input id="e_city" value="${esc(prof.city)}"></label><label>Телефон за клиенти<input id="e_phone" value="${esc(prof.phone)}"></label></div>
    <button class="pri" id="e_save">Запази</button><div class="msg" id="e_msg"></div></form>
   <div class="card" style="max-width:520px;margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span>План: <b>${prof.plan==='free'?'Безплатен':esc(prof.plan)}</b></span><button class="sec" id="out">Изход</button></div></div>`;return}
+ if(tab==='cli'){cliRender();return}
  const [t,d]=EMPTY[tab];m.innerHTML=`<h1>${TABS.find(x=>x[0]===tab)[1]}</h1><div class="card empty"><b>${t}</b>${d}</div>`}
 const val=id=>$(id).value.trim()||null;
+
+// ---------- CRM ----------
+const STAGES=['Нов','Квалифициран','Оглед','Преговори','Сделка','Отказ'];
+const SC={'Нов':'#9aa3ad','Квалифициран':'#4f6bd8','Оглед':'#00a862','Преговори':'#f2a93b','Сделка':'#2b2f36','Отказ':'#e8590c'};
+const C={list:null,tasks:{},f:'Всички',q:'',open:null,edit:null,err:''};
+const ini=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const when=d=>{const t=new Date(d),n=new Date();const sameDay=t.toDateString()===n.toDateString();return sameDay?'днес '+t.toLocaleTimeString('bg-BG',{hour:'2-digit',minute:'2-digit'}):t.toLocaleDateString('bg-BG',{day:'numeric',month:'short'})};
+const telHref=p=>'tel:'+String(p||'').replace(/[^\d+]/g,'');
+const waHref=p=>'https://wa.me/'+String(p||'').replace(/\D/g,'');
+async function loadClients(){
+ const [{data:cl,error:e1},{data:tk,error:e2}]=await Promise.all([
+  sb.from('clients').select('*').order('updated_at',{ascending:false}),
+  sb.from('client_tasks').select('*').order('created_at')]);
+ if(e1||e2){C.err=(e1||e2).message;C.list=[];return}
+ C.err='';C.list=cl;C.tasks={};tk.forEach(t=>(C.tasks[t.client_id]=C.tasks[t.client_id]||[]).push(t))}
+const openTasks=id=>(C.tasks[id]||[]).filter(t=>!t.done).length;
+function cliRow(c){const col=SC[c.stage],n=openTasks(c.id);
+ return `<div class="card lead ${c.hot?'hotc':''}" data-c="${c.id}"><div class="av" style="background:${col}22;color:${col}">${esc(ini(c.name))}</div><div style="flex:1;min-width:0"><div class="row"><span class="t">${esc(c.name)}</span>${c.hot?'<span class="tag">Горещ</span>':`<span class="s">${when(c.updated_at)}</span>`}</div><div class="s">${[c.interest,c.budget,c.lang].filter(Boolean).map(esc).join(' · ')||esc(c.phone||'')}</div><span class="chip" style="background:${col}1f;color:${col}">${c.stage}</span>${n?`<span class="chip n">Задачи: ${n}</span>`:''}</div></div>`}
+function cliList(){
+ const all=C.list,q=C.q.toLowerCase();
+ const L=all.filter(c=>(C.f==='Всички'||c.stage===C.f)&&(!q||[c.name,c.phone,c.interest,c.email].join(' ').toLowerCase().includes(q)));
+ const cnt=st=>all.filter(c=>c.stage===st).length;
+ if(!all.length)return `<div class="bar"><h1 style="margin:0">Клиенти</h1><button class="pri" data-new>+ Нов клиент</button></div>${C.err?`<div class="msg err">Грешка: ${esc(C.err)}</div>`:''}<div class="card empty"><b>Още няма клиенти</b>Добавете първия клиент ръчно. Когато секретарят заработи, клиентите от WhatsApp и Telegram ще се появяват тук сами.<div style="margin-top:16px"><button class="pri" data-new>+ Добави клиент</button></div></div>`;
+ return `<div class="bar"><h1 style="margin:0">Клиенти</h1><button class="pri" data-new>+ Нов клиент</button></div>
+ <div class="card"><div class="row"><span class="t">Фуния</span><span class="s">${all.length} клиенти</span></div><div class="funnel">${STAGES.map(st=>{const k=cnt(st);return k?`<i style="flex:${k};background:${SC[st]}" title="${st}"></i>`:''}).join('')}</div><div class="legend"><span>Нови ${cnt('Нов')}</span><span>В процес ${cnt('Квалифициран')+cnt('Оглед')+cnt('Преговори')}</span><span>Сделки ${cnt('Сделка')}</span></div></div>
+ <div class="filt">${['Всички',...STAGES].map(st=>`<button class="${C.f===st?'on':''}" data-f="${st}">${st}${st==='Всички'?'':' '+cnt(st)}</button>`).join('')}</div>
+ <input class="search" id="cq" placeholder="Търсене по име, телефон или имот" value="${esc(C.q)}" style="width:100%">
+ <div id="cl">${L.length?L.map(cliRow).join(''):'<div class="empty">Никого не намерихме. Опитайте друг етап или име.</div>'}</div>`}
+function cliCard(c){const tk=C.tasks[c.id]||[];
+ return `<button class="back" data-cback>← Клиенти</button>
+ <div class="row" style="margin:6px 0 4px"><div class="row" style="justify-content:flex-start"><div class="av" style="width:48px;height:48px;font-size:16px">${esc(ini(c.name))}</div><div><div class="t" style="font-size:19px">${esc(c.name)}</div><div class="s">${esc(c.phone||'няма телефон')}${c.email?' · '+esc(c.email):''}</div></div></div>${c.hot?'<span class="tag">Горещ</span>':''}</div>
+ <div class="acts">${c.phone?`<a class="btn sec" href="${telHref(c.phone)}">Обади се</a><a class="btn sec" href="${waHref(c.phone)}" target="_blank" rel="noopener">WhatsApp</a>`:'<button class="sec" disabled>Обади се</button><button class="sec" disabled>WhatsApp</button>'}<button class="sec" data-cedit>Редактирай</button></div>
+ <h3>Етап</h3><div class="stages">${STAGES.map(st=>`<button class="${c.stage===st?'on':''}" data-st="${st}">${st}</button>`).join('')}</div>
+ <h3>Какво търси</h3><div class="card"><div class="kv"><span>Имот</span><b>${esc(c.interest||'—')}</b><span>Бюджет</span><b>${esc(c.budget||'—')}</b><span>Плащане</span><b>${esc(c.payment||'—')}</b><span>Срокове</span><b>${esc(c.timing||'—')}</b><span>Език</span><b>${esc(c.lang||'—')}</b><span>Източник</span><b>${esc(c.source||'—')}</b></div></div>
+ <h3>Задачи</h3><div class="card"><div>${tk.length?tk.map(t=>`<div class="task ${t.done?'done':''}"><button class="box" data-tk="${t.id}" aria-label="Готово">${t.done?'✓':''}</button><span class="tx" data-tk="${t.id}">${esc(t.text)}</span><button class="x" data-tdel="${t.id}" aria-label="Изтрий">×</button></div>`).join(''):'<div class="s">Още няма задачи</div>'}</div><form class="add" id="addt"><input id="tt" placeholder="Нова задача, напр. „Изпрати плана“" maxlength="200"><button class="pri">+</button></form></div>
+ <h3>Бележка</h3><div class="card"><div style="white-space:pre-wrap">${c.note?esc(c.note):'<span class="s">Засега е празно. Натиснете „Редактирай“.</span>'}</div></div>
+ <h3>Разговор със секретаря</h3><div class="card s">Тук ще е историята на разговора, когато секретарят започне да води клиентите.<span class="soon">скоро</span></div>
+ <p style="margin-top:20px"><button class="danger" data-cdel>Изтрий клиента</button></p>`}
+function cliForm(c){c=c||{};const opt=(v,list)=>list.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('');
+ return `<button class="back" data-cback>← ${c.id?'Назад':'Клиенти'}</button><h1 style="margin:6px 0 16px">${c.id?'Редактиране':'Нов клиент'}</h1>
+ <form class="card" id="cf" style="max-width:620px">
+  <label>Име*<input id="c_name" required maxlength="120" value="${esc(c.name)}" placeholder="Георги Иванов"></label>
+  <div class="grid2"><label>Телефон<input id="c_phone" inputmode="tel" value="${esc(c.phone)}" placeholder="+359 88 …"></label><label>Имейл<input id="c_email" type="email" value="${esc(c.email)}"></label></div>
+  <div class="grid2"><label>Етап<select id="c_stage">${opt(c.stage||'Нов',STAGES)}</select></label><label>Източник<input id="c_source" list="srcs" value="${esc(c.source)}" placeholder="alo.bg"></label></div>
+  <datalist id="srcs"><option>alo.bg<option>imot.bg<option>bazar.bg<option>Facebook<option>Препоръка<option>Обаждане</datalist>
+  <label>Какъв имот търси<input id="c_interest" value="${esc(c.interest)}" placeholder="2-стаен в Левски, до 5 етаж"></label>
+  <div class="grid2"><label>Бюджет<input id="c_budget" value="${esc(c.budget)}" placeholder="до €150 000"></label><label>Плащане<input id="c_payment" list="pays" value="${esc(c.payment)}"></label></div>
+  <datalist id="pays"><option>В брой<option>Ипотека<option>Ипотека, одобрена<option>Наем</datalist>
+  <div class="grid2"><label>Срокове<input id="c_timing" value="${esc(c.timing)}" placeholder="до март"></label><label>Език<select id="c_lang">${opt(c.lang||'BG',['BG','EN','RU','UA','DE','TR'])}</select></label></div>
+  <label>Бележка<textarea id="c_note" maxlength="2000">${esc(c.note)}</textarea></label>
+  <label class="chk"><input type="checkbox" id="c_hot" ${c.hot?'checked':''}>Горещ клиент</label>
+  <button class="pri" id="c_save" style="margin-top:8px">${c.id?'Запази':'Добави клиента'}</button><div class="msg" id="c_msg"></div>
+ </form>`}
+async function cliRender(){const m=$('main');
+ if(C.list===null){m.innerHTML='<h1>Клиенти</h1><p class="mute">Зареждане…</p>';await loadClients();if(tab!=='cli')return}
+ if(C.edit){m.innerHTML=cliForm(C.edit==='new'?null:C.list.find(c=>c.id===C.edit));$('c_name').focus();return}
+ const c=C.open&&C.list.find(x=>x.id===C.open);
+ m.innerHTML=c?cliCard(c):cliList()}
+async function cliUpdate(id,patch){const c=C.list.find(x=>x.id===id);const old={...c};Object.assign(c,patch,{updated_at:new Date().toISOString()});cliRender();
+ const {error}=await sb.from('clients').update(patch).eq('id',id);if(error){Object.assign(c,old);cliRender();toast('Грешка: '+error.message)}}
+function toast(t){let d=$('toast');if(!d){d=document.createElement('div');d.id='toast';d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:9';document.body.append(d)}d.textContent=t;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',3000)}
+document.addEventListener('input',e=>{if(e.target.id!=='cq')return;C.q=e.target.value;const q=C.q.toLowerCase();
+ const L=C.list.filter(c=>(C.f==='Всички'||c.stage===C.f)&&(!q||[c.name,c.phone,c.interest,c.email].join(' ').toLowerCase().includes(q)));
+ $('cl').innerHTML=L.length?L.map(cliRow).join(''):'<div class="empty">Никого не намерихме. Опитайте друг етап или име.</div>'});
+document.addEventListener('click',async e=>{if(tab!=='cli')return;const t=e.target;let b;
+ if(b=t.closest('[data-new]')){C.edit='new';cliRender();scrollTo(0,0);return}
+ if(b=t.closest('[data-f]')){C.f=b.dataset.f;cliRender();return}
+ if(b=t.closest('[data-c]')){C.open=b.dataset.c;cliRender();scrollTo(0,0);return}
+ if(t.closest('[data-cback]')){if(C.edit&&C.edit!=='new'){C.edit=null}else{C.edit=null;C.open=null}cliRender();scrollTo(0,0);return}
+ if(t.closest('[data-cedit]')){C.edit=C.open;cliRender();scrollTo(0,0);return}
+ if(b=t.closest('[data-st]')){cliUpdate(C.open,{stage:b.dataset.st});return}
+ if(b=t.closest('[data-tk]')){const tk=(C.tasks[C.open]||[]).find(x=>x.id===b.dataset.tk);tk.done=!tk.done;cliRender();
+  const {error}=await sb.from('client_tasks').update({done:tk.done}).eq('id',tk.id);if(error){tk.done=!tk.done;cliRender();toast('Грешка: '+error.message)}return}
+ if(b=t.closest('[data-tdel]')){const arr=C.tasks[C.open];const i=arr.findIndex(x=>x.id===b.dataset.tdel);const [rm]=arr.splice(i,1);cliRender();
+  const {error}=await sb.from('client_tasks').delete().eq('id',rm.id);if(error){arr.splice(i,0,rm);cliRender();toast('Грешка: '+error.message)}return}
+ if(t.closest('[data-cdel]')){b=t.closest('[data-cdel]');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Сигурни ли сте? Натиснете пак, за да изтриете';return}
+  const id=C.open;const {error}=await sb.from('clients').delete().eq('id',id);if(error){toast('Грешка: '+error.message);return}
+  C.list=C.list.filter(c=>c.id!==id);delete C.tasks[id];C.open=null;cliRender();toast('Клиентът е изтрит')}});
+document.addEventListener('submit',async e=>{
+ if(e.target.id==='addt'){e.preventDefault();const txt=$('tt').value.trim();if(!txt)return;
+  const {data,error}=await sb.from('client_tasks').insert({client_id:C.open,text:txt}).select().single();
+  if(error){toast('Грешка: '+error.message);return}(C.tasks[C.open]=C.tasks[C.open]||[]).push(data);cliRender();$('tt').focus();return}
+ if(e.target.id!=='cf')return;e.preventDefault();$('c_save').disabled=true;
+ const row={name:val('c_name'),phone:val('c_phone'),email:val('c_email'),stage:$('c_stage').value,source:val('c_source'),interest:val('c_interest'),budget:val('c_budget'),payment:val('c_payment'),timing:val('c_timing'),lang:$('c_lang').value,note:val('c_note'),hot:$('c_hot').checked};
+ let res;if(C.edit==='new')res=await sb.from('clients').insert(row).select().single();else res=await sb.from('clients').update(row).eq('id',C.edit).select().single();
+ $('c_save').disabled=false;
+ if(res.error){$('c_msg').className='msg err';$('c_msg').textContent='Не успяхме да запазим: '+res.error.message;return}
+ if(C.edit==='new')C.list.unshift(res.data);else Object.assign(C.list.find(c=>c.id===C.edit),res.data);
+ C.open=res.data.id;C.edit=null;cliRender();scrollTo(0,0);toast('Запазено')});
+
 $('pf').onsubmit=async e=>{e.preventDefault();$('f_save').disabled=true;
  const row={id:user.id,full_name:val('f_name'),agency:val('f_agency'),city:val('f_city'),phone:val('f_phone')};
  const {error}=await sb.from('profiles').insert(row);$('f_save').disabled=false;
@@ -115,7 +250,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='pe')return;e.prev
  const {error}=await sb.from('profiles').update(upd).eq('id',user.id);$('e_save').disabled=false;
  if(error){$('e_msg').className='msg err';$('e_msg').textContent='Грешка: '+error.message;return}
  Object.assign(prof,upd);$('e_msg').className='msg';$('e_msg').textContent='Запазено.';$('who').innerHTML=esc(prof.full_name)+'<br>'+esc(user.email)});
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;render();scrollTo(0,0);return}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-t]');if(b){if(b.dataset.t==='cli'&&tab==='cli'){C.open=null;C.edit=null}tab=b.dataset.t;render();scrollTo(0,0);return}
  if(e.target.id==='out'){await sb.auth.signOut();location.replace('/login/')}});
 (async()=>{
  const {data}=await sb.auth.getSession();
