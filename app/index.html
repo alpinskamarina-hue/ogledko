@@ -70,6 +70,29 @@ select{display:block;width:100%;margin-top:4px;font:16px Inter,sans-serif;paddin
 .chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px}
 .chk input{width:auto;margin:0}
 .danger{background:none;color:var(--err);padding:0;min-height:40px}
+
+/* Showings */
+.wk{display:flex;gap:6px;align-items:stretch;margin-bottom:12px}
+.wk .nav{flex:none;min-height:0;padding:0 10px;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;flex:1}
+.days button{flex-direction:column;min-height:0;padding:8px 2px;line-height:1.2;border-radius:14px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}
+.days button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.days button.today:not(.on){border-color:var(--g)}
+.days small{font-size:11px;opacity:.75}.days b{font:700 17px "Space Grotesk",Inter,sans-serif}
+.hr{display:grid;grid-template-columns:48px 1fr;gap:8px;align-items:start}
+.hr>.s{padding-top:12px;font-variant-numeric:tabular-nums}
+.slot{width:100%;justify-content:flex-start;background:none;border:1px dashed var(--line);color:var(--mute);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-weight:500;font-size:13px;min-height:42px}
+.slot:hover{border-color:var(--g);color:var(--gd)}
+.shc{display:flex;gap:12px;cursor:pointer;margin-bottom:8px;padding:12px 14px;align-items:flex-start}
+.shc:hover{border-color:var(--g)}
+.shc .tm{font:700 15px "Space Grotesk",Inter,sans-serif;min-width:46px}
+.chip.w{background:light-dark(#fff1e6,#2a1a0e);color:#c25e00}
+.chip.x{background:light-dark(#fde8e1,#2a130c);color:var(--err)}
+#sig{width:100%;height:170px;background:#fff;border:1px dashed var(--g);border-radius:14px;touch-action:none;display:block;cursor:crosshair}
+.sheet{font-size:15px;line-height:1.6}
+.sigimg{max-width:100%;height:110px;background:#fff;border-radius:10px;border:1px solid var(--line);display:block;margin-top:8px}
+#print{display:none}
+@media print{body>*:not(#print){display:none!important}#print{display:block;padding:30px;font:14px/1.6 Arial,sans-serif;color:#000}#print img{height:120px}}
 @media(max-width:760px){
  .layout{grid-template-columns:1fr}
  aside{position:fixed;bottom:0;left:0;right:0;flex-direction:row;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);z-index:5}
@@ -80,6 +103,7 @@ select{display:block;width:100%;margin-top:4px;font:16px Inter,sans-serif;paddin
  .grid2{grid-template-columns:1fr}
 }
 </style>
+<div id="print"></div>
 <div id="load">Зареждане…</div>
 
 <div id="onb"><main>
@@ -132,14 +156,7 @@ function render(){
  $('nav').innerHTML=TABS.map(([k,l,i])=>`<button class="${tab===k?'on':''}" data-t="${k}">${svg(i)}${l}</button>`).join('');
  $('who').innerHTML=esc(prof.full_name)+'<br>'+esc(user.email);
  const m=$('main');
- if(tab==='home'){m.innerHTML=`<h1>Здравейте, ${esc(prof.full_name.split(' ')[0])}</h1><p class="mute" style="margin:0 0 20px">Това е вашият кабинет в Огледко. Ето първите стъпки.</p>
-  <div class="card"><b>Първи стъпки</b><div class="steps">
-   <div class="step done"><span class="dot">✓</span>Профилът е създаден</div>
-   <div class="step" data-t="cli" style="cursor:pointer"><span class="dot"></span>Добавете първия клиент в „Клиенти“</div>
-   <div class="step"><span class="dot"></span>Добавете първия имот<span class="soon">скоро</span></div>
-   <div class="step"><span class="dot"></span>Свържете Telegram за секретаря<span class="soon">скоро</span></div>
-   <div class="step"><span class="dot"></span>Публикувайте в alo.bg<span class="soon">скоро</span></div></div></div>
-  <p class="mute" style="font-size:14px;margin-top:16px">Искате да видите как ще изглежда всичко? <a href="/">Отворете демото</a>.</p>`;return}
+ if(tab==='home'){homeRender();return}
  if(tab==='me'){m.innerHTML=`<h1>Профил</h1><p class="mute" style="margin:0 0 20px">${esc(user.email)}</p>
   <form class="card" id="pe" style="max-width:520px">
    <label>Име и фамилия<input id="e_name" required value="${esc(prof.full_name)}"></label>
@@ -148,8 +165,132 @@ function render(){
    <button class="pri" id="e_save">Запази</button><div class="msg" id="e_msg"></div></form>
   <div class="card" style="max-width:520px;margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span>План: <b>${prof.plan==='free'?'Безплатен':esc(prof.plan)}</b></span><button class="sec" id="out">Изход</button></div></div>`;return}
  if(tab==='cli'){cliRender();return}
+ if(tab==='cal'){calRender();return}
  const [t,d]=EMPTY[tab];m.innerHTML=`<h1>${TABS.find(x=>x[0]===tab)[1]}</h1><div class="card empty"><b>${t}</b>${d}</div>`}
 const val=id=>$(id).value.trim()||null;
+
+async function homeRender(){const m=$('main');
+ if(C.list===null||V.list===null){m.innerHTML=`<h1>Здравейте, ${esc(prof.full_name.split(' ')[0])}</h1><p class="mute">Зареждане…</p>`;await ensureData();if(tab!=='home')return}
+ const now=new Date(),today=V.list.filter(v=>sameDay(v.starts_at,now)&&v.status!=='cancelled');
+ const open=Object.values(C.tasks).flat().filter(t=>!t.done);
+ const step=(done,txt,t,soon)=>`<div class="step ${done?'done':''}" ${t&&!done?`data-t="${t}" style="cursor:pointer"`:''}><span class="dot">${done?'✓':''}</span>${txt}${soon?'<span class="soon">скоро</span>':''}</div>`;
+ m.innerHTML=`<h1>Здравейте, ${esc(prof.full_name.split(' ')[0])}</h1><p class="mute" style="margin:0 0 20px;text-transform:capitalize">${esc(dlong(now))}</p>
+ <h3 style="margin-top:0">Огледи днес</h3>${today.length?today.map(shCard).join(''):'<div class="card s">Днес няма огледи. <a href="#" data-t="cal">Запишете оглед</a></div>'}
+ <h3>Отворени задачи</h3><div class="card">${open.length?open.slice(0,6).map(t=>`<div class="task" data-gocli="${t.client_id}" style="cursor:pointer"><span class="tx">${esc(t.text)}</span><span class="s">${esc(cli(t.client_id).name)}</span></div>`).join(''):'<div class="s">Няма отворени задачи</div>'}</div>
+ <h3>Първи стъпки</h3><div class="card"><div class="steps" style="margin-top:0">
+  ${step(true,'Профилът е създаден')}${step(C.list.length>0,'Добавете първия клиент','cli')}${step(V.list.length>0,'Запишете първия оглед','cal')}
+  ${step(false,'Добавете първия имот','',1)}${step(false,'Свържете Telegram за секретаря','',1)}${step(false,'Публикувайте в alo.bg','',1)}</div></div>
+ <p class="mute" style="font-size:14px;margin-top:16px">Искате да видите как ще изглежда всичко? <a href="/">Отворете демото</a>.</p>`}
+document.addEventListener('click',e=>{if(tab!=='home')return;const t=e.target;let b;
+ if(b=t.closest('[data-sh]')){V.open=b.dataset.sh;V.pick=null;V.sheet=false;const v=V.list.find(x=>x.id===V.open);V.day=sod(v.starts_at);V.week=new Date(V.day);tab='cal';render();scrollTo(0,0);return}
+ if(b=t.closest('[data-gocli]')){C.open=b.dataset.gocli;C.edit=null;tab='cli';render();scrollTo(0,0)}});
+
+// ---------- Showings ----------
+const ST={planned:['w','Планиран'],confirmed:['','Потвърден'],done:['n','Мина'],cancelled:['x','Отменен']};
+const HOURS=[9,10,11,12,13,14,15,16,17,18,19];
+const sod=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x};
+const V={list:null,week:sod(new Date()),day:sod(new Date()),open:null,pick:null,sheet:false,err:''};
+const hm=d=>new Date(d).toLocaleTimeString('bg-BG',{hour:'2-digit',minute:'2-digit'});
+const dlong=d=>new Date(d).toLocaleDateString('bg-BG',{weekday:'long',day:'numeric',month:'long'});
+const dshort=d=>new Date(d).toLocaleDateString('bg-BG',{weekday:'short',day:'numeric',month:'short'});
+const sameDay=(a,b)=>sod(a).getTime()===sod(b).getTime();
+const cli=id=>(C.list||[]).find(c=>c.id===id)||{name:'Изтрит клиент'};
+const pad=n=>String(n).padStart(2,'0');
+const localInput=d=>{d=new Date(d);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+async function loadShowings(){const {data,error}=await sb.from('showings').select('*').order('starts_at');if(error){V.err=error.message;V.list=[];return}V.err='';V.list=data}
+async function ensureData(){const j=[];if(C.list===null)j.push(loadClients());if(V.list===null)j.push(loadShowings());if(j.length)await Promise.all(j)}
+function shCard(v){const c=cli(v.client_id),st=ST[v.status];
+ return `<div class="card shc" data-sh="${v.id}"><div class="tm">${hm(v.starts_at)}</div><div style="flex:1;min-width:0"><div class="t">${esc(c.name)}</div><div class="s">${esc(v.place||c.interest||'Без адрес')} · ${v.duration_min} мин</div><span class="chip ${st[0]}">${st[1]}</span>${v.signed_at?'<span class="chip n">Листът е подписан</span>':''}${v.outcome?`<span class="chip n">${esc(v.outcome)}</span>`:''}</div></div>`}
+function calWeek(){
+ const days=[...Array(7)].map((_,i)=>{const d=new Date(V.week);d.setDate(d.getDate()+i);return d});
+ const strip=`<div class="wk"><button class="nav" data-wk="-1" aria-label="Предишна седмица">‹</button><div class="days">${days.map(d=>{const n=V.list.filter(v=>sameDay(v.starts_at,d)&&v.status!=='cancelled').length;return `<button class="${sameDay(d,V.day)?'on':''} ${sameDay(d,new Date())?'today':''}" data-day="${d.getTime()}"><small>${d.toLocaleDateString('bg-BG',{weekday:'short'})}</small><b>${d.getDate()}</b><small>${n?n+' огл.':'·'}</small></button>`}).join('')}</div><button class="nav" data-wk="1" aria-label="Следваща седмица">›</button></div>`;
+ const dv=V.list.filter(v=>sameDay(v.starts_at,V.day));
+ const body=HOURS.map(h=>{const at=dv.filter(v=>new Date(v.starts_at).getHours()===h);
+  const past=new Date(V.day).setHours(h+1)<Date.now();
+  return `<div class="hr"><div class="s">${h}:00</div><div>${at.map(shCard).join('')}${at.length||past?'':`<button class="slot" data-slot="${h}">Свободно · запиши клиент</button>`}</div></div>`}).join('');
+ const early=dv.filter(v=>{const h=new Date(v.starts_at).getHours();return h<HOURS[0]||h>HOURS.at(-1)});
+ return `<div class="bar"><h1 style="margin:0">Огледи</h1><button class="pri" data-slot="">+ Нов оглед</button></div>${V.err?`<div class="msg err">Грешка: ${esc(V.err)}</div>`:''}${strip}
+ <div class="row" style="margin:0 2px 10px"><span class="t" style="text-transform:capitalize">${esc(dlong(V.day))}</span><span class="s">${dv.filter(v=>v.status!=='cancelled').length} огледа</span></div>${early.map(shCard).join('')}${body}`}
+function calPick(){const P=V.pick;const act=(C.list||[]).filter(c=>!['Сделка','Отказ'].includes(c.stage));
+ if(!act.length)return `<button class="back" data-vback>← Огледи</button><div class="card empty"><b>Първо добавете клиент</b>Огледът се записва за конкретен клиент.<div style="margin-top:16px"><button class="pri" data-gonew>+ Добави клиент</button></div></div>`;
+ const sel=P.client||act[0].id;
+ return `<button class="back" data-vback>← ${P.from==='cli'?'Клиент':'Огледи'}</button><h1 style="margin:6px 0 16px">Нов оглед</h1>
+ <form class="card" id="vf" style="max-width:620px">
+  <label>Клиент<select id="v_client">${act.map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(c.name)}${c.interest?' · '+esc(c.interest):''}</option>`).join('')}</select></label>
+  <div class="grid2"><label>Дата и час<input id="v_at" type="datetime-local" required value="${localInput(P.at)}"></label><label>Продължителност<select id="v_dur">${[30,45,60,90].map(m=>`<option value="${m}" ${m===45?'selected':''}>${m} мин</option>`).join('')}</select></label></div>
+  <label>Имот или адрес<input id="v_place" maxlength="200" value="${esc(P.place??cli(sel).interest??'')}" placeholder="2-стаен, ул. Цар Симеон 12, Варна"></label>
+  <label>Бележка<textarea id="v_note" maxlength="1000" placeholder="Ключът е при съседката"></textarea></label>
+  <button class="pri" id="v_save">Запиши огледа</button><div class="msg" id="v_msg"></div>
+ </form>`}
+function calCard(v){const c=cli(v.client_id),st=ST[v.status];const past=new Date(v.starts_at)<Date.now();
+ return `<button class="back" data-vback>← Огледи</button>
+ <div class="row" style="margin:6px 0 2px"><span class="t" style="font-size:19px;text-transform:capitalize">${esc(dlong(v.starts_at))}, ${hm(v.starts_at)}</span><span class="chip ${st[0]}">${st[1]}</span></div>
+ <div class="s">${esc(v.place||'Без адрес')} · ${v.duration_min} мин</div>
+ <div class="acts">${c.phone?`<a class="btn sec" href="${telHref(c.phone)}">Обади се</a><a class="btn sec" href="${waHref(c.phone)}" target="_blank" rel="noopener">WhatsApp</a>`:'<button class="sec" disabled>Обади се</button><button class="sec" disabled>WhatsApp</button>'}${v.place?`<a class="btn sec" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.place)}" target="_blank" rel="noopener">Маршрут</a>`:'<button class="sec" disabled>Маршрут</button>'}</div>
+ <h3>Клиент</h3><div class="card lead" data-tocli="${c.id||''}" style="margin:0"><div class="av">${esc(ini(c.name))}</div><div style="flex:1"><div class="t">${esc(c.name)}</div><div class="s">${[c.phone,c.budget,c.stage].filter(Boolean).map(esc).join(' · ')}</div></div><span class="s">›</span></div>
+ <h3>Статус</h3><div class="stages">${['planned','confirmed','cancelled'].map(k=>`<button class="${v.status===k?'on':''}" data-vst="${k}">${ST[k][1]}</button>`).join('')}</div>
+ <div class="s" style="margin-top:8px">Скоро секретарят сам ще иска потвърждение от клиента и ще му напомня ден преди огледа.</div>
+ ${v.note?`<h3>Бележка</h3><div class="card" style="white-space:pre-wrap">${esc(v.note)}</div>`:''}
+ <h3>Лист за оглед</h3><div class="card">${v.signed_at?`<div class="t" style="color:var(--gd)">✓ Подписан ${esc(dshort(v.signed_at))}, ${hm(v.signed_at)}</div><div class="s sheet" style="margin-top:6px">${esc(v.sheet_text)}</div><img class="sigimg" src="${v.signature}" alt="Подпис на клиента"><button class="sec" style="margin-top:12px" data-print>Печат или PDF</button>`:`<div class="s" style="margin-bottom:10px">Клиентът се подписва с пръст на вашия телефон, че е видял имота чрез вас.</div><button class="pri" style="width:100%" data-sheet>Отвори листа за оглед</button>`}</div>
+ ${v.status!=='cancelled'?`<h3>Резултат от огледа · обновява клиента</h3><div class="stages">${['Хареса','Мисли','Не става'].map(x=>`<button class="${v.outcome===x?'on':''}" data-out="${x}">${x}</button>`).join('')}</div>${v.outcome?`<div class="s" style="margin-top:8px">${v.outcome==='Хареса'?'Клиентът е преместен в етап „Преговори“.':v.outcome==='Мисли'?'Добавена е задача „Да се обадя след 2 дни“.':'Клиентът е върнат в етап „Квалифициран“, за да му предложите други имоти.'}</div>`:past?'':'<div class="s" style="margin-top:8px">Отбележете след огледа.</div>'}`:''}
+ <p style="margin-top:20px"><button class="danger" data-vdel>Изтрий огледа</button></p>`}
+function sheetText(v){const c=cli(v.client_id);const ag=prof.agency?`, агенция „${prof.agency}“`:'';
+ return `Аз, ${c.name}, на ${dlong(v.starts_at)} в ${hm(v.starts_at)} ч. огледах имота „${v.place||'—'}“, представен от брокера ${prof.full_name}${ag}. Задължавам се да водя преговорите за този имот чрез брокера.`}
+function calSheet(v){return `<button class="back" data-sheetback>← Оглед</button><h1 style="margin:6px 0 14px">Лист за оглед</h1>
+ <div class="card sheet">${esc(sheetText(v))}</div><h3>Подпис на клиента</h3><canvas id="sig"></canvas>
+ <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:10px"><button class="sec" data-clr>Изчисти</button><button class="pri" data-sign>Подпиши</button></div>
+ <div class="s" style="margin-top:8px">Подписът се пази в огледа. После можете да го разпечатате или запазите като PDF.</div>`}
+let drawn=false;
+function sigInit(){const c=$('sig');if(!c)return;const r=c.getBoundingClientRect();c.width=r.width*2;c.height=r.height*2;const x=c.getContext('2d');x.scale(2,2);x.lineWidth=2.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#111';drawn=false;let dn=false;
+ const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+ c.onpointerdown=e=>{dn=true;const[a,b]=pt(e);x.beginPath();x.moveTo(a,b);c.setPointerCapture(e.pointerId)};
+ c.onpointermove=e=>{if(!dn)return;const[a,b]=pt(e);x.lineTo(a,b);x.stroke();drawn=true};
+ c.onpointerup=c.onpointercancel=()=>{dn=false}}
+async function calRender(){const m=$('main');
+ if(V.list===null||C.list===null){m.innerHTML='<h1>Огледи</h1><p class="mute">Зареждане…</p>';await ensureData();if(tab!=='cal')return}
+ if(V.pick){m.innerHTML=calPick();return}
+ const v=V.open&&V.list.find(x=>x.id===V.open);
+ if(v&&V.sheet){m.innerHTML=calSheet(v);sigInit();return}
+ m.innerHTML=v?calCard(v):calWeek()}
+async function vUpdate(id,patch){const v=V.list.find(x=>x.id===id);const old={...v};Object.assign(v,patch);calRender();
+ const {error}=await sb.from('showings').update(patch).eq('id',id);if(error){Object.assign(v,old);calRender();toast('Грешка: '+error.message);return false}return true}
+function slotAt(h){const d=new Date(V.day);if(h===''){const n=new Date();d.setHours(Math.min(Math.max(n.getHours()+1,HOURS[0]),HOURS.at(-1)),0,0,0)}else d.setHours(+h,0,0,0);return d}
+document.addEventListener('click',async e=>{if(tab!=='cal')return;const t=e.target;let b;
+ if(b=t.closest('[data-wk]')){V.week.setDate(V.week.getDate()+7*b.dataset.wk);V.day=new Date(V.week);calRender();return}
+ if(b=t.closest('[data-day]')){V.day=new Date(+b.dataset.day);calRender();return}
+ if(b=t.closest('[data-slot]')){V.pick={at:slotAt(b.dataset.slot)};calRender();scrollTo(0,0);return}
+ if(t.closest('[data-gonew]')){V.pick=null;tab='cli';C.edit='new';render();return}
+ if(b=t.closest('[data-sh]')){V.open=b.dataset.sh;calRender();scrollTo(0,0);return}
+ if(t.closest('[data-vback]')){if(V.pick&&V.pick.from==='cli'){const id=V.pick.client;V.pick=null;tab='cli';C.open=id;render();return}V.pick=null;V.open=null;calRender();scrollTo(0,0);return}
+ if(t.closest('[data-sheetback]')){V.sheet=false;calRender();return}
+ if(b=t.closest('[data-tocli]')){if(!b.dataset.tocli)return;tab='cli';C.open=b.dataset.tocli;C.edit=null;render();scrollTo(0,0);return}
+ if(b=t.closest('[data-vst]')){vUpdate(V.open,{status:b.dataset.vst});return}
+ if(t.closest('[data-sheet]')){V.sheet=true;calRender();scrollTo(0,0);return}
+ if(t.closest('[data-clr]')){sigInit();return}
+ if(t.closest('[data-sign]')){if(!drawn){toast('Нужен е подпис: клиентът се подписва с пръст в полето.');return}
+  const v=V.list.find(x=>x.id===V.open);const sig=$('sig').toDataURL('image/png');
+  if(await vUpdate(v.id,{signature:sig,sheet_text:sheetText(v),signed_at:new Date().toISOString()})){V.sheet=false;calRender();toast('Листът е подписан')}return}
+ if(t.closest('[data-print]')){const v=V.list.find(x=>x.id===V.open);
+  $('print').innerHTML=`<h2>Лист за оглед на имот</h2><p>${esc(v.sheet_text)}</p><p>Подпис на клиента:</p><img src="${v.signature}" alt=""><p style="color:#555">Подписано: ${esc(dlong(v.signed_at))}, ${hm(v.signed_at)} · Огледко</p>`;window.print();return}
+ if(b=t.closest('[data-out]')){const v=V.list.find(x=>x.id===V.open);const out=b.dataset.out;
+  if(!await vUpdate(v.id,{outcome:out,status:'done'}))return;
+  const c=C.list.find(x=>x.id===v.client_id);if(!c)return;
+  if(out==='Хареса'&&c.stage!=='Сделка')await cliUpdate(c.id,{stage:'Преговори'});
+  if(out==='Не става')await cliUpdate(c.id,{stage:'Квалифициран'});
+  if(out==='Мисли'){const {data}=await sb.from('client_tasks').insert({client_id:c.id,text:'Да се обадя след 2 дни'}).select().single();if(data)(C.tasks[c.id]=C.tasks[c.id]||[]).push(data)}
+  calRender();toast('Клиентът е обновен');return}
+ if(b=t.closest('[data-vdel]')){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Сигурни ли сте? Натиснете пак';return}
+  const id=V.open;const {error}=await sb.from('showings').delete().eq('id',id);if(error){toast('Грешка: '+error.message);return}
+  V.list=V.list.filter(x=>x.id!==id);V.open=null;calRender();toast('Огледът е изтрит')}});
+document.addEventListener('change',e=>{if(e.target.id==='v_client'){const c=cli(e.target.value);if(c.interest&&!$('v_place').value)$('v_place').value=c.interest}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='vf')return;e.preventDefault();$('v_save').disabled=true;
+ const row={client_id:$('v_client').value,starts_at:new Date($('v_at').value).toISOString(),duration_min:+$('v_dur').value,place:val('v_place'),note:val('v_note')};
+ const {data,error}=await sb.from('showings').insert(row).select().single();$('v_save').disabled=false;
+ if(error){$('v_msg').className='msg err';$('v_msg').textContent='Не успяхме да запишем: '+error.message;return}
+ V.list.push(data);V.list.sort((a,b)=>a.starts_at.localeCompare(b.starts_at));
+ const c=C.list.find(x=>x.id===data.client_id);if(c&&['Нов','Квалифициран'].includes(c.stage))cliUpdate(c.id,{stage:'Оглед'});
+ const from=V.pick.from;V.pick=null;V.day=sod(data.starts_at);if(V.day<V.week||V.day-V.week>=7*864e5)V.week=new Date(V.day);V.open=data.id;
+ if(tab!=='cal'){tab='cal';render()}else calRender();scrollTo(0,0);toast('Огледът е записан')});
 
 // ---------- CRM ----------
 const STAGES=['Нов','Квалифициран','Оглед','Преговори','Сделка','Отказ'];
@@ -185,6 +326,7 @@ function cliCard(c){const tk=C.tasks[c.id]||[];
  <h3>Етап</h3><div class="stages">${STAGES.map(st=>`<button class="${c.stage===st?'on':''}" data-st="${st}">${st}</button>`).join('')}</div>
  <h3>Какво търси</h3><div class="card"><div class="kv"><span>Имот</span><b>${esc(c.interest||'—')}</b><span>Бюджет</span><b>${esc(c.budget||'—')}</b><span>Плащане</span><b>${esc(c.payment||'—')}</b><span>Срокове</span><b>${esc(c.timing||'—')}</b><span>Език</span><b>${esc(c.lang||'—')}</b><span>Източник</span><b>${esc(c.source||'—')}</b></div></div>
  <h3>Задачи</h3><div class="card"><div>${tk.length?tk.map(t=>`<div class="task ${t.done?'done':''}"><button class="box" data-tk="${t.id}" aria-label="Готово">${t.done?'✓':''}</button><span class="tx" data-tk="${t.id}">${esc(t.text)}</span><button class="x" data-tdel="${t.id}" aria-label="Изтрий">×</button></div>`).join(''):'<div class="s">Още няма задачи</div>'}</div><form class="add" id="addt"><input id="tt" placeholder="Нова задача, напр. „Изпрати плана“" maxlength="200"><button class="pri">+</button></form></div>
+ <h3>Огледи</h3><div class="card">${(V.list||[]).filter(v=>v.client_id===c.id).map(v=>`<div class="task" data-goview="${v.id}" style="cursor:pointer"><span class="tx">${esc(dshort(v.starts_at))}, ${hm(v.starts_at)} · ${esc(v.place||'')}</span><span class="chip ${ST[v.status][0]}" style="margin:0">${ST[v.status][1]}</span></div>`).join('')||'<div class="s">Още няма огледи</div>'}<button class="sec" style="margin-top:10px" data-book>+ Запиши оглед</button></div>
  <h3>Бележка</h3><div class="card"><div style="white-space:pre-wrap">${c.note?esc(c.note):'<span class="s">Засега е празно. Натиснете „Редактирай“.</span>'}</div></div>
  <h3>Разговор със секретаря</h3><div class="card s">Тук ще е историята на разговора, когато секретарят започне да води клиентите.<span class="soon">скоро</span></div>
  <p style="margin-top:20px"><button class="danger" data-cdel>Изтрий клиента</button></p>`}
@@ -204,18 +346,20 @@ function cliForm(c){c=c||{};const opt=(v,list)=>list.map(o=>`<option ${o===v?'se
   <button class="pri" id="c_save" style="margin-top:8px">${c.id?'Запази':'Добави клиента'}</button><div class="msg" id="c_msg"></div>
  </form>`}
 async function cliRender(){const m=$('main');
- if(C.list===null){m.innerHTML='<h1>Клиенти</h1><p class="mute">Зареждане…</p>';await loadClients();if(tab!=='cli')return}
+ if(C.list===null||V.list===null){m.innerHTML='<h1>Клиенти</h1><p class="mute">Зареждане…</p>';await ensureData();if(tab!=='cli')return}
  if(C.edit){m.innerHTML=cliForm(C.edit==='new'?null:C.list.find(c=>c.id===C.edit));$('c_name').focus();return}
  const c=C.open&&C.list.find(x=>x.id===C.open);
  m.innerHTML=c?cliCard(c):cliList()}
-async function cliUpdate(id,patch){const c=C.list.find(x=>x.id===id);const old={...c};Object.assign(c,patch,{updated_at:new Date().toISOString()});cliRender();
- const {error}=await sb.from('clients').update(patch).eq('id',id);if(error){Object.assign(c,old);cliRender();toast('Грешка: '+error.message)}}
+async function cliUpdate(id,patch){const c=C.list.find(x=>x.id===id);const old={...c};Object.assign(c,patch,{updated_at:new Date().toISOString()});if(tab==='cli')cliRender();
+ const {error}=await sb.from('clients').update(patch).eq('id',id);if(error){Object.assign(c,old);if(tab==='cli')cliRender();toast('Грешка: '+error.message)}}
 function toast(t){let d=$('toast');if(!d){d=document.createElement('div');d.id='toast';d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:9';document.body.append(d)}d.textContent=t;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',3000)}
 document.addEventListener('input',e=>{if(e.target.id!=='cq')return;C.q=e.target.value;const q=C.q.toLowerCase();
  const L=C.list.filter(c=>(C.f==='Всички'||c.stage===C.f)&&(!q||[c.name,c.phone,c.interest,c.email].join(' ').toLowerCase().includes(q)));
  $('cl').innerHTML=L.length?L.map(cliRow).join(''):'<div class="empty">Никого не намерихме. Опитайте друг етап или име.</div>'});
 document.addEventListener('click',async e=>{if(tab!=='cli')return;const t=e.target;let b;
  if(b=t.closest('[data-new]')){C.edit='new';cliRender();scrollTo(0,0);return}
+ if(t.closest('[data-book]')){const c=C.list.find(x=>x.id===C.open);const d=new Date();d.setDate(d.getDate()+1);d.setHours(11,0,0,0);V.pick={at:d,client:c.id,place:c.interest||'',from:'cli'};V.open=null;tab='cal';render();scrollTo(0,0);return}
+ if(b=t.closest('[data-goview]')){V.open=b.dataset.goview;V.pick=null;V.sheet=false;const v=V.list.find(x=>x.id===V.open);V.day=sod(v.starts_at);V.week=new Date(V.day);tab='cal';render();scrollTo(0,0);return}
  if(b=t.closest('[data-f]')){C.f=b.dataset.f;cliRender();return}
  if(b=t.closest('[data-c]')){C.open=b.dataset.c;cliRender();scrollTo(0,0);return}
  if(t.closest('[data-cback]')){if(C.edit&&C.edit!=='new'){C.edit=null}else{C.edit=null;C.open=null}cliRender();scrollTo(0,0);return}
@@ -250,7 +394,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='pe')return;e.prev
  const {error}=await sb.from('profiles').update(upd).eq('id',user.id);$('e_save').disabled=false;
  if(error){$('e_msg').className='msg err';$('e_msg').textContent='Грешка: '+error.message;return}
  Object.assign(prof,upd);$('e_msg').className='msg';$('e_msg').textContent='Запазено.';$('who').innerHTML=esc(prof.full_name)+'<br>'+esc(user.email)});
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-t]');if(b){if(b.dataset.t==='cli'&&tab==='cli'){C.open=null;C.edit=null}tab=b.dataset.t;render();scrollTo(0,0);return}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-t]');if(b){e.preventDefault();if(b.dataset.t==='cli'&&tab==='cli'){C.open=null;C.edit=null}if(b.dataset.t==='cal'&&tab==='cal'){V.open=null;V.pick=null;V.sheet=false}tab=b.dataset.t;render();scrollTo(0,0);return}
  if(e.target.id==='out'){await sb.auth.signOut();location.replace('/login/')}});
 (async()=>{
  const {data}=await sb.auth.getSession();
