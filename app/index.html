@@ -62,6 +62,7 @@ nav svg{width:20px;height:20px;flex:none}
 .s{font-size:13px;color:var(--mute)}
 .chip{display:inline-block;font:600 11px var(--font-text);padding:3px 8px;border-radius:20px;background:var(--mist);color:var(--gd);margin:6px 4px 0 0;white-space:nowrap}
 .chip.n{background:var(--line);color:var(--mute)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
 .tag{background:var(--g);color:#fff;font:700 11px var(--font-text);padding:3px 8px;border-radius:20px;white-space:nowrap}
 .back{background:none;color:var(--gd);padding:0;min-height:36px;font-weight:500}
 .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
@@ -115,7 +116,7 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 .cover{height:150px;background:linear-gradient(135deg,var(--linen-200),var(--linen-400)) center/cover no-repeat;position:relative}
 .cover .chip{position:absolute;left:10px;top:4px}
 .pcard .pb{padding:12px 14px}
-.price{font:700 17px var(--font-display);color:var(--gd);white-space:nowrap}
+.price{font:700 17px var(--font-display);color:var(--ink);white-space:nowrap}
 .gal{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;margin:6px 0 12px;border-radius:14px}
 .gal img{height:220px;width:80%;max-width:420px;object-fit:cover;border-radius:12px;scroll-snap-align:start;flex:none;background:var(--line)}
 .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
@@ -232,7 +233,7 @@ const BOT=window.OGLEDKO_BOT||'';
 const DEF={ask:['Бюджет','Плащане: в брой или ипотека','Кога планира да купи или да се нанесе','За наем: деца и домашни любимци','Телефон, ако пише от портал'],
  escalate:['Пазарлък за цената','Правни въпроси и документи','Оплаквания и недоволство','Молба за обаждане','Клиентът иска жив човек'],
  rules:['Точен адрес само след потвърден оглед','Записва само в свободни часове от календара','Ако имотът е продаден, предлага подобни','Не обещава отстъпки и срокове за сделка']};
-const CST={ai:['','Секретарят води'],wait:['w','Чака вас'],me:['','Вие водите'],done:['n','Приключен']};
+const CST={ai:['ok','Секретарят води'],wait:['w','Чака вас'],me:['','Вие водите'],done:['n','Приключен']};
 const SEC={set:null,conv:null,msgs:{},f:'all',open:null,tab:'conv'};
 async function loadSec(){
  let {data,error}=await sb.from('secretary_settings').select('*').eq('owner_id',user.id).maybeSingle();
@@ -288,7 +289,7 @@ document.addEventListener('click',async e=>{if(tab!=='sec')return;const t=e.targ
  if(t.closest('[data-sextra]')){await sSave({extra:val('s_extra')});toast('Запазено');return}});
 
 // ---------- Properties ----------
-const PST={'Активен':'','Капаро':'w','Продаден':'n','Архив':'n'};
+const PST={'Активен':'ok','Капаро':'w','Продаден':'n','Архив':'n'};
 const TYPES=['Апартамент','Студио','Мезонет','Къща','Парцел','Офис','Магазин','Гараж'];
 const P={list:null,f:'Всички',open:null,edit:null,pdf:false,lg:'bg',noaddr:true,dl:'bg',files:[],rm:[]};
 const purl=path=>sb.storage.from('property-photos').getPublicUrl(path).data.publicUrl;
@@ -498,7 +499,7 @@ async function homeRender(){const m=$('main');
  const open=Object.values(C.tasks).flat().filter(t=>!t.done);
  const wait=(SEC.conv||[]).filter(c=>c.status==='wait'),dayAgo=Date.now()-864e5,fresh=C.list.filter(c=>new Date(c.created_at)>dayAgo),st=SEC.set||{};
  const nlink=BOT&&st.notify_token?`https://t.me/${BOT}?start=n_${st.notify_token}`:'';
- const notif=st.notify_chat_id?`<div class="card"><div class="row"><b>Известия в Telegram</b><span class="chip ${st.notify_on?'':'n'}">${st.notify_on?'Включени':'Изключени'}</span></div><div class="s" style="margin:6px 0 10px">Нов клиент, разговор, който чака вас, записан оглед, и сводка всяка сутрин в 8:00.</div><button class="sec" data-ntoggle style="min-height:36px;padding:6px 12px">${st.notify_on?'Изключи':'Включи'}</button></div>`
+ const notif=st.notify_chat_id?`<div class="card"><div class="row"><b>Известия в Telegram</b><span class="chip ${st.notify_on?'ok':'n'}">${st.notify_on?'Включени':'Изключени'}</span></div><div class="s" style="margin:6px 0 10px">Нов клиент, разговор, който чака вас, записан оглед, и сводка всяка сутрин в 8:00.</div><button class="sec" data-ntoggle style="min-height:36px;padding:6px 12px">${st.notify_on?'Изключи':'Включи'}</button></div>`
   :nlink?`<div class="card"><b>Известия в Telegram</b><div class="s" style="margin:6px 0 10px">Секретарят ще ви пише, когато клиент чака вас или е записан оглед, а всяка сутрин в 8:00 ще идва сводка за деня. Отворете връзката от телефона и натиснете „Старт“.</div><a class="btn pri" href="${nlink}" target="_blank" rel="noopener">Включи известия</a> <button class="sec" data-nrefresh style="min-height:36px;padding:6px 12px;margin-left:6px">Включих ги</button></div>`:'';
  const step=(done,txt,t,soon)=>`<div class="step ${done?'done':''}" ${t&&!done?`data-t="${t}" style="cursor:pointer"`:''}><span class="dot">${done?'✓':''}</span>${txt}${soon?'<span class="soon">скоро</span>':''}</div>`;
  m.innerHTML=`<h1>Здравейте, ${esc(prof.full_name.split(' ')[0])}</h1><p class="mute" style="margin:0 0 20px;text-transform:capitalize">${esc(dlong(now))}</p>
