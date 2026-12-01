@@ -49,7 +49,7 @@ header .w{display:flex;align-items:center;justify-content:space-between;gap:16px
 .lang button{border:0;background:none;color:var(--mute);font:700 12px Manrope;padding:6px 8px;border-radius:7px;cursor:pointer}
 .lang button.on{background:var(--ink);color:var(--bg)}
 @media(max-width:860px){.hnav .lnk{display:none}}
-@media(max-width:520px){.hnav .btn{display:none}}
+
 /* hero */
 .hero{padding:clamp(40px,6vw,80px) 0 clamp(48px,7vw,96px);position:relative;overflow:hidden}
 .hero::after{content:"";position:absolute;right:-120px;top:-60px;width:520px;height:520px;background:var(--orn-star) center/contain no-repeat;opacity:.07;pointer-events:none}
@@ -136,8 +136,8 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
 <header><div class="w">
  <a class="logo" href="/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="8" cy="12" r="4.5"/><path d="M12.5 12H21M18 12v3M21 12v2"/></svg></i>Огледко</a>
  <nav class="hnav"><a class="lnk" href="#kak">Как работи</a><a class="lnk" href="#vazmozhnosti">Възможности</a><a class="lnk" href="#ceni">Цени</a><a class="lnk" href="/login/">Вход</a>
-  <span id="langs"></span><script>document.getElementById('langs').outerHTML=OG_FLAGS()</script>
-  <a class="btn pri" href="/login/" style="min-height:42px;padding:0 16px;font-size:14px">Започни безплатно</a></nav>
+  <span id="langs"></span><script>document.getElementById('langs').outerHTML=OG_FLAGS(false,true)</script>
+  <a class="btn pri hcta" href="/login/" style="min-height:42px;padding:0 16px;font-size:14px"><span class="lg">Започни безплатно</span><span class="sm">Започни</span></a></nav>
 </div></header>
 
 <section class="hero"><div class="w">
@@ -168,7 +168,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
 <section class="pains"><div class="w">
  <div class="center"><span class="eyebrow">Познато ли ви е?</span><h2 style="margin-top:14px">Клиентите пишат, когато вие не можете да отговорите</h2>
  <p class="lead">Брокерът губи сделки не защото няма имоти, а защото отговаря късно, забравя да се обади и прекарва вечерите в преписване на обяви.</p></div>
- <div class="grid3">
+ <div class="grid3 swipe">
   <div class="pain" data-tilt><div class="scene s1" aria-hidden="true">
  <div class="ph"><div class="ps">
   <div class="nt a"><i style="--c:#7360f2"></i><span><b>Viber</b>3 нови съобщения</span></div>
@@ -228,7 +228,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
 
 <section id="vazmozhnosti"><div class="w">
  <div class="center"><span class="eyebrow">Възможности</span><h2 style="margin-top:14px">Всичко за работата на брокера на едно място</h2></div>
- <div class="feats">
+ <div class="feats swipe">
   <div class="feat big" data-tilt><div class="scene f0" aria-hidden="true"><div class="pan" data-noi18n>
  <div class="b me" style="animation-delay:0s">Hello! Is the 2-bed in Briz still available?</div>
  <div class="b" style="animation-delay:1.2s">Yes, it is! 68 m², €145,000. Viewing on Saturday at 11:00 or 15:30?</div>
@@ -265,7 +265,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
 
 <section id="ceni"><div class="w">
  <div class="center"><span class="eyebrow">Цени</span><h2 style="margin-top:14px">Започнете безплатно, плащайте, когато видите резултат</h2></div>
- <div class="plans">
+ <div class="plans swipe">
   <div class="plan" data-tilt><h3>Безплатен</h3><div class="pr">€0</div><small class="note" style="margin:0">завинаги</small><ul><li>До 10 имота</li><li>PDF презентация и лист за оглед</li><li>Базова CRM</li></ul><a class="btn sec" href="/login/">Започни</a></div>
   <div class="plan" data-tilt><h3>Старт</h3><div class="pr">€15 <small>на месец</small></div><ul><li>Всичко от безплатния</li><li>Имоти без лимит</li><li>Публикуване в порталите</li><li>ИИ пише и превежда описанията</li></ul><a class="btn sec" href="/login/">Избери</a></div>
   <div class="plan hot" data-tilt><span class="tag">7 дни безплатно</span><h3>ИИ секретар</h3><div class="pr">€39 <small>на месец</small></div><ul><li>Всичко от «Старт»</li><li>Telegram сега, WhatsApp и Viber скоро</li><li>Отговор до клиента до минута, на неговия език</li><li>Записване за оглед, CRM се попълва сама</li><li>Сводка всяка сутрин</li></ul><a class="btn pri" href="/login/">Започни 7 дни безплатно</a></div>
@@ -301,6 +301,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
 </div></footer>
 
 
+<div class="mcta" aria-hidden="true"><a class="btn pri" href="/login/" tabindex="-1">Започни 7 дни безплатно</a><span>Без карта · 1 минута</span></div>
 <dialog id="demoDlg" class="dlg">
  <form method="dialog"><button class="x" aria-label="Затвори">×</button></form>
  <div class="dlg-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="8" cy="12" r="4.5"/><path d="M12.5 12H21M18 12v3M21 12v2"/></svg></div>

@@ -102,4 +102,5 @@ window.OG_ADD && window.OG_ADD({
   'Регистрирай се безплатно': ['Зарегистрироваться бесплатно', 'Sign up free'], 'Само разгледай демото с примерни данни': ['Просто посмотреть демо с примерными данными', 'Just browse the demo with sample data'],
   'Затвори': ['Закрыть', 'Close'],
   'скоро': ['скоро', 'soon'], 'Telegram сега, WhatsApp и Viber скоро': ['Telegram сейчас, WhatsApp и Viber скоро', 'Telegram now, WhatsApp and Viber soon'],
+  'Плъзнете': ['Листайте', 'Swipe'], 'Без карта · 1 минута': ['Без карты · 1 минута', 'No card · 1 minute'],
 });

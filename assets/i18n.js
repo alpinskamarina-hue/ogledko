@@ -312,22 +312,29 @@
 .ogf button.on .fw i{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%);background-size:250% 100%;animation:ogsheen 2.6s ease-in-out infinite}
 @keyframes ogwave{0%,100%{transform:rotateY(0) skewY(0)}25%{transform:rotateY(-14deg) skewY(-3deg)}75%{transform:rotateY(10deg) skewY(2deg)}}
 @keyframes ogsheen{from{background-position:130% 0}to{background-position:-130% 0}}
+@media (max-width:640px){.ogf.cmp button{transition:max-width .35s ease,padding .35s ease,opacity .25s;max-width:90px;white-space:nowrap;overflow:hidden}
+.ogf.cmp:not(.open) button:not(.on){max-width:0;padding-left:0;padding-right:0;opacity:0}
+.ogf.cmp:not(.open) button.on::after{content:"▾";font-size:10px;margin-left:-2px;opacity:.6}}
 @media (prefers-reduced-motion:reduce){.ogf button.on .fw,.ogf button.on .fw i{animation:none}}`;
     document.head.appendChild(st);
   }
-  window.OG_FLAGS = (names) => {
+  window.OG_FLAGS = (names, compact) => {
     flagCss();
-    return '<div class="ogf" data-noi18n role="group" aria-label="Language"><span class="pill"></span>' + ['bg', 'en', 'ru'].map(k =>
+    return '<div class="ogf' + (compact ? ' cmp' : '') + '" data-noi18n role="group" aria-label="Language"><span class="pill"></span>' + ['bg', 'en', 'ru'].map(k =>
       `<button type="button" class="${k === L ? 'on' : ''}" data-ogl="${k}" title="${NM[k]}" aria-pressed="${k === L}"><span class="fw">${FL[k]}<i></i></span>${names ? NM[k] : k.toUpperCase()}</button>`).join('') + '</div>';
   };
   function placePills(root) {
-    (root || document).querySelectorAll('.ogf').forEach(g => {
+    (root && root.classList && root.classList.contains('ogf') ? [root] : (root || document).querySelectorAll('.ogf')).forEach(g => {
       const b = g.querySelector('button.on'), p = g.querySelector('.pill'); if (!b || !p) return;
       p.style.width = b.offsetWidth + 'px'; p.style.transform = `translateX(${b.offsetLeft - 4}px)`;
     });
   }
+  function follow(g) { const t0 = performance.now(); (function f() { placePills(g); if (performance.now() - t0 < 500) requestAnimationFrame(f); })(); }
   document.addEventListener('click', e => {
-    const b = e.target.closest && e.target.closest('.ogf [data-ogl]'); if (!b || b.classList.contains('on')) return;
+    const b = e.target.closest && e.target.closest('.ogf [data-ogl]');
+    if (!b) { document.querySelectorAll('.ogf.open').forEach(g => { g.classList.remove('open'); follow(g); }); return; }
+    const gg = b.closest('.ogf');
+    if (b.classList.contains('on')) { if (gg.classList.contains('cmp') && matchMedia('(max-width:640px)').matches) { gg.classList.toggle('open'); follow(gg); } return; }
     const g = b.closest('.ogf'); g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); placePills(g);
     setTimeout(() => setLang(b.dataset.ogl), 380);
   });

@@ -44,3 +44,34 @@
     if (still) tv.textContent = '4:00';
   }
 })();
+
+// Mobile: swipe carousels with dots, sticky CTA bar
+(function () {
+  const mq = matchMedia('(max-width:640px)');
+  document.querySelectorAll('.swipe').forEach(row => {
+    const items = [...row.children];
+    const dots = document.createElement('div'); dots.className = 'dots'; dots.setAttribute('aria-hidden', 'true');
+    dots.innerHTML = items.map(() => '<i></i>').join('');
+    const hint = document.createElement('div'); hint.className = 'hint'; hint.innerHTML = 'Плъзнете <b>→</b>';
+    row.after(dots); row.before(hint);
+    const upd = () => {
+      if (!mq.matches) return;
+      const x = row.scrollLeft + row.clientWidth * 0.3;
+      let k = 0; items.forEach((el, i) => { if (el.offsetLeft - row.offsetLeft <= x) k = i; });
+      dots.querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i === k));
+    };
+    row.addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true });
+    dots.addEventListener('click', e => { const i = [...dots.children].indexOf(e.target); if (i >= 0) row.scrollTo({ left: items[i].offsetLeft - row.offsetLeft - 16, behavior: 'smooth' }); });
+    // Pricing opens on the recommended plan
+    const hot = row.querySelector('.plan.hot');
+    if (hot && mq.matches) requestAnimationFrame(() => { row.scrollLeft = hot.offsetLeft - row.offsetLeft - 16; upd(); });
+    upd();
+  });
+  const bar = document.querySelector('.mcta'), hero = document.querySelector('.hero .ctas'), fin = document.querySelector('.final');
+  if (bar && hero && 'IntersectionObserver' in window) {
+    let pastHero = false, atEnd = false;
+    const set = () => bar.classList.toggle('on', pastHero && !atEnd);
+    new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting && e.boundingClientRect.top < 0; set(); }).observe(hero);
+    new IntersectionObserver(([e]) => { atEnd = e.isIntersecting; set(); }, { threshold: .15 }).observe(fin);
+  }
+})();
