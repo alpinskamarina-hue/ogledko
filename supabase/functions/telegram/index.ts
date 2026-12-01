@@ -1,0 +1,255 @@
+// Ogledko AI secretary: Telegram webhook + broker replies from the cabinet.
+// Secrets (Supabase → Edge Functions → Secrets): TELEGRAM_BOT_TOKEN, ANTHROPIC_API_KEY, optional ANTHROPIC_MODEL.
+// Deploy with "Verify JWT" OFF: Telegram calls are checked by the secret header, cabinet calls by the user's JWT.
+import { createClient } from "npm:@supabase/supabase-js@2";
+import Anthropic from "npm:@anthropic-ai/sdk";
+
+const TG = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
+const MODEL = Deno.env.get("ANTHROPIC_MODEL") ?? "claude-opus-5-5";
+const URL_ = Deno.env.get("SUPABASE_URL")!;
+const db = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+const ai = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
+const TZ = "Europe/Sofia";
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info",
+  "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
+};
+const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
+
+async function hookSecret() {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ogledko:" + TG));
+  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 48);
+}
+async function tg(method: string, body: Record<string, unknown>) {
+  const r = await fetch(`https://api.telegram.org/bot${TG}/${method}`, {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+  });
+  return r.json();
+}
+const send = (chat_id: number, text: string) => tg("sendMessage", { chat_id, text });
+
+function sofiaNow() {
+  const d = new Date();
+  const f = new Intl.DateTimeFormat("bg-BG", { timeZone: TZ, weekday: "long", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", timeZoneName: "longOffset" });
+  return f.format(d);
+}
+const fmt = (iso: string) => new Intl.DateTimeFormat("bg-BG", { timeZone: TZ, weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+
+const OUT = {
+  type: "object",
+  additionalProperties: false,
+  required: ["reply", "lang", "escalate", "reason", "client", "showing"],
+  properties: {
+    reply: { type: "string", description: "Message to send to the client, in the client's language" },
+    lang: { type: "string", description: "Client language code: BG, RU, EN, UA, DE, TR" },
+    escalate: { type: "boolean", description: "true if the broker must take over now" },
+    reason: { type: "string", description: "Short reason for escalation in Bulgarian, empty if none" },
+    client: {
+      type: "object", additionalProperties: false,
+      required: ["name", "phone", "budget", "payment", "timing", "interest"],
+      properties: {
+        name: { type: "string" }, phone: { type: "string" }, budget: { type: "string" },
+        payment: { type: "string" }, timing: { type: "string" }, interest: { type: "string" },
+      },
+      description: "Facts learned about the client so far; empty string when unknown. Write values in Bulgarian.",
+    },
+    showing: {
+      type: "object", additionalProperties: false, required: ["book", "property_id", "starts_at"],
+      properties: {
+        book: { type: "boolean", description: "true only when the client agreed to a concrete free slot in this message" },
+        property_id: { type: "string", description: "id of the property, empty if unknown" },
+        starts_at: { type: "string", description: "ISO 8601 with offset, e.g. 2026-12-03T17:00:00+02:00; empty if none" },
+      },
+    },
+  },
+};
+
+type Conv = { id: string; owner_id: string; client_id: string | null; chat_id: number; status: string; title: string | null };
+
+async function ensureClient(c: Conv, name: string, lang?: string) {
+  if (c.client_id) return c.client_id;
+  const { data, error } = await db.from("clients").insert({ owner_id: c.owner_id, name: name || "Клиент от Telegram", source: "Telegram", lang: lang ?? null }).select("id").single();
+  if (error) throw error;
+  await db.from("conversations").update({ client_id: data.id }).eq("id", c.id);
+  c.client_id = data.id;
+  return data.id;
+}
+
+async function think(c: Conv, set: any) {
+  const owner = c.owner_id;
+  const now = new Date();
+  const until = new Date(now.getTime() + 14 * 864e5).toISOString();
+  const [props, busy, hist, prof, cli] = await Promise.all([
+    db.from("properties").select("id,code,deal,type,rooms,area,floor,district,city,price,extra,status,desc_bg").eq("owner_id", owner).in("status", ["Активен", "Капаро"]).order("updated_at", { ascending: false }).limit(40),
+    db.from("showings").select("starts_at,duration_min").eq("owner_id", owner).neq("status", "cancelled").gte("starts_at", now.toISOString()).lte("starts_at", until).order("starts_at"),
+    db.from("messages").select("role,text").eq("conversation_id", c.id).order("created_at", { ascending: false }).limit(30),
+    db.from("profiles").select("*").eq("id", owner).maybeSingle(),
+    db.from("clients").select("name,phone,budget,payment,timing,interest").eq("id", c.client_id!).maybeSingle(),
+  ]);
+  const on = (k: string) => (set?.[k] ?? []).filter((x: any) => x.on).map((x: any) => "- " + x.t).join("\n") || "- (няма)";
+  const plist = (props.data ?? []).map((p: any) => `id=${p.id} | ${p.deal} | ${p.type}${p.rooms != null ? ", " + p.rooms + " стаи" : ""}${p.area ? ", " + p.area + " м²" : ""}${p.floor ? ", ет. " + p.floor : ""} | ${[p.district, p.city].filter(Boolean).join(", ")} | ${p.price ? p.price + " €" : "цена по запитване"}${p.status === "Капаро" ? " | КАПАРО (не е свободен)" : ""}${p.extra ? " | " + p.extra : ""}${p.desc_bg ? " | " + p.desc_bg.slice(0, 300) : ""}`).join("\n") || "(брокерът още не е добавил имоти)";
+  const blist = (busy.data ?? []).map((s: any) => `${fmt(s.starts_at)} (${s.duration_min} мин)`).join("\n") || "(няма записани огледи)";
+  const pname = (prof.data as any)?.full_name || (prof.data as any)?.name || "брокера";
+  const system = `Ти си AI секретар на брокер на недвижими имоти в България (${pname}). Отговаряш на клиенти в Telegram от името на брокера.
+Тон: ${set?.tone ?? "Приятелски"}. Пиши кратко, като човек в чат, без markdown.
+Езици, на които отговаряш: ${(set?.langs ?? ["BG"]).join(", ")}. Отговаряй на езика на клиента, ако е в списъка; иначе на български или английски.
+Сега е ${sofiaNow()} (часова зона ${TZ}).
+
+Какво да разбереш от клиента (естествено, по един-два въпроса наведнъж):
+${on("ask")}
+
+Кога да предадеш разговора на брокера (escalate=true, кажи на клиента, че брокерът ще се свърже лично):
+${on("escalate")}
+
+Правила:
+${on("rules")}
+- Не измисляй имоти, цени или факти, които не са в списъка.
+- Огледи: предлагай само свободни часове между 9:00 и 20:00, като огледът трае 45 мин и не се застъпва със заетите часове. showing.book=true само когато клиентът е потвърдил конкретен час и имот.
+${set?.extra ? "\nДопълнително от брокера:\n" + set.extra : ""}
+
+Имоти на брокера:
+${plist}
+
+Заети часове през следващите 14 дни:
+${blist}
+
+Какво вече знаем за клиента: ${JSON.stringify(cli.data ?? {})}`;
+  const msgs: { role: "user" | "assistant"; content: string }[] = [];
+  for (const m of (hist.data ?? []).reverse()) {
+    const role = m.role === "client" ? "user" : "assistant";
+    const text = m.role === "broker" ? `[брокерът написа лично] ${m.text}` : m.role === "system" ? `[бележка] ${m.text}` : m.text;
+    if (msgs.length && msgs[msgs.length - 1].role === role) msgs[msgs.length - 1].content += "\n" + text;
+    else msgs.push({ role, content: text });
+  }
+  if (!msgs.length || msgs[0].role !== "user") msgs.unshift({ role: "user", content: "(клиентът отвори чата)" });
+  if (msgs[msgs.length - 1].role !== "user") msgs.push({ role: "user", content: "(клиентът чака отговор)" });
+
+  const res: any = await ai.beta.messages.create({
+    model: MODEL,
+    max_tokens: 4000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    output_config: { effort: "low", format: { type: "json_schema", schema: OUT } },
+    system,
+    messages: msgs,
+  } as any);
+  if (res.stop_reason === "refusal") return null;
+  const txt = res.content.filter((b: any) => b.type === "text").map((b: any) => b.text).join("");
+  return JSON.parse(txt);
+}
+
+async function onUpdate(u: any) {
+  const m = u.message;
+  if (!m || m.chat?.type !== "private") return;
+  const chat = m.chat.id as number;
+  const name = [m.from?.first_name, m.from?.last_name].filter(Boolean).join(" ") || m.from?.username || "";
+  const text: string = m.text ?? m.caption ?? "";
+  let conv: Conv | null = null;
+  let set: any = null;
+
+  const start = text.match(/^\/start(?:\s+(\S+))?/);
+  if (start) {
+    const slug = start[1];
+    if (slug) {
+      const s = await db.from("secretary_settings").select("*").eq("slug", slug).maybeSingle();
+      set = s.data;
+      if (set) {
+        const up = await db.from("conversations").upsert({ owner_id: set.owner_id, channel: "telegram", chat_id: chat, title: name || null, last_at: new Date().toISOString() }, { onConflict: "owner_id,channel,chat_id" }).select("*").single();
+        if (up.error) throw up.error;
+        conv = up.data;
+      }
+    }
+  }
+  if (!conv) {
+    const c = await db.from("conversations").select("*").eq("channel", "telegram").eq("chat_id", chat).order("last_at", { ascending: false }).limit(1).maybeSingle();
+    conv = c.data;
+  }
+  if (!conv) {
+    await send(chat, "Здравейте! Моля, отворете линка, който ви изпрати вашият брокер, за да започнем.\nЗдравствуйте! Откройте, пожалуйста, ссылку от вашего брокера.\nHello! Please open the link your broker sent you.");
+    return;
+  }
+  if (!set) set = (await db.from("secretary_settings").select("*").eq("owner_id", conv.owner_id).maybeSingle()).data;
+  const lang = (m.from?.language_code ?? "").slice(0, 2).toUpperCase() || undefined;
+  await ensureClient(conv, name, lang);
+
+  const body = start ? "(клиентът отвори чата по линка на брокера)" : text || "(изпрати файл или снимка)";
+  await db.from("messages").insert({ conversation_id: conv.id, owner_id: conv.owner_id, role: start ? "system" : "client", text: body });
+  const patch: Record<string, unknown> = { last_at: new Date().toISOString() };
+  if (conv.status === "done") { patch.status = "ai"; conv.status = "ai"; }
+  await db.from("conversations").update(patch).eq("id", conv.id);
+
+  if (conv.status !== "ai" || set?.enabled === false) return; // the broker is handling it
+
+  await tg("sendChatAction", { chat_id: chat, action: "typing" });
+  let out: any;
+  try { out = await think(conv, set); } catch (e) { console.error("ai", e); out = null; }
+  if (!out) {
+    await db.from("conversations").update({ status: "wait", reason: "Секретарят не успя да отговори" }).eq("id", conv.id);
+    await db.from("messages").insert({ conversation_id: conv.id, owner_id: conv.owner_id, role: "system", text: "Секретарят не успя да отговори. Отговорете лично." });
+    return;
+  }
+  await send(chat, out.reply);
+  await db.from("messages").insert({ conversation_id: conv.id, owner_id: conv.owner_id, role: "ai", text: out.reply });
+
+  const cp: Record<string, unknown> = {};
+  for (const k of ["phone", "budget", "payment", "timing", "interest"]) if (out.client?.[k]) cp[k] = out.client[k];
+  if (out.client?.name && (!name || name === "")) cp.name = out.client.name;
+  if (out.lang) cp.lang = out.lang;
+  if (Object.keys(cp).length) await db.from("clients").update(cp).eq("id", conv.client_id!);
+  const cv: Record<string, unknown> = { lang: out.lang || null };
+
+  const sh = out.showing;
+  if (sh?.book && sh.starts_at) {
+    const t = new Date(sh.starts_at);
+    const okProp = sh.property_id ? (await db.from("properties").select("id").eq("id", sh.property_id).eq("owner_id", conv.owner_id).maybeSingle()).data : null;
+    const clash = await db.from("showings").select("id").eq("owner_id", conv.owner_id).neq("status", "cancelled")
+      .lt("starts_at", new Date(t.getTime() + 45 * 6e4).toISOString()).gt("starts_at", new Date(t.getTime() - 45 * 6e4).toISOString());
+    if (!isNaN(+t) && t > new Date() && !(clash.data ?? []).length) {
+      await db.from("showings").insert({ owner_id: conv.owner_id, client_id: conv.client_id, starts_at: t.toISOString(), property_id: okProp?.id ?? null, note: "Записан от секретаря в Telegram" });
+      await db.from("clients").update({ stage: "Оглед" }).eq("id", conv.client_id!);
+      await db.from("messages").insert({ conversation_id: conv.id, owner_id: conv.owner_id, role: "system", text: `Записан оглед: ${fmt(t.toISOString())}` });
+    } else {
+      out.escalate = true; out.reason = out.reason || "Часът за оглед е зает или невалиден";
+    }
+  }
+  if (out.escalate) { cv.status = "wait"; cv.reason = out.reason || "Нужен е брокерът"; }
+  await db.from("conversations").update(cv).eq("id", conv.id);
+}
+
+async function brokerSend(req: Request) {
+  const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+  const { data: u } = await db.auth.getUser(jwt);
+  if (!u?.user) return json({ error: "unauthorized" }, 401);
+  const b = await req.json();
+  const c = (await db.from("conversations").select("*").eq("id", b.conversation_id).eq("owner_id", u.user.id).maybeSingle()).data;
+  if (!c) return json({ error: "not found" }, 404);
+  if (b.action === "send") {
+    const text = String(b.text ?? "").trim().slice(0, 4000);
+    if (!text) return json({ error: "empty" }, 400);
+    const r = await send(c.chat_id, text);
+    if (!r.ok) return json({ error: r.description ?? "telegram" }, 502);
+    const ins = await db.from("messages").insert({ conversation_id: c.id, owner_id: c.owner_id, role: "broker", text }).select("*").single();
+    await db.from("conversations").update({ status: "me", reason: null, last_at: new Date().toISOString() }).eq("id", c.id);
+    return json({ ok: true, message: ins.data });
+  }
+  return json({ error: "bad action" }, 400);
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  const url = new URL(req.url);
+  if (req.method === "GET" && url.searchParams.has("setup")) {
+    if (!TG) return json({ error: "TELEGRAM_BOT_TOKEN is not set" }, 500);
+    const me = await tg("getMe", {});
+    const hook = await tg("setWebhook", { url: `${URL_}/functions/v1/telegram`, secret_token: await hookSecret(), allowed_updates: ["message"], drop_pending_updates: true });
+    return json({ bot: me.result?.username ?? null, webhook: hook.ok, info: hook.description, ai_key: !!Deno.env.get("ANTHROPIC_API_KEY"), model: MODEL });
+  }
+  if (req.method !== "POST") return json({ ok: true });
+  if (req.headers.get("x-telegram-bot-api-secret-token")) {
+    if (req.headers.get("x-telegram-bot-api-secret-token") !== await hookSecret()) return json({ error: "forbidden" }, 403);
+    try { await onUpdate(await req.json()); } catch (e) { console.error("update", e); }
+    return json({ ok: true }); // always 200 so Telegram does not retry forever
+  }
+  try { return await brokerSend(req); } catch (e) { console.error("broker", e); return json({ error: String(e) }, 500); }
+});

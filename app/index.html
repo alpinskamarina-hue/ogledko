@@ -227,7 +227,7 @@ function secConv(c){const M=SEC.msgs[c.id]||[];
  ${c.reason?`<div class="s">${esc(c.reason)}</div>`:''}
  <div class="stages" style="margin:12px 0">${['ai','me','done'].map(k=>`<button class="${c.status===k?'on':''}" data-cst="${k}">${k==='ai'?'Секретарят води':k==='me'?'Поемам аз':'Приключен'}</button>`).join('')}${c.client_id?`<button data-gocli="${c.client_id}">Карта на клиента ›</button>`:''}</div>
  <div class="card">${M.length?M.map(m=>`<div class="bub ${m.role}">${esc(m.text)}<small>${m.role==='client'?'Клиент':m.role==='ai'?'Секретар':m.role==='broker'?'Вие':''} · ${when(m.created_at)}</small></div>`).join(''):'<div class="s">Няма съобщения</div>'}</div>
- <div class="s" style="margin-top:8px">Отговор от кабинета направо в Telegram идва скоро. Дотогава при „Поемам аз“ секретарят мълчи, а вие пишете на клиента сами.</div>`}
+ <form class="card" id="s_reply" style="margin-top:10px"><textarea id="s_rtext" maxlength="4000" placeholder="Напишете на клиента. Отива направо в Telegram, а секретарят спира да отговаря." required></textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="pri" type="submit">Изпрати</button><button class="sec" type="button" data-srefresh>Обнови</button></div></form>`}
 function secSettings(){const st=SEC.set;
  return `<h3 style="margin-top:0">Тон</h3><div class="stages">${['Приятелски','Делови','Кратък'].map(t=>`<button class="${st.tone===t?'on':''}" data-tone="${t}">${t}</button>`).join('')}</div>
  <h3>Езици, на които отговаря</h3><div class="stages">${['BG','RU','EN','UA','DE','TR'].map(l=>`<button class="${st.langs.includes(l)?'on':''}" data-lang="${l}">${l}</button>`).join('')}</div>
@@ -243,6 +243,11 @@ async function secRender(){const m=$('main');
  <div class="s" style="margin-top:10px">WhatsApp и Viber идват по-късно.<span class="soon">скоро</span></div></div>
  <div class="filt">${[['conv','Разговори'],['set','Настройки']].map(([k,l])=>`<button class="${SEC.tab===k?'on':''}" data-stab="${k}">${l}</button>`).join('')}</div>
  ${SEC.tab==='conv'?secConvList():secSettings()}`}
+document.addEventListener('submit',async e=>{if(tab!=='sec'||e.target.id!=='s_reply')return;e.preventDefault();
+ const c=SEC.conv.find(x=>x.id===SEC.open),text=val('s_rtext'),btn=e.target.querySelector('[type=submit]');if(!c||!text)return;btn.disabled=true;
+ try{const {data:{session}}=await sb.auth.getSession();const r=await fetch(SB_URL+'/functions/v1/telegram',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({action:'send',conversation_id:c.id,text})});const j=await r.json();
+  if(!r.ok)throw new Error(j.error||r.status);(SEC.msgs[c.id]=SEC.msgs[c.id]||[]).push(j.message);c.status='me';c.reason=null;secRender();toast('Изпратено в Telegram')}
+ catch(err){btn.disabled=false;toast('Не се изпрати: '+err.message)}});
 async function sSave(patch){Object.assign(SEC.set,patch);secRender();const {error}=await sb.from('secretary_settings').update(patch).eq('owner_id',user.id);if(error)toast('Грешка: '+error.message)}
 document.addEventListener('click',async e=>{if(tab!=='sec')return;const t=e.target;let b;
  if(t.closest('[data-son]')){sSave({enabled:!SEC.set.enabled});toast(SEC.set.enabled?'Секретарят е включен':'Секретарят е изключен');return}
@@ -251,6 +256,7 @@ document.addEventListener('click',async e=>{if(tab!=='sec')return;const t=e.targ
  if(b=t.closest('[data-cf]')){SEC.f=b.dataset.cf;secRender();return}
  if(b=t.closest('[data-cv]')){SEC.open=b.dataset.cv;secRender();scrollTo(0,0);return}
  if(t.closest('[data-cvback]')){SEC.open=null;secRender();return}
+ if(t.closest('[data-srefresh]')){delete SEC.msgs[SEC.open];await loadSec();secRender();return}
  if(b=t.closest('[data-cst]')){const c=SEC.conv.find(x=>x.id===SEC.open);const old=c.status;c.status=b.dataset.cst;secRender();const {error}=await sb.from('conversations').update({status:c.status}).eq('id',c.id);if(error){c.status=old;secRender();toast('Грешка: '+error.message)}return}
  if(b=t.closest('[data-gocli]')){C.open=b.dataset.gocli;C.edit=null;tab='cli';render();scrollTo(0,0);return}
  if(b=t.closest('[data-tone]')){sSave({tone:b.dataset.tone});return}
