@@ -392,7 +392,7 @@ const ME={inv:null,ai:null,del:false};
 const PAY=window.OGLEDKO_PAY||{};
 const dfull=d=>new Date(d).toLocaleDateString('bg-BG',{day:'numeric',month:'long',year:'numeric'});
 function planState(){const t=prof.trial_ends_at&&new Date(prof.trial_ends_at),pu=prof.paid_until&&new Date(prof.paid_until),now=new Date();
- if(pu&&pu>now)return {k:prof.plan,txt:`Платен до ${dfull(pu)}`};
+ if(pu&&pu>now)return {k:prof.plan,txt:pu.getFullYear()>2090?'Без срок'+(prof.is_admin?' · супер админ':''):`Платен до ${dfull(pu)}`};
  if(prof.plan==='sec'&&t&&t>now){const d=Math.ceil((t-now)/864e5);return {k:'sec',txt:`Пробен период: още ${d} ${d===1?'ден':'дни'}, до ${dfull(t)}`,trial:1}}
  if(t&&t<=now&&!(pu&&pu>now))return {k:'free',txt:'Пробният период приключи. Секретарят е на пауза, докато не изберете план.'};
  return {k:prof.plan||'free',txt:prof.plan==='free'?'Без срок, без карта':''}}
