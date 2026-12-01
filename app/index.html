@@ -6,6 +6,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/app.css">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#00a862">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Огледко">
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
+
 <style>
 #load{display:grid;place-items:center;min-height:100vh;color:var(--mute)}
 #onb,#shell{display:none}
@@ -189,6 +197,8 @@ const EMPTY={
  cal:['Още няма огледи','Тук ще са огледите, записани от секретаря, и листовете за оглед с подпис.'],
  obj:['Още няма имоти','Скоро тук ще добавяте имоти, а ИИ ще пише описанията на три езика.']};
 let user=null,prof=null,tab='home';
+let INST=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;if(tab==='me')meRender()});addEventListener('appinstalled',()=>{INST=null;toast('Огледко е инсталиран като приложение')});
+const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 function show(id){['load','onb','shell'].forEach(x=>$(x).style.display=x===id?(x==='shell'?'grid':'block'):'none')}
 function render(){
  $('nav').innerHTML=TABS.map(([k,l,i])=>`<button class="${tab===k?'on':''}" data-t="${k}">${svg(i)}${l}</button>`).join('');
@@ -432,7 +442,7 @@ async function meRender(){const m=$('main');
    <button class="pri" id="i_save">Запази</button><div class="msg" id="i_msg"></div></form>
   <h3>Данни и акаунт</h3>
   <div class="card"><div class="s" style="margin:0 0 10px">Вашите данни са в ЕС (Франкфурт) и се виждат само от вас.</div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="sec" data-export>Изтегли моите данни</button><button class="sec" id="out">Изход</button><button class="sec danger" data-delacc>Изтрий акаунта</button></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${INST?'<button class="pri" data-install>Инсталирай като приложение</button>':''}<button class="sec" data-export>Изтегли моите данни</button><button class="sec" id="out">Изход</button><button class="sec danger" data-delacc>Изтрий акаунта</button></div>
    ${ME.del?`<div class="delbox"><b>Изтриване на акаунта</b><div class="s" style="margin:6px 0 10px">Изтриват се завинаги клиентите, огледите, имотите със снимките, разговорите и профилът. Това не може да се върне. Напишете ИЗТРИЙ, за да потвърдите.</div><input id="d_conf" autocomplete="off"><div style="display:flex;gap:8px;margin-top:10px"><button class="pri danger" data-delgo>Изтрий завинаги</button><button class="sec" data-delno>Отказ</button></div></div>`:''}
   </div>
  </div>`}
@@ -444,6 +454,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='pinv')return;e.pr
  Object.assign(prof,upd);$('i_msg').className='msg';$('i_msg').textContent=upd.inv_firm?'Запазено. Следващата фактура ще е на '+upd.inv_firm+'.':'Запазено. Фактурите са на ваше име.'});
 document.addEventListener('click',async e=>{if(tab!=='me')return;const t=e.target;
  if(t.closest('[data-trial]')){t.disabled=true;const {data,error}=await sb.rpc('start_trial');if(error){t.disabled=false;toast(error.message);return}prof.plan='sec';prof.trial_ends_at=data;meRender();toast('Пробният период започна. Секретарят е включен.');return}
+ if(t.closest('[data-install]')){INST.prompt();const r=await INST.userChoice;INST=null;meRender();return}
  if(t.closest('[data-paysoon]')){toast('Плащането с карта се включва в следващите дни. Дотогава всичко работи безплатно.');return}
  if(t.closest('[data-delacc]')){ME.del=true;meRender();setTimeout(()=>$('d_conf')?.focus(),50);return}
  if(t.closest('[data-delno]')){ME.del=false;meRender();return}
@@ -706,6 +717,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-t]')
  const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
  if(error){$('load').textContent='Грешка при зареждане: '+error.message;return}
  if(!p){show('onb');$('f_name').focus();return}
- prof=p;show('shell');render()})();
+ prof=p;const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h))tab=h;show('shell');render()})();
 }
 </script>
