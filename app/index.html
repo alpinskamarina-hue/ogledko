@@ -510,7 +510,7 @@ async function homeRender(){const m=$('main');
  <h3>Първи стъпки</h3><div class="card"><div class="steps" style="margin-top:0">
   ${step(true,'Профилът е създаден')}${step(C.list.length>0,'Добавете първия клиент','cli')}${step(V.list.length>0,'Запишете първия оглед','cal')}
   ${step(P.list.length>0,'Добавете първия имот','obj')}${step(!!(SEC.conv||[]).length,'Първият клиент в Telegram','sec')}${step(!!st.notify_chat_id,'Включете известията в Telegram')}${step(false,'Публикувайте в alo.bg','',1)}</div></div>
- <p class="mute" style="font-size:14px;margin-top:16px">Искате да видите как ще изглежда всичко? <a href="/">Отворете демото</a>.</p>`}
+ <p class="mute" style="font-size:14px;margin-top:16px">Искате да видите как ще изглежда всичко? <a href="/demo/">Отворете демото</a>.</p>`}
 document.addEventListener('click',e=>{if(tab!=='home')return;const t=e.target;let b;
  if(b=t.closest('[data-sh]')){V.open=b.dataset.sh;V.pick=null;V.sheet=false;const v=V.list.find(x=>x.id===V.open);V.day=sod(v.starts_at);V.week=new Date(V.day);tab='cal';render();scrollTo(0,0);return}
  if(b=t.closest('[data-gocli]')){C.open=b.dataset.gocli;C.edit=null;tab='cli';render();scrollTo(0,0);return}

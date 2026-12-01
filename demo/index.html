@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="bg">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Огледко демо</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a shipped product mock-up reviewed section by section
+   IDEA two real phones: the agent's app and a client's Telegram chat with the AI secretary
+   PICTURE the phones themselves, live; this round the CRM screens are the focus
+   COLOUR white ground, ink #0b0b10, signal green #00a862 band behind the phones, mist #eafaf2
+   TYPE Space Grotesk for brand and numbers, Inter for UI
+   LAYOUT laptop: title row, green band with two phones + review notes; phone: switcher, one phone at a time */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e9f3ee);--mute:light-dark(#5b6168,#9fb2a8);--g:#00a862;--gd:light-dark(#007a47,#3fd394);--mist:light-dark(#eafaf2,#0e2419);--line:light-dark(#e4e7ea,#1f3328);--card:light-dark(#ffffff,#0f1d16);--scr:light-dark(#f6f7f8,#0a1510);--warn:#e8590c;--tg:light-dark(#dfe9e3,#0d1f17);--bub:light-dark(#ffffff,#16291f);--me:light-dark(#d9fdd3,#1d4a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{padding-block:28px 22px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+.logo{display:flex;align-items:center;gap:10px;font:700 22px/1 "Space Grotesk",Inter,sans-serif}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--g);display:grid;place-items:center}
+h1{font:500 clamp(30px,4vw,44px)/1.05 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin:14px 0 6px;max-width:18ch}
+header p{margin:0;color:var(--mute);max-width:56ch}
+.ctl{display:flex;gap:10px;flex-wrap:wrap}
+button{font:600 14px Inter,sans-serif;border:0;border-radius:10px;padding:11px 16px;cursor:pointer;min-height:44px}
+.pri{background:var(--g);color:#fff}.pri:hover{background:#00924f}
+.sec{background:var(--mist);color:var(--gd)}
+.band{background:var(--g);padding-block:clamp(24px,4vw,48px)}
+.stage{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr);gap:28px;align-items:start}
+.lab{color:#fff;font:600 13px Inter;margin:0 0 10px 6px;opacity:.9}
+.phone{background:#0b0b10;border-radius:38px;padding:10px;max-width:370px;margin:auto}
+.scr{background:var(--scr);border-radius:30px;height:700px;overflow:hidden;overflow:clip;display:flex;flex-direction:column;position:relative}
+.sb{display:flex;justify-content:space-between;padding:10px 22px 4px;font:600 12px Inter}
+.top{padding:8px 18px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top b{font:700 20px "Space Grotesk",Inter,sans-serif}
+.av{width:32px;height:32px;border-radius:50%;background:var(--mist);color:var(--gd);display:grid;place-items:center;font:700 13px Inter;flex:none}
+.body{flex:1;overflow-y:auto;padding:0 14px 14px}
+.nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--card);padding:6px 4px 10px}
+.nav button{background:none;color:var(--mute);font:500 10.5px Inter;padding:6px 0;min-height:48px;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:8px}
+.nav button svg{width:22px;height:22px}
+.nav button.on{color:var(--gd)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.kpi b{display:block;font:700 24px/1.1 "Space Grotesk",Inter,sans-serif}
+.kpi span{font-size:12px;color:var(--mute)}
+h3{font:600 13px Inter;color:var(--mute);margin:14px 2px 8px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.t{font-weight:600}.s{font-size:13px;color:var(--mute)}
+.chip{display:inline-block;font:600 11px Inter;padding:3px 8px;border-radius:20px;background:var(--mist);color:var(--gd);margin:6px 4px 0 0;white-space:nowrap}
+.chip.w{background:light-dark(#fff1e6,#2a1a0e);color:var(--warn)}
+.chip.n{background:light-dark(#f0f1f3,#1a2620);color:var(--mute)}
+.tag{background:var(--g);color:#fff;font:700 11px Inter;padding:3px 8px;border-radius:20px;white-space:nowrap}
+.hot{border:2px solid var(--g)}
+.back{background:none;color:var(--gd);padding:0;min-height:36px}
+.search{width:100%;font:16px Inter;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:8px}
+.filt{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:0 -14px 6px;padding-inline:14px;scrollbar-width:none}
+.filt button{flex:none;min-height:34px;padding:6px 12px;font-size:13px;border-radius:20px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.filt button.on{background:#0b0b10;color:#fff;border-color:#0b0b10}
+.lead{display:flex;gap:10px;cursor:pointer}
+.funnel{display:flex;height:8px;border-radius:6px;overflow:hidden;margin:6px 0 2px;gap:2px}
+.funnel i{display:block}
+.legend{display:flex;justify-content:space-between;font-size:11px;color:var(--mute)}
+.ch{display:block;width:100%;text-align:left}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.kv span{color:var(--mute)}
+.kv b{font-weight:500;text-align:right}
+.stages{display:flex;flex-wrap:wrap;gap:6px}
+.stages button{min-height:34px;padding:6px 10px;font-size:12px;border-radius:20px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.stages button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.acts button{padding:10px 6px;font-size:13px}
+.msg{font-size:13px;padding:7px 10px;border-radius:12px;background:var(--scr);margin-top:6px;max-width:90%}
+.msg.c{background:var(--me);margin-left:auto}
+.task{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px;cursor:pointer}
+.task:first-of-type{border-top:0}
+.box{width:20px;height:20px;border-radius:6px;border:2px solid var(--g);flex:none;display:grid;place-items:center;color:#fff;font-size:13px}
+.task.done .box{background:var(--g)}
+.task.done span{text-decoration:line-through;color:var(--mute)}
+.add{display:flex;gap:6px;margin-top:8px}
+.add input{flex:1;font:16px Inter;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.add button{min-height:40px;padding:8px 12px}
+.toast{position:absolute;left:12px;right:12px;top:44px;background:#0b0b10;color:#fff;border-radius:14px;padding:12px 14px;font-size:13px;transform:translateY(calc(-100% - 60px));transition:transform .35s;z-index:5}
+.task.sent .box{background:var(--g)}
+.toast.on{transform:none}
+.toast b{color:#5fe0a5}
+.tgtop{background:var(--card);padding:8px 14px 10px;display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+.chat{flex:1;overflow-y:auto;background:var(--tg);padding:12px 10px;display:flex;flex-direction:column;gap:6px}
+.m{max-width:82%;padding:8px 11px;border-radius:14px;font-size:14px;line-height:1.4;background:var(--bub);align-self:flex-start;animation:in .25s}
+.m.me{background:var(--me);align-self:flex-end}
+.m small{display:block;text-align:right;font-size:11px;color:var(--mute);margin-top:2px}
+.m .pc{border-radius:10px;height:110px;margin:-2px -5px 6px}
+.qr{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start;max-width:92%}
+.qr button{background:var(--card);color:var(--gd);border:1px solid var(--g);min-height:36px;padding:6px 12px;font-size:13px}
+.typing{align-self:flex-start;background:var(--bub);border-radius:14px;padding:10px 14px;font-size:13px;color:var(--mute)}
+.inp{background:var(--card);padding:10px 12px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+.empty{text-align:center;color:var(--mute);padding:30px 10px;font-size:14px}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.m{animation:none}.toast{transition:none}}
+.notes{color:#fff;display:flex;flex-direction:column;gap:12px}
+.notes h2{font:500 26px/1.1 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin:24px 0 0}
+.notes ul{margin:0;padding-left:18px;font-size:14px;display:grid;gap:6px}
+.notes .q{background:rgba(0,0,0,.18);border-radius:14px;padding:12px 14px;font-size:14px}
+.foot{max-width:1240px;margin:auto;padding-block:18px 30px;color:var(--mute);font-size:13px}
+.sw{display:none}
+@media(max-width:980px){.stage{grid-template-columns:1fr 1fr}.notes{grid-column:1/-1}}
+@media(max-width:720px){.stage{grid-template-columns:1fr}.sw{display:flex;gap:6px;background:rgba(255,255,255,.18);padding:4px;border-radius:12px;max-width:370px;margin:0 auto 16px}.sw button{flex:1;background:none;color:#fff}.sw button.on{background:#fff;color:var(--gd)}.pane{display:none}.pane.on{display:block}.scr{height:min(700px,78svh)}}
+.tgl{width:46px;height:28px;border-radius:20px;background:var(--line);position:relative;flex:none;min-height:0;padding:0}
+.tgl::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.tgl.on{background:var(--g)}.tgl.on::after{left:21px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--g);display:inline-block;margin-right:6px}
+.dot.off{background:var(--mute)}
+.chl{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.chl:first-of-type{border-top:0}
+.chi{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font:700 12px Inter;flex:none}
+.conv{display:flex;gap:10px;cursor:pointer;align-items:flex-start}
+.conv .pv{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.bm{max-width:84%;padding:7px 10px;border-radius:12px;font-size:13px;line-height:1.4;margin-top:6px;background:var(--scr)}
+.bm.r{margin-left:auto;background:var(--me)}
+.bm i{display:block;font:600 10px Inter;font-style:normal;color:var(--mute);margin-bottom:2px}
+.sys{text-align:center;font-size:12px;color:var(--mute);margin:10px 0 4px}
+.sys span{background:var(--scr);padding:3px 10px;border-radius:20px}
+.draft{border:1px dashed var(--g);border-radius:12px;padding:10px;margin-top:10px;font-size:13px}
+.seg{display:flex;gap:4px;background:var(--scr);padding:3px;border-radius:10px}
+.seg button{flex:1;min-height:34px;padding:6px 8px;font-size:12px;background:none;color:var(--ink);border-radius:8px}
+.seg button.on{background:var(--card);color:var(--gd);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.lgs button{min-height:34px;padding:6px 12px;font-size:12px;border-radius:20px;background:var(--card);color:var(--ink);border:1px solid var(--line);margin:0 4px 6px 0}
+.lgs button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two button{font-size:13px;padding:10px 6px}
+.tbox{background:var(--scr);border-radius:12px;padding:8px;min-height:160px;margin:8px 0}
+.bell{position:relative;background:none;color:var(--ink);min-height:36px;width:36px;padding:0;display:grid;place-items:center;margin-left:auto}
+.bell svg{width:24px;height:24px}
+.bell i{position:absolute;top:2px;right:0;min-width:17px;height:17px;border-radius:9px;background:#e8590c;color:#fff;font:700 10px/17px Inter;font-style:normal;text-align:center;padding:0 4px}
+.bell i:empty{display:none}
+.top .av{margin-left:6px}
+.sum{border:2px solid var(--g)}
+.sum .s{color:var(--ink);font-size:14px;line-height:1.45}
+.nx{background:#0b0b10;color:#fff;border:0}
+.nx .s{color:#c9d1cc}
+.nx .sec{background:rgba(255,255,255,.12);color:#fff}
+.it{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);cursor:pointer;font-size:14px}
+.it:first-of-type{border-top:0}
+.ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;font:700 13px Inter}
+.tl{display:grid;grid-template-columns:46px 1fr;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px;cursor:pointer}
+.tl:first-of-type{border-top:0}
+.tl b{font:600 14px Inter}
+.nt{display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;background:var(--card)}
+.nt.u{background:light-dark(#eefaf4,#10241a)}
+.nt .ud{width:8px;height:8px;border-radius:50%;background:var(--g);flex:none;margin-top:6px}
+.nt:not(.u) .ud{visibility:hidden}
+.nlist{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:10px}
+.nlist .nt:last-child{border-bottom:0}
+button.av{border:0;padding:0;min-height:0;cursor:pointer}
+.bar{height:8px;border-radius:6px;background:var(--scr);overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:var(--g);border-radius:6px}
+.plan{border:1px solid var(--line)}
+.plan.cur{border:2px solid var(--g)}
+.plan .pr{font:700 26px/1 "Space Grotesk",Inter,sans-serif}
+.plan ul{margin:8px 0 0;padding-left:18px;font-size:13px;display:grid;gap:3px}
+.lnk{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px;cursor:pointer;width:100%;background:none;color:var(--ink);min-height:0;border-radius:0;text-align:left;font-weight:400}
+.card .lnk:first-child{border-top:0;padding-top:2px}
+.lnk.red{color:#e8590c}
+.fld{display:block;font-size:12px;color:var(--mute);margin-bottom:8px}
+.fld input{display:block;width:100%;margin-top:3px;font:16px Inter;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.steps{display:flex;gap:6px;margin:6px 0 12px}
+.steps i{flex:1;height:4px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--g)}
+.gbtn{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);margin-bottom:8px}
+.sheetbg{position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:4;display:flex;align-items:flex-end}
+.sheetx{background:var(--card);border-radius:20px 20px 0 0;padding:16px;width:100%}
+</style>
+
+<header class="pad">
+  <div>
+    <div class="logo"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="8" cy="12" r="4.5"/><path d="M12.5 12H21M18 12v3M21 12v2"/></svg></i>Огледко</div>
+    <h1>Огледко: ИИ секретар и CRM за брокери на имоти</h1>
+    <p>Натиснете „Пусни демото“: клиент пише в Telegram, ИИ секретарят отговаря, пита за бюджет и записва оглед в календара. Разгледайте и разделите отдолу: Днес, Секретар, Клиенти, Огледи, Имоти. Профилът е под кръгчето „МП“.</p>
+  </div>
+  <div class="ctl"><button class="sec" onclick="location.href='/login/'">Вход</button><button class="pri" id="play">Пусни демото</button><button class="sec" id="reset">Отначало</button></div>
+</header>
+
+<section class="band pad">
+  <div class="sw" id="sw"><button class="on" data-p="a">Брокер</button><button data-p="c">Клиент</button></div>
+  <div class="stage">
+    <div class="pane on" id="pa">
+      <p class="lab">Приложението на брокера</p>
+      <div class="phone"><div class="scr">
+        <div class="toast" id="toast"></div>
+        <div class="sb"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="top"><b id="ttl">Днес</b><button class="bell" id="bell" aria-label="Известия"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg><i id="bdg"></i></button><button class="av" id="me" aria-label="Профил">МП</button></div>
+        <div class="body" id="app"></div>
+        <nav class="nav" id="nav"></nav>
+      </div></div>
+    </div>
+    <div class="pane" id="pc">
+      <p class="lab">Клиентът в Telegram</p>
+      <div class="phone"><div class="scr">
+        <div class="sb"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="tgtop"><div class="av" style="background:var(--g);color:#fff">МП</div><div><div class="t">Мария Петрова · имоти</div><div class="s">ИИ асистент · онлайн</div></div></div>
+        <div class="chat" id="chat"></div>
+        <div class="inp">Съобщение…</div>
+      </div></div>
+    </div>
+    <div class="notes">
+      <h2>Какво прави Огледко</h2>
+      <ul>
+        <li>ИИ секретар в WhatsApp и Telegram: отговаря на клиентите за секунди, денонощно, на техния език.</li>
+        <li>Пита за бюджет, плащане и срокове, записва оглед в свободен час и взима потвърждение от клиента.</li>
+        <li>Пазарлък, правни въпроси и „обадете ми се“ предава веднага на вас, с готова чернова на отговор.</li>
+        <li>CRM, която се попълва сама: клиенти, етапи, задачи, история на разговорите.</li>
+        <li>Календар на огледите и лист за оглед с подпис на клиента на телефона, PDF за двамата.</li>
+        <li>Имоти и PDF презентация с вашето лого, описание на три езика от ИИ, публикуване в alo.bg и други портали.</li>
+        <li>Известия, тихи часове и сутрешно обобщение: виждате само важното.</li>
+      </ul>
+      <div class="q">Цени: Безплатен план, Старт €15/мес., ИИ секретар €39/мес. с 14 дни безплатно.</div>
+    </div>
+  </div>
+</section>
+<p class="foot pad">Всички имоти, имена, телефони и цени са примерни.</p>
+
+<script>
+{
+const ic={sec:'<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M9 10.5h.01M12 10.5h.01M15 10.5h.01"/>',home:'<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',obj:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h3M13 7h3M8 11h3M13 11h3M10 21v-4h4v4"/>',cli:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.6c2 .8 3.2 2.6 3.6 5.4"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'};
+const svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const grad=(a,b)=>`background:linear-gradient(135deg,${a},${b})`;
+const STAGES=['Нов','Квалифициран','Оглед','Преговори','Сделка','Отказ'];
+const SC={'Нов':'#9aa3ad','Квалифициран':'#4f6bd8','Оглед':'#00a862','Преговори':'#f2a93b','Сделка':'#0b0b10','Отказ':'#e8590c'};
+const objs=[
+ {n:'2-стаен, Бриз',p:'€145 000',g:grad('#7fd1c3','#2a8f9c'),deal:'Продажба',type:'Апартамент',rooms:2,district:'Бриз',area:68,floor:'5/8',addr:'ул. Сирма войвода 14',extra:'изглед към морето, асансьор, паркинг',st:'Активен',code:'OG-101',ph:6},
+ {n:'Студио, Чайка',p:'€450/мес.',g:grad('#f6c177','#e07a5f'),deal:'Наем',type:'Студио',rooms:1,district:'Чайка',area:38,floor:'3/6',addr:'ул. Тодор Каблешков 7',extra:'обзаведено, климатик',st:'Активен',code:'OG-102',ph:5},
+ {n:'3-стаен, Левски',p:'€210 000',g:grad('#a3b8ef','#4f6bd8'),deal:'Продажба',type:'Апартамент',rooms:3,district:'Левски',area:96,floor:'4/7',addr:'бул. Владислав Варненчик 120',extra:'нова сграда, Акт 16',st:'Капаро',code:'OG-103',ph:8},
+ {n:'Къща, Виница',p:'€320 000',g:grad('#b9e08a','#4c9a2a'),deal:'Продажба',type:'Къща',rooms:5,district:'Виница',area:180,floor:'2 етажа',addr:'ул. Черноморска 3',extra:'двор 600 м², гараж',st:'Активен',code:'OG-104',ph:10}];
+const OST={'Активен':'','Капаро':'w','Продаден':'n','Архив':'n'};
+const PORT=[
+ {k:'alo',n:'alo.bg',conn:'ok',how:'Импорт по линк + статуси през API',info:'Свързан · акаунт agency_mp'},
+ {k:'bazar',n:'bazar.bg',conn:'ok',how:'Фийд по линк, нужен е Premium (€14,90/мес.)',info:'Свързан · Premium активен'},
+ {k:'real',n:'Realistimo',conn:'wait',how:'XML фийд, свързват по имейл',info:'Заявката е изпратена на 26 ное, чакаме ID на агенцията'},
+ {k:'imot',n:'imot.bg',conn:'manual',how:'Партньорство в процес',info:'Засега ръчно: копираме готов текст и снимки'},
+ {k:'homes',n:'homes.bg',conn:'manual',how:'Партньорство в процес',info:'Засега ръчно: копираме готов текст и снимки'},
+ {k:'olx',n:'OLX.bg',conn:'no',how:'Няма API за имоти в България',info:'Недостъпно'}];
+const PUB={0:{alo:'ok',bazar:'ok',real:'wait',imot:'manual',homes:'off'},1:{alo:'ok',bazar:'off',real:'wait',imot:'manual',homes:'off'},2:{alo:'ok',bazar:'err',real:'wait',imot:'off',homes:'off'},3:{alo:'ok',bazar:'ok',real:'wait',imot:'manual',homes:'manual'}};
+const PS={ok:['','Публикувано'],err:['w','Грешка'],wait:['n','Чака свързване'],sync:['n','Качва се…'],manual:['w','Ръчно'],off:['n','Изключено']};
+const pubOf=i=>PUB[i]||(PUB[i]={alo:'ok',bazar:'sync',real:'wait',imot:'off',homes:'off'});
+function descOf(o,lg){const R={ru:`${o.type==='Къща'?'Къща':o.rooms+'-комнатная '+o.type.toLowerCase()} ${o.area} м² в районе ${o.district}, Варна. ${o.floor.includes('/')?'Этаж '+o.floor+'. ':''}${o.extra[0].toUpperCase()+o.extra.slice(1)}. ${o.deal==='Наем'?'Сдаётся на долгий срок.':'Документы готовы к сделке.'} Звоните или пишите, покажу в удобное время.`,
+ bg:`${o.type==='Къща'?'Къща':o.rooms+'-стаен апартамент'} ${o.area} м² в кв. ${o.district}, Варна. ${o.floor.includes('/')?'Етаж '+o.floor+'. ':''}${o.deal==='Наем'?'Отдава се дългосрочно.':'Документите са готови за сделка.'} Обадете се или пишете за оглед.`,
+ en:`${o.type==='Къща'?'House':o.rooms+'-room apartment'}, ${o.area} m² in ${o.district}, Varna. ${o.floor.includes('/')?'Floor '+o.floor+'. ':''}${o.deal==='Наем'?'Available for long-term rent.':'Documents ready for sale.'} Call or message to book a viewing.`};return R[lg]}
+const photo=(o,i)=>o.img&&o.img[i]?`background:center/cover url(${o.img[i]})`:o.g.replace('135deg',(135+i*40)+'deg');
+let uid=10;
+const mk=(n,o)=>Object.assign({id:++uid,n,hot:0,tasks:[],note:'',msgs:[]},o);
+const S={tab:'home',ntf:0,nset:0,acc:0,accv:null,ob:null,pdf:0,newo:0,lead:null,f:'Всички',q:'',day:0,sh:null,pick:null,sheet:0,leads:[
+ mk('Георги Иванов',{obj:2,st:'Оглед',b:'до €220 000',pay:'Ипотека, одобрена',when:'1–2 месеца',lang:'BG',src:'alo.bg',ph:'+359 88 555 0142',last:'днес 12:10',tasks:[{t:'Оглед днес в 17:30',d:0},{t:'Изпрати плана на апартамента',d:1}],msgs:[['c','Здравейте, апартаментът в Левски свободен ли е?'],['a','Здравейте! Да, свободен е. Какъв бюджет имате?'],['c','До 220 000, с ипотека.']]}),
+ mk('Anna Schmidt',{obj:1,st:'Квалифициран',b:'€450/мес.',pay:'Наем',when:'от 1 януари',lang:'EN',src:'Realistimo',ph:'+49 151 555 0199',last:'вчера 21:40',tasks:[{t:'Да уточня дали може с куче',d:0}],msgs:[['c','Hi! Is the studio in Chaika still available from January?'],['a','Yes, it is. How long would you like to rent?'],['c','At least 12 months.']]}),
+ mk('Петър Колев',{obj:3,st:'Нов',b:'не е посочен',pay:'—',when:'—',lang:'BG',src:'bazar.bg',ph:'+359 87 555 0177',last:'днес 08:05',msgs:[['c','Колко е квадратурата на двора?'],['a','Дворът е 600 м². Кога бихте искали да го разгледате?']]}),
+ mk('Ирина Соколова',{obj:0,st:'Преговори',b:'до €140 000',pay:'В брой',when:'до март',lang:'RU',src:'alo.bg',ph:'+7 916 555 0123',last:'26 ное',note:'Готова е на €138 000, ако оставят кухнята.',tasks:[{t:'Да питам собственика за кухнята',d:0}],msgs:[['c','Можно ли снизить цену до 138?'],['a','Передала вопрос Марии, она ответит сегодня.']]}),
+ mk('Димитър Стоянов',{obj:2,st:'Сделка',b:'€205 000',pay:'Ипотека',when:'—',lang:'BG',src:'imot.bg (ръчно)',ph:'+359 89 555 0110',last:'20 ное',note:'Предварителният договор е подписан на 20.11.'}),
+ mk('Tom Baker',{obj:3,st:'Отказ',b:'до €250 000',pay:'В брой',when:'—',lang:'EN',src:'alo.bg',ph:'+44 7700 555 012',last:'18 ное',note:'Избра къща в Галата.'})]};
+const DAYS=[['Сб','28 ное'],['Нд','29 ное'],['Пн','30 ное'],['Вт','1 дек'],['Ср','2 дек'],['Чт','3 дек'],['Пт','4 дек']];
+const OFF=[1],HOURS=[10,11,12,13,14,15,16,17,18];
+let sid=5;
+const views=[
+ {id:1,d:0,t:'12:00',lead:14,obj:0,st:'done',conf:'26 ное, 19:02',signed:'12:41',out:'Хареса'},
+ {id:2,d:0,t:'17:30',lead:11,obj:2,st:'ok',conf:'27 ное, 18:15'},
+ {id:3,d:2,t:'11:00',lead:12,obj:1,st:'ok',conf:'27 ное, 21:44'},
+ {id:4,d:2,t:'15:00',lead:13,obj:3,st:'wait'},
+ {id:5,d:4,t:'10:30',lead:14,obj:0,st:'ok',conf:'28 ное, 13:20'}];
+const lead=id=>S.leads.find(l=>l.id===id)||{n:'Клиент',ph:''};
+const dayName=d=>d===0?'Днес':d===2?'Пн, 30 ное':DAYS[d][0]+', '+DAYS[d][1];
+const tabs=[['home','Днес',ic.home],['sec','Секретар',ic.sec],['cli','Клиенти',ic.cli],['cal','Огледи',ic.cal],['obj','Имоти',ic.obj]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2);
+function nav(){$('nav').innerHTML=tabs.map(([k,l,i])=>`<button class="${S.tab===k?'on':''}" data-t="${k}">${svg(i)}${l}</button>`).join('')}
+function leadRow(l){const o=objs[l.obj];const open=l.tasks.filter(t=>!t.d).length;return `<div class="card lead ${l.hot?'hot':''}" data-l="${l.id}"><div class="av" style="background:${SC[l.st]}22;color:${SC[l.st]==='#0b0b10'?'var(--ink)':SC[l.st]}">${esc(ini(l.n))}</div><div style="flex:1"><div class="row"><span class="t">${esc(l.n)}</span>${l.hot?'<span class="tag">Горещ</span>':`<span class="s">${esc(l.last)}</span>`}</div><div class="s">${esc(o.n)} · ${esc(l.b)} · ${esc(l.lang)}</div><span class="chip" style="background:${SC[l.st]}1f;color:${SC[l.st]==='#0b0b10'?'var(--ink)':SC[l.st]}">${l.st}</span>${open?`<span class="chip n">Задачи: ${open}</span>`:''}</div></div>`}
+function crmList(){
+ const L=S.leads.filter(l=>(S.f==='Всички'||l.st===S.f)&&(!S.q||(l.n+' '+objs[l.obj].n).toLowerCase().includes(S.q.toLowerCase())));
+ const tot=S.leads.length;
+ return `<input class="search" id="q" placeholder="Търсене по име или имот" value="${esc(S.q)}"><div class="card"><div class="row"><span class="t">Фуния</span><span class="s">${tot} клиенти</span></div><div class="funnel">${STAGES.map(s=>{const c=S.leads.filter(l=>l.st===s).length;return c?`<i style="flex:${c};background:${SC[s]}" title="${s}"></i>`:''}).join('')}</div><div class="legend"><span>Нови ${S.leads.filter(l=>l.st==='Нов').length}</span><span>В процес ${S.leads.filter(l=>['Квалифициран','Оглед','Преговори'].includes(l.st)).length}</span><span>Сделки ${S.leads.filter(l=>l.st==='Сделка').length}</span></div></div><div class="filt">${['Всички',...STAGES].map(s=>`<button class="${S.f===s?'on':''}" data-f="${s}">${s}${s==='Всички'?'':' '+S.leads.filter(l=>l.st===s).length}</button>`).join('')}</div>${L.length?L.map(leadRow).join(''):'<div class="empty">Никого не намерихме. Опитайте друг етап или име.</div>'}`}
+function crmCard(l){const o=objs[l.obj];
+ return `<button class="back" data-back>← Клиенти</button><div class="row" style="margin:4px 0 10px"><div class="row" style="justify-content:flex-start"><div class="av" style="width:44px;height:44px;font-size:15px">${esc(ini(l.n))}</div><div><div class="t" style="font-size:17px">${esc(l.n)}</div><div class="s">${esc(l.ph)}</div></div></div>${l.hot?'<span class="tag">Горещ</span>':''}</div>
+ <div class="acts"><button class="sec">Обади се</button><button class="sec">Пиши</button><button class="pri">Оглед</button></div>
+ <h3>Етап</h3><div class="stages">${STAGES.map(s=>`<button class="${l.st===s?'on':''}" data-st="${s}">${s}</button>`).join('')}</div>
+ <h3>Какво търси · попълни секретарят</h3><div class="card"><div class="kv"><span>Имот</span><b>${esc(o.n)}, ${esc(o.p)}</b><span>Бюджет</span><b>${esc(l.b)}</b><span>Плащане</span><b>${esc(l.pay)}</b><span>Срокове</span><b>${esc(l.when)}</b><span>Език</span><b>${esc(l.lang)}</b><span>Източник</span><b>${esc(l.src)}</b></div></div>
+ <h3>Задачи</h3><div class="card">${l.tasks.length?l.tasks.map((t,i)=>`<div class="task ${t.d?'done':''}" data-tk="${i}"><div class="box">${t.d?'✓':''}</div><span>${esc(t.t)}</span></div>`).join(''):'<div class="s">Още няма задачи</div>'}<form class="add" id="addt"><input id="tt" placeholder="Нова задача"><button class="pri">+</button></form></div>
+ <h3>Бележка</h3><div class="card"><div class="s" style="color:var(--ink)">${l.note?esc(l.note):'Засега е празно'}</div></div>
+ <h3>Разговор със секретаря</h3><div class="card">${l.msgs.length?l.msgs.map(([w,t])=>`<div class="msg ${w==='c'?'c':''}">${esc(t)}</div>`).join(''):'<div class="s">Клиентът не е дошъл през секретаря</div>'}</div>`}
+const STC={ok:['','Потвърден'],wait:['w','Чака потвърждение'],done:['n','Мина']};
+function shCard(v){const l=lead(v.lead),o=objs[v.obj],c=STC[v.st];return `<div class="card lead slotc" data-sh="${v.id}"><div class="av" style="${o.g};border-radius:10px;width:40px;height:40px"></div><div style="flex:1"><div class="row"><span class="t">${esc(l.n)}</span>${l.hot?'<span class="tag">Горещ</span>':''}</div><div class="s">${esc(o.n)}</div><span class="chip ${c[0]}">${c[1]}</span>${v.signed?'<span class="chip n">Листът е подписан</span>':''}${v.out?`<span class="chip n">${esc(v.out)}</span>`:''}</div></div>`}
+function calRender(a){
+ $('ttl').textContent=S.sheet?'Лист за оглед':S.sh?'Оглед':S.pick?'Запиши клиент':'Огледи';
+ const v=views.find(x=>x.id===S.sh);
+ if(S.sheet&&v){const l=lead(v.lead),o=objs[v.obj];a.innerHTML=`<button class="back" data-bk>← Оглед</button><div class="card" style="font-size:14px"><div class="t" style="margin-bottom:6px">Лист за оглед на имот</div>Аз, <b>${esc(l.n)}</b>, ${esc(dayName(v.d).toLowerCase())} в ${v.t} огледах имота «${esc(o.n)}», ${esc(o.p)}, представен от брокера Мария Петрова. Задължавам се да водя преговори за този имот чрез брокера.</div><h3>Подпис на клиента</h3><canvas id="sig" style="width:100%;height:150px;background:var(--card);border:1px dashed var(--g);border-radius:14px;touch-action:none;display:block"></canvas><div class="btns" style="display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:10px"><button class="sec" data-clr>Изчисти</button><button class="pri" data-sign>Подпиши и изпрати PDF</button></div><div class="s">PDF ще отиде при клиента и при вас по имейл и ще се запази в картата на клиента.</div>`;sigInit();return}
+ if(v){const l=lead(v.lead),o=objs[v.obj],c=STC[v.st];
+  a.innerHTML=`<button class="back" data-bk>← Календар</button><div class="hero" style="${o.g};height:110px;border-radius:14px;margin:4px 0 10px"></div><div class="row"><span class="t" style="font-size:17px">${esc(dayName(v.d))}, ${v.t}</span><span class="chip ${c[0]}">${c[1]}</span></div><div class="s">${esc(o.n)} · ${esc(o.p)} · 45 мин</div>
+  <div class="acts"><button class="sec">Обади се</button><button class="sec" data-tocli="${v.lead}">Клиент</button><button class="sec">Маршрут</button></div>
+  <h3>Клиент</h3><div class="card"><div class="t">${esc(l.n)}</div><div class="s">${esc(l.ph||'')} · ${esc(l.b||'')}</div></div>
+  <h3>Потвърждение от клиента</h3><div class="card">${v.conf?`<div class="t" style="color:var(--gd)">✓ Потвърди ${esc(v.conf)}</div><div class="s">Клиентът натисна „Потвърждавам, гледам имота чрез брокера Мария Петрова“. Записът се пази като доказателство.</div>`:`<div class="t" style="color:var(--warn)">Чакаме отговор от клиента</div><div class="s">Запитването е изпратено в Telegram. Ако няма отговор, секретарят ще напомни след 2 часа.</div>`}</div>
+  <h3>Напомняния към клиента</h3><div class="card">${[['Ден преди, в 10:00',v.st==='done'||v.d<2],['2 часа преди огледа',v.st==='done'],['Адрес и контакт на брокера',v.st==='done'||v.d===0]].map(([t,d])=>`<div class="task ${d?'sent':''}" style="cursor:default"><div class="box">${d?'✓':''}</div><span>${t}</span><span class="s" style="margin-left:auto">${d?'изпратено':'планирано'}</span></div>`).join('')}</div>
+  <h3>Лист за оглед</h3><div class="card">${v.signed?`<div class="t" style="color:var(--gd)">✓ Подписан в ${esc(v.signed)}</div><div class="s">PDF е изпратен на клиента и на вас</div>`:`<button class="pri" style="width:100%" data-sheet>Отвори листа за оглед</button>`}</div>
+  ${v.st!=='wait'?`<h3>Резултат от огледа · обновява CRM</h3><div class="stages">${['Хареса','Мисли','Не става'].map(x=>`<button class="${v.out===x?'on':''}" data-out="${x}">${x}</button>`).join('')}</div>${v.out?`<div class="s" style="margin-top:8px">${v.out==='Хареса'?'Клиентът е преместен в етап «Преговори».':v.out==='Мисли'?'Добавена задача: да се обадя след 2 дни.':'Секретарят ще предложи на клиента подобни имоти.'}</div>`:''}`:''}`;return}
+ if(S.pick){const L=S.leads.filter(l=>!['Сделка','Отказ'].includes(l.st));a.innerHTML=`<button class="back" data-bk>← Календар</button><div class="card"><div class="t">${esc(dayName(S.pick.d))}, ${S.pick.t}</div><div class="s">Изберете клиент. Ще получи запитване за потвърждение.</div></div>`+L.map(l=>`<div class="card lead" data-pick="${l.id}"><div class="av">${esc(ini(l.n))}</div><div style="flex:1"><div class="t">${esc(l.n)}</div><div class="s">${esc(objs[l.obj].n)} · ${esc(l.st)}</div></div></div>`).join('');return}
+ const dv=views.filter(x=>x.d===S.day).sort((x,y)=>x.t.localeCompare(y.t));
+ const strip=`<div class="filt" style="margin-bottom:10px">${DAYS.map(([w,n],i)=>{const c=views.filter(x=>x.d===i).length;return `<button class="${S.day===i?'on':''}" data-day="${i}" style="display:flex;flex-direction:column;align-items:center;min-width:58px;padding:6px 8px;line-height:1.2;border-radius:14px"><span style="font-size:11px;opacity:.75">${w}</span><b style="font:700 16px 'Space Grotesk',Inter,sans-serif">${n.split(' ')[0]}</b><span style="font-size:10px;opacity:.75">${OFF.includes(i)?'почивен':c?c+' огл.':'·'}</span></button>`}).join('')}</div>`;
+ let body;
+ if(OFF.includes(S.day))body=`<div class="empty">Почивен ден. Секретарят не предлага огледи в този ден.</div>`;
+ else body=HOURS.map(h=>{const at=dv.filter(x=>+x.t.split(':')[0]===h);return `<div style="display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:start"><div class="s" style="padding-top:12px;font-variant-numeric:tabular-nums">${h}:00</div><div>${at.length?at.map(x=>`<div class="s" style="margin:2px 0 -4px 2px">${x.t}</div>`+shCard(x)).join(''):`<button data-slot="${h}:00" style="width:100%;text-align:left;background:none;border:1px dashed var(--line);color:var(--mute);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-weight:500;font-size:13px">Свободно · запиши клиент</button>`}</div></div>`}).join('');
+ a.innerHTML=strip+`<div class="row" style="margin:0 2px 8px"><span class="t">${esc(dayName(S.day))}</span><span class="s">${dv.length} огледа.</span></div>`+body+`<h3>Настройки за секретаря</h3><div class="card"><div class="kv"><span>Работно време</span><b>10:00–19:00</b><span>Почивен ден</span><b>Неделя</b><span>Продължителност на огледа</span><b>45 мин</b><span>Време за път</span><b>30 мин</b><span>Google Calendar</span><b style="color:var(--gd)">Свързан</b></div></div>`;
+}
+function sigInit(){const c=$('sig');if(!c)return;const r=c.getBoundingClientRect();c.width=r.width*2;c.height=r.height*2;const x=c.getContext('2d');x.scale(2,2);x.lineWidth=2.2;x.lineCap='round';x.strokeStyle=getComputedStyle(document.body).color;let dn=false;S.drawn=0;
+ const p=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+ c.onpointerdown=e=>{dn=true;const[a,b]=p(e);x.beginPath();x.moveTo(a,b);c.setPointerCapture(e.pointerId)};
+ c.onpointermove=e=>{if(!dn)return;const[a,b]=p(e);x.lineTo(a,b);x.stroke();S.drawn=1};
+ c.onpointerup=()=>{dn=false}}
+function calClick(e){
+ const d=e.target.closest('[data-day]');if(d){S.day=+d.dataset.day;render();return 1}
+ const sh=e.target.closest('[data-sh]');if(sh){S.sh=+sh.dataset.sh;render();$('app').scrollTop=0;return 1}
+ const sl=e.target.closest('[data-slot]');if(sl){S.pick={d:S.day,t:sl.dataset.slot};render();return 1}
+ const pk=e.target.closest('[data-pick]');if(pk&&S.pick){const l=lead(+pk.dataset.pick);views.push({id:++sid,d:S.pick.d,t:S.pick.t,lead:l.id,obj:l.obj,st:'wait'});S.pick=null;render();toast(`<b>Запитването е изпратено</b> · ${esc(l.n)} ще получи съобщение и ще потвърди огледа с едно натискане.`);return 1}
+ if(e.target.closest('[data-bk]')){if(S.sheet)S.sheet=0;else{S.sh=null;S.pick=null}render();return 1}
+ if(e.target.closest('[data-sheet]')){S.sheet=1;render();return 1}
+ if(e.target.closest('[data-clr]')){sigInit();return 1}
+ if(e.target.closest('[data-sign]')){if(!S.drawn){toast('<b>Нужен е подпис</b> · клиентът се подписва с пръст в полето отгоре.');return 1}const v=views.find(x=>x.id===S.sh);const n=new Date();v.signed=n.getHours()+':'+String(n.getMinutes()).padStart(2,'0');S.sheet=0;render();toast('<b>Листът е подписан</b> · PDF е изпратен на клиента и на вас.');return 1}
+ const out=e.target.closest('[data-out]');if(out){const v=views.find(x=>x.id===S.sh);const l=lead(v.lead);v.out=out.dataset.out;v.st='done';if(v.out==='Хареса')l.st='Преговори';if(v.out==='Мисли'&&l.tasks)l.tasks.push({t:'Да се обадя след 2 дни',d:0});if(v.out==='Не става'){l.st='Квалифициран';l.note='Секретарят подбира подобни имоти.'}render();return 1}
+ const tc=e.target.closest('[data-tocli]');if(tc){S.tab='cli';S.lead=+tc.dataset.tocli;S.sh=null;render();return 1}
+}
+function objRender(a){
+ const o=objs[S.ob];
+ $('ttl').textContent=S.pdf?'PDF презентация':S.newo?'Нов имот':o?'Имот':'Имоти';
+ if(S.newo){a.innerHTML=`<button class="back" data-obk>← Имоти</button><form id="nf" class="card" style="display:grid;gap:10px">
+ <label class="s">Снимки<input type="file" id="nfph" accept="image/*" multiple style="display:block;margin-top:4px;font-size:13px"></label><div id="nfprev" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${[['nfd','Сделка','sel',['Продажба','Наем']],['nft','Вид','sel',['Апартамент','Студио','Къща']],['nfr','Стаи','num','2'],['nfa','Площ, м²','num','70'],['nfdi','Квартал','txt','Бриз'],['nff','Этаж','txt','3/8'],['nfp','Цена, €','num','120000'],['nfad','Адрес','txt','ул. ...']].map(([id,l,k,v])=>`<label class="s">${l}${k==='sel'?`<select id="${id}" class="search" style="margin:4px 0 0">${v.map(x=>`<option>${x}</option>`).join('')}</select>`:`<input id="${id}" class="search" style="margin:4px 0 0" ${k==='num'?'inputmode="numeric"':''} value="${esc(v)}">`}</label>`).join('')}</div>
+ <label class="s">Особености<input id="nfe" class="search" style="margin:4px 0 0" value="ремонт, балкон"></label>
+ <button class="pri">Запази, ИИ ще напише описание</button></form>`;return}
+ if(o&&S.pdf){const lg=S.lg||'ru';a.innerHTML=`<button class="back" data-pdfbk>← Имот</button><div class="filt">${[['ru','Руски'],['bg','Български'],['en','English']].map(([k,l])=>`<button class="${lg===k?'on':''}" data-lg="${k}">${l}</button>`).join('')}<button class="${S.noaddr?'on':''}" data-noaddr>Без адрес</button></div>
+ <div style="background:#fff;color:#0b0b10;border-radius:6px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.15);font-size:12px;aspect-ratio:1/1.414;display:flex;flex-direction:column;gap:8px"><div class="row"><b style="font:700 13px 'Space Grotesk',Inter,sans-serif">Мария Петрова · имоти</b><span style="color:#5b6168">${o.code}</span></div><div style="${photo(o,0)};flex:1;border-radius:4px;min-height:90px"></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px">${[1,2,3].map(i=>`<div style="${photo(o,i)};height:40px;border-radius:3px"></div>`).join('')}</div><div class="row"><b style="font-size:14px">${esc(o.n)}</b><b style="font:700 15px 'Space Grotesk',Inter,sans-serif;color:#007a47">${esc(o.p)}</b></div><div style="color:#5b6168">${o.area} м² · ${esc(o.floor)} · ${S.noaddr?'Варна, '+esc(o.district):esc(o.addr)+', Варна'}</div><div style="line-height:1.35">${esc(descOf(o,lg))}</div><div style="border-top:1px solid #e4e7ea;padding-top:6px;color:#5b6168">+359 88 555 0100 · Telegram @mp_imoti</div></div>
+ <div class="btns" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="sec" data-dl>Изтегли PDF</button><button class="pri" data-send>Изпрати на клиента</button></div><div class="s">${S.noaddr?'Без адрес: може да се праща преди огледа, за да не отиде клиентът директно при собственика.':'С адрес: за клиенти, които вече са записани за оглед.'}</div>`;return}
+ if(o){const lg=S.lg||'ru';const L=S.leads.filter(l=>l.obj===S.ob);const V=views.filter(v=>v.obj===S.ob&&v.st!=='done');
+  a.innerHTML=`<button class="back" data-obk>← Имоти</button><div style="display:grid;grid-template-columns:2fr 1fr;grid-template-rows:80px 80px;gap:4px;margin:4px 0 10px"><div style="${photo(o,0)};grid-row:1/3;border-radius:12px 0 0 12px"></div><div style="${photo(o,1)};border-radius:0 12px 0 0"></div><div style="${photo(o,2)};border-radius:0 0 12px 0;display:grid;place-items:center;color:#fff;font-weight:600">${(o.img?o.img.length:o.ph)>3?'+'+((o.img?o.img.length:o.ph)-3)+' снимки':''}</div></div>
+  <div class="row"><span class="t" style="font-size:17px">${esc(o.n)}</span><span class="price" style="font:700 17px 'Space Grotesk',Inter,sans-serif">${esc(o.p)}</span></div><div class="s">${esc(o.code)} · ${esc(o.deal)} · ${esc(o.addr)}</div>
+  <div class="acts"><button class="pri" data-pdf>PDF</button><button class="sec" data-edit>Промени</button><button class="sec" data-pub>Публикуване</button></div>
+  <h3>Статус</h3><div class="stages">${Object.keys(OST).map(s=>`<button class="${o.st===s?'on':''}" data-ost="${s}">${s}</button>`).join('')}</div>
+  <h3 id="pubh">Публикуване в портали</h3><div class="card">${PORT.filter(p=>p.k!=='olx').map(p=>{const s=pubOf(S.ob)[p.k];const c=PS[s];return `<div class="portal" style="display:block"><div class="row"><span style="display:flex;align-items:center;gap:10px"><button data-tog="${p.k}" aria-label="вкл/изкл" style="width:40px;height:24px;min-height:24px;padding:0;border-radius:20px;background:${s==='off'?'var(--line)':'var(--g)'};position:relative"><i style="position:absolute;top:3px;${s==='off'?'left:3px':'right:3px'};width:18px;height:18px;border-radius:50%;background:#fff"></i></button>${p.n}</span><span class="chip ${c[0]}" style="margin:0">${c[1]}</span></div>${s==='ok'?`<div class="s" style="padding:4px 0 0 50px;color:var(--gd)">Отвори обявата · ${120+p.n.length*13} прегледа</div>`:''}${s==='err'?`<div class="s" style="padding:4px 0 0 50px;color:var(--warn)">bazar.bg изисква етажа с число, а имотът е с «4/7». <button class="back" data-fix="${p.k}" style="min-height:24px;font-size:13px">Поправи вместо мен</button></div>`:''}${s==='manual'?`<div class="s" style="padding:4px 0 0 50px">Автоматично публикуване след договор с портала. <button class="back" data-copy="${p.k}" style="min-height:24px;font-size:13px">Копирай текста и снимките</button></div>`:''}${s==='wait'?`<div class="s" style="padding:4px 0 0 50px">${esc(p.info)}</div>`:''}</div>`}).join('')}<button class="pri" style="width:100%;margin-top:10px" data-sync>Обнови навсякъде</button><div class="s" style="margin-top:6px">Последно качване днес в 06:00, следващо утре в 06:00. Цената и статус «Продаден» отиват автоматично във всички портали.</div></div>
+  <h3>Параметри</h3><div class="card"><div class="kv"><span>Вид</span><b>${esc(o.type)}</b><span>Стаи</span><b>${o.rooms}</b><span>Площ</span><b>${o.area} м²</b><span>Этаж</span><b>${esc(o.floor)}</b><span>Квартал</span><b>${esc(o.district)}, Варна</b><span>Особености</span><b>${esc(o.extra)}</b></div></div>
+  <h3>Описание · написа го ИИ</h3><div class="filt">${[['ru','RU'],['bg','BG'],['en','EN']].map(([k,l])=>`<button class="${lg===k?'on':''}" data-lg="${k}">${l}</button>`).join('')}<button data-regen>Пренапиши</button></div><div class="card" style="font-size:14px">${esc(descOf(o,lg))}</div>
+  <h3>Клиенти за имота · ${L.length}</h3>${L.length?L.map(l=>`<div class="card lead" data-ocli="${l.id}"><div class="av">${esc(ini(l.n))}</div><div style="flex:1"><div class="t">${esc(l.n)}</div><div class="s">${esc(l.st)} · ${esc(l.b)}</div></div></div>`).join(''):'<div class="card s">Засега никой</div>'}
+  <h3>Предстоящи огледи · ${V.length}</h3>${V.length?V.map(v=>`<div class="card"><div class="row"><span class="t">${esc(dayName(v.d))}, ${v.t}</span><span class="chip ${STC[v.st][0]}">${STC[v.st][1]}</span></div><div class="s">${esc(lead(v.lead).n)}</div></div>`).join(''):'<div class="card s">Няма планирани</div>'}`;return}
+ if(S.portals){a.innerHTML=`<button class="back" data-obk>← Имоти</button><div class="kpis"><div class="kpi"><b>${Object.values(PUB).reduce((s,x)=>s+Object.values(x).filter(v=>v==='ok').length,0)}</b><span>обяви онлайн</span></div><div class="kpi"><b style="color:var(--warn)">${Object.values(PUB).reduce((s,x)=>s+Object.values(x).filter(v=>v==='err').length,0)}</b><span>грешки</span></div><div class="kpi"><b>06:00</b><span>следв. качване</span></div></div>`+PORT.map(p=>`<div class="card"><div class="row"><span class="t">${p.n}</span><span class="chip ${p.conn==='ok'?'':p.conn==='manual'?'w':'n'}" style="margin:0">${{ok:'Свързан',wait:'Чакаме отговор',manual:'Ръчно',no:'Недостъпно'}[p.conn]}</span></div><div class="s">${esc(p.how)}</div><div class="s" style="color:var(--ink)">${esc(p.info)}</div>${p.k==='bazar'?`<div class="s" style="margin-top:6px">Линк за bazar.bg → Импорт: <span style="font-family:monospace;overflow-wrap:anywhere;color:var(--ink)">ogledko.com/feed/mp-7f3a/bazar.xml</span></div>`:''}${p.k==='alo'?'<button class="sec" style="margin-top:8px;width:100%" data-tst>Провери връзката</button>':''}</div>`).join('')+`<div class="s" style="padding:0 2px">Обявите излизат от акаунтите на брокера. Платените пакети на порталите брокерът плаща директно на тях.</div>`;return}
+ const F=S.of||'Всички';const list=objs.map((x,i)=>[x,i]).filter(([x])=>F==='Всички'||x.deal===F||x.st===F);
+ a.innerHTML=`<div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-bottom:10px"><button class="pri" data-new>+ Нов имот</button><button class="sec" data-portals>Портали</button></div><div class="filt">${['Всички','Продажба','Наем','Капаро','Архив'].map(f=>`<button class="${F===f?'on':''}" data-of="${f}">${f}</button>`).join('')}</div>`+(list.length?list.map(([x,i])=>`<div class="card lead" data-ob="${i}"><div style="${photo(x,0)};width:64px;height:64px;border-radius:10px;flex:none"></div><div style="flex:1"><div class="row"><span class="t">${esc(x.n)}</span><span class="price">${esc(x.p)}</span></div><div class="s">${x.area} м² · ${esc(x.floor)} · ${esc(x.code)}</div><span class="chip ${OST[x.st]}">${x.st}</span><span class="chip n">Клиенти: ${S.leads.filter(l=>l.obj===i).length}</span></div></div>`).join(''):'<div class="empty">Няма имоти с този филтър</div>');
+}
+function objClick(e){
+ const c=s=>e.target.closest(s);
+ if(c('[data-new]')){S.newo=1;render();return 1}
+ const of=c('[data-of]');if(of){S.of=of.dataset.of;render();return 1}
+ const ob=c('[data-ob]');if(ob){S.ob=+ob.dataset.ob;S.lg='ru';render();$('app').scrollTop=0;return 1}
+ if(c('[data-obk]')){S.ob=null;S.newo=0;S.portals=0;render();return 1}
+ if(c('[data-pdfbk]')){S.pdf=0;render();return 1}
+ if(c('[data-pdf]')){S.pdf=1;S.noaddr=1;render();$('app').scrollTop=0;return 1}
+ const lg=c('[data-lg]');if(lg){S.lg=lg.dataset.lg;render();return 1}
+ if(c('[data-noaddr]')){S.noaddr=!S.noaddr;render();return 1}
+ if(c('[data-regen]')){toast('<b>ИИ пренаписа описанието</b> · в истинската услуга всеки път ще има нов вариант.');return 1}
+ if(c('[data-dl]')){toast('<b>PDF е готов</b> · в демото файлът не се изтегля.');return 1}
+ if(c('[data-send]')){toast('<b>Изберете клиент</b> · PDF ще отиде при него в Telegram или WhatsApp от името на брокера.');return 1}
+ if(c('[data-edit]')){toast('Редакцията отваря същата форма като «Нов имот».');return 1}
+ if(c('[data-pub]')){const h=$('pubh');if(h)$('app').scrollTop=h.offsetTop-60;return 1}
+ if(c('[data-portals]')){S.portals=1;render();return 1}
+ if(c('[data-tst]')){toast('<b>alo.bg</b> · връзката работи, 4 обяви са активни.');return 1}
+ const tg=c('[data-tog]');if(tg){const P=pubOf(S.ob),k=tg.dataset.tog;P[k]=P[k]==='off'?(k==='real'?'wait':k==='imot'||k==='homes'?'manual':'sync'):'off';const y=$('app').scrollTop;render();$('app').scrollTop=y;if(P[k]==='sync')setTimeout(()=>{if(P[k]==='sync'){P[k]='ok';const y2=$('app').scrollTop;render();$('app').scrollTop=y2}},1800);return 1}
+ const fx=c('[data-fix]');if(fx){const P=pubOf(S.ob);P[fx.dataset.fix]='sync';const y=$('app').scrollTop;render();$('app').scrollTop=y;toast('<b>Поправено</b> · за bazar.bg подаваме етаж «4», обявата се качва.');setTimeout(()=>{P[fx.dataset.fix]='ok';const y2=$('app').scrollTop;render();$('app').scrollTop=y2},1800);return 1}
+ const cp=c('[data-copy]');if(cp){const o=objs[S.ob];try{navigator.clipboard.writeText(o.n+' · '+o.p+'\n'+descOf(o,'bg')).catch(()=>{})}catch(_){}toast('<b>Текстът на български е копиран</b> · снимките ще се изтеглят като архив. Поставете ги във формата на '+esc(PORT.find(p=>p.k===cp.dataset.copy).n)+'.');return 1}
+ if(c('[data-sync]')){const P=pubOf(S.ob);Object.keys(P).forEach(k=>{if(P[k]==='ok')P[k]='sync'});const y=$('app').scrollTop;render();$('app').scrollTop=y;setTimeout(()=>{Object.keys(P).forEach(k=>{if(P[k]==='sync')P[k]='ok'});const y2=$('app').scrollTop;render();$('app').scrollTop=y2;toast('<b>Обновено</b> · промените отидоха във всички свързани портали.')},1800);return 1}
+ const st=c('[data-ost]');if(st){objs[S.ob].st=st.dataset.ost;render();return 1}
+ const oc=c('[data-ocli]');if(oc){S.tab='cli';S.lead=+oc.dataset.ocli;S.ob=null;render();return 1}
+}
+document.addEventListener('change',e=>{if(e.target.id!=='nfph')return;S.nimg=[];const fs=[...e.target.files].slice(0,10);let n=0;fs.forEach((f,k)=>{const r=new FileReader();r.onload=()=>{S.nimg[k]=r.result;if(++n===fs.length)$('nfprev').innerHTML=S.nimg.map(u=>`<div style="width:52px;height:52px;border-radius:8px;background:center/cover url(${u})"></div>`).join('')};r.readAsDataURL(f)})});
+document.addEventListener('submit',e=>{if(e.target.id!=='nf')return;e.preventDefault();e.stopPropagation();const v=id=>$(id).value.trim();const t=v('nft'),r=+v('nfr')||1,pr=+v('nfp')||0,dl=v('nfd');
+ objs.push({n:(t==='Къща'?'Къща':t==='Студио'?'Студио':r+'-стаен')+', '+(v('nfdi')||'Варна'),p:'€'+pr.toLocaleString('ru-RU')+(dl==='Наем'?'/мес.':''),g:grad('#d4b5f0','#7b4fd8'),deal:dl,type:t,rooms:r,district:v('nfdi')||'Център',area:+v('nfa')||50,floor:v('nff')||'1/1',addr:v('nfad'),extra:v('nfe')||'добро състояние',st:'Активен',code:'OG-'+(101+objs.length),ph:(S.nimg||[]).length||4,img:(S.nimg||[]).length?S.nimg:null});
+ S.nimg=null;S.newo=0;S.ob=objs.length-1;S.lg='ru';render();toast('<b>Имотът е запазен</b> · ИИ написа описание на три езика.')},true);
+const CONV=[
+ {id:1,n:'Ирина Соколова',lead:14,ch:'WhatsApp',obj:0,st:'wait',why:'Пазарлък за цената',last:'12:52',msgs:[['c','Квартира понравилась. Готовы взять за 138 000, если оставят кухню. Продавец согласится?'],['a','Спасибо, Ирина! Вопросы цены решает Мария лично. Я передала ей ваше предложение, она ответит сегодня.'],['s','Предадено на вас: пазарлък за цената']],draft:'Ирина, спасибо за предложение. Я поговорю с продавцом про €138 000 с кухней и вернусь к вам до вечера.'},
+ {id:2,n:'+359 87 555 0163',ch:'WhatsApp',obj:2,st:'wait',why:'Моли да се обадите',last:'11:40',msgs:[['c','Здравейте, може ли да ми се обадите? Искам да питам за ипотека за 3-стайния в Левски.'],['a','Здравейте! Разбира се. Предадох на Мария, тя ще ви се обади днес до 18:00. Удобно ли ви е след 15:00?'],['c','Да, след 15:00.'],['s','Предадено на вас: моли за обаждане след 15:00']],draft:'Обаждане след 15:00, въпрос за ипотека за 3-стайния в Левски.'},
+ {id:3,n:'Петър Колев',lead:13,ch:'WhatsApp',obj:3,st:'ai',last:'10:15',msgs:[['c','Колко е квадратурата на двора?'],['a','Дворът е 600 м², има кладенец и гараж. Кога бихте искали да видите къщата?'],['c','Може би в понеделник.'],['a','Мария е свободна в понеделник в 15:00. Потвърждавате ли огледа?']]},
+ {id:4,n:'Anna Schmidt',lead:12,ch:'Telegram',obj:1,st:'ai',last:'09:30',msgs:[['c','Is a parking place included?'],['a','Yes, one place in the underground garage is included in €450 per month.'],['c','Great, see you on Monday at 11.'],['a','See you on Monday! I will send the exact address on Sunday evening.']]},
+ {id:5,n:'Георги Иванов',lead:11,ch:'WhatsApp',obj:2,st:'done',res:'Оглед днес 17:30',last:'08:20',msgs:[['a','Георги, напомням: днес в 17:30 е огледът на 3-стайния в Левски. Адрес: ул. Студентска 12, вход Б.'],['c','Благодаря, ще бъда.']]},
+ {id:6,n:'+359 88 555 0107',ch:'Telegram',obj:null,st:'done',res:'Не е клиент',last:'07:55',msgs:[['c','Търсите ли брокери на работа?'],['a','Здравейте! Тук отговарям само на въпроси за имоти. Пишете на Мария на имейл, ако искате да се свържете с нея.']]}];
+const SEC={on:1,v:null,tone:'Приятелски',hours:'Винаги',lg:{RU:1,BG:1,EN:1,DE:0,UA:0},
+ ask:[['Бюджет',1],['Плащане: в брой или ипотека',1],['Кога планира да купи или да се нанесе',1],['За наем: деца и домашни любимци',1],['Телефон, ако пишат от портал',1]],
+ esc:[['Пазарлък за цената',1],['Правни въпроси и документи',1],['Оплаквания и недоволство',1],['Молба за обаждане',1],['Клиентът иска жив човек',1]],
+ rul:[['Точен адрес само след потвърден оглед',1],['Записва само в свободни часове от календара',1],['Ако имотът е продаден, предлага подобни',1],['Не обещава отстъпки и срокове за сделка',1]],
+ test:[]};
+const CHC={WhatsApp:'#25d366',Telegram:'#2aabee',Viber:'#7360f2','Портали':'#0b0b10'};
+const CST={ai:['Секретарят води',''],wait:['Чака вас','w'],me:['Вие водите',''],done:['Приключен','n']};
+const box=(on,t,k)=>`<div class="task ${on?'done':''}" ${k}><div class="box">${on?'✓':''}</div><span style="text-decoration:none;color:var(--ink)">${t}</span></div>`;
+function convRow(c){const m=c.msgs.filter(x=>x[0]!=='s').slice(-1)[0];const s=CST[c.st];return `<div class="card conv ${c.st==='wait'?'hot':''}" data-cv="${c.id}"><div class="chi" style="background:${CHC[c.ch]}">${c.ch[0]}</div><div style="flex:1;min-width:0"><div class="row"><span class="t">${esc(c.n)}</span><span class="s">${c.last}</span></div><div class="pv">${m[0]==='c'?'':m[0]==='m'?'Вие: ':'ИИ: '}${esc(m[1])}</div><span class="chip ${s[1]}">${c.why&&c.st==='wait'?esc(c.why):c.res?esc(c.res):s[0]}</span>${c.obj!=null?`<span class="chip n">${esc(objs[c.obj].n)}</span>`:''}</div></div>`}
+function secHome(){const W=CONV.filter(c=>c.st==='wait');const O=CONV.filter(c=>c.st!=='wait');
+ return `<div class="card"><div class="row"><div><div class="t"><span class="dot ${SEC.on?'':'off'}"></span>${SEC.on?'Секретарят работи':'Секретарят е изключен'}</div><div class="s">${SEC.on?'Отговаря вместо вас в WhatsApp и Telegram, '+(SEC.hours==='Винаги'?'денонощно':'когато сте заети'):'На клиентите отговаряте само вие'}</div></div><button class="tgl ${SEC.on?'on':''}" data-son aria-label="Включи секретаря"></button></div></div>
+ <div class="kpis"><div class="kpi"><b>12</b><span>разговора днес</span></div><div class="kpi"><b>8 сек</b><span>среден отговор</span></div><div class="kpi"><b>3</b><span>записани за оглед</span></div></div>
+ ${W.length?`<h3>Чакат вас · ${W.length}</h3>${W.map(convRow).join('')}`:''}
+ <h3>Разговори днес</h3>${O.map(convRow).join('')}
+ <h3>Канали</h3><div class="card">
+ <div class="chl"><div class="chi" style="background:${CHC.WhatsApp}">W</div><div style="flex:1"><div class="t">WhatsApp</div><div class="s">+359 88 555 0100</div></div><span class="chip">свързан</span></div>
+ <div class="chl"><div class="chi" style="background:${CHC.Telegram}">T</div><div style="flex:1"><div class="t">Telegram</div><div class="s">@mp_imoti_bot</div></div><span class="chip">свързан</span></div>
+ <div class="chl"><div class="chi" style="background:${CHC['Портали']}">@</div><div style="flex:1"><div class="t">Запитвания от портали</div><div class="s">имейли от alo.bg и bazar.bg: ИИ пише на клиента сам</div></div><span class="chip">свързано</span></div>
+ <div class="chl"><div class="chi" style="background:${CHC.Viber}">V</div><div style="flex:1"><div class="t">Viber</div><div class="s">популярен в България</div></div><span class="chip n">скоро</span></div></div>
+ <div class="two" style="margin-top:4px"><button class="sec" data-sset>Настройки</button><button class="pri" data-stest>Тествай секретаря</button></div>`}
+function secConv(c){const who={c:esc(c.n),a:'ИИ секретар',m:'Вие'};
+ return `<button class="back" data-sback>← Секретар</button><div class="row" style="margin:4px 0 6px"><div class="row" style="justify-content:flex-start"><div class="chi" style="background:${CHC[c.ch]};width:40px;height:40px">${c.ch[0]}</div><div><div class="t" style="font-size:17px">${esc(c.n)}</div><div class="s">${c.ch}${c.obj!=null?' · '+esc(objs[c.obj].n):''}</div></div></div><span class="chip ${CST[c.st][1]}">${CST[c.st][0]}</span></div>
+ <div class="card">${c.msgs.map(([w,t])=>w==='s'?`<div class="sys"><span>${esc(t)}</span></div>`:`<div class="bm ${w==='c'?'':'r'}"><i>${who[w]}</i>${esc(t)}</div>`).join('')}</div>
+ ${c.st==='wait'&&c.draft?`<div class="draft"><div class="s" style="margin-bottom:4px">${c.why==='Моли да се обадите'?'Задача от ИИ':'Чернова на отговор от ИИ'}</div>${esc(c.draft)}<div class="two" style="margin-top:8px">${c.why==='Моли да се обадите'?`<button class="sec" data-scall>Обади се</button><button class="pri" data-sdone>Готово, обадих се</button>`:`<button class="sec" data-sedit>Промени</button><button class="pri" data-sdraft>Изпрати</button>`}</div></div>`:''}
+ ${c.st!=='done'?`<form class="add" id="sr"><input id="srt" placeholder="${c.st==='me'?'Отговори на клиента':'Пиши сама'}"><button class="pri">Изпрати</button></form>`:''}
+ <div style="margin-top:10px">${c.st==='me'?`<button class="sec" style="width:100%" data-sgive>Върни на секретаря</button>`:c.st==='done'?'':`<button class="sec" style="width:100%" data-stake>Поеми разговора</button>`}</div>
+ ${c.lead?`<button class="back" style="margin-top:6px" data-slead="${c.lead}">Карта на клиента →</button>`:''}`}
+function secSet(){const L=(k,a)=>a.map(([t,on],i)=>box(on,esc(t),`data-sx="${k}:${i}"`)).join('');
+ return `<button class="back" data-sback>← Секретар</button>
+ <h3>Как се представя</h3><div class="card" style="font-size:14px">«${SEC.tone==='Делови'?'Добър ден':'Здравейте'}! Аз съм ИИ асистентът на брокера Мария Петрова. Ще отговоря на въпросите ви и ще ви запиша за оглед.»<div class="s" style="margin-top:6px">Секретарят винаги казва честно, че е ИИ.</div></div>
+ <h3>Тон</h3><div class="seg">${['Приятелски','Делови'].map(t=>`<button class="${SEC.tone===t?'on':''}" data-stone="${t}">${t}</button>`).join('')}</div>
+ <h3>Кога отговаря</h3><div class="seg">${['Винаги','Когато съм заета'].map(t=>`<button class="${SEC.hours===t?'on':''}" data-shr="${t}">${t}</button>`).join('')}</div>
+ <div class="s" style="margin:6px 2px 0">${SEC.hours==='Винаги'?'Отговаря на всяко съобщение за секунди, денем и нощем.':'Отговаря нощем, в почивните дни, по време на огледи и ако не сте отговорили до 5 минути.'}</div>
+ <h3>Езици</h3><div class="lgs">${Object.keys(SEC.lg).map(k=>`<button class="${SEC.lg[k]?'on':''}" data-slg="${k}">${k}</button>`).join('')}</div><div class="s" style="margin:0 2px">Отговаря на езика на клиента. На останалите пише на български.</div>
+ <h3>Какво пита клиента</h3><div class="card">${L('ask',SEC.ask)}</div>
+ <h3>Винаги предава на вас</h3><div class="card">${L('esc',SEC.esc)}</div>
+ <h3>Правила</h3><div class="card">${L('rul',SEC.rul)}</div>
+ <h3>Какво знае секретарят</h3><div class="card"><div class="kv"><span>Имоти</span><b>${objs.length} активни, цени, описания</b><span>Календар</span><b>свободни часове</b><span>Вашите отговори</span><b>комисиона, документи, ипотека</b></div></div>`}
+function secTest(){return `<button class="back" data-sback>← Секретар</button><div class="s" style="margin:4px 2px">Пишете като клиент, който пита за «${esc(objs[0].n)}». Това е тест, нищо не отива при клиенти.</div>
+ <div class="tbox" id="tbox">${SEC.test.length?SEC.test.map(([w,t])=>w==='s'?`<div class="sys"><span>${esc(t)}</span></div>`:`<div class="bm ${w==='c'?'':'r'}" style="background:${w==='c'?'var(--card)':'var(--me)'}"><i>${w==='c'?'Клиент (вие)':'ИИ секретар'}</i>${esc(t)}</div>`).join(''):'<div class="empty" style="padding:50px 10px">Започнете с въпрос или натиснете подсказка отдолу</div>'}</div>
+ <div class="lgs">${['Колко струва?','Може ли по-евтино?','Какъв е адресът?','Искам оглед','Is it still available?'].map(t=>`<button data-sq="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+ <form class="add" id="st"><input id="stt" placeholder="Съобщение на клиента"><button class="pri">Изпрати</button></form>
+ ${SEC.test.length?`<button class="back" data-sclr>Изчисти теста</button>`:''}`}
+function secReply(q){const o=objs[0],s=q.toLowerCase(),lat=!/[а-яё]/i.test(q)&&/[a-z]/i.test(q),hi=SEC.test.filter(x=>x[0]==='a').length?'':(SEC.tone==='Делови'?'Добър ден! ':'Здравейте! ');
+ const E=n=>SEC.esc[n][1];
+ if(lat&&SEC.lg.EN){if(/price|cost|how much/.test(s))return['a',`The ${o.rooms}-room flat in ${o.district} is ${o.p}. What budget do you have in mind?`];if(/address|where/.test(s))return['a','I will send the exact address once the viewing is confirmed. It is in Briz, a 5-minute walk to the sea.'];return['a',`Hi! Yes, the ${o.rooms}-room flat in ${o.district} is available, ${o.p}. Would you like to see it on Monday?`]}
+ if(lat)return['a','Здравейте! Моля, пишете ми на български. (Английският е изключен в настройките.)'];
+ if(/евтин|отстъп|пазар|намал|по-малко/.test(s))return E(0)?['a',hi+'Цената Мария обсъжда лично. Ще ѝ предам предложението ви, тя ще отговори днес. Каква сума бихте предложили?','esc']:['a',hi+'Цената е окончателна, но можете да я обсъдите с Мария на огледа.'];
+ if(/адрес|къде се нам|улица/.test(s))return SEC.rul[0][1]?['a',hi+'Квартал Бриз, на 5 минути пеша от морето. Точния адрес ще изпратя, щом потвърдим огледа.']:['a',hi+'ул. Примерна 7, кв. Бриз.'];
+ if(/оглед|видя|разгледа|кога|среща/.test(s))return['a',hi+'Мария е свободна в понеделник в 10:00, 13:00 и 16:00. Кой час ви е удобен?'];
+ if(/колко|цена|струва/.test(s))return['a',hi+`${o.n}: ${o.area} м², етаж ${o.floor}, цена ${o.p}.${SEC.ask[0][1]?' Какъв бюджет имате?':''}${SEC.ask[1][1]?' Плащане в брой или с ипотека?':''}`];
+ if(/ипотек|кредит/.test(s))return['a',hi+'Да, апартаментът е подходящ за ипотека, документите са готови. Мария ще ви препоръча доверен кредитен консултант.'];
+ if(/обад|звън|човек/.test(s))return['a',hi+'Разбира се, предадох на Мария, тя ще ви се обади днес. Кога ви е удобно?','esc'];
+ if(/юрист|договор|нотари|документ/.test(s))return E(1)?['a',hi+'По-добре е да го обсъдите с Мария, предадох ѝ въпроса.','esc']:['a',hi+'Документите са готови за сделка, нотариусът е по избор на купувача.'];
+ return['a',hi+'Ще уточня с Мария и ще ви отговоря. Засега мога да ви кажа за цената и квартала или да ви запиша за оглед.']}
+function secTestSend(t){if(!t)return;SEC.test.push(['c',t]);render();setTimeout(()=>{const r=secReply(t);SEC.test.push(['a',r[1]]);if(r[2])SEC.test.push(['s','В истински разговор това щеше да отиде при вас в «Чакат вас»']);render();const b=$('tbox');if(b)b.scrollIntoView({block:'end'})},600)}
+function secRender(a){$('ttl').textContent=SEC.v==='set'?'Настройки на секретаря':SEC.v==='test'?'Тест':'Секретар';const c=CONV.find(x=>x.id===SEC.v);a.innerHTML=c?secConv(c):SEC.v==='set'?secSet():SEC.v==='test'?secTest():secHome()}
+function secClick(e){const c=s=>e.target.closest(s);const cv=CONV.find(x=>x.id===SEC.v);const keep=()=>{const y=$('app').scrollTop;render();$('app').scrollTop=y};
+ if(c('[data-son]')){SEC.on=!SEC.on;keep();toast(SEC.on?'<b>Секретарят е включен</b> · отново отговаря на клиентите.':'<b>Секретарят е изключен</b> · новите съобщения чакат вашия отговор.');return 1}
+ const r=c('[data-cv]');if(r){SEC.v=+r.dataset.cv;render();$('app').scrollTop=0;return 1}
+ if(c('[data-sback]')){SEC.v=null;render();return 1}
+ if(c('[data-sset]')){SEC.v='set';render();$('app').scrollTop=0;return 1}
+ if(c('[data-stest]')){SEC.v='test';render();$('app').scrollTop=0;return 1}
+ if(c('[data-stake]')&&cv){cv.st='me';cv.msgs.push(['s','Поехте разговора. Секретарят мълчи']);keep();return 1}
+ if(c('[data-sgive]')&&cv){cv.st='ai';cv.msgs.push(['s','Разговорът отново се води от секретаря']);keep();return 1}
+ if(c('[data-sdraft]')&&cv){cv.msgs.push(['m',cv.draft]);cv.st='me';keep();toast('<b>Изпратено</b> · '+esc(cv.n)+' ще получи отговор в '+cv.ch+'.');return 1}
+ if(c('[data-sedit]')&&cv){const i=$('srt');i.value=cv.draft;i.focus();return 1}
+ if(c('[data-scall]')){toast('<b>Обаждане</b> · в работната версия ще се отвори телефонът.');return 1}
+ if(c('[data-sdone]')&&cv){cv.st='done';cv.res='Обаждането е направено';cv.msgs.push(['s','Обадихте се на клиента']);keep();return 1}
+ const ld=c('[data-slead]');if(ld){S.tab='cli';S.lead=+ld.dataset.slead;SEC.v=null;render();return 1}
+ const tn=c('[data-stone]');if(tn){SEC.tone=tn.dataset.stone;keep();return 1}
+ const hr=c('[data-shr]');if(hr){SEC.hours=hr.dataset.shr;keep();return 1}
+ const lg=c('[data-slg]');if(lg){const k=lg.dataset.slg;if(k==='BG'){toast('<b>Български</b> не може да се изключи: това е езикът на порталите.');return 1}SEC.lg[k]=SEC.lg[k]?0:1;keep();return 1}
+ const sx=c('[data-sx]');if(sx){const[k,i]=sx.dataset.sx.split(':');SEC[k][+i][1]=SEC[k][+i][1]?0:1;keep();return 1}
+ const sq=c('[data-sq]');if(sq){secTestSend(sq.dataset.sq);return 1}
+ if(c('[data-sclr]')){SEC.test=[];render();return 1}
+}
+document.addEventListener('submit',e=>{if(e.target.id==='sr'){e.preventDefault();e.stopPropagation();const cv=CONV.find(x=>x.id===SEC.v),v=$('srt').value.trim();if(cv&&v){if(cv.st!=='me')cv.msgs.push(['s','Поехте разговора. Секретарят мълчи']);cv.msgs.push(['m',v]);cv.st='me';render()}}
+ if(e.target.id==='st'){e.preventDefault();e.stopPropagation();secTestSend($('stt').value.trim())}},true);
+const NIC={wait:['!','#fff1e6','#e8590c'],lead:['+','#e9f8f0','#00a862'],cal:['✓','#e9f8f0','#00a862'],err:['!','#fff1e6','#e8590c'],exp:['⏱','#f0f1f3','#5b6670'],sum:['☀','#eef1fb','#4f6bd8'],sig:['✍','#e9f8f0','#00a862']};
+let nid=7;
+const NTF=[
+ {id:1,k:'wait',t:'Чака вас: пазарлък',s:'Ирина Соколова предлага €138 000, ако оставят кухнята',time:'12:52',u:1,go:{tab:'sec',cv:1}},
+ {id:2,k:'sig',t:'Листът за оглед е подписан',s:'Ирина Соколова, 2-стаен, Бриз. Резултат: хареса',time:'12:41',u:1,go:{tab:'cal',sh:1,d:0}},
+ {id:3,k:'wait',t:'Моли да се обадите',s:'+359 87 555 0163, след 15:00, въпрос за ипотека',time:'11:40',u:1,go:{tab:'sec',cv:2}},
+ {id:4,k:'err',t:'Грешка в bazar.bg',s:'3-стаен, Левски: порталът не прие етажа. Поправя се с един бутон',time:'10:02',u:0,go:{tab:'obj',ob:2}},
+ {id:5,k:'sum',t:'Сутрешно обобщение',s:'Днес 2 огледа и 4 задачи. През нощта секретарят отговори на 5 клиенти',time:'08:30',u:0,go:{tab:'home'}},
+ {id:6,k:'cal',t:'Огледът е потвърден',s:'Anna Schmidt, студио Чайка, пн 30 ноември в 11:00',time:'вчера',u:0,go:{tab:'cal',sh:3,d:2}},
+ {id:7,k:'exp',t:'Обявата изтича',s:'alo.bg: «Къща, Виница» ще бъде свалена след 3 дни',time:'вчера',u:0,go:{tab:'obj',ob:3}}];
+const NS={push:1,tg:1,mail:0,quiet:1,ty:[['«Чакат вас»: пазарлък, обаждания, оплаквания','веднага, дори в тихите часове',1],['Нов клиент','веднага',1],['Оглед потвърден или отменен','веднага',1],['Напомняне за оглед','1 час преди',1],['Грешки в порталите','веднага',1],['Обявата скоро ще бъде свалена','3 дни преди',1],['Сутрешно обобщение','всеки ден в 08:30',1]]};
+let renew=0;
+const ico=k=>{const c=NIC[k];return `<div class="ico" style="background:light-dark(${c[1]},#1a2620);color:${c[2]}">${c[0]}</div>`};
+function homeRender(a){const W=CONV.filter(c=>c.st==='wait');const err=Object.values(PUB[2]).includes('err');
+ const T=[];S.leads.forEach(l=>l.tasks.forEach((t,i)=>{if(!/^Оглед/.test(t.t))T.push({l,t,i})}));T.sort((x,y)=>x.t.d-y.t.d);
+ const V=views.filter(v=>v.d===0).sort((x,y)=>x.t.localeCompare(y.t));const nx=V.find(v=>v.st!=='done');
+ const nW=W.length+(err?1:0)+(renew?0:1);
+ a.innerHTML=`<div style="margin:0 2px 10px"><div class="t" style="font:600 18px 'Space Grotesk',Inter,sans-serif">Добър ден, Мария</div><div class="s">Събота, 28 ноември</div></div>
+ <div class="card sum">${SEC.on?`<div class="row" style="margin-bottom:4px"><span class="t">Докато бяхте заети</span><span class="chip" style="margin:0">ИИ</span></div><div class="s">Секретарят отговори на 12 клиенти и записа 3 за оглед. ${W.length?`${W.length===1?'Един въпрос чака':W.length+' въпроса чакат'} вас: ${W.map(c=>c.why==='Пазарлък за цената'?'пазарлъка на Ирина':c.why==='Моли да се обадите'?'обаждане за ипотека':esc(c.why.toLowerCase())).join(' и ')}.`:'Всички въпроси са приключени.'}</div>`:`<div class="t">Секретарят е изключен</div><div class="s">Новите съобщения от клиенти чакат вашия отговор.</div><button class="pri" style="margin-top:8px;width:100%" data-hsec>Включи</button>`}</div>
+ ${nx?`<div class="card nx"><div class="s">Следващ оглед · след 2 ч 10 мин</div><div class="row" style="margin:4px 0"><span class="t" style="font:600 22px 'Space Grotesk',Inter,sans-serif">${nx.t}</span><span class="chip" style="margin:0;background:rgba(95,224,165,.18);color:#5fe0a5">${STC[nx.st][1]}</span></div><div>${esc(lead(nx.lead).n)} · ${esc(objs[nx.obj].n)}</div><div class="s">${esc(objs[nx.obj].addr||'')}${nx.st==='ok'?' · напомнянето до клиента ще отиде час преди':''}</div><div class="two" style="margin-top:10px"><button class="sec" data-hroute>Маршрут</button><button class="sec" data-hsh="${nx.id}">Отвори огледа</button></div></div>`:''}
+ ${nW?`<h3>Чакат вас · ${nW}</h3><div class="card">${W.map(c=>`<div class="it" data-hcv="${c.id}">${ico('wait')}<div style="flex:1;min-width:0"><div class="t">${esc(c.why)}</div><div class="s">${esc(c.n)}</div></div><span class="s">${c.last}</span></div>`).join('')}${err?`<div class="it" data-hob="2">${ico('err')}<div style="flex:1"><div class="t">Грешка в bazar.bg</div><div class="s">3-стаен, Левски</div></div><span class="s">›</span></div>`:''}${renew?'':`<div class="it">${ico('exp')}<div style="flex:1"><div class="t">alo.bg ще свали «Къща, Виница»</div><div class="s">след 3 дни</div></div><button class="pri" style="min-height:34px;padding:6px 12px;font-size:13px" data-hrenew>Поднови</button></div>`}</div>`:''}
+ <h3>План за деня</h3><div class="card">${V.map(v=>`<div class="tl" data-hsh="${v.id}"><b>${v.t}</b><div><div>Оглед · ${esc(lead(v.lead).n)}</div><div class="s">${esc(objs[v.obj].n)} · ${v.st==='done'?'мина, листът е подписан в '+v.signed:STC[v.st][1].toLowerCase()}</div></div></div>`).join('')}<div class="tl"><b>19:00</b><div><div>Обаждане за ипотека</div><div class="s">+359 87 555 0163 помоли след 15:00</div></div></div></div>
+ <h3>Задачи · ${T.filter(x=>!x.t.d).length}</h3><div class="card">${T.map(x=>`<div class="task ${x.t.d?'done':''}" data-ht="${x.l.id}:${x.i}"><div class="box">${x.t.d?'✓':''}</div><span style="flex:1">${esc(x.t.t)}<br><small class="s" style="text-decoration:none">${esc(x.l.n)}</small></span></div>`).join('')}</div>
+ <h3>Тази седмица</h3><div class="kpis"><div class="kpi"><b>${8+S.leads.filter(l=>l.hot).length}</b><span>нови клиенти</span></div><div class="kpi"><b>${views.length+3}</b><span>огледа</span></div><div class="kpi"><b>1</b><span>сделка</span></div></div>`}
+function ntfRender(a){$('ttl').textContent=S.nset?'Известия: настройки':'Известия';
+ if(S.nset){a.innerHTML=`<button class="back" data-nback>← Известия</button>
+ <h3>Къде да изпращаме</h3><div class="card">${[['push','Push в приложението','на телефона'],['tg','Telegram','ботът @ogledko_bot ви пише лично'],['mail','Email','maria@primer.bg']].map(([k,t,s])=>`<div class="chl"><div style="flex:1"><div class="t">${t}</div><div class="s">${s}</div></div><button class="tgl ${NS[k]?'on':''}" data-nch="${k}" aria-label="${t}"></button></div>`).join('')}</div>
+ <h3>За какво да известяваме</h3><div class="card">${NS.ty.map(([t,s,on],i)=>`<div class="chl"><div style="flex:1"><div class="t" style="font-weight:500">${t}</div><div class="s">${s}</div></div><button class="tgl ${on?'on':''}" data-nty="${i}" aria-label="${t}" ${i===0?'disabled style="opacity:.55"':''}></button></div>`).join('')}</div>
+ <h3>Тихи часове</h3><div class="seg">${[[0,'Изключени'],[1,'22:00–08:00']].map(([v,t])=>`<button class="${NS.quiet===v?'on':''}" data-nq="${v}">${t}</button>`).join('')}</div>
+ <div class="s" style="margin:6px 2px 0">${NS.quiet?'През нощта телефонът мълчи. «Чакат вас» и отменените огледи идват винаги, останалото събираме в сутрешното обобщение.':'Известията идват по всяко време.'}</div>`;return}
+ const u=NTF.filter(n=>n.u).length;
+ a.innerHTML=`<div class="row" style="margin-bottom:8px"><button class="back" data-nclose>← Назад</button><span>${u?`<button class="back" data-nall>Маркирай всички като прочетени</button>`:''}</span></div>
+ <h3>Днес</h3><div class="nlist">${NTF.filter(n=>n.time!=='вчера').map(nrow).join('')}</div>
+ <h3>Вчера</h3><div class="nlist">${NTF.filter(n=>n.time==='вчера').map(nrow).join('')}</div>
+ <button class="sec" style="width:100%" data-nset>Настройки на известията</button>`}
+const nrow=n=>`<div class="nt ${n.u?'u':''}" data-nt="${n.id}"><span class="ud"></span>${ico(n.k)}<div style="flex:1;min-width:0"><div class="row"><span class="t" style="font-size:14px">${esc(n.t)}</span><span class="s">${n.time}</span></div><div class="s">${esc(n.s)}</div></div></div>`;
+function badge(){const u=NTF.filter(n=>n.u).length;$('bdg').textContent=u||''}
+function go(g){S.acc=0;S.accv=null;S.ntf=0;S.nset=0;S.tab=g.tab;S.lead=null;S.sh=null;S.ob=null;S.portals=0;SEC.v=null;if(g.cv)SEC.v=g.cv;if(g.sh){S.day=g.d;S.sh=g.sh}if(g.ob!=null)S.ob=g.ob;if(g.lead)S.lead=g.lead;render();$('app').scrollTop=0}
+function homeClick(e){const c=s=>e.target.closest(s);const keep=()=>{const y=$('app').scrollTop;render();$('app').scrollTop=y};
+ if(S.ntf){
+  if(c('[data-nclose]')){S.ntf=0;render();return 1}
+  if(c('[data-nall]')){NTF.forEach(n=>n.u=0);keep();return 1}
+  if(c('[data-nset]')){S.nset=1;render();$('app').scrollTop=0;return 1}
+  if(c('[data-nback]')){S.nset=0;render();return 1}
+  const ch=c('[data-nch]');if(ch){const k=ch.dataset.nch;NS[k]=NS[k]?0:1;if(!NS.push&&!NS.tg&&!NS.mail){NS[k]=1;toast('<b>Нужен е поне един канал</b>, иначе ще изпуснете клиенти.')}keep();return 1}
+  const ty=c('[data-nty]');if(ty){if(ty.disabled)return 1;const i=+ty.dataset.nty;NS.ty[i][2]=NS.ty[i][2]?0:1;keep();return 1}
+  const q=c('[data-nq]');if(q){NS.quiet=+q.dataset.nq;keep();return 1}
+  const n=c('[data-nt]');if(n){const x=NTF.find(z=>z.id===+n.dataset.nt);x.u=0;go(x.go);return 1}
+  return 1}
+ if(S.tab!=='home')return 0;
+ if(c('[data-hsec]')){SEC.on=1;render();toast('<b>Секретарят е включен</b>');return 1}
+ if(c('[data-hroute]')){toast('<b>Маршрут</b> · в работната версия ще се отвори Google Maps.');return 1}
+ const sh=c('[data-hsh]');if(sh){const v=views.find(x=>x.id===+sh.dataset.hsh);go({tab:'cal',sh:v.id,d:v.d});return 1}
+ const cv=c('[data-hcv]');if(cv){go({tab:'sec',cv:+cv.dataset.hcv});return 1}
+ const ob=c('[data-hob]');if(ob){go({tab:'obj',ob:+ob.dataset.hob});return 1}
+ if(c('[data-hrenew]')){renew=1;const n=NTF.find(z=>z.k==='exp');if(n)n.u=0;keep();toast('<b>alo.bg</b> · «Къща, Виница» е подновена с още 30 дни.');return 1}
+ const ht=c('[data-ht]');if(ht){const[l,i]=ht.dataset.ht.split(':');const t=lead(+l).tasks[+i];t.d=t.d?0:1;keep();return 1}
+ return 0}
+function ntfPush(k,t,s,g){NTF.unshift({id:++nid,k,t,s,time:now(),u:1,go:g,hot:1});badge()}
+const PLANS=[
+ {k:'free',n:'Безплатен',p:'€0',f:['До 10 имота','PDF презентация и лист за оглед','Базова CRM','Публикуване в alo.bg']},
+ {k:'start',n:'Старт',p:'€15',f:['Всичко от безплатния','Имоти без лимит','Всички свързани портали','ИИ пише и превежда описанията']},
+ {k:'sec',n:'ИИ секретар',p:'€39',f:['Всичко от «Старт»','Номер в WhatsApp и Telegram бот','Отговор до клиента до минута, на неговия език','Записване за оглед, CRM се попълва сама'],tag:'14 дни безплатно'},
+ {k:'ag',n:'Агенция',p:'от €29',per:'на брокер',f:['Секретар за целия екип','Разпределяне на клиенти','Отчети за ръководителя'],soon:1}];
+const ACC={plan:'sec',next:'28 декември',lang:'BG',reg:1,down:null,
+ inv:[['28 ное 2026','ИИ секретар','€39','0000000012'],['28 окт 2026','ИИ секретар','€39','0000000007'],['14 окт 2026','Пробен период','€0','—']]};
+const plan=()=>PLANS.find(p=>p.k===ACC.plan);
+function accHome(){const P=plan();const used=312,lim=600;
+ return `<button class="back" data-aclose>← Назад</button>
+ <div class="card"><div class="row" style="justify-content:flex-start;gap:12px"><div class="av" style="width:52px;height:52px;font-size:18px;background:var(--g);color:#fff">МП</div><div style="flex:1"><div class="t" style="font-size:17px">Мария Петрова</div><div class="s">Частен брокер · Варна</div><div class="s">+359 88 555 0100 · maria@primer.bg</div></div></div><button class="lnk" style="margin-top:8px" data-aprof><span>Профил, лого и контакти в PDF</span><span class="s">›</span></button></div>
+ <h3>План</h3><div class="card plan cur"><div class="row"><span class="t" style="font-size:16px">${P.n}</span><span class="pr" style="font-size:20px">${P.p}<small class="s" style="font:400 13px Inter">${P.k==='free'?'':'/мес.'}</small></span></div>
+ <div class="s" style="margin-top:4px">${ACC.down?`От ${ACC.next} преминавате на «${esc(PLANS.find(p=>p.k===ACC.down).n)}». Дотогава всичко работи както сега.`:P.k==='free'?'Без плащане':'Следващо плащане '+ACC.next+', '+P.p}</div>
+ ${P.k==='sec'?`<div style="margin-top:10px;font-size:13px"><div class="row"><span>Разговори на секретаря този месец</span><b style="white-space:nowrap">${used} от ${lim}</b></div><div class="bar"><i style="width:${used/lim*100}%"></i></div><div class="s">При 80% ще предупредим предварително. Над лимита секретарят няма да спре, просто ще предложим следваща стъпка.</div></div>`:''}
+ <div class="two" style="margin-top:10px"><button class="sec" data-aplans>Смени плана</button><button class="sec" data-ainv>Фактури</button></div></div>
+ <h3>Плащане</h3><div class="card"><div class="lnk" style="cursor:default"><span><b style="font-weight:600">Visa •••• 4242</b><br><span class="s">до 08/29</span></span><button class="back" data-acard>Промени</button></div><div class="lnk" style="cursor:default"><span>Фактури на фирма<br><span class="s">${ACC.firm?esc(ACC.firm):'Не е посочено, фактурите са на ваше име'}</span></span><button class="back" data-afirm>${ACC.firm?'Промени':'Посочи'}</button></div></div>
+ <h3>Приложение</h3><div class="card"><div class="lnk" style="cursor:default"><span>Език на интерфейса</span><div class="seg" style="width:150px">${['BG','RU','EN'].map(l=>`<button class="${ACC.lang===l?'on':''}" data-alang="${l}">${l}</button>`).join('')}</div></div><button class="lnk" data-ago="obj"><span>Портали и ключове</span><span class="s">›</span></button><button class="lnk" data-ago="sec"><span>Секретар, номер в WhatsApp</span><span class="s">›</span></button><button class="lnk" data-ago="ntf"><span>Известия</span><span class="s">›</span></button></div>
+ <h3>Данни</h3><div class="card"><div class="lnk" style="cursor:default"><span>Договор за обработка на данни (GDPR)<br><span class="s">подписан на 14 октомври 2026</span></span><button class="back" data-adpa>PDF</button></div><button class="lnk" data-aexp><span>Експорт на клиенти и имоти в Excel</span><span class="s">›</span></button><button class="lnk red" data-adel><span>Изтрий профила</span><span></span></button></div>
+ <button class="sec" style="width:100%;margin:4px 0 8px" data-areg>Как изглежда регистрацията</button><button class="back" style="width:100%" data-aout>Изход</button>`}
+function accPlans(){return `<button class="back" data-aback>← Профил</button><div class="s" style="margin:4px 2px 10px">На порталите плащате сами, ако вземате платени пакети. На нас само за услугата. Можете да се откажете по всяко време.</div>
+ ${PLANS.map(p=>`<div class="card plan ${p.k===ACC.plan?'cur':''}" style="${p.soon?'opacity:.65':''}"><div class="row"><span class="t" style="font-size:16px">${p.n}</span>${p.k===ACC.plan?'<span class="tag">Вашият план</span>':p.tag?`<span class="chip" style="margin:0">${p.tag}</span>`:p.soon?'<span class="chip n" style="margin:0">скоро</span>':''}</div><div style="margin-top:6px"><span class="pr">${p.p}</span> <span class="s">${p.k==='free'?'завинаги':(p.per?p.per+' ':'')+'на месец'}</span></div><ul>${p.f.map(x=>`<li>${x}</li>`).join('')}</ul>${p.k!==ACC.plan&&!p.soon?`<button class="${PLANS.indexOf(p)>PLANS.findIndex(x=>x.k===ACC.plan)?'pri':'sec'}" style="width:100%;margin-top:10px" data-apick="${p.k}">${PLANS.indexOf(p)>PLANS.findIndex(x=>x.k===ACC.plan)?'Премини':'Премини на «'+p.n+'»'}</button>`:''}${p.soon?`<button class="sec" style="width:100%;margin-top:10px" data-asoon>Искам, съобщете ми</button>`:''}</div>`).join('')}
+ ${S.apick?`<div class="sheetbg" data-asx><div class="sheetx"><div class="t" style="font-size:17px">Премини на «${esc(PLANS.find(p=>p.k===S.apick).n)}»?</div><div class="s" style="margin:6px 0 12px">${PLANS.findIndex(p=>p.k===S.apick)<PLANS.findIndex(p=>p.k===ACC.plan)?`До ${ACC.next} всичко работи както сега. След това ${S.apick!=='sec'?'секретарят спира да отговаря на клиентите. ':''}Клиентите, разговорите и имотите се запазват.${S.apick==='free'?' Активни остават 10 имота, останалите отиват в архива.':''}`:'Новият план започва веднага. Разликата за този месец ще изчислим пропорционално.'}</div><div class="two"><button class="sec" data-ano>Откажи</button><button class="pri" data-ayes>Потвърди</button></div></div></div>`:''}`}
+function accInv(){return `<button class="back" data-aback>← Профил</button><div class="s" style="margin:4px 2px 10px">Фактурите се издават от NAVO MOTORS BULGARIA ЕООД. Всяка идва по имейл след плащане.</div><div class="card">${ACC.inv.map(([d,n,s,no])=>`<div class="lnk" style="cursor:default"><span><b style="font-weight:600">${d}</b><br><span class="s">${n}${no!=='—'?' · фактура № '+no:''}</span></span><span style="display:flex;gap:10px;align-items:center"><b>${s}</b>${no!=='—'?'<button class="back" data-apdf>PDF</button>':''}</span></div>`).join('')}</div>`}
+function accFirm(){return `<button class="back" data-aback>← Профил</button><div class="s" style="margin:4px 2px 10px">Посочете, ако фактурите трябва да са на фирма. Иначе ще ги издадем на ваше име.</div><form id="af"><label class="fld">Фирма<input id="af1" value="${esc(ACC.firm||'')}" placeholder="Имоти Петрова ЕООД"></label><label class="fld">ЕИК<input id="af2" inputmode="numeric" placeholder="123456789"></label><label class="fld">ДДС номер, ако има<input id="af3" placeholder="BG123456789"></label><label class="fld">Адрес<input id="af4" placeholder="Варна, ул. Примерна 1"></label><button class="pri" style="width:100%">Запази</button></form>`}
+function accReg(){const st=S.areg;const dots=`<div class="steps">${[1,2,3].map(i=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>`;
+ if(st===1)return `<button class="back" data-aback>← Профил</button>${dots}<div class="t" style="font:600 22px 'Space Grotesk',Inter,sans-serif;margin-bottom:4px">Огледко</div><div class="s" style="margin-bottom:14px">ИИ секретар и публикуване в портали за брокери. Влизането отнема минута.</div><button class="gbtn" data-anext>Вход с Google</button><label class="fld">или с имейл<input placeholder="you@mail.bg" type="email"></label><button class="pri" style="width:100%" data-anext>Получи линк за вход</button><div class="s" style="margin-top:10px">Без парола: изпращаме линк на имейла.</div>`;
+ if(st===2)return `<button class="back" ${S.aprof?'data-aback>← Профил':'data-aprev>← Назад'}</button>${S.aprof?'':dots}<div class="t" style="font-size:17px;margin-bottom:10px">За вас</div><label class="fld">Име и фамилия<input value="Мария Петрова"></label><label class="fld">Агенция, ако има<input placeholder="Частен брокер"></label><label class="fld">Град<input value="Варна"></label><label class="fld">Телефон за клиенти<input value="+359 88 555 0100" inputmode="tel"></label><label class="fld">Лого или снимка за PDF<input type="file" accept="image/*" style="font-size:14px"></label><button class="pri" style="width:100%" ${S.aprof?'data-asave>Запази':'data-anext>Напред'}</button>`;
+ return `<button class="back" data-aprev>← Назад</button>${dots}<div class="t" style="font-size:17px;margin-bottom:6px">Започнете със секретаря</div><div class="card plan cur"><div class="row"><span class="t">ИИ секретар</span><span class="tag">14 дни безплатно</span></div><div class="s" style="margin-top:6px">След това €39 на месец. Не е нужна карта, ще напомним 3 дни преди края. Можете да останете на безплатния план.</div></div><button class="pri" style="width:100%" data-adone>Започни безплатно</button><button class="back" style="width:100%;margin-top:6px" data-adone>Остани на безплатния</button>`}
+function accRender(a){const v=S.accv;$('ttl').textContent=v==='plans'?'Планове':v==='inv'?'Фактури':v==='firm'?'Фактури на фирма':v==='reg'?(S.aprof?'Профил':'Регистрация'):'Профил';
+ a.innerHTML=v==='plans'?accPlans():v==='inv'?accInv():v==='firm'?accFirm():v==='reg'?accReg():accHome()}
+function accClick(e){const c=s=>e.target.closest(s);const keep=()=>{const y=$('app').scrollTop;render();$('app').scrollTop=y};const to=v=>{S.accv=v;render();$('app').scrollTop=0};
+ if(c('[data-aclose]')){S.acc=0;render();return 1}
+ if(c('[data-asave]')){S.aprof=0;to(null);toast('<b>Запазено</b> · новите PDF ще са с тези контакти.');return 1}
+ if(c('[data-aback]')){S.apick=null;S.aprof=0;to(null);return 1}
+ if(c('[data-aplans]'))return to('plans'),1;
+ if(c('[data-ainv]'))return to('inv'),1;
+ if(c('[data-afirm]'))return to('firm'),1;
+ if(c('[data-areg]')){S.aprof=0;S.areg=1;to('reg');return 1}
+ if(c('[data-anext]')){S.areg++;render();return 1}
+ if(c('[data-aprev]')){S.areg--;render();return 1}
+ if(c('[data-adone]')){to(null);toast('<b>Така завършва регистрацията</b> · брокерът влиза в «Днес» с подсказка «Добавете първия имот».');return 1}
+ const pk=c('[data-apick]');if(pk){S.apick=pk.dataset.apick;keep();return 1}
+ if(c('[data-ano]')||(e.target.matches&&e.target.matches('[data-asx]'))){S.apick=null;keep();return 1}
+ if(c('[data-ayes]')){const k=S.apick,down=PLANS.findIndex(p=>p.k===k)<PLANS.findIndex(p=>p.k===ACC.plan);S.apick=null;if(down){ACC.down=k;toast('<b>Планът ще се смени на '+ACC.next+'</b> · дотогава всичко работи както сега.')}else{ACC.plan=k;ACC.down=null;toast('<b>Готово</b> · план «'+esc(plan().n)+'» е включен.')}to(null);return 1}
+ if(c('[data-asoon]')){toast('<b>Записахме</b> · ще ви пишем, когато планът за агенции заработи.');return 1}
+ const lg=c('[data-alang]');if(lg){ACC.lang=lg.dataset.alang;keep();if(ACC.lang!=='BG')toast('<b>'+ACC.lang+'</b> · в демото интерфейсът е само на български, в работната версия се сменя целият език.');return 1}
+ const g=c('[data-ago]');if(g){const k=g.dataset.ago;S.acc=0;S.accv=null;if(k==='ntf'){S.ntf=1;S.nset=1;render()}else if(k==='obj'){go({tab:'obj'});S.portals=1;render()}else go({tab:k});return 1}
+ if(c('[data-acard]')){toast('<b>Карта</b> · ще се отвори защитена форма на Stripe. Данните на картата не ги виждаме и не ги пазим.');return 1}
+ if(c('[data-apdf]')||c('[data-adpa]')){toast('<b>PDF</b> · в работната версия ще се изтегли документът.');return 1}
+ if(c('[data-aexp]')){toast('<b>Excel</b> · файлът с клиенти и имоти ще дойде по имейл.');return 1}
+ if(c('[data-aprof]')){S.aprof=1;S.areg=2;to('reg');return 1}
+ if(c('[data-adel]')){toast('<b>Изтриване</b> · първо ще предложим да изтеглите данните, после ще поискаме потвърждение по имейл.');return 1}
+ if(c('[data-aout]')){toast('<b>Изход</b> · в демото оставаме вътре.');return 1}
+ return 1}
+document.addEventListener('submit',e=>{if(e.target.id!=='af')return;e.preventDefault();e.stopPropagation();const v=$('af1').value.trim();ACC.firm=v||null;S.accv=null;render();toast(v?'<b>Запазено</b> · следващата фактура ще бъде на '+esc(v)+'.':'<b>Запазено</b> · фактурите са на ваше име.')},true);
+function toast(h){const t=$('toast');t.innerHTML=h;t.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove('on'),4200)}
+function render(){
+ nav();badge();const a=$('app');if(S.acc){accRender(a);return}if(S.ntf){ntfRender(a);return}const T={home:'Днес',obj:'Имоти',cli:'Клиенти',cal:'Огледи'};
+ if(S.tab==='cli'){const l=S.leads.find(x=>x.id===S.lead);$('ttl').textContent=l?'Клиент':'Клиенти';a.innerHTML=l?crmCard(l):crmList();return}
+ $('ttl').textContent=T[S.tab];
+ if(S.tab==='home')homeRender(a);
+ if(S.tab==='obj')objRender(a);
+ if(S.tab==='sec')secRender(a);
+ if(S.tab==='cal')calRender(a);
+}
+$('nav').onclick=e=>{const b=e.target.closest('[data-t]');if(b){S.tab=b.dataset.t;S.lead=null;S.sh=null;S.pick=null;S.sheet=0;S.ob=null;S.pdf=0;S.newo=0;S.portals=0;SEC.v=null;S.ntf=0;S.nset=0;S.acc=0;S.accv=null;render();$('app').scrollTop=0}};
+$('me').onclick=()=>{S.acc=S.acc?0:1;S.accv=null;S.ntf=0;S.apick=null;render();$('app').scrollTop=0};
+$('bell').onclick=()=>{S.acc=0;S.ntf=S.ntf?0:1;S.nset=0;render();$('app').scrollTop=0};
+$('app').onclick=e=>{
+ if(S.acc&&accClick(e))return;
+ if(homeClick(e))return;
+ if(S.tab==='cal'&&calClick(e))return;
+ if(S.tab==='obj'&&objClick(e))return;
+ if(S.tab==='sec'&&secClick(e))return;
+ const f=e.target.closest('[data-f]');if(f){S.f=f.dataset.f;render();return}
+ const l=e.target.closest('[data-l]');if(l){S.lead=+l.dataset.l;render();$('app').scrollTop=0;return}
+ if(e.target.closest('[data-back]')){S.lead=null;render();return}
+ const cur=S.leads.find(x=>x.id===S.lead);
+ const st=e.target.closest('[data-st]');if(st&&cur){cur.st=st.dataset.st;render();return}
+ const tk=e.target.closest('[data-tk]');if(tk&&cur){const t=cur.tasks[+tk.dataset.tk];t.d=t.d?0:1;render()}};
+$('app').addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('q');q.focus();q.setSelectionRange(pos,pos)}});
+$('app').addEventListener('submit',e=>{e.preventDefault();const cur=S.leads.find(x=>x.id===S.lead);const v=$('tt').value.trim();if(cur&&v){cur.tasks.push({t:v,d:0});render()}});
+const script=[
+ {me:1,t:'Здравейте! Видях в alo.bg двустайния в Бриз за 145 000. Още ли е актуален?'},
+ {t:'Здравейте! Да, апартаментът е свободен. Аз съм ИИ асистентът на брокера Мария Петрова, отговарям денонощно.',pc:objs[0].g},
+ {t:'2-стаен, 68 м², 5-и етаж от 8, изглед към морето. Цена €145 000. Какъв бюджет имате и как планирате плащането?'},
+ {me:1,t:'До 150 хиляди, в брой. Искаме да купим до пролетта.'},
+ {t:'Чудесно, подходящо е. Утре Мария почива. Кога ви е удобно да видите апартамента в понеделник?',q:['Пн 10:00','Пн 13:00','Пн 16:00']},
+ {me:1,t:'Пн 13:00',pick:1},
+ {t:'Записах ви: понеделник, 30 ноември, в 13:00. Моля, потвърдете, че гледате имота чрез брокера Мария Петрова.',q:['Потвърждавам ✓']},
+ {me:1,t:'Потвърждавам ✓',pick:1},
+ {t:'Благодаря! Напомняне и адрес ще изпратя предния ден.',done:1}];
+let i=0,timer=null;
+const now=()=>{const d=new Date();return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
+function add(m){const c=$('chat');c.querySelectorAll('.qr').forEach(x=>x.remove());const d=document.createElement('div');d.className='m'+(m.me?' me':'');d.innerHTML=(m.pc?`<div class="pc" style="${m.pc}"></div>`:'')+esc(m.t)+`<small>${now()}</small>`;c.appendChild(d);if(m.q){const q=document.createElement('div');q.className='qr';q.innerHTML=m.q.map(x=>`<button>${esc(x)}</button>`).join('');c.appendChild(q)}c.scrollTop=c.scrollHeight;if(m.done)finish()}
+function typing(on){const c=$('chat');let t=c.querySelector('.typing');if(on&&!t){t=document.createElement('div');t.className='typing';t.textContent='пише…';c.appendChild(t);c.scrollTop=c.scrollHeight}if(!on&&t)t.remove()}
+function next(){if(i>=script.length)return;const m=script[i];if(!m.me)typing(true);timer=setTimeout(()=>{typing(false);add(m);i++;next()},m.me?1500:900)}
+function finish(){S.leads.unshift(mk('Елена (Telegram)',{obj:0,st:'Оглед',b:'до €150 000',pay:'В брой',when:'до пролетта',lang:'BG',src:'alo.bg → Telegram',ph:'+359 89 555 0188',last:'току-що',hot:1,tasks:[{t:'Оглед в понеделник в 13:00',d:0}],msgs:script.filter(s=>!s.pc).slice(0,4).map(s=>[s.me?'c':'a',s.t])}));
+ const n=new Date();views.push({id:++sid,d:2,t:'13:00',lead:S.leads[0].id,obj:0,st:'ok',conf:'28 ное, '+n.getHours()+':'+String(n.getMinutes()).padStart(2,'0')});
+ CONV.unshift({id:99,n:'Елена',lead:S.leads[0].id,ch:'Telegram',obj:0,st:'done',res:'Записана за оглед',last:now(),hot:1,msgs:script.filter(s=>!s.pc).map(s=>[s.me?'c':'a',s.t])});
+ ntfPush('lead','Нов клиент, записан за оглед','Елена, 2-стаен, Бриз, пн 30 ноември в 13:00. Потвърди в Telegram',{tab:'cal',sh:sid,d:2});
+ S.ntf=0;S.acc=0;S.tab='cal';S.day=2;S.sh=null;S.pick=null;S.sheet=0;render();
+ toast('<b>Нов оглед</b> · Елена, 2-стаен, Бриз, пн 30 ноември в 13:00. Потвърден от клиента.');
+ if(matchMedia('(max-width:720px)').matches)setTimeout(()=>show('a'),1400)}
+function reset(){clearTimeout(timer);i=0;$('chat').innerHTML='';const ci=CONV.findIndex(c=>c.hot);if(ci>-1)CONV.splice(ci,1);for(let k=NTF.length-1;k>=0;k--)if(NTF[k].hot)NTF.splice(k,1);S.ntf=0;const hot=S.leads.filter(l=>l.hot).map(l=>l.id);S.leads=S.leads.filter(l=>!l.hot);for(let k=views.length-1;k>=0;k--)if(hot.includes(views[k].lead))views.splice(k,1);S.lead=null;S.sh=null;S.sheet=0;render()}
+function show(p){document.querySelectorAll('#sw button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$('pa').classList.toggle('on',p==='a');$('pc').classList.toggle('on',p==='c')}
+$('sw').onclick=e=>{const b=e.target.closest('[data-p]');if(b)show(b.dataset.p)};
+$('play').onclick=()=>{reset();if(matchMedia('(max-width:720px)').matches)show('c');next()};
+$('reset').onclick=reset;
+render();
+}
+</script>

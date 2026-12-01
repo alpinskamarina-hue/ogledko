@@ -1,4 +1,8 @@
 {
   "cleanUrls": true,
-  "trailingSlash": true
+  "trailingSlash": true,
+  "redirects": [
+    { "source": "/ru", "destination": "/demo/ru/", "permanent": false },
+    { "source": "/ru/", "destination": "/demo/ru/", "permanent": false }
+  ]
 }

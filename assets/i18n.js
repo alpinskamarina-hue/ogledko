@@ -284,6 +284,7 @@
     const els = root.querySelectorAll ? [root, ...root.querySelectorAll('[placeholder],[aria-label],[title]')] : [];
     for (const e of els) { if (!e.getAttribute || skip(e.tagName === 'TEXTAREA' ? e.parentElement : e)) continue; for (const a of ['placeholder', 'aria-label', 'title']) { const v = e.getAttribute(a); if (v) { const n = tr(v); if (n != null && n !== v) e.setAttribute(a, n); } } }
   }
+  window.OG_ADD = (o) => Object.assign(D, o); // page-specific dictionaries (e.g. the landing page)
   window.OG_LANG = L;
   window.OG_LOC = { bg: 'bg-BG', ru: 'ru-RU', en: 'en-GB' }[L];
   window.OG_T = s => tr(s) ?? s;
