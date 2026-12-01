@@ -89,7 +89,7 @@
     'Сделка': ['Сделка', 'Deal'], 'Сделки': ['Сделки', 'Deals'], 'Фуния': ['Воронка', 'Pipeline'], 'Етап': ['Этап', 'Stage'],
     'Горещ': ['Горячий', 'Hot'], 'Горещ клиент': ['Горячий клиент', 'Hot client'], 'Име*': ['Имя*', 'Name*'], 'Телефон': ['Телефон', 'Phone'], 'Имейл': ['Email', 'Email'],
     'Какво търси': ['Что ищет', 'Looking for'], 'Какъв имот търси': ['Какой объект ищет', 'What property they want'],
-    'Плащане': ['Оплата', 'Payment'], 'Срокове': ['Сроки', 'Timing'], 'Език': ['Язык', 'Language'], 'Източник': ['Источник', 'Source'], 'Бележка': ['Заметка', 'Note'],
+    'Плащане': ['Оплата', 'Payment'], 'Срокове': ['Сроки', 'Timing'], 'Език': ['Язык', 'Language'], 'Тема': ['Тема', 'Theme'], 'Автоматично следва настройката на телефона.': ['«Авто» повторяет настройку телефона.', 'Auto follows your phone setting.'], 'Източник': ['Источник', 'Source'], 'Бележка': ['Заметка', 'Note'],
     'Задачи': ['Задачи', 'Tasks'], 'Задачи:': ['Задачи:', 'Tasks:'], 'Още няма задачи': ['Задач пока нет', 'No tasks yet'],
     'Нова задача, напр. „Изпрати плана“': ['Новая задача, напр. «Отправить план»', 'New task, e.g. “Send the floor plan”'],
     'Изтрий клиента': ['Удалить клиента', 'Delete client'], 'Клиентът е изтрит': ['Клиент удалён', 'Client deleted'], 'Клиентът е обновен': ['Клиент обновлён', 'Client updated'],
@@ -342,6 +342,44 @@
   addEventListener('load', () => placePills()); addEventListener('resize', () => placePills());
   if (document.fonts) document.fonts.ready.then(() => placePills());
   window.OG_LANGBAR = () => window.OG_FLAGS(true);
+  // ---- Theme: auto / light / dark, remembered per device ----
+  const TK = 'ogledko-theme';
+  function getTheme() { try { const v = localStorage.getItem(TK); return v === 'light' || v === 'dark' ? v : 'auto'; } catch (e) { return 'auto'; } }
+  function applyTheme(v) {
+    const r = document.documentElement;
+    if (v === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', v);
+    const dark = v === 'dark' || (v === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.querySelectorAll('meta[name=theme-color]').forEach(m => m.setAttribute('content', dark ? '#14110d' : '#c8102e'));
+  }
+  applyTheme(getTheme());
+  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => applyTheme(getTheme()));
+  const TN = { auto: ['Автоматично', 'Авто', 'Auto'], light: ['Светла', 'Светлая', 'Light'], dark: ['Тъмна', 'Тёмная', 'Dark'] };
+  const TI = {
+    auto: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',
+    light: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    dark: '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'
+  };
+  window.OG_THEMEBAR = () => {
+    if (!document.getElementById('ogk-theme-css')) {
+      const st = document.createElement('style'); st.id = 'ogk-theme-css';
+      st.textContent = `.ogt{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:var(--bg,#f7f1e6);border:1px solid var(--line,#e7dcc8)}
+.ogt button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:6px 8px;border:0;border-radius:10px;background:none;color:var(--mute,#6b6458);font:600 14px var(--font-text,Manrope),system-ui,sans-serif;cursor:pointer;transition:background .2s,color .2s}
+.ogt button svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ogt button.on{background:var(--surface-2,#fff);color:var(--ink,#1b1a17);box-shadow:0 1px 3px rgba(40,20,10,.12),inset 0 0 0 1.5px var(--brand,#c8102e)}
+.ogt button:focus-visible{outline:2px solid var(--focus,#2a6fdb);outline-offset:2px}`;
+      document.head.appendChild(st);
+    }
+    const cur = getTheme(), i = { bg: 0, ru: 1, en: 2 }[L] ?? 0;
+    return '<div class="ogt" role="radiogroup" data-noi18n>' + ['auto', 'light', 'dark'].map(k =>
+      `<button type="button" role="radio" aria-checked="${k === cur}" data-ogtheme="${k}" class="${k === cur ? 'on' : ''}">${TI[k]}${TN[k][i]}</button>`).join('') + '</div>';
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-ogtheme]'); if (!b) return;
+    const v = b.dataset.ogtheme;
+    try { if (v === 'auto') localStorage.removeItem(TK); else localStorage.setItem(TK, v); } catch (err) {}
+    applyTheme(v);
+    b.parentElement.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
+  });
   document.documentElement.lang = L;
   function start() {
     if (L === 'bg') return;

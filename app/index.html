@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Огледко">
-<script src="/assets/i18n.js?v=12"></script>
+<script src="/assets/i18n.js?v=13"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 
 <style>
@@ -455,6 +455,8 @@ async function meRender(){const m=$('main');
    <div class="s" style="margin-top:8px"><a href="https://www.alo.bg/importer.php" target="_blank" rel="noopener">Отвори импорта в alo.bg</a> · Влизате с вашия профил в alo.bg. След промени пуснете импорта отново.</div></div>
  <h3>Език на приложението</h3>
   <div class="card">${OG_LANGBAR()}</div>
+ <h3>Тема</h3>
+  <div class="card">${OG_THEMEBAR()}<div class="s" style="margin-top:8px">Автоматично следва настройката на телефона.</div></div>
  <h3>Лични данни</h3>
   <form class="card" id="pe">
    <label>Име и фамилия<input id="e_name" required value="${esc(prof.full_name)}"></label>
