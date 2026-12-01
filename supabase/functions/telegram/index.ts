@@ -7,7 +7,11 @@ import Anthropic from "npm:@anthropic-ai/sdk";
 const TG = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
 const MODEL = Deno.env.get("ANTHROPIC_MODEL") ?? "claude-opus-5-5";
 const URL_ = Deno.env.get("SUPABASE_URL")!;
-const db = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+function serviceKey() {
+  try { const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}"); const v = k.default ?? Object.values(k)[0]; if (v) return v as string; } catch (_) { /* fall back */ }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+}
+const db = createClient(URL_, serviceKey(), { auth: { persistSession: false } });
 const ai = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
 const TZ = "Europe/Sofia";
 const CORS = {
