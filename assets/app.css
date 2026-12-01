@@ -1,17 +1,24 @@
-:root{color-scheme:light dark;--bg:light-dark(#f6f8f7,#07130d);--ink:light-dark(#0b0b10,#e9f3ee);--mute:light-dark(#5b6168,#9fb2a8);--g:#00a862;--gd:light-dark(#007a47,#3fd394);--mist:light-dark(#eafaf2,#0e2419);--line:light-dark(#e4e7ea,#1f3328);--card:light-dark(#ffffff,#0f1d16);--err:#e8590c}
+/* Sign-in and app base. Values come from tokens.css; the short names below (--g, --gd, --mist, --card, --err)
+   are kept as aliases so older screens follow the new brand without a rewrite. */
+@import url("/assets/tokens.css?v=2");
+:root{--g:var(--brand-fill);--gd:var(--brand);--mist:var(--brand-soft);--card:var(--surface);--err:var(--danger)}
 *{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;margin:0}
-a{color:var(--gd)}
-.logo{display:flex;align-items:center;gap:10px;font:700 22px/1 "Space Grotesk",Inter,sans-serif;color:var(--ink);text-decoration:none}
-.logo i{width:30px;height:30px;border-radius:9px;background:var(--g);display:grid;place-items:center}
-h1,h2{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;font-weight:500}
-button,.btn{font:600 15px Inter,sans-serif;border:0;border-radius:10px;padding:12px 16px;cursor:pointer;min-height:46px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-.pri{background:var(--g);color:#fff}.pri:hover{background:#00924f}.pri:disabled{opacity:.6;cursor:default}
-.sec{background:var(--mist);color:var(--gd)}
-.link{background:none;color:var(--gd);padding:0;min-height:36px}
-label{display:block;font-size:13px;color:var(--mute);margin-bottom:12px}
-input{display:block;width:100%;margin-top:4px;font:16px Inter,sans-serif;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-input:focus{outline:2px solid var(--g);outline-offset:1px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
-.msg{font-size:14px;margin-top:12px}.msg.err{color:var(--err)}
+body{background:var(--bg);color:var(--ink);font:var(--fw-regular) 15px/1.5 var(--font-text);margin:0;-webkit-font-smoothing:antialiased}
+a{color:var(--brand)}
+.logo{display:flex;align-items:center;gap:10px;font:var(--fw-bold) 20px/1 var(--font-display);color:var(--ink);text-decoration:none}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--brand-fill);display:grid;place-items:center}
+h1,h2{font-family:var(--font-display);letter-spacing:-.01em;font-weight:var(--fw-bold);line-height:var(--lh-tight)}
+button,.btn{font:var(--fw-bold) 15px var(--font-text);border:0;border-radius:var(--r-md);padding:12px 16px;cursor:pointer;min-height:var(--ctl-md);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background var(--dur-1),box-shadow var(--dur-1),transform var(--dur-1);-webkit-tap-highlight-color:transparent}
+button:active,.btn:active{transform:scale(.98)}
+button:focus-visible,.btn:focus-visible,a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.pri{background:var(--brand-fill);color:var(--on-brand)}.pri:hover{background:light-dark(var(--red-700),var(--red-600))}.pri:disabled{opacity:.55;cursor:default;transform:none}
+.sec{background:var(--brand-soft);color:var(--brand)}
+.link{background:none;color:var(--brand);padding:0;min-height:36px}
+label{display:block;font-size:13px;font-weight:var(--fw-semibold);color:var(--mute);margin-bottom:14px}
+input{display:block;width:100%;margin-top:6px;font:16px var(--font-text);padding:11px 12px;border-radius:var(--r-md);border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);min-height:var(--ctl-md);transition:border-color var(--dur-1)}
+input:hover{border-color:var(--line-strong)}
+input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px}
+.msg{font-size:14px;margin-top:12px}.msg.err{color:var(--danger)}
 .mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){button,.btn{transition:none}}

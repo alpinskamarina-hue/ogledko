@@ -41,6 +41,7 @@
   --st-new: var(--info);   --st-new-bg: var(--info-soft);
   --st-qual: light-dark(var(--violet-500), #a996ff); --st-qual-bg: light-dark(var(--violet-50), var(--violet-900));
   --st-view: var(--warn);  --st-view-bg: var(--warn-soft);
+  --st-neg: light-dark(#0b6e70, #4fd1c5); --st-neg-bg: light-dark(#e3f4f3, #0f2a29);
   --st-deal: var(--ok);    --st-deal-bg: var(--ok-soft);
   --st-lost: var(--mute);  --st-lost-bg: light-dark(var(--linen-200), var(--ink-800));
 

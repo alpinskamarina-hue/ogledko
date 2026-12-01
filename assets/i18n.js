@@ -299,8 +299,8 @@
   function flagCss() {
     if (document.getElementById('ogk-flag-css')) return;
     const st = document.createElement('style'); st.id = 'ogk-flag-css';
-    st.textContent = `.ogf{position:relative;display:inline-flex;gap:2px;padding:4px;border-radius:14px;background:var(--paper,#fff);border:1px solid var(--line,#e7dcc8)}
-.ogf .pill{position:absolute;top:4px;bottom:4px;left:4px;border-radius:10px;background:color-mix(in srgb,var(--red,#c8102e) 14%,transparent);box-shadow:inset 0 0 0 1.5px var(--red,#c8102e);transition:transform .45s cubic-bezier(.3,1.4,.5,1),width .3s}
+    st.textContent = `.ogf{position:relative;display:inline-flex;gap:2px;padding:4px;border-radius:14px;background:var(--paper,var(--surface,#fff));border:1px solid var(--line,#e7dcc8)}
+.ogf .pill{position:absolute;top:4px;bottom:4px;left:4px;border-radius:10px;background:color-mix(in srgb,var(--red,var(--brand,#c8102e)) 14%,transparent);box-shadow:inset 0 0 0 1.5px var(--red,var(--brand,#c8102e));transition:transform .45s cubic-bezier(.3,1.4,.5,1),width .3s}
 .ogf button{position:relative;z-index:1;display:inline-flex;align-items:center;gap:7px;border:0;background:none;padding:6px 8px;border-radius:10px;cursor:pointer;font:700 12px Manrope,system-ui,sans-serif;color:var(--mute,#6b6458)}
 .ogf button.on{color:var(--ink,#1b1a17)}
 .ogf .fw{display:block;width:26px;height:18px;border-radius:4px;overflow:hidden;box-shadow:0 2px 5px rgba(0,0,0,.25),inset 0 0 0 1px rgba(0,0,0,.08);transition:transform .3s;perspective:60px}
