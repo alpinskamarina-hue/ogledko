@@ -201,6 +201,12 @@ async function onUpdate(u: any) {
   await db.from("conversations").update(patch).eq("id", conv.id);
 
   if (conv.status !== "ai" || set?.enabled === false) return; // the broker is handling it
+  const pr = (await db.from("profiles").select("plan,trial_ends_at,paid_until").eq("id", conv.owner_id).maybeSingle()).data as any;
+  const now = Date.now(), paid = pr?.paid_until && Date.parse(pr.paid_until) > now, trialOver = pr?.trial_ends_at && Date.parse(pr.trial_ends_at) <= now;
+  if (trialOver && !paid) { // plan expired: keep the message, hand over to the broker
+    await db.from("conversations").update({ status: "wait", reason: "Планът изтече, секретарят е на пауза" }).eq("id", conv.id);
+    return;
+  }
 
   await tg("sendChatAction", { chat_id: chat, action: "typing" });
   let out: any;
@@ -278,6 +284,17 @@ async function brokerSend(req: Request) {
   const { data: u } = await db.auth.getUser(jwt);
   if (!u?.user) return json({ error: "unauthorized" }, 401);
   const b = await req.json();
+  if (b.action === "delete_account") {
+    const uid = u.user.id;
+    const files = (await db.storage.from("property-photos").list(uid, { limit: 1000 })).data ?? [];
+    const dirs = files.filter((f: any) => !f.id).map((f: any) => f.name);
+    let paths = files.filter((f: any) => f.id).map((f: any) => `${uid}/${f.name}`);
+    for (const d of dirs) paths = paths.concat(((await db.storage.from("property-photos").list(`${uid}/${d}`, { limit: 1000 })).data ?? []).map((f: any) => `${uid}/${d}/${f.name}`));
+    if (paths.length) await db.storage.from("property-photos").remove(paths);
+    const { error } = await db.auth.admin.deleteUser(uid);
+    if (error) return json({ error: error.message }, 500);
+    return json({ ok: true });
+  }
   const c = (await db.from("conversations").select("*").eq("id", b.conversation_id).eq("owner_id", u.user.id).maybeSingle()).data;
   if (!c) return json({ error: "not found" }, 404);
   if (b.action === "send") {

@@ -27,6 +27,11 @@ nav svg{width:20px;height:20px;flex:none}
 .step.done .dot{background:var(--g);border-color:var(--g)}
 .soon{font-size:11px;font-weight:600;background:var(--mist);color:var(--gd);padding:2px 8px;border-radius:20px;margin-left:6px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.pgrid{max-width:680px}.pgrid .kv b{white-space:nowrap}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:12px}.plans .card{margin:0}
+.plan.on{outline:2px solid var(--g)}.plan ul{margin:0;padding-left:18px;font-size:14px;color:var(--mute)}.plan li{margin:3px 0}
+.danger{color:#c0392b}.pri.danger{background:#c0392b;color:#fff}
+.delbox{margin-top:14px;padding:14px;border-radius:10px;border:1px solid #e5b4ad}
 
 /* CRM */
 .bar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap}
@@ -126,7 +131,7 @@ select{display:block;width:100%;margin-top:4px;font:16px Inter,sans-serif;paddin
 .bub.system{max-width:100%;text-align:center;background:none;color:var(--mute);font-size:12px}
 .bub small{display:block;font-size:11px;color:var(--mute);margin-top:3px}
 .link-box{display:flex;gap:8px;align-items:center;background:var(--mist);border-radius:10px;padding:10px 12px;font:600 14px Inter,sans-serif;color:var(--gd);overflow-wrap:anywhere}
-@media(max-width:760px){
+@media(max-width:760px){.plans{grid-template-columns:1fr}
  .layout{grid-template-columns:1fr}
  aside{position:fixed;bottom:0;left:0;right:0;flex-direction:row;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);z-index:5}
  aside .logo,.who{display:none}
@@ -190,13 +195,7 @@ function render(){
  $('who').innerHTML=esc(prof.full_name)+'<br>'+esc(user.email);
  const m=$('main');
  if(tab==='home'){homeRender();return}
- if(tab==='me'){m.innerHTML=`<h1>Профил</h1><p class="mute" style="margin:0 0 20px">${esc(user.email)}</p>
-  <form class="card" id="pe" style="max-width:520px">
-   <label>Име и фамилия<input id="e_name" required value="${esc(prof.full_name)}"></label>
-   <label>Агенция<input id="e_agency" value="${esc(prof.agency)}"></label>
-   <div class="grid2"><label>Град<input id="e_city" value="${esc(prof.city)}"></label><label>Телефон за клиенти<input id="e_phone" value="${esc(prof.phone)}"></label></div>
-   <button class="pri" id="e_save">Запази</button><div class="msg" id="e_msg"></div></form>
-  <div class="card" style="max-width:520px;margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span>План: <b>${prof.plan==='free'?'Безплатен':esc(prof.plan)}</b></span><button class="sec" id="out">Изход</button></div></div>`;return}
+ if(tab==='me'){meRender();return}
  if(tab==='cli'){cliRender();return}
  if(tab==='cal'){calRender();return}
  if(tab==='obj'){objRender();return}
@@ -382,6 +381,78 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='pfm')return;e.pre
  if(P.rm.length)await sb.storage.from('property-photos').remove(P.rm);
  if(P.files.length||P.rm.length){const r=await sb.from('properties').update({photos}).eq('id',p.id);if(!r.error)p.photos=photos}
  btn.disabled=false;P.files=[];P.rm=[];P.edit=null;P.open=p.id;objRender();scrollTo(0,0);toast(fail?`Запазено, но ${fail} снимки не се качиха`:'Имотът е запазен')});
+
+// ---------- Account ----------
+const PLANS=[
+ {k:'free',n:'Безплатен',p:'€0',f:['До 10 имота','PDF презентация и лист за оглед','Базова CRM']},
+ {k:'start',n:'Старт',p:'€15',f:['Всичко от безплатния','Имоти без лимит','Публикуване в порталите','ИИ пише и превежда описанията']},
+ {k:'sec',n:'ИИ секретар',p:'€39',f:['Всичко от «Старт»','Telegram бот, по-късно WhatsApp','Отговор до клиента до минута, на неговия език','Записване за оглед, CRM се попълва сама'],tag:'14 дни безплатно'},
+ {k:'ag',n:'Агенция',p:'от €29',per:'на брокер',f:['Секретар за целия екип','Разпределяне на клиенти','Отчети за ръководителя'],soon:1}];
+const ME={inv:null,ai:null,del:false};
+const PAY=window.OGLEDKO_PAY||{};
+const dfull=d=>new Date(d).toLocaleDateString('bg-BG',{day:'numeric',month:'long',year:'numeric'});
+function planState(){const t=prof.trial_ends_at&&new Date(prof.trial_ends_at),pu=prof.paid_until&&new Date(prof.paid_until),now=new Date();
+ if(pu&&pu>now)return {k:prof.plan,txt:`Платен до ${dfull(pu)}`};
+ if(prof.plan==='sec'&&t&&t>now){const d=Math.ceil((t-now)/864e5);return {k:'sec',txt:`Пробен период: още ${d} ${d===1?'ден':'дни'}, до ${dfull(t)}`,trial:1}}
+ if(t&&t<=now&&!(pu&&pu>now))return {k:'free',txt:'Пробният период приключи. Секретарят е на пауза, докато не изберете план.'};
+ return {k:prof.plan||'free',txt:prof.plan==='free'?'Без срок, без карта':''}}
+async function loadMe(){const ms=new Date();ms.setDate(1);ms.setHours(0,0,0,0);
+ const [inv,ai]=await Promise.all([sb.from('invoices').select('*').order('issued_at',{ascending:false}),sb.from('messages').select('id',{count:'exact',head:true}).eq('role','ai').gte('created_at',ms.toISOString())]);
+ ME.inv=inv.error?[]:inv.data;ME.ai=ai.count||0}
+async function meRender(){const m=$('main');
+ if(ME.inv===null||needData()){m.innerHTML='<h1>Профил</h1><p class="mute">Зареждане…</p>';await Promise.all([ensureData(),ME.inv===null?loadMe():null]);if(tab!=='me')return}
+ const ps=planState(),cur=PLANS.find(x=>x.k===ps.k)||PLANS[0];
+ const btn=x=>{if(x.soon)return '<span class="soon">скоро</span>';if(x.k===ps.k)return '<span class="chip n">Текущ</span>';
+  if(x.k==='free')return '';
+  if(x.k==='sec'&&!prof.trial_ends_at)return `<button class="pri" data-trial style="width:100%">Започни 14 дни безплатно</button>`;
+  return PAY[x.k]?`<a class="btn pri" style="width:100%" href="${PAY[x.k]}?client_reference_id=${user.id}&prefilled_email=${encodeURIComponent(user.email)}" target="_blank" rel="noopener">Плати ${x.p} на месец</a>`:`<button class="sec" data-paysoon style="width:100%">Плати ${x.p} на месец</button>`};
+ m.innerHTML=`<h1>Профил</h1><p class="mute" style="margin:0 0 20px">${esc(user.email)}</p>
+ <div class="pgrid">
+  <h3 style="margin-top:0">Вашият план</h3>
+  <div class="card"><div class="row"><span class="t" style="font-size:19px">${esc(cur.n)}</span><b class="price">${cur.p}${cur.k==='free'?'':'/мес.'}</b></div>
+   <div class="s" style="margin-top:4px">${esc(ps.txt)}</div>
+   <div class="kv" style="margin-top:12px"><span>Отговори на секретаря този месец</span><b>${ME.ai}</b><span>Имоти</span><b>${P.list.length}${ps.k==='free'?' от 10':''}</b><span>Клиенти</span><b>${C.list.length}</b></div></div>
+  <h3>Планове</h3>
+  <div class="plans">${PLANS.map(x=>`<div class="card plan ${x.k===ps.k?'on':''}"><b>${x.n}</b>${x.tag&&!prof.trial_ends_at?`<div><span class="chip">${x.tag}</span></div>`:''}<div class="price" style="margin:6px 0 8px">${x.p}<small style="font:500 13px Inter;color:var(--mute)"> ${x.per||'на месец'}</small></div><ul>${x.f.map(f=>`<li>${esc(f)}</li>`).join('')}</ul><div style="margin-top:12px">${btn(x)}</div></div>`).join('')}</div>
+  <p class="s" style="margin-top:8px">Цените са без ДДС. Плащане с карта през Stripe, фактура всеки месец. Можете да откажете по всяко време.</p>
+  <h3>Фактури</h3>
+  <div class="card">${ME.inv.length?ME.inv.map(f=>`<div class="task"><span class="tx">${esc(dfull(f.issued_at))} · ${esc(PLANS.find(x=>x.k===f.plan)?.n||f.plan)}</span><span class="s">€${Number(f.amount_eur).toFixed(2)}${f.number?' · № '+esc(f.number):''}${f.pdf_url?` · <a href="${esc(f.pdf_url)}" target="_blank" rel="noopener">PDF</a>`:''}</span></div>`).join(''):'<div class="s">Още няма фактури. Ще се появят тук след първото плащане.</div>'}</div>
+ <h3>Лични данни</h3>
+  <form class="card" id="pe">
+   <label>Име и фамилия<input id="e_name" required value="${esc(prof.full_name)}"></label>
+   <label>Агенция<input id="e_agency" value="${esc(prof.agency)}"></label>
+   <div class="grid2"><label>Град<input id="e_city" value="${esc(prof.city)}"></label><label>Телефон за клиенти<input id="e_phone" value="${esc(prof.phone)}"></label></div>
+   <button class="pri" id="e_save">Запази</button><div class="msg" id="e_msg"></div></form>
+  <h3>Фактури на фирма</h3>
+  <form class="card" id="pinv"><div class="s" style="margin:0 0 10px">Попълнете, ако фактурите трябва да са на фирма. Иначе ги издаваме на ваше име.</div>
+   <label>Фирма<input id="i_firm" value="${esc(prof.inv_firm)}" placeholder="Имоти Варна ЕООД"></label>
+   <div class="grid2"><label>ЕИК<input id="i_eik" inputmode="numeric" maxlength="13" value="${esc(prof.inv_eik)}"></label><label>ДДС номер<input id="i_vat" value="${esc(prof.inv_vat)}" placeholder="BG…, ако има"></label></div>
+   <label>Адрес на регистрация<input id="i_addr" value="${esc(prof.inv_address)}"></label>
+   <div class="grid2"><label>МОЛ<input id="i_mol" value="${esc(prof.inv_mol)}"></label><label>Имейл за фактури<input id="i_email" type="email" value="${esc(prof.inv_email)}" placeholder="${esc(user.email)}"></label></div>
+   <button class="pri" id="i_save">Запази</button><div class="msg" id="i_msg"></div></form>
+  <h3>Данни и акаунт</h3>
+  <div class="card"><div class="s" style="margin:0 0 10px">Вашите данни са в ЕС (Франкфурт) и се виждат само от вас.</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="sec" data-export>Изтегли моите данни</button><button class="sec" id="out">Изход</button><button class="sec danger" data-delacc>Изтрий акаунта</button></div>
+   ${ME.del?`<div class="delbox"><b>Изтриване на акаунта</b><div class="s" style="margin:6px 0 10px">Изтриват се завинаги клиентите, огледите, имотите със снимките, разговорите и профилът. Това не може да се върне. Напишете ИЗТРИЙ, за да потвърдите.</div><input id="d_conf" autocomplete="off"><div style="display:flex;gap:8px;margin-top:10px"><button class="pri danger" data-delgo>Изтрий завинаги</button><button class="sec" data-delno>Отказ</button></div></div>`:''}
+  </div>
+ </div>`}
+document.addEventListener('submit',async e=>{if(e.target.id!=='pinv')return;e.preventDefault();$('i_save').disabled=true;
+ const eik=val('i_eik');if(eik&&!/^\d{9}(\d{4})?$/.test(eik)){$('i_save').disabled=false;$('i_msg').className='msg err';$('i_msg').textContent='ЕИК е 9 или 13 цифри.';return}
+ const upd={inv_firm:val('i_firm'),inv_eik:eik,inv_vat:val('i_vat'),inv_address:val('i_addr'),inv_mol:val('i_mol'),inv_email:val('i_email')};
+ const {error}=await sb.from('profiles').update(upd).eq('id',user.id);$('i_save').disabled=false;
+ if(error){$('i_msg').className='msg err';$('i_msg').textContent='Грешка: '+error.message;return}
+ Object.assign(prof,upd);$('i_msg').className='msg';$('i_msg').textContent=upd.inv_firm?'Запазено. Следващата фактура ще е на '+upd.inv_firm+'.':'Запазено. Фактурите са на ваше име.'});
+document.addEventListener('click',async e=>{if(tab!=='me')return;const t=e.target;
+ if(t.closest('[data-trial]')){t.disabled=true;const {data,error}=await sb.rpc('start_trial');if(error){t.disabled=false;toast(error.message);return}prof.plan='sec';prof.trial_ends_at=data;meRender();toast('Пробният период започна. Секретарят е включен.');return}
+ if(t.closest('[data-paysoon]')){toast('Плащането с карта се включва в следващите дни. Дотогава всичко работи безплатно.');return}
+ if(t.closest('[data-delacc]')){ME.del=true;meRender();setTimeout(()=>$('d_conf')?.focus(),50);return}
+ if(t.closest('[data-delno]')){ME.del=false;meRender();return}
+ if(t.closest('[data-delgo]')){if(val('d_conf')!=='ИЗТРИЙ'){toast('Напишете ИЗТРИЙ с главни букви');return}t.disabled=true;
+  try{const {data:{session}}=await sb.auth.getSession();const r=await fetch(SB_URL+'/functions/v1/telegram',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({action:'delete_account'})});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
+   await sb.auth.signOut();location.replace('/login/?deleted=1')}catch(err){t.disabled=false;toast('Не успяхме: '+err.message)}return}
+ if(t.closest('[data-export]')){t.disabled=true;try{const tabs=['profiles','clients','client_tasks','showings','properties','secretary_settings','conversations','messages','invoices'];
+  const out={exported_at:new Date().toISOString(),email:user.email};for(const n of tabs){const r=await sb.from(n).select('*');out[n]=r.data||[]}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));a.download='ogledko-danni-'+new Date().toISOString().slice(0,10)+'.json';a.click();toast('Файлът е изтеглен')}finally{t.disabled=false}}});
 
 async function homeRender(){const m=$('main');
  if(needData()||SEC.set===null){m.innerHTML=`<h1>Здравейте, ${esc(prof.full_name.split(' ')[0])}</h1><p class="mute">Зареждане…</p>`;await Promise.all([ensureData(),SEC.set===null?loadSec():null]);if(tab!=='home')return}
