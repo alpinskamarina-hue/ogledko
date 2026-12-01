@@ -284,6 +284,24 @@ async function brokerSend(req: Request) {
   const { data: u } = await db.auth.getUser(jwt);
   if (!u?.user) return json({ error: "unauthorized" }, 401);
   const b = await req.json();
+  if (b.action === "describe") {
+    const f = b.property ?? {};
+    const pick = ["deal", "type", "rooms", "area", "floor", "price", "district", "city", "extra"];
+    const facts = pick.filter((k) => f[k] != null && f[k] !== "").map((k) => `${k}: ${String(f[k]).slice(0, 300)}`).join("\n");
+    const draft = String(f.desc_bg ?? "").slice(0, 2000);
+    const res: any = await ai.beta.messages.create({
+      model: MODEL, max_tokens: 3000,
+      betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+      output_config: { effort: "low", format: { type: "json_schema", schema: {
+        type: "object", additionalProperties: false, required: ["bg", "ru", "en"],
+        properties: { bg: { type: "string" }, ru: { type: "string" }, en: { type: "string" } } } } },
+      system: "Ти пишеш обяви за имоти в България за брокер. Напиши описание на имота на български (bg), руски (ru) и английски (en). Всяко описание: 500–900 знака, 2–4 кратки абзаца, живо и конкретно, без клишета и без измислени факти; използвай само дадените данни, а ако нещо липсва, не го споменавай. Не пиши точен адрес, цена и телефон в текста. Без емоджи и без markdown. Руският и английският да звучат естествено, не като буквален превод." + (draft ? " Брокерът вече има чернова на български: запази фактите и тона ѝ, но я подобри." : ""),
+      messages: [{ role: "user", content: `Данни за имота:\n${facts || "(няма данни)"}${draft ? "\n\nЧернова:\n" + draft : ""}` }],
+    } as any);
+    if (res.stop_reason === "refusal") return json({ error: "refused" }, 422);
+    const txt = res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("");
+    return json(JSON.parse(txt));
+  }
   if (b.action === "delete_account") {
     const uid = u.user.id;
     const files = (await db.storage.from("property-photos").list(uid, { limit: 1000 })).data ?? [];

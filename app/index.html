@@ -319,8 +319,8 @@ function objForm(p){const n=!p;p=p||{deal:'Продажба',type:'Апарта�
   <label>Особености<input id="p_extra" value="${esc(p.extra)}" placeholder="изглед към морето, асансьор, паркинг"></label>
   <label>Снимки, до 20<input type="file" id="p_files" accept="image/*" multiple style="padding:9px"></label>
   <div class="thumbs" id="p_thumbs">${kept.map(x=>`<div style="background-image:url('${esc(purl(x))}')"><button type="button" data-prm="${esc(x)}" aria-label="Махни">×</button></div>`).join('')}${P.files.map((f,i)=>`<div style="background-image:url('${f.url}')"><button type="button" data-pfrm="${i}" aria-label="Махни">×</button></div>`).join('')}</div>
-  <div class="row" style="margin:6px 0 4px"><b>Описание</b><button type="button" class="link" data-ptpl>Попълни по шаблон</button></div>
-  <div class="s" style="margin-bottom:8px">Скоро ИИ ще пише описанието сам. Засега шаблонът го сглобява от параметрите, а вие го доизпипвате.</div>
+  <div class="row" style="margin:6px 0 4px"><b>Описание</b><span><button type="button" class="link" data-pai>✨ Напиши с ИИ</button> · <button type="button" class="link" data-ptpl>По шаблон</button></span></div>
+  <div class="s" style="margin-bottom:8px">ИИ пише на три езика от параметрите и особеностите. Ако вече има текст на български, го подобрява. Прегледайте преди да запазите.</div>
   <label>Български<textarea id="p_desc_bg" maxlength="3000">${esc(p.desc_bg)}</textarea></label>
   <label>Руски<textarea id="p_desc_ru" maxlength="3000">${esc(p.desc_ru)}</textarea></label>
   <label>Английски<textarea id="p_desc_en" maxlength="3000">${esc(p.desc_en)}</textarea></label>
@@ -375,6 +375,9 @@ document.addEventListener('click',async e=>{if(tab!=='obj')return;const t=e.targ
  if(t.closest('[data-pedit]')){P.edit=P.open;P.files=[];P.rm=[];objRender();scrollTo(0,0);return}
  if(b=t.closest('[data-prm]')){keepForm(()=>P.rm.push(b.dataset.prm));return}
  if(b=t.closest('[data-pfrm]')){keepForm(()=>P.files.splice(+b.dataset.pfrm,1));return}
+ if(t.closest('[data-pai]')){const b=t.closest('[data-pai]');if(b.disabled)return;b.disabled=true;const old=b.textContent;b.textContent='ИИ пише…';
+  try{const {data:{session}}=await sb.auth.getSession();const r=await fetch(SB_URL+'/functions/v1/telegram',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({action:'describe',property:formVals()})});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
+   ['bg','ru','en'].forEach(lg=>{if(j[lg]&&$('p_desc_'+lg))$('p_desc_'+lg).value=j[lg]});toast('Описанието е готово. Прегледайте го.')}catch(err){toast('ИИ не успя: '+err.message)}finally{b.disabled=false;b.textContent=old}return}
  if(t.closest('[data-ptpl]')){const v=formVals();['bg','ru','en'].forEach(lg=>{$('p_desc_'+lg).value=tplDesc(v,lg)});return}
  if(b=t.closest('[data-pst]')){pUpdate(P.open,{status:b.dataset.pst});return}
  if(b=t.closest('[data-pdl]')){P.dl=b.dataset.pdl;objRender();return}
