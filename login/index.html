@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="bg">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Вход · Огледко</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css">
+<style>
+main{max-width:420px;margin:0 auto;padding:40px 16px}
+h1{font-size:30px;margin:28px 0 6px}
+#step2{display:none}
+</style>
+<main>
+  <a class="logo" href="/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="8" cy="12" r="4.5"/><path d="M12.5 12H21M18 12v3M21 12v2"/></svg></i>Огледко</a>
+  <h1>Вход в Огледко</h1>
+  <p class="mute" style="margin:0 0 20px">ИИ секретар и CRM за брокери на имоти. Без парола: изпращаме ви линк или код по имейл.</p>
+  <div class="card">
+    <form id="step1">
+      <label>Имейл<input id="email" type="email" autocomplete="email" required placeholder="you@mail.bg"></label>
+      <button class="pri" style="width:100%" id="send">Изпрати линк за вход</button>
+      <div class="msg" id="m1"></div>
+    </form>
+    <form id="step2">
+      <p style="margin:0 0 14px">Изпратихме писмо на <b id="sent"></b>. Отворете линка от писмото или въведете кода от него.</p>
+      <label>Код от писмото<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456"></label>
+      <button class="pri" style="width:100%" id="verify">Влез</button>
+      <button type="button" class="link" id="back" style="margin-top:8px">Друг имейл</button>
+      <div class="msg" id="m2"></div>
+    </form>
+  </div>
+  <p class="mute" style="font-size:13px;margin-top:16px">Нямате профил? Той се създава автоматично при първия вход. <a href="/">Към демото</a></p>
+</main>
+<script src="/assets/supabase.js"></script>
+<script src="/assets/sb.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+sb.auth.getSession().then(({data})=>{if(data.session)location.replace('/app/')});
+sb.auth.onAuthStateChange((ev,s)=>{if(s)location.replace('/app/')});
+$('step1').onsubmit=async e=>{e.preventDefault();const email=$('email').value.trim();$('send').disabled=true;$('m1').textContent='';
+ const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+'/app/'}});
+ $('send').disabled=false;
+ if(error){$('m1').className='msg err';$('m1').textContent=error.status===429?'Твърде много опити. Опитайте отново след малко.':'Не успяхме да изпратим писмото: '+error.message;return}
+ $('sent').textContent=email;$('step1').style.display='none';$('step2').style.display='block';$('code').focus()};
+$('step2').onsubmit=async e=>{e.preventDefault();const token=$('code').value.trim();if(!token)return;$('verify').disabled=true;$('m2').textContent='';
+ const {error}=await sb.auth.verifyOtp({email:$('email').value.trim(),token,type:'email'});
+ $('verify').disabled=false;
+ if(error){$('m2').className='msg err';$('m2').textContent='Кодът не е верен или е изтекъл.';return}
+ location.replace('/app/')};
+$('back').onclick=()=>{$('step2').style.display='none';$('step1').style.display='block'};
+</script>
