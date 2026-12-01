@@ -371,7 +371,7 @@ document.addEventListener('click',async e=>{if(tab!=='cli')return;const t=e.targ
   const {error}=await sb.from('client_tasks').delete().eq('id',rm.id);if(error){arr.splice(i,0,rm);cliRender();toast('Грешка: '+error.message)}return}
  if(t.closest('[data-cdel]')){b=t.closest('[data-cdel]');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Сигурни ли сте? Натиснете пак, за да изтриете';return}
   const id=C.open;const {error}=await sb.from('clients').delete().eq('id',id);if(error){toast('Грешка: '+error.message);return}
-  C.list=C.list.filter(c=>c.id!==id);delete C.tasks[id];C.open=null;cliRender();toast('Клиентът е изтрит')}});
+  C.list=C.list.filter(c=>c.id!==id);delete C.tasks[id];if(V.list)V.list=V.list.filter(v=>v.client_id!==id);C.open=null;cliRender();toast('Клиентът е изтрит')}});
 document.addEventListener('submit',async e=>{
  if(e.target.id==='addt'){e.preventDefault();const txt=$('tt').value.trim();if(!txt)return;
   const {data,error}=await sb.from('client_tasks').insert({client_id:C.open,text:txt}).select().single();
