@@ -277,3 +277,14 @@ details[open] p{animation:open .4s ease}
 .dlg-alt{display:inline-block;margin-top:14px;font-size:13.5px;color:var(--mute)}
 .feat.big .scene{height:236px}
 @media(min-width:1001px){.feats .feat:last-child{grid-column:span 2}}
+/* messenger channels */
+.chn{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chn span{display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 8px;border-radius:999px;background:var(--paper);border:1px solid var(--line);font:700 13.5px Manrope;color:var(--mute)}
+.chn span svg{flex:none}
+.chn span.ok{color:var(--ink);border-color:#2aa3df;box-shadow:0 0 0 3px rgba(42,163,223,.15);animation:chok 2.6s ease-in-out infinite}
+.chn span.ok::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 0 0 rgba(0,168,98,.6);animation:live 1.6s infinite}
+.chn em{font-style:normal;font-size:11px;padding:2px 7px;border-radius:999px;background:var(--rose);color:var(--red)}
+.chn span:not(.ok) svg{filter:grayscale(.35);opacity:.85}
+.chn.dk{margin:10px 0 12px}.chn.dk span{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15);color:rgba(255,255,255,.75)}.chn.dk span.ok{color:#fff}
+@keyframes live{70%{box-shadow:0 0 0 7px rgba(0,168,98,0)}100%{box-shadow:0 0 0 0 rgba(0,168,98,0)}}
+@keyframes chok{50%{transform:translateY(-2px)}}

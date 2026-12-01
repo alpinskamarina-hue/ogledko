@@ -101,4 +101,5 @@ window.OG_ADD && window.OG_ADD({
   'Само имейл, без парола': ['Только email, без пароля', 'Email only, no password'], 'Безплатният план остава завинаги': ['Бесплатный план остаётся навсегда', 'The free plan stays forever'],
   'Регистрирай се безплатно': ['Зарегистрироваться бесплатно', 'Sign up free'], 'Само разгледай демото с примерни данни': ['Просто посмотреть демо с примерными данными', 'Just browse the demo with sample data'],
   'Затвори': ['Закрыть', 'Close'],
+  'скоро': ['скоро', 'soon'], 'Telegram сега, WhatsApp и Viber скоро': ['Telegram сейчас, WhatsApp и Viber скоро', 'Telegram now, WhatsApp and Viber soon'],
 });
