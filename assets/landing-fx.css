@@ -353,3 +353,20 @@ details[open] p{animation:open .4s ease}
 @media (min-width:641px){.hint,.dots{display:none}}
 .feat.big{background:#1f1a15;color:#efe6d6}
 .feat.big p{color:rgba(239,230,214,.75)}
+
+/* real listing photos in scenes */
+:root{--sp:https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site;
+ --p1:url(https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-1.jpg);
+ --p2:url(https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-2.jpg);
+ --p3:url(https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-3.jpg);
+ --p4:url(https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-4.jpg)}
+.f4 .pg .im,.cd .ph,.k1 .ph{background:var(--ph) center/cover,linear-gradient(135deg,#f3c89b,#c8102e 150%)}
+.f4 .bk{width:124px;height:150px;top:8px}
+.f4 .pg .im{height:72px}
+.f4 .pg::after{content:"€145 000";position:absolute;left:8px;bottom:8px;font:700 10px Manrope;color:var(--red)}
+.f6 .ls{width:96px;height:112px}
+.f6 .ls .im.rot{position:relative;height:56px;overflow:hidden;background:linear-gradient(135deg,#f3c89b,#c8102e 150%)}
+.f6 .ls .im.rot i{position:absolute;inset:0;margin:0;height:auto;border-radius:0;background:var(--ph) center/cover;opacity:0;animation:ph4 8s infinite}
+.f6 .ls .im.rot i:nth-child(2){animation-delay:2s}.f6 .ls .im.rot i:nth-child(3){animation-delay:4s}.f6 .ls .im.rot i:nth-child(4){animation-delay:6s}
+@keyframes ph4{0%{opacity:0;transform:scale(1.08)}6%,25%{opacity:1;transform:scale(1)}31%,100%{opacity:0}}
+.cd .ph{height:58px}
