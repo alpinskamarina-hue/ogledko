@@ -289,7 +289,52 @@
   window.OG_LOC = { bg: 'bg-BG', ru: 'ru-RU', en: 'en-GB' }[L];
   window.OG_T = s => tr(s) ?? s;
   window.setLang = l => { try { localStorage.setItem('ogledko-lang', l); } catch (_) {} location.reload(); };
-  window.OG_LANGBAR = () => '<div class="stages" data-noi18n style="margin:0">' + [['bg', 'Български'], ['ru', 'Русский'], ['en', 'English']].map(([k, n]) => `<button type="button" class="${k === L ? 'on' : ''}" onclick="setLang('${k}')">${n}</button>`).join('') + '</div>';
+  // Animated flag switcher: BG, EN, RU
+  const FL = {
+    bg: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#00966e"/><rect y="13.33" width="30" height="6.67" fill="#d62612"/></svg>',
+    en: '<svg viewBox="0 0 60 40"><clipPath id="ogk-uk"><rect width="60" height="40"/></clipPath><g clip-path="url(#ogk-uk)"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="12"/><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="7"/></g></svg>',
+    ru: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#0039a6"/><rect y="13.33" width="30" height="6.67" fill="#d52b1e"/></svg>'
+  };
+  const NM = { bg: 'Български', en: 'English', ru: 'Русский' };
+  function flagCss() {
+    if (document.getElementById('ogk-flag-css')) return;
+    const st = document.createElement('style'); st.id = 'ogk-flag-css';
+    st.textContent = `.ogf{position:relative;display:inline-flex;gap:2px;padding:4px;border-radius:14px;background:var(--paper,#fff);border:1px solid var(--line,#e7dcc8)}
+.ogf .pill{position:absolute;top:4px;bottom:4px;left:4px;border-radius:10px;background:color-mix(in srgb,var(--red,#c8102e) 14%,transparent);box-shadow:inset 0 0 0 1.5px var(--red,#c8102e);transition:transform .45s cubic-bezier(.3,1.4,.5,1),width .3s}
+.ogf button{position:relative;z-index:1;display:inline-flex;align-items:center;gap:7px;border:0;background:none;padding:6px 8px;border-radius:10px;cursor:pointer;font:700 12px Manrope,system-ui,sans-serif;color:var(--mute,#6b6458)}
+.ogf button.on{color:var(--ink,#1b1a17)}
+.ogf .fw{display:block;width:26px;height:18px;border-radius:4px;overflow:hidden;box-shadow:0 2px 5px rgba(0,0,0,.25),inset 0 0 0 1px rgba(0,0,0,.08);transition:transform .3s;perspective:60px}
+.ogf .fw svg{display:block;width:100%;height:100%}
+.ogf button:hover .fw{transform:translateY(-2px) rotate(-6deg) scale(1.08)}
+.ogf button.on .fw{animation:ogwave 2.6s ease-in-out infinite;transform-origin:left center}
+.ogf button.on .fw::after{content:"";position:absolute}
+.ogf .fw{position:relative}
+.ogf button.on .fw i{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%);background-size:250% 100%;animation:ogsheen 2.6s ease-in-out infinite}
+@keyframes ogwave{0%,100%{transform:rotateY(0) skewY(0)}25%{transform:rotateY(-14deg) skewY(-3deg)}75%{transform:rotateY(10deg) skewY(2deg)}}
+@keyframes ogsheen{from{background-position:130% 0}to{background-position:-130% 0}}
+@media (prefers-reduced-motion:reduce){.ogf button.on .fw,.ogf button.on .fw i{animation:none}}`;
+    document.head.appendChild(st);
+  }
+  window.OG_FLAGS = (names) => {
+    flagCss();
+    return '<div class="ogf" data-noi18n role="group" aria-label="Language"><span class="pill"></span>' + ['bg', 'en', 'ru'].map(k =>
+      `<button type="button" class="${k === L ? 'on' : ''}" data-ogl="${k}" title="${NM[k]}" aria-pressed="${k === L}"><span class="fw">${FL[k]}<i></i></span>${names ? NM[k] : k.toUpperCase()}</button>`).join('') + '</div>';
+  };
+  function placePills(root) {
+    (root || document).querySelectorAll('.ogf').forEach(g => {
+      const b = g.querySelector('button.on'), p = g.querySelector('.pill'); if (!b || !p) return;
+      p.style.width = b.offsetWidth + 'px'; p.style.transform = `translateX(${b.offsetLeft - 4}px)`;
+    });
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('.ogf [data-ogl]'); if (!b || b.classList.contains('on')) return;
+    const g = b.closest('.ogf'); g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); placePills(g);
+    setTimeout(() => setLang(b.dataset.ogl), 380);
+  });
+  new MutationObserver(() => placePills()).observe(document.documentElement, { childList: true, subtree: true });
+  addEventListener('load', () => placePills()); addEventListener('resize', () => placePills());
+  if (document.fonts) document.fonts.ready.then(() => placePills());
+  window.OG_LANGBAR = () => window.OG_FLAGS(true);
   document.documentElement.lang = L;
   function start() {
     if (L === 'bg') return;

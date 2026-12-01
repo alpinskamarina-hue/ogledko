@@ -3,7 +3,7 @@
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const io = 'IntersectionObserver' in window;
   // Start scene animations only when the card is on screen
-  const scenes = document.querySelectorAll('.pain, .step');
+  const scenes = document.querySelectorAll('.pain, .step, .feat');
   if (io && !still) {
     const o = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('on', e.isIntersecting)), { threshold: .25 });
     scenes.forEach(el => o.observe(el));
