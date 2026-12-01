@@ -5,7 +5,23 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk";
 
 const TG = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
-const MODEL = Deno.env.get("ANTHROPIC_MODEL") ?? "claude-opus-5-5";
+// Chat replies run on the fast, low-cost model; property descriptions (rare, sales copy) on the stronger one.
+const MODEL = Deno.env.get("ANTHROPIC_MODEL") ?? "claude-haiku-5-5";
+const MODEL_DESCRIBE = Deno.env.get("ANTHROPIC_MODEL_DESCRIBE") ?? "claude-opus-5-5";
+// USD per million tokens [input, output], used for the admin cost estimate.
+const PRICE: Record<string, [number, number]> = { "claude-haiku-5-5": [0.1, 0.5], "claude-sonnet-5-5": [2, 10], "claude-sonnet-5": [2, 10], "claude-opus-5-5": [4, 20], "claude-opus-5": [5, 25], "claude-opus-4-8": [5, 25] };
+async function logUsage(owner: string | null, kind: string, res: any) {
+  try {
+    const u = res?.usage ?? {}; const model = String(res?.model ?? "");
+    const key = Object.keys(PRICE).find((k) => model.startsWith(k)) ?? "";
+    const [pi, po] = PRICE[key] ?? [4, 20];
+    const inT = (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0);
+    const outT = u.output_tokens ?? 0;
+    await db.from("ai_usage").insert({ owner_id: owner, kind, model, in_tokens: inT, out_tokens: outT, cost_usd: (inT * pi + outT * po) / 1e6 });
+  } catch (_) { /* logging must never break a reply */ }
+}
+// Server-side refusal fallback exists for Opus/Sonnet/Fable, not for Haiku.
+const fb = (model: string) => model.includes("haiku") ? {} : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" };
 const URL_ = Deno.env.get("SUPABASE_URL")!;
 function serviceKey() {
   try { const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}"); const v = k.default ?? Object.values(k)[0]; if (v) return v as string; } catch (_) { /* fall back */ }
@@ -137,12 +153,12 @@ ${blist}
   const res: any = await ai.beta.messages.create({
     model: MODEL,
     max_tokens: 4000,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
+    ...fb(MODEL),
     output_config: { effort: "low", format: { type: "json_schema", schema: OUT } },
     system,
     messages: msgs,
   } as any);
+  await logUsage(owner, "chat", res);
   if (res.stop_reason === "refusal") return null;
   const txt = res.content.filter((b: any) => b.type === "text").map((b: any) => b.text).join("");
   return JSON.parse(txt);
@@ -290,14 +306,15 @@ async function brokerSend(req: Request) {
     const facts = pick.filter((k) => f[k] != null && f[k] !== "").map((k) => `${k}: ${String(f[k]).slice(0, 300)}`).join("\n");
     const draft = String(f.desc_bg ?? "").slice(0, 2000);
     const res: any = await ai.beta.messages.create({
-      model: MODEL, max_tokens: 3000,
-      betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+      model: MODEL_DESCRIBE, max_tokens: 3000,
+      ...fb(MODEL_DESCRIBE),
       output_config: { effort: "low", format: { type: "json_schema", schema: {
         type: "object", additionalProperties: false, required: ["bg", "ru", "en"],
         properties: { bg: { type: "string" }, ru: { type: "string" }, en: { type: "string" } } } } },
       system: "Ти пишеш обяви за имоти в България за брокер. Напиши описание на имота на български (bg), руски (ru) и английски (en). Всяко описание: 500–900 знака, 2–4 кратки абзаца, живо и конкретно, без клишета и без измислени факти; използвай само дадените данни, а ако нещо липсва, не го споменавай. Не пиши точен адрес, цена и телефон в текста. Без емоджи и без markdown. Руският и английският да звучат естествено, не като буквален превод." + (draft ? " Брокерът вече има чернова на български: запази фактите и тона ѝ, но я подобри." : ""),
       messages: [{ role: "user", content: `Данни за имота:\n${facts || "(няма данни)"}${draft ? "\n\nЧернова:\n" + draft : ""}` }],
     } as any);
+    await logUsage(u.user.id, "describe", res);
     if (res.stop_reason === "refusal") return json({ error: "refused" }, 422);
     const txt = res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("");
     return json(JSON.parse(txt));
@@ -327,6 +344,90 @@ async function brokerSend(req: Request) {
   return json({ error: "bad action" }, 400);
 }
 
+// ---- alo.bg import feed (JSON spec: alo.bg/import_specification.php) ----
+type Loc = { regions: Set<string>; locs: { id: string; name: string; region: string; sections: string[] }[] };
+let ALO_LOC: Loc | null = null;
+async function aloLocations(): Promise<Loc | null> {
+  if (ALO_LOC) return ALO_LOC;
+  try {
+    const t = await (await fetch("https://www.alo.bg/import_specification.php?action=list_locations")).text();
+    const R: Record<string, string> = {}, S: Record<string, string[]> = {};
+    const locs: Loc["locs"] = [];
+    for (const m of t.matchAll(/region\[(\d+)\]\s*=?\s*"([^"]+)"/g)) R[m[1]] = m[2];
+    for (const m of t.matchAll(/section\[(\d+)\]\[(\d+)\]\s*=?\s*"([^"]+)"/g)) (S[m[1]] ??= []).push(m[3]);
+    for (const m of t.matchAll(/location\[(\d+)\]\[(\d+)\]\s*=?\s*"([^"]+)"/g)) locs.push({ id: m[2], name: m[3], region: R[m[1]], sections: S[m[2]] ?? [] });
+    if (!locs.length) return null;
+    ALO_LOC = { regions: new Set(Object.values(R)), locs };
+    return ALO_LOC;
+  } catch (_) { return null; }
+}
+const low = (s: unknown) => String(s ?? "").trim().toLowerCase().replace(/^(гр\.|град|с\.|село|кк|к\.к\.)\s*/, "");
+const APT_TYPES = ["Апартамент", "Студио", "Мезонет"];
+function aloRoomType(p: any) {
+  if (p.type === "Студио") return "Студио";
+  if (p.type === "Мезонет") return "Мезонет";
+  const r = Number(p.rooms);
+  if (!r) return null;
+  return r <= 1 ? "Едностаен апартамент" : r === 2 ? "Двустаен апартамент" : r === 3 ? "Тристаен апартамент" : "Многостаен апартамент";
+}
+// Same rules as aloMissing() in the cabinet: returns the list of missing fields, or the ad object.
+function aloAd(p: any, prof: any, L: Loc | null): { ad?: any; missing?: string[] } {
+  const apt = APT_TYPES.includes(p.type), house = p.type === "Къща", rent = p.deal === "Наем";
+  if (!apt && !house) return { missing: ["вид имот (засега само апартаменти и къщи)"] };
+  const miss: string[] = [];
+  if (!p.price) miss.push("цена");
+  if (!p.area) miss.push("площ");
+  if (!p.city) miss.push("град");
+  const type = apt ? aloRoomType(p) : null;
+  if (apt && !type) miss.push("стаи");
+  if (apt && !rent && !p.construction) miss.push("строителство");
+  if (rent && !p.furniture) miss.push("обзавеждане");
+  if (house && rent && !p.house_floors) miss.push("етажност");
+  if (miss.length) return { missing: miss };
+
+  let region = p.city, location = p.city, section: string | null = null, sectionStr: string | undefined;
+  if (L) {
+    const c = low(p.city);
+    const cand = L.locs.filter((l) => low(l.name) === c);
+    const hit = cand.find((l) => l.sections.length) ?? cand.find((l) => low(l.region) === c) ?? cand[0];
+    if (hit) {
+      region = hit.region; location = hit.name;
+      const d = low(p.district);
+      section = hit.sections.find((s) => low(s) === d) ?? hit.sections.find((s) => d && (low(s).includes(d) || d.includes(low(s)))) ?? null;
+    }
+  }
+  if (!section && p.district) sectionStr = String(p.district);
+  const subcat = apt ? (rent ? 540 : 456) : (rent ? 543 : 457);
+  const photos = (p.photos ?? []).slice(0, 15).map((x: string) => `${URL_}/storage/v1/object/public/property-photos/${x.split("/").map(encodeURIComponent).join("/")}`);
+  const floorNo = parseInt(String(p.floor ?? ""), 10);
+  const ad: any = {
+    out_id: String(p.code || p.id), subcat_id: subcat,
+    region_name: region, location_name: location, section_name: section,
+    price: Number(p.price), currency: "EUR", area: Number(p.area),
+    images: photos,
+  };
+  if (sectionStr) ad.section_string = sectionStr;
+  if (p.desc_bg) ad.desc = p.desc_bg;
+  if (p.desc_ru) ad.desc_ru = p.desc_ru;
+  if (p.desc_en) ad.desc_en = p.desc_en;
+  if (apt) ad.type = type;
+  if (apt && !rent) { ad.construction_type = p.construction; if (!isNaN(floorNo)) ad.floor_number = floorNo; }
+  if (rent) ad.furniture = p.furniture;
+  if (house && rent) ad.house_floors = p.house_floors;
+  const phone = String(prof?.phone ?? "").trim();
+  if (phone) ad.contacts = { phones: [phone], hide_address: true };
+  return { ad };
+}
+async function aloFeed(token: string) {
+  if (!/^[0-9a-f]{16,64}$/.test(token)) return json({ error: "bad token" }, 404);
+  const prof = (await db.from("profiles").select("id,phone,plan,paid_until,trial_ends_at").eq("feed_token", token).maybeSingle()).data as any;
+  if (!prof) return json({ error: "not found" }, 404);
+  const props = (await db.from("properties").select("*").eq("owner_id", prof.id).eq("status", "Активен").eq("portal_alo", true).order("updated_at", { ascending: false }).limit(500)).data ?? [];
+  const L = await aloLocations();
+  const ads = props.map((p: any) => aloAd(p, prof, L).ad).filter(Boolean);
+  return new Response(JSON.stringify(ads), { headers: { ...CORS, "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const url = new URL(req.url);
@@ -334,8 +435,9 @@ Deno.serve(async (req) => {
     if (!TG) return json({ error: "TELEGRAM_BOT_TOKEN is not set" }, 500);
     const me = await tg("getMe", {});
     const hook = await tg("setWebhook", { url: `${URL_}/functions/v1/telegram`, secret_token: await hookSecret(), allowed_updates: ["message"], drop_pending_updates: true });
-    return json({ bot: me.result?.username ?? null, webhook: hook.ok, info: hook.description, ai_key: !!Deno.env.get("ANTHROPIC_API_KEY"), model: MODEL });
+    return json({ bot: me.result?.username ?? null, webhook: hook.ok, info: hook.description, ai_key: !!Deno.env.get("ANTHROPIC_API_KEY"), model: MODEL, model_describe: MODEL_DESCRIBE });
   }
+  if (req.method === "GET" && url.searchParams.get("feed") === "alo") return await aloFeed(url.searchParams.get("k") ?? "");
   if (url.searchParams.has("digest")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
     if (!ok) return json({ error: "forbidden" }, 403);

@@ -223,6 +223,7 @@ function render(){
  if(tab==='cal'){calRender();return}
  if(tab==='obj'){objRender();return}
  if(tab==='sec'){secRender();return}
+ if(tab==='adm'&&prof.is_admin){admRender();return}
  const [t,d]=EMPTY[tab];m.innerHTML=`<h1>${TABS.find(x=>x[0]===tab)[1]}</h1><div class="card empty"><b>${t}</b>${d}</div>`}
 const val=id=>$(id).value.trim()||null;
 
@@ -309,12 +310,14 @@ function objList(){const L=P.list.filter(p=>P.f==='Всички'?p.status!=='А�
  <div class="filt">${['Всички',...Object.keys(PST)].map(st=>`<button class="${P.f===st?'on':''}" data-pf="${st}">${st}${st==='Всички'?'':' '+P.list.filter(p=>p.status===st).length}</button>`).join('')}</div>
  ${L.length?`<div class="pgrid">${L.map(pCard).join('')}</div>`:'<div class="empty">Няма имоти с този статус.</div>'}`}
 function objForm(p){const n=!p;p=p||{deal:'Продажба',type:'Апартамент',city:prof.city||'Варна',photos:[]};const sel=(id,v,list)=>`<select id="${id}">${list.map(o=>`<option value="${o}" ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
- const kept=p.photos.filter(x=>!P.rm.includes(x));
+ const kept=p.photos.filter(x=>!P.rm.includes(x));const osel=(id,v,list)=>`<select id="${id}"><option value="">—</option>${list.map(o=>`<option value="${o}" ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
  return `<button class="back" data-pback>← ${n?'Имоти':'Назад'}</button><h1 style="margin:6px 0 16px">${n?'Нов имот':'Редактиране'}</h1>
  <form class="card" id="pfm" style="max-width:680px">
   <div class="grid2"><label>Сделка${sel('p_deal',p.deal,['Продажба','Наем'])}</label><label>Вид${sel('p_type',p.type,TYPES)}</label></div>
   <div class="grid2"><label>Стаи<input id="p_rooms" inputmode="numeric" value="${esc(p.rooms)}" placeholder="2"></label><label>Площ, м²<input id="p_area" inputmode="decimal" value="${esc(p.area)}" placeholder="68"></label></div>
   <div class="grid2"><label>Етаж<input id="p_floor" value="${esc(p.floor)}" placeholder="5/8"></label><label>Цена, €${p.deal==='Наем'?' на месец':''}<input id="p_price" inputmode="numeric" value="${esc(p.price)}" placeholder="145000"></label></div>
+  <div class="grid2"><label>Строителство${osel('p_constr',p.construction,['Тухла','Панел','ЕПК','ПК','Гредоред'])}</label><label>Обзавеждане${osel('p_furn',p.furniture,['Необзаведен','Обзаведен','Частично обзаведен'])}</label></div>
+  <label id="p_hfl_w" style="display:${p.type==='Къща'?'block':'none'}">Етажност${osel('p_hfl',p.house_floors,['Етаж от къща','Едноетажна къща','Двуетажна къща','Триетажна къща','Четириетажна и по-голяма'])}</label>
   <div class="grid2"><label>Квартал<input id="p_district" value="${esc(p.district)}" placeholder="Бриз"></label><label>Град<input id="p_city" value="${esc(p.city)}"></label></div>
   <label>Адрес<input id="p_address" value="${esc(p.address)}" placeholder="ул. Сирма войвода 14"></label>
   <label>Особености<input id="p_extra" value="${esc(p.extra)}" placeholder="изглед към морето, асансьор, паркинг"></label>
@@ -328,7 +331,8 @@ function objForm(p){const n=!p;p=p||{deal:'Продажба',type:'Апарта�
   <button class="pri" id="p_save">${n?'Запази имота':'Запази'}</button><div class="msg" id="p_msg"></div>
  </form>`}
 function formVals(){const num=id=>{const v=$(id).value.replace(/[^\d.,]/g,'').replace(',','.');return v===''?null:+v};
- return {deal:$('p_deal').value,type:$('p_type').value,rooms:num('p_rooms'),area:num('p_area'),floor:val('p_floor'),price:num('p_price'),district:val('p_district'),city:val('p_city'),address:val('p_address'),extra:val('p_extra'),desc_bg:val('p_desc_bg'),desc_ru:val('p_desc_ru'),desc_en:val('p_desc_en')}}
+ return {deal:$('p_deal').value,type:$('p_type').value,rooms:num('p_rooms'),area:num('p_area'),floor:val('p_floor'),price:num('p_price'),district:val('p_district'),city:val('p_city'),address:val('p_address'),extra:val('p_extra'),desc_bg:val('p_desc_bg'),desc_ru:val('p_desc_ru'),desc_en:val('p_desc_en'),construction:$('p_constr').value||null,furniture:$('p_furn').value||null,house_floors:$('p_type').value==='Къща'?($('p_hfl').value||null):null}}
+document.addEventListener('change',e=>{if(e.target.id==='p_type'&&$('p_hfl_w'))$('p_hfl_w').style.display=e.target.value==='Къща'?'block':'none'});
 function objCard(p){const lg=P.dl;const cl=(C.list||[]).filter(c=>c.property_id===p.id);const sv=(V.list||[]).filter(v=>v.property_id===p.id&&v.status!=='cancelled'&&new Date(v.starts_at)>Date.now()-36e5);const d=p['desc_'+lg];
  return `<button class="back" data-pback>← Имоти</button>
  ${p.photos.length?`<div class="gal">${p.photos.map(x=>`<img src="${esc(purl(x))}" alt="" loading="lazy">`).join('')}</div>`:`<div class="cover" style="border-radius:14px;margin:6px 0 12px;display:grid;place-items:center;color:#fff">Няма снимки</div>`}
@@ -341,7 +345,7 @@ function objCard(p){const lg=P.dl;const cl=(C.list||[]).filter(c=>c.property_id=
  <h3>Клиенти за имота · ${cl.length}</h3>${cl.map(c=>`<div class="card lead" data-gocli="${c.id}" style="margin-top:8px"><div class="av">${esc(ini(c.name))}</div><div style="flex:1"><div class="t">${esc(c.name)}</div><div class="s">${esc(c.stage)}${c.budget?' · '+esc(c.budget):''}</div></div></div>`).join('')||'<div class="card s">Засега никой. Изберете имота в картата на клиента.</div>'}
  <h3>Предстоящи огледи · ${sv.length}</h3>${sv.map(shCard).join('')||'<div class="card s">Няма записани огледи</div>'}
  <button class="sec" style="margin-top:8px" data-pbook>+ Запиши оглед за имота</button>
- <h3>Публикуване в портали</h3><div class="card s">alo.bg, bazar.bg, imot.bg и другите: публикуване с едно натискане идва скоро. Дотогава „Копирай обявата“ дава готов текст за поставяне.<span class="soon">скоро</span></div>
+ <h3>Публикуване в портали</h3>${portalBox(p)}
  <p style="margin-top:20px"><button class="danger" data-pdel>Изтрий имота</button></p>`}
 function pdfHtml(p){const lg=P.lg;const L={bg:['Цена','Площ','Етаж','Адрес','Квартал'],ru:['Цена','Площадь','Этаж','Адрес','Район'],en:['Price','Area','Floor','Address','District']}[lg];
  const loc=P.noaddr?[L[4]+': '+[p.district,p.city].filter(Boolean).join(', ')]:[L[3]+': '+[p.address,p.district,p.city].filter(Boolean).join(', ')];
@@ -443,6 +447,11 @@ async function meRender(){const m=$('main');
   <p class="s" style="margin-top:8px">Цените са без ДДС. Плащане с карта през Stripe, фактура всеки месец. Можете да откажете по всяко време.</p>
   <h3>Фактури</h3>
   <div class="card">${ME.inv.length?ME.inv.map(f=>`<div class="task"><span class="tx">${esc(dfull(f.issued_at))} · ${esc(PLANS.find(x=>x.k===f.plan)?.n||f.plan)}</span><span class="s">€${Number(f.amount_eur).toFixed(2)}${f.number?' · № '+esc(f.number):''}${f.pdf_url?` · <a href="${esc(f.pdf_url)}" target="_blank" rel="noopener">PDF</a>`:''}</span></div>`).join(''):'<div class="s">Още няма фактури. Ще се появят тук след първото плащане.</div>'}</div>
+ ${prof.is_admin?`<h3>Администрация</h3><div class="card"><div class="s" style="margin:0 0 10px">Всички брокери, тарифи, отговори на секретаря и разходи за ИИ.</div><button class="pri" data-t="adm">Отвори админ панела</button></div>`:''}
+ <h3>Портали</h3>
+  <div class="card"><b>alo.bg</b><div class="s" style="margin:6px 0 10px">Огледко подготвя вашите активни имоти във формата за импорт на alo.bg. Поставете тази връзка в alo.bg → „Импорт на обяви“ → „Импорт от URL“. Обявите без нужните полета се пропускат; в картата на имота пише какво липсва.</div>
+   <div class="row" style="gap:8px"><input readonly value="${esc(feedUrl())}" data-noi18n style="flex:1;font-size:12px"><button class="sec" data-feedcopy>Копирай</button></div>
+   <div class="s" style="margin-top:8px"><a href="https://www.alo.bg/importer.php" target="_blank" rel="noopener">Отвори импорта в alo.bg</a> · Влизате с вашия профил в alo.bg. След промени пуснете импорта отново.</div></div>
  <h3>Език на приложението</h3>
   <div class="card">${OG_LANGBAR()}</div>
  <h3>Лични данни</h3>
@@ -684,6 +693,51 @@ async function cliRender(){const m=$('main');
  m.innerHTML=c?cliCard(c):cliList()}
 async function cliUpdate(id,patch){const c=C.list.find(x=>x.id===id);const old={...c};Object.assign(c,patch,{updated_at:new Date().toISOString()});if(tab==='cli')cliRender();
  const {error}=await sb.from('clients').update(patch).eq('id',id);if(error){Object.assign(c,old);if(tab==='cli')cliRender();toast('Грешка: '+error.message)}}
+// ---- super admin panel ----
+const ADM={list:null,err:null,q:''};
+const PLN={free:'Безплатен',start:'Старт',sec:'ИИ секретар',ag:'Агенция'};
+function admState(r){const now=Date.now(),t=r.trial_ends_at&&+new Date(r.trial_ends_at),pu=r.paid_until&&+new Date(r.paid_until);
+ if(r.plan==='free')return['Безплатен','n'];if(pu&&pu>now)return[pu>4e12?'Без срок':'Платен до '+dfull(pu),''];if(t&&t>now)return['Пробен до '+dfull(t),'w'];return['Изтекъл','x']}
+function admRows(){const q=ADM.q.toLowerCase();const rows=ADM.list.filter(r=>!q||[r.full_name,r.email,r.agency,r.city].some(x=>String(x||'').toLowerCase().includes(q)));
+ return rows.map(r=>{const [st,cl]=admState(r);return `<div class="card"><div class="row"><span class="t">${esc(r.full_name)}${r.is_admin?' · супер админ':''}</span><span class="chip ${cl}">${esc(PLN[r.plan]||r.plan)}</span></div>
+  <div class="s">${esc(r.email)}${r.agency?' · '+esc(r.agency):''}${r.city?' · '+esc(r.city):''}</div>
+  <div class="s">${st} · Регистрация ${esc(dfull(r.created_at))}${r.last_sign_in_at?' · последен вход '+esc(dfull(r.last_sign_in_at)):''}</div>
+  <div class="s" style="margin-top:6px">Клиенти ${r.clients} · Имоти ${r.properties} · Огледи ${r.showings} · Разговори ${r.conversations} · Отговори ${r.ai_replies_month} · ИИ $${Number(r.ai_cost_month||0).toFixed(2)} · Секретар ${r.sec_enabled?'вкл.':'изкл.'} · Известия ${r.notify?'да':'не'}</div>
+  <details style="margin-top:10px"><summary class="s" style="cursor:pointer">Промени тарифа</summary><div class="grid2" style="margin-top:8px"><label>Тариф<select data-admplan="${r.id}">${Object.entries(PLN).map(([k,n])=>`<option value="${k}" ${k===r.plan?'selected':''}>${n}</option>`).join('')}</select></label><label>Платен до<input type="date" data-admuntil="${r.id}" value="${r.paid_until?String(r.paid_until).slice(0,10):''}"></label></div><button class="pri" data-admsave="${r.id}">Запази</button></details></div>`}).join('')||'<div class="card empty">Никого не намерихме.</div>'}
+async function admRender(){const m=$('main');
+ if(ADM.list===null){m.innerHTML='<h1>Админ панел</h1><p class="mute">Зареждане…</p>';const {data,error}=await sb.rpc('admin_overview');ADM.list=data||[];ADM.err=error&&error.message;if(tab!=='adm')return}
+ const L=ADM.list,now=Date.now();
+ const pay=L.filter(r=>!r.is_admin&&r.plan!=='free'&&r.paid_until&&+new Date(r.paid_until)>now).length;
+ const trial=L.filter(r=>r.trial_ends_at&&+new Date(r.trial_ends_at)>now&&!(r.paid_until&&+new Date(r.paid_until)>now)).length;
+ const rep=L.reduce((a,r)=>a+Number(r.ai_replies_month||0),0),cost=L.reduce((a,r)=>a+Number(r.ai_cost_month||0),0);
+ m.innerHTML=`<button class="back" data-t="me">← Профил</button><div class="bar"><h1 style="margin:6px 0 0">Админ панел</h1><button class="sec" data-admre>Обнови</button></div>
+ ${ADM.err?`<div class="msg err">Грешка: ${esc(ADM.err)}</div>`:''}
+ <div class="grid2" style="margin:14px 0">${[['Брокери',L.length],['Плащащи',pay],['На пробен период',trial],['Отговори на секретаря този месец',rep],['Разходи за ИИ този месец','$'+cost.toFixed(2)],['Средно на отговор',rep?'$'+(cost/rep).toFixed(4):'—']].map(([l,v])=>`<div class="card" style="margin:0"><div class="s">${l}</div><b style="font:700 22px 'Space Grotesk'">${v}</b></div>`).join('')}</div>
+ <input id="adm_q" placeholder="Търсене по име, имейл, агенция или град" value="${esc(ADM.q)}" style="margin-bottom:12px">
+ <div id="adm_rows">${admRows()}</div>`;
+ $('adm_q').oninput=e=>{ADM.q=e.target.value;$('adm_rows').innerHTML=admRows()}}
+document.addEventListener('click',async e=>{const t=e.target;let b;
+ if(t.closest('[data-admre]')){ADM.list=null;admRender();return}
+ if(b=t.closest('[data-admsave]')){const id=b.dataset.admsave,plan=document.querySelector(`[data-admplan="${id}"]`).value,d=document.querySelector(`[data-admuntil="${id}"]`).value;
+  b.disabled=true;const {error}=await sb.rpc('admin_set_plan',{uid:id,new_plan:plan,until:d?new Date(d+'T23:59:59').toISOString():null});b.disabled=false;
+  if(error){toast('Грешка: '+error.message);return}toast('Тарифът е променен');ADM.list=null;admRender()}});
+
+// ---- portals (alo.bg JSON import feed) ----
+function aloMissing(p){const apt=['Апартамент','Студио','Мезонет'].includes(p.type),house=p.type==='Къща',rent=p.deal==='Наем';
+ if(!apt&&!house)return null;const m=[];if(!p.price)m.push('цена');if(!p.area)m.push('площ');if(!p.city)m.push('град');
+ if(p.type==='Апартамент'&&!p.rooms)m.push('стаи');if(apt&&!rent&&!p.construction)m.push('строителство');if(rent&&!p.furniture)m.push('обзавеждане');if(house&&rent&&!p.house_floors)m.push('етажност');return m}
+const feedUrl=()=>prof.feed_token?`${window.SB_URL}/functions/v1/telegram?feed=alo&k=${prof.feed_token}`:'';
+function portalBox(p){const m=aloMissing(p);let st;
+ if(m===null)st='<span class="chip n">Не се поддържа</span><div class="s">За alo.bg засега се изпращат апартаменти, студиа, мезонети и къщи.</div>';
+ else if(!p.portal_alo)st='<span class="chip n">Изключен</span>';
+ else if(m.length)st=`<span class="chip w">Не е готов</span><div class="s">Попълнете: ${m.join(', ')}.</div>`;
+ else if(p.status!=='Активен')st='<span class="chip n">Само активните имоти отиват в портала</span>';
+ else st='<span class="chip">Влиза в обявите за alo.bg</span>';
+ return `<div class="card"><div class="row"><b>alo.bg</b>${m!==null?`<button class="link" data-palo>${p.portal_alo?'Не публикувай':'Публикувай'}</button>`:''}</div>${st}
+ <div class="s" style="margin-top:8px">Обявите се обновяват по вашата връзка за импорт. Настройка: „Профил“ → „Портали“.</div></div>
+ <div class="card s">imot.bg, bazar.bg и другите нямат отворен импорт. За тях „Копирай обявата“ дава готов текст за поставяне.</div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-palo]');if(!b)return;const p=prop(P.open);if(!p)return;await pUpdate(p.id,{portal_alo:!p.portal_alo})});
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-feedcopy]'))return;try{await navigator.clipboard.writeText(feedUrl());toast('Връзката е копирана')}catch(_){toast('Браузърът не позволи копиране')}});
 function toast(t){let d=$('toast');if(!d){d=document.createElement('div');d.id='toast';d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:9';document.body.append(d)}d.textContent=t;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',3000)}
 document.addEventListener('input',e=>{if(e.target.id!=='cq')return;C.q=e.target.value;const q=C.q.toLowerCase();
  const L=C.list.filter(c=>(C.f==='Всички'||c.stage===C.f)&&(!q||[c.name,c.phone,c.interest,c.email].join(' ').toLowerCase().includes(q)));
@@ -736,6 +790,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-t]')
  const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
  if(error){$('load').textContent='Грешка при зареждане: '+error.message;return}
  if(!p){show('onb');$('f_name').focus();return}
- prof=p;const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h))tab=h;show('shell');render()})();
+ prof=p;const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h)||(h==='adm'&&p.is_admin))tab=h;show('shell');render()})();
 }
 </script>
