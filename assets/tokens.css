@@ -1,0 +1,78 @@
+/* Ogledko design tokens: one source for the landing page, sign-in and the app.
+   Raw palette first, then semantic tokens that components use. Light and dark via light-dark(). */
+:root {
+  color-scheme: light dark;
+
+  /* ---- Raw palette ---- */
+  --red-50: #fdf3f2;  --red-100: #fbe7e6; --red-200: #f5c6c4; --red-300: #ec948f;
+  --red-400: #e25a58; --red-500: #d42335; --red-600: #c8102e; --red-700: #a30c25; --red-800: #7a091c; --red-900: #3a1a19;
+  --linen-50: #fffdf8; --linen-100: #f7f1e6; --linen-200: #efe6d6; --linen-300: #e7dcc8; --linen-400: #cfc0a6;
+  --ink-950: #14110d; --ink-900: #1b1a17; --ink-850: #1d1914; --ink-800: #26211b; --ink-700: #352d24;
+  --ink-500: #6b6458; --ink-400: #8f877a; --ink-300: #b3a893; --ink-100: #efe6d6;
+  --green-50: #e6f6ee; --green-500: #00a862; --green-600: #00894f; --green-700: #007240; --green-900: #0e2a1d;
+  --amber-50: #fff4e0; --amber-500: #d98a00; --amber-600: #a86800; --amber-700: #8a5600; --amber-900: #2e2208;
+  --blue-50: #e8f0fd; --blue-500: #2a6fdb; --blue-600: #1f55ad; --blue-900: #142033;
+  --violet-50: #f0edfd; --violet-500: #6b4fd8; --violet-900: #1f1a35;
+  --telegram: #2aa3df; --whatsapp: #25d366; --viber: #7360f2;
+
+  /* ---- Semantic: surfaces and text ---- */
+  --bg:        light-dark(var(--linen-100), var(--ink-950));
+  --surface:   light-dark(var(--linen-50),  var(--ink-850));
+  --surface-2: light-dark(#ffffff,          var(--ink-800));
+  --ink:       light-dark(var(--ink-900),   var(--ink-100));
+  --mute:      light-dark(var(--ink-500),   var(--ink-300));   /* 5.2:1 on bg */
+  --faint:     light-dark(var(--ink-400),   var(--ink-500));
+  --line:      light-dark(var(--linen-300), var(--ink-700));
+  --line-strong: light-dark(var(--linen-400), #4a4034);
+
+  /* ---- Semantic: brand and states ---- */
+  --brand:        light-dark(var(--red-600), #f07a78);
+  --brand-fill:   light-dark(var(--red-600), var(--red-500));   /* button backgrounds: 5:1+ with white */
+  --brand-strong: light-dark(var(--red-700), #ff7a74);
+  --brand-soft:   light-dark(var(--red-100), var(--red-900));
+  --on-brand:     #ffffff;
+  --ok:        light-dark(var(--green-700), #3fd394);  --ok-soft:   light-dark(var(--green-50), var(--green-900));
+  --warn:      light-dark(var(--amber-700), #f2b632);  --warn-soft: light-dark(var(--amber-50), var(--amber-900));
+  --info:      light-dark(var(--blue-600), #7fb0ff);   --info-soft: light-dark(var(--blue-50), var(--blue-900));
+  --danger:    light-dark(#b42318, #ff8a80);           --danger-soft: light-dark(#fdecea, #3a1714);
+  --focus:     light-dark(var(--blue-500), #7fb0ff);
+
+  /* ---- CRM stages: one colour per stage ---- */
+  --st-new: var(--info);   --st-new-bg: var(--info-soft);
+  --st-qual: light-dark(var(--violet-500), #a996ff); --st-qual-bg: light-dark(var(--violet-50), var(--violet-900));
+  --st-view: var(--warn);  --st-view-bg: var(--warn-soft);
+  --st-deal: var(--ok);    --st-deal-bg: var(--ok-soft);
+  --st-lost: var(--mute);  --st-lost-bg: light-dark(var(--linen-200), var(--ink-800));
+
+  /* ---- Typography ---- */
+  --font-display: Unbounded, Manrope, system-ui, sans-serif;
+  --font-text: Manrope, system-ui, sans-serif;
+  --font-hand: Caveat, cursive;
+  --fs-12: 12px; --fs-14: 14px; --fs-16: 16px; --fs-18: 18px; --fs-22: 22px; --fs-28: 28px; --fs-36: 36px; --fs-48: 48px;
+  --lh-tight: 1.15; --lh-snug: 1.3; --lh-body: 1.6;
+  --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700;
+
+  /* ---- Space (4-point grid) ---- */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-12: 48px; --sp-16: 64px;
+
+  /* ---- Radius ---- */
+  --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 24px; --r-pill: 999px;
+
+  /* ---- Elevation ---- */
+  --sh-1: 0 1px 2px rgba(40, 20, 10, .06), 0 1px 1px rgba(40, 20, 10, .04);
+  --sh-2: 0 10px 24px -12px rgba(60, 20, 10, .28);
+  --sh-3: 0 30px 60px -24px rgba(60, 20, 10, .45);
+
+  /* ---- Motion ---- */
+  --dur-1: .15s; --dur-2: .3s; --dur-3: .6s;
+  --ease: cubic-bezier(.2, .7, .2, 1); --ease-pop: cubic-bezier(.3, 1.4, .5, 1);
+
+  /* ---- Sizes ---- */
+  --ctl-sm: 36px; --ctl-md: 44px; --ctl-lg: 52px;
+
+  /* ---- Ornament ---- */
+  --orn-band: url(/assets/orn/band-l.svg); --orn-star: url(/assets/orn/star-l.svg);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --orn-band: url(/assets/orn/band-d.svg); --orn-star: url(/assets/orn/star-d.svg); } }
+:root[data-theme=dark] { color-scheme: dark; --orn-band: url(/assets/orn/band-d.svg); --orn-star: url(/assets/orn/star-d.svg); }
+:root[data-theme=light] { color-scheme: light; }
