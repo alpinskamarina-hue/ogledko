@@ -11,8 +11,8 @@
 <meta name="theme-color" content="#c8102e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
-<script src="/assets/i18n.js"></script>
-<script src="/assets/i18n-landing.js"></script>
+<script src="/assets/i18n.js?v=11"></script>
+<script src="/assets/i18n-landing.js?v=11"></script>
 <style>
 :root{color-scheme:light dark;
  --bg:light-dark(#f7f1e6,#14110d);--paper:light-dark(#fffdf8,#1d1914);--ink:light-dark(#1b1a17,#efe6d6);--mute:light-dark(#6b6458,#b3a893);
@@ -131,7 +131,7 @@ footer{padding:36px 0 48px;color:var(--mute);font-size:14px}
 footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
 .center{text-align:center}.center .lead{margin:16px auto 0}
 </style>
-<link rel="stylesheet" href="/assets/landing-fx.css">
+<link rel="stylesheet" href="/assets/landing-fx.css?v=11">
 
 <header><div class="w">
  <a class="logo" href="/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="8" cy="12" r="4.5"/><path d="M12.5 12H21M18 12v3M21 12v2"/></svg></i>Огледко</a>
@@ -312,4 +312,4 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
  <a class="dlg-alt" href="/demo/">Само разгледай демото с примерни данни</a>
 </dialog>
 <script>document.addEventListener('click',e=>{const a=e.target.closest('[data-demo]');if(!a)return;const d=document.getElementById('demoDlg');if(!d.showModal)return;e.preventDefault();d.showModal()});document.getElementById('demoDlg').addEventListener('click',e=>{if(e.target.id==='demoDlg')e.target.close()})</script>
-<script src="/assets/landing-fx.js" defer></script>
+<script src="/assets/landing-fx.js?v=11" defer></script>
