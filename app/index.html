@@ -111,6 +111,21 @@ select{display:block;width:100%;margin-top:4px;font:16px Inter,sans-serif;paddin
 .a4 .main{height:240px;border-radius:6px;background:#e4e7ea center/cover}
 .a4 .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.a4 .tri div{height:80px;border-radius:4px;background:#e4e7ea center/cover}
 @media print{#print .a4{box-shadow:none;max-width:none;padding:0}#print .a4 .main{height:360px}#print .a4 .tri div{height:120px}}
+
+/* Secretary */
+.sw{width:46px;height:28px;min-height:0;padding:0;border-radius:20px;background:var(--line);position:relative;flex:none}
+.sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--g)}.sw.on i{left:21px}
+.tg{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px;cursor:pointer}
+.tg:first-child{border-top:0}
+.tg .box{cursor:pointer}
+.tg.on .box{background:var(--g)}
+.bub{max-width:80%;padding:9px 12px;border-radius:14px;margin:6px 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bub.client{background:var(--card);border:1px solid var(--line)}
+.bub.ai,.bub.broker{background:var(--mist);margin-left:auto}
+.bub.system{max-width:100%;text-align:center;background:none;color:var(--mute);font-size:12px}
+.bub small{display:block;font-size:11px;color:var(--mute);margin-top:3px}
+.link-box{display:flex;gap:8px;align-items:center;background:var(--mist);border-radius:10px;padding:10px 12px;font:600 14px Inter,sans-serif;color:var(--gd);overflow-wrap:anywhere}
 @media(max-width:760px){
  .layout{grid-template-columns:1fr}
  aside{position:fixed;bottom:0;left:0;right:0;flex-direction:row;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);z-index:5}
@@ -185,8 +200,63 @@ function render(){
  if(tab==='cli'){cliRender();return}
  if(tab==='cal'){calRender();return}
  if(tab==='obj'){objRender();return}
+ if(tab==='sec'){secRender();return}
  const [t,d]=EMPTY[tab];m.innerHTML=`<h1>${TABS.find(x=>x[0]===tab)[1]}</h1><div class="card empty"><b>${t}</b>${d}</div>`}
 const val=id=>$(id).value.trim()||null;
+
+// ---------- Secretary ----------
+const BOT=window.OGLEDKO_BOT||'';
+const DEF={ask:['Бюджет','Плащане: в брой или ипотека','Кога планира да купи или да се нанесе','За наем: деца и домашни любимци','Телефон, ако пише от портал'],
+ escalate:['Пазарлък за цената','Правни въпроси и документи','Оплаквания и недоволство','Молба за обаждане','Клиентът иска жив човек'],
+ rules:['Точен адрес само след потвърден оглед','Записва само в свободни часове от календара','Ако имотът е продаден, предлага подобни','Не обещава отстъпки и срокове за сделка']};
+const CST={ai:['','Секретарят води'],wait:['w','Чака вас'],me:['','Вие водите'],done:['n','Приключен']};
+const SEC={set:null,conv:null,msgs:{},f:'all',open:null,tab:'conv'};
+async function loadSec(){
+ let {data,error}=await sb.from('secretary_settings').select('*').eq('owner_id',user.id).maybeSingle();
+ if(!error&&!data){const row={ask:DEF.ask.map(t=>({t,on:true})),escalate:DEF.escalate.map(t=>({t,on:true})),rules:DEF.rules.map(t=>({t,on:true}))};
+  ({data,error}=await sb.from('secretary_settings').insert(row).select().single())}
+ if(error){toast('Грешка: '+error.message);SEC.set={ask:[],escalate:[],rules:[],langs:[]}}else SEC.set=data;
+ const c=await sb.from('conversations').select('*').order('last_at',{ascending:false});SEC.conv=c.error?[]:c.data}
+const togList=(key,title)=>`<h3>${title}</h3><div class="card">${SEC.set[key].map((x,i)=>`<div class="tg ${x.on?'on':''}" data-tg="${key}:${i}"><span class="box">${x.on?'✓':''}</span><span>${esc(x.t)}</span></div>`).join('')}</div>`;
+function secConvList(){const L=SEC.conv.filter(c=>SEC.f==='all'||c.status===SEC.f);
+ return `<div class="filt" style="padding-top:0">${[['all','Всички'],['wait','Чака вас'],['ai','Секретарят води'],['me','Вие водите'],['done','Приключени']].map(([k,l])=>`<button class="${SEC.f===k?'on':''}" data-cf="${k}">${l}${k==='all'?'':' '+SEC.conv.filter(c=>c.status===k).length}</button>`).join('')}</div>
+ ${L.length?L.map(c=>`<div class="card lead" data-cv="${c.id}"><div class="av">${esc(ini(c.title||'?'))}</div><div style="flex:1;min-width:0"><div class="row"><span class="t">${esc(c.title||'Клиент')}</span><span class="s">${when(c.last_at)}</span></div>${c.reason?`<div class="s">${esc(c.reason)}</div>`:''}<span class="chip ${CST[c.status][0]}">${CST[c.status][1]}</span><span class="chip n">Telegram</span></div></div>`).join(''):`<div class="card empty"><b>${SEC.conv.length?'Няма разговори тук':'Още няма разговори'}</b>${SEC.conv.length?'':'Когато клиент пише на секретаря в Telegram, разговорът ще се появи тук, а клиентът ще влезе в „Клиенти“.'}</div>`}`}
+function secConv(c){const M=SEC.msgs[c.id]||[];
+ return `<button class="back" data-cvback>← Разговори</button>
+ <div class="row" style="margin:6px 0 4px"><span class="t" style="font-size:19px">${esc(c.title||'Клиент')}</span><span class="chip ${CST[c.status][0]}">${CST[c.status][1]}</span></div>
+ ${c.reason?`<div class="s">${esc(c.reason)}</div>`:''}
+ <div class="stages" style="margin:12px 0">${['ai','me','done'].map(k=>`<button class="${c.status===k?'on':''}" data-cst="${k}">${k==='ai'?'Секретарят води':k==='me'?'Поемам аз':'Приключен'}</button>`).join('')}${c.client_id?`<button data-gocli="${c.client_id}">Карта на клиента ›</button>`:''}</div>
+ <div class="card">${M.length?M.map(m=>`<div class="bub ${m.role}">${esc(m.text)}<small>${m.role==='client'?'Клиент':m.role==='ai'?'Секретар':m.role==='broker'?'Вие':''} · ${when(m.created_at)}</small></div>`).join(''):'<div class="s">Няма съобщения</div>'}</div>
+ <div class="s" style="margin-top:8px">Отговор от кабинета направо в Telegram идва скоро. Дотогава при „Поемам аз“ секретарят мълчи, а вие пишете на клиента сами.</div>`}
+function secSettings(){const st=SEC.set;
+ return `<h3 style="margin-top:0">Тон</h3><div class="stages">${['Приятелски','Делови','Кратък'].map(t=>`<button class="${st.tone===t?'on':''}" data-tone="${t}">${t}</button>`).join('')}</div>
+ <h3>Езици, на които отговаря</h3><div class="stages">${['BG','RU','EN','UA','DE','TR'].map(l=>`<button class="${st.langs.includes(l)?'on':''}" data-lang="${l}">${l}</button>`).join('')}</div>
+ ${togList('ask','Какво да пита клиента')}${togList('escalate','Кога да предаде на вас')}${togList('rules','Правила')}
+ <h3>Допълнително за секретаря</h3><div class="card"><textarea id="s_extra" maxlength="2000" placeholder="Напр.: комисионна 3%, не работя с имоти извън Варна, огледите в неделя само следобед">${esc(st.extra)}</textarea><button class="pri" style="margin-top:10px" data-sextra>Запази</button></div>`}
+async function secRender(){const m=$('main');
+ if(SEC.set===null||needData()){m.innerHTML='<h1>Секретар</h1><p class="mute">Зареждане…</p>';await Promise.all([ensureData(),SEC.set===null?loadSec():null]);if(tab!=='sec')return}
+ const c=SEC.open&&SEC.conv.find(x=>x.id===SEC.open);
+ if(c){if(!SEC.msgs[c.id]){m.innerHTML='<p class="mute">Зареждане…</p>';const r=await sb.from('messages').select('*').eq('conversation_id',c.id).order('created_at');SEC.msgs[c.id]=r.data||[]}m.innerHTML=secConv(c);return}
+ const st=SEC.set,link=BOT?`https://t.me/${BOT}?start=${st.slug}`:'';
+ m.innerHTML=`<div class="bar"><h1 style="margin:0">Секретар</h1><span style="display:flex;gap:10px;align-items:center" class="s">${st.enabled?'Включен':'Изключен'}<button class="sw ${st.enabled?'on':''}" data-son aria-label="Включи или изключи секретаря"><i></i></button></span></div>
+ <div class="card"><b>Telegram</b>${link?`<div class="s" style="margin:6px 0 10px">Дайте тази връзка на клиентите или я сложете в обявите. Който пише по нея, говори с вашия секретар.</div><div class="link-box"><span style="flex:1">${esc(link)}</span><button class="sec" data-scopy style="min-height:36px;padding:6px 12px">Копирай</button></div>`:`<div class="s" style="margin-top:6px">Ботът още не е свързан. Щом го включим, тук ще се появи вашата лична връзка за клиентите.</div>`}
+ <div class="s" style="margin-top:10px">WhatsApp и Viber идват по-късно.<span class="soon">скоро</span></div></div>
+ <div class="filt">${[['conv','Разговори'],['set','Настройки']].map(([k,l])=>`<button class="${SEC.tab===k?'on':''}" data-stab="${k}">${l}</button>`).join('')}</div>
+ ${SEC.tab==='conv'?secConvList():secSettings()}`}
+async function sSave(patch){Object.assign(SEC.set,patch);secRender();const {error}=await sb.from('secretary_settings').update(patch).eq('owner_id',user.id);if(error)toast('Грешка: '+error.message)}
+document.addEventListener('click',async e=>{if(tab!=='sec')return;const t=e.target;let b;
+ if(t.closest('[data-son]')){sSave({enabled:!SEC.set.enabled});toast(SEC.set.enabled?'Секретарят е включен':'Секретарят е изключен');return}
+ if(t.closest('[data-scopy]')){try{await navigator.clipboard.writeText(`https://t.me/${BOT}?start=${SEC.set.slug}`);toast('Връзката е копирана')}catch(_){toast('Браузърът не позволи копиране')}return}
+ if(b=t.closest('[data-stab]')){SEC.tab=b.dataset.stab;secRender();return}
+ if(b=t.closest('[data-cf]')){SEC.f=b.dataset.cf;secRender();return}
+ if(b=t.closest('[data-cv]')){SEC.open=b.dataset.cv;secRender();scrollTo(0,0);return}
+ if(t.closest('[data-cvback]')){SEC.open=null;secRender();return}
+ if(b=t.closest('[data-cst]')){const c=SEC.conv.find(x=>x.id===SEC.open);const old=c.status;c.status=b.dataset.cst;secRender();const {error}=await sb.from('conversations').update({status:c.status}).eq('id',c.id);if(error){c.status=old;secRender();toast('Грешка: '+error.message)}return}
+ if(b=t.closest('[data-gocli]')){C.open=b.dataset.gocli;C.edit=null;tab='cli';render();scrollTo(0,0);return}
+ if(b=t.closest('[data-tone]')){sSave({tone:b.dataset.tone});return}
+ if(b=t.closest('[data-lang]')){const l=b.dataset.lang,L=SEC.set.langs.includes(l)?SEC.set.langs.filter(x=>x!==l):[...SEC.set.langs,l];if(!L.length){toast('Нужен е поне един език');return}sSave({langs:L});return}
+ if(b=t.closest('[data-tg]')){const [k,i]=b.dataset.tg.split(':');const arr=SEC.set[k].map((x,j)=>j==+i?{...x,on:!x.on}:x);sSave({[k]:arr});return}
+ if(t.closest('[data-sextra]')){await sSave({extra:val('s_extra')});toast('Запазено');return}});
 
 // ---------- Properties ----------
 const PST={'Активен':'','Капаро':'w','Продаден':'n','Архив':'n'};
@@ -540,7 +610,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='pe')return;e.prev
  const {error}=await sb.from('profiles').update(upd).eq('id',user.id);$('e_save').disabled=false;
  if(error){$('e_msg').className='msg err';$('e_msg').textContent='Грешка: '+error.message;return}
  Object.assign(prof,upd);$('e_msg').className='msg';$('e_msg').textContent='Запазено.';$('who').innerHTML=esc(prof.full_name)+'<br>'+esc(user.email)});
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-t]');if(b){e.preventDefault();if(b.dataset.t==='cli'&&tab==='cli'){C.open=null;C.edit=null}if(b.dataset.t==='cal'&&tab==='cal'){V.open=null;V.pick=null;V.sheet=false}if(b.dataset.t==='obj'&&tab==='obj'){P.open=null;P.edit=null;P.pdf=false}tab=b.dataset.t;render();scrollTo(0,0);return}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-t]');if(b){e.preventDefault();if(b.dataset.t==='cli'&&tab==='cli'){C.open=null;C.edit=null}if(b.dataset.t==='cal'&&tab==='cal'){V.open=null;V.pick=null;V.sheet=false}if(b.dataset.t==='obj'&&tab==='obj'){P.open=null;P.edit=null;P.pdf=false}if(b.dataset.t==='sec'&&tab==='sec'){SEC.open=null}tab=b.dataset.t;render();scrollTo(0,0);return}
  if(e.target.id==='out'){await sb.auth.signOut();location.replace('/login/')}});
 (async()=>{
  const {data}=await sb.auth.getSession();
