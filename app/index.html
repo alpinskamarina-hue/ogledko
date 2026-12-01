@@ -384,20 +384,30 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='pfm')return;e.pre
  btn.disabled=false;P.files=[];P.rm=[];P.edit=null;P.open=p.id;objRender();scrollTo(0,0);toast(fail?`Запазено, но ${fail} снимки не се качиха`:'Имотът е запазен')});
 
 async function homeRender(){const m=$('main');
- if(needData()){m.innerHTML=`<h1>Здравейте, ${esc(prof.full_name.split(' ')[0])}</h1><p class="mute">Зареждане…</p>`;await ensureData();if(tab!=='home')return}
+ if(needData()||SEC.set===null){m.innerHTML=`<h1>Здравейте, ${esc(prof.full_name.split(' ')[0])}</h1><p class="mute">Зареждане…</p>`;await Promise.all([ensureData(),SEC.set===null?loadSec():null]);if(tab!=='home')return}
  const now=new Date(),today=V.list.filter(v=>sameDay(v.starts_at,now)&&v.status!=='cancelled');
  const open=Object.values(C.tasks).flat().filter(t=>!t.done);
+ const wait=(SEC.conv||[]).filter(c=>c.status==='wait'),dayAgo=Date.now()-864e5,fresh=C.list.filter(c=>new Date(c.created_at)>dayAgo),st=SEC.set||{};
+ const nlink=BOT&&st.notify_token?`https://t.me/${BOT}?start=n_${st.notify_token}`:'';
+ const notif=st.notify_chat_id?`<div class="card"><div class="row"><b>Известия в Telegram</b><span class="chip ${st.notify_on?'':'n'}">${st.notify_on?'Включени':'Изключени'}</span></div><div class="s" style="margin:6px 0 10px">Нов клиент, разговор, който чака вас, записан оглед, и сводка всяка сутрин в 8:00.</div><button class="sec" data-ntoggle style="min-height:36px;padding:6px 12px">${st.notify_on?'Изключи':'Включи'}</button></div>`
+  :nlink?`<div class="card"><b>Известия в Telegram</b><div class="s" style="margin:6px 0 10px">Секретарят ще ви пише, когато клиент чака вас или е записан оглед, а всяка сутрин в 8:00 ще идва сводка за деня. Отворете връзката от телефона и натиснете „Старт“.</div><a class="btn pri" href="${nlink}" target="_blank" rel="noopener">Включи известия</a> <button class="sec" data-nrefresh style="min-height:36px;padding:6px 12px;margin-left:6px">Включих ги</button></div>`:'';
  const step=(done,txt,t,soon)=>`<div class="step ${done?'done':''}" ${t&&!done?`data-t="${t}" style="cursor:pointer"`:''}><span class="dot">${done?'✓':''}</span>${txt}${soon?'<span class="soon">скоро</span>':''}</div>`;
  m.innerHTML=`<h1>Здравейте, ${esc(prof.full_name.split(' ')[0])}</h1><p class="mute" style="margin:0 0 20px;text-transform:capitalize">${esc(dlong(now))}</p>
- <h3 style="margin-top:0">Огледи днес</h3>${today.length?today.map(shCard).join(''):'<div class="card s">Днес няма огледи. <a href="#" data-t="cal">Запишете оглед</a></div>'}
+ ${wait.length?`<h3 style="margin-top:0">Чакат вас</h3>${wait.map(c=>`<div class="card shc" data-gocv="${c.id}" style="cursor:pointer"><div style="flex:1;min-width:0"><div class="t">${esc(c.title||'Клиент')}</div><div class="s">${esc(c.reason||'Секретарят предаде разговора на вас')}</div></div><span class="chip w">Чака вас</span></div>`).join('')}`:''}
+ <h3${wait.length?'':' style="margin-top:0"'}>Огледи днес</h3>${today.length?today.map(shCard).join(''):'<div class="card s">Днес няма огледи. <a href="#" data-t="cal">Запишете оглед</a></div>'}
  <h3>Отворени задачи</h3><div class="card">${open.length?open.slice(0,6).map(t=>`<div class="task" data-gocli="${t.client_id}" style="cursor:pointer"><span class="tx">${esc(t.text)}</span><span class="s">${esc(cli(t.client_id).name)}</span></div>`).join(''):'<div class="s">Няма отворени задачи</div>'}</div>
+ ${fresh.length?`<h3>Нови клиенти за денонощие</h3><div class="card">${fresh.slice(0,6).map(c=>`<div class="task" data-gocli="${c.id}" style="cursor:pointer"><span class="tx">${esc(c.name)}</span><span class="s">${esc(c.source||'')}</span></div>`).join('')}</div>`:''}
+ ${notif?`<h3>Известия</h3>${notif}`:''}
  <h3>Първи стъпки</h3><div class="card"><div class="steps" style="margin-top:0">
   ${step(true,'Профилът е създаден')}${step(C.list.length>0,'Добавете първия клиент','cli')}${step(V.list.length>0,'Запишете първия оглед','cal')}
-  ${step(P.list.length>0,'Добавете първия имот','obj')}${step(false,'Свържете Telegram за секретаря','',1)}${step(false,'Публикувайте в alo.bg','',1)}</div></div>
+  ${step(P.list.length>0,'Добавете първия имот','obj')}${step(!!(SEC.conv||[]).length,'Първият клиент в Telegram','sec')}${step(!!st.notify_chat_id,'Включете известията в Telegram')}${step(false,'Публикувайте в alo.bg','',1)}</div></div>
  <p class="mute" style="font-size:14px;margin-top:16px">Искате да видите как ще изглежда всичко? <a href="/">Отворете демото</a>.</p>`}
 document.addEventListener('click',e=>{if(tab!=='home')return;const t=e.target;let b;
  if(b=t.closest('[data-sh]')){V.open=b.dataset.sh;V.pick=null;V.sheet=false;const v=V.list.find(x=>x.id===V.open);V.day=sod(v.starts_at);V.week=new Date(V.day);tab='cal';render();scrollTo(0,0);return}
- if(b=t.closest('[data-gocli]')){C.open=b.dataset.gocli;C.edit=null;tab='cli';render();scrollTo(0,0)}});
+ if(b=t.closest('[data-gocli]')){C.open=b.dataset.gocli;C.edit=null;tab='cli';render();scrollTo(0,0);return}
+ if(b=t.closest('[data-gocv]')){SEC.open=b.dataset.gocv;tab='sec';render();scrollTo(0,0);return}
+ if(t.closest('[data-nrefresh]')){SEC.set=null;homeRender();return}
+ if(t.closest('[data-ntoggle]')){const on=!SEC.set.notify_on;SEC.set.notify_on=on;homeRender();sb.from('secretary_settings').update({notify_on:on}).eq('owner_id',user.id).then(({error})=>{if(error){SEC.set.notify_on=!on;homeRender();toast('Грешка: '+error.message)}else toast(on?'Известията са включени':'Известията са изключени')})}});
 
 // ---------- Showings ----------
 const ST={planned:['w','Планиран'],confirmed:['','Потвърден'],done:['n','Мина'],cancelled:['x','Отменен']};

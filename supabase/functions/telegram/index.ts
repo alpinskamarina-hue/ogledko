@@ -32,6 +32,11 @@ async function tg(method: string, body: Record<string, unknown>) {
   return r.json();
 }
 const send = (chat_id: number, text: string) => tg("sendMessage", { chat_id, text });
+const CAB = "https://ogledko.vercel.app/app/";
+async function notify(owner: string, text: string) {
+  const s = (await db.from("secretary_settings").select("notify_chat_id,notify_on").eq("owner_id", owner).maybeSingle()).data;
+  if (s?.notify_chat_id && s.notify_on) await send(s.notify_chat_id, text + "\n\n" + CAB);
+}
 
 function sofiaNow() {
   const d = new Date();
@@ -153,12 +158,21 @@ async function onUpdate(u: any) {
   let set: any = null;
 
   const start = text.match(/^\/start(?:\s+(\S+))?/);
+  if (start?.[1]?.startsWith("n_")) {
+    const r = await db.from("secretary_settings").update({ notify_chat_id: chat, notify_on: true }).eq("notify_token", start[1].slice(2)).select("owner_id").maybeSingle();
+    await send(chat, r.data
+      ? "Готово! Тук ще получавате известия от Огледко: нов клиент, разговор, който чака вас, и записани огледи. Всяка сутрин в 8:00 ще идва и кратка сводка за деня."
+      : "Връзката за известия е невалидна. Отворете я отново от кабинета.");
+    return;
+  }
+  let isNew = false;
   if (start) {
     const slug = start[1];
     if (slug) {
       const s = await db.from("secretary_settings").select("*").eq("slug", slug).maybeSingle();
       set = s.data;
       if (set) {
+        isNew = !(await db.from("conversations").select("id").eq("owner_id", set.owner_id).eq("channel", "telegram").eq("chat_id", chat).maybeSingle()).data;
         const up = await db.from("conversations").upsert({ owner_id: set.owner_id, channel: "telegram", chat_id: chat, title: name || null, last_at: new Date().toISOString() }, { onConflict: "owner_id,channel,chat_id" }).select("*").single();
         if (up.error) throw up.error;
         conv = up.data;
@@ -170,12 +184,15 @@ async function onUpdate(u: any) {
     conv = c.data;
   }
   if (!conv) {
+    const mine = (await db.from("secretary_settings").select("owner_id").eq("notify_chat_id", chat).limit(1).maybeSingle()).data;
+    if (mine) { await send(chat, "Това е чатът за известия от Огледко. На клиентите отговаряйте от кабинета:\n" + CAB); return; }
     await send(chat, "Здравейте! Моля, отворете линка, който ви изпрати вашият брокер, за да започнем.\nЗдравствуйте! Откройте, пожалуйста, ссылку от вашего брокера.\nHello! Please open the link your broker sent you.");
     return;
   }
   if (!set) set = (await db.from("secretary_settings").select("*").eq("owner_id", conv.owner_id).maybeSingle()).data;
   const lang = (m.from?.language_code ?? "").slice(0, 2).toUpperCase() || undefined;
   await ensureClient(conv, name, lang);
+  if (isNew) await notify(conv.owner_id, `Нов клиент в Telegram: ${name || "без име"}. Секретарят вече разговаря с него.`);
 
   const body = start ? "(клиентът отвори чата по линка на брокера)" : text || "(изпрати файл или снимка)";
   await db.from("messages").insert({ conversation_id: conv.id, owner_id: conv.owner_id, role: start ? "system" : "client", text: body });
@@ -191,6 +208,7 @@ async function onUpdate(u: any) {
   if (!out) {
     await db.from("conversations").update({ status: "wait", reason: "Секретарят не успя да отговори" }).eq("id", conv.id);
     await db.from("messages").insert({ conversation_id: conv.id, owner_id: conv.owner_id, role: "system", text: "Секретарят не успя да отговори. Отговорете лично." });
+    await notify(conv.owner_id, `Чака вас: ${conv.title || name || "клиент"}. Секретарят не успя да отговори, отговорете лично.\nПоследно съобщение: „${text.slice(0, 200)}“`);
     return;
   }
   await send(chat, out.reply);
@@ -213,12 +231,46 @@ async function onUpdate(u: any) {
       await db.from("showings").insert({ owner_id: conv.owner_id, client_id: conv.client_id, starts_at: t.toISOString(), property_id: okProp?.id ?? null, note: "Записан от секретаря в Telegram" });
       await db.from("clients").update({ stage: "Оглед" }).eq("id", conv.client_id!);
       await db.from("messages").insert({ conversation_id: conv.id, owner_id: conv.owner_id, role: "system", text: `Записан оглед: ${fmt(t.toISOString())}` });
+      const pr = okProp ? (await db.from("properties").select("type,rooms,district,city").eq("id", okProp.id).maybeSingle()).data : null;
+      await notify(conv.owner_id, `Нов оглед: ${fmt(t.toISOString())}, ${conv.title || name || "клиент"}${pr ? ` · ${pr.type}${pr.rooms != null ? ", " + pr.rooms + " ст." : ""}, ${[pr.district, pr.city].filter(Boolean).join(", ")}` : ""}. Записа го секретарят, потвърдете с клиента.`);
     } else {
       out.escalate = true; out.reason = out.reason || "Часът за оглед е зает или невалиден";
     }
   }
-  if (out.escalate) { cv.status = "wait"; cv.reason = out.reason || "Нужен е брокерът"; }
+  if (out.escalate) {
+    cv.status = "wait"; cv.reason = out.reason || "Нужен е брокерът";
+    await notify(conv.owner_id, `Чака вас: ${conv.title || name || "клиент"}. ${cv.reason}.\nПоследно съобщение: „${text.slice(0, 200)}“`);
+  }
   await db.from("conversations").update(cv).eq("id", conv.id);
+}
+
+async function digest() {
+  const sets = (await db.from("secretary_settings").select("owner_id,notify_chat_id").not("notify_chat_id", "is", null).eq("notify_on", true)).data ?? [];
+  const now = new Date();
+  const dayKey = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(d);
+  const today = dayKey(now);
+  let sent = 0;
+  for (const s of sets) {
+    const from = new Date(now.getTime() - 12 * 36e5).toISOString(), to = new Date(now.getTime() + 36 * 36e5).toISOString();
+    const [sh, wait, fresh] = await Promise.all([
+      db.from("showings").select("starts_at,place,client_id,status").eq("owner_id", s.owner_id).neq("status", "cancelled").gte("starts_at", from).lte("starts_at", to).order("starts_at"),
+      db.from("conversations").select("title,reason").eq("owner_id", s.owner_id).eq("status", "wait"),
+      db.from("clients").select("id", { count: "exact", head: true }).eq("owner_id", s.owner_id).gte("created_at", new Date(now.getTime() - 864e5).toISOString()),
+    ]);
+    const todays = (sh.data ?? []).filter((v: any) => dayKey(new Date(v.starts_at)) === today);
+    const ids = [...new Set(todays.map((v: any) => v.client_id))];
+    const names = ids.length ? Object.fromEntries(((await db.from("clients").select("id,name").in("id", ids)).data ?? []).map((c: any) => [c.id, c.name])) : {};
+    const hm = (iso: string) => new Intl.DateTimeFormat("bg-BG", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+    const lines = ["Добро утро! Ето деня ви в Огледко:", ""];
+    lines.push(todays.length ? `Огледи днес (${todays.length}):\n` + todays.map((v: any) => `• ${hm(v.starts_at)} ${names[v.client_id] ?? "клиент"}${v.place ? ", " + v.place : ""}${v.status === "planned" ? " (непотвърден)" : ""}`).join("\n") : "Днес няма огледи.");
+    const w = wait.data ?? [];
+    if (w.length) lines.push("", `Чакат вас (${w.length}):\n` + w.slice(0, 8).map((c: any) => `• ${c.title || "клиент"}${c.reason ? ": " + c.reason : ""}`).join("\n"));
+    if (fresh.count) lines.push("", `Нови клиенти за последното денонощие: ${fresh.count}`);
+    lines.push("", CAB);
+    await send(s.notify_chat_id, lines.join("\n"));
+    sent++;
+  }
+  return sent;
 }
 
 async function brokerSend(req: Request) {
@@ -248,6 +300,11 @@ Deno.serve(async (req) => {
     const me = await tg("getMe", {});
     const hook = await tg("setWebhook", { url: `${URL_}/functions/v1/telegram`, secret_token: await hookSecret(), allowed_updates: ["message"], drop_pending_updates: true });
     return json({ bot: me.result?.username ?? null, webhook: hook.ok, info: hook.description, ai_key: !!Deno.env.get("ANTHROPIC_API_KEY"), model: MODEL });
+  }
+  if (url.searchParams.has("digest")) {
+    const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
+    if (!ok) return json({ error: "forbidden" }, 403);
+    return json({ sent: await digest() });
   }
   if (req.method !== "POST") return json({ ok: true });
   if (req.headers.get("x-telegram-bot-api-secret-token")) {
