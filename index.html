@@ -5,12 +5,12 @@
 <title>Огледко · ИИ секретар за брокери</title>
 <meta name="description" content="ИИ секретар в Telegram, CRM, огледи и обяви за брокери на имоти в България. Отговаря на клиентите ви на три езика, докато вие сте на оглед.">
 <meta property="og:title" content="Огледко · ИИ секретар за брокери на имоти">
-<meta property="og:description" content="Отговаря на клиентите ви на български, руски и английски, записва огледи и води CRM. 14 дни безплатно.">
+<meta property="og:description" content="Отговаря на клиентите ви на български, руски и английски, записва огледи и води CRM. 7 дни безплатно.">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="theme-color" content="#c8102e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <script src="/assets/i18n.js"></script>
 <script src="/assets/i18n-landing.js"></script>
 <style>
@@ -131,6 +131,7 @@ footer{padding:36px 0 48px;color:var(--mute);font-size:14px}
 footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
 .center{text-align:center}.center .lead{margin:16px auto 0}
 </style>
+<link rel="stylesheet" href="/assets/landing-fx.css">
 
 <header><div class="w">
  <a class="logo" href="/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="8" cy="12" r="4.5"/><path d="M12.5 12H21M18 12v3M21 12v2"/></svg></i>Огледко</a>
@@ -144,10 +145,11 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
   <span class="eyebrow">За брокери на имоти в България</span>
   <h1 style="margin-top:16px">Секретар, който отговаря на клиентите ви, <em>докато вие сте на оглед</em></h1>
   <p class="lead">Огледко отговаря на запитванията в Telegram на български, руски и английски, записва огледи в свободните ви часове и сам попълва CRM. Вие поемате разговора, когато клиентът е готов.</p>
-  <div class="ctas"><a class="btn pri" href="/login/">Започни 14 дни безплатно</a><a class="btn sec" href="/demo/">Виж демото</a></div>
+  <div class="ctas"><a class="btn pri" href="/login/">Започни 7 дни безплатно</a><a class="btn sec" href="/demo/">Виж демото</a></div>
   <div class="trust"><span>Без карта</span><span>Настройка за 5 минути</span><span>Данните са в ЕС</span></div>
  </div>
- <div class="phone" aria-label="Пример за разговор със секретаря"><div class="scr">
+ <div class="stage"><div class="fl f1" aria-hidden="true"><i style="background:#00a862">✓</i><span>Оглед записан<small>Сб, 11:00</small></span></div><div class="fl f2" aria-hidden="true"><i style="background:#c8102e">+1</i><span>Нов клиент в CRM<small>2-стаен, Бриз</small></span></div><div class="fl f3" aria-hidden="true"><i style="background:#2aa3df">⚡</i><span>Отговор за 40 сек<small>в 21:47</small></span></div>
+ <div class="phone" data-tilt aria-label="Пример за разговор със секретаря"><div class="scr">
   <div class="tgh"><div class="av">ИП</div><div><b>Ивана Петрова · брокер</b><small>ИИ секретар · онлайн</small></div></div>
   <div class="chat" data-noi18n>
    <div class="m me" style="animation-delay:.3s">Здравствуйте! Двушка в Бризе ещё актуальна? Можно посмотреть в субботу?<small>21:47</small></div>
@@ -157,7 +159,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
    <div class="m me" style="animation-delay:4.4s">Андрей<small>21:48</small></div>
    <div class="m note" style="animation-delay:5.2s">✓ Оглед записан · клиентът е в CRM</div>
   </div>
- </div></div>
+ </div></div></div>
 </div></section>
 
 <div class="band" aria-hidden="true"></div>
@@ -166,21 +168,58 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
  <div class="center"><span class="eyebrow">Познато ли ви е?</span><h2 style="margin-top:14px">Клиентите пишат, когато вие не можете да отговорите</h2>
  <p class="lead">Брокерът губи сделки не защото няма имоти, а защото отговаря късно, забравя да се обади и прекарва вечерите в преписване на обяви.</p></div>
  <div class="grid3">
-  <div class="pain"><div class="n">01</div><h3>Пропуснати запитвания</h3><p>На оглед сте, телефонът звъни, в Viber чакат три съобщения. Докато отговорите, клиентът вече пише на друг брокер.</p></div>
-  <div class="pain"><div class="n">02</div><h3>Едни и същи въпроси</h3><p>„Актуално ли е? Каква е цената? Има ли паркинг?“ По двадесет пъти на ден, на три езика, често в 23:00.</p></div>
-  <div class="pain"><div class="n">03</div><h3>Клиенти в тетрадка</h3><p>Кой какво търси, кога да се обадите, кой е видял кой имот. Всичко е в главата, в бележките и в чатовете.</p></div>
-  <div class="pain"><div class="n">04</div><h3>Сделки покрай вас</h3><p>Показвате имота, а после клиентът се договаря директно със собственика. Без подписан лист за оглед няма как да го докажете.</p></div>
-  <div class="pain"><div class="n">05</div><h3>Обяви в осем портала</h3><p>Един и същи текст и същите снимки в alo.bg, imot.bg, olx.bg и останалите. Часове ръчна работа всяка седмица.</p></div>
-  <div class="pain"><div class="n">06</div><h3>Чуждестранни купувачи</h3><p>Руснаци, украинци, британци, германци търсят имот във Варна и Бургас. Описание на техния език означава повече обаждания.</p></div>
+  <div class="pain" data-tilt><div class="scene s1" aria-hidden="true">
+ <div class="ph"><div class="ps">
+  <div class="nt a"><i style="--c:#7360f2"></i><span><b>Viber</b>3 нови съобщения</span></div>
+  <div class="nt b"><i style="--c:#e5484d"></i><span><b>Пропуснато обаждане</b>+359 88 412 …</span></div>
+  <div class="nt c"><i style="--c:#2aa3df"></i><span><b>Telegram</b>Свободен ли е още?</span></div>
+ </div><em class="bdg">7</em></div>
+ <div class="tm">2 ч</div>
+ <div class="away"><div class="arw"></div><span class="chipx">Клиентът писа на друг брокер</span></div>
+</div><div class="tx"><div class="n">01</div><h3>Пропуснати запитвания</h3><p>На оглед сте, телефонът звъни, в Viber чакат три съобщения. Докато отговорите, клиентът вече пише на друг брокер.</p></div></div>
+  <div class="pain" data-tilt><div class="scene s2" aria-hidden="true">
+ <div class="col" data-noi18n><div class="rail"><div class="q">Актуално ли е?</div><div class="q">Какая цена?</div><div class="q">Има ли паркинг?</div><div class="q">Is it still available?</div><div class="q">Можно посмотреть?</div><div class="q">Каква е цената?</div><div class="q">What floor is it?</div><div class="q">Есть ли парковка?</div><div class="q">Актуално ли е?</div><div class="q">Какая цена?</div><div class="q">Има ли паркинг?</div><div class="q">Is it still available?</div><div class="q">Можно посмотреть?</div><div class="q">Каква е цената?</div><div class="q">What floor is it?</div><div class="q">Есть ли парковка?</div></div></div>
+ <div class="clk">23:00</div><span class="chipx cnt">×20 на ден</span>
+</div><div class="tx"><div class="n">02</div><h3>Едни и същи въпроси</h3><p>„Актуално ли е? Каква е цената? Има ли паркинг?“ По двадесет пъти на ден, на три езика, често в 23:00.</p></div></div>
+  <div class="pain" data-tilt><div class="scene s3" aria-hidden="true">
+ <div class="nb"><div class="pg l"><svg viewBox="0 0 100 130" preserveAspectRatio="none"><path d="M4 12c8-3 14 2 22-1s12 2 20 0M4 28c10 2 18-3 30 0s10 1 16-1M4 44c6-2 12 3 20 0M4 60c12 1 20-2 34 1M4 92c9-3 15 2 24-1s8 2 14 0M30 70l20 18M50 70l-20 18" stroke="#3a5fa0" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></div><div class="pg r"><svg viewBox="0 0 100 130" preserveAspectRatio="none"><path d="M4 12c10 2 16-2 26 0s14-2 22 1M4 28c8-2 14 2 24-1M4 44c12 1 18-3 30 0s8 1 12 0M4 76c6-2 12 2 18 0s10-2 16 1M60 40c10-14 24 4 8 14s-12-20 6-18" stroke="#3a5fa0" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M8 104h60" stroke="#c8102e" stroke-width="2"/></svg></div></div>
+ <div class="st a">Мария · 2-стаен в Бриз?</div>
+ <div class="st b">Обади се в петък!!</div>
+ <div class="st c">Кой видя OG-102?</div>
+ <div class="qm">?</div>
+</div><div class="tx"><div class="n">03</div><h3>Клиенти в тетрадка</h3><p>Кой какво търси, кога да се обадите, кой е видял кой имот. Всичко е в главата, в бележките и в чатовете.</p></div></div>
+  <div class="pain" data-tilt><div class="scene s4" aria-hidden="true"><div class="pl">
+ <svg viewBox="0 0 320 230" preserveAspectRatio="xMidYMid meet">
+  <path class="ok" d="M70 160 L160 62 L250 160"/>
+  <path id="badp" class="bad" d="M70 160 Q160 236 250 160"/>
+  <g class="me"><g class="nd " transform="translate(160 56)"><ellipse cx="0" cy="34" rx="26" ry="6" fill="rgba(40,10,5,.18)"/><circle class="bg" r="26"/><circle class="pp" cy="-7" r="8" fill="#00a862" style="fill:#00a862"/><path d="M-14 16c2-9 8-13 14-13s12 4 14 13z" fill="#00a862"/><text y="50">Вие</text></g></g>
+  <g class="nd " transform="translate(70 154)"><ellipse cx="0" cy="34" rx="26" ry="6" fill="rgba(40,10,5,.18)"/><circle class="bg" r="26"/><circle class="pp" cy="-7" r="8" fill="#2aa3df" style="fill:#2aa3df"/><path d="M-14 16c2-9 8-13 14-13s12 4 14 13z" fill="#2aa3df"/><text y="50">Клиент</text></g>
+  <g class="nd " transform="translate(250 154)"><ellipse cx="0" cy="34" rx="26" ry="6" fill="rgba(40,10,5,.18)"/><circle class="bg" r="26"/><circle class="pp" cy="-7" r="8" fill="#8a6a3a" style="fill:#8a6a3a"/><path d="M-14 16c2-9 8-13 14-13s12 4 14 13z" fill="#8a6a3a"/><text y="50">Собственик</text></g>
+  <g class="coin"><circle r="11" fill="#f2b632" stroke="#b07d10" stroke-width="2"/><text y="4" text-anchor="middle" style="font:700 12px Manrope;fill:#6b4a00">€</text><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.42;.84;1" calcMode="linear"><mpath href="#badp"/></animateMotion></g>
+ </svg></div>
+ <span class="chipx zero">Комисиона: €0</span>
+ <span class="chipx nosig">Няма подписан лист</span>
+</div><div class="tx"><div class="n">04</div><h3>Сделки покрай вас</h3><p>Показвате имота, а после клиентът се договаря директно със собственика. Без подписан лист за оглед няма как да го докажете.</p></div></div>
+  <div class="pain" data-tilt><div class="scene s5" aria-hidden="true">
+ <div class="fan" data-noi18n><div class="cd" style="--i:0"><div class="ph"></div><b>alo.bg</b><i></i><i></i></div><div class="cd" style="--i:1"><div class="ph"></div><b>imot.bg</b><i></i><i></i></div><div class="cd" style="--i:2"><div class="ph"></div><b>imoti.net</b><i></i><i></i></div><div class="cd" style="--i:3"><div class="ph"></div><b>homes.bg</b><i></i><i></i></div><div class="cd" style="--i:4"><div class="ph"></div><b>bazar.bg</b><i></i><i></i></div><div class="cd" style="--i:5"><div class="ph"></div><b>olx.bg</b><i></i><i></i></div><div class="cd" style="--i:6"><div class="ph"></div><b>imoteka.bg</b><i></i><i></i></div><div class="cd" style="--i:7"><div class="ph"></div><b>domaza.bg</b><i></i><i></i></div></div>
+ <span class="chipx tmr" data-noi18n><span class="tv">0:00</span></span>
+ <span class="chipx cv" data-noi18n>Ctrl+C · Ctrl+V</span>
+</div><div class="tx"><div class="n">05</div><h3>Обяви в осем портала</h3><p>Един и същи текст и същите снимки в alo.bg, imot.bg, olx.bg и останалите. Часове ръчна работа всяка седмица.</p></div></div>
+  <div class="pain" data-tilt><div class="scene s6" aria-hidden="true">
+ <div class="ring"></div><svg class="hs" viewBox="0 0 92 92"><path d="M10 44 46 14l36 30" fill="#c8102e"/><path d="M18 40h56v40H18z" fill="#f7efe2" stroke="#c8102e" stroke-width="2"/><path d="M18 52h56" stroke="#c8102e" stroke-width="1.5" stroke-dasharray="3 3"/><rect x="40" y="58" width="13" height="22" fill="#6b4a2a"/><rect x="25" y="58" width="10" height="10" fill="#9fd3f0"/><rect x="58" y="58" width="10" height="10" fill="#9fd3f0"/><path d="M60 22v-8h8v15" fill="#8a6a3a"/></svg><div data-noi18n><span class="ob" style="--c:#2a6fdb;--d:-0.0s">Здравствуйте!</span><span class="ob" style="--c:#c8102e;--d:-1.5s">Hello!</span><span class="ob" style="--c:#f2b632;--d:-3.0s">Hallo!</span><span class="ob" style="--c:#1e88e5;--d:-4.5s">Привіт!</span><span class="ob" style="--c:#e53935;--d:-6.0s">Dzień dobry!</span><span class="ob" style="--c:#00a862;--d:-7.5s">Merhaba!</span></div>
+ <span class="chipx bgo">Описание само на български</span>
+</div><div class="tx"><div class="n">06</div><h3>Чуждестранни купувачи</h3><p>Руснаци, украинци, британци, германци търсят имот във Варна и Бургас. Описание на техния език означава повече обаждания.</p></div></div>
  </div>
 </div></section>
 
 <section id="kak"><div class="w">
  <div class="center"><span class="eyebrow">Как работи</span><h2 style="margin-top:14px">Три стъпки до първия записан оглед</h2></div>
  <div class="steps">
-  <div class="step"><h3>Добавете имотите</h3><p>Параметри, снимки и цена. ИИ пише описанието на български, руски и английски, а PDF презентацията е готова с едно натискане.</p></div>
-  <div class="step"><h3>Дайте връзката на клиентите</h3><p>Сложете личната връзка към вашия секретар в обявите и в профилите си. Клиентът пише в Telegram, както на човек.</p></div>
-  <div class="step"><h3>Секретарят води разговора</h3><p>Отговаря до минута, разбира какво търси клиентът, предлага свободен час и записва огледа. Вие получавате известие и поемате, когато е нужно.</p></div>
+  <div class="step"><div class="scene k1" aria-hidden="true"><div class="card3"><div class="ph"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="lg" data-noi18n><span>BG</span><span>RU</span><span>EN</span></div></div></div><h3>Добавете имотите</h3><p>Параметри, снимки и цена. ИИ пише описанието на български, руски и английски, а PDF презентацията е готова с едно натискане.</p></div>
+  <div class="step"><div class="scene k2" aria-hidden="true"><svg viewBox="0 0 300 170" preserveAspectRatio="none"><path class="ln2" d="M150 85 L52 32"/><path class="ln2" d="M150 85 L250 34"/><path class="ln2" d="M150 85 L60 140"/><path class="ln2" d="M150 85 L244 138"/></svg>
+ <span class="tg" style="left:6%;top:12%" data-noi18n>alo.bg</span><span class="tg" style="right:6%;top:12%" data-noi18n>imot.bg</span><span class="tg" style="left:8%;bottom:12%" data-noi18n>Facebook</span><span class="tg" style="right:8%;bottom:12%" data-noi18n>Instagram</span>
+ <span class="lk" data-noi18n>t.me/OgledkoBot</span></div><h3>Дайте връзката на клиентите</h3><p>Сложете личната връзка към вашия секретар в обявите и в профилите си. Клиентът пише в Telegram, както на човек.</p></div>
+  <div class="step"><div class="scene k3" aria-hidden="true"><div class="cal"><i></i><i class="bz"></i><i></i><i></i><i></i><i class="bz"></i><i></i><i></i><i class="bz"></i><i></i><i></i><i></i><i class="nw"></i><i></i><i class="bz"></i><i></i><i></i><i class="bz"></i><i></i><i></i></div><span class="chipx bell">✓ Сб 11:00 · Андрей</span></div><h3>Секретарят води разговора</h3><p>Отговаря до минута, разбира какво търси клиентът, предлага свободен час и записва огледа. Вие получавате известие и поемате, когато е нужно.</p></div>
  </div>
 </div></section>
 
@@ -189,16 +228,16 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
 <section id="vazmozhnosti"><div class="w">
  <div class="center"><span class="eyebrow">Възможности</span><h2 style="margin-top:14px">Всичко за работата на брокера на едно място</h2></div>
  <div class="feats">
-  <div class="feat big"><div class="ic" style="background:#c8102e;color:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M9 10.5h.01M12 10.5h.01M15 10.5h.01"/></svg></div><h3>ИИ секретар в Telegram</h3><p>Отговаря денонощно на езика на клиента, знае вашите имоти и цени, предлага само свободните ви часове и предава разговора на вас при пазарлък, правни въпроси или когато клиентът поиска човек.</p></div>
-  <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.6c2 .8 3.2 2.6 3.6 5.4"/></svg></div><h3>CRM, която се попълва сама</h3><p>Всеки клиент от чата влиза с бюджет, район и срокове. Фуния от „Нов“ до „Сделка“ и задачи за обаждане.</p></div>
-  <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><h3>Огледи и календар</h3><p>Седмичен календар без застъпвания. Огледите от секретаря се появяват сами.</p></div>
-  <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c3 0 4-2 6-2s3 2 6 2M6 15l9-9 3 3-9 9H6z"/></svg></div><h3>Лист за оглед с подпис</h3><p>Клиентът се подписва с пръст на телефона ви, че е видял имота чрез вас. Пазите го като PDF.</p></div>
-  <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h3M13 7h3M8 11h3M13 11h3M10 21v-4h4v4"/></svg></div><h3>Имоти и PDF презентации</h3><p>Красива презентация на имота за клиента, с или без точния адрес, на три езика.</p></div>
-  <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18 9.5l-4.2 1.8L12 16l-1.8-4.7L6 9.5l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></div><h3>ИИ описания на 3 езика</h3><p>Живо описание от параметрите за 10 секунди. Без клишета и без измислени факти.</p></div>
-  <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h12M12 6l6 6-6 6"/><path d="M20 4v16"/></svg></div><h3>Обяви в порталите</h3><p>alo.bg се обновява автоматично. За imot.bg и другите: готов текст, снимките с едно натискане и отметки къде е публикувано.</p></div>
-  <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/></svg></div><h3>Сводка всяка сутрин</h3><p>В 8:00 в Telegram: огледите за деня, кой чака отговор и новите клиенти.</p></div>
-  <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div><h3>Приложение на телефона</h3><p>Инсталира се от браузъра на телефона и лаптопа. Без магазини и обновления.</p></div>
-  <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Вашите данни са ваши</h3><p>Сървъри в ЕС, достъп само за вас, експорт и изтриване по всяко време.</p></div>
+  <div class="feat big" data-tilt><div class="ic" style="background:#c8102e;color:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M9 10.5h.01M12 10.5h.01M15 10.5h.01"/></svg></div><h3>ИИ секретар в Telegram</h3><p>Отговаря денонощно на езика на клиента, знае вашите имоти и цени, предлага само свободните ви часове и предава разговора на вас при пазарлък, правни въпроси или когато клиентът поиска човек.</p><div class="typing" aria-hidden="true"><i></i><i></i><i></i></div></div>
+  <div class="feat" data-tilt><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.6c2 .8 3.2 2.6 3.6 5.4"/></svg></div><h3>CRM, която се попълва сама</h3><p>Всеки клиент от чата влиза с бюджет, район и срокове. Фуния от „Нов“ до „Сделка“ и задачи за обаждане.</p></div>
+  <div class="feat" data-tilt><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><h3>Огледи и календар</h3><p>Седмичен календар без застъпвания. Огледите от секретаря се появяват сами.</p></div>
+  <div class="feat" data-tilt><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c3 0 4-2 6-2s3 2 6 2M6 15l9-9 3 3-9 9H6z"/></svg></div><h3>Лист за оглед с подпис</h3><p>Клиентът се подписва с пръст на телефона ви, че е видял имота чрез вас. Пазите го като PDF.</p></div>
+  <div class="feat" data-tilt><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h3M13 7h3M8 11h3M13 11h3M10 21v-4h4v4"/></svg></div><h3>Имоти и PDF презентации</h3><p>Красива презентация на имота за клиента, с или без точния адрес, на три езика.</p></div>
+  <div class="feat" data-tilt><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18 9.5l-4.2 1.8L12 16l-1.8-4.7L6 9.5l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></div><h3>ИИ описания на 3 езика</h3><p>Живо описание от параметрите за 10 секунди. Без клишета и без измислени факти.</p></div>
+  <div class="feat" data-tilt><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h12M12 6l6 6-6 6"/><path d="M20 4v16"/></svg></div><h3>Обяви в порталите</h3><p>alo.bg се обновява автоматично. За imot.bg и другите: готов текст, снимките с едно натискане и отметки къде е публикувано.</p></div>
+  <div class="feat" data-tilt><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/></svg></div><h3>Сводка всяка сутрин</h3><p>В 8:00 в Telegram: огледите за деня, кой чака отговор и новите клиенти.</p></div>
+  <div class="feat" data-tilt><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div><h3>Приложение на телефона</h3><p>Инсталира се от браузъра на телефона и лаптопа. Без магазини и обновления.</p></div>
+  <div class="feat" data-tilt><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Вашите данни са ваши</h3><p>Сървъри в ЕС, достъп само за вас, експорт и изтриване по всяко време.</p></div>
  </div>
 </div></section>
 
@@ -206,16 +245,16 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
  <div class="stat"><b>&lt;1 мин</b><span>отговор на клиента</span></div>
  <div class="stat"><b>24/7</b><span>и в почивните дни</span></div>
  <div class="stat"><b>3 езика</b><span>български, руски, английски</span></div>
- <div class="stat"><b>14 дни</b><span>безплатно, без карта</span></div>
+ <div class="stat"><b>7 дни</b><span>безплатно, без карта</span></div>
 </div></div></section>
 
 <section id="ceni"><div class="w">
  <div class="center"><span class="eyebrow">Цени</span><h2 style="margin-top:14px">Започнете безплатно, плащайте, когато видите резултат</h2></div>
  <div class="plans">
-  <div class="plan"><h3>Безплатен</h3><div class="pr">€0</div><small class="note" style="margin:0">завинаги</small><ul><li>До 10 имота</li><li>PDF презентация и лист за оглед</li><li>Базова CRM</li></ul><a class="btn sec" href="/login/">Започни</a></div>
-  <div class="plan"><h3>Старт</h3><div class="pr">€15 <small>на месец</small></div><ul><li>Всичко от безплатния</li><li>Имоти без лимит</li><li>Публикуване в порталите</li><li>ИИ пише и превежда описанията</li></ul><a class="btn sec" href="/login/">Избери</a></div>
-  <div class="plan hot"><span class="tag">14 дни безплатно</span><h3>ИИ секретар</h3><div class="pr">€39 <small>на месец</small></div><ul><li>Всичко от «Старт»</li><li>Telegram бот, по-късно WhatsApp</li><li>Отговор до клиента до минута, на неговия език</li><li>Записване за оглед, CRM се попълва сама</li><li>Сводка всяка сутрин</li></ul><a class="btn pri" href="/login/">Започни 14 дни безплатно</a></div>
-  <div class="plan"><h3>Агенция</h3><div class="pr">от €29 <small>на брокер</small></div><ul><li>Секретар за целия екип</li><li>Разпределяне на клиенти</li><li>Отчети за ръководителя</li></ul><a class="btn sec" href="/login/">Скоро</a></div>
+  <div class="plan" data-tilt><h3>Безплатен</h3><div class="pr">€0</div><small class="note" style="margin:0">завинаги</small><ul><li>До 10 имота</li><li>PDF презентация и лист за оглед</li><li>Базова CRM</li></ul><a class="btn sec" href="/login/">Започни</a></div>
+  <div class="plan" data-tilt><h3>Старт</h3><div class="pr">€15 <small>на месец</small></div><ul><li>Всичко от безплатния</li><li>Имоти без лимит</li><li>Публикуване в порталите</li><li>ИИ пише и превежда описанията</li></ul><a class="btn sec" href="/login/">Избери</a></div>
+  <div class="plan hot" data-tilt><span class="tag">7 дни безплатно</span><h3>ИИ секретар</h3><div class="pr">€39 <small>на месец</small></div><ul><li>Всичко от «Старт»</li><li>Telegram бот, по-късно WhatsApp</li><li>Отговор до клиента до минута, на неговия език</li><li>Записване за оглед, CRM се попълва сама</li><li>Сводка всяка сутрин</li></ul><a class="btn pri" href="/login/">Започни 7 дни безплатно</a></div>
+  <div class="plan" data-tilt><h3>Агенция</h3><div class="pr">от €29 <small>на брокер</small></div><ul><li>Секретар за целия екип</li><li>Разпределяне на клиенти</li><li>Отчети за ръководителя</li></ul><a class="btn sec" href="/login/">Скоро</a></div>
  </div>
  <p class="note center">Цените са без ДДС. Фактура всеки месец. Можете да откажете по всяко време.</p>
 </div></section>
@@ -230,14 +269,14 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
   <details><summary>Мога ли да настроя как говори?</summary><p>Да. Избирате тон, езици, какво да пита клиента, кога да ви предаде разговора и ваши правила, например комисионна или райони, в които не работите.</p></details>
   <details><summary>А WhatsApp и Viber?</summary><p>Започваме с Telegram, защото работи веднага и без одобрения. WhatsApp е следващият, Viber след него.</p></details>
   <details><summary>Къде се пазят данните на клиентите ми?</summary><p>В Европейския съюз (Франкфурт). Виждате ги само вие. Можете да ги изтеглите или да изтриете акаунта си по всяко време.</p></details>
-  <details><summary>Трябва ли да въвеждам карта?</summary><p>Не. 14-те дни със секретаря са без карта. Безплатният план остава безплатен.</p></details>
+  <details><summary>Трябва ли да въвеждам карта?</summary><p>Не. 7-те дни със секретаря са без карта. Безплатният план остава безплатен.</p></details>
  </div>
 </div></section>
 
 <section class="final"><div class="w">
  <h2>Следващото запитване в 23:00 ще получи отговор</h2>
  <p>Настройте секретаря за пет минути и вижте първия записан оглед още тази седмица.</p>
- <div class="ctas" style="justify-content:center"><a class="btn pri" href="/login/">Започни 14 дни безплатно</a><a class="btn sec" href="/demo/" style="color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)">Виж демото</a></div>
+ <div class="ctas" style="justify-content:center"><a class="btn pri" href="/login/">Започни 7 дни безплатно</a><a class="btn sec" href="/demo/" style="color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)">Виж демото</a></div>
 </div></section>
 
 <footer><div class="w">
@@ -249,3 +288,4 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
 <script>
 document.querySelectorAll('.lang [data-l]').forEach(b=>{if(b.dataset.l===(window.OG_LANG||'bg'))b.classList.add('on');b.onclick=()=>setLang(b.dataset.l)});
 </script>
+<script src="/assets/landing-fx.js" defer></script>

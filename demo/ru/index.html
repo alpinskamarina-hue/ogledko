@@ -208,7 +208,7 @@ button.av{border:0;padding:0;min-height:0;cursor:pointer}
       <h2>Что есть в аккаунте</h2>
       <ul>
         <li>Регистрация за минуту: Google или ссылка на почту без пароля, потом имя, город, телефон и логотип.</li>
-        <li>14 дней секретаря бесплатно без карты, напоминаем за 3 дня. Можно остаться на бесплатном тарифе.</li>
+        <li>7 дней секретаря бесплатно без карты, напоминаем за 3 дня. Можно остаться на бесплатном тарифе.</li>
         <li>Тарифы: Бесплатный, Старт €15, ИИ-секретарь €39. «Агентство» помечено как «скоро», можно оставить заявку.</li>
         <li>Расход секретаря за месяц и предупреждение при 80% лимита.</li>
         <li>Оплата картой через Stripe, фактуры от NAVO MOTORS BULGARIA приходят на почту. Счета можно выставлять на фирму агента с ЕИК.</li>
@@ -526,7 +526,7 @@ function ntfPush(k,t,s,g){NTF.unshift({id:++nid,k,t,s,time:now(),u:1,go:g,hot:1}
 const PLANS=[
  {k:'free',n:'Бесплатный',p:'€0',f:['До 10 объектов','PDF-презентация и лист осмотра','Базовая CRM','Публикация на alo.bg']},
  {k:'start',n:'Старт',p:'€15',f:['Всё из бесплатного','Объекты без лимита','Все подключённые порталы','ИИ пишет и переводит описания']},
- {k:'sec',n:'ИИ-секретарь',p:'€39',f:['Всё из «Старта»','Номер WhatsApp и Telegram-бот','Ответ клиенту за минуту на его языке','Запись на показ, CRM заполняется сама'],tag:'14 дней бесплатно'},
+ {k:'sec',n:'ИИ-секретарь',p:'€39',f:['Всё из «Старта»','Номер WhatsApp и Telegram-бот','Ответ клиенту за минуту на его языке','Запись на показ, CRM заполняется сама'],tag:'7 дней бесплатно'},
  {k:'ag',n:'Агентство',p:'от €29',per:'за агента',f:['Секретарь на всю команду','Распределение клиентов','Отчёты руководителя'],soon:1}];
 const ACC={plan:'sec',next:'28 декабря',lang:'RU',reg:1,down:null,
  inv:[['28 ноя 2026','ИИ-секретарь','€39','0000000012'],['28 окт 2026','ИИ-секретарь','€39','0000000007'],['14 окт 2026','Пробный период','€0','—']]};
@@ -550,7 +550,7 @@ function accFirm(){return `<button class="back" data-aback>← Аккаунт</b
 function accReg(){const st=S.areg;const dots=`<div class="steps">${[1,2,3].map(i=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>`;
  if(st===1)return `<button class="back" data-aback>← Аккаунт</button>${dots}<div class="t" style="font:600 22px 'Space Grotesk',Inter,sans-serif;margin-bottom:4px">Огледко</div><div class="s" style="margin-bottom:14px">ИИ-секретарь и публикация на порталы для агентов. Вход займёт минуту.</div><button class="gbtn" data-anext>Войти через Google</button><label class="fld">или по почте<input placeholder="you@mail.bg" type="email"></label><button class="pri" style="width:100%" data-anext>Получить ссылку для входа</button><div class="s" style="margin-top:10px">Без пароля: присылаем ссылку на почту.</div>`;
  if(st===2)return `<button class="back" ${S.aprof?'data-aback>← Аккаунт':'data-aprev>← Назад'}</button>${S.aprof?'':dots}<div class="t" style="font-size:17px;margin-bottom:10px">О вас</div><label class="fld">Имя и фамилия<input value="Мария Петрова"></label><label class="fld">Агентство, если есть<input placeholder="Частный агент"></label><label class="fld">Город<input value="Варна"></label><label class="fld">Телефон для клиентов<input value="+359 88 555 0100" inputmode="tel"></label><label class="fld">Логотип или фото, для PDF<input type="file" accept="image/*" style="font-size:14px"></label><button class="pri" style="width:100%" ${S.aprof?'data-asave>Сохранить':'data-anext>Далее'}</button>`;
- return `<button class="back" data-aprev>← Назад</button>${dots}<div class="t" style="font-size:17px;margin-bottom:6px">Начните с секретаря</div><div class="card plan cur"><div class="row"><span class="t">ИИ-секретарь</span><span class="tag">14 дней бесплатно</span></div><div class="s" style="margin-top:6px">Потом €39 в месяц. Карта не нужна, за 3 дня до конца напомним. Можно остаться на бесплатном тарифе.</div></div><button class="pri" style="width:100%" data-adone>Начать бесплатно</button><button class="back" style="width:100%;margin-top:6px" data-adone>Остаться на бесплатном</button>`}
+ return `<button class="back" data-aprev>← Назад</button>${dots}<div class="t" style="font-size:17px;margin-bottom:6px">Начните с секретаря</div><div class="card plan cur"><div class="row"><span class="t">ИИ-секретарь</span><span class="tag">7 дней бесплатно</span></div><div class="s" style="margin-top:6px">Потом €39 в месяц. Карта не нужна, за 3 дня до конца напомним. Можно остаться на бесплатном тарифе.</div></div><button class="pri" style="width:100%" data-adone>Начать бесплатно</button><button class="back" style="width:100%;margin-top:6px" data-adone>Остаться на бесплатном</button>`}
 function accRender(a){const v=S.accv;$('ttl').textContent=v==='plans'?'Тарифы':v==='inv'?'Счета':v==='firm'?'Счета на фирму':v==='reg'?(S.aprof?'Профиль':'Регистрация'):'Аккаунт';
  a.innerHTML=v==='plans'?accPlans():v==='inv'?accInv():v==='firm'?accFirm():v==='reg'?accReg():accHome()}
 function accClick(e){const c=s=>e.target.closest(s);const keep=()=>{const y=$('app').scrollTop;render();$('app').scrollTop=y};const to=v=>{S.accv=v;render();$('app').scrollTop=0};

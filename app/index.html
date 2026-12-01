@@ -416,7 +416,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='pfm')return;e.pre
 const PLANS=[
  {k:'free',n:'Безплатен',p:'€0',f:['До 10 имота','PDF презентация и лист за оглед','Базова CRM']},
  {k:'start',n:'Старт',p:'€15',f:['Всичко от безплатния','Имоти без лимит','Публикуване в порталите','ИИ пише и превежда описанията']},
- {k:'sec',n:'ИИ секретар',p:'€39',f:['Всичко от «Старт»','Telegram бот, по-късно WhatsApp','Отговор до клиента до минута, на неговия език','Записване за оглед, CRM се попълва сама'],tag:'14 дни безплатно'},
+ {k:'sec',n:'ИИ секретар',p:'€39',f:['Всичко от «Старт»','Telegram бот, по-късно WhatsApp','Отговор до клиента до минута, на неговия език','Записване за оглед, CRM се попълва сама'],tag:'7 дни безплатно'},
  {k:'ag',n:'Агенция',p:'от €29',per:'на брокер',f:['Секретар за целия екип','Разпределяне на клиенти','Отчети за ръководителя'],soon:1}];
 const ME={inv:null,ai:null,del:false};
 const PAY=window.OGLEDKO_PAY||{};
@@ -434,7 +434,7 @@ async function meRender(){const m=$('main');
  const ps=planState(),cur=PLANS.find(x=>x.k===ps.k)||PLANS[0];
  const btn=x=>{if(x.soon)return '<span class="soon">скоро</span>';if(x.k===ps.k)return '<span class="chip n">Текущ</span>';
   if(x.k==='free')return '';
-  if(x.k==='sec'&&!prof.trial_ends_at)return `<button class="pri" data-trial style="width:100%">Започни 14 дни безплатно</button>`;
+  if(x.k==='sec'&&!prof.trial_ends_at)return `<button class="pri" data-trial style="width:100%">Започни 7 дни безплатно</button>`;
   return PAY[x.k]?`<a class="btn pri" style="width:100%" href="${PAY[x.k]}?client_reference_id=${user.id}&prefilled_email=${encodeURIComponent(user.email)}" target="_blank" rel="noopener">Плати ${x.p} на месец</a>`:`<button class="sec" data-paysoon style="width:100%">Плати ${x.p} на месец</button>`};
  m.innerHTML=`<h1>Профил</h1><p class="mute" style="margin:0 0 20px">${esc(user.email)}</p>
  <div class="pgrid">

@@ -215,7 +215,7 @@ button.av{border:0;padding:0;min-height:0;cursor:pointer}
         <li>Имоти и PDF презентация с вашето лого, описание на три езика от ИИ, публикуване в alo.bg и други портали.</li>
         <li>Известия, тихи часове и сутрешно обобщение: виждате само важното.</li>
       </ul>
-      <div class="q">Цени: Безплатен план, Старт €15/мес., ИИ секретар €39/мес. с 14 дни безплатно.</div>
+      <div class="q">Цени: Безплатен план, Старт €15/мес., ИИ секретар €39/мес. с 7 дни безплатно.</div>
     </div>
   </div>
 </section>
@@ -526,7 +526,7 @@ function ntfPush(k,t,s,g){NTF.unshift({id:++nid,k,t,s,time:now(),u:1,go:g,hot:1}
 const PLANS=[
  {k:'free',n:'Безплатен',p:'€0',f:['До 10 имота','PDF презентация и лист за оглед','Базова CRM','Публикуване в alo.bg']},
  {k:'start',n:'Старт',p:'€15',f:['Всичко от безплатния','Имоти без лимит','Всички свързани портали','ИИ пише и превежда описанията']},
- {k:'sec',n:'ИИ секретар',p:'€39',f:['Всичко от «Старт»','Номер в WhatsApp и Telegram бот','Отговор до клиента до минута, на неговия език','Записване за оглед, CRM се попълва сама'],tag:'14 дни безплатно'},
+ {k:'sec',n:'ИИ секретар',p:'€39',f:['Всичко от «Старт»','Номер в WhatsApp и Telegram бот','Отговор до клиента до минута, на неговия език','Записване за оглед, CRM се попълва сама'],tag:'7 дни безплатно'},
  {k:'ag',n:'Агенция',p:'от €29',per:'на брокер',f:['Секретар за целия екип','Разпределяне на клиенти','Отчети за ръководителя'],soon:1}];
 const ACC={plan:'sec',next:'28 декември',lang:'BG',reg:1,down:null,
  inv:[['28 ное 2026','ИИ секретар','€39','0000000012'],['28 окт 2026','ИИ секретар','€39','0000000007'],['14 окт 2026','Пробен период','€0','—']]};
@@ -550,7 +550,7 @@ function accFirm(){return `<button class="back" data-aback>← Профил</but
 function accReg(){const st=S.areg;const dots=`<div class="steps">${[1,2,3].map(i=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>`;
  if(st===1)return `<button class="back" data-aback>← Профил</button>${dots}<div class="t" style="font:600 22px 'Space Grotesk',Inter,sans-serif;margin-bottom:4px">Огледко</div><div class="s" style="margin-bottom:14px">ИИ секретар и публикуване в портали за брокери. Влизането отнема минута.</div><button class="gbtn" data-anext>Вход с Google</button><label class="fld">или с имейл<input placeholder="you@mail.bg" type="email"></label><button class="pri" style="width:100%" data-anext>Получи линк за вход</button><div class="s" style="margin-top:10px">Без парола: изпращаме линк на имейла.</div>`;
  if(st===2)return `<button class="back" ${S.aprof?'data-aback>← Профил':'data-aprev>← Назад'}</button>${S.aprof?'':dots}<div class="t" style="font-size:17px;margin-bottom:10px">За вас</div><label class="fld">Име и фамилия<input value="Мария Петрова"></label><label class="fld">Агенция, ако има<input placeholder="Частен брокер"></label><label class="fld">Град<input value="Варна"></label><label class="fld">Телефон за клиенти<input value="+359 88 555 0100" inputmode="tel"></label><label class="fld">Лого или снимка за PDF<input type="file" accept="image/*" style="font-size:14px"></label><button class="pri" style="width:100%" ${S.aprof?'data-asave>Запази':'data-anext>Напред'}</button>`;
- return `<button class="back" data-aprev>← Назад</button>${dots}<div class="t" style="font-size:17px;margin-bottom:6px">Започнете със секретаря</div><div class="card plan cur"><div class="row"><span class="t">ИИ секретар</span><span class="tag">14 дни безплатно</span></div><div class="s" style="margin-top:6px">След това €39 на месец. Не е нужна карта, ще напомним 3 дни преди края. Можете да останете на безплатния план.</div></div><button class="pri" style="width:100%" data-adone>Започни безплатно</button><button class="back" style="width:100%;margin-top:6px" data-adone>Остани на безплатния</button>`}
+ return `<button class="back" data-aprev>← Назад</button>${dots}<div class="t" style="font-size:17px;margin-bottom:6px">Започнете със секретаря</div><div class="card plan cur"><div class="row"><span class="t">ИИ секретар</span><span class="tag">7 дни безплатно</span></div><div class="s" style="margin-top:6px">След това €39 на месец. Не е нужна карта, ще напомним 3 дни преди края. Можете да останете на безплатния план.</div></div><button class="pri" style="width:100%" data-adone>Започни безплатно</button><button class="back" style="width:100%;margin-top:6px" data-adone>Остани на безплатния</button>`}
 function accRender(a){const v=S.accv;$('ttl').textContent=v==='plans'?'Планове':v==='inv'?'Фактури':v==='firm'?'Фактури на фирма':v==='reg'?(S.aprof?'Профил':'Регистрация'):'Профил';
  a.innerHTML=v==='plans'?accPlans():v==='inv'?accInv():v==='firm'?accFirm():v==='reg'?accReg():accHome()}
 function accClick(e){const c=s=>e.target.closest(s);const keep=()=>{const y=$('app').scrollTop;render();$('app').scrollTop=y};const to=v=>{S.accv=v;render();$('app').scrollTop=0};
