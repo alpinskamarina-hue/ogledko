@@ -117,7 +117,7 @@ function focusFacts(p: any) {
   const nb = Array.isArray(p.nearby?.items) ? p.nearby.items : [];
   if (nb.length) out.push("Наблизо (по права линия, OpenStreetMap): " + nb.map((x: any) => `${NB_BG[x.k] ?? x.k} ${x.m} м${x.m <= 2000 ? ` (~${Math.max(1, Math.round(x.m * 1.25 / 80))} мин пеша)` : ""}`).join(", ") + ".");
   if (p.desc_bg) out.push("Описание: " + String(p.desc_bg).slice(0, 1200));
-  return out.length ? "\n" + out.join("\n") : "";
+  return out.length ? "\n" + out.join("\n") + "\nКогато използваш тези данни, преведи всички думи на езика на клиента (без български термини в руски или английски отговор)." : "";
 }
 async function think(c: Conv, set: any, focus?: any) {
   const owner = c.owner_id;
