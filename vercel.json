@@ -2,7 +2,30 @@
   "cleanUrls": true,
   "trailingSlash": true,
   "redirects": [
-    { "source": "/ru", "destination": "/demo/ru/", "permanent": false },
-    { "source": "/ru/", "destination": "/demo/ru/", "permanent": false }
-  ]
+    {
+      "source": "/ru",
+      "destination": "/demo/ru/",
+      "permanent": false
+    },
+    {
+      "source": "/ru/",
+      "destination": "/demo/ru/",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/p/:t",
+      "destination": "/api/p?t=:t"
+    },
+    {
+      "source": "/p/:t/",
+      "destination": "/api/p?t=:t"
+    }
+  ],
+  "functions": {
+    "api/p.js": {
+      "includeFiles": "live.html"
+    }
+  }
 }

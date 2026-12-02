@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Огледко">
-<script src="/assets/i18n.js?v=14"></script>
+<script src="/assets/i18n.js?v=15"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 
 <style>
@@ -67,6 +67,7 @@ nav svg{width:20px;height:20px;flex:none}
 .back{background:none;color:var(--gd);padding:0;min-height:36px;font-weight:500}
 .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .acts .btn,.acts button{padding:10px 6px;font-size:14px}
+.live{margin:4px 0 6px;border-color:color-mix(in srgb,var(--brand) 30%,var(--line))}.live .lvh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.live .lvu{font:600 13px ui-monospace,Menlo,monospace;background:var(--bg);border-radius:8px;padding:8px 10px;margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 h3{font:600 13px var(--font-text);color:var(--mute);margin:18px 2px 8px}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14px}
 .kv span{color:var(--mute)}.kv b{font-weight:500;text-align:right;overflow-wrap:anywhere}
@@ -297,6 +298,7 @@ const TYPES=['Апартамент','Студио','Мезонет','Къща','
 const P={list:null,f:'Всички',open:null,edit:null,pdf:false,lg:'bg',noaddr:true,dl:'bg',files:[],rm:[]};
 const purl=path=>sb.storage.from('property-photos').getPublicUrl(path).data.publicUrl;
 const ptitle=p=>{if(!p)return'';const t=p.type==='Апартамент'&&p.rooms?p.rooms+'-стаен':p.type;return t+(p.district?', '+p.district:'')};
+const liveUrl=(p,c)=>`${location.origin}/p/${p.share_token}/`+(c?`?c=${c}`:'');
 const pprice=p=>p.price!=null?'€'+Number(p.price).toLocaleString('bg-BG')+(p.deal==='Наем'?'/мес.':''):'Цена по договаряне';
 const prop=id=>(P.list||[]).find(x=>x.id===id);
 const cap=t=>t?t[0].toUpperCase()+t.slice(1):'';
@@ -343,6 +345,11 @@ function objCard(p){const lg=P.dl;const cl=(C.list||[]).filter(c=>c.property_id=
  <div class="row"><span class="t" style="font-size:19px">${esc(ptitle(p))}</span><span class="price">${esc(pprice(p))}</span></div>
  <div class="s">${esc(p.code||'')} · ${esc(p.deal)} · ${esc([p.address,p.city].filter(Boolean).join(', '))}</div>
  <div class="acts"><button class="pri" data-ppdf>PDF</button><button class="sec" data-pedit>Промени</button><button class="sec" data-pcopy>Копирай обявата</button></div>
+ ${p.share_token?`<div class="card live"><div class="lvh"><b>Жива връзка</b><span style="margin-left:auto" class="chip ${['Активен','Капаро'].includes(p.status)?'ok':''}">${['Активен','Капаро'].includes(p.status)?'Активна':'Спряна'}</span></div>
+ <div class="s">Снимки, описание на езика на клиента и запис за оглед. Получавате известие в Telegram, когато я отвори.</div>
+ <div class="lvu">${esc(liveUrl(p).replace('https://',''))}</div>
+ <div class="acts" style="margin:8px 0 0"><button class="pri" data-plink>Копирай</button><button class="sec" data-pshare>Изпрати</button><a class="btn sec" href="${esc(liveUrl(p))}?preview=1" target="_blank" rel="noopener">Отвори</a></div>
+ <div class="s" id="pviews" data-noi18n style="margin-top:8px">…</div></div>`:''}
  <h3>Статус</h3><div class="stages">${Object.keys(PST).map(st=>`<button class="${p.status===st?'on':''}" data-pst="${st}">${st}</button>`).join('')}</div>
  <h3>Параметри</h3><div class="card"><div class="kv"><span>Вид</span><b>${esc(p.type)}</b>${p.rooms!=null?`<span>Стаи</span><b>${p.rooms}</b>`:''}${p.area!=null?`<span>Площ</span><b>${p.area} м²</b>`:''}${p.floor?`<span>Етаж</span><b>${esc(p.floor)}</b>`:''}<span>Квартал</span><b>${esc([p.district,p.city].filter(Boolean).join(', ')||'—')}</b>${p.extra?`<span>Особености</span><b>${esc(p.extra)}</b>`:''}</div></div>
  <h3>Описание</h3><div class="filt" style="padding-top:0">${[['bg','BG'],['ru','RU'],['en','EN']].map(([k,l])=>`<button class="${lg===k?'on':''}" data-pdl="${k}">${l}</button>`).join('')}</div><div class="card" style="white-space:pre-wrap;font-size:15px">${d?esc(d):'<span class="s">Няма описание на този език. Натиснете „Промени“.</span>'}</div>
@@ -363,14 +370,44 @@ function pdfHtml(p){const lg=P.lg;const L={bg:['Цена','Площ','Етаж',
 function objPdf(p){return `<button class="back" data-ppdfback>← Имот</button><h1 style="margin:6px 0 12px">PDF презентация</h1>
  <div class="filt" style="padding-top:0">${[['bg','Български'],['ru','Руски'],['en','English']].map(([k,l])=>`<button class="${P.lg===k?'on':''}" data-plg="${k}">${l}</button>`).join('')}<button class="${P.noaddr?'on':''}" data-pnoaddr>Без адрес</button></div>
  ${pdfHtml(p)}
- <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="pri" data-pprint>Печат или запази PDF</button></div>
- <div class="s" style="margin-top:8px">${P.noaddr?'Без адрес: удобно преди огледа, за да не отиде клиентът направо при собственика.':'С адрес: за клиенти, които вече са записани за оглед.'} В прозореца за печат изберете „Запази като PDF“.</div>`}
+ <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="pri" data-pdfdl>Свали PDF</button><button class="sec" data-pprint>Печат</button></div>
+ <div class="s" style="margin-top:8px">${P.noaddr?'Без адрес: удобно преди огледа, за да не отиде клиентът направо при собственика.':'С адрес: за клиенти, които вече са записани за оглед.'} На телефона „Свали PDF“ отваря „Сподели“: изпратете файла направо в чата.</div>`}
 async function objRender(){const m=$('main');
  if(needData()){m.innerHTML='<h1>Имоти</h1><p class="mute">Зареждане…</p>';await ensureData();if(tab!=='obj')return}
  if(P.edit){m.innerHTML=objForm(P.edit==='new'?null:prop(P.edit));return}
  const p=P.open&&prop(P.open);
  if(p&&P.pdf){m.innerHTML=objPdf(p);return}
- m.innerHTML=p?objCard(p):objList()}
+ m.innerHTML=p?objCard(p):objList();if(p&&p.share_token)loadViews(p)}
+async function loadViews(p){const el=$('pviews');if(!el)return;const lg=(window.OG_LOC||'bg').slice(0,2);
+ const W={bg:{none:'Още никой не я е отварял.',op:'Отворена',x1:'път',xn:'пъти',p1:'човек',pn:'души',avg:'средно',min:'мин.',sec:'сек.',last:'последно',cl:'Клиенти'},
+  ru:{none:'Ссылку ещё никто не открывал.',op:'Открыта',x1:'раз',xn:'раз(а)',p1:'человек',pn:'чел.',avg:'в среднем',min:'мин.',sec:'сек.',last:'последний раз',cl:'Клиенты'},
+  en:{none:'No one has opened it yet.',op:'Opened',x1:'time',xn:'times',p1:'person',pn:'people',avg:'avg',min:'min',sec:'sec',last:'last',cl:'Clients'}}[lg]||{};
+ const {data,error}=await sb.from('property_views').select('visitor,client_id,seconds,created_at').eq('property_id',p.id).order('created_at',{ascending:false}).limit(500);
+ const box=$('pviews');if(!box)return;if(error){box.textContent='';return}
+ if(!data.length){box.textContent=W.none;return}
+ const people=new Set(data.map(v=>v.client_id||v.visitor)).size;const avg=Math.round(data.reduce((a,v)=>a+v.seconds,0)/data.length);
+ const last=new Date(data[0].created_at);const names=[...new Set(data.filter(v=>v.client_id).map(v=>(C.list||[]).find(c=>c.id===v.client_id)?.name).filter(Boolean))].slice(0,3);
+ box.innerHTML=`👀 ${W.op} <b>${data.length}</b> ${data.length===1?W.x1:W.xn} · ${people} ${people===1?W.p1:W.pn}${avg>=5?` · ${W.avg} ${avg>=60?Math.round(avg/60)+' '+W.min:avg+' '+W.sec}`:''} · ${W.last} ${esc(last.toLocaleString(window.OG_LOC||'bg-BG',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}${names.length?'<br>'+W.cl+': '+names.map(esc).join(', '):''}`}
+async function shareLink(p,c){const url=liveUrl(p,c);const text=`${ptitle(p)} · ${pprice(p)}`;
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:text,text,url});return}catch(e){if(e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(url);toast('Връзката е копирана')}catch(_){prompt('Копирайте връзката',url)}}
+document.addEventListener('click',async e=>{const t=e.target;
+ if(t.closest('[data-plink]')){const p=prop(P.open);if(!p)return;try{await navigator.clipboard.writeText(liveUrl(p));toast('Връзката е копирана')}catch(_){prompt('Копирайте връзката',liveUrl(p))}return}
+ if(t.closest('[data-pshare]')){const p=prop(P.open);if(p)shareLink(p);return}
+ const cl=t.closest('[data-clink]');if(cl){const c=(C.list||[]).find(x=>x.id===cl.dataset.clink);const p=c&&prop(c.property_id);if(p)shareLink(p,c.id);return}
+ if(t.closest('[data-pdfdl]')){const p=prop(P.open);if(p)pdfDownload(p,t.closest('[data-pdfdl]'));return}
+});
+function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)})}
+async function pdfDownload(p,btn){const lbl=btn.textContent;btn.disabled=true;btn.textContent='Готвя PDF…';
+ try{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
+  const box=document.createElement('div');box.setAttribute('data-noi18n','');box.style.cssText='position:fixed;left:-10000px;top:0;width:794px;background:#fff';box.innerHTML=pdfHtml(p);const a4=box.firstElementChild;a4.style.cssText='max-width:none;box-shadow:none;border-radius:0;padding:40px;min-height:1123px;font-size:14px';
+  a4.querySelector('.main')&&(a4.querySelector('.main').style.height='420px');a4.querySelectorAll('.tri div').forEach(d=>d.style.height='140px');document.body.append(box);
+  const name=`${p.code||'imot'}-${P.lg}.pdf`;
+  const blob=await html2pdf().set({margin:0,filename:name,image:{type:'jpeg',quality:.9},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'px',format:[794,1123],hotfixes:['px_scaling']},pagebreak:{mode:['css','legacy']}}).from(a4).outputPdf('blob');
+  box.remove();const file=new File([blob],name,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[file],title:ptitle(p)})}catch(_){}}
+  else{const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('PDF е свален')}
+ }catch(err){toast('PDF не се получи. Опитайте „Печат“.')}finally{btn.disabled=false;btn.textContent=lbl}}
 async function shrink(file){const img=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.82))}
 async function pUpdate(id,patch){const p=prop(id);const old={...p};Object.assign(p,patch);if(tab==='obj')objRender();const {error}=await sb.from('properties').update(patch).eq('id',id);if(error){Object.assign(p,old);if(tab==='obj')objRender();toast('Грешка: '+error.message)}}
 function keepForm(fn){const v=$('pfm')?formVals():null;fn();objRender().then(()=>{if(v)for(const[k,x]of Object.entries(v)){const el=$('p_'+k);if(el)el.value=x??''}})}
@@ -669,7 +706,7 @@ function cliCard(c){const tk=C.tasks[c.id]||[];
  <div class="row" style="margin:6px 0 4px"><div class="row" style="justify-content:flex-start"><div class="av" style="width:48px;height:48px;font-size:16px">${esc(ini(c.name))}</div><div><div class="t" style="font-size:19px">${esc(c.name)}</div><div class="s">${esc(c.phone||'няма телефон')}${c.email?' · '+esc(c.email):''}</div></div></div>${c.hot?'<span class="tag">Горещ</span>':''}</div>
  <div class="acts">${c.phone?`<a class="btn sec" href="${telHref(c.phone)}">Обади се</a><a class="btn sec" href="${waHref(c.phone)}" target="_blank" rel="noopener">WhatsApp</a>`:'<button class="sec" disabled>Обади се</button><button class="sec" disabled>WhatsApp</button>'}<button class="sec" data-cedit>Редактирай</button></div>
  <h3>Етап</h3><div class="stages">${STAGES.map(st=>`<button class="${c.stage===st?'on':''}" data-st="${st}">${st}</button>`).join('')}</div>
- <h3>Какво търси</h3>${c.property_id&&prop(c.property_id)?`<div class="card lead" data-goprop="${c.property_id}" style="margin:0 0 8px"><div class="av" style="border-radius:10px;${prop(c.property_id).photos[0]?`background:center/cover url('${esc(purl(prop(c.property_id).photos[0]))}')`:''}"></div><div style="flex:1"><div class="t">${esc(ptitle(prop(c.property_id)))}</div><div class="s">${esc(pprice(prop(c.property_id)))}</div></div><span class="s">›</span></div>`:''}<div class="card"><div class="kv"><span>Търси</span><b>${esc(c.interest||'—')}</b><span>Бюджет</span><b>${esc(c.budget||'—')}</b><span>Плащане</span><b>${esc(c.payment||'—')}</b><span>Срокове</span><b>${esc(c.timing||'—')}</b><span>Език</span><b>${esc(c.lang||'—')}</b><span>Източник</span><b>${esc(c.source||'—')}</b></div></div>
+ <h3>Какво търси</h3>${c.property_id&&prop(c.property_id)?`<div class="card lead" data-goprop="${c.property_id}" style="margin:0 0 8px"><div class="av" style="border-radius:10px;${prop(c.property_id).photos[0]?`background:center/cover url('${esc(purl(prop(c.property_id).photos[0]))}')`:''}"></div><div style="flex:1"><div class="t">${esc(ptitle(prop(c.property_id)))}</div><div class="s">${esc(pprice(prop(c.property_id)))}</div></div><span class="s">›</span></div>${prop(c.property_id).share_token?`<button class="sec" style="width:100%;margin:0 0 8px" data-clink="${c.id}">🔗 Изпрати жива връзка на ${esc(c.name.split(' ')[0])}</button>`:''}`:''}<div class="card"><div class="kv"><span>Търси</span><b>${esc(c.interest||'—')}</b><span>Бюджет</span><b>${esc(c.budget||'—')}</b><span>Плащане</span><b>${esc(c.payment||'—')}</b><span>Срокове</span><b>${esc(c.timing||'—')}</b><span>Език</span><b>${esc(c.lang||'—')}</b><span>Източник</span><b>${esc(c.source||'—')}</b></div></div>
  <h3>Задачи</h3><div class="card"><div>${tk.length?tk.map(t=>`<div class="task ${t.done?'done':''}"><button class="box" data-tk="${t.id}" aria-label="Готово">${t.done?'✓':''}</button><span class="tx" data-tk="${t.id}">${esc(t.text)}</span><button class="x" data-tdel="${t.id}" aria-label="Изтрий">×</button></div>`).join(''):'<div class="s">Още няма задачи</div>'}</div><form class="add" id="addt"><input id="tt" placeholder="Нова задача, напр. „Изпрати плана“" maxlength="200"><button class="pri">+</button></form></div>
  <h3>Огледи</h3><div class="card">${(V.list||[]).filter(v=>v.client_id===c.id).map(v=>`<div class="task" data-goview="${v.id}" style="cursor:pointer"><span class="tx">${esc(dshort(v.starts_at))}, ${hm(v.starts_at)} · ${esc(v.place||'')}</span><span class="chip ${ST[v.status][0]}" style="margin:0">${ST[v.status][1]}</span></div>`).join('')||'<div class="s">Още няма огледи</div>'}<button class="sec" style="margin-top:10px" data-book>+ Запиши оглед</button></div>
  <h3>Бележка</h3><div class="card"><div style="white-space:pre-wrap">${c.note?esc(c.note):'<span class="s">Засега е празно. Натиснете „Редактирай“.</span>'}</div></div>
