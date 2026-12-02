@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Огледко">
-<script src="/assets/i18n.js?v=19"></script>
+<script src="/assets/i18n.js?v=20"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 
 <style>
@@ -420,7 +420,8 @@ document.addEventListener('click',async e=>{const t=e.target;
  if(t.closest('[data-plink]')){const p=prop(P.open);if(!p)return;try{await navigator.clipboard.writeText(liveUrl(p));toast('Връзката е копирана')}catch(_){prompt('Копирайте връзката',liveUrl(p))}return}
  if(t.closest('[data-pshare]')){const p=prop(P.open);if(p)shareLink(p);return}
  const cl=t.closest('[data-clink]');if(cl){const c=(C.list||[]).find(x=>x.id===cl.dataset.clink);const p=c&&prop(c.property_id);if(p)shareLink(p,c.id);return}
- if(t.closest('[data-pdfdl]')){const p=prop(P.open);if(p)pdfDownload(p,t.closest('[data-pdfdl]'));return}
+ if(t.closest('[data-pdfdl]')){const p=prop(P.open);if(p)pdfDownload(p,t.closest('[data-pdfdl]'),'dl');return}
+ if(t.closest('[data-pdfsh]')){const p=prop(P.open);if(p)pdfDownload(p,t.closest('[data-pdfsh]'),'share');return}
 });
 // ---- 4-page PDF presentation: cover, gallery + details, district + costs, broker card with QR to the live link.
 const PL={
@@ -477,12 +478,12 @@ function objPdf(p){const cls=(C.list||[]).slice().sort((a,b)=>(b.property_id===p
  return `<button class="back" data-ppdfback>← Имот</button><h1 style="margin:6px 0 12px">PDF презентация</h1>
  <div class="filt" style="padding-top:0">${[['bg','Български'],['ru','Руски'],['en','English']].map(([k,l])=>`<button class="${P.lg===k?'on':''}" data-plg="${k}">${l}</button>`).join('')}<button class="${P.noaddr?'on':''}" data-pnoaddr>Без адрес</button></div>
  <label style="margin:8px 0 12px">За клиент (име и воден знак на всяка страница)<select id="p_pc"><option value="">— без клиент —</option>${cls.map(c=>`<option value="${c.id}" ${P.pc===c.id?'selected':''}>${esc(c.name)}${c.property_id===p.id?' ★':''}</option>`).join('')}</select></label>
- <div style="display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap"><button class="pri" data-pdfdl>Свали PDF</button><button class="sec" data-pprint>Печат</button></div>
+ <div style="display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap"><button class="pri" data-pdfsh>📤 Сподели</button><button class="sec" data-pdfdl>Свали PDF</button><button class="sec" data-pprint>Печат</button></div><div id="pshare"></div>
  <div id="pdfv">${pdfHtml(p)}</div>
- <div class="s" style="margin-top:8px"><span>${P.noaddr?'Без адрес: удобно преди огледа, за да не отиде клиентът направо при собственика.':'С адрес: за клиенти, които вече са записани за оглед.'}</span> <span>${P.pc?'QR кодът води към живата връзка с името на клиента.':'QR кодът води към живата връзка.'}</span> <span>На телефона „Свали PDF“ отваря „Сподели“: изпратете файла направо в чата.</span></div>`}
+ <div class="s" style="margin-top:8px"><span>${P.noaddr?'Без адрес: удобно преди огледа, за да не отиде клиентът направо при собственика.':'С адрес: за клиенти, които вече са записани за оглед.'}</span> <span>${P.pc?'QR кодът води към живата връзка с името на клиента.':'QR кодът води към живата връзка.'}</span> <span>„Сподели“ изпраща PDF файла направо във Viber, WhatsApp, Telegram, Messenger или имейл.</span></div>`}
 document.addEventListener('change',e=>{if(e.target.id==='p_pc'){P.pc=e.target.value||null;objRender()}});
 addEventListener('resize',pdfFit);
-async function pdfDownload(p,btn){const lbl=btn.textContent;btn.disabled=true;btn.textContent='Готвя PDF…';
+async function pdfDownload(p,btn,mode){const lbl=btn.textContent;btn.disabled=true;btn.textContent='Готвя PDF…';
  try{await Promise.all([loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]);
   const box=document.createElement('div');box.setAttribute('data-noi18n','');box.style.cssText='position:fixed;left:-10000px;top:0;width:794px';box.innerHTML=pdfHtml(p);document.body.append(box);await fillQr(box);
   await Promise.all([...box.querySelectorAll('[style*=background-image]')].map(d=>new Promise(r=>{const m=d.style.backgroundImage.match(/url\(["']?(.+?)["']?\)/);if(!m)return r();const i=new Image();i.crossOrigin='anonymous';i.onload=i.onerror=r;i.src=m[1]})));
@@ -491,8 +492,12 @@ async function pdfDownload(p,btn){const lbl=btn.textContent;btn.disabled=true;bt
   for(let i=0;i<pages.length;i++){const c=await html2canvas(pages[i],{scale:2,useCORS:true,backgroundColor:'#fffdf8',logging:false});if(i)doc.addPage();doc.addImage(c.toDataURL('image/jpeg',.88),'JPEG',0,0,210,297)}
   if(p.share_token){doc.setPage(4);/* clickable QR area and link */const q=box.querySelector('.cta');if(q){const r=q.getBoundingClientRect(),pr=pages[3].getBoundingClientRect(),k=210/794;doc.link((r.left-pr.left)*k,(r.top-pr.top)*k,r.width*k,r.height*k,{url:liveUrl(p,P.pc||'')})}}
   box.remove();const blob=doc.output('blob');const name=`${p.code||'imot'}-${P.lg}.pdf`;const file=new File([blob],name,{type:'application/pdf'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[file],title:ptitle(p)})}catch(_){}}
-  else{const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('PDF е свален')}
+  const link=p.share_token?liveUrl(p,P.pc||''):'';const msg=[ptitle(p)+' · '+pprice(p),link].filter(Boolean).join('\n');
+  const save=()=>{const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)};
+  if(mode==='share'&&navigator.canShare&&navigator.canShare({files:[file]})){
+   try{await navigator.share({files:[file],title:ptitle(p),text:msg})}catch(err){if(err&&err.name!=='AbortError'){save();pdfShareLinks(msg,link)}}}
+  else if(mode==='share'){save();pdfShareLinks(msg,link);toast('PDF е свален')}
+  else{save();toast('PDF е свален')}
  }catch(err){console.error(err);toast('PDF не се получи. Опитайте „Печат“.')}finally{btn.disabled=false;btn.textContent=lbl}}
 // ---- location: map picker (Leaflet + OpenStreetMap), nearby places (Overpass), static map for pages and PDF ----
 let PMAP=null;
@@ -544,6 +549,10 @@ function osmStatic(lat,lng,w,h,z,rM){const n=2**z,xt=(lng+180)/360*n,yt=(1-Math.
   t+=`<img src="https://tile.openstreetmap.org/${z}/${tx}/${ty}.png" crossorigin="anonymous" alt="" style="position:absolute;left:${Math.round(tx*256-x0)}px;top:${Math.round(ty*256-y0)}px;width:256px;height:256px">`;
  const mpp=156543.03*Math.cos(lat*Math.PI/180)/n,r=Math.round(rM/mpp);
  return `<div class="osm" style="position:relative;overflow:hidden;width:${w}px;height:${h}px;background:#e8efe9">${t}<i style="position:absolute;left:${w/2-r}px;top:${h/2-r}px;width:${2*r}px;height:${2*r}px;border-radius:50%;background:rgba(200,16,46,.18);border:3px solid #c8102e"></i><span style="position:absolute;right:0;bottom:0;background:rgba(255,255,255,.85);font:11px Manrope,sans-serif;color:#333;padding:2px 6px">© OpenStreetMap</span></div>`}
+// Where the browser cannot share a file (most computers): the PDF is saved, and these buttons share the text and the live link.
+function pdfShareLinks(msg,link){const box=$('pshare');if(!box)return;const e=encodeURIComponent;
+ const L=[['WhatsApp','https://wa.me/?text='+e(msg)],['Viber','viber://forward?text='+e(msg)],['Telegram','https://t.me/share/url?url='+e(link||'')+'&text='+e(msg.split('\n')[0])],['Facebook','https://www.facebook.com/sharer/sharer.php?u='+e(link||'')]].filter(x=>link||x[0]!=='Facebook');
+ box.innerHTML=`<div class="card" style="margin:0 0 12px"><div class="s" style="margin-bottom:8px">PDF файлът е свален: прикачете го в чата. Или изпратете връзката към имота:</div><div style="display:flex;gap:8px;flex-wrap:wrap">${L.map(([n,u])=>`<a class="btn sec" href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join('')}${link?'<button class="sec" data-plink>Копирай връзката</button>':''}</div></div>`}
 async function shrink(file){const img=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.82))}
 async function pUpdate(id,patch){const p=prop(id);const old={...p};Object.assign(p,patch);if(tab==='obj')objRender();const {error}=await sb.from('properties').update(patch).eq('id',id);if(error){Object.assign(p,old);if(tab==='obj')objRender();toast('Грешка: '+error.message)}}
 function keepForm(fn){const v=$('pfm')?formVals():null;fn();objRender().then(()=>{if(v)for(const[k,x]of Object.entries(v)){const el=$('p_'+k);if(el)el.value=x??''}})}
