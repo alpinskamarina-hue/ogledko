@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Огледко">
-<script src="/assets/i18n.js?v=13"></script>
+<script src="/assets/i18n.js?v=14"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 
 <style>
@@ -27,7 +27,7 @@ nav button.on{background:var(--mist);color:var(--gd)}
 nav svg{width:20px;height:20px;flex:none}
 .who{margin-top:auto;font-size:13px;color:var(--mute);padding:8px 12px}
 .content{padding:28px clamp(16px,4vw,40px);max-width:900px}
-.content h1{font-size:30px;margin:0 0 4px}
+.content h1{font-size:clamp(24px,6vw,30px);margin:0 0 4px}
 .empty{text-align:center;padding:48px 16px;color:var(--mute)}
 .empty b{display:block;color:var(--ink);font:500 20px var(--font-display);margin-bottom:6px}
 .steps{display:grid;gap:10px;margin-top:18px}
@@ -87,20 +87,23 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 .danger{background:none;color:var(--err);padding:0;min-height:40px}
 
 /* Showings */
-.wk{display:flex;gap:6px;align-items:stretch;margin-bottom:12px}
-.wk .nav{flex:none;min-height:0;padding:0 10px;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px}
-.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;flex:1}
-.days button{flex-direction:column;min-height:0;padding:8px 2px;line-height:1.2;border-radius:14px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}
+.wk{display:flex;gap:2px;align-items:stretch;margin-bottom:12px}
+.wk .nav{flex:none;min-height:0;width:26px;padding:0;background:none;border:0;color:var(--mute);font-size:22px;border-radius:10px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;flex:1}
+.days button{flex-direction:column;gap:2px;min-height:0;padding:6px 0 7px;line-height:1.15;border-radius:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}
 .days button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .days button.today:not(.on){border-color:var(--g)}
-.days small{font-size:11px;opacity:.75}.days b{font:700 17px var(--font-display)}
+.days small{font-size:11px;opacity:.75}.days b{font:700 15px var(--font-display)}
+.days .dt{width:5px;height:5px;border-radius:50%;background:var(--brand)}.days .dt.no{background:transparent}.days button.on .dt{background:var(--bg)}
 .hr{display:grid;grid-template-columns:48px 1fr;gap:8px;align-items:start}
 .hr>.s{padding-top:12px;font-variant-numeric:tabular-nums}
-.slot{width:100%;justify-content:flex-start;background:none;border:1px dashed var(--line);color:var(--mute);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-weight:500;font-size:13px;min-height:42px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px}
+.slot{background:var(--surface);border:1px dashed var(--line-strong);color:var(--ink);border-radius:10px;padding:0;font-weight:600;font-size:14px;min-height:38px;font-variant-numeric:tabular-nums}
 .slot:hover{border-color:var(--g);color:var(--gd)}
-.shc{display:flex;gap:12px;cursor:pointer;margin-bottom:8px;padding:12px 14px;align-items:flex-start}
+.shc{display:flex;gap:12px;cursor:pointer;margin-bottom:6px;padding:10px 12px;align-items:center;border-radius:14px}
+.shc .mid{flex:1;min-width:0}.shc .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shc .chip{margin:0;flex:none}.shc .ok{color:var(--ok)}.shc.off{opacity:.55}
 .shc:hover{border-color:var(--g)}
-.shc .tm{font:700 15px var(--font-display);min-width:46px}
+.shc .tm{font:700 15px var(--font-display);min-width:48px;font-variant-numeric:tabular-nums}.shc .tm small{display:block;font:500 11px var(--font-text);color:var(--mute);margin-top:2px}
 .chip.w{background:var(--warn-soft);color:var(--warn)}
 .chip.x{background:var(--danger-soft);color:var(--danger)}
 #sig{width:100%;height:170px;background:#fff;border:1.5px dashed var(--line-strong);border-radius:14px;touch-action:none;display:block;cursor:crosshair}
@@ -537,17 +540,17 @@ async function loadShowings(){const {data,error}=await sb.from('showings').selec
 const needData=()=>C.list===null||V.list===null||P.list===null;
 async function ensureData(){const j=[];if(C.list===null)j.push(loadClients());if(V.list===null)j.push(loadShowings());if(P.list===null)j.push(loadProperties());if(j.length)await Promise.all(j)}
 function shCard(v){const c=cli(v.client_id),st=ST[v.status];
- return `<div class="card shc" data-sh="${v.id}"><div class="tm">${hm(v.starts_at)}</div><div style="flex:1;min-width:0"><div class="t">${esc(c.name)}</div><div class="s">${esc(v.place||c.interest||'Без адрес')} · ${v.duration_min} мин</div><span class="chip ${st[0]}">${st[1]}</span>${v.signed_at?'<span class="chip n">Листът е подписан</span>':''}${v.outcome?`<span class="chip n">${esc(v.outcome)}</span>`:''}</div></div>`}
+ return `<div class="card shc ${v.status==='cancelled'?'off':''}" data-sh="${v.id}"><div class="tm">${hm(v.starts_at)}<small>${v.duration_min} мин</small></div><div class="mid"><div class="t">${esc(c.name)}${v.signed_at?' <span class="ok" title="Листът е подписан">✓</span>':''}</div><div class="s ell">${esc(v.place||c.interest||'Без адрес')}${v.outcome?' · '+esc(v.outcome):''}</div></div><span class="chip ${st[0]}">${st[1]}</span></div>`}
 function calWeek(){
  const days=[...Array(7)].map((_,i)=>{const d=new Date(V.week);d.setDate(d.getDate()+i);return d});
- const strip=`<div class="wk"><button class="nav" data-wk="-1" aria-label="Предишна седмица">‹</button><div class="days">${days.map(d=>{const n=V.list.filter(v=>sameDay(v.starts_at,d)&&v.status!=='cancelled').length;return `<button class="${sameDay(d,V.day)?'on':''} ${sameDay(d,new Date())?'today':''}" data-day="${d.getTime()}"><small>${d.toLocaleDateString(OG_LOC,{weekday:'short'})}</small><b>${d.getDate()}</b><small>${n?n+' огл.':'·'}</small></button>`}).join('')}</div><button class="nav" data-wk="1" aria-label="Следваща седмица">›</button></div>`;
- const dv=V.list.filter(v=>sameDay(v.starts_at,V.day));
- const body=HOURS.map(h=>{const at=dv.filter(v=>new Date(v.starts_at).getHours()===h);
-  const past=new Date(V.day).setHours(h+1)<Date.now();
-  return `<div class="hr"><div class="s">${h}:00</div><div>${at.map(shCard).join('')}${at.length||past?'':`<button class="slot" data-slot="${h}">Свободно · запиши клиент</button>`}</div></div>`}).join('');
- const early=dv.filter(v=>{const h=new Date(v.starts_at).getHours();return h<HOURS[0]||h>HOURS.at(-1)});
+ const strip=`<div class="wk"><button class="nav" data-wk="-1" aria-label="Предишна седмица">‹</button><div class="days">${days.map(d=>{const n=V.list.filter(v=>sameDay(v.starts_at,d)&&v.status!=='cancelled').length;return `<button class="${sameDay(d,V.day)?'on':''} ${sameDay(d,new Date())?'today':''}" data-day="${d.getTime()}"><small>${d.toLocaleDateString(OG_LOC,{weekday:'short'})}</small><b>${d.getDate()}</b><i class="dt ${n?'':'no'}"></i></button>`}).join('')}</div><button class="nav" data-wk="1" aria-label="Следваща седмица">›</button></div>`;
+ const dv=V.list.filter(v=>sameDay(v.starts_at,V.day)).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at));
+ const busy=new Set(dv.filter(v=>v.status!=='cancelled').map(v=>new Date(v.starts_at).getHours()));
+ const free=HOURS.filter(h=>!busy.has(h)&&new Date(V.day).setHours(h+1)>Date.now());
  return `<div class="bar"><h1 style="margin:0">Огледи</h1><button class="pri" data-slot="">+ Нов оглед</button></div>${V.err?`<div class="msg err">Грешка: ${esc(V.err)}</div>`:''}${strip}
- <div class="row" style="margin:0 2px 10px"><span class="t" style="text-transform:capitalize">${esc(dlong(V.day))}</span><span class="s">${dv.filter(v=>v.status!=='cancelled').length} огледа</span></div>${early.map(shCard).join('')}${body}`}
+ <div class="row" style="margin:0 2px 8px"><span class="t" style="text-transform:capitalize">${esc(dlong(V.day))}</span><span class="s">${dv.filter(v=>v.status!=='cancelled').length} огледа</span></div>
+ ${dv.length?dv.map(shCard).join(''):'<div class="card s" style="text-align:center;padding:14px">Няма огледи този ден.</div>'}
+ <h3>Свободни часове</h3>${free.length?`<div class="slots">${free.map(h=>`<button class="slot" data-slot="${h}">${h}:00</button>`).join('')}</div>`:'<div class="s" style="margin:0 2px">Няма свободни часове.</div>'}`}
 function calPick(){const K=V.pick;const act=(C.list||[]).filter(c=>!['Сделка','Отказ'].includes(c.stage));
  if(!act.length)return `<button class="back" data-vback>← Огледи</button><div class="card empty"><b>Първо добавете клиент</b>Огледът се записва за конкретен клиент.<div style="margin-top:16px"><button class="pri" data-gonew>+ Добави клиент</button></div></div>`;
  const sel=K.client||act[0].id;const P_sel=K.property!==undefined?K.property:(cli(sel).property_id||'');
