@@ -527,7 +527,7 @@ async function findNearby(lat,lng){
    const k=t.natural==='beach'?'sea':/school|kindergarten/.test(t.amenity||'')?'school':t.shop?'shop':t.highway==='bus_stop'?'bus':t.leisure==='park'?'park':/hospital|clinic|doctors/.test(t.amenity||'')?'med':null;if(!k)continue;
    const m=Math.min(...pts.map(([a,b])=>distM(lat,lng,a,b)));if(!best[k]||m<best[k].m)best[k]={m,n:(t.name||'').slice(0,60)}}
   return {lat,lng,at:new Date().toISOString(),items:NB.map(([k])=>best[k]?{k,...best[k]}:null).filter(Boolean)}}catch(_){return null}}
-const NBL={bg:{sea:'Плаж',school:'Училище',shop:'Магазин',bus:'Спирка',park:'Парк',med:'Болница',min:'мин пеша'},ru:{sea:'Пляж',school:'Школа',shop:'Магазин',bus:'Остановка',park:'Парк',med:'Больница',min:'мин пешком'},en:{sea:'Beach',school:'School',shop:'Shop',bus:'Bus stop',park:'Park',med:'Clinic',min:'min walk'}};
+const NBL={bg:{sea:'Плаж',school:'Училище',shop:'Магазин',bus:'Спирка',park:'Парк',med:'Лекар, клиника',min:'мин пеша'},ru:{sea:'Пляж',school:'Школа',shop:'Магазин',bus:'Остановка',park:'Парк',med:'Врач, клиника',min:'мин пешком'},en:{sea:'Beach',school:'School',shop:'Shop',bus:'Bus stop',park:'Park',med:'Doctor, clinic',min:'min walk'}};
 const NBI={sea:'🌊',school:'🏫',shop:'🛒',bus:'🚌',park:'🌳',med:'🏥'};
 const fmtM=(m,lg)=>{const u=lg==='en'?['m','km']:lg==='ru'?['м','км']:['м','км'];return m<1000?Math.round(m/10)*10+' '+u[0]:(m/1000).toFixed(1).replace('.',lg==='en'?'.':',')+' '+u[1]};
 const walkMin=m=>Math.max(1,Math.round(m*1.25/80));
