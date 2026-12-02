@@ -502,6 +502,9 @@ async function pubGet(token: string) {
     active, code: p.code, deal: p.deal, type: p.type, rooms: p.rooms, area: p.area, floor: p.floor,
     district: p.district, city: p.city, price: p.price, extra: p.extra, construction: p.construction ?? null, furniture: p.furniture ?? null,
     desc: { bg: p.desc_bg, ru: p.desc_ru, en: p.desc_en }, photos: (p.photos ?? []).map(photo),
+    // area only: rounded to ~100 m so the exact address stays private
+    loc: p.lat != null && p.lng != null ? { lat: Math.round(p.lat * 1e3) / 1e3, lng: Math.round(p.lng * 1e3) / 1e3 } : null,
+    nearby: Array.isArray(p.nearby?.items) ? p.nearby.items.slice(0, 8) : [],
     broker: { name: pr.full_name ?? "", agency: pr.agency ?? "", phone: pr.phone ?? "", tg: bot && sec.data?.slug ? `https://t.me/${bot}?start=${sec.data.slug}` : "" },
     slots: active ? await freeSlots(p.owner_id) : [],
   });

@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Огледко">
-<script src="/assets/i18n.js?v=17"></script>
+<script src="/assets/i18n.js?v=18"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 
 <style>
@@ -68,6 +68,7 @@ nav svg{width:20px;height:20px;flex:none}
 .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .acts .btn,.acts button{padding:10px 6px;font-size:14px}
 .sprops{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.sprops button{min-height:36px;padding:6px 10px;font-size:13px;font-weight:600}
+#p_map{height:240px;border-radius:12px;border:1.5px solid var(--line);z-index:0}.mapf{margin-bottom:14px}
 .selb{margin:0 0 8px}.selb .lvh{display:flex;align-items:center;gap:8px}.selp{display:grid;gap:6px;max-height:340px;overflow:auto}.selc{display:flex;gap:10px;align-items:center;margin:0;padding:8px;border:1.5px solid var(--line);border-radius:12px;color:var(--ink);font-weight:500;cursor:pointer}.selc.on{border-color:var(--brand);background:var(--brand-soft)}.selc input{width:18px;height:18px;min-height:0;margin:0;flex:none}.selc .av{width:44px;height:44px;flex:none;background-color:var(--line)}.selr{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.selr:first-of-type{border-top:0}
 .live{margin:4px 0 6px;border-color:color-mix(in srgb,var(--brand) 30%,var(--line))}.live .lvh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.live .lvu{font:600 13px ui-monospace,Menlo,monospace;background:var(--bg);border-radius:8px;padding:8px 10px;margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 h3{font:600 13px var(--font-text);color:var(--mute);margin:18px 2px 8px}
@@ -147,6 +148,7 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 .pp .gl{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:135px;gap:10px;padding:34px 42px 0}.pp .gl div{border-radius:14px;background:#e7dcc8 center/cover}.pp .gl div:first-child{grid-column:1/-1;grid-row:span 2}
 .pp .ds{margin:0;font-size:16.5px;line-height:1.55;white-space:pre-wrap;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden}.pp .ds.long{-webkit-line-clamp:20}
 .pp .ar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.pp .ar div{height:280px;border-radius:14px;background:#e7dcc8 center/cover}
+.pp .ar.mp{grid-template-columns:400px 1fr;gap:18px;align-items:start}.pp .ar.mp .osm{border-radius:14px}.pp .ar.mp>div:last-child{height:auto;background:none;border-radius:0}.pp .nb{list-style:none;margin:0;padding:0;display:grid;gap:9px}.pp .nb li{display:flex;align-items:center;gap:10px;font-size:16px;line-height:1.25}.pp .nb li i{font-style:normal;font-size:20px;width:26px;text-align:center}.pp .nb li b{margin-left:auto;white-space:nowrap;font-weight:700}.pp .nb li small{display:block;color:#6b655c;font-size:13px}.pp .nb .src{font-size:12px;color:#8a8378;margin-top:2px}
 .pp .cost tr.tot td{border:0;font:700 24px Unbounded,sans-serif;padding-top:14px}.pp .cost tr.tot td:last-child{color:#a30c25}
 .pp .note{color:#6b6458;font-size:14px;margin-top:6px}
 .pp .band{height:26px;background:url(/assets/orn/band-l.svg) repeat-x center/auto 26px;flex:none}
@@ -359,6 +361,9 @@ function objForm(p){const n=!p;p=p||{deal:'Продажба',type:'Апарта�
   <label id="p_hfl_w" style="display:${p.type==='Къща'?'block':'none'}">Етажност${osel('p_hfl',p.house_floors,['Етаж от къща','Едноетажна къща','Двуетажна къща','Триетажна къща','Четириетажна и по-голяма'])}</label>
   <div class="grid2"><label>Квартал<input id="p_district" value="${esc(p.district)}" placeholder="Бриз"></label><label>Град<input id="p_city" value="${esc(p.city)}"></label></div>
   <label>Адрес<input id="p_address" value="${esc(p.address)}" placeholder="ул. Сирма войвода 14"></label>
+  <div class="mapf"><div class="row" style="align-items:center;margin-bottom:6px"><b style="font-size:13px;color:var(--mute)">Точка на картата</b><button type="button" class="sec" data-pgeo style="margin-left:auto;min-height:34px;padding:5px 12px;font-size:13px">Намери по адреса</button></div>
+  <div id="p_map"></div><input type="hidden" id="p_lat" value="${p.lat??''}"><input type="hidden" id="p_lng" value="${p.lng??''}">
+  <div class="s" id="p_maps" style="margin-top:6px">${p.lat!=null?'Точката е поставена. Можете да я преместите с докосване.':'Докоснете картата там, където е имотът. Клиентите виждат само района, не точния адрес.'}</div></div>
   <label>Особености<input id="p_extra" value="${esc(p.extra)}" placeholder="изглед към морето, асансьор, паркинг"></label>
   <label>Снимки, до 20<input type="file" id="p_files" accept="image/*" multiple style="padding:9px"></label>
   <div class="thumbs" id="p_thumbs">${kept.map(x=>`<div style="background-image:url('${esc(purl(x))}')"><button type="button" data-prm="${esc(x)}" aria-label="Махни">×</button></div>`).join('')}${P.files.map((f,i)=>`<div style="background-image:url('${f.url}')"><button type="button" data-pfrm="${i}" aria-label="Махни">×</button></div>`).join('')}</div>
@@ -370,7 +375,7 @@ function objForm(p){const n=!p;p=p||{deal:'Продажба',type:'Апарта�
   <button class="pri" id="p_save">${n?'Запази имота':'Запази'}</button><div class="msg" id="p_msg"></div>
  </form>`}
 function formVals(){const num=id=>{const v=$(id).value.replace(/[^\d.,]/g,'').replace(',','.');return v===''?null:+v};
- return {deal:$('p_deal').value,type:$('p_type').value,rooms:num('p_rooms'),area:num('p_area'),floor:val('p_floor'),price:num('p_price'),district:val('p_district'),city:val('p_city'),address:val('p_address'),extra:val('p_extra'),desc_bg:val('p_desc_bg'),desc_ru:val('p_desc_ru'),desc_en:val('p_desc_en'),construction:$('p_constr').value||null,furniture:$('p_furn').value||null,house_floors:$('p_type').value==='Къща'?($('p_hfl').value||null):null}}
+ return {deal:$('p_deal').value,type:$('p_type').value,rooms:num('p_rooms'),area:num('p_area'),floor:val('p_floor'),price:num('p_price'),district:val('p_district'),city:val('p_city'),address:val('p_address'),extra:val('p_extra'),desc_bg:val('p_desc_bg'),desc_ru:val('p_desc_ru'),desc_en:val('p_desc_en'),construction:$('p_constr').value||null,furniture:$('p_furn').value||null,house_floors:$('p_type').value==='Къща'?($('p_hfl').value||null):null,lat:$('p_lat').value===''?null:+$('p_lat').value,lng:$('p_lng').value===''?null:+$('p_lng').value}}
 document.addEventListener('change',e=>{if(e.target.id==='p_type'&&$('p_hfl_w'))$('p_hfl_w').style.display=e.target.value==='Къща'?'block':'none'});
 function objCard(p){const lg=P.dl;const cl=(C.list||[]).filter(c=>c.property_id===p.id);const sv=(V.list||[]).filter(v=>v.property_id===p.id&&v.status!=='cancelled'&&new Date(v.starts_at)>Date.now()-36e5);const d=p['desc_'+lg];
  return `<button class="back" data-pback>← Имоти</button>
@@ -385,6 +390,7 @@ function objCard(p){const lg=P.dl;const cl=(C.list||[]).filter(c=>c.property_id=
  <div class="s" id="pviews" data-noi18n style="margin-top:8px">…</div></div>`:''}
  <h3>Статус</h3><div class="stages">${Object.keys(PST).map(st=>`<button class="${p.status===st?'on':''}" data-pst="${st}">${st}</button>`).join('')}</div>
  <h3>Параметри</h3><div class="card"><div class="kv"><span>Вид</span><b>${esc(p.type)}</b>${p.rooms!=null?`<span>Стаи</span><b>${p.rooms}</b>`:''}${p.area!=null?`<span>Площ</span><b>${p.area} м²</b>`:''}${p.floor?`<span>Етаж</span><b>${esc(p.floor)}</b>`:''}<span>Квартал</span><b>${esc([p.district,p.city].filter(Boolean).join(', ')||'—')}</b>${p.extra?`<span>Особености</span><b>${esc(p.extra)}</b>`:''}</div></div>
+ ${p.lat!=null?`<h3>Наблизо</h3><div class="card nbc">${p.nearby&&p.nearby.items&&p.nearby.items.length?`<div class="kv">${p.nearby.items.map(x=>`<span>${NBI[x.k]} ${esc(NBL.bg[x.k])}</span><b>${esc(fmtM(x.m,'bg'))}${x.n?` <small class="s" data-noi18n>${esc(x.n)}</small>`:''}</b>`).join('')}</div>`:'<div class="s">Още няма данни. Натиснете „Обнови“.</div>'}<div class="acts" style="margin:8px 0 0"><button class="sec" data-pnb>Обнови</button></div></div>`:''}
  <h3>Описание</h3><div class="filt" style="padding-top:0">${[['bg','BG'],['ru','RU'],['en','EN']].map(([k,l])=>`<button class="${lg===k?'on':''}" data-pdl="${k}">${l}</button>`).join('')}</div><div class="card" style="white-space:pre-wrap;font-size:15px">${d?esc(d):'<span class="s">Няма описание на този език. Натиснете „Промени“.</span>'}</div>
  <h3>Клиенти за имота · ${cl.length}</h3>${cl.map(c=>`<div class="card lead" data-gocli="${c.id}" style="margin-top:8px"><div class="av">${esc(ini(c.name))}</div><div style="flex:1"><div class="t">${esc(c.name)}</div><div class="s">${esc(c.stage)}${c.budget?' · '+esc(c.budget):''}</div></div></div>`).join('')||'<div class="card s">Засега никой. Изберете имота в картата на клиента.</div>'}
  <h3>Предстоящи огледи · ${sv.length}</h3>${sv.map(shCard).join('')||'<div class="card s">Няма записани огледи</div>'}
@@ -393,7 +399,7 @@ function objCard(p){const lg=P.dl;const cl=(C.list||[]).filter(c=>c.property_id=
  <p style="margin-top:20px"><button class="danger" data-pdel>Изтрий имота</button></p>`}
 async function objRender(){const m=$('main');
  if(needData()){m.innerHTML='<h1>Имоти</h1><p class="mute">Зареждане…</p>';await ensureData();if(tab!=='obj')return}
- if(P.edit){m.innerHTML=objForm(P.edit==='new'?null:prop(P.edit));return}
+ if(P.edit){m.innerHTML=objForm(P.edit==='new'?null:prop(P.edit));initPMap();return}
  const p=P.open&&prop(P.open);
  if(p&&P.pdf){m.innerHTML=objPdf(p);pdfFit();fillQr($('pdfv'));return}
  m.innerHTML=p?objCard(p):objList();if(p&&p.share_token)loadViews(p)}
@@ -450,7 +456,7 @@ function pdfHtml(p){const lg=P.lg,L=PL[lg];const ph=p.photos.map(purl);const cl=
   <div class="in"><h3>${esc(L.about)}</h3><p class="ds ${g.length?'':'long'}">${esc(desc)}</p><h3 style="margin-top:14px">${esc(L.det)}</h3><table>${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table></div>
   ${wm}${ft(2,esc(shortUrl))}</div>`;
  const area=`<div class="pp"><div class="in"><h3>${esc(L.area_h)}</h3><h2>${esc(loc||'—')}</h2>
-  <div class="ar">${ph.slice(-2).map(u=>`<div style="background-image:url('${esc(u)}')"></div>`).join('')}</div>
+  ${p.lat!=null&&p.lng!=null?`<div class="ar mp">${osmStatic(Math.round(p.lat*1e3)/1e3,Math.round(p.lng*1e3)/1e3,400,280,15,280)}${nbList(p,lg)}</div>`:`<div class="ar">${ph.slice(-2).map(u=>`<div style="background-image:url('${esc(u)}')"></div>`).join('')}</div>`}
   ${sale?`<h3 style="margin-top:18px">${esc(L.costs)}</h3><table class="cost"><tr><td>${esc(L.price)}</td><td>${eur(p.price)}</td></tr><tr><td>${esc(L.tax)}</td><td>${eur(tax)}</td></tr><tr><td>${esc(L.notary)}</td><td>${eur(nt)}</td></tr><tr><td>${esc(L.transl)}</td><td>${eur(tr)}</td></tr><tr class="tot"><td>${esc(L.total)}</td><td>${eur(p.price+tax+nt+tr)}</td></tr></table><div class="note">${esc(L.costnote)}</div>`
    :`<h3 style="margin-top:18px">${esc(L.rentT)}</h3><table class="cost"><tr><td>${esc(L.rentM)}</td><td>${esc(pPriceL(p,lg))}</td></tr><tr><td>${esc(L.dep)}</td><td>${esc(L.depV)}</td></tr><tr><td>${esc(L.min)}</td><td>${esc(L.minV)}</td></tr></table>`}
   <h3 style="margin-top:26px">${esc(sale?L.stepsS:L.stepsR)}</h3><ol class="st">${(sale?L.stS:L.stR).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>
@@ -488,6 +494,50 @@ async function pdfDownload(p,btn){const lbl=btn.textContent;btn.disabled=true;bt
   if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[file],title:ptitle(p)})}catch(_){}}
   else{const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('PDF е свален')}
  }catch(err){console.error(err);toast('PDF не се получи. Опитайте „Печат“.')}finally{btn.disabled=false;btn.textContent=lbl}}
+// ---- location: map picker (Leaflet + OpenStreetMap), nearby places (Overpass), static map for pages and PDF ----
+let PMAP=null;
+async function initPMap(){const el=$('p_map');if(!el)return;
+ try{if(!document.querySelector('link[href*="leaflet"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.append(l)}
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js')}catch(_){el.innerHTML='<div class="s" style="padding:12px">Картата не се зареди.</div>';return}
+ await new Promise(r=>setTimeout(r,0));if(!$('p_map'))return;
+ const lat=parseFloat($('p_lat').value),lng=parseFloat($('p_lng').value),has=!isNaN(lat)&&!isNaN(lng);
+ PMAP=L.map('p_map',{scrollWheelZoom:false}).setView(has?[lat,lng]:[43.2141,27.9147],has?16:12);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(PMAP);
+ let mk=has?L.marker([lat,lng]).addTo(PMAP):null;
+ const put=(la,ln)=>{$('p_lat').value=la.toFixed(6);$('p_lng').value=ln.toFixed(6);if(mk)mk.setLatLng([la,ln]);else mk=L.marker([la,ln]).addTo(PMAP);$('p_maps').textContent='Точката е поставена. Можете да я преместите с докосване.'};
+ PMAP.on('click',e=>put(e.latlng.lat,e.latlng.lng));PMAP._put=put}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-pnb]');if(!b)return;const p=prop(P.open);if(!p||p.lat==null)return;b.disabled=true;b.textContent='Търся…';
+ const nb=await findNearby(p.lat,p.lng);if(nb){await pUpdate(p.id,{nearby:nb});toast('Готово')}else{toast('Услугата не отговори. Опитайте по-късно.');b.disabled=false;b.textContent='Обнови'}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-pgeo]');if(!b||!PMAP)return;
+ const q=[val('p_address'),val('p_district'),val('p_city')||'Варна','България'].filter(Boolean).join(', ');b.disabled=true;
+ try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));const j=await r.json();
+  if(j[0]){const la=+j[0].lat,ln=+j[0].lon;PMAP.setView([la,ln],17);PMAP._put(la,ln);toast('Проверете точката и я преместете, ако трябва')}
+  else{const r2=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent([val('p_district'),val('p_city')||'Варна','България'].filter(Boolean).join(', ')));const j2=await r2.json();if(j2[0]){PMAP.setView([+j2[0].lat,+j2[0].lon],15);toast('Намерихме квартала. Докоснете точното място.')}else toast('Не намерихме адреса. Докоснете картата.')}}
+ catch(_){toast('Търсенето не проработи. Докоснете картата.')}finally{b.disabled=false}});
+const NB=[['sea','natural=beach',3000],['school','amenity~"^(school|kindergarten)$"',2000],['shop','shop~"^(supermarket|convenience)$"',1500],['bus','highway=bus_stop',1000],['park','leisure=park',2000],['med','amenity~"^(hospital|clinic|doctors)$"',4000]];
+function distM(a,b,c,d){const R=6371e3,r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.round(Math.sqrt(x*x+y*y)*R)}
+async function findNearby(lat,lng){
+ const q='[out:json][timeout:20];('+NB.map(([k,f,rad])=>`nwr(around:${rad},${lat},${lng})[${f}];`).join('')+');out center tags 400;';
+ try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),15000);
+  const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q),headers:{'content-type':'application/x-www-form-urlencoded'},signal:ctl.signal});if(!r.ok)return null;const j=await r.json();
+  const best={};for(const el of j.elements||[]){const la=el.lat??el.center?.lat,ln=el.lon??el.center?.lon;if(la==null)continue;const t=el.tags||{};
+   const k=t.natural==='beach'?'sea':/school|kindergarten/.test(t.amenity||'')?'school':t.shop?'shop':t.highway==='bus_stop'?'bus':t.leisure==='park'?'park':/hospital|clinic|doctors/.test(t.amenity||'')?'med':null;if(!k)continue;
+   const m=distM(lat,lng,la,ln);if(!best[k]||m<best[k].m)best[k]={m,n:(t.name||'').slice(0,60)}}
+  return {lat,lng,at:new Date().toISOString(),items:NB.map(([k])=>best[k]?{k,...best[k]}:null).filter(Boolean)}}catch(_){return null}}
+const NBL={bg:{sea:'Плаж',school:'Училище',shop:'Магазин',bus:'Спирка',park:'Парк',med:'Болница',min:'мин пеша'},ru:{sea:'Пляж',school:'Школа',shop:'Магазин',bus:'Остановка',park:'Парк',med:'Больница',min:'мин пешком'},en:{sea:'Beach',school:'School',shop:'Shop',bus:'Bus stop',park:'Park',med:'Clinic',min:'min walk'}};
+const NBI={sea:'🌊',school:'🏫',shop:'🛒',bus:'🚌',park:'🌳',med:'🏥'};
+const fmtM=(m,lg)=>{const u=lg==='en'?['m','km']:lg==='ru'?['м','км']:['м','км'];return m<1000?Math.round(m/10)*10+' '+u[0]:(m/1000).toFixed(1).replace('.',lg==='en'?'.':',')+' '+u[1]};
+const walkMin=m=>Math.max(1,Math.round(m*1.25/80));
+const NBSRC={bg:'Разстояния по права линия, OpenStreetMap',ru:'Расстояния по прямой, OpenStreetMap',en:'Straight-line distances, OpenStreetMap'};
+function nbList(p,lg){const it=p.nearby&&p.nearby.items||[];if(!it.length)return '<div></div>';const T=NBL[lg]||NBL.bg;
+ return `<div><ul class="nb">${it.map(x=>`<li><i>${NBI[x.k]}</i><span>${esc(T[x.k])}${x.n?`<small>${esc(x.n)}</small>`:''}</span><b>${esc(fmtM(x.m,lg))}${x.m<=2000?`<small style="text-align:right">${walkMin(x.m)} ${esc(T.min)}</small>`:''}</b></li>`).join('')}</ul><div class="src">${esc(NBSRC[lg]||NBSRC.bg)}</div></div>`}
+// Static map from OSM tiles: no library, works in html2canvas. Shows a circle for the area, never the exact point.
+function osmStatic(lat,lng,w,h,z,rM){const n=2**z,xt=(lng+180)/360*n,yt=(1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*n;
+ const px=xt*256,py=yt*256,x0=px-w/2,y0=py-h/2;let t='';
+ for(let tx=Math.floor(x0/256);tx<=Math.floor((x0+w)/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor((y0+h)/256);ty++)
+  t+=`<img src="https://tile.openstreetmap.org/${z}/${tx}/${ty}.png" crossorigin="anonymous" alt="" style="position:absolute;left:${Math.round(tx*256-x0)}px;top:${Math.round(ty*256-y0)}px;width:256px;height:256px">`;
+ const mpp=156543.03*Math.cos(lat*Math.PI/180)/n,r=Math.round(rM/mpp);
+ return `<div class="osm" style="position:relative;overflow:hidden;width:${w}px;height:${h}px;background:#e8efe9">${t}<i style="position:absolute;left:${w/2-r}px;top:${h/2-r}px;width:${2*r}px;height:${2*r}px;border-radius:50%;background:rgba(200,16,46,.18);border:3px solid #c8102e"></i><span style="position:absolute;right:0;bottom:0;background:rgba(255,255,255,.85);font:11px Manrope,sans-serif;color:#333;padding:2px 6px">© OpenStreetMap</span></div>`}
 async function shrink(file){const img=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.82))}
 async function pUpdate(id,patch){const p=prop(id);const old={...p};Object.assign(p,patch);if(tab==='obj')objRender();const {error}=await sb.from('properties').update(patch).eq('id',id);if(error){Object.assign(p,old);if(tab==='obj')objRender();toast('Грешка: '+error.message)}}
 function keepForm(fn){const v=$('pfm')?formVals():null;fn();objRender().then(()=>{if(v)for(const[k,x]of Object.entries(v)){const el=$('p_'+k);if(el)el.value=x??''}})}
@@ -531,6 +581,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='pfm')return;e.pre
   try{const blob=await shrink(P.files[i].f);const path=`${user.id}/${p.id}/${Date.now()}-${i}.jpg`;const {error}=await sb.storage.from('property-photos').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;photos.push(path)}catch(err){fail++}}
  if(P.rm.length)await sb.storage.from('property-photos').remove(P.rm);
  if(P.files.length||P.rm.length){const r=await sb.from('properties').update({photos}).eq('id',p.id);if(!r.error)p.photos=photos}
+ if(p.lat!=null&&(!p.nearby||p.nearby.lat!==p.lat||p.nearby.lng!==p.lng)){msg.textContent='Търся какво има наблизо…';const nb=await findNearby(p.lat,p.lng);if(nb){const r=await sb.from('properties').update({nearby:nb}).eq('id',p.id);if(!r.error)p.nearby=nb}}
  btn.disabled=false;P.files=[];P.rm=[];P.edit=null;P.open=p.id;objRender();scrollTo(0,0);toast(fail?`Запазено, но ${fail} снимки не се качиха`:'Имотът е запазен')});
 
 // ---------- Account ----------
