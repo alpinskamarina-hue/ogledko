@@ -21,6 +21,14 @@
     {
       "source": "/p/:t/",
       "destination": "/api/p?t=:t"
+    },
+    {
+      "source": "/s/:t",
+      "destination": "/api/p?s=:t"
+    },
+    {
+      "source": "/s/:t/",
+      "destination": "/api/p?s=:t"
     }
   ],
   "functions": {

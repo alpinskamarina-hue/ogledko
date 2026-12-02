@@ -7,14 +7,23 @@ const FN = 'https://grjsklkpunjvkdkelkpl.supabase.co/functions/v1/telegram';
 let TPL = null;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 module.exports = async (req, res) => {
-  const token = String((req.query && req.query.t) || '').replace(/[^a-z0-9]/gi, '').slice(0, 32);
+  const sel = !!(req.query && req.query.s);
+  const token = String((req.query && (req.query.t || req.query.s)) || '').replace(/[^a-z0-9]/gi, '').slice(0, 32);
   if (!TPL) TPL = fs.readFileSync(path.join(process.cwd(), 'live.html'), 'utf8');
   let d = null;
   if (token) {
-    try { const r = await fetch(FN + '?p=' + token, { signal: AbortSignal.timeout(6000) }); if (r.ok) d = await r.json(); } catch (_) { /* page falls back to a client-side fetch */ }
+    try { const r = await fetch(FN + (sel ? '?s=' : '?p=') + token, { signal: AbortSignal.timeout(6000) }); if (r.ok) d = await r.json(); } catch (_) { /* page falls back to a client-side fetch */ }
   }
   let head = '';
-  if (d) {
+  if (d && sel) {
+    const host = req.headers['x-forwarded-host'] || req.headers.host || 'ogledko.vercel.app';
+    const title = d.title || (d.client ? 'Подборка за ' + d.client : 'Подборка имоти');
+    const sub = (d.items || []).length + ' имота: снимки, цени и запис за оглед.';
+    const img = (d.items || []).map(i => i.photo).find(Boolean);
+    head = `<meta property="og:type" content="website"><meta property="og:site_name" content="Огледко"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(sub)}"><meta property="og:url" content="https://${esc(host)}/s/${token}">`
+      + (img ? `<meta property="og:image" content="${esc(img)}"><meta name="twitter:card" content="summary_large_image">` : '')
+      + `<script>window.OG_P=${JSON.stringify(d).replace(/</g, '\\u003c')}</script>`;
+  } else if (d) {
     const t = (d.type === 'Апартамент' && d.rooms ? d.rooms + '-стаен' : d.type) + (d.district ? ', ' + d.district : '');
     const pr = d.price != null ? '€' + Number(d.price).toLocaleString('bg-BG').replace(/\u202f|\u00a0/g, ' ') + (d.deal === 'Наем' ? '/мес.' : '') : '';
     const title = [pr, t].filter(Boolean).join(' · ');

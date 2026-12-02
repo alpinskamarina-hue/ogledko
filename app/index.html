@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Огледко">
-<script src="/assets/i18n.js?v=16"></script>
+<script src="/assets/i18n.js?v=17"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 
 <style>
@@ -67,6 +67,8 @@ nav svg{width:20px;height:20px;flex:none}
 .back{background:none;color:var(--gd);padding:0;min-height:36px;font-weight:500}
 .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .acts .btn,.acts button{padding:10px 6px;font-size:14px}
+.sprops{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.sprops button{min-height:36px;padding:6px 10px;font-size:13px;font-weight:600}
+.selb{margin:0 0 8px}.selb .lvh{display:flex;align-items:center;gap:8px}.selp{display:grid;gap:6px;max-height:340px;overflow:auto}.selc{display:flex;gap:10px;align-items:center;margin:0;padding:8px;border:1.5px solid var(--line);border-radius:12px;color:var(--ink);font-weight:500;cursor:pointer}.selc.on{border-color:var(--brand);background:var(--brand-soft)}.selc input{width:18px;height:18px;min-height:0;margin:0;flex:none}.selc .av{width:44px;height:44px;flex:none;background-color:var(--line)}.selr{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.selr:first-of-type{border-top:0}
 .live{margin:4px 0 6px;border-color:color-mix(in srgb,var(--brand) 30%,var(--line))}.live .lvh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.live .lvu{font:600 13px ui-monospace,Menlo,monospace;background:var(--bg);border-radius:8px;padding:8px 10px;margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 h3{font:600 13px var(--font-text);color:var(--mute);margin:18px 2px 8px}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14px}
@@ -284,7 +286,7 @@ function secConv(c){const M=SEC.msgs[c.id]||[];
  ${c.reason?`<div class="s">${esc(c.reason)}</div>`:''}
  <div class="stages" style="margin:12px 0">${['ai','me','done'].map(k=>`<button class="${c.status===k?'on':''}" data-cst="${k}">${k==='ai'?'Секретарят води':k==='me'?'Поемам аз':'Приключен'}</button>`).join('')}${c.client_id?`<button data-gocli="${c.client_id}">Карта на клиента ›</button>`:''}</div>
  <div class="card">${M.length?M.map(m=>`<div class="bub ${m.role}">${esc(m.text)}<small>${m.role==='client'?'Клиент':m.role==='ai'?'Секретар':m.role==='broker'?'Вие':''} · ${when(m.created_at)}</small></div>`).join(''):'<div class="s">Няма съобщения</div>'}</div>
- <form class="card" id="s_reply" style="margin-top:10px"><textarea id="s_rtext" maxlength="4000" placeholder="Напишете на клиента. Отива направо в Telegram, а секретарят спира да отговаря." required></textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="pri" type="submit">Изпрати</button><button class="sec" type="button" data-srefresh>Обнови</button></div></form>`}
+ <form class="card" id="s_reply" style="margin-top:10px"><textarea id="s_rtext" maxlength="4000" placeholder="Напишете на клиента. Отива направо в Telegram, а секретарят спира да отговаря." required></textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="pri" type="submit">Изпрати</button><button class="sec" type="button" data-srefresh>Обнови</button><button class="sec" type="button" data-sprop>🏠 Имот</button></div>${SEC.pp?`<div class="sprops">${(P.list||[]).filter(p=>['Активен','Капаро'].includes(p.status)&&p.share_token).map(p=>`<button type="button" class="sec" data-spins="${p.id}">${esc(ptitle(p))} · ${esc(pprice(p))}</button>`).join('')||'<span class="s">Няма активни имоти</span>'}</div>`:''}</form>`}
 function secSettings(){const st=SEC.set;
  return `<h3 style="margin-top:0">Тон</h3><div class="stages">${['Приятелски','Делови','Кратък'].map(t=>`<button class="${st.tone===t?'on':''}" data-tone="${t}">${t}</button>`).join('')}</div>
  <h3>Езици, на които отговаря</h3><div class="stages">${['BG','RU','EN','UA','DE','TR'].map(l=>`<button class="${st.langs.includes(l)?'on':''}" data-lang="${l}">${l}</button>`).join('')}</div>
@@ -307,6 +309,8 @@ document.addEventListener('submit',async e=>{if(tab!=='sec'||e.target.id!=='s_re
  catch(err){btn.disabled=false;toast('Не се изпрати: '+err.message)}});
 async function sSave(patch){Object.assign(SEC.set,patch);secRender();const {error}=await sb.from('secretary_settings').update(patch).eq('owner_id',user.id);if(error)toast('Грешка: '+error.message)}
 document.addEventListener('click',async e=>{if(tab!=='sec')return;const t=e.target;let b;
+ if(t.closest('[data-sprop]')){const v=$('s_rtext').value;SEC.pp=!SEC.pp;secRender();$('s_rtext').value=v;return}
+ if(b=t.closest('[data-spins]')){const p=prop(b.dataset.spins),c=SEC.conv.find(x=>x.id===SEC.open);if(!p||!c)return;const ta=$('s_rtext');ta.value=(ta.value?ta.value.trim()+'\n\n':'')+`${ptitle(p)} · ${pprice(p)}\n${liveUrl(p,c.client_id||'')}`;ta.focus();return}
  if(t.closest('[data-son]')){sSave({enabled:!SEC.set.enabled});toast(SEC.set.enabled?'Секретарят е включен':'Секретарят е изключен');return}
  if(t.closest('[data-scopy]')){try{await navigator.clipboard.writeText(`https://t.me/${BOT}?start=${SEC.set.slug}`);toast('Връзката е копирана')}catch(_){toast('Браузърът не позволи копиране')}return}
  if(b=t.closest('[data-stab]')){SEC.tab=b.dataset.stab;secRender();return}
@@ -782,7 +786,7 @@ function cliCard(c){const tk=C.tasks[c.id]||[];
  <div class="row" style="margin:6px 0 4px"><div class="row" style="justify-content:flex-start"><div class="av" style="width:48px;height:48px;font-size:16px">${esc(ini(c.name))}</div><div><div class="t" style="font-size:19px">${esc(c.name)}</div><div class="s">${esc(c.phone||'няма телефон')}${c.email?' · '+esc(c.email):''}</div></div></div>${c.hot?'<span class="tag">Горещ</span>':''}</div>
  <div class="acts">${c.phone?`<a class="btn sec" href="${telHref(c.phone)}">Обади се</a><a class="btn sec" href="${waHref(c.phone)}" target="_blank" rel="noopener">WhatsApp</a>`:'<button class="sec" disabled>Обади се</button><button class="sec" disabled>WhatsApp</button>'}<button class="sec" data-cedit>Редактирай</button></div>
  <h3>Етап</h3><div class="stages">${STAGES.map(st=>`<button class="${c.stage===st?'on':''}" data-st="${st}">${st}</button>`).join('')}</div>
- <h3>Какво търси</h3>${c.property_id&&prop(c.property_id)?`<div class="card lead" data-goprop="${c.property_id}" style="margin:0 0 8px"><div class="av" style="border-radius:10px;${prop(c.property_id).photos[0]?`background:center/cover url('${esc(purl(prop(c.property_id).photos[0]))}')`:''}"></div><div style="flex:1"><div class="t">${esc(ptitle(prop(c.property_id)))}</div><div class="s">${esc(pprice(prop(c.property_id)))}</div></div><span class="s">›</span></div>${prop(c.property_id).share_token?`<button class="sec" style="width:100%;margin:0 0 8px" data-clink="${c.id}">🔗 Изпрати жива връзка на ${esc(c.name.split(' ')[0])}</button>`:''}`:''}<div class="card"><div class="kv"><span>Търси</span><b>${esc(c.interest||'—')}</b><span>Бюджет</span><b>${esc(c.budget||'—')}</b><span>Плащане</span><b>${esc(c.payment||'—')}</b><span>Срокове</span><b>${esc(c.timing||'—')}</b><span>Език</span><b>${esc(c.lang||'—')}</b><span>Източник</span><b>${esc(c.source||'—')}</b></div></div>
+ <h3>Какво търси</h3>${c.property_id&&prop(c.property_id)?`<div class="card lead" data-goprop="${c.property_id}" style="margin:0 0 8px"><div class="av" style="border-radius:10px;${prop(c.property_id).photos[0]?`background:center/cover url('${esc(purl(prop(c.property_id).photos[0]))}')`:''}"></div><div style="flex:1"><div class="t">${esc(ptitle(prop(c.property_id)))}</div><div class="s">${esc(pprice(prop(c.property_id)))}</div></div><span class="s">›</span></div>${prop(c.property_id).share_token?`<button class="sec" style="width:100%;margin:0 0 8px" data-clink="${c.id}">🔗 Изпрати жива връзка на ${esc(c.name.split(' ')[0])}</button>`:''}`:''}${selBox(c)}<div class="card"><div class="kv"><span>Търси</span><b>${esc(c.interest||'—')}</b><span>Бюджет</span><b>${esc(c.budget||'—')}</b><span>Плащане</span><b>${esc(c.payment||'—')}</b><span>Срокове</span><b>${esc(c.timing||'—')}</b><span>Език</span><b>${esc(c.lang||'—')}</b><span>Източник</span><b>${esc(c.source||'—')}</b></div></div>
  <h3>Задачи</h3><div class="card"><div>${tk.length?tk.map(t=>`<div class="task ${t.done?'done':''}"><button class="box" data-tk="${t.id}" aria-label="Готово">${t.done?'✓':''}</button><span class="tx" data-tk="${t.id}">${esc(t.text)}</span><button class="x" data-tdel="${t.id}" aria-label="Изтрий">×</button></div>`).join(''):'<div class="s">Още няма задачи</div>'}</div><form class="add" id="addt"><input id="tt" placeholder="Нова задача, напр. „Изпрати плана“" maxlength="200"><button class="pri">+</button></form></div>
  <h3>Огледи</h3><div class="card">${(V.list||[]).filter(v=>v.client_id===c.id).map(v=>`<div class="task" data-goview="${v.id}" style="cursor:pointer"><span class="tx">${esc(dshort(v.starts_at))}, ${hm(v.starts_at)} · ${esc(v.place||'')}</span><span class="chip ${ST[v.status][0]}" style="margin:0">${ST[v.status][1]}</span></div>`).join('')||'<div class="s">Още няма огледи</div>'}<button class="sec" style="margin-top:10px" data-book>+ Запиши оглед</button></div>
  <h3>Бележка</h3><div class="card"><div style="white-space:pre-wrap">${c.note?esc(c.note):'<span class="s">Засега е празно. Натиснете „Редактирай“.</span>'}</div></div>
@@ -804,6 +808,29 @@ function cliForm(c){c=c||{};const opt=(v,list)=>list.map(o=>`<option value="${o}
   <label class="chk"><input type="checkbox" id="c_hot" ${c.hot?'checked':''}>Горещ клиент</label>
   <button class="pri" id="c_save" style="margin-top:8px">${c.id?'Запази':'Добави клиента'}</button><div class="msg" id="c_msg"></div>
  </form>`}
+// ---- selections: several properties behind one link for a client ----
+const SL={by:{},open:null,pick:[]};
+const selUrl=s=>`${location.origin}/s/${s.token}/`;
+async function loadSel(cid){const {data}=await sb.from('selections').select('*').eq('client_id',cid).order('created_at',{ascending:false});SL.by[cid]=data||[];if(tab==='cli'&&C.open===cid)cliRender()}
+function selBox(c){const list=SL.by[c.id];if(list===undefined){SL.by[c.id]=null;loadSel(c.id)}
+ const act=(P.list||[]).filter(p=>['Активен','Капаро'].includes(p.status));
+ const open=SL.open===c.id;
+ return `<div class="card selb"><div class="lvh"><b>Подборка имоти</b>${!open&&act.length?`<button class="sec" style="margin-left:auto;min-height:36px;padding:6px 12px" data-selnew="${c.id}">+ Нова</button>`:''}</div>
+ ${open?`<div class="s" style="margin:4px 0 8px">Изберете имотите. Клиентът получава една връзка с всички тях и сам се записва за оглед.</div>
+  <div class="selp">${act.map(p=>`<label class="selc ${SL.pick.includes(p.id)?'on':''}"><input type="checkbox" data-selpick="${p.id}" ${SL.pick.includes(p.id)?'checked':''}><span class="av" style="border-radius:8px;${p.photos[0]?`background:center/cover url('${esc(purl(p.photos[0]))}')`:''}"></span><span style="flex:1;min-width:0"><b>${esc(ptitle(p))}</b><br><span class="s">${esc(pprice(p))}${p.code?' · '+esc(p.code):''}</span></span></label>`).join('')}</div>
+  <div style="display:flex;gap:8px;margin-top:10px"><button class="pri" data-selmake="${c.id}" ${SL.pick.length?'':'disabled'}>Създай (${SL.pick.length})</button><button class="sec" data-selcancel>Отказ</button></div>`
+ :(list&&list.length?list.map(s=>`<div class="selr"><div style="flex:1;min-width:0"><div class="t">${s.property_ids.length} ${s.property_ids.length===1?'имот':'имота'} · ${esc(new Date(s.created_at).toLocaleDateString(OG_LOC,{day:'numeric',month:'short'}))}</div><div class="s">${s.opens?`👀 ${s.opens} отв.`:'Още не е отворена'}</div></div><button class="sec" data-selsend="${s.id}" style="min-height:36px;padding:6px 12px">Изпрати</button></div>`).join(''):`<div class="s" style="margin-top:4px">${act.length?'Изпратете няколко подходящи имота с една връзка.':'Добавете активни имоти, за да направите подборка.'}</div>`)}</div>`}
+document.addEventListener('change',e=>{const b=e.target.closest('[data-selpick]');if(!b)return;const id=b.dataset.selpick;SL.pick=b.checked?[...SL.pick,id]:SL.pick.filter(x=>x!==id);cliRender()});
+document.addEventListener('click',async e=>{if(tab!=='cli')return;const t=e.target;let b;
+ if(b=t.closest('[data-selnew]')){const c=C.list.find(x=>x.id===b.dataset.selnew);SL.open=c.id;SL.pick=c.property_id&&prop(c.property_id)?[c.property_id]:[];cliRender();return}
+ if(t.closest('[data-selcancel]')){SL.open=null;SL.pick=[];cliRender();return}
+ if(b=t.closest('[data-selmake]')){const cid=b.dataset.selmake;b.disabled=true;const {data,error}=await sb.from('selections').insert({client_id:cid,property_ids:SL.pick}).select('*').single();
+  if(error){b.disabled=false;toast('Грешка: '+error.message);return}SL.open=null;SL.pick=[];(SL.by[cid]=SL.by[cid]||[]).unshift(data);cliRender();selShare(data,C.list.find(x=>x.id===cid));return}
+ if(b=t.closest('[data-selsend]')){const s=Object.values(SL.by).flat().find(x=>x.id===b.dataset.selsend);if(s)selShare(s,C.list.find(x=>x.id===s.client_id));return}
+});
+async function selShare(s,c){const url=selUrl(s);const text=`${c?c.name.split(' ')[0]+', ':''}${s.property_ids.length} ${s.property_ids.length===1?'имот':'имота'}`;
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:text,url});return}catch(e){if(e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(url);toast('Връзката към подборката е копирана')}catch(_){prompt('Копирайте връзката',url)}}
 async function cliRender(){const m=$('main');
  if(needData()){m.innerHTML='<h1>Клиенти</h1><p class="mute">Зареждане…</p>';await ensureData();if(tab!=='cli')return}
  if(C.edit){m.innerHTML=cliForm(C.edit==='new'?null:C.list.find(c=>c.id===C.edit));$('c_name').focus();return}

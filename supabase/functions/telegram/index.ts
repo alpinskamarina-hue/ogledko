@@ -64,7 +64,7 @@ const fmt = (iso: string) => new Intl.DateTimeFormat("bg-BG", { timeZone: TZ, we
 const OUT = {
   type: "object",
   additionalProperties: false,
-  required: ["reply", "lang", "escalate", "reason", "client", "showing"],
+  required: ["reply", "lang", "escalate", "reason", "client", "showing", "send_props"],
   properties: {
     reply: { type: "string", description: "Message to send to the client, in the client's language" },
     lang: { type: "string", description: "Client language code: BG, RU, EN, UA, DE, TR" },
@@ -79,6 +79,7 @@ const OUT = {
       },
       description: "Facts learned about the client so far; empty string when unknown. Write values in Bulgarian.",
     },
+    send_props: { type: "array", items: { type: "string" }, description: "ids of up to 3 properties to send to the client as a link with photos and booking, only when you recommend them in this reply; empty array otherwise" },
     showing: {
       type: "object", additionalProperties: false, required: ["book", "property_id", "starts_at"],
       properties: {
@@ -130,6 +131,7 @@ ${on("escalate")}
 Правила:
 ${on("rules")}
 - Не измисляй имоти, цени или факти, които не са в списъка.
+- Когато предлагаш конкретен имот от списъка, сложи неговото id в send_props: системата ще изпрати на клиента връзка със снимки, описание на неговия език и запис за оглед. Не пиши връзки сам и не изпращай отново имот, който вече е изпратен (виж бележките „[изпратена връзка]“).
 - Огледи: предлагай само свободни часове между 9:00 и 20:00, като огледът трае 45 мин и не се застъпва със заетите часове. showing.book=true само когато клиентът е потвърдил конкретен час и имот.
 ${set?.extra ? "\nДопълнително от брокера:\n" + set.extra : ""}
 
@@ -164,6 +166,21 @@ ${blist}
   return JSON.parse(txt);
 }
 
+
+const SITE = "https://ogledko.vercel.app";
+async function sendProps(conv: Conv, ids: unknown) {
+  const want = (Array.isArray(ids) ? ids : []).filter((x) => typeof x === "string" && /^[0-9a-f-]{36}$/i.test(x)).slice(0, 3) as string[];
+  if (!want.length) return;
+  const props = (await db.from("properties").select("id,code,deal,type,rooms,district,price,share_token,status").eq("owner_id", conv.owner_id).in("id", want).in("status", ["Активен", "Капаро"])).data ?? [];
+  const sent = ((await db.from("messages").select("text").eq("conversation_id", conv.id).eq("role", "ai").like("text", "%/p/%").limit(200)).data ?? []).map((m: any) => m.text).join("\n");
+  for (const p of props as any[]) {
+    if (!p.share_token || sent.includes("/p/" + p.share_token)) continue;
+    const url = `${SITE}/p/${p.share_token}/${conv.client_id ? "?c=" + conv.client_id : ""}`;
+    const text = `${ptitleBg(p)}${p.price ? " · €" + Number(p.price).toLocaleString("bg-BG").replace(/\u202f|\u00a0/g, " ") + (p.deal === "Наем" ? "/мес." : "") : ""}\n${url}`;
+    await send(conv.chat_id, text);
+    await db.from("messages").insert({ conversation_id: conv.id, owner_id: conv.owner_id, role: "ai", text });
+  }
+}
 async function onUpdate(u: any) {
   const m = u.message;
   if (!m || m.chat?.type !== "private") return;
@@ -235,6 +252,7 @@ async function onUpdate(u: any) {
   }
   await send(chat, out.reply);
   await db.from("messages").insert({ conversation_id: conv.id, owner_id: conv.owner_id, role: "ai", text: out.reply });
+  try { await sendProps(conv, out.send_props); } catch (e) { console.error("props", e); }
 
   const cp: Record<string, unknown> = {};
   for (const k of ["phone", "budget", "payment", "timing", "interest"]) if (out.client?.[k]) cp[k] = out.client[k];
@@ -488,6 +506,23 @@ async function pubGet(token: string) {
     slots: active ? await freeSlots(p.owner_id) : [],
   });
 }
+async function pubSel(token: string) {
+  if (!/^[a-z0-9]{8,32}$/i.test(token)) return json({ error: "not_found" }, 404);
+  const s: any = (await db.from("selections").select("*").eq("token", token).maybeSingle()).data;
+  if (!s) return json({ error: "not_found" }, 404);
+  const [props, prof, cl] = await Promise.all([
+    db.from("properties").select("id,code,deal,type,rooms,area,floor,district,city,price,status,photos,share_token").eq("owner_id", s.owner_id).in("id", s.property_ids),
+    db.from("profiles").select("full_name,agency,phone").eq("id", s.owner_id).maybeSingle(),
+    s.client_id ? db.from("clients").select("name").eq("id", s.client_id).maybeSingle() : Promise.resolve({ data: null }),
+  ]);
+  const order = new Map((s.property_ids as string[]).map((id, i) => [id, i]));
+  const items = ((props.data ?? []) as any[]).sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0)).map((p) => ({
+    active: PUB_STATUS.includes(p.status), code: p.code, deal: p.deal, type: p.type, rooms: p.rooms, area: p.area, floor: p.floor, district: p.district, city: p.city, price: p.price,
+    photo: p.photos?.[0] ? `${URL_}/storage/v1/object/public/property-photos/${p.photos[0]}` : null, token: p.share_token,
+  }));
+  const pr: any = prof.data ?? {};
+  return json({ sel: true, title: s.title, client: (cl as any).data?.name?.split(" ")[0] ?? "", c: s.client_id, items, broker: { name: pr.full_name ?? "", agency: pr.agency ?? "", phone: pr.phone ?? "" } });
+}
 const ptitleBg = (p: any) => (p.type === "Апартамент" && p.rooms ? p.rooms + "-стаен" : p.type) + (p.district ? ", " + p.district : "");
 async function pubClient(p: any, c: unknown) {
   if (typeof c !== "string" || !/^[0-9a-f-]{36}$/i.test(c)) return null;
@@ -496,6 +531,17 @@ async function pubClient(p: any, c: unknown) {
 async function pubPost(req: Request) {
   let b: any = {};
   try { b = JSON.parse(await req.text()); } catch (_) { return json({ error: "bad_json" }, 400); }
+  if (b.act === "sview") {
+    const sl: any = /^[a-z0-9]{8,32}$/i.test(String(b.s ?? "")) ? (await db.from("selections").select("id,owner_id,client_id,property_ids,opens").eq("token", b.s).maybeSingle()).data : null;
+    if (!sl) return json({ error: "not_found" }, 404);
+    const n = (sl.opens ?? 0) + 1;
+    await db.from("selections").update({ opens: n, last_open: new Date().toISOString() }).eq("id", sl.id);
+    if (n === 1 || n === 3) {
+      const cl = sl.client_id ? (await db.from("clients").select("name").eq("id", sl.client_id).maybeSingle()).data : null;
+      await notify(sl.owner_id, n === 1 ? `👀 ${cl?.name || "Някой"} отвори подборката (${sl.property_ids.length} имота).` : `🔥 ${cl?.name || "Някой"} отваря подборката вече 3-ти път.`);
+    }
+    return json({ ok: true });
+  }
   const p: any = await pubProperty(String(b.p ?? ""));
   if (!p) return json({ error: "not_found" }, 404);
   const visitor = String(b.v ?? "").slice(0, 40) || "anon";
@@ -552,6 +598,7 @@ Deno.serve(async (req) => {
     const hook = await tg("setWebhook", { url: `${URL_}/functions/v1/telegram`, secret_token: await hookSecret(), allowed_updates: ["message"], drop_pending_updates: true });
     return json({ bot: me.result?.username ?? null, webhook: hook.ok, info: hook.description, ai_key: !!Deno.env.get("ANTHROPIC_API_KEY"), model: MODEL, model_describe: MODEL_DESCRIBE });
   }
+  if (req.method === "GET" && url.searchParams.has("s")) { try { return await pubSel(url.searchParams.get("s") ?? ""); } catch (e) { console.error("sel", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("p")) { try { return await pubGet(url.searchParams.get("p") ?? ""); } catch (e) { console.error("pub", e); return json({ error: "server" }, 500); } }
   if (req.method === "POST" && url.searchParams.has("pub")) { try { return await pubPost(req); } catch (e) { console.error("pub", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.get("feed") === "alo") return await aloFeed(url.searchParams.get("k") ?? "");
