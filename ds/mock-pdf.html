@@ -1,0 +1,74 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Макет: новая PDF-презентация</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:#d9d2c5;font:11px/1.5 var(--font-text);color:var(--ink-900)}
+.grid{display:grid;grid-template-columns:repeat(2,420px);gap:24px;padding:30px;justify-content:center}
+.pg{width:420px;height:594px;background:#fffdf8;position:relative;overflow:hidden;box-shadow:0 20px 40px -20px rgba(0,0,0,.45);display:flex;flex-direction:column}
+.cap{font:600 13px var(--font-text);color:#3a332a;margin-top:8px;text-align:center}
+.band{height:14px;background:url(/assets/orn/band-l.svg) repeat-x center/auto 14px;flex:none}
+.ft{margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding:10px 22px;border-top:1px solid var(--linen-300);color:var(--ink-500);font-size:9px}
+.ft b{color:var(--ink-900)}
+.wm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.wm span{transform:rotate(-30deg);font:700 26px var(--font-display);color:rgba(200,16,46,.06);white-space:nowrap}
+h2{font:700 18px var(--font-display);margin:0 0 4px}h3{font:700 11px var(--font-text);letter-spacing:.1em;text-transform:uppercase;color:var(--red-600);margin:0 0 6px}
+.in{padding:18px 22px}
+/* cover */
+.cov{height:360px;background:url(https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-2.jpg) center/cover;position:relative}
+.cov::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(20,17,13,.85))}
+.cov .t{position:absolute;left:22px;right:22px;bottom:18px;color:#fff;z-index:1}
+.cov .t b{display:block;font:700 30px var(--font-display)}.cov .t span{font-size:14px;font-weight:600}
+.cov .tag{position:absolute;top:16px;left:22px;z-index:1;background:var(--red-600);color:#fff;font:700 10px var(--font-text);padding:4px 9px;border-radius:999px}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:16px 22px}.kp div{border:1px solid var(--linen-300);border-radius:10px;padding:8px;text-align:center}.kp b{display:block;font:700 15px var(--font-display)}.kp span{color:var(--ink-500);font-size:9px}
+.forc{padding:0 22px;color:var(--ink-500);font-size:10px}
+/* gallery */
+.gal{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:118px;gap:6px;padding:18px 22px 10px}
+.gal div{border-radius:8px;background:center/cover}.gal .w{grid-column:span 2;grid-row:span 2}
+table{width:100%;border-collapse:collapse;font-size:10.5px}td{padding:5px 0;border-bottom:1px solid var(--linen-200)}td:last-child{text-align:right;font-weight:700}
+/* map */
+.map{height:190px;margin:0 22px;border-radius:12px;background:#e8efe9;position:relative;overflow:hidden}
+.map .sea{position:absolute;right:-40px;top:-30px;width:190px;height:270px;background:#bfd9e8;border-radius:50% 0 0 50%;transform:rotate(12deg)}
+.map .rd{position:absolute;background:#fff;height:7px;border-radius:4px}
+.pin{position:absolute;width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--red-600);border:3px solid #fff;box-shadow:0 4px 8px rgba(0,0,0,.3)}
+.poi{position:absolute;font:700 9px var(--font-text);background:#fff;border-radius:999px;padding:3px 7px;box-shadow:0 2px 5px rgba(0,0,0,.15)}
+.nb{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;padding:12px 22px}.nb div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--linen-300);padding:3px 0}
+.cost td:first-child{color:var(--ink-700)}.cost tr.tot td{border:0;font:700 13px var(--font-display);padding-top:8px}.cost tr.tot td:last-child{color:var(--red-700)}
+/* broker */
+.bk{display:flex;gap:14px;align-items:center;padding:22px}
+.av{width:78px;height:78px;border-radius:50%;background:var(--red-600);color:#fff;display:grid;place-items:center;font:700 24px var(--font-display);flex:none;box-shadow:0 0 0 4px #fff,0 0 0 5px var(--linen-300)}
+.qr{width:130px;height:130px;background:
+ conic-gradient(from 90deg at 30% 30%,#14110d 25%,transparent 0) 0 0/20px 20px,#fff;border:8px solid #fff;outline:1px solid var(--linen-300);border-radius:6px;position:relative}
+.qr::before,.qr::after{content:"";position:absolute;width:34px;height:34px;border:7px solid #14110d;background:#fff;box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 12px #14110d}
+.qr::before{left:-2px;top:-2px}.qr::after{right:-2px;top:-2px}
+.cta{margin:0 22px;background:var(--linen-100);border:1px solid var(--linen-300);border-radius:14px;padding:16px;display:flex;gap:16px;align-items:center}
+.cta b{font:700 14px var(--font-display);display:block;margin-bottom:4px}
+.lg{display:flex;gap:6px;padding:0 22px;margin-top:14px}.lg span{border:1px solid var(--linen-300);border-radius:999px;padding:3px 9px;font-weight:700;font-size:9px}
+</style>
+<div class="grid">
+<div><div class="pg"><div class="cov"><span class="tag">OG-102 · Продажа</span><div class="t"><span>2-комнатная квартира · Бриз, Варна</span><b>€145 000</b></div></div>
+ <div class="kp"><div><b>68 м²</b><span>площадь</span></div><div><b>4/6</b><span>этаж</span></div><div><b>2019</b><span>год, акт 16</span></div><div><b>900 м</b><span>до моря</span></div></div>
+ <div class="forc">Подготовлено для: <b style="color:var(--ink-900)">Иван Смирнов</b> · 2 декабря 2026</div>
+ <div class="wm"><span>Для Ивана Смирнова</span></div>
+ <div class="ft"><span><b>Ивана Петрова</b> · Агентство «Море»</span><span>+359 88 123 4567</span></div></div><div class="cap">1. Обложка: фото, цена, главное, для кого</div></div>
+
+<div><div class="pg"><div class="gal"><div class="w" style="background-image:url(https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-1.jpg)"></div><div style="background-image:url(https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-3.jpg)"></div><div style="background-image:url(https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-4.jpg)"></div></div>
+ <div class="in" style="padding-top:6px"><h3>О квартире</h3><p style="margin:0 0 10px;font-size:10.5px">Светлая двухкомнатная квартира в новом доме с актом 16. Гостиная с кухней, спальня, застеклённый балкон с видом на парк. Мебель и техника остаются. Подходит для жизни и для сдачи летом.</p>
+ <table><tr><td>Комнаты</td><td>2 (гостиная + спальня)</td></tr><tr><td>Отопление</td><td>Кондиционеры</td></tr><tr><td>Состояние</td><td>Готова к заселению</td></tr><tr><td>Такса обслуживания</td><td>€12 / мес</td></tr></table></div>
+ <div class="wm"><span>Для Ивана Смирнова</span></div>
+ <div class="ft"><span>Стр. 2 · OG-102</span><span>ogledko.app/p/og102</span></div></div><div class="cap">2. Все фото и параметры таблицей</div></div>
+
+<div><div class="pg"><div class="in" style="padding-bottom:10px"><h3>Район Бриз</h3><h2>Что рядом</h2></div>
+ <div class="map"><div class="sea"></div><div class="rd" style="left:0;right:60px;top:60px"></div><div class="rd" style="left:120px;width:7px;height:200px;top:0"></div><div class="rd" style="left:0;right:90px;top:140px"></div>
+  <div class="pin" style="left:150px;top:88px"></div><span class="poi" style="left:250px;top:30px">🌊 Море</span><span class="poi" style="left:30px;top:30px">🏫 Школа</span><span class="poi" style="left:40px;top:110px">🛒 Магазин</span><span class="poi" style="left:170px;top:150px">🚌 Остановка</span></div>
+ <div class="nb"><div><span>🌊 Море</span><b>900 м · 11 мин</b></div><div><span>🏫 Школа</span><b>400 м</b></div><div><span>🛒 Магазин</span><b>150 м</b></div><div><span>🏥 Больница</span><b>2,1 км</b></div></div>
+ <div class="in" style="padding-top:4px"><h3>Расходы при покупке</h3><table class="cost"><tr><td>Цена</td><td>€145 000</td></tr><tr><td>Местный налог (~2,5%)</td><td>€3 625</td></tr><tr><td>Нотариус и регистрация</td><td>€1 350</td></tr><tr><td>Перевод и доверенность</td><td>€300</td></tr><tr class="tot"><td>Итого примерно</td><td>€150 275</td></tr></table>
+ <div style="color:var(--ink-500);font-size:8.5px;margin-top:4px">Ориентировочно, точные суммы уточнит нотариус.</div></div>
+ <div class="ft"><span>Стр. 3 · OG-102</span><span>Без точного адреса до показа</span></div></div><div class="cap">3. Район на карте и расходы для иностранцев</div></div>
+
+<div><div class="pg"><div class="band"></div><div class="bk"><div class="av">ИП</div><div><h2>Ивана Петрова</h2><div style="color:var(--ink-500);font-size:11px">Брокер · Агентство «Море», Варна<br>Говорю по-русски, по-английски и по-болгарски</div></div></div>
+ <div class="cta"><div class="qr"></div><div><b>Записаться на показ</b>Наведите камеру на код: откроется живая страница с фото и свободными часами. Отвечаю в Telegram, Viber и WhatsApp.</div></div>
+ <div class="in"><table><tr><td>Телефон</td><td>+359 88 123 4567</td></tr><tr><td>Telegram</td><td>@ivana_more</td></tr><tr><td>Email</td><td>ivana@more.bg</td></tr></table></div>
+ <div class="lg"><span>🇷🇺 RU</span><span>🇬🇧 EN</span><span>🇧🇬 BG</span><span style="color:var(--ink-500)">Презентация есть на 3 языках</span></div>
+ <div class="ft" style="margin-top:auto"><span>Сделано в Огледко</span><span>Стр. 4</span></div><div class="band"></div></div><div class="cap">4. Визитка брокера и QR на запись</div></div>
+</div></html>

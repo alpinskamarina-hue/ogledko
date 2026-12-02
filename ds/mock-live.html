@@ -1,0 +1,61 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Макет: живая страница объекта</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<style>
+:root{color-scheme:light;--P:https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/}
+*{box-sizing:border-box}body{margin:0;background:#d9d2c5;font:15px/1.5 var(--font-text);color:var(--ink-900)}
+.wrap{display:flex;gap:40px;justify-content:center;align-items:flex-start;padding:30px;flex-wrap:wrap}
+.ph{width:390px;background:var(--linen-100);border-radius:44px;border:10px solid #14110d;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.4)}
+.scr{height:820px;overflow:hidden;position:relative}
+.hero{height:300px;background:url(https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-2.jpg) center/cover;position:relative}
+.hero .top{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between}
+.pill{background:rgba(20,17,13,.6);backdrop-filter:blur(8px);color:#fff;font:600 12px var(--font-text);padding:6px 10px;border-radius:999px}
+.dots{position:absolute;bottom:12px;left:0;right:0;display:flex;gap:5px;justify-content:center}.dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.55)}.dots i:first-child{width:18px;border-radius:3px;background:#fff}
+.body{padding:16px 16px 0;margin-top:-18px;background:var(--linen-100);border-radius:20px 20px 0 0;position:relative}
+.pr{font:700 26px var(--font-display);color:var(--ink-900)}.tt{font-weight:700;font-size:17px;margin-top:2px}.loc{color:var(--ink-500);font-size:14px}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0}.facts div{background:#fff;border:1px solid var(--linen-300);border-radius:12px;padding:8px 6px;text-align:center}.facts b{display:block;font:700 15px var(--font-display)}.facts span{font-size:11px;color:var(--ink-500)}
+.ai{background:#fff;border:1px solid var(--linen-300);border-radius:14px;padding:12px;font-size:14px}
+.ai .lb{font:700 11px var(--font-text);letter-spacing:.08em;text-transform:uppercase;color:var(--red-600);margin-bottom:4px}
+.near{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.near span{background:var(--linen-200);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600}
+.slots{display:flex;gap:6px;overflow:hidden;margin:8px 0 0}.slots b{flex:none;border:1.5px dashed var(--linen-400);border-radius:10px;padding:7px 10px;font-size:13px;background:#fff}
+.slots b.on{border:1.5px solid var(--red-600);background:var(--red-100);color:var(--red-700)}
+h4{font:700 14px var(--font-display);margin:16px 0 6px}
+.bar{position:absolute;left:0;right:0;bottom:0;padding:10px 12px 14px;background:rgba(247,241,230,.94);backdrop-filter:blur(10px);border-top:1px solid var(--linen-300);display:flex;gap:8px;align-items:center}
+.bar .br{width:40px;height:40px;border-radius:50%;background:var(--red-600);color:#fff;display:grid;place-items:center;font:700 13px var(--font-text);flex:none}
+.btn{flex:1;min-height:46px;border-radius:12px;border:0;font:700 14px var(--font-text);display:flex;align-items:center;justify-content:center;gap:6px}
+.btn.pri{background:var(--red-600);color:#fff}.btn.sec{background:#fff;color:var(--ink-900);box-shadow:inset 0 0 0 1.5px var(--linen-400);flex:none;padding:0 12px}
+/* Telegram side */
+.tg{width:390px;background:#e9eef3;border-radius:44px;border:10px solid #14110d;overflow:hidden;height:840px;display:flex;flex-direction:column}
+.tgh{background:#fff;padding:14px 16px;border-bottom:1px solid #dde3ea;font-weight:700}.tgh small{display:block;color:#2aa3df;font-weight:600;font-size:12px}
+.chat{padding:12px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.m{max-width:85%;background:#fff;border-radius:14px;padding:8px 10px;box-shadow:0 1px 1px rgba(0,0,0,.05)}.m.me{align-self:flex-end;background:#e3f7d0}
+.card{border-left:3px solid var(--red-600);background:#f6f8fa;border-radius:6px;overflow:hidden;margin-top:6px}
+.card .im{height:150px;background:url(https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-2.jpg) center/cover}
+.card .tx{padding:8px 10px;font-size:13px}.card .tx b{display:block;color:#1f55ad}
+.note{align-self:center;background:#1b1a17;color:#fff;border-radius:14px;padding:10px 12px;font-size:13px;max-width:92%;box-shadow:0 10px 20px -10px rgba(0,0,0,.5)}
+.note b{color:#ff9a96}
+.cap{width:390px;font:600 14px var(--font-text);color:#3a332a;margin-top:10px;text-align:center}
+.col{display:flex;flex-direction:column;align-items:center}
+</style>
+<div class="wrap">
+<div class="col"><div class="tg"><div class="tgh">Иван · клиент<small>в сети</small></div><div class="chat">
+ <div class="m">Здравствуйте! Есть что-то в Бризе до 150 тысяч?</div>
+ <div class="m me">Да, вот вариант, посмотрите 👇<div class="card"><div class="im"></div><div class="tx"><b>2-комнатная, Бриз · €145 000</b>68 м² · 4 этаж · 900 м до моря. Фото, описание и запись на показ.</div></div><small style="display:block;text-align:right;color:#7a8">18:02 ✓✓</small></div>
+ <div style="height:120px"></div>
+ <div class="note">🔔 <b>Огледко:</b> Иван открыл презентацию «2-комн., Бриз» уже 3-й раз, смотрел 4 мин. Хороший момент позвонить.</div>
+ <div class="note">📅 <b>Новый показ:</b> Иван записался на чт, 3 дек, 11:00. Показ добавлен в календарь.</div>
+</div></div><div class="cap">1. Брокер отправляет ссылку: в чате красивая карточка. Потом приходят уведомления</div></div>
+
+<div class="col"><div class="ph"><div class="scr">
+ <div class="hero"><div class="top"><span class="pill">OG-102</span><span class="pill">🇷🇺 RU · 🇬🇧 · 🇧🇬</span></div><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+ <div class="body">
+  <div class="pr">€145 000</div><div class="tt">2-комнатная квартира, Бриз</div><div class="loc">Варна · район Бриз · адрес после записи на показ</div>
+  <div class="facts"><div><b>68</b><span>м²</span></div><div><b>4/6</b><span>этаж</span></div><div><b>2</b><span>комнаты</span></div><div><b>2019</b><span>год</span></div></div>
+  <div class="ai"><div class="lb">Коротко о квартире</div>Светлая квартира в новом доме, 10 минут пешком до моря. Есть акт 16, мебель остаётся. Подходит для жизни и сдачи в аренду летом.</div>
+  <div class="near"><span>🌊 Море · 900 м</span><span>🏫 Школа · 400 м</span><span>🛒 Магазин · 150 м</span><span>🚌 Остановка · 200 м</span></div>
+  <h4>Свободные часы для показа</h4><div class="slots"><b>чт 10:00</b><b class="on">чт 11:00</b><b>чт 15:00</b><b>пт 09:00</b><b>пт 12:00</b></div>
+ </div>
+ <div class="bar"><span class="br">ИП</span><button class="btn sec">💬 Вопрос</button><button class="btn pri">Записаться на показ</button></div>
+</div></div><div class="cap">2. Клиент открывает живую страницу: фото, ИИ-описание на его языке, запись на показ</div></div>
+</div></html>
