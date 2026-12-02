@@ -233,6 +233,8 @@
     // live property link
     'Жива връзка': ['Живая ссылка', 'Live link'], 'Активна': ['Активна', 'Active'], 'Спряна': ['Остановлена', 'Paused'],
     'Снимки, описание на езика на клиента и запис за оглед. Получавате известие в Telegram, когато я отвори.': ['Фото, описание на языке клиента и запись на показ. Когда клиент откроет ссылку, придёт уведомление в Telegram.', 'Photos, a description in the client\'s language and viewing booking. You get a Telegram alert when they open it.'],
+    'За клиент (име и воден знак на всяка страница)': ['Для клиента (имя и водяной знак на каждой странице)', 'For a client (name and watermark on every page)'], '— без клиент —': ['— без клиента —', '— no client —'],
+    'QR кодът води към живата връзка.': ['QR-код ведёт на живую ссылку.', 'The QR code opens the live link.'], 'QR кодът води към живата връзка с името на клиента.': ['QR-код ведёт на живую ссылку с именем клиента.', 'The QR code opens the live link with the client\'s name.'],
     'Свали PDF': ['Скачать PDF', 'Download PDF'], 'Печат': ['Печать', 'Print'], 'Готвя PDF…': ['Готовлю PDF…', 'Making PDF…'], 'PDF е свален': ['PDF скачан', 'PDF downloaded'],
     'PDF не се получи. Опитайте „Печат“.': ['PDF не получился. Попробуйте «Печать».', 'PDF failed. Try Print.'],
     'На телефона „Свали PDF“ отваря „Сподели“: изпратете файла направо в чата.': ['На телефоне «Скачать PDF» открывает «Поделиться»: отправьте файл прямо в чат.', 'On a phone, Download PDF opens Share: send the file straight to the chat.'],

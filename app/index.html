@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Огледко">
-<script src="/assets/i18n.js?v=15"></script>
+<script src="/assets/i18n.js?v=16"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 
 <style>
@@ -126,10 +126,40 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
 .thumbs div{position:relative;width:72px;height:72px;border-radius:10px;background:var(--line) center/cover}
 .thumbs button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;min-height:0;padding:0;border-radius:50%;background:var(--ink);color:var(--bg);font-size:14px}
-.a4{background:#fff;color:#0b0b10;border-radius:8px;padding:22px;box-shadow:0 1px 4px rgba(0,0,0,.15);display:flex;flex-direction:column;gap:10px;font-size:13px;max-width:560px}
-.a4 .main{height:240px;border-radius:6px;background:#e4e7ea center/cover}
-.a4 .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.a4 .tri div{height:80px;border-radius:4px;background:#e4e7ea center/cover}
-@media print{#print .a4{box-shadow:none;max-width:none;padding:0}#print .a4 .main{height:360px}#print .a4 .tri div{height:120px}}
+/* 4-page PDF (A4 at 96dpi: 794x1123). Fixed light colours: paper looks the same in dark mode. */
+.pdf4{display:flex;flex-direction:column;gap:18px;width:794px;transform-origin:0 0}
+.pp{width:794px;height:1123px;background:#fffdf8;color:#1b1a17;position:relative;overflow:hidden;display:flex;flex-direction:column;font:400 19px/1.5 Manrope,system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.pp h2{font:700 32px/1.2 Unbounded,Manrope,sans-serif;margin:0 0 8px}
+.pp h3{font:700 16px Manrope,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#c8102e;margin:0 0 10px}
+.pp .in{padding:30px 42px 0}
+.pp ul{margin:0;padding-left:26px;line-height:1.75}
+.pp table{width:100%;border-collapse:collapse;font-size:17px}.pp td{padding:9px 0;border-bottom:1px solid #efe6d6;vertical-align:top}.pp td:last-child{text-align:right;font-weight:700;padding-left:20px}
+.pp .ft{margin-top:auto;display:flex;justify-content:space-between;gap:20px;padding:18px 42px;border-top:1px solid #e7dcc8;color:#6b6458;font-size:15px}.pp .ft b{color:#1b1a17}
+.pp .wm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.pp .wm span{transform:rotate(-30deg);font:700 46px Unbounded,sans-serif;color:rgba(200,16,46,.07);white-space:nowrap}
+.pp .cov{height:640px;background:#e7dcc8 center/cover;position:relative;flex:none}
+.pp .cov::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(20,17,13,.85))}
+.pp .cov .t{position:absolute;left:42px;right:42px;bottom:32px;color:#fff;z-index:1}.pp .cov .t b{display:block;font:700 56px/1.1 Unbounded,sans-serif;margin-top:6px}.pp .cov .t span{font-size:24px;font-weight:600}
+.pp .tag{position:absolute;top:30px;left:42px;z-index:1;background:#c8102e;color:#fff;font:700 16px Manrope,sans-serif;padding:7px 16px;border-radius:999px}
+.pp .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:14px;padding:28px 42px 0}.pp .kp div{border:1.5px solid #e7dcc8;border-radius:16px;padding:14px 8px;text-align:center}.pp .kp b{display:block;font:700 26px Unbounded,sans-serif}.pp .kp span{color:#6b6458;font-size:15px}
+.pp .forc{padding:20px 42px 0;color:#6b6458;font-size:17px}.pp .forc b{color:#1b1a17}
+.pp .gl{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:200px;gap:10px;padding:34px 42px 0}.pp .gl div{border-radius:14px;background:#e7dcc8 center/cover}
+.pp .gl div:first-child{grid-column:span 2;grid-row:span 2}.pp .gl.n1 div:first-child{grid-row:span 2}.pp .gl.n2 div:first-child,.pp .gl.n4 div:first-child{grid-row:span 1}.pp .gl.n4 div:last-child{grid-column:span 2}
+.pp .gl.n3,.pp .gl.n5{grid-auto-rows:170px}
+.pp .ds{margin:0;font-size:17px;line-height:1.6;white-space:pre-wrap;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:9;overflow:hidden}.pp .ds.long{-webkit-line-clamp:22}
+.pp .ar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.pp .ar div{height:300px;border-radius:14px;background:#e7dcc8 center/cover}
+.pp .cost tr.tot td{border:0;font:700 24px Unbounded,sans-serif;padding-top:14px}.pp .cost tr.tot td:last-child{color:#a30c25}
+.pp .note{color:#6b6458;font-size:14px;margin-top:6px}
+.pp .band{height:26px;background:url(/assets/orn/band-l.svg) repeat-x center/auto 26px;flex:none}
+.pp .bk{display:flex;gap:26px;align-items:center;padding:56px 42px 36px}
+.pp .av{width:140px;height:140px;border-radius:50%;background:#c8102e;color:#fff;display:grid;place-items:center;font:700 44px Unbounded,sans-serif;flex:none;box-shadow:0 0 0 8px #fff,0 0 0 10px #e7dcc8}
+.pp .mt{color:#6b6458;font-size:18px;line-height:1.5}
+.pp .cta{margin:0 42px;background:#f7f1e6;border:1.5px solid #e7dcc8;border-radius:24px;padding:30px;display:flex;gap:30px;align-items:center}
+.pp .cta b{font:700 26px/1.2 Unbounded,sans-serif;display:block;margin-bottom:8px}
+.pp .qr{width:230px;height:230px;flex:none;background:#fff;border-radius:10px;border:1.5px solid #e7dcc8;padding:6px}.pp .qr svg{width:100%;height:100%;display:block}
+.pp .url{font:600 15px ui-monospace,Menlo,monospace;margin-top:12px;color:#1b1a17;word-break:break-all}
+.pp .lg{display:flex;gap:10px;align-items:center;padding:26px 42px 0}.pp .lg span{border:1.5px solid #e7dcc8;border-radius:999px;padding:5px 14px;font-weight:700;font-size:15px}.pp .lg em{font-style:normal;color:#6b6458;font-size:15px}
+#pdfv{overflow:hidden}
+@media print{@page{size:A4;margin:0}#print{padding:0!important}#print .pdf4{gap:0;zoom:1!important}#print .pp{box-shadow:none;page-break-after:always;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 
 /* Secretary */
 .sw{width:46px;height:28px;min-height:0;padding:0;border-radius:20px;background:var(--line);position:relative;flex:none}
@@ -295,7 +325,7 @@ document.addEventListener('click',async e=>{if(tab!=='sec')return;const t=e.targ
 // ---------- Properties ----------
 const PST={'Активен':'ok','Капаро':'w','Продаден':'n','Архив':'n'};
 const TYPES=['Апартамент','Студио','Мезонет','Къща','Парцел','Офис','Магазин','Гараж'];
-const P={list:null,f:'Всички',open:null,edit:null,pdf:false,lg:'bg',noaddr:true,dl:'bg',files:[],rm:[]};
+const P={list:null,f:'Всички',open:null,edit:null,pdf:false,lg:'bg',noaddr:true,pc:null,dl:'bg',files:[],rm:[]};
 const purl=path=>sb.storage.from('property-photos').getPublicUrl(path).data.publicUrl;
 const ptitle=p=>{if(!p)return'';const t=p.type==='Апартамент'&&p.rooms?p.rooms+'-стаен':p.type;return t+(p.district?', '+p.district:'')};
 const liveUrl=(p,c)=>`${location.origin}/p/${p.share_token}/`+(c?`?c=${c}`:'');
@@ -358,25 +388,11 @@ function objCard(p){const lg=P.dl;const cl=(C.list||[]).filter(c=>c.property_id=
  <button class="sec" style="margin-top:8px" data-pbook>+ Запиши оглед за имота</button>
  <h3>Публикуване в портали</h3>${portalBox(p)}
  <p style="margin-top:20px"><button class="danger" data-pdel>Изтрий имота</button></p>`}
-function pdfHtml(p){const lg=P.lg;const L={bg:['Цена','Площ','Етаж','Адрес','Квартал'],ru:['Цена','Площадь','Этаж','Адрес','Район'],en:['Price','Area','Floor','Address','District']}[lg];
- const loc=P.noaddr?[L[4]+': '+[p.district,p.city].filter(Boolean).join(', ')]:[L[3]+': '+[p.address,p.district,p.city].filter(Boolean).join(', ')];
- const ph=p.photos;const desc=p['desc_'+lg]||tplDesc(p,lg);
- return `<div class="a4"><div class="row"><b style="font:700 15px Unbounded,Manrope,sans-serif">${esc(prof.full_name)}${prof.agency?' · '+esc(prof.agency):''}</b><span style="color:#5b6168">${esc(p.code||'')}</span></div>
- <div class="main" ${ph[0]?`style="background-image:url('${esc(purl(ph[0]))}')"`:''}></div>${ph.length>1?`<div class="tri">${ph.slice(1,4).map(x=>`<div style="background-image:url('${esc(purl(x))}')"></div>`).join('')}</div>`:''}
- <div class="row"><b style="font-size:17px">${esc(ptitle(p))}</b><b style="font:700 18px Unbounded,Manrope,sans-serif;color:#a30c25">${esc(pprice(p))}</b></div>
- <div style="color:#5b6168">${[p.area?L[1]+': '+p.area+' м²':'',p.floor?L[2]+': '+esc(p.floor):'',...loc.map(esc)].filter(Boolean).join(' · ')}</div>
- <div style="line-height:1.5;white-space:pre-wrap">${esc(desc)}</div>
- <div style="border-top:1px solid #e4e7ea;padding-top:8px;color:#5b6168">${[esc(prof.full_name),esc(prof.phone||''),esc(user.email)].filter(Boolean).join(' · ')}</div></div>`}
-function objPdf(p){return `<button class="back" data-ppdfback>← Имот</button><h1 style="margin:6px 0 12px">PDF презентация</h1>
- <div class="filt" style="padding-top:0">${[['bg','Български'],['ru','Руски'],['en','English']].map(([k,l])=>`<button class="${P.lg===k?'on':''}" data-plg="${k}">${l}</button>`).join('')}<button class="${P.noaddr?'on':''}" data-pnoaddr>Без адрес</button></div>
- ${pdfHtml(p)}
- <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="pri" data-pdfdl>Свали PDF</button><button class="sec" data-pprint>Печат</button></div>
- <div class="s" style="margin-top:8px">${P.noaddr?'Без адрес: удобно преди огледа, за да не отиде клиентът направо при собственика.':'С адрес: за клиенти, които вече са записани за оглед.'} На телефона „Свали PDF“ отваря „Сподели“: изпратете файла направо в чата.</div>`}
 async function objRender(){const m=$('main');
  if(needData()){m.innerHTML='<h1>Имоти</h1><p class="mute">Зареждане…</p>';await ensureData();if(tab!=='obj')return}
  if(P.edit){m.innerHTML=objForm(P.edit==='new'?null:prop(P.edit));return}
  const p=P.open&&prop(P.open);
- if(p&&P.pdf){m.innerHTML=objPdf(p);return}
+ if(p&&P.pdf){m.innerHTML=objPdf(p);pdfFit();fillQr($('pdfv'));return}
  m.innerHTML=p?objCard(p):objList();if(p&&p.share_token)loadViews(p)}
 async function loadViews(p){const el=$('pviews');if(!el)return;const lg=(window.OG_LOC||'bg').slice(0,2);
  const W={bg:{none:'Още никой не я е отварял.',op:'Отворена',x1:'път',xn:'пъти',p1:'човек',pn:'души',avg:'средно',min:'мин.',sec:'сек.',last:'последно',cl:'Клиенти'},
@@ -397,17 +413,77 @@ document.addEventListener('click',async e=>{const t=e.target;
  const cl=t.closest('[data-clink]');if(cl){const c=(C.list||[]).find(x=>x.id===cl.dataset.clink);const p=c&&prop(c.property_id);if(p)shareLink(p,c.id);return}
  if(t.closest('[data-pdfdl]')){const p=prop(P.open);if(p)pdfDownload(p,t.closest('[data-pdfdl]'));return}
 });
-function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)})}
+// ---- 4-page PDF presentation: cover, gallery + details, district + costs, broker card with QR to the live link.
+const PL={
+ bg:{sale:'Продажба',rent:'Наем',area:'площ',floor:'етаж',rooms:'стаи',why:'Защо си струва да го видите',about:'За имота',det:'Параметри',type:'Вид',ar:'Площ',fl:'Етаж',rm:'Стаи',constr:'Строителство',furn:'Обзавеждане',feat:'Особености',dist:'Квартал',addr:'Адрес',noaddr:'Точният адрес след записване за оглед',area_h:'Районът',costs:'Разходи при покупка',price:'Цена',tax:'Местен данък (~2,5%)',notary:'Нотариус и вписване (~1%)',transl:'Превод и пълномощно',total:'Общо приблизително',costnote:'Ориентировъчно. Точните суми се уточняват при нотариуса.',rentT:'Условия за наем',rentM:'Наем на месец',dep:'Депозит',depV:'обикновено 1–2 наема',min:'Минимален срок',minV:'по договаряне',for:'Подготвено за',page:'Стр.',broker:'Брокер',scan:'Сканирайте, за да видите всички снимки и да се запишете за оглед',scanB:'Запишете се за оглед',phone:'Телефон',email:'Имейл',made:'Направено с Огледко',langs:'Презентацията е налична на 3 езика',pp:'/мес.',onreq:'Цена при запитване',m2:'м²'},
+ ru:{sale:'Продажа',rent:'Аренда',area:'площадь',floor:'этаж',rooms:'комнаты',why:'Почему стоит посмотреть',about:'Об объекте',det:'Параметры',type:'Тип',ar:'Площадь',fl:'Этаж',rm:'Комнаты',constr:'Строительство',furn:'Мебель',feat:'Особенности',dist:'Район',addr:'Адрес',noaddr:'Точный адрес после записи на показ',area_h:'Район',costs:'Расходы при покупке',price:'Цена',tax:'Местный налог (~2,5%)',notary:'Нотариус и регистрация (~1%)',transl:'Перевод и доверенность',total:'Итого примерно',costnote:'Ориентировочно. Точные суммы уточнит нотариус.',rentT:'Условия аренды',rentM:'Аренда в месяц',dep:'Депозит',depV:'обычно 1–2 месяца',min:'Минимальный срок',minV:'по договорённости',for:'Подготовлено для',page:'Стр.',broker:'Брокер',scan:'Наведите камеру, чтобы увидеть все фото и записаться на показ',scanB:'Запишитесь на показ',phone:'Телефон',email:'Email',made:'Сделано в Огледко',langs:'Презентация есть на 3 языках',pp:'/мес.',onreq:'Цена по запросу',m2:'м²'},
+ en:{sale:'Sale',rent:'Rent',area:'area',floor:'floor',rooms:'rooms',why:'Why it is worth a visit',about:'About the home',det:'Details',type:'Type',ar:'Area',fl:'Floor',rm:'Rooms',constr:'Construction',furn:'Furniture',feat:'Features',dist:'District',addr:'Address',noaddr:'Exact address after you book a viewing',area_h:'The area',costs:'Buying costs',price:'Price',tax:'Local transfer tax (~2.5%)',notary:'Notary and registration (~1%)',transl:'Translation and power of attorney',total:'Approximate total',costnote:'Estimate only. The notary confirms the exact amounts.',rentT:'Rental terms',rentM:'Monthly rent',dep:'Deposit',depV:'usually 1–2 months',min:'Minimum term',minV:'negotiable',for:'Prepared for',page:'Page',broker:'Agent',scan:'Scan to see every photo and book a viewing',scanB:'Book a viewing',phone:'Phone',email:'Email',made:'Made with Ogledko',langs:'This presentation is available in 3 languages',pp:'/mo',onreq:'Price on request',m2:'m²'}};
+const PV={ru:{'Апартамент':'Квартира','Къща':'Дом','Мезонет':'Мезонет','Студио':'Студия','Офис':'Офис','Магазин':'Магазин','Парцел':'Участок','Гараж':'Гараж','Тухла':'Кирпич','Панел':'Панель','ЕПК':'ЕПК (монолит)','ПК':'Монолит','Гредоред':'Деревянные перекрытия','Обзаведен':'С мебелью','Необзаведен':'Без мебели','Частично обзаведен':'Частично с мебелью','Варна':'Варна'},
+ en:{'Апартамент':'Apartment','Къща':'House','Мезонет':'Maisonette','Студио':'Studio','Офис':'Office','Магазин':'Shop','Парцел':'Plot','Гараж':'Garage','Тухла':'Brick','Панел':'Panel','ЕПК':'Monolithic (EPK)','ПК':'Monolithic','Гредоред':'Timber floors','Обзаведен':'Furnished','Необзаведен':'Unfurnished','Частично обзаведен':'Partly furnished','Варна':'Varna'}};
+const pv=(lg,x)=>x&&PV[lg]&&PV[lg][x]||x;
+const eur=n=>'€'+Math.round(n).toLocaleString('bg-BG').replace(/ | /g,' ');
+function pTitleL(p,lg){if(lg==='bg')return ptitle(p);const t=p.type==='Апартамент'&&p.rooms?(lg==='ru'?p.rooms+'-комнатная квартира':p.rooms+'-room apartment'):pv(lg,p.type);return t+(p.district?', '+p.district:'')}
+function pPriceL(p,lg){const L=PL[lg];return p.price!=null?eur(p.price)+(p.deal==='Наем'?L.pp:''):L.onreq}
+function pHigh(p,lg){const ex=(p.extra||'').split(/[,;\n]+/).map(s=>s.trim()).filter(s=>s.length>2);
+ if(ex.length&&lg==='bg')return ex.slice(0,4).map(cap);
+ const d=(p['desc_'+lg]||'').replace(/\s+/g,' ').split(/(?<=[.!?])\s+/).filter(s=>s.length>20&&s.length<140);
+ if(d.length)return d.slice(1,4).length?d.slice(1,4):d.slice(0,3);
+ return ex.slice(0,4).map(cap)}
+function pdfHtml(p){const lg=P.lg,L=PL[lg];const ph=p.photos.map(purl);const cl=P.pc&&(C.list||[]).find(c=>c.id===P.pc);
+ const desc=p['desc_'+lg]||tplDesc(p,lg);const hi=pHigh(p,lg);const url=p.share_token?liveUrl(p,cl?cl.id:''):'';const shortUrl=url.replace(/^https?:\/\//,'').replace(/\?.*$/,'');
+ const wm=cl?`<div class="wm"><span>${esc(L.for+': '+cl.name)}</span></div>`:'';
+ const ft=(n,r)=>`<div class="ft"><span>${n===1?`<b>${esc(prof.full_name||'')}</b>${prof.agency?' · '+esc(prof.agency):''}`:`${L.page} ${n} · ${esc(p.code||'')}`}</span><span>${r}</span></div>`;
+ const kp=[[p.area?p.area+' '+L.m2:'',L.area],[p.floor,L.floor],[p.rooms!=null&&p.type!=='Парцел'?p.rooms:'',L.rooms],[pv(lg,p.construction),L.constr]].filter(x=>x[0]);
+ const loc=[p.district,pv(lg,p.city)].filter(Boolean).join(', ');
+ const rows=[[L.type,pv(lg,p.type)],[L.ar,p.area?p.area+' '+L.m2:''],[L.fl,p.floor],[L.rm,p.rooms!=null?p.rooms:''],[L.constr,pv(lg,p.construction)],[L.furn,pv(lg,p.furniture)],[L.dist,loc],[L.addr,P.noaddr?L.noaddr:[p.address,loc].filter(Boolean).join(', ')],[L.feat,p.extra]].filter(x=>x[1]!==''&&x[1]!=null);
+ const g=ph.slice(1,6);
+ const sale=p.deal!=='Наем'&&p.price;const tax=sale?p.price*.025:0,nt=sale?Math.max(600,p.price*.01):0,tr=sale?300:0;
+ const cover=`<div class="pp"><div class="cov" ${ph[0]?`style="background-image:url('${esc(ph[0])}')"`:''}><span class="tag">${esc([p.code,p.deal==='Наем'?L.rent:L.sale].filter(Boolean).join(' · '))}</span><div class="t"><span>${esc(pTitleL(p,lg))}${p.city?' · '+esc(pv(lg,p.city)):''}</span><b>${esc(pPriceL(p,lg))}</b></div></div>
+  ${kp.length?`<div class="kp">${kp.map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`:''}
+  ${hi.length?`<div class="in"><h3>${esc(L.why)}</h3><ul>${hi.map(h=>`<li>${esc(h)}</li>`).join('')}</ul></div>`:''}
+  ${cl?`<div class="forc">${esc(L.for)}: <b>${esc(cl.name)}</b> · ${esc(new Date().toLocaleDateString(OG_LOC_L(lg),{day:'numeric',month:'long',year:'numeric'}))}</div>`:''}
+  ${wm}${ft(1,esc(prof.phone||''))}</div>`;
+ const gal=`<div class="pp">${g.length?`<div class="gl n${Math.min(g.length,5)}">${g.map((u,i)=>`<div style="background-image:url('${esc(u)}')"></div>`).join('')}</div>`:''}
+  <div class="in"><h3>${esc(L.about)}</h3><p class="ds ${g.length?'':'long'}">${esc(desc)}</p><h3 style="margin-top:14px">${esc(L.det)}</h3><table>${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table></div>
+  ${wm}${ft(2,esc(shortUrl))}</div>`;
+ const area=`<div class="pp"><div class="in"><h3>${esc(L.area_h)}</h3><h2>${esc(loc||'—')}</h2>
+  <div class="ar">${ph.slice(-2).map(u=>`<div style="background-image:url('${esc(u)}')"></div>`).join('')}</div>
+  ${sale?`<h3 style="margin-top:18px">${esc(L.costs)}</h3><table class="cost"><tr><td>${esc(L.price)}</td><td>${eur(p.price)}</td></tr><tr><td>${esc(L.tax)}</td><td>${eur(tax)}</td></tr><tr><td>${esc(L.notary)}</td><td>${eur(nt)}</td></tr><tr><td>${esc(L.transl)}</td><td>${eur(tr)}</td></tr><tr class="tot"><td>${esc(L.total)}</td><td>${eur(p.price+tax+nt+tr)}</td></tr></table><div class="note">${esc(L.costnote)}</div>`
+   :`<h3 style="margin-top:18px">${esc(L.rentT)}</h3><table class="cost"><tr><td>${esc(L.rentM)}</td><td>${esc(pPriceL(p,lg))}</td></tr><tr><td>${esc(L.dep)}</td><td>${esc(L.depV)}</td></tr><tr><td>${esc(L.min)}</td><td>${esc(L.minV)}</td></tr></table>`}</div>
+  ${wm}${ft(3,P.noaddr?esc(L.noaddr):'')}</div>`;
+ const bk=`<div class="pp"><div class="band"></div><div class="bk"><div class="av">${esc(ini(prof.full_name||'?'))}</div><div><h2>${esc(prof.full_name||'')}</h2><div class="mt">${esc(L.broker)}${prof.agency?' · '+esc(prof.agency):''}${prof.city?', '+esc(pv(lg,prof.city)):''}</div></div></div>
+  ${url?`<div class="cta"><div class="qr" data-qr="${esc(url)}"></div><div><b>${esc(L.scanB)}</b><div class="mt">${esc(L.scan)}</div><div class="url">${esc(shortUrl)}</div></div></div>`:''}
+  <div class="in"><table>${prof.phone?`<tr><td>${esc(L.phone)}</td><td>${esc(prof.phone)}</td></tr>`:''}${user.email?`<tr><td>${esc(L.email)}</td><td>${esc(user.email)}</td></tr>`:''}</table></div>
+  <div class="lg"><span>BG</span><span>RU</span><span>EN</span><em>${esc(L.langs)}</em></div>
+  ${ft(4,esc(L.made))}<div class="band"></div></div>`;
+ return `<div class="pdf4" data-noi18n>${cover}${gal}${area}${bk}</div>`}
+const OG_LOC_L=lg=>({bg:'bg-BG',ru:'ru-RU',en:'en-GB'})[lg];
+function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`)&&window.__ls&&window.__ls[src])return ok();const s=document.createElement('script');s.src=src;s.onload=()=>{(window.__ls=window.__ls||{})[src]=1;ok()};s.onerror=no;document.head.append(s)})}
+async function fillQr(root){const els=[...root.querySelectorAll('[data-qr]')];if(!els.length)return;
+ try{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js');
+  els.forEach(el=>{const q=qrcode(0,'M');q.addData(el.dataset.qr);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})})}catch(_){}}
+function pdfFit(){const v=$('pdfv');if(!v)return;const k=Math.min(1,(v.clientWidth||794)/794);v.querySelector('.pdf4').style.zoom=k}
+function objPdf(p){const cls=(C.list||[]).slice().sort((a,b)=>(b.property_id===p.id)-(a.property_id===p.id));
+ return `<button class="back" data-ppdfback>← Имот</button><h1 style="margin:6px 0 12px">PDF презентация</h1>
+ <div class="filt" style="padding-top:0">${[['bg','Български'],['ru','Руски'],['en','English']].map(([k,l])=>`<button class="${P.lg===k?'on':''}" data-plg="${k}">${l}</button>`).join('')}<button class="${P.noaddr?'on':''}" data-pnoaddr>Без адрес</button></div>
+ <label style="margin:8px 0 12px">За клиент (име и воден знак на всяка страница)<select id="p_pc"><option value="">— без клиент —</option>${cls.map(c=>`<option value="${c.id}" ${P.pc===c.id?'selected':''}>${esc(c.name)}${c.property_id===p.id?' ★':''}</option>`).join('')}</select></label>
+ <div style="display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap"><button class="pri" data-pdfdl>Свали PDF</button><button class="sec" data-pprint>Печат</button></div>
+ <div id="pdfv">${pdfHtml(p)}</div>
+ <div class="s" style="margin-top:8px"><span>${P.noaddr?'Без адрес: удобно преди огледа, за да не отиде клиентът направо при собственика.':'С адрес: за клиенти, които вече са записани за оглед.'}</span> <span>${P.pc?'QR кодът води към живата връзка с името на клиента.':'QR кодът води към живата връзка.'}</span> <span>На телефона „Свали PDF“ отваря „Сподели“: изпратете файла направо в чата.</span></div>`}
+document.addEventListener('change',e=>{if(e.target.id==='p_pc'){P.pc=e.target.value||null;objRender()}});
+addEventListener('resize',pdfFit);
 async function pdfDownload(p,btn){const lbl=btn.textContent;btn.disabled=true;btn.textContent='Готвя PDF…';
- try{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
-  const box=document.createElement('div');box.setAttribute('data-noi18n','');box.style.cssText='position:fixed;left:-10000px;top:0;width:794px;background:#fff';box.innerHTML=pdfHtml(p);const a4=box.firstElementChild;a4.style.cssText='max-width:none;box-shadow:none;border-radius:0;padding:40px;min-height:1123px;font-size:14px';
-  a4.querySelector('.main')&&(a4.querySelector('.main').style.height='420px');a4.querySelectorAll('.tri div').forEach(d=>d.style.height='140px');document.body.append(box);
-  const name=`${p.code||'imot'}-${P.lg}.pdf`;
-  const blob=await html2pdf().set({margin:0,filename:name,image:{type:'jpeg',quality:.9},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'px',format:[794,1123],hotfixes:['px_scaling']},pagebreak:{mode:['css','legacy']}}).from(a4).outputPdf('blob');
-  box.remove();const file=new File([blob],name,{type:'application/pdf'});
+ try{await Promise.all([loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]);
+  const box=document.createElement('div');box.setAttribute('data-noi18n','');box.style.cssText='position:fixed;left:-10000px;top:0;width:794px';box.innerHTML=pdfHtml(p);document.body.append(box);await fillQr(box);
+  await Promise.all([...box.querySelectorAll('[style*=background-image]')].map(d=>new Promise(r=>{const m=d.style.backgroundImage.match(/url\(["']?(.+?)["']?\)/);if(!m)return r();const i=new Image();i.crossOrigin='anonymous';i.onload=i.onerror=r;i.src=m[1]})));
+  try{await document.fonts.ready}catch(_){}
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});const pages=[...box.querySelectorAll('.pp')];
+  for(let i=0;i<pages.length;i++){const c=await html2canvas(pages[i],{scale:2,useCORS:true,backgroundColor:'#fffdf8',logging:false});if(i)doc.addPage();doc.addImage(c.toDataURL('image/jpeg',.88),'JPEG',0,0,210,297)}
+  if(p.share_token){doc.setPage(4);/* clickable QR area and link */const q=box.querySelector('.cta');if(q){const r=q.getBoundingClientRect(),pr=pages[3].getBoundingClientRect(),k=210/794;doc.link((r.left-pr.left)*k,(r.top-pr.top)*k,r.width*k,r.height*k,{url:liveUrl(p,P.pc||'')})}}
+  box.remove();const blob=doc.output('blob');const name=`${p.code||'imot'}-${P.lg}.pdf`;const file=new File([blob],name,{type:'application/pdf'});
   if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[file],title:ptitle(p)})}catch(_){}}
   else{const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('PDF е свален')}
- }catch(err){toast('PDF не се получи. Опитайте „Печат“.')}finally{btn.disabled=false;btn.textContent=lbl}}
+ }catch(err){console.error(err);toast('PDF не се получи. Опитайте „Печат“.')}finally{btn.disabled=false;btn.textContent=lbl}}
 async function shrink(file){const img=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.82))}
 async function pUpdate(id,patch){const p=prop(id);const old={...p};Object.assign(p,patch);if(tab==='obj')objRender();const {error}=await sb.from('properties').update(patch).eq('id',id);if(error){Object.assign(p,old);if(tab==='obj')objRender();toast('Грешка: '+error.message)}}
 function keepForm(fn){const v=$('pfm')?formVals():null;fn();objRender().then(()=>{if(v)for(const[k,x]of Object.entries(v)){const el=$('p_'+k);if(el)el.value=x??''}})}
@@ -431,7 +507,7 @@ document.addEventListener('click',async e=>{if(tab!=='obj')return;const t=e.targ
  if(t.closest('[data-ppdfback]')){P.pdf=false;objRender();return}
  if(b=t.closest('[data-plg]')){P.lg=b.dataset.plg;objRender();return}
  if(t.closest('[data-pnoaddr]')){P.noaddr=!P.noaddr;objRender();return}
- if(t.closest('[data-pprint]')){$('print').innerHTML=pdfHtml(prop(P.open));const imgs=[...$('print').querySelectorAll('[style*=background-image]')];setTimeout(()=>window.print(),imgs.length?600:0);return}
+ if(t.closest('[data-pprint]')){$('print').innerHTML=pdfHtml(prop(P.open));await fillQr($('print'));setTimeout(()=>window.print(),800);return}
  if(t.closest('[data-pcopy]')){const p=prop(P.open);const txt=adText(p);
   try{await navigator.clipboard.writeText(txt);toast('Текстът на обявата е копиран')}catch(_){toast('Браузърът не позволи копиране')}return}
  if(b=t.closest('[data-gocli]')){C.open=b.dataset.gocli;C.edit=null;tab='cli';render();scrollTo(0,0);return}
