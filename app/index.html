@@ -516,10 +516,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-pgeo
  catch(_){toast('Търсенето не проработи. Докоснете картата.')}finally{b.disabled=false}});
 const NB=[['sea','natural=beach',3000],['school','amenity~"^(school|kindergarten)$"',2000],['shop','shop~"^(supermarket|convenience)$"',1500],['bus','highway=bus_stop',1000],['park','leisure=park',2000],['med','amenity~"^(hospital|clinic|doctors)$"',4000]];
 function distM(a,b,c,d){const R=6371e3,r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.round(Math.sqrt(x*x+y*y)*R)}
+const OVP=['https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
 async function findNearby(lat,lng){
  const q='[out:json][timeout:20];('+NB.map(([k,f,rad])=>`nwr(around:${rad},${lat},${lng})[${f}];`).join('')+');out center tags 400;';
- try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),15000);
-  const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q),headers:{'content-type':'application/x-www-form-urlencoded'},signal:ctl.signal});if(!r.ok)return null;const j=await r.json();
+ // several public Overpass servers: the main one is often busy, so fall through to mirrors
+ let j=null;for(const u of OVP){try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),12000);const r=await fetch(u+'?data='+encodeURIComponent(q),{signal:ctl.signal});clearTimeout(tm);if(r.ok){j=await r.json();break}}catch(_){}}
+ if(!j)return null;
+ try{
   const best={};for(const el of j.elements||[]){const la=el.lat??el.center?.lat,ln=el.lon??el.center?.lon;if(la==null)continue;const t=el.tags||{};
    const k=t.natural==='beach'?'sea':/school|kindergarten/.test(t.amenity||'')?'school':t.shop?'shop':t.highway==='bus_stop'?'bus':t.leisure==='park'?'park':/hospital|clinic|doctors/.test(t.amenity||'')?'med':null;if(!k)continue;
    const m=distM(lat,lng,la,ln);if(!best[k]||m<best[k].m)best[k]={m,n:(t.name||'').slice(0,60)}}
