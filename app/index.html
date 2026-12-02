@@ -390,7 +390,7 @@ function objCard(p){const lg=P.dl;const cl=(C.list||[]).filter(c=>c.property_id=
  <div class="s" id="pviews" data-noi18n style="margin-top:8px">…</div></div>`:''}
  <h3>Статус</h3><div class="stages">${Object.keys(PST).map(st=>`<button class="${p.status===st?'on':''}" data-pst="${st}">${st}</button>`).join('')}</div>
  <h3>Параметри</h3><div class="card"><div class="kv"><span>Вид</span><b>${esc(p.type)}</b>${p.rooms!=null?`<span>Стаи</span><b>${p.rooms}</b>`:''}${p.area!=null?`<span>Площ</span><b>${p.area} м²</b>`:''}${p.floor?`<span>Етаж</span><b>${esc(p.floor)}</b>`:''}<span>Квартал</span><b>${esc([p.district,p.city].filter(Boolean).join(', ')||'—')}</b>${p.extra?`<span>Особености</span><b>${esc(p.extra)}</b>`:''}</div></div>
- ${p.lat!=null?`<h3>Наблизо</h3><div class="card nbc">${p.nearby&&p.nearby.items&&p.nearby.items.length?`<div class="kv">${p.nearby.items.map(x=>`<span>${NBI[x.k]} ${esc(NBL.bg[x.k])}</span><b>${esc(fmtM(x.m,'bg'))}${x.n?` <small class="s" data-noi18n>${esc(x.n)}</small>`:''}</b>`).join('')}</div>`:'<div class="s">Още няма данни. Натиснете „Обнови“.</div>'}<div class="acts" style="margin:8px 0 0"><button class="sec" data-pnb>Обнови</button></div></div>`:''}
+ ${p.lat!=null?`<h3>Наблизо</h3><div class="card nbc">${p.nearby&&p.nearby.items&&p.nearby.items.length?`<div class="kv">${p.nearby.items.map(x=>`<span>${NBI[x.k]} ${esc(NBL.bg[x.k])}</span><b>${esc(fmtM(x.m,'bg'))}${x.n?` <small class="s" data-noi18n>${esc(x.n)}</small>`:''}</b>`).join('')}</div>`:'<div class="s">Разстоянията се изчисляват до минута. Ако не се появят, натиснете „Обнови“.</div>'}<div class="acts" style="margin:8px 0 0"><button class="sec" data-pnb>Обнови</button></div></div>`:''}
  <h3>Описание</h3><div class="filt" style="padding-top:0">${[['bg','BG'],['ru','RU'],['en','EN']].map(([k,l])=>`<button class="${lg===k?'on':''}" data-pdl="${k}">${l}</button>`).join('')}</div><div class="card" style="white-space:pre-wrap;font-size:15px">${d?esc(d):'<span class="s">Няма описание на този език. Натиснете „Промени“.</span>'}</div>
  <h3>Клиенти за имота · ${cl.length}</h3>${cl.map(c=>`<div class="card lead" data-gocli="${c.id}" style="margin-top:8px"><div class="av">${esc(ini(c.name))}</div><div style="flex:1"><div class="t">${esc(c.name)}</div><div class="s">${esc(c.stage)}${c.budget?' · '+esc(c.budget):''}</div></div></div>`).join('')||'<div class="card s">Засега никой. Изберете имота в картата на клиента.</div>'}
  <h3>Предстоящи огледи · ${sv.length}</h3>${sv.map(shCard).join('')||'<div class="card s">Няма записани огледи</div>'}
@@ -518,14 +518,14 @@ const NB=[['sea','natural=beach',3000],['school','amenity~"^(school|kindergarten
 function distM(a,b,c,d){const R=6371e3,r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.round(Math.sqrt(x*x+y*y)*R)}
 const OVP=['https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
 async function findNearby(lat,lng){
- const q='[out:json][timeout:20];('+NB.map(([k,f,rad])=>`nwr(around:${rad},${lat},${lng})[${f}];`).join('')+');out center tags 400;';
+ const q='[out:json][timeout:20];('+NB.map(([k,f,rad])=>`nwr(around:${rad},${lat},${lng})[${f}];`).join('')+');out tags geom 400;';
  // several public Overpass servers: the main one is often busy, so fall through to mirrors
  let j=null;for(const u of OVP){try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),25000);const r=await fetch(u+'?data='+encodeURIComponent(q),{signal:ctl.signal});clearTimeout(tm);if(r.ok){j=await r.json();break}}catch(_){}}
  if(!j)return null;
  try{
-  const best={};for(const el of j.elements||[]){const la=el.lat??el.center?.lat,ln=el.lon??el.center?.lon;if(la==null)continue;const t=el.tags||{};
+  const best={};for(const el of j.elements||[]){const pts=el.lat!=null?[[el.lat,el.lon]]:(el.geometry||[]).filter(Boolean).map(g=>[g.lat,g.lon]);if(!pts.length&&el.bounds)pts.push([(el.bounds.minlat+el.bounds.maxlat)/2,(el.bounds.minlon+el.bounds.maxlon)/2]);if(!pts.length)continue;const t=el.tags||{};
    const k=t.natural==='beach'?'sea':/school|kindergarten/.test(t.amenity||'')?'school':t.shop?'shop':t.highway==='bus_stop'?'bus':t.leisure==='park'?'park':/hospital|clinic|doctors/.test(t.amenity||'')?'med':null;if(!k)continue;
-   const m=distM(lat,lng,la,ln);if(!best[k]||m<best[k].m)best[k]={m,n:(t.name||'').slice(0,60)}}
+   const m=Math.min(...pts.map(([a,b])=>distM(lat,lng,a,b)));if(!best[k]||m<best[k].m)best[k]={m,n:(t.name||'').slice(0,60)}}
   return {lat,lng,at:new Date().toISOString(),items:NB.map(([k])=>best[k]?{k,...best[k]}:null).filter(Boolean)}}catch(_){return null}}
 const NBL={bg:{sea:'Плаж',school:'Училище',shop:'Магазин',bus:'Спирка',park:'Парк',med:'Болница',min:'мин пеша'},ru:{sea:'Пляж',school:'Школа',shop:'Магазин',bus:'Остановка',park:'Парк',med:'Больница',min:'мин пешком'},en:{sea:'Beach',school:'School',shop:'Shop',bus:'Bus stop',park:'Park',med:'Clinic',min:'min walk'}};
 const NBI={sea:'🌊',school:'🏫',shop:'🛒',bus:'🚌',park:'🌳',med:'🏥'};
@@ -584,7 +584,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='pfm')return;e.pre
   try{const blob=await shrink(P.files[i].f);const path=`${user.id}/${p.id}/${Date.now()}-${i}.jpg`;const {error}=await sb.storage.from('property-photos').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;photos.push(path)}catch(err){fail++}}
  if(P.rm.length)await sb.storage.from('property-photos').remove(P.rm);
  if(P.files.length||P.rm.length){const r=await sb.from('properties').update({photos}).eq('id',p.id);if(!r.error)p.photos=photos}
- if(p.lat!=null&&(!p.nearby||p.nearby.lat!==p.lat||p.nearby.lng!==p.lng)){msg.textContent='Търся какво има наблизо…';const nb=await findNearby(p.lat,p.lng);if(nb){const r=await sb.from('properties').update({nearby:nb}).eq('id',p.id);if(!r.error)p.nearby=nb}}
+ if(p.lat!=null&&(!p.nearby||p.nearby.lat!==p.lat||p.nearby.lng!==p.lng)){const id=p.id,la=p.lat,ln=p.lng;findNearby(la,ln).then(async nb=>{if(!nb)return;const r=await sb.from('properties').update({nearby:nb}).eq('id',id);const q=prop(id);if(!r.error&&q&&q.lat===la){q.nearby=nb;if(tab==='obj'&&P.open===id&&!P.edit)objRender()}})}
  btn.disabled=false;P.files=[];P.rm=[];P.edit=null;P.open=p.id;objRender();scrollTo(0,0);toast(fail?`Запазено, но ${fail} снимки не се качиха`:'Имотът е запазен')});
 
 // ---------- Account ----------
