@@ -514,7 +514,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-pgeo
   if(j[0]){const la=+j[0].lat,ln=+j[0].lon;PMAP.setView([la,ln],17);PMAP._put(la,ln);toast('Проверете точката и я преместете, ако трябва')}
   else{const r2=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent([val('p_district'),val('p_city')||'Варна','България'].filter(Boolean).join(', ')));const j2=await r2.json();if(j2[0]){PMAP.setView([+j2[0].lat,+j2[0].lon],15);toast('Намерихме квартала. Докоснете точното място.')}else toast('Не намерихме адреса. Докоснете картата.')}}
  catch(_){toast('Търсенето не проработи. Докоснете картата.')}finally{b.disabled=false}});
-const NB=[['sea','natural=beach',3000],['school','amenity~"^(school|kindergarten)$"',2000],['shop','shop~"^(supermarket|convenience)$"',1500],['bus','highway=bus_stop',1000],['park','leisure=park',1500],['med','amenity~"^(hospital|clinic|doctors)$"',3000]];
+const NB=[['sea','natural~"^(beach|coastline)$"',3000],['school','amenity~"^(school|kindergarten)$"',2000],['shop','shop~"^(supermarket|convenience)$"',1500],['bus','highway=bus_stop',1000],['park','leisure=park',1500],['med','amenity~"^(hospital|clinic|doctors)$"',3000]];
+// shortest distance from a point to a polyline (beach edge, coastline, park border)
+function segMin(lat,lng,pts){const k=Math.PI/180,R=6371e3,cx=Math.cos(lat*k),P=pts.map(([a,b])=>[(b-lng)*k*cx*R,(a-lat)*k*R]);let m=Infinity;
+ for(let i=0;i<P.length;i++){const [x1,y1]=P[i],[x2,y2]=P[i+1]||P[i];const dx=x2-x1,dy=y2-y1,L=dx*dx+dy*dy;let t=L?-(x1*dx+y1*dy)/L:0;t=Math.max(0,Math.min(1,t));m=Math.min(m,Math.hypot(x1+t*dx,y1+t*dy))}return Math.round(m)}
 function distM(a,b,c,d){const R=6371e3,r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.round(Math.sqrt(x*x+y*y)*R)}
 const OVP=['https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
 async function findNearby(lat,lng){
@@ -524,10 +527,10 @@ async function findNearby(lat,lng){
  if(!j)return null;
  try{
   const best={};for(const el of j.elements||[]){const pts=el.lat!=null?[[el.lat,el.lon]]:(el.geometry||[]).filter(Boolean).map(g=>[g.lat,g.lon]);if(!pts.length&&el.bounds)pts.push([(el.bounds.minlat+el.bounds.maxlat)/2,(el.bounds.minlon+el.bounds.maxlon)/2]);if(!pts.length)continue;const t=el.tags||{};
-   const k=t.natural==='beach'?'sea':/school|kindergarten/.test(t.amenity||'')?'school':t.shop?'shop':t.highway==='bus_stop'?'bus':t.leisure==='park'?'park':/hospital|clinic|doctors/.test(t.amenity||'')?'med':null;if(!k)continue;
-   const m=Math.min(...pts.map(([a,b])=>distM(lat,lng,a,b)));if(!best[k]||m<best[k].m)best[k]={m,n:(t.name||'').slice(0,60)}}
+   const k=/beach|coastline/.test(t.natural||'')?'sea':/school|kindergarten/.test(t.amenity||'')?'school':t.shop?'shop':t.highway==='bus_stop'?'bus':t.leisure==='park'?'park':/hospital|clinic|doctors/.test(t.amenity||'')?'med':null;if(!k)continue;
+   const m=pts.length>1?segMin(lat,lng,pts):distM(lat,lng,pts[0][0],pts[0][1]);if(!best[k]||m<best[k].m)best[k]={m,n:(t.name||'').slice(0,60)}}
   return {lat,lng,at:new Date().toISOString(),items:NB.map(([k])=>best[k]?{k,...best[k]}:null).filter(Boolean)}}catch(_){return null}}
-const NBL={bg:{sea:'Плаж',school:'Училище',shop:'Магазин',bus:'Спирка',park:'Парк',med:'Лекар, клиника',min:'мин пеша'},ru:{sea:'Пляж',school:'Школа',shop:'Магазин',bus:'Остановка',park:'Парк',med:'Врач, клиника',min:'мин пешком'},en:{sea:'Beach',school:'School',shop:'Shop',bus:'Bus stop',park:'Park',med:'Doctor, clinic',min:'min walk'}};
+const NBL={bg:{sea:'Море, плаж',school:'Училище',shop:'Магазин',bus:'Спирка',park:'Парк',med:'Лекар, клиника',min:'мин пеша'},ru:{sea:'Море, пляж',school:'Школа',shop:'Магазин',bus:'Остановка',park:'Парк',med:'Врач, клиника',min:'мин пешком'},en:{sea:'Sea, beach',school:'School',shop:'Shop',bus:'Bus stop',park:'Park',med:'Doctor, clinic',min:'min walk'}};
 const NBI={sea:'🌊',school:'🏫',shop:'🛒',bus:'🚌',park:'🌳',med:'🏥'};
 const fmtM=(m,lg)=>{const u=lg==='en'?['m','km']:lg==='ru'?['м','км']:['м','км'];return m<1000?Math.round(m/10)*10+' '+u[0]:(m/1000).toFixed(1).replace('.',lg==='en'?'.':',')+' '+u[1]};
 const walkMin=m=>Math.max(1,Math.round(m*1.25/80));
