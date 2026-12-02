@@ -147,7 +147,7 @@ ${blist}
 
 Какво вече знаем за клиента: ${JSON.stringify(cli.data ?? {})}${focus ? `
 
-Клиентът пише от страницата на имот id=${focus.id} (${focus.code ?? ""}, ${ptitleBg(focus)}). Той вече вижда снимките, описанието и бутона за запис на оглед: не изпращай връзка към този имот. Ако пита „този апартамент“ или „тук“, става дума за него. Точния адрес не казвай преди записан оглед.` : ""}`;
+Клиентът пише от страницата на имот id=${focus.id} (${focus.code ?? ""}, ${ptitleBg(focus)}). Той вече вижда снимките, описанието и бутона за запис на оглед: не изпращай връзка към този имот. Ако пита „този апартамент“ или „тук“, става дума за него. Точния адрес не казвай преди записан оглед.${focus._lang ? ` Страницата е отворена на език ${focus._lang}: отговаряй на този език, освен ако клиентът сам пише на друг.` : ""}` : ""}`;
   const msgs: { role: "user" | "assistant"; content: string }[] = [];
   for (const m of (hist.data ?? []).reverse()) {
     const role = m.role === "client" ? "user" : "assistant";
@@ -592,7 +592,7 @@ async function webChat(p: any, b: any) {
   const ref = `${ptitleBg(p)}${p.code ? " (" + p.code + ")" : ""}`;
   if (conv.status === "ai" && aiOn) {
     if (isNew) await notify(p.owner_id, `💬 Нов клиент пише на сайта за „${ref}“. Секретарят вече отговаря.`);
-    await respond(conv, set, "", text, p);
+    await respond(conv, set, "", text, { ...p, _lang: lang });
   } else if (isNew || conv.status !== "me") {
     await notify(p.owner_id, `💬 Клиент пише на сайта за „${ref}“: „${text.slice(0, 200)}“. Отговорете от кабинета: ${CAB}`);
   } else {
