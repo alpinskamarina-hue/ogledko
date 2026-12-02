@@ -91,18 +91,22 @@ const OUT = {
   },
 };
 
-type Conv = { id: string; owner_id: string; client_id: string | null; chat_id: number; status: string; title: string | null };
+type Conv = { id: string; owner_id: string; client_id: string | null; chat_id: number; status: string; title: string | null; channel?: string };
+const isWeb = (c: Conv) => c.channel === "web";
+// Telegram chats get the message sent; web chats read it from the database (the page polls).
+async function deliver(c: Conv, text: string) { if (!isWeb(c)) return await send(c.chat_id, text); return { ok: true }; }
 
-async function ensureClient(c: Conv, name: string, lang?: string) {
+async function ensureClient(c: Conv, name: string, lang?: string, extra: Record<string, unknown> = {}) {
   if (c.client_id) return c.client_id;
-  const { data, error } = await db.from("clients").insert({ owner_id: c.owner_id, name: name || "Клиент от Telegram", source: "Telegram", lang: lang ?? null }).select("id").single();
+  const web = isWeb(c);
+  const { data, error } = await db.from("clients").insert({ owner_id: c.owner_id, name: name || (web ? "Клиент от сайта" : "Клиент от Telegram"), source: web ? "Сайт" : "Telegram", lang: lang ?? null, ...extra }).select("id").single();
   if (error) throw error;
   await db.from("conversations").update({ client_id: data.id }).eq("id", c.id);
   c.client_id = data.id;
   return data.id;
 }
 
-async function think(c: Conv, set: any) {
+async function think(c: Conv, set: any, focus?: any) {
   const owner = c.owner_id;
   const now = new Date();
   const until = new Date(now.getTime() + 14 * 864e5).toISOString();
@@ -117,7 +121,7 @@ async function think(c: Conv, set: any) {
   const plist = (props.data ?? []).map((p: any) => `id=${p.id} | ${p.deal} | ${p.type}${p.rooms != null ? ", " + p.rooms + " стаи" : ""}${p.area ? ", " + p.area + " м²" : ""}${p.floor ? ", ет. " + p.floor : ""} | ${[p.district, p.city].filter(Boolean).join(", ")} | ${p.price ? p.price + " €" : "цена по запитване"}${p.status === "Капаро" ? " | КАПАРО (не е свободен)" : ""}${p.extra ? " | " + p.extra : ""}${p.desc_bg ? " | " + p.desc_bg.slice(0, 300) : ""}`).join("\n") || "(брокерът още не е добавил имоти)";
   const blist = (busy.data ?? []).map((s: any) => `${fmt(s.starts_at)} (${s.duration_min} мин)`).join("\n") || "(няма записани огледи)";
   const pname = (prof.data as any)?.full_name || (prof.data as any)?.name || "брокера";
-  const system = `Ти си AI секретар на брокер на недвижими имоти в България (${pname}). Отговаряш на клиенти в Telegram от името на брокера.
+  const system = `Ти си AI секретар на брокер на недвижими имоти в България (${pname}). Отговаряш на клиенти ${isWeb(c) ? "в чата на сайта, до снимките и описанието на имот" : "в Telegram"} от името на брокера.
 Тон: ${set?.tone ?? "Приятелски"}. Пиши кратко, като човек в чат, без markdown.
 Езици, на които отговаряш: ${(set?.langs ?? ["BG"]).join(", ")}. Отговаряй на езика на клиента, ако е в списъка; иначе на български или английски.
 Сега е ${sofiaNow()} (часова зона ${TZ}).
@@ -141,7 +145,9 @@ ${plist}
 Заети часове през следващите 14 дни:
 ${blist}
 
-Какво вече знаем за клиента: ${JSON.stringify(cli.data ?? {})}`;
+Какво вече знаем за клиента: ${JSON.stringify(cli.data ?? {})}${focus ? `
+
+Клиентът пише от страницата на имот id=${focus.id} (${focus.code ?? ""}, ${ptitleBg(focus)}). Той вече вижда снимките, описанието и бутона за запис на оглед: не изпращай връзка към този имот. Ако пита „този апартамент“ или „тук“, става дума за него. Точния адрес не казвай преди записан оглед.` : ""}`;
   const msgs: { role: "user" | "assistant"; content: string }[] = [];
   for (const m of (hist.data ?? []).reverse()) {
     const role = m.role === "client" ? "user" : "assistant";
@@ -177,7 +183,7 @@ async function sendProps(conv: Conv, ids: unknown) {
     if (!p.share_token || sent.includes("/p/" + p.share_token)) continue;
     const url = `${SITE}/p/${p.share_token}/${conv.client_id ? "?c=" + conv.client_id : ""}`;
     const text = `${ptitleBg(p)}${p.price ? " · €" + Number(p.price).toLocaleString("bg-BG").replace(/\u202f|\u00a0/g, " ") + (p.deal === "Наем" ? "/мес." : "") : ""}\n${url}`;
-    await send(conv.chat_id, text);
+    await deliver(conv, text);
     await db.from("messages").insert({ conversation_id: conv.id, owner_id: conv.owner_id, role: "ai", text });
   }
 }
@@ -234,23 +240,30 @@ async function onUpdate(u: any) {
   await db.from("conversations").update(patch).eq("id", conv.id);
 
   if (conv.status !== "ai" || set?.enabled === false) return; // the broker is handling it
+  await respond(conv, set, name, text);
+}
+
+// One secretary turn: think, reply, update the client card, book a showing, escalate. Shared by Telegram and the web chat.
+async function respond(conv: Conv, set: any, name: string, text: string, focus?: any) {
+  const where = isWeb(conv) ? "на сайта" : "в Telegram";
   const pr = (await db.from("profiles").select("plan,trial_ends_at,paid_until").eq("id", conv.owner_id).maybeSingle()).data as any;
   const now = Date.now(), paid = pr?.paid_until && Date.parse(pr.paid_until) > now, trialOver = pr?.trial_ends_at && Date.parse(pr.trial_ends_at) <= now;
   if (trialOver && !paid) { // plan expired: keep the message, hand over to the broker
     await db.from("conversations").update({ status: "wait", reason: "Планът изтече, секретарят е на пауза" }).eq("id", conv.id);
+    if (isWeb(conv)) await notify(conv.owner_id, `💬 Клиент пише ${where}: „${text.slice(0, 200)}“. Секретарят е на пауза, отговорете от кабинета.`);
     return;
   }
 
-  await tg("sendChatAction", { chat_id: chat, action: "typing" });
+  if (!isWeb(conv)) await tg("sendChatAction", { chat_id: conv.chat_id, action: "typing" });
   let out: any;
-  try { out = await think(conv, set); } catch (e) { console.error("ai", e); out = null; }
+  try { out = await think(conv, set, focus); } catch (e) { console.error("ai", e); out = null; }
   if (!out) {
     await db.from("conversations").update({ status: "wait", reason: "Секретарят не успя да отговори" }).eq("id", conv.id);
     await db.from("messages").insert({ conversation_id: conv.id, owner_id: conv.owner_id, role: "system", text: "Секретарят не успя да отговори. Отговорете лично." });
     await notify(conv.owner_id, `Чака вас: ${conv.title || name || "клиент"}. Секретарят не успя да отговори, отговорете лично.\nПоследно съобщение: „${text.slice(0, 200)}“`);
     return;
   }
-  await send(chat, out.reply);
+  await deliver(conv, out.reply);
   await db.from("messages").insert({ conversation_id: conv.id, owner_id: conv.owner_id, role: "ai", text: out.reply });
   try { await sendProps(conv, out.send_props); } catch (e) { console.error("props", e); }
 
@@ -260,6 +273,7 @@ async function onUpdate(u: any) {
   if (out.lang) cp.lang = out.lang;
   if (Object.keys(cp).length) await db.from("clients").update(cp).eq("id", conv.client_id!);
   const cv: Record<string, unknown> = { lang: out.lang || null };
+  if (isWeb(conv) && out.client?.name && (!conv.title || conv.title === "Клиент от сайта")) cv.title = out.client.name.slice(0, 80);
 
   const sh = out.showing;
   if (sh?.book && sh.starts_at) {
@@ -268,7 +282,7 @@ async function onUpdate(u: any) {
     const clash = await db.from("showings").select("id").eq("owner_id", conv.owner_id).neq("status", "cancelled")
       .lt("starts_at", new Date(t.getTime() + 45 * 6e4).toISOString()).gt("starts_at", new Date(t.getTime() - 45 * 6e4).toISOString());
     if (!isNaN(+t) && t > new Date() && !(clash.data ?? []).length) {
-      await db.from("showings").insert({ owner_id: conv.owner_id, client_id: conv.client_id, starts_at: t.toISOString(), property_id: okProp?.id ?? null, note: "Записан от секретаря в Telegram" });
+      await db.from("showings").insert({ owner_id: conv.owner_id, client_id: conv.client_id, starts_at: t.toISOString(), property_id: okProp?.id ?? null, note: `Записан от секретаря ${where}` });
       await db.from("clients").update({ stage: "Оглед" }).eq("id", conv.client_id!);
       await db.from("messages").insert({ conversation_id: conv.id, owner_id: conv.owner_id, role: "system", text: `Записан оглед: ${fmt(t.toISOString())}` });
       const pr = okProp ? (await db.from("properties").select("type,rooms,district,city").eq("id", okProp.id).maybeSingle()).data : null;
@@ -353,7 +367,7 @@ async function brokerSend(req: Request) {
   if (b.action === "send") {
     const text = String(b.text ?? "").trim().slice(0, 4000);
     if (!text) return json({ error: "empty" }, 400);
-    const r = await send(c.chat_id, text);
+    const r: any = await deliver(c, text);
     if (!r.ok) return json({ error: r.description ?? "telegram" }, 502);
     const ins = await db.from("messages").insert({ conversation_id: c.id, owner_id: c.owner_id, role: "broker", text }).select("*").single();
     await db.from("conversations").update({ status: "me", reason: null, last_at: new Date().toISOString() }).eq("id", c.id);
@@ -531,6 +545,63 @@ async function pubClient(p: any, c: unknown) {
   if (typeof c !== "string" || !/^[0-9a-f-]{36}$/i.test(c)) return null;
   return (await db.from("clients").select("id,name").eq("id", c).eq("owner_id", p.owner_id).maybeSingle()).data;
 }
+// ---- web chat on the live page: the visitor keeps a random key in the browser; the key is the only way to read the chat ----
+async function webChatId(key: string) {
+  const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ogledko-web:" + key)));
+  let n = 0; for (let i = 0; i < 6; i++) n = n * 256 + h[i];
+  return n || 1;
+}
+const WEB_ROLES = ["client", "ai", "broker"];
+async function webMsgs(conv: any, after?: string) {
+  let q = db.from("messages").select("id,role,text,created_at").eq("conversation_id", conv.id).in("role", WEB_ROLES).order("created_at").limit(100);
+  if (after && !isNaN(Date.parse(after))) q = q.gt("created_at", after);
+  return (await q).data ?? [];
+}
+async function webChat(p: any, b: any) {
+  const key = String(b.k ?? "");
+  if (!/^[a-z0-9]{20,40}$/i.test(key)) return json({ error: "key" }, 400);
+  const chatId = await webChatId(key);
+  let conv: any = (await db.from("conversations").select("*").eq("owner_id", p.owner_id).eq("channel", "web").eq("chat_id", chatId).maybeSingle()).data;
+  if (b.act === "chat_get") {
+    if (!conv) return json({ msgs: [], status: null });
+    return json({ msgs: await webMsgs(conv, b.after), status: conv.status });
+  }
+  const text = String(b.text ?? "").trim().slice(0, 1000);
+  if (!text) return json({ error: "empty" }, 400);
+  const hourAgo = new Date(Date.now() - 36e5).toISOString();
+  const set: any = (await db.from("secretary_settings").select("*").eq("owner_id", p.owner_id).maybeSingle()).data;
+  const aiOn = !!set?.enabled;
+  let isNew = false;
+  if (!conv) {
+    const { count } = await db.from("conversations").select("id", { count: "exact", head: true }).eq("owner_id", p.owner_id).eq("channel", "web").gte("created_at", hourAgo);
+    if ((count ?? 0) >= 30) return json({ error: "busy" }, 429);
+    const cl = await pubClient(p, b.c);
+    const ins = await db.from("conversations").insert({ owner_id: p.owner_id, channel: "web", chat_id: chatId, title: cl?.name ?? "Клиент от сайта", client_id: cl?.id ?? null, status: aiOn ? "ai" : "wait", reason: aiOn ? null : "Клиент пише на сайта", last_at: new Date().toISOString() }).select("*").single();
+    if (ins.error) return json({ error: ins.error.message }, 500);
+    conv = ins.data; isNew = true;
+  } else {
+    const { count } = await db.from("messages").select("id", { count: "exact", head: true }).eq("conversation_id", conv.id).eq("role", "client").gte("created_at", hourAgo);
+    if ((count ?? 0) >= 25) return json({ error: "busy" }, 429);
+  }
+  const lang = String(b.lang ?? "").toUpperCase().slice(0, 2) || undefined;
+  await ensureClient(conv, "", lang, { property_id: p.id, interest: ptitleBg(p) });
+  const mine = await db.from("messages").insert({ conversation_id: conv.id, owner_id: conv.owner_id, role: "client", text }).select("id,role,text,created_at").single();
+  const patch: Record<string, unknown> = { last_at: new Date().toISOString() };
+  if (conv.status === "done") { patch.status = aiOn ? "ai" : "wait"; conv.status = patch.status; }
+  await db.from("conversations").update(patch).eq("id", conv.id);
+  const ref = `${ptitleBg(p)}${p.code ? " (" + p.code + ")" : ""}`;
+  if (conv.status === "ai" && aiOn) {
+    if (isNew) await notify(p.owner_id, `💬 Нов клиент пише на сайта за „${ref}“. Секретарят вече отговаря.`);
+    await respond(conv, set, "", text, p);
+  } else if (isNew || conv.status !== "me") {
+    await notify(p.owner_id, `💬 Клиент пише на сайта за „${ref}“: „${text.slice(0, 200)}“. Отговорете от кабинета: ${CAB}`);
+  } else {
+    await notify(p.owner_id, `💬 ${conv.title || "Клиентът"} писа на сайта: „${text.slice(0, 200)}“`);
+  }
+  const st = (await db.from("conversations").select("status").eq("id", conv.id).maybeSingle()).data as any;
+  return json({ msgs: await webMsgs(conv, mine.data?.created_at ? new Date(Date.parse(mine.data.created_at) - 1).toISOString() : b.after), status: st?.status ?? conv.status, ai: aiOn });
+}
+
 async function pubPost(req: Request) {
   let b: any = {};
   try { b = JSON.parse(await req.text()); } catch (_) { return json({ error: "bad_json" }, 400); }
@@ -548,6 +619,7 @@ async function pubPost(req: Request) {
   const p: any = await pubProperty(String(b.p ?? ""));
   if (!p) return json({ error: "not_found" }, 404);
   const visitor = String(b.v ?? "").slice(0, 40) || "anon";
+  if (b.act === "chat" || b.act === "chat_get") return await webChat(p, b);
   if (b.act === "view") {
     const cl = await pubClient(p, b.c);
     const lang = String(b.lang ?? "").slice(0, 5) || null;

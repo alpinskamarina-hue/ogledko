@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Огледко">
-<script src="/assets/i18n.js?v=18"></script>
+<script src="/assets/i18n.js?v=19"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 
 <style>
@@ -281,14 +281,14 @@ async function loadSec(){
 const togList=(key,title)=>`<h3>${title}</h3><div class="card">${SEC.set[key].map((x,i)=>`<div class="tg ${x.on?'on':''}" data-tg="${key}:${i}"><span class="box">${x.on?'✓':''}</span><span>${esc(x.t)}</span></div>`).join('')}</div>`;
 function secConvList(){const L=SEC.conv.filter(c=>SEC.f==='all'||c.status===SEC.f);
  return `<div class="filt" style="padding-top:0">${[['all','Всички'],['wait','Чака вас'],['ai','Секретарят води'],['me','Вие водите'],['done','Приключени']].map(([k,l])=>`<button class="${SEC.f===k?'on':''}" data-cf="${k}">${l}${k==='all'?'':' '+SEC.conv.filter(c=>c.status===k).length}</button>`).join('')}</div>
- ${L.length?L.map(c=>`<div class="card lead" data-cv="${c.id}"><div class="av">${esc(ini(c.title||'?'))}</div><div style="flex:1;min-width:0"><div class="row"><span class="t">${esc(c.title||'Клиент')}</span><span class="s">${when(c.last_at)}</span></div>${c.reason?`<div class="s">${esc(c.reason)}</div>`:''}<span class="chip ${CST[c.status][0]}">${CST[c.status][1]}</span><span class="chip n">Telegram</span></div></div>`).join(''):`<div class="card empty"><b>${SEC.conv.length?'Няма разговори тук':'Още няма разговори'}</b>${SEC.conv.length?'':'Когато клиент пише на секретаря в Telegram, разговорът ще се появи тук, а клиентът ще влезе в „Клиенти“.'}</div>`}`}
+ ${L.length?L.map(c=>`<div class="card lead" data-cv="${c.id}"><div class="av">${esc(ini(c.title||'?'))}</div><div style="flex:1;min-width:0"><div class="row"><span class="t">${esc(c.title||'Клиент')}</span><span class="s">${when(c.last_at)}</span></div>${c.reason?`<div class="s">${esc(c.reason)}</div>`:''}<span class="chip ${CST[c.status][0]}">${CST[c.status][1]}</span><span class="chip n">${c.channel==='web'?'Сайт':'Telegram'}</span></div></div>`).join(''):`<div class="card empty"><b>${SEC.conv.length?'Няма разговори тук':'Още няма разговори'}</b>${SEC.conv.length?'':'Когато клиент пише на секретаря в Telegram или от страницата на имот, разговорът ще се появи тук, а клиентът ще влезе в „Клиенти“.'}</div>`}`}
 function secConv(c){const M=SEC.msgs[c.id]||[];
  return `<button class="back" data-cvback>← Разговори</button>
  <div class="row" style="margin:6px 0 4px"><span class="t" style="font-size:19px">${esc(c.title||'Клиент')}</span><span class="chip ${CST[c.status][0]}">${CST[c.status][1]}</span></div>
  ${c.reason?`<div class="s">${esc(c.reason)}</div>`:''}
  <div class="stages" style="margin:12px 0">${['ai','me','done'].map(k=>`<button class="${c.status===k?'on':''}" data-cst="${k}">${k==='ai'?'Секретарят води':k==='me'?'Поемам аз':'Приключен'}</button>`).join('')}${c.client_id?`<button data-gocli="${c.client_id}">Карта на клиента ›</button>`:''}</div>
  <div class="card">${M.length?M.map(m=>`<div class="bub ${m.role}">${esc(m.text)}<small>${m.role==='client'?'Клиент':m.role==='ai'?'Секретар':m.role==='broker'?'Вие':''} · ${when(m.created_at)}</small></div>`).join(''):'<div class="s">Няма съобщения</div>'}</div>
- <form class="card" id="s_reply" style="margin-top:10px"><textarea id="s_rtext" maxlength="4000" placeholder="Напишете на клиента. Отива направо в Telegram, а секретарят спира да отговаря." required></textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="pri" type="submit">Изпрати</button><button class="sec" type="button" data-srefresh>Обнови</button><button class="sec" type="button" data-sprop>🏠 Имот</button></div>${SEC.pp?`<div class="sprops">${(P.list||[]).filter(p=>['Активен','Капаро'].includes(p.status)&&p.share_token).map(p=>`<button type="button" class="sec" data-spins="${p.id}">${esc(ptitle(p))} · ${esc(pprice(p))}</button>`).join('')||'<span class="s">Няма активни имоти</span>'}</div>`:''}</form>`}
+ <form class="card" id="s_reply" style="margin-top:10px"><textarea id="s_rtext" maxlength="4000" placeholder="${c.channel==='web'?'Напишете на клиента. Ще го види на страницата на имота, а секретарят спира да отговаря.':'Напишете на клиента. Отива направо в Telegram, а секретарят спира да отговаря.'}" required></textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="pri" type="submit">Изпрати</button><button class="sec" type="button" data-srefresh>Обнови</button><button class="sec" type="button" data-sprop>🏠 Имот</button></div>${SEC.pp?`<div class="sprops">${(P.list||[]).filter(p=>['Активен','Капаро'].includes(p.status)&&p.share_token).map(p=>`<button type="button" class="sec" data-spins="${p.id}">${esc(ptitle(p))} · ${esc(pprice(p))}</button>`).join('')||'<span class="s">Няма активни имоти</span>'}</div>`:''}</form>`}
 function secSettings(){const st=SEC.set;
  return `<h3 style="margin-top:0">Тон</h3><div class="stages">${['Приятелски','Делови','Кратък'].map(t=>`<button class="${st.tone===t?'on':''}" data-tone="${t}">${t}</button>`).join('')}</div>
  <h3>Езици, на които отговаря</h3><div class="stages">${['BG','RU','EN','UA','DE','TR'].map(l=>`<button class="${st.langs.includes(l)?'on':''}" data-lang="${l}">${l}</button>`).join('')}</div>
@@ -307,7 +307,7 @@ async function secRender(){const m=$('main');
 document.addEventListener('submit',async e=>{if(tab!=='sec'||e.target.id!=='s_reply')return;e.preventDefault();
  const c=SEC.conv.find(x=>x.id===SEC.open),text=val('s_rtext'),btn=e.target.querySelector('[type=submit]');if(!c||!text)return;btn.disabled=true;
  try{const {data:{session}}=await sb.auth.getSession();const r=await fetch(SB_URL+'/functions/v1/telegram',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({action:'send',conversation_id:c.id,text})});const j=await r.json();
-  if(!r.ok)throw new Error(j.error||r.status);(SEC.msgs[c.id]=SEC.msgs[c.id]||[]).push(j.message);c.status='me';c.reason=null;secRender();toast('Изпратено в Telegram')}
+  if(!r.ok)throw new Error(j.error||r.status);(SEC.msgs[c.id]=SEC.msgs[c.id]||[]).push(j.message);c.status='me';c.reason=null;secRender();toast(c.channel==='web'?'Изпратено':'Изпратено в Telegram')}
  catch(err){btn.disabled=false;toast('Не се изпрати: '+err.message)}});
 async function sSave(patch){Object.assign(SEC.set,patch);secRender();const {error}=await sb.from('secretary_settings').update(patch).eq('owner_id',user.id);if(error)toast('Грешка: '+error.message)}
 document.addEventListener('click',async e=>{if(tab!=='sec')return;const t=e.target;let b;
