@@ -106,6 +106,19 @@ async function ensureClient(c: Conv, name: string, lang?: string, extra: Record<
   return data.id;
 }
 
+const NB_BG: Record<string, string> = { sea: "море/плаж", school: "училище", shop: "магазин", bus: "спирка", park: "парк", med: "лекар/клиника" };
+// Extra facts about the property the web visitor is looking at: rough buying costs and what is nearby.
+function focusFacts(p: any) {
+  const out: string[] = [];
+  if (p.deal !== "Наем" && p.price) {
+    const tax = Math.round(p.price * 0.025), nt = Math.round(Math.max(600, p.price * 0.01)), tr = 300;
+    out.push(`Ориентировъчни разходи при покупка (същите като в PDF-а на брокера): местен данък ~2,5% ≈ €${tax}, нотариус и вписване ~1% ≈ €${nt}, превод и пълномощно ≈ €${tr}; общо около €${p.price + tax + nt + tr}. Точните суми се уточняват при нотариуса. Комисионната на агенцията не е включена: за нея пита брокера.`);
+  }
+  const nb = Array.isArray(p.nearby?.items) ? p.nearby.items : [];
+  if (nb.length) out.push("Наблизо (по права линия, OpenStreetMap): " + nb.map((x: any) => `${NB_BG[x.k] ?? x.k} ${x.m} м${x.m <= 2000 ? ` (~${Math.max(1, Math.round(x.m * 1.25 / 80))} мин пеша)` : ""}`).join(", ") + ".");
+  if (p.desc_bg) out.push("Описание: " + String(p.desc_bg).slice(0, 1200));
+  return out.length ? "\n" + out.join("\n") : "";
+}
 async function think(c: Conv, set: any, focus?: any) {
   const owner = c.owner_id;
   const now = new Date();
@@ -147,7 +160,7 @@ ${blist}
 
 Какво вече знаем за клиента: ${JSON.stringify(cli.data ?? {})}${focus ? `
 
-Клиентът пише от страницата на имот id=${focus.id} (${focus.code ?? ""}, ${ptitleBg(focus)}). Той вече вижда снимките, описанието и бутона за запис на оглед: не изпращай връзка към този имот. Ако пита „този апартамент“ или „тук“, става дума за него. Точния адрес не казвай преди записан оглед.${focus._lang ? ` Страницата е отворена на език ${focus._lang}: отговаряй на този език, освен ако клиентът сам пише на друг.` : ""}` : ""}`;
+Клиентът пише от страницата на имот id=${focus.id} (${focus.code ?? ""}, ${ptitleBg(focus)}). Той вече вижда снимките, описанието и бутона за запис на оглед: не изпращай връзка към този имот. Ако пита „този апартамент“ или „тук“, става дума за него. Точния адрес не казвай преди записан оглед.${focusFacts(focus)}${focus._lang ? ` Страницата е отворена на език ${focus._lang}: отговаряй на този език, освен ако клиентът сам пише на друг.` : ""}` : ""}`;
   const msgs: { role: "user" | "assistant"; content: string }[] = [];
   for (const m of (hist.data ?? []).reverse()) {
     const role = m.role === "client" ? "user" : "assistant";
