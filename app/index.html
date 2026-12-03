@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Огледко">
-<script src="/assets/i18n.js?v=32"></script>
+<script src="/assets/i18n.js?v=33"></script>
 <script src="/assets/match.js?v=1"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 
@@ -273,6 +273,7 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 .bprev .bln{display:flex;gap:5px;margin:10px 0 0}.bprev .bln b{font-size:11px;background:var(--brand-soft);color:var(--brand-strong);border-radius:6px;padding:2px 7px}.bprev .bab{margin-top:8px;font-size:14px;white-space:pre-line}
 .bprev .bms{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:6px;margin-top:12px}.bprev .bms span{display:flex;flex-direction:column;align-items:center;border-radius:12px;padding:8px 4px;font-size:12px;font-weight:700;color:#fff}.bprev .bms i{font-style:normal;font-size:16px}
 .bprev .m-call{background:var(--ink);color:var(--bg)!important}.bprev .m-wa{background:#1fa855}.bprev .m-vb{background:var(--viber)}.bprev .m-tg{background:#1f8fc7}.bprev .m-mail{background:var(--surface-2);color:var(--ink)!important;box-shadow:inset 0 0 0 1.5px var(--line)}
+.paysoon{background:var(--warn-soft);border-color:transparent;margin-bottom:12px}.paysoon b{color:var(--warn)}
 .nt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.nt .hsel{display:inline-block;width:auto;min-height:32px;padding:2px 6px;margin:0 2px}.dim{opacity:.45;pointer-events:none}
 .peer{display:flex;gap:12px;align-items:flex-start;padding:12px 0 0;margin-top:12px;border-top:1px solid var(--line)}.pacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}.pacts .btn,.pacts button{min-height:32px;padding:4px 10px;font-size:13px}
 </style>
@@ -1062,7 +1063,7 @@ async function meRender(){const m=$('main');
  const btn=x=>{if(x.soon)return '<span class="soon">скоро</span>';if(x.team&&x.k!==ps.k)return AG.st?`<button class="sec" data-mt="work" style="width:100%">Вашата агенция · ${AG.st.members.length}</button>`:`<button class="pri" data-mt="work" data-agfocus style="width:100%">Създай агенция</button>`;if(x.k===ps.k)return '<span class="chip n">Текущ</span>';
   if(x.k==='free')return '';
   if(x.k==='sec'&&!prof.trial_ends_at)return `<button class="pri" data-trial style="width:100%">Започни 7 дни безплатно</button>`;
-  return PAY[x.k]?`<a class="btn pri" style="width:100%" href="${PAY[x.k]}?client_reference_id=${user.id}&prefilled_email=${encodeURIComponent(user.email)}" target="_blank" rel="noopener">Плати ${x.p} на месец</a>`:`<button class="sec" data-paysoon style="width:100%">Плати ${x.p} на месец</button>`};
+  return PAY[x.k]?`<a class="btn pri" style="width:100%" href="${PAY[x.k]}?client_reference_id=${user.id}&prefilled_email=${encodeURIComponent(user.email)}" target="_blank" rel="noopener">Плати ${x.p} на месец</a>`:'<span class="soon">Плащане с карта: скоро</span>'};
  const T=ME.t||'card',tabs=[['card','Аз и визитка'],['work','Работа'],['plan','Тариф'],['portals','Портали'],['acc','Акаунт']];
  const head=`<h1>Профил</h1><p class="mute" style="margin:0 0 4px">${prof.handle?`<b data-noi18n>@${esc(prof.handle)}</b> · `:''}${esc(user.email)} · ${esc(cur.n)}</p>
  <div class="filt mtabs">${tabs.map(([k,l])=>`<button class="${T===k?'on':''}" data-mt="${k}">${l}</button>`).join('')}</div>`;
@@ -1075,8 +1076,9 @@ async function meRender(){const m=$('main');
    <div class="s" style="margin-top:4px">${esc(ps.txt)}</div>
    <div class="kv" style="margin-top:12px"><span>Отговори на секретаря този месец</span><b>${ME.ai}</b><span>Имоти</span><b>${P.list.length}${ps.k==='free'?' от 10':''}</b><span>Клиенти</span><b>${C.list.length}</b></div></div>
   <h3>Планове</h3>
+  ${Object.keys(PAY).length?'':`<div class="card paysoon"><b>💳 Онлайн плащането идва скоро</b><div class="s" style="margin-top:4px">Дотогава всичко работи както сега, без карта. Ще ви пишем, когато плащането се включи.</div></div>`}
   <div class="plans">${PLANS.map(x=>`<div class="card plan ${x.k===ps.k?'on':''}"><b>${x.n}</b>${x.tag&&!prof.trial_ends_at?`<div><span class="chip">${x.tag}</span></div>`:''}<div class="price" style="margin:6px 0 8px">${x.p}<small style="font:500 13px Inter;color:var(--mute)"> ${x.per||'на месец'}</small></div><ul>${x.f.map(f=>`<li>${esc(f)}</li>`).join('')}</ul><div style="margin-top:12px">${btn(x)}</div></div>`).join('')}</div>
-  <p class="s" style="margin-top:8px">Цените са без ДДС. Плащане с карта през Stripe, фактура всеки месец. Можете да откажете по всяко време.</p>
+  <p class="s" style="margin-top:8px">Цените са без ДДС. ${Object.keys(PAY).length?'Плащане с карта през Stripe, фактура всеки месец. Можете да откажете по всяко време.':'Фактура всеки месец, отказ по всяко време.'}</p>
   <h3>Фактури</h3>
   <div class="card">${ME.inv.length?ME.inv.map(f=>`<div class="task"><span class="tx">${esc(dfull(f.issued_at))} · ${esc(PLANS.find(x=>x.k===f.plan)?.n||f.plan)}</span><span class="s">€${Number(f.amount_eur).toFixed(2)}${f.number?' · № '+esc(f.number):''}${f.pdf_url?` · <a href="${esc(f.pdf_url)}" target="_blank" rel="noopener">PDF</a>`:''}</span></div>`).join(''):'<div class="s">Още няма фактури. Ще се появят тук след първото плащане.</div>'}</div>
   <h3>Фактури на фирма</h3>
