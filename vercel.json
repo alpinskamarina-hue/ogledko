@@ -3,13 +3,33 @@
   "trailingSlash": true,
   "redirects": [
     {
+      "source": "/demo",
+      "destination": "/app/?demo",
+      "permanent": false
+    },
+    {
+      "source": "/demo/",
+      "destination": "/app/?demo",
+      "permanent": false
+    },
+    {
+      "source": "/demo/ru",
+      "destination": "/app/?demo&lang=ru",
+      "permanent": false
+    },
+    {
+      "source": "/demo/ru/",
+      "destination": "/app/?demo&lang=ru",
+      "permanent": false
+    },
+    {
       "source": "/ru",
-      "destination": "/demo/ru/",
+      "destination": "/app/?demo&lang=ru",
       "permanent": false
     },
     {
       "source": "/ru/",
-      "destination": "/demo/ru/",
+      "destination": "/app/?demo&lang=ru",
       "permanent": false
     }
   ],

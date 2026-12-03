@@ -568,7 +568,7 @@ Bottom bar: Днес [Сегодня / Today], Секретар [Секрета�
 - Профил tabs: "Аз и визитка" [Я и визитка / Me and card]: photo, agency logo, @nick, WhatsApp/Viber/Telegram, email for clients, languages, "about me" (auto-translated); this card is shown on live links, selections and PDFs. "Работа" [Работа / Work]: working hours and days off (used for viewing slots the secretary offers), vacation, default commission, Telegram notifications, quiet hours, morning digest, agency (create, invite colleagues by @nick, roles owner/manager/agent; agency properties are visible to all members). "Моят секретар": style, forbidden topics, ready answers, a test chat, SPIN sales mode. "Тариф" [Тариф / Plan]: Безплатен, Старт, ИИ секретар (7-day free trial), Агенция; card payment is coming soon. "Портали": alo.bg import link. "Акаунт" [Аккаунт / Account]: app language BG/RU/EN, light/dark theme, choosing the helper (Рада or Радо), export data, sign out, delete account.
 - Telegram: notifications to the broker come from the bot; the broker turns them on from Днес ("Включи известия").
 Things the app does NOT do yet: online card payment, WhatsApp and Viber for the secretary (planned), imot.bg auto-import, email campaigns.`;
-async function helper(owner: string, b: any) {
+async function helper(owner: string | null, b: any, demo = false) {
   const lang = ["bg", "ru", "en"].includes(b.lang) ? b.lang : "bg";
   const who = b.persona === "m" ? "Радо (a man)" : "Рада (a woman)";
   const raw = (Array.isArray(b.msgs) ? b.msgs : []).slice(-16)
@@ -592,13 +592,16 @@ ANSWER FORMAT (JSON):
 - Never invent features, numbers or records. If the app can't do something, say so and offer the closest way. For questions outside the app (law, taxes), answer briefly and suggest checking with a notary or lawyer.
 
 DATA (the broker's own records and the screen they are on):
-${ctx}`;
+${ctx}${demo ? `
+
+DEMO MODE: this is the public demo cabinet. The person is a visitor (a broker or agency owner) trying Огледко before signing up; DATA is sample data (Иван Петров is a sample broker, the clients are invented). Help them explore exactly as above (steps, go; actions work only inside this demo and vanish on reload). Keep replies short and readable: short paragraphs, "- " lists with **bold** key words when listing several things. Show the value for their own work. When it fits (after showing something useful, or when they ask about price or trial), invite them to start their own cabinet: ИИ секретар is 7 days free, no card, sign-up with email only in a minute; prices: Безплатен €0 (up to 10 properties), Старт €15/month, ИИ секретар €39/month, Агенция from €29 per broker (soon). The real AI secretary works in Telegram now; WhatsApp and Viber are not available yet. Never invent features.` : ""}`;
+  const HM = demo ? MODEL_LANDING : MODEL_HELPER;
   const res: any = await ai.beta.messages.create({
-    model: MODEL_HELPER, max_tokens: 1500, ...fb(MODEL_HELPER),
+    model: HM, max_tokens: 1500, ...fb(HM),
     output_config: { effort: "low", format: { type: "json_schema", schema: H_SCHEMA } },
     system, messages: msgs,
   } as any);
-  await logUsage(owner, "helper", res);
+  await logUsage(owner, demo ? "demo" : "helper", res);
   if (res.stop_reason === "refusal") return { error: "refused" };
   try { return JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); }
   catch (_) { return { error: "bad output" }; }
@@ -1080,6 +1083,12 @@ async function pubPost(req: Request) {
     return json({ ok: true });
   }
   if (b.act === "guide") return json(await landingGuide(b, req));
+  if (b.act === "demo_helper") { // Рада/Радо inside the public demo cabinet (sample data comes from the browser)
+    const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
+    const v = String(b.v ?? "").slice(0, 40);
+    if (!guideAllowed("ip:" + ip, 40) || !guideAllowed("all", 600) || (v && !guideAllowed("v:" + v, 30))) return json({ error: "busy" });
+    return json(await helper(null, b, true));
+  }
   const p: any = await pubProperty(String(b.p ?? ""));
   if (!p) return json({ error: "not_found" }, 404);
   const visitor = String(b.v ?? "").slice(0, 40) || "anon";

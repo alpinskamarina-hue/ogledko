@@ -1,0 +1,202 @@
+// Public demo cabinet: /app/?demo runs the real app on sample data kept in this browser tab.
+// Nothing reaches the database: every Supabase call is answered here. Рада/Радо talk through the public demo_helper action.
+(function () {
+  let on = false;
+  try {
+    if (/[?&]demo\b/.test(location.search)) sessionStorage.setItem('og-demo', '1');
+    on = sessionStorage.getItem('og-demo') === '1';
+  } catch (_) { on = /[?&]demo\b/.test(location.search); }
+  if (!on) return;
+  try { const lq = new URLSearchParams(location.search).get('lang'); if (['bg', 'ru', 'en'].includes(lq)) localStorage.setItem('ogledko-lang', lq); } catch (_) {}
+  window.OG_DEMO = true;
+  const SB = 'https://grjsklkpunjvkdkelkpl.supabase.co';
+  const UID = '00000000-0000-4000-8000-00000000de30';
+  const PH = n => SB + '/storage/v1/object/public/site/home-' + n + '.jpg';
+  const now = new Date();
+  const at = (d, h, m = 0) => { const x = new Date(now); x.setDate(x.getDate() + d); x.setHours(h, m, 0, 0); return x.toISOString(); };
+  const ago = d => new Date(Date.now() - d * 864e5).toISOString();
+  const day = d => at(d, 12).slice(0, 10);
+  const cl = o => Object.assign({ owner_id: UID, phone: '', email: '', source: 'Telegram', hot: false, interest: '', budget: '', payment: '', timing: '', lang: 'BG', notes: '', property_id: null, want_deal: 'Продажба', want_types: [], want_city: 'Варна', want_districts: [], budget_min: null, budget_max: null, rooms_min: null, rooms_max: null, floor_not_first: false, floor_not_last: false, want_constr: [], must: [], updated_at: ago(1), created_at: ago(6) }, o);
+  const pr = o => Object.assign({ owner_id: UID, city: 'Варна', deal: 'Продажба', status: 'Активен', photos: [], features: [], floor: '', rooms: null, construction: 'Тухла', desc_bg: '', desc_ru: '', desc_en: '', checked_at: ago(2), updated_at: ago(3), created_at: ago(20) }, o);
+  const DB = {
+    profiles: [{ id: UID, full_name: 'Иван Петров', agency: 'Имоти Варна', city: 'Варна', phone: '+359 88 123 4567', plan: 'sec', helper: (() => { try { return localStorage.getItem('og-helper-persona') === 'm' ? 'm' : 'f'; } catch (_) { return 'f'; } })(), trial_ends_at: at(6, 12), created_at: ago(1), langs: ['BG', 'RU', 'EN'], handle: 'ivan.petrov', about: 'Брокер във Варна от 2014 г. Апартаменти до морето, работя с купувачи от чужбина.', com_buyer_pct: 3, com_seller_pct: 2, com_rent_pct: 50, notify_on: true, is_admin: false }],
+    clients: [
+      cl({ id: 'c1', name: 'Мария Иванова', stage: 'Оглед', phone: '+359 87 111 2233', hot: true, interest: '2-стаен до морето', budget: 'до 130 000 €', payment: 'Кредит, одобрен', timing: 'До 2 месеца', want_types: ['Двустаен'], want_districts: ['Чайка', 'Бриз'], budget_max: 130000, rooms_min: 2, rooms_max: 2, property_id: 'p1', updated_at: ago(0.1) }),
+      cl({ id: 'c2', name: 'Георги Димитров', stage: 'Квалифициран', phone: '+359 88 222 3344', source: 'imot.bg', interest: 'Студио за инвестиция', budget: '60–75 000 €', payment: 'Собствени средства', timing: 'Веднага', want_types: ['Едностаен'], want_districts: ['Морска градина', 'Център'], budget_min: 60000, budget_max: 75000, property_id: 'p2' }),
+      cl({ id: 'c3', name: 'Анна Смирнова', stage: 'Нов', lang: 'RU', source: 'Сайт', interest: 'Апартамент с изглед към морето', budget: 'до 160 000 €', timing: 'Пролетта', want_types: ['Тристаен'], want_districts: ['Бриз'], budget_max: 160000, rooms_min: 3, updated_at: ago(0.02), created_at: ago(0.02) }),
+      cl({ id: 'c4', name: 'Thomas Weber', stage: 'Преговори', lang: 'EN', source: 'Telegram', hot: true, interest: 'Тристаен в Бриз', budget: '150 000 €', payment: 'Собствени средства', timing: 'Този месец', want_types: ['Тристаен'], want_districts: ['Бриз'], budget_max: 155000, rooms_min: 3, property_id: 'p3', updated_at: ago(0.5) }),
+      cl({ id: 'c5', name: 'Елена Колева', stage: 'Нов', source: 'alo.bg', want_deal: 'Наем', interest: 'Наем, 2-стаен', budget: 'до 600 €/мес', timing: 'От 1-во число', want_types: ['Двустаен'], budget_max: 600, updated_at: ago(0.3), created_at: ago(0.3) }),
+      cl({ id: 'c6', name: 'Николай Стоянов', stage: 'Сделка', source: 'Препоръка', interest: 'Къща в Виница', budget: '210 000 €', updated_at: ago(9), created_at: ago(40) }),
+    ],
+    client_tasks: [
+      { id: 't1', owner_id: UID, client_id: 'c2', text: 'Изпрати подборка от 3 студиа', done: false, due_at: at(0, 12), kind: 'send', auto: false, created_at: ago(1) },
+      { id: 't2', owner_id: UID, client_id: 'c1', text: 'Обади се за решението след огледа', done: false, due_at: at(0, 17), kind: 'call', auto: false, created_at: ago(1) },
+      { id: 't3', owner_id: UID, client_id: 'c4', text: 'Изпрати проект на предварителен договор', done: false, due_at: at(1, 10), kind: 'send', auto: false, created_at: ago(1) },
+      { id: 't4', owner_id: UID, client_id: 'c3', text: 'Отговори за ипотека за чужденци', done: false, due_at: at(-1, 16), kind: 'call', auto: true, created_at: ago(2) },
+    ],
+    showings: [
+      { id: 's1', owner_id: UID, client_id: 'c1', property_id: 'p1', starts_at: at(0, 11), duration_min: 60, status: 'confirmed', place: 'Чайка, бл. 12', created_at: ago(2) },
+      { id: 's2', owner_id: UID, client_id: 'c2', property_id: 'p2', starts_at: at(0, 15, 30), duration_min: 45, status: 'planned', place: 'Морска градина', created_at: ago(1) },
+      { id: 's3', owner_id: UID, client_id: 'c4', property_id: 'p3', starts_at: at(1, 10), duration_min: 60, status: 'confirmed', place: 'Бриз', created_at: ago(1) },
+      { id: 's4', owner_id: UID, client_id: 'c6', property_id: 'p4', starts_at: at(-12, 14), duration_min: 60, status: 'done', place: 'Виница', outcome: 'Хареса', created_at: ago(14) },
+    ],
+    properties: [
+      pr({ id: 'p1', code: 'VA-112', type: 'Двустаен', rooms: 2, district: 'Чайка', price: 118000, area: 64, floor: '3 от 6', photos: [PH(1), PH(2)], features: ['Асансьор', 'Тераса', 'Обзаведен'], share_token: 'demo112', desc_bg: 'Светъл двустаен апартамент на 10 минути пеша от морето, с тераса и асансьор. Обзаведен, готов за нанасяне.' }),
+      pr({ id: 'p2', code: 'VA-097', type: 'Едностаен', rooms: 1, district: 'Морска градина', price: 68000, area: 38, floor: '4 от 5', photos: [PH(3)], features: ['Тераса'], share_token: 'demo097' }),
+      pr({ id: 'p3', code: 'VA-134', type: 'Тристаен', rooms: 3, district: 'Бриз', price: 152000, area: 96, floor: '5 от 7', photos: [PH(4), PH(1)], features: ['Асансьор', 'Гараж', 'Изглед към морето'], share_token: 'demo134', contract: 'Ексклузивен' }),
+      pr({ id: 'p4', code: 'VA-081', type: 'Къща', rooms: 4, district: 'Виница', price: 210000, area: 160, status: 'Продаден', photos: [PH(2)], share_token: 'demo081' }),
+      pr({ id: 'p5', code: 'VA-140', type: 'Двустаен', rooms: 2, district: 'Левски', deal: 'Наем', price: 550, area: 58, floor: '2 от 8', photos: [PH(3), PH(4)], features: ['Обзаведен'], share_token: 'demo140' }),
+    ],
+    deals: [
+      { id: 'd1', owner_id: UID, client_id: 'c4', property_id: 'p3', stage: 'Оферта', price: 150000, com_buyer_pct: 3, com_seller_pct: 2, created_at: ago(2), updated_at: ago(0.5) },
+      { id: 'd2', owner_id: UID, client_id: 'c6', property_id: 'p4', stage: 'Комисиона получена', price: 205000, com_buyer_pct: 3, com_seller_pct: 2, closed_at: ago(9), created_at: ago(30), updated_at: ago(9) },
+    ],
+    conversations: [
+      { id: 'v1', owner_id: UID, client_id: 'c3', title: 'Анна Смирнова · Telegram', channel: 'telegram', chat_id: 1, lang: 'ru', status: 'wait', reason: 'Пита за ипотека за чужденци', last_at: ago(0.02), created_at: ago(0.03) },
+      { id: 'v2', owner_id: UID, client_id: 'c1', title: 'Мария Иванова · Telegram', channel: 'telegram', chat_id: 2, lang: 'bg', status: 'ai', last_at: ago(0.4), created_at: ago(3) },
+      { id: 'v3', owner_id: UID, client_id: 'c5', title: 'Елена Колева · сайт', channel: 'web', chat_id: 3, lang: 'bg', status: 'done', last_at: ago(0.3), created_at: ago(0.3) },
+    ],
+    messages: [
+      { id: 'm1', conversation_id: 'v1', owner_id: UID, role: 'client', text: 'Здравствуйте! Видела трёшку в Бризе с видом на море. Она ещё актуальна?', created_at: ago(0.03) },
+      { id: 'm2', conversation_id: 'v1', owner_id: UID, role: 'ai', text: 'Здравствуйте, Анна! Да, VA-134 в Бризе свободна: 96 м², 5 этаж, вид на море, 152 000 €. Какой бюджет и когда вам удобно посмотреть?', created_at: ago(0.029) },
+      { id: 'm3', conversation_id: 'v1', owner_id: UID, role: 'client', text: 'До 160 000. А иностранцу дадут ипотеку в Болгарии?', created_at: ago(0.025) },
+      { id: 'm4', conversation_id: 'v1', owner_id: UID, role: 'ai', text: 'Хороший вопрос, по ипотеке точно ответит Иван, я передала ему. Пока могу записать вас на просмотр: завтра в 12:00 или в 16:30?', created_at: ago(0.024) },
+      { id: 'm5', conversation_id: 'v2', owner_id: UID, role: 'client', text: 'Здравейте, двустайният в Чайка още ли е свободен? Може ли оглед?', created_at: ago(3) },
+      { id: 'm6', conversation_id: 'v2', owner_id: UID, role: 'ai', text: 'Здравейте, Мария! Да, VA-112 е свободен: 64 м², 3 етаж, 118 000 €. Мога да ви запиша днес в 11:00 или утре в 15:00. Кое ви е удобно?', created_at: ago(2.99) },
+      { id: 'm7', conversation_id: 'v2', owner_id: UID, role: 'client', text: 'Днес в 11 е чудесно.', created_at: ago(2.98) },
+      { id: 'm8', conversation_id: 'v2', owner_id: UID, role: 'ai', text: 'Записах ви за днес в 11:00, Чайка, бл. 12. Иван ще ви чака на входа. Ще ви напомня час преди огледа.', created_at: ago(2.97) },
+      { id: 'm9', conversation_id: 'v3', owner_id: UID, role: 'client', text: 'Търся двустаен под наем до 600 €.', created_at: ago(0.3) },
+      { id: 'm10', conversation_id: 'v3', owner_id: UID, role: 'ai', text: 'Имам двустаен в Левски, 58 м², обзаведен, 550 €/мес. Изпращам ви връзка със снимките.', created_at: ago(0.29) },
+    ],
+    secretary_settings: [{ owner_id: UID, enabled: true, slug: 'demo', tone: 'Приятелски', langs: ['BG', 'RU', 'EN'], ask: [], escalate: [], rules: [], notify_on: true, notify_chat_id: null, digest_hour: 8, sales_model: 'spin' }],
+    secretary_knowledge: [], selections: [], offers: [], property_views: [{ id: 'w1', owner_id: UID, property_id: 'p3', created_at: ago(0.1) }, { id: 'w2', owner_id: UID, property_id: 'p3', created_at: ago(0.05) }],
+    property_prices: [], invoices: [], ai_usage: [],
+  };
+  const SEED = JSON.stringify(DB);
+  // ---- tiny PostgREST: filters eq/neq/in/is/gt/gte/lt/lte/not.is, order, limit ----
+  function cast(v) { if (v === 'null') return null; if (v === 'true') return true; if (v === 'false') return false; return v; }
+  function test(row, col, expr) {
+    const v = row[col]; const i = expr.indexOf('.'); let op = expr.slice(0, i), arg = expr.slice(i + 1);
+    let neg = false; if (op === 'not') { neg = true; const j = arg.indexOf('.'); op = arg.slice(0, j); arg = arg.slice(j + 1); }
+    let r;
+    if (op === 'eq') r = String(v) === arg; else if (op === 'neq') r = String(v) !== arg;
+    else if (op === 'is') r = (v ?? null) === cast(arg);
+    else if (op === 'in') { const list = arg.replace(/^\(|\)$/g, '').split(',').map(s => s.replace(/^"|"$/g, '')); r = list.includes(String(v)); }
+    else if (op === 'gt') r = v != null && v > arg; else if (op === 'gte') r = v != null && v >= arg;
+    else if (op === 'lt') r = v != null && v < arg; else if (op === 'lte') r = v != null && v <= arg;
+    else if (op === 'cs') r = Array.isArray(v) && arg.replace(/[{}]/g, '').split(',').every(x => v.includes(x));
+    else r = true;
+    return neg ? !r : r;
+  }
+  function pick(rows, sp) {
+    let out = rows.slice();
+    for (const [k, val] of sp) {
+      if (['select', 'order', 'limit', 'offset', 'on_conflict', 'columns'].includes(k)) continue;
+      if (k === 'or') continue;
+      out = out.filter(r => test(r, k, val));
+    }
+    const ord = sp.get('order');
+    if (ord) { const parts = ord.split(',').map(o => o.split('.')); out.sort((a, b) => { for (const [c, dir] of parts) { const x = a[c], y = b[c]; if (x === y) continue; const s = (x == null ? 1 : y == null ? -1 : x < y ? -1 : 1); return dir === 'desc' ? -s : s; } return 0; }); }
+    const lim = +sp.get('limit'); if (lim) out = out.slice(+(sp.get('offset') || 0), +(sp.get('offset') || 0) + lim);
+    return out;
+  }
+  const uid = () => 'n' + Math.random().toString(36).slice(2, 10);
+  const J = (body, status = 200, headers = {}) => new Response(body === undefined ? null : JSON.stringify(body), { status, headers: Object.assign({ 'content-type': 'application/json' }, headers) });
+  const realFetch = window.fetch.bind(window);
+  let helperN = 0;
+  async function api(url, init) {
+    const u = new URL(url), m = (init.method || 'GET').toUpperCase(), H = new Headers(init.headers || {});
+    const acc = H.get('accept') || '', prefer = H.get('prefer') || '';
+    const body = init.body ? (() => { try { return JSON.parse(init.body); } catch (_) { return {}; } })() : {};
+    const p = u.pathname;
+    if (p.startsWith('/auth/v1/')) { if (p.endsWith('/user')) return J({ id: UID, email: 'demo@ogledko.bg', aud: 'authenticated', role: 'authenticated' }); return J({}, 204); }
+    if (p.startsWith('/storage/v1/')) return J({ Key: 'demo', path: 'demo' });
+    if (p.startsWith('/functions/v1/')) return fn(body);
+    if (p.startsWith('/rest/v1/rpc/')) {
+      const r = p.split('/').pop();
+      if (r === 'my_invites') return J([]);
+      if (r === 'handle_free') return J(true);
+      if (r === 'find_brokers') return J([]);
+      return J(null);
+    }
+    const t = p.split('/').pop(); if (!DB[t]) DB[t] = [];
+    const rows = DB[t], sp = u.searchParams, single = acc.includes('vnd.pgrst.object');
+    const count = prefer.includes('count=exact') ? { 'content-range': '0-0/' + pick(rows, sp).length } : {};
+    if (m === 'GET' || m === 'HEAD') { const r = pick(rows, sp); if (m === 'HEAD') return new Response(null, { status: 200, headers: count }); return single ? (r[0] ? J(r[0]) : J({ message: 'none' }, 406)) : J(r, 200, count); }
+    if (m === 'POST') {
+      const list = (Array.isArray(body) ? body : [body]).map(o => {
+        const key = o.id ? 'id' : (t === 'profiles' || t === 'secretary_settings') ? (t === 'profiles' ? 'id' : 'owner_id') : null;
+        const ex = key && rows.find(r => r[key] === o[key] || (t === 'secretary_settings' && r.owner_id === UID));
+        if (ex && (prefer.includes('merge-duplicates') || t === 'profiles' || t === 'secretary_settings')) return Object.assign(ex, o, { updated_at: new Date().toISOString() });
+        const n = Object.assign({ id: uid(), owner_id: UID, created_at: new Date().toISOString(), updated_at: new Date().toISOString() }, o);
+        if (t === 'showings') n.status = n.status || 'planned';
+        if (t === 'properties') { n.photos = n.photos || []; n.features = n.features || []; }
+        if (t === 'clients') ['want_types', 'want_districts', 'want_constr', 'must'].forEach(k => n[k] = n[k] || []);
+        rows.push(n); return n;
+      });
+      return single ? J(list[0], 201) : J(list, 201);
+    }
+    if (m === 'PATCH') { const r = pick(rows, sp); r.forEach(x => Object.assign(x, body, { updated_at: new Date().toISOString() })); return single ? J(r[0] || null) : J(r); }
+    if (m === 'DELETE') { const r = pick(rows, sp); DB[t] = rows.filter(x => !r.includes(x)); return single ? J(r[0] || null) : J(r); }
+    return J([]);
+  }
+  async function fn(b) {
+    const L = (localStorage.getItem('ogledko-lang') || 'bg');
+    if (b.action === 'helper') {
+      try {
+        const r = await realFetch(SB + '/functions/v1/telegram?pub=1', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(Object.assign({}, b, { act: 'demo_helper', v: visitor() })) });
+        const j = await r.json();
+        if (j && j.reply && !j.error) { helperN++; if (helperN % 2 === 0 || /7\s*(дн|дни|days)|бесплат|безплат|free/i.test(j.reply)) j.cta = 'signup'; }
+        return J(j);
+      } catch (e) { return J({ error: 'offline' }); }
+    }
+    if (b.action === 'describe') return J({ bg: 'Светъл апартамент в търсен квартал, близо до морето и градския транспорт. Разпределението е удобно, а терасата гледа на юг.', ru: 'Светлая квартира в востребованном районе, рядом с морем и транспортом. Удобная планировка, терраса на юг.', en: 'A bright apartment in a sought-after area, close to the sea and public transport. Practical layout and a south-facing terrace.' });
+    if (b.action === 'translate_about') return J({ src: L, bg: b.text, ru: b.text, en: b.text });
+    if (b.action === 'test_secretary') return J({ reply: L === 'ru' ? 'В демо секретарь не подключён. Зарегистрируйтесь: 7 дней бесплатно, и проверьте его на своих объектах.' : L === 'en' ? 'The secretary is not connected in the demo. Start your 7 free days to test it on your own listings.' : 'В демото секретарят не е свързан. Започнете 7 безплатни дни и го пробвайте с вашите имоти.' });
+    if (b.action === 'push_prop') return J({ sent: [] });
+    return J({ ok: true });
+  }
+  function visitor() { try { let v = localStorage.getItem('og-hv'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('og-hv', v); } return v; } catch (_) { return ''; } }
+  window.fetch = function (input, init) {
+    const url = typeof input === 'string' ? input : input.url;
+    if (url && url.startsWith(SB) && !/[?&]pub=1/.test(url) && !url.includes('/storage/v1/object/public/')) {
+      const i = Object.assign({}, init || {});
+      if (typeof input !== 'string' && !init) { i.method = input.method; i.headers = input.headers; }
+      return api(url, i);
+    }
+    return realFetch(input, init);
+  };
+  // Session for supabase-js, kept in memory only (a real signed-in session in this browser is not touched)
+  const sess = { access_token: 'demo', refresh_token: 'demo', token_type: 'bearer', expires_in: 864000, expires_at: Math.floor(Date.now() / 1000) + 864000, user: { id: UID, email: 'demo@ogledko.bg', aud: 'authenticated', role: 'authenticated' } };
+  const mem = {}; mem['sb-grjsklkpunjvkdkelkpl-auth-token'] = JSON.stringify(sess);
+  window.OG_DEMO_STORAGE = { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; }, removeItem: k => { delete mem[k]; } };
+  window.OG_DEMO_RESET = () => { const d = JSON.parse(SEED); Object.keys(DB).forEach(k => delete DB[k]); Object.assign(DB, d); };
+  // Fresh demo each visit: Рада greets and offers the tour
+  try {
+    if (!sessionStorage.getItem('og-demo-greet')) {
+      sessionStorage.setItem('og-demo-greet', '1');
+      localStorage.removeItem('og-helper-tip-' + UID);
+      const L = (localStorage.getItem('ogledko-lang') || (navigator.language || '').slice(0, 2));
+      const G = {
+        ru: { t: 'Добро пожаловать в демо-кабинет Огледко! Это кабинет брокера Ивана: клиенты, показы и объекты здесь примерные, можно смело нажимать всё.\n\nЗа минуту покажу главное:\n\n- **Секретарь** отвечает клиентам за вас\n- **Клиенты** сами попадают в CRM\n- **Показы** записываются в ваши свободные часы\n\nНажмите «Показать на экране» или спросите меня о чём угодно.', s: ['Здесь переписки секретаря с клиентами. Анна ждёт вашего ответа про ипотеку.', 'Клиенты попадают сюда сами, с бюджетом и тем, что ищут.', 'Показы на сегодня и завтра, без накладок.', 'Объекты: фото, описание от ИИ, PDF и живая ссылка для клиента.'] },
+        en: { t: 'Welcome to the Ogledko demo cabinet! This is broker Ivan’s cabinet: the clients, viewings and properties are sample data, so feel free to click everything.\n\nIn one minute I’ll show you the essentials:\n\n- **Secretary** answers clients for you\n- **Clients** land in the CRM by themselves\n- **Viewings** are booked in your free hours\n\nTap “Show me on screen” or ask me anything.', s: ['Here are the secretary’s chats with clients. Anna is waiting for your answer about a mortgage.', 'Clients appear here by themselves, with budget and what they look for.', 'Today’s and tomorrow’s viewings, no overlaps.', 'Properties: photos, AI description, PDF and a live link for the client.'] },
+        bg: { t: 'Добре дошли в демо кабинета на Огледко! Това е кабинетът на брокера Иван: клиентите, огледите и имотите са примерни, натискайте спокойно.\n\nЗа минута ще ви покажа най-важното:\n\n- **Секретарят** отговаря на клиентите вместо вас\n- **Клиентите** сами влизат в CRM\n- **Огледите** се записват в свободните ви часове\n\nНатиснете „Покажи на екрана“ или ме попитайте каквото искате.', s: ['Тук са разговорите на секретаря с клиенти. Анна чака вашия отговор за ипотеката.', 'Клиентите влизат тук сами, с бюджет и какво търсят.', 'Огледите за днес и утре, без застъпване.', 'Имоти: снимки, описание от ИИ, PDF и жива връзка за клиента.'] },
+      }[L] || null;
+      const g = G || { t: '', s: [] };
+      const tg = ['nav_sec', 'nav_cli', 'nav_cal', 'nav_obj'];
+      localStorage.setItem('og-helper-' + UID, JSON.stringify(g.t ? [{ role: 'ai', text: g.t, local: 1, steps: g.s.map((x, i) => ({ target: tg[i], text: x })), cta: 'signup' }] : []));
+      window.OG_DEMO_OPEN = true;
+    }
+  } catch (_) {}
+  // Banner on top of the app
+  const T = s => (window.OG_T ? OG_T(s) : s);
+  addEventListener('DOMContentLoaded', () => {
+    const st = document.createElement('style');
+    st.textContent = '#ogdemo{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;padding:8px 14px;background:var(--brand-fill,#c8102e);color:var(--on-brand,#fff);font:600 13.5px var(--font-text,system-ui)}#ogdemo a{color:inherit}#ogdemo .go{background:#fff;color:var(--brand-strong,#9e0c24);border-radius:999px;padding:6px 14px;text-decoration:none;font-weight:700;white-space:nowrap}#ogdemo .x{opacity:.85;font-weight:500;text-decoration:underline;white-space:nowrap}';
+    document.head.appendChild(st);
+    const b = document.createElement('div'); b.id = 'ogdemo';
+    b.innerHTML = '<span>' + T('Демо: примерни данни, нищо не се запазва.') + '</span><a class="go" href="/login/" data-demo-out>' + T('Започни 7 дни безплатно') + '</a><a class="x" href="/" data-demo-out>' + T('Към сайта') + '</a>';
+    document.body.prepend(b);
+    b.addEventListener('click', e => { if (e.target.closest('[data-demo-out]')) { try { sessionStorage.removeItem('og-demo'); sessionStorage.removeItem('og-demo-greet'); } catch (_) {} } });
+  });
+})();

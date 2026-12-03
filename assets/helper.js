@@ -192,7 +192,7 @@ ${SR ? `<button type="button" class="rb mic" data-hmic aria-label="${T('Глас
     if (a.type === 'add_showing') { r.push(['Клиент', app.cliName(a.client_id)]); if (a.property_id) r.push(['Имот', app.propName(a.property_id)]); r.push(['Кога', app.fmtWhen(a.when)]); if (a.place) r.push(['Място', a.place]); }
     return r;
   }
-  const CTA = { signup: ['Започни 7 дни безплатно', '/login/'], demo: ['Виж демото', '/demo/'], pricing: ['Виж цените', '#ceni'], features: ['Виж възможностите', '#vazmozhnosti'] };
+  const CTA = { signup: ['Започни 7 дни безплатно', '/login/'], demo: ['Виж демото', '/app/?demo'], pricing: ['Виж цените', '#ceni'], features: ['Виж възможностите', '#vazmozhnosti'] };
   const ATITLE = { add_client: 'Да добавя ли клиент?', add_task: 'Да добавя ли задача?', add_showing: 'Да запиша ли оглед?' };
   // Light formatting for AI replies: paragraphs (blank line), "- " bullets, **bold**. Escaped first, so no HTML from the model.
   function rich(t) {
