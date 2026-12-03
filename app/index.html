@@ -273,6 +273,7 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 .bprev .bln{display:flex;gap:5px;margin:10px 0 0}.bprev .bln b{font-size:11px;background:var(--brand-soft);color:var(--brand-strong);border-radius:6px;padding:2px 7px}.bprev .bab{margin-top:8px;font-size:14px;white-space:pre-line}
 .bprev .bms{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:6px;margin-top:12px}.bprev .bms span{display:flex;flex-direction:column;align-items:center;border-radius:12px;padding:8px 4px;font-size:12px;font-weight:700;color:#fff}.bprev .bms i{font-style:normal;font-size:16px}
 .bprev .m-call{background:var(--ink);color:var(--bg)!important}.bprev .m-wa{background:#1fa855}.bprev .m-vb{background:var(--viber)}.bprev .m-tg{background:#1f8fc7}.bprev .m-mail{background:var(--surface-2);color:var(--ink)!important;box-shadow:inset 0 0 0 1.5px var(--line)}
+.nt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.nt .hsel{display:inline-block;width:auto;min-height:32px;padding:2px 6px;margin:0 2px}.dim{opacity:.45;pointer-events:none}
 .peer{display:flex;gap:12px;align-items:flex-start;padding:12px 0 0;margin-top:12px;border-top:1px solid var(--line)}.pacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}.pacts .btn,.pacts button{min-height:32px;padding:4px 10px;font-size:13px}
 </style>
 <div id="print"></div>
@@ -918,7 +919,7 @@ const PLANS=[
  {k:'free',n:'Безплатен',p:'€0',f:['До 10 имота','PDF презентация и лист за оглед','Базова CRM']},
  {k:'start',n:'Старт',p:'€15',f:['Всичко от безплатния','Имоти без лимит','Публикуване в порталите','ИИ пише и превежда описанията']},
  {k:'sec',n:'ИИ секретар',p:'€39',f:['Всичко от «Старт»','Telegram бот, по-късно WhatsApp','Отговор до клиента до минута, на неговия език','Записване за оглед, CRM се попълва сама'],tag:'7 дни безплатно'},
- {k:'ag',n:'Агенция',p:'от €29',per:'на брокер',f:['Секретар за целия екип','Разпределяне на клиенти','Отчети за ръководителя'],soon:1}];
+ {k:'ag',n:'Агенция',p:'от €29',per:'на брокер',f:['Секретар за всеки брокер в екипа','Общи имоти, клиентите по агенти','Ръководителят вижда сделките и анализа','Покана по връзка или по @ник'],team:1}];
 const ME={inv:null,ai:null,del:false};
 const PAY=window.OGLEDKO_PAY||{};
 const dfull=d=>new Date(d).toLocaleDateString(OG_LOC,{day:'numeric',month:'long',year:'numeric'});
@@ -964,6 +965,8 @@ function cardTab(){const n=pDone(),pc=Math.round(n/PCHK.length*100),miss=PCHK.fi
   <textarea id="e_about" maxlength="600" placeholder="Напр.: 12 години на пазара във Варна. Помагам на чужденци да купят без риск: проверка на документи, нотариус, ЛНЧ.">${esc(prof.about)}</textarea>
   <div class="s" style="margin:4px 0 12px">Показва се на клиента точно както е написано. Секретарят също го чете.</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" id="e_save">Запази</button><button type="button" class="sec" data-bprev>👁 Как ви виждат клиентите</button></div><div class="msg" id="e_msg"></div></form>
+ <h3>Вашата страница</h3><div class="card">${prof.handle?`<div class="s" style="margin:0 0 10px">Визитката и всички активни обяви на една страница. Сложете връзката в Instagram, Facebook, Viber или на визитката си.</div>
+  <div class="row" style="gap:8px"><input readonly value="${esc(bpageUrl())}" data-noi18n style="flex:1;font-size:13px"><button class="sec" data-bcopy>Копирай</button></div><div class="s" style="margin-top:8px"><a href="${esc(bpageUrl())}" target="_blank" rel="noopener">Отвори страницата</a></div>`:'<div class="s">Изберете ник по-горе и запазете: ще получите своя страница ogledko.vercel.app/b/ник с визитката и всички обяви.</div>'}</div>
  ${ME.prev?`<h3>Как ви виждат клиентите</h3>${brokerPreview()}<div class="s">Така изглежда карта „Вашият брокер“ на страницата на имота и в подборката. Същите данни отиват на 4-та страница на PDF.</div>`:''}`}
 const hopt=(sel,from,to)=>Array.from({length:to-from+1},(_,i)=>from+i).map(h=>`<option value="${h}" ${h===sel?'selected':''}>${String(h).padStart(2,'0')}:00</option>`).join('');
 function workTab(){const wh=WH(),pct=x=>x==null?'':String(x).replace('.',',');
@@ -982,12 +985,34 @@ function workTab(){const wh=WH(),pct=x=>x==null?'':String(x).replace('.',',');
   <label class="chk"><input type="checkbox" id="k_tell" ${prof.com_tell?'checked':''}> Секретарят може да казва комисионата на клиента, ако пита</label>
   <div class="s" style="margin:0 0 12px">Попълва се сама в новите имоти и сделки. Вече въведените не се променят.</div>
   <button class="pri" id="k_save">Запази</button><div class="msg" id="k_msg"></div></form>`}
+const NK=[['new_client','Нов клиент от секретаря или от сайта'],['booking','Записан оглед'],['chat','Клиент пише или чака вас'],['views','Клиент отвори връзка или подборка'],['reminders','Напомняния за задачи'],['match','Нов имот пасва на клиенти'],['digest','Сутрешна сводка']];
+function notifBox(){const st=SEC.set||{};const k=st.notify_kinds||{};const on=x=>k[x]!==false;const q=st.quiet_from!=null&&st.quiet_to!=null;
+ const hsel=(id,v)=>`<select id="${id}" class="hsel">${Array.from({length:24},(_,h)=>`<option value="${h}" ${h===v?'selected':''}>${String(h).padStart(2,'0')}:00</option>`).join('')}</select>`;
+ if(!st.notify_chat_id)return `<h3 id="pnot">Известия в Telegram</h3><div class="card"><div class="s" style="margin:0 0 10px">Известията още не са включени. Включете ги от екрана „Днес“: отваряте връзката към бота и натискате „Старт“.</div><button class="sec" data-t="home">Към „Днес“</button></div>`;
+ return `<h3 id="pnot">Известия в Telegram</h3><form class="card" id="pntf">
+  <div class="nt"><b>Всички известия</b><button type="button" class="sw ${st.notify_on?'on':''}" data-nall aria-pressed="${!!st.notify_on}" aria-label="Всички известия"></button></div>
+  <div class="${st.notify_on?'':'dim'}">${NK.map(([x,l])=>`<div class="nt"><span>${l}${x==='digest'?` ${hsel('n_dh',st.digest_hour??8)}`:''}</span><button type="button" class="sw ${on(x)?'on':''}" data-nk="${x}" aria-pressed="${on(x)}" aria-label="${l}"></button></div>`).join('')}
+  <div class="nt"><span>Тихи часове${q?` ${hsel('n_qf',st.quiet_from)}–${hsel('n_qt',st.quiet_to)}`:''}</span><button type="button" class="sw ${q?'on':''}" data-nq aria-pressed="${q}" aria-label="Тихи часове"></button></div>
+  <div class="s" style="margin:6px 0 12px">В тихите часове известията се събират и идват наведнъж след тях. За отворени връзки не ви будим изобщо.</div></div>
+  <button class="pri" id="n_save">Запази</button><div class="msg" id="n_msg"></div></form>`}
+const NS=()=>{const st=SEC.set;const v=id=>$(id)?+$(id).value:null;if($('n_dh'))st.digest_hour=v('n_dh');if($('n_qf')){st.quiet_from=v('n_qf');st.quiet_to=v('n_qt')}};
+document.addEventListener('click',e=>{if(tab!=='me'||!SEC.set)return;const t=e.target;let b;
+ if(t.closest('[data-nall]')){NS();SEC.set.notify_on=!SEC.set.notify_on;meRender();return}
+ if(b=t.closest('[data-nk]')){NS();const k={...(SEC.set.notify_kinds||{})};k[b.dataset.nk]=k[b.dataset.nk]===false;SEC.set.notify_kinds=k;meRender();return}
+ if(t.closest('[data-nq]')){NS();const q=SEC.set.quiet_from!=null&&SEC.set.quiet_to!=null;SEC.set.quiet_from=q?null:22;SEC.set.quiet_to=q?null:8;meRender();return}
+ if(t.closest('[data-agfocus]')){setTimeout(()=>{const i=$('ag_name');if(i){i.scrollIntoView({block:'center'});i.focus()}},250)}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='pntf')return;e.preventDefault();NS();const st=SEC.set;
+ const upd={notify_on:st.notify_on,notify_kinds:st.notify_kinds||{},digest_hour:st.digest_hour??8,quiet_from:st.quiet_from??null,quiet_to:st.quiet_to??null};
+ if(upd.quiet_from!=null&&upd.quiet_from===upd.quiet_to){$('n_msg').className='msg err';$('n_msg').textContent='Началото и краят на тихите часове трябва да са различни.';return}
+ $('n_save').disabled=true;const {error}=await sb.from('secretary_settings').update(upd).eq('owner_id',user.id);$('n_save').disabled=false;
+ if(error){$('n_msg').className='msg err';$('n_msg').textContent='Грешка: '+error.message;return}$('n_msg').className='msg';$('n_msg').textContent='Запазено.'});
+const bpageUrl=()=>prof.handle?location.origin+'/b/'+prof.handle+'/':'';
 const PEER={q:'',res:null};
 function peersBox(){const r=PEER.res;
  return `<h3>Колеги в Огледко</h3><div class="card"><div class="s" style="margin:0 0 10px">Намерете брокер по ник, за да се свържете с него${AG.st&&isLead()?' или да го поканите в агенцията':''}.</div>
   <form class="row" id="peerf" style="gap:8px"><div class="nick" style="flex:1"><span>@</span><input id="peer_q" value="${esc(PEER.q)}" placeholder="ник" autocapitalize="off" autocomplete="off" spellcheck="false" data-noi18n></div><button class="sec">Намери</button></form>
   ${r===null?'':r.length?r.map(x=>{const ph=digitsP(x.phone),wa=digitsP(x.wa).replace(/^\+/,''),tg=String(x.tg||'').replace(/^@/,'');
-   return `<div class="peer"><span class="bav" ${x.photo?`style="background-image:url('${esc(bpub(x.photo))}')"`:''}>${x.photo?'':esc(ini(x.name||'?'))}</span><div style="flex:1;min-width:0"><b data-noi18n>${esc(x.name||'')}</b> <span class="s" data-noi18n>@${esc(x.handle)}</span><div class="s ell" data-noi18n>${esc([x.agency,x.city,(x.langs||[]).join(' ')].filter(Boolean).join(' · '))}</div>
+   return `<div class="peer"><span class="bav" ${x.photo?`style="background-image:url('${esc(bpub(x.photo))}')"`:''}>${x.photo?'':esc(ini(x.name||'?'))}</span><div style="flex:1;min-width:0"><b data-noi18n>${esc(x.name||'')}</b> <a class="s" data-noi18n href="/b/${esc(x.handle)}/" target="_blank" rel="noopener">@${esc(x.handle)}</a><div class="s ell" data-noi18n>${esc([x.agency,x.city,(x.langs||[]).join(' ')].filter(Boolean).join(' · '))}</div>
     <div class="pacts">${ph?`<a class="btn sec sm" href="tel:${esc(ph)}">📞</a>`:''}${wa?`<a class="btn sec sm" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`:''}${tg?`<a class="btn sec sm" href="https://t.me/${esc(tg)}" target="_blank" rel="noopener">Telegram</a>`:''}${x.same?'<span class="chip ok">в агенцията</span>':AG.st&&isLead()&&AG.st.invite_code&&x.id!==user.id?`<button class="sec sm" data-peerinv="${esc(x.name||x.handle)}">Покани</button>`:''}</div></div></div>`}).join(''):'<div class="s" style="margin-top:10px">Никого не намерихме с този ник.</div>'}</div>`}
 async function upBroker(kind,file){if(!file||!file.type.startsWith('image/'))return;const png=kind==='logo'&&file.type==='image/png';
  let blob;try{const img=await createImageBitmap(file);const max=kind==='photo'?640:400;let sx=0,sy=0,sw=img.width,sh=img.height;
@@ -1020,7 +1045,8 @@ document.addEventListener('input',e=>{if(e.target.id==='e_handle'){const i=e.tar
  if(v.length<3){m.className='s';m.textContent='Поне 3 знака.';return}
  ME.ht=setTimeout(async()=>{const {data}=await sb.rpc('handle_free',{p_handle:v});if($('e_handle')?.value!==v)return;m.className='s '+(data?'okt':'errt');m.textContent=data?'@'+v+' е свободен':'@'+v+' вече е зает'},350)}});
 document.addEventListener('click',async e=>{if(tab!=='me')return;const t=e.target;let b;
- if(b=t.closest('[data-mt]')){ME.t=b.dataset.mt;ME.prev=false;meRender();return}
+ if(b=t.closest('[data-mt]')){ME.t=b.dataset.mt;ME.prev=false;meRender();scrollTo(0,0);return}
+ if(t.closest('[data-bcopy]')){navigator.clipboard.writeText(bpageUrl()).then(()=>toast('Връзката е копирана'),()=>toast('Браузърът не позволи копиране'));return}
  if(b=t.closest('[data-plang]')){b.classList.toggle('on');return}
  if(b=t.closest('[data-same]')){$(b.dataset.same).value=$('e_phone').value;return}
  if(t.closest('[data-bprev]')){ME.prev=!ME.prev;const v=peVals();meRender();peFill(v);if(ME.prev)setTimeout(()=>document.querySelector('.bprev')?.scrollIntoView({behavior:'smooth',block:'center'}),50);return}
@@ -1031,9 +1057,9 @@ async function loadMe(){const ms=new Date();ms.setDate(1);ms.setHours(0,0,0,0);
  const [inv,ai]=await Promise.all([sb.from('invoices').select('*').order('issued_at',{ascending:false}),sb.from('messages').select('id',{count:'exact',head:true}).eq('role','ai').gte('created_at',ms.toISOString())]);
  ME.inv=inv.error?[]:inv.data;ME.ai=ai.count||0}
 async function meRender(){const m=$('main');
- if(ME.inv===null||needData()){m.innerHTML='<h1>Профил</h1><p class="mute">Зареждане…</p>';await Promise.all([ensureData(),ME.inv===null?loadMe():null]);if(tab!=='me')return}
+ if(ME.inv===null||needData()||(ME.t==='work'&&SEC.set===null)){m.innerHTML='<h1>Профил</h1><p class="mute">Зареждане…</p>';await Promise.all([ensureData(),ME.inv===null?loadMe():null,ME.t==='work'&&SEC.set===null?loadSec():null]);if(tab!=='me')return}
  const ps=planState(),cur=PLANS.find(x=>x.k===ps.k)||PLANS[0];
- const btn=x=>{if(x.soon)return '<span class="soon">скоро</span>';if(x.k===ps.k)return '<span class="chip n">Текущ</span>';
+ const btn=x=>{if(x.soon)return '<span class="soon">скоро</span>';if(x.team&&x.k!==ps.k)return AG.st?`<button class="sec" data-mt="work" style="width:100%">Вашата агенция · ${AG.st.members.length}</button>`:`<button class="pri" data-mt="work" data-agfocus style="width:100%">Създай агенция</button>`;if(x.k===ps.k)return '<span class="chip n">Текущ</span>';
   if(x.k==='free')return '';
   if(x.k==='sec'&&!prof.trial_ends_at)return `<button class="pri" data-trial style="width:100%">Започни 7 дни безплатно</button>`;
   return PAY[x.k]?`<a class="btn pri" style="width:100%" href="${PAY[x.k]}?client_reference_id=${user.id}&prefilled_email=${encodeURIComponent(user.email)}" target="_blank" rel="noopener">Плати ${x.p} на месец</a>`:`<button class="sec" data-paysoon style="width:100%">Плати ${x.p} на месец</button>`};
@@ -1042,7 +1068,7 @@ async function meRender(){const m=$('main');
  <div class="filt mtabs">${tabs.map(([k,l])=>`<button class="${T===k?'on':''}" data-mt="${k}">${l}</button>`).join('')}</div>`;
  let html='';
  if(T==='card')html=cardTab();
- else if(T==='work')html=workTab()+agBox()+peersBox();
+ else if(T==='work')html=workTab()+notifBox()+agBox()+peersBox();
  else if(T==='plan')html=`
   <h3 style="margin-top:0">Вашият план</h3>
   <div class="card"><div class="row"><span class="t" style="font-size:19px">${esc(cur.n)}</span><b class="price">${cur.p}${cur.k==='free'?'':'/мес.'}</b></div>
@@ -1107,7 +1133,7 @@ async function homeRender(){const m=$('main');
  const open=Object.values(C.tasks).flat().filter(t=>!t.done);
  const wait=(SEC.conv||[]).filter(c=>c.status==='wait'),dayAgo=Date.now()-864e5,fresh=C.list.filter(c=>new Date(c.created_at)>dayAgo),st=SEC.set||{};
  const nlink=BOT&&st.notify_token?`https://t.me/${BOT}?start=n_${st.notify_token}`:'';
- const notif=st.notify_chat_id?`<div class="card"><div class="row"><b>Известия в Telegram</b><span class="chip ${st.notify_on?'ok':'n'}">${st.notify_on?'Включени':'Изключени'}</span></div><div class="s" style="margin:6px 0 10px">Нов клиент, разговор, който чака вас, записан оглед, и сводка всяка сутрин в 8:00.</div><button class="sec" data-ntoggle style="min-height:36px;padding:6px 12px">${st.notify_on?'Изключи':'Включи'}</button></div>`
+ const notif=st.notify_chat_id?`<div class="card"><div class="row"><b>Известия в Telegram</b><span class="chip ${st.notify_on?'ok':'n'}">${st.notify_on?'Включени':'Изключени'}</span></div><div class="s" style="margin:6px 0 10px">Нов клиент, разговор, който чака вас, записан оглед, и сводка всяка сутрин в ${String(st.digest_hour??8).padStart(2,'0')}:00.</div><button class="sec" data-ntoggle style="min-height:36px;padding:6px 12px">${st.notify_on?'Изключи':'Включи'}</button> <button class="link" data-nset style="margin-left:8px">Настройки</button></div>`
   :nlink?`<div class="card"><b>Известия в Telegram</b><div class="s" style="margin:6px 0 10px">Секретарят ще ви пише, когато клиент чака вас или е записан оглед, а всяка сутрин в 8:00 ще идва сводка за деня. Отворете връзката от телефона и натиснете „Старт“.</div><a class="btn pri" href="${nlink}" target="_blank" rel="noopener">Включи известия</a> <button class="sec" data-nrefresh style="min-height:36px;padding:6px 12px;margin-left:6px">Включих ги</button></div>`:'';
  const step=(done,txt,t,soon)=>`<div class="step ${done?'done':''}" ${t&&!done?`data-t="${t}" style="cursor:pointer"`:''}><span class="dot">${done?'✓':''}</span>${txt}${soon?'<span class="soon">скоро</span>':''}</div>`;
  m.innerHTML=`<h1>Здравейте, ${esc(prof.full_name.split(' ')[0])}</h1><p class="mute" style="margin:0 0 20px;text-transform:capitalize">${esc(dlong(now))}</p>
@@ -1129,6 +1155,7 @@ document.addEventListener('click',e=>{if(tab!=='home')return;const t=e.target;le
  if(b=t.closest('[data-gocli]')){C.open=b.dataset.gocli;C.edit=null;tab='cli';render();scrollTo(0,0);return}
  if(b=t.closest('[data-gocv]')){SEC.open=b.dataset.gocv;tab='sec';render();scrollTo(0,0);return}
  if(t.closest('[data-nrefresh]')){SEC.set=null;homeRender();return}
+ if(t.closest('[data-nset]')){ME.t='work';tab='me';render();setTimeout(()=>$('pnot')?.scrollIntoView({block:'start'}),300);return}
  if(t.closest('[data-ntoggle]')){const on=!SEC.set.notify_on;SEC.set.notify_on=on;homeRender();sb.from('secretary_settings').update({notify_on:on}).eq('owner_id',user.id).then(({error})=>{if(error){SEC.set.notify_on=!on;homeRender();toast('Грешка: '+error.message)}else toast(on?'Известията са включени':'Известията са изключени')})}});
 
 // ---------- Agency and roles (CRM stage 8): owner/manager see everything, agents see agency properties and their own clients ----------
