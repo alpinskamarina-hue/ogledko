@@ -7,7 +7,12 @@ import Anthropic from "npm:@anthropic-ai/sdk";
 const TG = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
 // Chat replies run on the fast, low-cost model; property descriptions (rare, sales copy) on the stronger one.
 const MODEL = Deno.env.get("ANTHROPIC_MODEL") ?? "claude-haiku-5-5";
-const MODEL_DESCRIBE = Deno.env.get("ANTHROPIC_MODEL_DESCRIBE") ?? "claude-opus-5-5";
+const MODEL_DESCRIBE = Deno.env.get("ANTHROPIC_MODEL_DESCRIBE") ?? "claude-sonnet-5-5";
+// Per-task models (each can be overridden by a secret): selling to people gets the stronger model, simple in-app tasks the cheap one.
+const MODEL_CHAT = Deno.env.get("ANTHROPIC_MODEL_CHAT") ?? "claude-sonnet-5-5";       // secretary answering the broker's clients + test chat
+const MODEL_LANDING = Deno.env.get("ANTHROPIC_MODEL_LANDING") ?? "claude-sonnet-5-5"; // Рада/Радо selling on the landing page
+const MODEL_HELPER = Deno.env.get("ANTHROPIC_MODEL_HELPER") ?? MODEL;                 // Рада/Радо inside the cabinet
+const MODEL_TRANSLATE = Deno.env.get("ANTHROPIC_MODEL_TRANSLATE") ?? MODEL;           // "about me" translation
 // USD per million tokens [input, output], used for the admin cost estimate.
 const PRICE: Record<string, [number, number]> = { "claude-haiku-5-5": [0.1, 0.5], "claude-sonnet-5-5": [2, 10], "claude-sonnet-5": [2, 10], "claude-opus-5-5": [4, 20], "claude-opus-5": [5, 25], "claude-opus-4-8": [5, 25] };
 async function logUsage(owner: string | null, kind: string, res: any) {
@@ -242,9 +247,9 @@ ${blist}
   if (msgs[msgs.length - 1].role !== "user") msgs.push({ role: "user", content: "(клиентът чака отговор)" });
 
   const res: any = await ai.beta.messages.create({
-    model: MODEL,
+    model: MODEL_CHAT,
     max_tokens: 4000,
-    ...fb(MODEL),
+    ...fb(MODEL_CHAT),
     output_config: { effort: "low", format: { type: "json_schema", schema: OUT } },
     system,
     messages: msgs,
@@ -589,7 +594,7 @@ ANSWER FORMAT (JSON):
 DATA (the broker's own records and the screen they are on):
 ${ctx}`;
   const res: any = await ai.beta.messages.create({
-    model: MODEL, max_tokens: 1500, ...fb(MODEL),
+    model: MODEL_HELPER, max_tokens: 1500, ...fb(MODEL_HELPER),
     output_config: { effort: "low", format: { type: "json_schema", schema: H_SCHEMA } },
     system, messages: msgs,
   } as any);
@@ -627,8 +632,8 @@ async function brokerSend(req: Request) {
     const text = String(b.text ?? "").trim().slice(0, 600);
     if (!text) return json({ error: "empty" }, 400);
     const res: any = await ai.beta.messages.create({
-      model: MODEL, max_tokens: 2000,
-      ...fb(MODEL),
+      model: MODEL_TRANSLATE, max_tokens: 2000,
+      ...fb(MODEL_TRANSLATE),
       output_config: { effort: "low", format: { type: "json_schema", schema: {
         type: "object", additionalProperties: false, required: ["bg", "ru", "en"],
         properties: { bg: { type: "string" }, ru: { type: "string" }, en: { type: "string" } } } } },
@@ -1050,7 +1055,7 @@ cta: "signup" when inviting to start, "demo" to show the demo, "pricing" when ta
 FACTS:
 ${L_FACTS}`;
   const res: any = await ai.beta.messages.create({
-    model: MODEL, max_tokens: 700, ...fb(MODEL),
+    model: MODEL_LANDING, max_tokens: 700, ...fb(MODEL_LANDING),
     output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["reply", "cta"], properties: { reply: { type: "string" }, cta: { type: "string", enum: ["none", "signup", "demo", "pricing", "features"] } } } } },
     system, messages: msgs,
   } as any);
@@ -1130,7 +1135,7 @@ Deno.serve(async (req) => {
     if (!TG) return json({ error: "TELEGRAM_BOT_TOKEN is not set" }, 500);
     const me = await tg("getMe", {});
     const hook = await tg("setWebhook", { url: `${URL_}/functions/v1/telegram`, secret_token: await hookSecret(), allowed_updates: ["message"], drop_pending_updates: true });
-    return json({ bot: me.result?.username ?? null, webhook: hook.ok, info: hook.description, ai_key: !!Deno.env.get("ANTHROPIC_API_KEY"), model: MODEL, model_describe: MODEL_DESCRIBE });
+    return json({ bot: me.result?.username ?? null, webhook: hook.ok, info: hook.description, ai_key: !!Deno.env.get("ANTHROPIC_API_KEY"), model: MODEL, model_chat: MODEL_CHAT, model_landing: MODEL_LANDING, model_helper: MODEL_HELPER, model_describe: MODEL_DESCRIBE });
   }
   if (req.method === "GET" && url.searchParams.has("b")) { try { return await pubBroker(url.searchParams.get("b") ?? ""); } catch (e) { console.error("bpage", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("s")) { try { return await pubSel(url.searchParams.get("s") ?? ""); } catch (e) { console.error("sel", e); return json({ error: "server" }, 500); } }
