@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Огледко">
-<script src="/assets/i18n.js?v=25"></script>
+<script src="/assets/i18n.js?v=26"></script>
 <script src="/assets/match.js?v=1"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 
@@ -124,6 +124,10 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 .cover{height:150px;background:linear-gradient(135deg,var(--linen-200),var(--linen-400)) center/cover no-repeat;position:relative}
 .cover .chip{position:absolute;left:10px;top:4px}
 .pcard .pb{padding:12px 14px}
+.fgl{margin:0;padding-left:18px;line-height:1.5;font-size:14px}.fgl li{margin:3px 0}.fgl li.warn{color:var(--danger);font-weight:600}
+.dfup{min-height:30px;padding:4px 10px;font-size:12px;border-radius:8px;cursor:pointer;white-space:nowrap;flex:none;display:inline-flex;align-items:center}
+.dfin{display:none!important}.dfup{margin:0!important;width:auto!important}
+.dtask.done .tx{text-decoration:none;color:var(--ink);opacity:1}
 .dsum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.dsum .card{margin:0}.dsum b{display:block;font-size:22px;margin:4px 0 2px}
 .own .kv b small,.card .kv b small{font-weight:400;color:var(--mute)}
 .cdays{font-size:12px;font-weight:600;margin-left:6px}.cdays.late{color:var(--danger)}.cdays.soon{color:var(--warn,#b26a00)}
@@ -751,6 +755,7 @@ function dealCard(d){const {c,p,title}=dName(d),k=dCom(d),rent=p&&p.deal==='На
  <span>За вас</span><b style="font-size:17px">${eur(k.mine)}</b>
  ${kv('Получена',d.paid_at?fd(d.paid_at):'')}</div>
  ${d.stage!=='Комисиона получена'&&d.stage!=='Провалена'?`<div class="acts" style="margin:10px 0 0"><button class="pri" data-dpaid>Комисионата е получена ✓</button></div>`:''}</div>
+ ${docsBox(d)}
  <h3>Суми и дати</h3><div class="card"><div class="kv">${kv('Капаро',d.deposit!=null?eur(d.deposit)+(d.deposit_at?` <small>${fd(d.deposit_at)}</small>`:''):'')}${kv('Предварителен договор',fd(d.prelim_at))}${kv('Нотариус',fd(d.notary_at))}${!d.deposit&&!d.prelim_at&&!d.notary_at?'<span>Дати</span><b class="s">още няма</b>':''}</div></div>
  ${d.note?`<h3>Бележка</h3><div class="card" style="white-space:pre-wrap">${esc(d.note)}</div>`:''}
  <p style="margin-top:20px"><button class="danger" data-ddel>Изтрий сделката</button></p>`}
@@ -790,6 +795,8 @@ function dealsBox(L,cid,pid){return `<h3>Сделки${L.length?' · '+L.length:
 function homeDeals(){const L=(DL.list||[]).filter(dOpen);if(!L.length)return '';const t=dTotals(),soon=L.filter(d=>d.notary_at&&dLeft(d.notary_at)<=14&&dLeft(d.notary_at)>=-3).sort((a,b)=>a.notary_at<b.notary_at?-1:1);
  return `<h3>Сделки</h3><div class="card" data-t="deal" style="cursor:pointer"><div class="row"><span>${t.open} в процес · очаква се <b>${eur(t.exp)}</b></span><span class="s">›</span></div>${soon.map(d=>{const n=dLeft(d.notary_at);return `<div class="s" style="margin-top:6px">Нотариус ${n<0?'беше на':n===0?'днес,':n===1?'утре,':'на'} ${fd(d.notary_at)}: ${esc(dName(d).title)}</div>`}).join('')}</div>`}
 document.addEventListener('click',async e=>{const t=e.target;let b;
+ if(tab==='deal'&&(b=t.closest('[data-gocli]'))){C.open=b.dataset.gocli;C.edit=null;tab='cli';render();scrollTo(0,0);return}
+ if(tab==='deal'&&(b=t.closest('[data-goprop]'))){P.open=b.dataset.goprop;P.edit=null;P.pdf=false;tab='obj';render();scrollTo(0,0);return}
  if(b=t.closest('[data-deal]')){DL.open=b.dataset.deal;DL.edit=null;tab='deal';render();scrollTo(0,0);return}
  if(b=t.closest('[data-dnew]')){DL.edit='new';DL.from={c:b.dataset.dc||null,p:b.dataset.dp||null};DL.open=null;tab='deal';render();scrollTo(0,0);return}
  if(t.closest('[data-dback]')){if(DL.edit&&DL.edit!=='new'){DL.edit=null}else{DL.edit=null;DL.open=null}dealRender();scrollTo(0,0);return}
@@ -797,13 +804,57 @@ document.addEventListener('click',async e=>{const t=e.target;let b;
  if(b=t.closest('[data-dst]')){const d=dealOf(DL.open);if(!d||d.stage===b.dataset.dst)return;const old=d.stage,st=b.dataset.dst;const patch={stage:st};if(st==='Комисиона получена'&&!d.paid_at)patch.paid_at=ymd(new Date());if(await dPatch(d,patch)){const m=await dSide(d,old);if(m.length)toast(cap(m.join(', ')))}return}
  if(b=t.closest('[data-dlr]')){const d=dealOf(DL.open);if(d)dPatch(d,{lost_reason:b.dataset.dlr});return}
  if(t.closest('[data-dpaid]')){const d=dealOf(DL.open);if(!d)return;const old=d.stage;if(await dPatch(d,{stage:'Комисиона получена',paid_at:ymd(new Date())})){await dSide(d,old);toast('Комисионата е отбелязана като получена')}return}
- if(b=t.closest('[data-ddel]')){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Сигурни ли сте? Натиснете пак';return}const d=dealOf(DL.open);const {error}=await sb.from('deals').delete().eq('id',d.id);if(error){toast('Грешка: '+error.message);return}DL.list=DL.list.filter(x=>x.id!==d.id);DL.open=null;dealRender();toast('Сделката е изтрита');return}});
+ if(b=t.closest('[data-ddel]')){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Сигурни ли сте? Натиснете пак';return}const d=dealOf(DL.open);const fl=Object.values(d.docs||{}).flatMap(x=>x.files||[]);const {error}=await sb.from('deals').delete().eq('id',d.id);if(!error&&fl.length)sb.storage.from('deal-docs').remove(fl);if(error){toast('Грешка: '+error.message);return}DL.list=DL.list.filter(x=>x.id!==d.id);DL.open=null;dealRender();toast('Сделката е изтрита');return}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='dfm')return;e.preventDefault();const btn=$('d_save'),msg=$('d_msg');btn.disabled=true;msg.className='msg';
  const row=dVals();if(!row.client_id&&!row.property_id){btn.disabled=false;msg.className='msg err';msg.textContent='Изберете клиент или имот';return}
  const isNew=DL.edit==='new';let d,old=null;
  if(isNew){const r=await sb.from('deals').insert(row).select().single();if(r.error){btn.disabled=false;msg.className='msg err';msg.textContent='Не успяхме да запазим: '+r.error.message;return}d=r.data;DL.list.unshift(d)}
  else{d=dealOf(DL.edit);old=d.stage;if(row.stage==='Комисиона получена'&&!d.paid_at)row.paid_at=ymd(new Date());const r=await sb.from('deals').update(row).eq('id',d.id).select().single();if(r.error){btn.disabled=false;msg.className='msg err';msg.textContent='Не успяхме да запазим: '+r.error.message;return}Object.assign(d,r.data)}
  DL.edit=null;DL.open=d.id;const m=old!==d.stage?await dSide(d,old):[];dealRender();scrollTo(0,0);toast(m.length?'Запазено: '+m.join(', '):'Сделката е запазена')});
+
+// ---------- Foreign buyers and the deal's document checklist (CRM stage 5) ----------
+const EU_C=['Австрия','Белгия','България','Хърватия','Кипър','Чехия','Дания','Естония','Финландия','Франция','Германия','Гърция','Унгария','Ирландия','Италия','Латвия','Литва','Люксембург','Малта','Нидерландия','Полша','Португалия','Румъния','Словакия','Словения','Испания','Швеция','Норвегия','Исландия','Лихтенщайн'];
+const CTZ=['България','Русия','Украйна','Беларус','Казахстан','Молдова','Израел','Турция','Великобритания','САЩ','Германия','Полша','Румъния','Нидерландия','Франция','Италия','Чехия','Австрия','Швеция','Норвегия','Сърбия','Северна Македония','Грузия','Армения','Азербайджан','Узбекистан'];
+const isForeign=c=>!!(c&&c.citizenship&&c.citizenship.trim().toLowerCase()!=='българия');
+const euOf=x=>{x=(x||'').trim().toLowerCase();if(!x)return null;return EU_C.some(e=>e.toLowerCase()===x)};
+function fgForm(c){return `<div class="ownf"><div class="cwl">Купувач от чужбина</div><div class="s" style="margin:-4px 0 10px">Подсказва какви документи ще трябват за сделката.</div>
+ <label>Гражданство<input id="c_citizenship" list="ctz" value="${esc(c.citizenship)}" placeholder="Украйна"></label><datalist id="ctz">${CTZ.map(x=>`<option>${x}`).join('')}</datalist>
+ <div class="cwg" style="margin-bottom:12px"><label class="cwc"><input type="checkbox" id="c_has_lnch" ${c.has_lnch?'checked':''}><span>Има ЛНЧ</span></label><label class="cwc"><input type="checkbox" id="c_remote_buy" ${c.remote_buy?'checked':''}><span>Купува дистанционно</span></label><label class="cwc"><input type="checkbox" id="c_need_translator" ${c.need_translator?'checked':''}><span>Нужен преводач</span></label></div></div>`}
+function fgVals(){const z=val('c_citizenship');return{citizenship:z,is_eu:euOf(z),has_lnch:$('c_has_lnch').checked,remote_buy:$('c_remote_buy').checked,need_translator:$('c_need_translator').checked}}
+const LANDT=['Къща','Парцел'];
+function fgBox(c){if(!isForeign(c))return '';const eu=c.is_eu!=null?c.is_eu:euOf(c.citizenship);const land=(c.want_types||[]).some(t=>LANDT.includes(t))||(c.property_id&&prop(c.property_id)&&LANDT.includes(prop(c.property_id).type));
+ const L=[];
+ if(eu===false)L.push([land,land?'Иска къща или парцел: земя на свое име не може, само чрез българска фирма (ЕООД). Апартамент може на свое име.':'Извън ЕС: апартамент може на свое име, земя само чрез българска фирма (ЕООД).']);
+ if(!c.has_lnch)L.push([0,'Нужен е ЛНЧ (личен номер на чужденец) преди нотариуса.']);
+ L.push([0,'Удостоверение за семейно положение с апостил и превод на български.']);
+ if(c.remote_buy)L.push([0,'Пълномощно, заверено при нотариус в чужбина, с апостил и заверен превод.']);
+ if(c.need_translator)L.push([0,'Заклет преводач при нотариуса (около €100–300).']);
+ L.push([0,'Суми над €5 113 само по банков път. Извлечението да показва откъде са парите.']);
+ return `<h3>Купувач от чужбина</h3><div class="card"><div class="row" style="justify-content:flex-start;gap:8px;margin-bottom:8px"><b>${esc(c.citizenship)}</b><span class="chip ${eu===false?'w':'ok'}" style="margin:0">${eu===false?'Извън ЕС':eu?'ЕС':'?'}</span>${c.has_lnch?'<span class="chip ok" style="margin:0">ЛНЧ</span>':''}</div>
+ <ul class="fgl">${L.map(([w,t])=>`<li${w?' class="warn"':''}>${t}</li>`).join('')}</ul><div class="s" style="margin-top:6px">Ориентировъчно. Уточнете с нотариуса или юрист.</div></div>`}
+// Document checklist for a deal, built from what we know about the property and the buyer.
+function dDocs(d){const c=d.client_id&&cli(d.client_id),p=d.property_id&&prop(d.property_id);const f=isForeign(c),eu=c?(c.is_eu!=null?c.is_eu:euOf(c.citizenship)):null;
+ if(p&&p.deal==='Наем')return[['Наем',[['rc','Договор за наем'],['rd','Депозит и първи наем'],['ri','Опис на имота и протокол за ключове'],['rid','Документ за самоличност на наемателя']]]];
+ const new_=p&&(p.features||[]).includes('Ново строителство');
+ const buyer=[['id','Паспорт / лична карта']];
+ if(f){buyer.push(['lnch','ЛНЧ']);buyer.push(['fam','Удостоверение за семейно положение (апостил, превод)'])}
+ if(c&&c.remote_buy)buyer.push(['poa','Пълномощно (апостил, превод)']);
+ if(c&&c.need_translator)buyer.push(['tr','Заклет преводач за нотариуса']);
+ if(f&&eu===false&&p&&LANDT.includes(p.type))buyer.push(['firm','Фирма ЕООД за земята']);
+ const prop_=[['na','Нотариален акт на продавача'],['sk','Скица / схема'],['do','Данъчна оценка'],['te','Удостоверение за тежести']];if(new_)prop_.push(['a16','Акт 16']);
+ return[['Имот',prop_],['Купувач',buyer],['Сделка',[['pc','Предварителен договор'],['dp','Разписка или превод за капарото'],['bf','Банково извлечение за парите'],['nd','Нов нотариален акт'],['rg','Вписване в Имотния регистър']]]]}
+function docsBox(d){const G=dDocs(d),dc=d.docs||{};const all=G.flatMap(g=>g[1]),done=all.filter(([k])=>dc[k]&&dc[k].ok).length;
+ return `<h3>Документи · ${done} от ${all.length}</h3><div class="card">${G.map(([g,L])=>`<div class="cwl" style="margin:6px 0 4px">${g}</div>${L.map(([k,l])=>{const x=dc[k]||{};const fs=x.files||[];return `<div class="task dtask ${x.ok?'done':''}"><button class="box" data-ddoc="${k}" aria-label="Готово">${x.ok?'✓':''}</button><span class="tx">${esc(l)}${fs.length?`<br>${fs.map((pth,i)=>`<button type="button" class="link" data-dfopen="${esc(pth)}">📎 ${i+1}</button> <button type="button" class="x" data-dfdel="${esc(pth)}" data-k="${k}" aria-label="Махни файла" style="width:auto;padding:0 4px">×</button>`).join(' ')}`:''}</span><label class="sec dfup" title="Прикачи файл">+ файл<input type="file" data-dfile="${k}" accept="image/*,application/pdf" class="dfin"></label></div>`}).join('')}`).join('')}</div>`}
+async function dDocsPatch(d,k,fn){const docs=JSON.parse(JSON.stringify(d.docs||{}));docs[k]=fn(docs[k]||{ok:false,files:[]});return dPatch(d,{docs})}
+document.addEventListener('click',async e=>{const t=e.target;let b;
+ if(b=t.closest('[data-ddoc]')){const d=dealOf(DL.open);if(d)dDocsPatch(d,b.dataset.ddoc,x=>({...x,ok:!x.ok}));return}
+ if(b=t.closest('[data-dfopen]')){const {data,error}=await sb.storage.from('deal-docs').createSignedUrl(b.dataset.dfopen,300);if(error){toast('Грешка: '+error.message);return}window.open(data.signedUrl,'_blank','noopener');return}
+ if(b=t.closest('[data-dfdel]')){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='изтрий?';return}const d=dealOf(DL.open);const pth=b.dataset.dfdel;await sb.storage.from('deal-docs').remove([pth]);if(d)dDocsPatch(d,b.dataset.k,x=>({...x,files:(x.files||[]).filter(f=>f!==pth)}));return}});
+document.addEventListener('change',async e=>{const k=e.target.dataset&&e.target.dataset.dfile;if(!k)return;const d=dealOf(DL.open);const f=e.target.files&&e.target.files[0];if(!d||!f)return;
+ if(f.size>10*1024*1024){toast('Файлът е над 10 MB');return}toast('Качване…');
+ const ext=(f.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'bin';const pth=`${user.id}/${d.id}/${k}-${Date.now()}.${ext}`;
+ const {error}=await sb.storage.from('deal-docs').upload(pth,f,{contentType:f.type||'application/octet-stream'});if(error){toast('Грешка: '+error.message);return}
+ await dDocsPatch(d,k,x=>({ok:true,files:[...(x.files||[]),pth]}));toast('Файлът е качен')});
 
 // ---------- Account ----------
 const PLANS=[
@@ -1064,6 +1115,7 @@ function cliCard(c){const tk=C.tasks[c.id]||[];
  <div class="acts">${c.phone?`<a class="btn sec" href="${telHref(c.phone)}">Обади се</a><a class="btn sec" href="${waHref(c.phone)}" target="_blank" rel="noopener">WhatsApp</a>`:'<button class="sec" disabled>Обади се</button><button class="sec" disabled>WhatsApp</button>'}<button class="sec" data-cedit>Редактирай</button></div>
  <h3>Етап</h3><div class="stages">${STAGES.map(st=>`<button class="${c.stage===st?'on':''}" data-st="${st}">${st}</button>`).join('')}</div>
  <h3>Какво търси</h3>${c.property_id&&prop(c.property_id)?`<div class="card lead" data-goprop="${c.property_id}" style="margin:0 0 8px"><div class="av" style="border-radius:10px;${prop(c.property_id).photos[0]?`background:center/cover url('${esc(purl(prop(c.property_id).photos[0]))}')`:''}"></div><div style="flex:1"><div class="t">${esc(ptitle(prop(c.property_id)))}</div><div class="s">${esc(pprice(prop(c.property_id)))}</div></div><span class="s">›</span></div>${prop(c.property_id).share_token?`<button class="sec" style="width:100%;margin:0 0 8px" data-clink="${c.id}">🔗 Изпрати жива връзка на ${esc(c.name.split(' ')[0])}</button>`:''}`:''}${selBox(c)}<div class="card">${wantSummary(c)?wantSummary(c)+'<div style="height:10px"></div>':''}<div class="kv">${c.interest?`<span>Търси</span><b>${esc(c.interest)}</b>`:''}<span>Бюджет</span><b>${esc(c.budget||'—')}</b><span>Плащане</span><b>${esc(c.payment||'—')}</b><span>Срокове</span><b>${esc(c.timing||'—')}</b><span>Език</span><b>${esc(c.lang||'—')}</b><span>Източник</span><b>${esc(c.source||'—')}</b></div></div>
+ ${fgBox(c)}
  ${matchBox(c)}
  ${dealsBox((DL.list||[]).filter(d=>d.client_id===c.id),c.id,c.property_id||'')}
  <h3>Задачи</h3><div class="card"><div>${tk.length?tk.slice().sort(taskSort).map(t=>taskRow(t,false)).join(''):'<div class="s">Още няма задачи</div>'}</div>${taskForm()}</div>
@@ -1084,6 +1136,7 @@ function cliForm(c){c=c||{};const opt=(v,list)=>list.map(o=>`<option value="${o}
   <label>Плащане<input id="c_payment" list="pays" value="${esc(c.payment)}"></label>
   <datalist id="pays"><option>В брой<option>Ипотека<option>Ипотека, одобрена<option>Наем</datalist>
   <div class="grid2"><label>Срокове<input id="c_timing" value="${esc(c.timing)}" placeholder="до март"></label><label>Език<select id="c_lang">${opt(c.lang||'BG',['BG','EN','RU','UA','DE','TR'])}</select></label></div>
+  ${fgForm(c)}
   <label>Бележка<textarea id="c_note" maxlength="2000">${esc(c.note)}</textarea></label>
   <label class="chk"><input type="checkbox" id="c_hot" ${c.hot?'checked':''}>Горещ клиент</label>
   <button class="pri" id="c_save" style="margin-top:8px">${c.id?'Запази':'Добави клиента'}</button><div class="msg" id="c_msg"></div>
@@ -1328,7 +1381,7 @@ document.addEventListener('submit',async e=>{
  if(e.target.id==='addt'){e.preventDefault();const txt=$('tt').value.trim();if(!txt)return;
   const d=await taskAdd(C.open,txt,dueFor(TK.due));if(!d)return;TK.due='';TK.at='';cliRender();$('tt').focus();if(d.due_at)toast('Ще ви напомним в Telegram');return}
  if(e.target.id!=='cf')return;e.preventDefault();$('c_save').disabled=true;
- const row={name:val('c_name'),phone:val('c_phone'),email:val('c_email'),stage:$('c_stage').value,source:val('c_source'),interest:val('c_interest'),payment:val('c_payment'),timing:val('c_timing'),lang:$('c_lang').value,note:val('c_note'),hot:$('c_hot').checked,property_id:$('c_prop').value||null,...cwVals()};
+ const row={name:val('c_name'),phone:val('c_phone'),email:val('c_email'),stage:$('c_stage').value,source:val('c_source'),interest:val('c_interest'),payment:val('c_payment'),timing:val('c_timing'),lang:$('c_lang').value,note:val('c_note'),hot:$('c_hot').checked,property_id:$('c_prop').value||null,...cwVals(),...fgVals()};
  row.budget=row.budget_min||row.budget_max?budgetText(row):(C.edit==='new'?null:(C.list.find(x=>x.id===C.edit)||{}).budget||null);
  let res;if(C.edit==='new')res=await sb.from('clients').insert(row).select().single();else res=await sb.from('clients').update(row).eq('id',C.edit).select().single();
  $('c_save').disabled=false;
