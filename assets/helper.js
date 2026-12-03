@@ -72,6 +72,17 @@
 #ogh .rb.mic{background:var(--bg);color:var(--ink)}#ogh .rb.mic.rec{background:var(--danger-soft);color:var(--danger);animation:oghP 1s infinite}
 #ogh .rb.snd{background:var(--brand-fill);color:var(--on-brand)}#ogh .rb:disabled{opacity:.5}
 @keyframes oghP{50%{opacity:.6}}
+#ogh .vbar{display:flex;gap:8px;align-items:center;padding:8px 12px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#ogh .vbar .vx{background:var(--bg);color:var(--mute)}
+#ogh .vbar .vmid{flex:1;min-width:0;min-height:42px;border-radius:21px;background:var(--danger-soft);color:var(--ink);padding:6px 14px;display:flex;flex-direction:column;justify-content:center}
+#ogh .vbar .vt{display:flex;align-items:center;gap:8px;font:700 13px var(--font-text);color:var(--danger)}
+#ogh .vbar .vt i{width:10px;height:10px;border-radius:50%;background:var(--danger);animation:oghP 1s infinite}
+#ogh .vbar .vw{display:flex;gap:2px;align-items:center;height:16px;flex:1}#ogh .vbar .vw b{flex:1;max-width:3px;border-radius:2px;background:var(--danger);opacity:.55;animation:oghW 1s ease-in-out infinite}
+@keyframes oghW{0%,100%{height:25%}50%{height:100%}}
+#ogh .vbar .vtx{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+#ogh .vbar .vtx.on{color:var(--ink)}
+#ogh .m.me .vic{opacity:.85;margin-right:4px}
+#ogh .rb.mic{touch-action:none;user-select:none;-webkit-user-select:none}
 #ogh .pick{padding:18px 16px;overflow-y:auto;flex:1}
 #ogh .pick h2{font:700 20px/1.25 var(--font-display);margin:4px 0 6px}
 .oghband{height:10px;background:var(--orn-band) center/auto 100% repeat-x;margin:0 -16px 14px;opacity:.9}
@@ -122,7 +133,7 @@
 
   // ---- Panel ----
   function open() { hideTip(); endTour(); S.open = true; S.pick = !persona(); load(); paint(); fab(); setTimeout(() => { const t = document.querySelector('#ogh textarea'); if (t && matchMedia('(min-width:761px)').matches) t.focus(); }, 50); }
-  function close() { S.open = false; const p = document.getElementById('ogh'); if (p) p.remove(); stopRec(); fab(); }
+  function close() { S.open = false; const p = document.getElementById('ogh'); if (p) p.remove(); stopRec(false); fab(); }
 
   function pickHtml(sm) {
     const cur = persona();
@@ -159,10 +170,10 @@ ${pickHtml(false)}
 <button class="ib" data-hx aria-label="${T('Затвори')}">${ICON.x}</button></div>
 ${ctxLabel()}
 <div class="ms" aria-live="polite">${msgs.map((m, i) => msgHtml(m, i)).join('')}${S.busy ? `<div class="m ai typing">${esc(nm(k))} ${T('пише…')}</div>` : ''}</div>
-${S.msgs.length < 2 && !S.busy ? `<div class="sug">${SUG.map(s => `<button type="button" data-hsug>${T(s)}</button>`).join('')}</div>` : ''}
-<form id="oghf"><textarea rows="1" placeholder="${esc(nmAsk(k))}…" aria-label="${T('Съобщение')}"></textarea>
-${SR ? `<button type="button" class="rb mic${S.rec ? ' rec' : ''}" data-hmic aria-label="${T('Кажи с глас')}">🎤</button>` : ''}
-<button class="rb snd" ${S.busy ? 'disabled' : ''} aria-label="${T('Изпрати')}">➤</button></form>`;
+${S.msgs.length < 2 && !S.busy && !S.rec ? `<div class="sug">${SUG.map(s => `<button type="button" data-hsug>${T(s)}</button>`).join('')}</div>` : ''}
+${S.rec ? voiceBar() : `<form id="oghf"><textarea rows="1" placeholder="${esc(nmAsk(k))}…" aria-label="${T('Съобщение')}"></textarea>
+${SR ? `<button type="button" class="rb mic" data-hmic aria-label="${T('Гласово съобщение')}" title="${T('Натиснете или задръжте, за да говорите')}">🎤</button>` : ''}
+<button class="rb snd" ${S.busy ? 'disabled' : ''} aria-label="${T('Изпрати')}">➤</button></form>`}`;
     const ms = p.querySelector('.ms'); ms.scrollTop = ms.scrollHeight;
   }
 
@@ -175,7 +186,7 @@ ${SR ? `<button type="button" class="rb mic${S.rec ? ' rec' : ''}" data-hmic ari
   }
   const ATITLE = { add_client: 'Да добавя ли клиент?', add_task: 'Да добавя ли задача?', add_showing: 'Да запиша ли оглед?' };
   function msgHtml(m, i) {
-    if (m.role === 'me') return `<div class="m me">${esc(m.text)}</div>`;
+    if (m.role === 'me') return `<div class="m me">${m.voice ? '<span class="vic">🎤</span>' : ''}${esc(m.text)}</div>`;
     let h = `<div class="m ai">${esc(m.text)}${m.steps && m.steps.length ? `<div><button type="button" class="show" data-hshow="${i}">👉 ${T('Покажи на екрана')}</button></div>` : ''}</div>`;
     const a = m.action;
     if (a && a.type && a.type !== 'none') {
@@ -186,9 +197,9 @@ ${SR ? `<button type="button" class="rb mic${S.rec ? ' rec' : ''}" data-hmic ari
   }
 
   // ---- Talking to the model (action "helper" in the telegram function) ----
-  async function ask(text) {
+  async function ask(text, voice) {
     text = String(text || '').trim(); if (!text || S.busy) return;
-    S.msgs.push({ role: 'me', text }); S.busy = true; save(); paint();
+    S.msgs.push({ role: 'me', text, voice: !!voice }); S.busy = true; save(); paint();
     try {
       await A().ensureData();
       const hist = S.msgs.filter(m => !m.local).slice(-16).map(m => ({ role: m.role === 'me' ? 'me' : 'ai', text: m.text }));
@@ -279,16 +290,39 @@ ${SR ? `<button type="button" class="rb mic${S.rec ? ' rec' : ''}" data-hmic ari
     if (below + h < innerHeight - 8) { c.style.top = below + 'px'; c.style.bottom = 'auto'; } else { c.style.top = Math.max(8, b.top - h - 14) + 'px'; c.style.bottom = 'auto'; }
   }
 
-  // ---- Voice input (where the browser supports it) ----
+  // ---- Voice messages, like in a messenger: tap the mic (or hold it) and speak; the words appear live, then send.
+  // Recognition runs in the browser (Web Speech API: Chrome, Edge, Safari); where it is missing the mic is hidden.
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  function startRec() {
-    if (!SR) return; const r = new SR(); r.lang = { bg: 'bg-BG', ru: 'ru-RU', en: 'en-GB' }[LG()]; r.interimResults = true;
-    const ta = document.querySelector('#ogh textarea'), base = ta ? ta.value : '';
-    r.onresult = e => { const t = [...e.results].map(x => x[0].transcript).join(''); const a = document.querySelector('#ogh textarea'); if (a) a.value = (base ? base + ' ' : '') + t; };
-    r.onend = () => { S.rec = null; const b = document.querySelector('#ogh [data-hmic]'); if (b) b.classList.remove('rec'); };
-    r.onerror = r.onend; S.rec = r; r.start(); const b = document.querySelector('#ogh [data-hmic]'); if (b) b.classList.add('rec');
+  const V = { fin: '', tmp: '', t0: 0, tick: null, hold: false, send: false };
+  function voiceBar() {
+    const sec = Math.floor((Date.now() - V.t0) / 1000), tm = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+    const txt = (V.fin + ' ' + V.tmp).trim();
+    return `<div class="vbar"><button type="button" class="rb vx" data-hvx aria-label="${T('Откажи')}">✕</button>
+<div class="vmid"><div class="vt"><i></i><span class="vtm">${tm}</span><span class="vw">${Array.from({ length: 18 }, (_, k) => `<b style="animation-delay:-${((k * 0.37) % 1).toFixed(2)}s"></b>`).join('')}</span></div>
+<div class="vtx${txt ? ' on' : ''}">${esc(tail(txt) || T(V.hold ? 'Говорете… пуснете, за да изпратите' : 'Говорете…'))}</div></div>
+<button type="button" class="rb snd" data-hvs aria-label="${T('Изпрати')}">➤</button></div>`;
   }
-  function stopRec() { if (S.rec) { try { S.rec.stop(); } catch (_) {} S.rec = null; } }
+  const tail = t => (t.length > 34 ? '…' + t.slice(-33) : t);
+  function vRefresh() {
+    const b = document.querySelector('#ogh .vbar'); if (!b) return;
+    const sec = Math.floor((Date.now() - V.t0) / 1000); b.querySelector('.vtm').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+    const txt = (V.fin + ' ' + V.tmp).trim(), x = b.querySelector('.vtx'); if (txt) { x.textContent = tail(txt); x.classList.add('on'); }
+  }
+  function startRec(hold) {
+    if (!SR || S.rec || S.busy) return;
+    const r = new SR(); r.lang = { bg: 'bg-BG', ru: 'ru-RU', en: 'en-GB' }[LG()]; r.interimResults = true; r.continuous = true;
+    Object.assign(V, { fin: '', tmp: '', t0: Date.now(), hold: !!hold, send: false });
+    r.onresult = e => { let fin = '', tmp = ''; for (const x of e.results) (x.isFinal ? (fin += x[0].transcript + ' ') : (tmp += x[0].transcript)); V.fin = fin.trim(); V.tmp = tmp; vRefresh(); };
+    r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') A().toast(T('Разрешете микрофона в браузъра, за да говорите с помощника.')); else if (e.error === 'no-speech') A().toast(T('Не чух нищо. Опитайте пак.')); };
+    r.onend = () => { const send = V.send, txt = (V.fin + ' ' + V.tmp).trim(); clearInterval(V.tick); S.rec = null; if (S.open) paint(); if (send && txt) ask(txt, true); };
+    S.rec = r; try { r.start(); } catch (_) { S.rec = null; return; }
+    V.tick = setInterval(vRefresh, 500); paint();
+  }
+  // send = true: stop and send what was said; false: discard.
+  function stopRec(send) { if (!S.rec) return; V.send = !!send; try { S.rec.stop(); } catch (_) { S.rec.onend(); } }
+  let pressT = 0;
+  document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('#ogh [data-hmic]'); if (!b) return; e.preventDefault(); pressT = Date.now(); startRec(true); });
+  document.addEventListener('pointerup', () => { if (!pressT) return; const held = Date.now() - pressT > 600; pressT = 0; if (!S.rec) return; if (held) stopRec(true); else { V.hold = false; vRefresh(); const x = document.querySelector('#ogh .vtx:not(.on)'); if (x) x.textContent = T('Говорете…'); } });
 
   // ---- Morning tip on the home screen, once a day, from local data (no AI cost) ----
   function hideTip() { const t = document.getElementById('ogh-tip'); if (t) t.remove(); }
@@ -322,13 +356,15 @@ ${SR ? `<button type="button" class="rb mic${S.rec ? ' rec' : ''}" data-hmic ari
     if (b = t.closest('[data-hyes]')) { doAction(+b.dataset.hyes); return; }
     if (b = t.closest('[data-hno]')) { const m = S.msgs[+b.dataset.hno]; if (m) { m.done = 'no'; save(); paint(); } return; }
     if (b = t.closest('[data-hopen]')) { const m = S.msgs[+b.dataset.hopen]; if (m && m.ref) { A().go(m.ref.tab, m.ref); if (!wide()) close(); } return; }
-    if (t.closest('[data-hmic]')) { S.rec ? stopRec() : startRec(); return; }
+    if (t.closest('[data-hmic]') && e.detail === 0) { startRec(false); return; }
+    if (t.closest('[data-hvs]')) { stopRec(true); return; }
+    if (t.closest('[data-hvx]')) { stopRec(false); return; }
     if (t.closest('[data-hnext]')) { next(); return; }
     if (t.closest('[data-hend]')) { endTour(); return; }
   });
-  document.addEventListener('submit', e => { if (e.target.id !== 'oghf') return; e.preventDefault(); stopRec(); const ta = e.target.querySelector('textarea'); const v = ta.value; ta.value = ''; ask(v); });
+  document.addEventListener('submit', e => { if (e.target.id !== 'oghf') return; e.preventDefault(); const ta = e.target.querySelector('textarea'); const v = ta.value; ta.value = ''; ask(v); });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { if (S.tour) endTour(); else if (S.open) close(); return; }
+    if (e.key === 'Escape') { if (S.tour) endTour(); else if (S.rec) stopRec(false); else if (S.open) close(); return; }
     if (e.target.matches && e.target.matches('#ogh textarea') && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.target.form.requestSubmit(); }
   });
   document.addEventListener('input', e => { if (e.target.matches && e.target.matches('#ogh textarea')) { e.target.style.height = 'auto'; e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px'; } });
