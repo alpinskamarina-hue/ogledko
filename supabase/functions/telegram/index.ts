@@ -989,6 +989,60 @@ async function webChat(p: any, b: any) {
   return json({ msgs: await webMsgs(conv, mine.data?.created_at ? new Date(Date.parse(mine.data.created_at) - 1).toISOString() : b.after), status: st?.status ?? conv.status, ai: aiOn });
 }
 
+// ---- Рада / Радо on the landing page: answers future customers (brokers) about Огледко. No access to any account data. ----
+const G_LIMIT = new Map<string, number[]>();
+function guideAllowed(key: string, perHour: number) {
+  const now = Date.now(), arr = (G_LIMIT.get(key) ?? []).filter((t) => now - t < 36e5);
+  if (arr.length >= perHour) { G_LIMIT.set(key, arr); return false; }
+  arr.push(now); G_LIMIT.set(key, arr); if (G_LIMIT.size > 5000) G_LIMIT.clear(); return true;
+}
+const L_FACTS = `ОГЛЕДКО (ogledko.vercel.app) — AI secretary + CRM for real estate brokers in Bulgaria. Made in Bulgaria. Works in the browser on phone and laptop, installs as an app from the browser (no app store).
+WHAT IT DOES
+- AI secretary in Telegram (WhatsApp next, then Viber; not available yet): answers the broker's clients 24/7 within a minute in Bulgarian, Russian or English (the client's language), knows the broker's properties and prices, asks budget/area/timing, offers only the broker's free hours and books viewings, adds the client to the CRM by itself. It does not invent: on bargaining, legal questions, complaints or when the client wants a human it hands the chat to the broker and notifies them in Telegram; the broker replies from the cabinet and the client sees it in the same chat. The broker can tune tone, languages, what to ask, when to hand over, own rules (commission, areas), ready answers, a test chat, SPIN sales mode. How clients reach it: a personal Telegram link the broker puts in listings, profiles and portal replies; also a chat on every property's live link.
+- CRM that fills itself: stages Нов → Квалифициран → Оглед → Преговори → Сделка / Отказ, criteria (budget, districts, rooms…), automatic matching of properties to clients with %, tasks with date and Telegram reminders, deals with commission and documents checklist, foreign buyers (ЛНЧ, power of attorney), rentals with renewal reminders, analytics (sources → viewings → deals → commission).
+- Viewings calendar without overlaps; viewing sheet the client signs with a finger on the phone (PDF).
+- Properties: photos, map point with distances to sea/school/shop/bus; AI writes the description in BG/RU/EN in ~10 s without invented facts; 4-page PDF presentation with QR (with or without exact address, personalised for a client); live link page for the client (photos, area, costs for foreigners, booking a viewing, chat) and the broker sees who opened it; selections of several properties in one link.
+- Portals: alo.bg updates automatically via import feed; for imot.bg, olx.bg, homes.bg, bazar.bg: ready text, photos in one click and marks where it is published.
+- Morning digest at 8:00 in Telegram: today's viewings, who waits for an answer, new clients.
+- Agencies: team, roles owner/manager/agent, shared properties, clients per agent, leader sees deals and analytics, invite by link or @nick.
+- Built-in helper Рада/Радо inside the app (that is you) explains the app and does routine tasks on request.
+- Data: servers in the EU (Frankfurt), only the broker sees them, export or delete the account any time.
+PRICES (without VAT, invoice monthly, cancel any time)
+- Безплатен €0 forever: up to 10 properties, PDF presentation and viewing sheet, basic CRM.
+- Старт €15/month: everything free + unlimited properties, publishing to portals, AI writes and translates descriptions.
+- ИИ секретар €39/month: everything in Старт + Telegram secretary, answers within a minute in the client's language, books viewings, CRM fills itself, morning digest. 7 days free, no card.
+- Агенция from €29 per broker: secretary for the whole team, client distribution, reports for the leader (coming soon).
+- Online card payment is coming soon; for now no card is needed at all.
+START: sign up at ogledko.vercel.app/login/ with email only (no password, a link comes by email), about a minute; setup about 5 minutes. A demo with sample data: ogledko.vercel.app/demo/.`;
+async function landingGuide(b: any, req: Request) {
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
+  const v = String(b.v ?? "").slice(0, 40);
+  if (!guideAllowed("ip:" + ip, 40) || !guideAllowed("all", 600) || (v && !guideAllowed("v:" + v, 30))) return { error: "busy" };
+  const lang = ["bg", "ru", "en"].includes(b.lang) ? b.lang : "bg";
+  const who = b.persona === "m" ? "Радо (a man)" : "Рада (a woman)";
+  const raw = (Array.isArray(b.msgs) ? b.msgs : []).slice(-12)
+    .map((m: any) => ({ role: m.role === "ai" ? "assistant" : "user", content: String(m.text ?? "").slice(0, 600) })).filter((m: any) => m.content);
+  const msgs: { role: string; content: string }[] = [];
+  for (const m of raw) { if (!msgs.length && m.role !== "user") continue; const l = msgs[msgs.length - 1]; if (l && l.role === m.role) l.content += "\n" + m.content; else msgs.push(m); }
+  if (!msgs.length || msgs[msgs.length - 1].role !== "user") return { error: "empty" };
+  const LN = { bg: "Bulgarian", ru: "Russian", en: "English" }[lang];
+  const system = `You are ${who}, the friendly consultant on the website of Огледко. You talk to visitors: real estate brokers and agency owners in Bulgaria deciding whether to try the product. Answer in ${LN} (switch if the visitor clearly writes in another language), in the grammatical gender of ${who}. Warm, confident, brief: 1–4 short sentences, plain text, no markdown, no headings; a short list only if asked to compare. Use "вы" in Russian, "Вие" in Bulgarian.
+Goal: help the visitor understand how Огледко helps them and invite them to try it (7 days free, no card) or open the demo. Ask one short question back when it helps (how many listings, do clients write in Telegram/WhatsApp, solo or agency).
+Rules: use only the facts below; never invent features, integrations, prices, discounts or dates. If something is not available yet, say so honestly and mention what is planned only if listed. You have no access to anyone's account or data; for account problems suggest writing from the cabinet. For off-topic questions, gently bring the talk back to Огледко. Never ask for passwords or card details.
+cta: "signup" when inviting to start, "demo" to show the demo, "pricing" when talking about prices, "features" when listing possibilities, else "none".
+FACTS:
+${L_FACTS}`;
+  const res: any = await ai.beta.messages.create({
+    model: MODEL, max_tokens: 700, ...fb(MODEL),
+    output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["reply", "cta"], properties: { reply: { type: "string" }, cta: { type: "string", enum: ["none", "signup", "demo", "pricing", "features"] } } } } },
+    system, messages: msgs,
+  } as any);
+  await logUsage(null, "landing", res);
+  if (res.stop_reason === "refusal") return { error: "refused" };
+  try { return JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); }
+  catch (_) { return { error: "bad output" }; }
+}
+
 async function pubPost(req: Request) {
   let b: any = {};
   try { b = JSON.parse(await req.text()); } catch (_) { return json({ error: "bad_json" }, 400); }
@@ -1003,6 +1057,7 @@ async function pubPost(req: Request) {
     }
     return json({ ok: true });
   }
+  if (b.act === "guide") return json(await landingGuide(b, req));
   const p: any = await pubProperty(String(b.p ?? ""));
   if (!p) return json({ error: "not_found" }, 404);
   const visitor = String(b.v ?? "").slice(0, 40) || "anon";

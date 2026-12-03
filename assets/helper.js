@@ -109,12 +109,17 @@
  #ogh .hd{padding-top:12px}
 }
 @media(min-width:1200px){#ogh{right:auto;left:calc(50% + 256px);bottom:24px;height:min(720px,calc(100vh - 48px))}}
+.ogh-pub #ogh-fab{right:20px;bottom:calc(20px + env(safe-area-inset-bottom));width:64px;height:64px}
+.ogh-pub #ogh-tip{right:94px;bottom:calc(30px + env(safe-area-inset-bottom))}
+@media(min-width:761px){.ogh-pub #ogh-fab{right:24px;bottom:24px}.ogh-pub #ogh-tip{right:100px;bottom:34px}
+ .ogh-pub #ogh{left:auto;right:24px;bottom:100px;width:400px;height:min(620px,calc(100vh - 124px))}}
 @media(prefers-reduced-motion:reduce){#ogh,#ogh-tip,#ogh-coach{animation:none}#ogh-ring{transition:none}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   // ---- State: the chat lives in this browser (last 40 messages), nothing is stored on the server ----
   const S = { open: false, busy: false, msgs: [], pick: false, rec: null, tour: null };
-  const key = () => 'og-helper-' + (A() && A().user ? A().user.id : '');
+  const PUB = () => !!(A() && A().public);
+  const key = () => PUB() ? 'og-helper-pub' : 'og-helper-' + (A() && A().user ? A().user.id : '');
   function load() { try { S.msgs = JSON.parse(localStorage.getItem(key()) || '[]'); } catch (_) { S.msgs = []; } }
   function save() { try { localStorage.setItem(key(), JSON.stringify(S.msgs.slice(-40))); } catch (_) {} }
 
@@ -132,7 +137,7 @@
   }
 
   // ---- Panel ----
-  function open() { hideTip(); endTour(); S.open = true; S.pick = !persona(); load(); paint(); fab(); setTimeout(() => { const t = document.querySelector('#ogh textarea'); if (t && matchMedia('(min-width:761px)').matches) t.focus(); }, 50); }
+  function open() { hideTip(); endTour(); S.open = true; S.pick = !persona() && !PUB(); load(); paint(); fab(); setTimeout(() => { const t = document.querySelector('#ogh textarea'); if (t && matchMedia('(min-width:761px)').matches) t.focus(); }, 50); }
   function close() { S.open = false; const p = document.getElementById('ogh'); if (p) p.remove(); stopRec(false); fab(); }
 
   function pickHtml(sm) {
@@ -145,8 +150,10 @@
   }
   function greet() {
     const k = pk();
+    if (PUB()) return T(k === 'f' ? 'Здравейте, аз съм Рада от Огледко!' : 'Здравейте, аз съм Радо от Огледко!') + ' ' + T('Питайте ме как работи приложението, колко струва и как да започнете. Можете и с глас.');
     return T(k === 'f' ? 'Здравейте, аз съм Рада!' : 'Здравейте, аз съм Радо!') + ' ' + T('Питайте ме къде какво има в Огледко и как се прави, или ме помолете: „добави клиент“, „запиши оглед“. Преди всяко действие ще ви питам.');
   }
+  const SUG_PUB = ['Какво прави Огледко?', 'Колко струва?', 'Как работи ИИ секретарят?', 'Има ли пробен период?', 'Подходящо ли е за агенция?'];
   const SUG = ['Какво да направя днес?', 'Как да добавя имот?', 'Как да изпратя имот на клиент?', 'Как да направя PDF?', 'Как работи секретарят?'];
 
   function paint() {
@@ -164,13 +171,13 @@ ${pickHtml(false)}
       return;
     }
     const msgs = S.msgs.length ? S.msgs : [{ role: 'ai', text: greet(), local: 1 }];
-    p.innerHTML = `<div class="hd">${avatar(k)}<div><div class="n">${esc(nm(k))}</div><div class="on">● ${T('помощник в Огледко')}</div></div><div class="sp"></div>
+    p.innerHTML = `<div class="hd">${avatar(k)}<div><div class="n">${esc(nm(k))}</div><div class="on">● ${T(PUB() ? 'консултант на Огледко' : 'помощник в Огледко')}</div></div><div class="sp"></div>
 <button class="ib" data-hsw title="${T(k === 'f' ? 'Смени на Радо' : 'Смени на Рада')}" aria-label="${T(k === 'f' ? 'Смени на Радо' : 'Смени на Рада')}">${ICON.sw}</button>
 <button class="ib" data-hclr title="${T('Изчисти разговора')}" aria-label="${T('Изчисти разговора')}">${ICON.clr}</button>
 <button class="ib" data-hx aria-label="${T('Затвори')}">${ICON.x}</button></div>
 ${ctxLabel()}
 <div class="ms" aria-live="polite">${msgs.map((m, i) => msgHtml(m, i)).join('')}${S.busy ? `<div class="m ai typing">${esc(nm(k))} ${T('пише…')}</div>` : ''}</div>
-${S.msgs.length < 2 && !S.busy && !S.rec ? `<div class="sug">${SUG.map(s => `<button type="button" data-hsug>${T(s)}</button>`).join('')}</div>` : ''}
+${S.msgs.length < 2 && !S.busy && !S.rec ? `<div class="sug">${(PUB() ? SUG_PUB : SUG).map(s => `<button type="button" data-hsug>${T(s)}</button>`).join('')}</div>` : ''}
 ${S.rec ? voiceBar() : `<form id="oghf"><textarea rows="1" placeholder="${esc(nmAsk(k))}…" aria-label="${T('Съобщение')}"></textarea>
 ${SR ? `<button type="button" class="rb mic" data-hmic aria-label="${T('Гласово съобщение')}" title="${T('Натиснете или задръжте, за да говорите')}">🎤</button>` : ''}
 <button class="rb snd" ${S.busy ? 'disabled' : ''} aria-label="${T('Изпрати')}">➤</button></form>`}`;
@@ -184,10 +191,11 @@ ${SR ? `<button type="button" class="rb mic" data-hmic aria-label="${T('Глас
     if (a.type === 'add_showing') { r.push(['Клиент', app.cliName(a.client_id)]); if (a.property_id) r.push(['Имот', app.propName(a.property_id)]); r.push(['Кога', app.fmtWhen(a.when)]); if (a.place) r.push(['Място', a.place]); }
     return r;
   }
+  const CTA = { signup: ['Започни 7 дни безплатно', '/login/'], demo: ['Виж демото', '/demo/'], pricing: ['Виж цените', '#ceni'], features: ['Виж възможностите', '#vazmozhnosti'] };
   const ATITLE = { add_client: 'Да добавя ли клиент?', add_task: 'Да добавя ли задача?', add_showing: 'Да запиша ли оглед?' };
   function msgHtml(m, i) {
     if (m.role === 'me') return `<div class="m me">${m.voice ? '<span class="vic">🎤</span>' : ''}${esc(m.text)}</div>`;
-    let h = `<div class="m ai">${esc(m.text)}${m.steps && m.steps.length ? `<div><button type="button" class="show" data-hshow="${i}">👉 ${T('Покажи на екрана')}</button></div>` : ''}</div>`;
+    let h = `<div class="m ai">${esc(m.text)}${m.cta && CTA[m.cta] ? `<div><button type="button" class="show" data-hcta="${m.cta}">${T(CTA[m.cta][0])}</button></div>` : ''}${m.steps && m.steps.length ? `<div><button type="button" class="show" data-hshow="${i}">👉 ${T('Покажи на екрана')}</button></div>` : ''}</div>`;
     const a = m.action;
     if (a && a.type && a.type !== 'none') {
       const rows = actRows(a).map(([k, v]) => `<span>${T(k)}</span><b>${esc(v)}</b>`).join('');
@@ -205,7 +213,7 @@ ${SR ? `<button type="button" class="rb mic" data-hmic aria-label="${T('Глас
       const hist = S.msgs.filter(m => !m.local).slice(-16).map(m => ({ role: m.role === 'me' ? 'me' : 'ai', text: m.text }));
       const j = await A().fnCall({ action: 'helper', msgs: hist, lang: LG(), persona: pk(), ctx: A().ctx() });
       if (j.error) throw new Error(j.error);
-      const m = { role: 'ai', text: j.reply || '…', steps: (j.steps || []).filter(s => TG[s.target]), go: j.go && j.go.tab ? j.go : null, ids: j.go ? { client: j.go.client_id || '', property: j.go.property_id || '' } : null, action: j.action && j.action.type !== 'none' ? j.action : null };
+      const m = { role: 'ai', text: j.reply || '…', cta: j.cta && j.cta !== 'none' ? j.cta : null, steps: (j.steps || []).filter(s => TG[s.target]), go: j.go && j.go.tab ? j.go : null, ids: j.go ? { client: j.go.client_id || '', property: j.go.property_id || '' } : null, action: j.action && j.action.type !== 'none' ? j.action : null };
       if (m.action && !validAction(m.action)) m.action = null;
       S.msgs.push(m);
       if (m.go && !m.steps.length && !m.action) { S.busy = false; save(); A().go(m.go.tab, { client: m.go.client_id, property: m.go.property_id }); if (!wide()) close(); else paint(); return; }
@@ -327,7 +335,7 @@ ${SR ? `<button type="button" class="rb mic" data-hmic aria-label="${T('Глас
   // ---- Morning tip on the home screen, once a day, from local data (no AI cost) ----
   function hideTip() { const t = document.getElementById('ogh-tip'); if (t) t.remove(); }
   function maybeTip() {
-    const app = A(); if (!app || S.open || app.where().tab !== 'home') return;
+    const app = A(); if (!app || !app.where || S.open || app.where().tab !== 'home') return;
     const d = new Date().toISOString().slice(0, 10), k = 'og-helper-tip-' + (app.user ? app.user.id : '');
     try { if (localStorage.getItem(k) === d) return; } catch (_) { return; }
     const s = app.todaySummary(); if (!s) return;
@@ -349,6 +357,7 @@ ${SR ? `<button type="button" class="rb mic" data-hmic aria-label="${T('Глас
     if (!t.closest('#ogh, #ogh-coach')) return;
     if (t.closest('[data-hgo]')) { const k = S.pickTmp || 'f'; await A().setHelper(k); S.pick = false; fab(); paint(); return; }
     if (t.closest('[data-hx]')) { close(); return; }
+    if (b = t.closest('[data-hcta]')) { const u = CTA[b.dataset.hcta][1]; if (u[0] === '#') { if (!matchMedia('(min-width:1200px)').matches) close(); const el = document.querySelector(u); if (el) el.scrollIntoView({ behavior: 'smooth' }); } else location.href = u; return; }
     if (t.closest('[data-hsw]')) { await A().setHelper(pk() === 'f' ? 'm' : 'f'); fab(); paint(); return; }
     if (t.closest('[data-hclr]')) { S.msgs = []; save(); paint(); return; }
     if (b = t.closest('[data-hsug]')) { ask(b.textContent); return; }
@@ -369,10 +378,20 @@ ${SR ? `<button type="button" class="rb mic" data-hmic aria-label="${T('Глас
   });
   document.addEventListener('input', e => { if (e.target.matches && e.target.matches('#ogh textarea')) { e.target.style.height = 'auto'; e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px'; } });
 
+  function pubTip() {
+    try { if (sessionStorage.getItem('og-helper-pubtip')) return; sessionStorage.setItem('og-helper-pubtip', '1'); } catch (_) { return; }
+    setTimeout(() => {
+      if (S.open || document.getElementById('ogh-tip')) return;
+      const t = document.createElement('div'); t.id = 'ogh-tip'; t.setAttribute('data-noi18n', '');
+      t.innerHTML = `<b>${T(pk() === 'f' ? 'Здравейте, аз съм Рада!' : 'Здравейте, аз съм Радо!')}</b>${T('Да ви покажа как Огледко отговаря на клиентите вместо вас?')}<button class="x" type="button" aria-label="${T('Затвори')}">✕</button>`;
+      t.onclick = e => { if (e.target.closest('.x')) { hideTip(); return; } open(); };
+      document.body.appendChild(t); setTimeout(hideTip, 15000);
+    }, 9000);
+  }
   window.OGH = {
     avatar, pickHtml: () => pickHtml(true), open, ask,
     // Called by the app once the cabinet is shown and after each render.
-    mount() { fab(); },
+    mount() { if (PUB()) { document.documentElement.classList.add('ogh-pub'); pubTip(); } fab(); },
     rendered() { if (S.tour) return; setTimeout(maybeTip, 600); if (S.open) { const c = document.querySelector('#ogh .ctx'); if (c) c.outerHTML = ctxLabel(); } },
   };
 })();
