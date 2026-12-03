@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Огледко">
-<script src="/assets/i18n.js?v=36"></script>
+<script src="/assets/i18n.js?v=37"></script>
 <script src="/assets/match.js?v=1"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 
@@ -405,7 +405,7 @@ async function loadKn(){const {data,error}=await sb.from('secretary_knowledge').
 const knForm=x=>`<div class="card qa"><label style="margin-top:0">Когато клиентът пита<input id="k_q" maxlength="300" value="${esc(x?x.q:'')}" placeholder="Напр.: Може ли с куче?" data-noi18n></label><label>Секретарят отговаря<textarea id="k_a" maxlength="1500" data-noi18n placeholder="Напр.: Зависи от собственика. Ще попитам и ще ви пиша днес.">${esc(x?x.a:'')}</textarea></label><div style="display:flex;gap:8px;margin-top:8px"><button class="pri" data-knsave="${x?x.id:'new'}">Запази</button><button class="sec" data-kncancel>Отмени</button></div></div>`;
 const knCard=x=>KN.edit===x.id?knForm(x):`<div class="qa"><div class="q"><span data-noi18n>${esc(x.q)}</span><span class="qact"><button class="link" data-knedit="${x.id}" aria-label="Редактирай">✎</button><button class="link" data-knrm="${x.id}" aria-label="Изтрий">✕</button></span></div><div class="a" data-noi18n>${esc(x.a)}</div>${x.source==='fix'||x.source==='reply'?`<div class="s" style="margin-top:4px">${x.source==='fix'?'от поправка':'ваш отговор на клиент'} · ${esc(dshort(x.created_at))}</div>`:''}</div>`;
 function mySecTab(){const st=SEC.set,K=KN.list||[];
- const seg=(k,o)=>`<div class="seg">${o.map(([v,l])=>`<button type="button" class="${st[k]===v?'on':''}" data-sset="${k}:${v}">${l}</button>`).join('')}</div>`;
+ const seg=(k,o)=>`<div class="seg">${o.map(([v,l])=>`<button type="button" class="${(st[k]??(k==='sales_model'?'spin':''))===v?'on':''}" data-sset="${k}:${v}">${l}</button>`).join('')}</div>`;
  const man=K.filter(x=>x.source==='manual'||x.source==='tpl'),learn=K.filter(x=>x.source==='fix'||x.source==='reply');
  const lg=({ru:'ru',en:'en'})[window.OG_LANG]||'bg',tpls=KTPL[lg].filter(t=>!K.some(x=>x.tpl===t.k));
  const last=TEST.msgs.length-1;
@@ -417,6 +417,8 @@ function mySecTab(){const st=SEC.set,K=KN.list||[];
  <h3>Стил на отговорите</h3><div class="card">
   <div class="srow"><span>Обръщение</span>${seg('addr',[['vy','на „Вие“'],['ty','на „ти“']])}</div>
   <div class="srow"><span>Дължина</span>${seg('reply_len',[['short','Кратко'],['mid','Средно'],['long','Подробно']])}</div>
+  <div class="srow"><span>Продажби</span>${seg('sales_model',[['none','Обикновено'],['spin','SPIN']])}</div>
+  ${(st.sales_model||'spin')==='spin'?'<div class="s" style="margin:-4px 0 12px">Секретарят води колебаещия се клиент с въпроси: ситуация, проблем, последици, полза, и го води към оглед. Готовия клиент записва веднага.</div>':''}
   <div class="srow"><span>Тон</span>${seg('tone',[['Приятелски','Приятелски'],['Делови','Делови']])}</div>
   <div class="srow"><span>Емоджи</span><button type="button" class="sw ${st.emoji?'on':''}" data-semoji aria-label="Емоджи"><i></i></button></div>
   <label>Поздрав в началото на разговора<input id="s_greet" maxlength="300" value="${esc(st.greeting)}" placeholder="Здравейте! Аз съм помощникът на ${esc((prof.full_name||'').split(' ')[0])}, отговарям веднага."></label>
