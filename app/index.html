@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Огледко">
-<script src="/assets/i18n.js?v=27"></script>
+<script src="/assets/i18n.js?v=28"></script>
 <script src="/assets/match.js?v=1"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 
@@ -129,6 +129,11 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 .dfin{display:none!important}.dfup{margin:0!important;width:auto!important}
 .dtask.done .tx{text-decoration:none;color:var(--ink);opacity:1}
 .rentf [data-sale],.salef [data-rent]{display:none!important}
+.anb{display:grid;grid-template-columns:minmax(0,40%) 1fr auto;gap:8px 10px;align-items:center;font-size:14px}.anb b{font-weight:600;white-space:nowrap;text-align:right}.anb small,.ant small{color:var(--mute);font-weight:400}
+.anb i,.anl{display:block;height:10px;border-radius:5px;background:var(--mist);overflow:hidden}.anb u,.anl u{display:block;height:100%;background:var(--g);border-radius:5px}.anb i.bad u{background:var(--mute)}.anb i.good u{background:var(--ok)}
+.anl{height:4px;margin-top:4px}.ant{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}.ant th{font-weight:500;color:var(--mute);font-size:11px;text-align:right;padding:0 0 6px 6px;overflow:hidden;text-overflow:ellipsis}.ant td{padding-left:6px}.ant th:first-child,.ant td:first-child{text-align:left;width:32%;padding-left:0}
+.ant td{text-align:right;padding:7px 0;border-top:1px solid var(--line);vertical-align:top}.ant td:last-child{font-weight:600;width:26%}
+.anm{display:flex;align-items:flex-end;gap:6px;height:130px}.anm div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}.anm i{display:block;width:100%;max-width:34px;background:var(--g);border-radius:5px 5px 0 0;min-height:2px}.anm span{font-size:11px;color:var(--mute);margin-top:4px}.anm small{font-size:10px;color:var(--mute);margin-bottom:2px;white-space:nowrap}
 .dsum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.dsum .card{margin:0}.dsum b{display:block;font-size:22px;margin:4px 0 2px}
 .own .kv b small,.card .kv b small{font-weight:400;color:var(--mute)}
 .cdays{font-size:12px;font-weight:600;margin-left:6px}.cdays.late{color:var(--danger)}.cdays.soon{color:var(--warn,#b26a00)}
@@ -306,6 +311,7 @@ function render(){
  if(tab==='sec'){secRender();return}
  if(tab==='adm'&&prof.is_admin){admRender();return}
  if(tab==='deal'){dealRender();return}
+ if(tab==='stat'){statRender();return}
  const [t,d]=EMPTY[tab];m.innerHTML=`<h1>${TABS.find(x=>x[0]===tab)[1]}</h1><div class="card empty"><b>${t}</b>${d}</div>`}
 const val=id=>$(id).value.trim()||null;
 
@@ -740,7 +746,7 @@ const monthName=()=>new Date().toLocaleDateString(OG_LOC,{month:'long'});
 function dRow(d){const {title}=dName(d),k=dCom(d);
  return `<div class="card lead" data-deal="${d.id}" style="cursor:pointer;margin-top:8px"><div style="flex:1;min-width:0"><div class="t ell">${esc(title)}</div><div class="s">${d.price!=null?eur(d.price):'без цена'}${k.mine?' · комисиона '+eur(k.mine):''}${d.notary_at&&dOpen(d)?' · нотариус '+fd(d.notary_at):''}</div></div><span class="chip ${DSC[d.stage]}" style="margin:0">${esc(d.stage)}</span></div>`}
 function dealList(){const L=DL.list||[],t=dTotals();const open=L.filter(dOpen).sort((a,b)=>(a.notary_at||'9')<(b.notary_at||'9')?-1:1),paid=L.filter(d=>d.stage==='Комисиона получена'),lost=L.filter(d=>d.stage==='Провалена');
- return `<button class="back" data-t="cli">← Клиенти</button><div class="bar"><h1 style="margin:6px 0 0">Сделки</h1><button class="pri" data-dnew>+ Нова сделка</button></div>${DL.err?`<div class="msg err">Грешка: ${esc(DL.err)}</div>`:''}
+ return `<button class="back" data-t="cli">← Клиенти</button><div class="bar"><h1 style="margin:6px 0 0">Сделки</h1><div style="display:flex;gap:8px"><button class="sec" data-t="stat">Анализ</button><button class="pri" data-dnew>+ Нова сделка</button></div></div>${DL.err?`<div class="msg err">Грешка: ${esc(DL.err)}</div>`:''}
  <div class="dsum"><div class="card"><div class="s">Получено през ${esc(monthName())}</div><b>${eur(t.paid)}</b></div><div class="card"><div class="s">Очаква се</div><b>${eur(t.exp)}</b><div class="s">${t.open} в процес</div></div></div>
  <h3>В процес · ${open.length}</h3>${open.map(dRow).join('')||'<div class="card s">Няма сделки в процес. Започнете сделка от картата на клиента.</div>'}
  ${paid.length?`<h3>Комисиона получена · ${paid.length}</h3>${paid.slice(0,20).map(dRow).join('')}`:''}
@@ -977,6 +983,7 @@ async function homeRender(){const m=$('main');
  ${homeLeases()}
  ${homeTasks(open)}
  ${homeProps()}
+ ${C.list.length||(DL.list||[]).length?`<div class="card lead" data-t="stat" style="cursor:pointer;margin-top:18px"><div style="flex:1"><div class="t">Анализ</div><div class="s">Откъде идват клиентите, кои портали носят сделки, защо се провалят</div></div><span class="s">›</span></div>`:''}
  ${fresh.length?`<h3>Нови клиенти за денонощие</h3><div class="card">${fresh.slice(0,6).map(c=>`<div class="task" data-gocli="${c.id}" style="cursor:pointer"><span class="tx">${esc(c.name)}</span><span class="s">${esc(c.source||'')}</span></div>`).join('')}</div>`:''}
  ${notif?`<h3>Известия</h3>${notif}`:''}
  <h3>Първи стъпки</h3><div class="card"><div class="steps" style="margin-top:0">
@@ -988,6 +995,57 @@ document.addEventListener('click',e=>{if(tab!=='home')return;const t=e.target;le
  if(b=t.closest('[data-gocv]')){SEC.open=b.dataset.gocv;tab='sec';render();scrollTo(0,0);return}
  if(t.closest('[data-nrefresh]')){SEC.set=null;homeRender();return}
  if(t.closest('[data-ntoggle]')){const on=!SEC.set.notify_on;SEC.set.notify_on=on;homeRender();sb.from('secretary_settings').update({notify_on:on}).eq('owner_id',user.id).then(({error})=>{if(error){SEC.set.notify_on=!on;homeRender();toast('Грешка: '+error.message)}else toast(on?'Известията са включени':'Известията са изключени')})}});
+
+// ---------- Analytics (CRM stage 7): where clients come from and which sources bring commission, funnel, lost reasons, days on market ----------
+const AN={per:90};
+const AMON={bg:['яну','фев','мар','апр','май','юни','юли','авг','сеп','окт','ное','дек'],ru:['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
+const APER=[[30,'30 дни'],[90,'3 месеца'],[365,'12 месеца'],[0,'Всичко']];
+function srcKey(s){s=String(s||'').trim();const l=s.toLowerCase();if(!s)return 'Без източник';
+ for(const [r,n] of [[/alo/,'alo.bg'],[/imot/,'imot.bg'],[/bazar/,'bazar.bg'],[/olx/,'OLX'],[/telegram|телеграм/,'Telegram'],[/whats/,'WhatsApp'],[/viber|вайбер/,'Viber'],[/face|^fb|фейсбук/,'Facebook'],[/insta/,'Instagram'],[/препор|рекоменд|recommend|referr/,'Препоръка'],[/обажд|звон|^call|телефон/,'Обаждане'],[/^връзка|жива/,'Жива връзка'],[/сайт|site|web/,'Сайт']])if(r.test(l))return n;
+ return s.charAt(0).toUpperCase()+s.slice(1)}
+const dWon=d=>d.stage!=='Провалена'&&d.stage!=='Оферта';
+const anPct=(a,b)=>b?Math.round(a*100/b)+'%':'—';
+const anBar=(l,n,max,r,cls)=>`<span class="ell">${l}</span><i class="${cls||''}"><u style="width:${max?Math.max(n?4:0,Math.round(n*100/max)):0}%"></u></i><b>${r}</b>`;
+function anData(){const since=AN.per?Date.now()-AN.per*864e5:0,inP=d=>!!d&&new Date(d).getTime()>=since,now=Date.now();
+ const D=DL.list||[],V0=(V.list||[]).filter(v=>v.status!=='cancelled');
+ const cl=C.list.filter(c=>inP(c.created_at));
+ const shBy={},dlBy={};V0.forEach(v=>{if(v.client_id)(shBy[v.client_id]=shBy[v.client_id]||[]).push(v)});D.forEach(d=>{if(d.client_id)(dlBy[d.client_id]=dlBy[d.client_id]||[]).push(d)});
+ const src={};cl.forEach(c=>{const k=srcKey(c.source),s=src[k]=src[k]||{k,n:0,sh:0,dl:0,com:0};s.n++;if((shBy[c.id]||[]).length)s.sh++;const ds=dlBy[c.id]||[];if(ds.some(dWon))s.dl++;
+  s.com+=ds.filter(d=>d.stage==='Комисиона получена').reduce((a,d)=>a+dCom(d).mine,0)});
+ const srcs=Object.values(src).sort((a,b)=>b.com-a.com||b.dl-a.dl||b.n-a.n);
+ const f={n:cl.length,sh:cl.filter(c=>(shBy[c.id]||[]).length).length,dl:cl.filter(c=>(dlBy[c.id]||[]).some(dWon)).length,paid:cl.filter(c=>(dlBy[c.id]||[]).some(d=>d.stage==='Комисиона получена')).length,no:cl.filter(c=>c.stage==='Отказ').length};
+ const paid=D.filter(d=>d.stage==='Комисиона получена'&&inP(d.paid_at||d.updated_at)),got=paid.reduce((a,d)=>a+dCom(d).mine,0);
+ const shows=V0.filter(v=>inP(v.starts_at)&&new Date(v.starts_at).getTime()<=now),oc={};shows.forEach(v=>{const k=v.outcome||'Без резултат';oc[k]=(oc[k]||0)+1});
+ const lost=D.filter(d=>d.stage==='Провалена'&&inP(d.updated_at)),lr={};lost.forEach(d=>{const k=d.lost_reason||'Без причина';lr[k]=(lr[k]||0)+1});
+ const closeAt=p=>{const d=D.find(x=>x.property_id===p.id&&['Нотариален акт','Комисиона получена','Договор за наем'].includes(x.stage));return d&&(d.notary_at||d.lease_from||d.paid_at)||p.updated_at};
+ const sold=(P.list||[]).filter(p=>['Продаден','Отдаден'].includes(p.status)&&inP(closeAt(p))).map(p=>Math.max(0,Math.round((new Date(closeAt(p))-new Date(p.created_at))/864e5)));
+ const act=(P.list||[]).filter(p=>p.status==='Активен').map(p=>({p,days:Math.round((now-new Date(p.created_at))/864e5)})).sort((a,b)=>b.days-a.days);
+ const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
+ const mn=AN.per&&AN.per<=90?6:12,months=[];for(let i=mn-1;i>=0;i--){const x=new Date();x.setDate(1);x.setMonth(x.getMonth()-i);const k=ymd(x).slice(0,7);
+  months.push({k,l:(AMON[(window.OG_LOC||'bg').slice(0,2)]||AMON.bg)[x.getMonth()],v:D.filter(d=>d.stage==='Комисиона получена'&&(d.paid_at||'').slice(0,7)===k).reduce((a,d)=>a+dCom(d).mine,0)})}
+ return{srcs,f,got,paidN:paid.length,exp:dTotals().exp,open:dTotals().open,shows:shows.length,oc,lost:lost.length,lr,sold,soldAvg:avg(sold),act,actAvg:avg(act.map(a=>a.days)),months}}
+function statRender(){const m=$('main');
+ if(needData()){m.innerHTML='<h1>Анализ</h1><p class="mute">Зареждане…</p>';ensureData().then(()=>{if(tab==='stat')statRender()});return}
+ const a=anData(),f=a.f,mx=Math.max(...a.months.map(x=>x.v),1),smax=Math.max(...a.srcs.map(s=>s.n),1);
+ const sorted=o=>Object.entries(o).sort((x,y)=>y[1]-x[1]),tot=o=>Object.values(o).reduce((x,y)=>x+y,0);
+ const best=a.srcs.find(s=>s.com>0)||a.srcs.find(s=>s.dl>0);
+ m.innerHTML=`<button class="back" data-t="home">← Днес</button><h1 style="margin:6px 0 10px">Анализ</h1>
+ <div class="stages">${APER.map(([d,l])=>`<button class="${AN.per===d?'on':''}" data-aper="${d}">${l}</button>`).join('')}</div>
+ <div class="dsum"><div class="card"><div class="s">Получена комисиона</div><b>${eur(a.got)}</b><div class="s"><span>Сделки:</span> ${a.paidN}</div></div><div class="card"><div class="s">Очаква се</div><b>${eur(a.exp)}</b><div class="s">${a.open} в процес</div></div>
+ <div class="card"><div class="s">Нови клиенти</div><b>${f.n}</b></div><div class="card"><div class="s">Проведени огледи</div><b>${a.shows}</b></div></div>
+ <h3>Комисиона по месеци</h3><div class="card"><div class="anm" data-noi18n>${a.months.map(x=>`<div title="${eur(x.v)}"><small>${x.v?(x.v>=1000?'€'+(Math.round(x.v/100)/10).toLocaleString(OG_LOC)+'k':eur(x.v)):''}</small><i style="height:${Math.round(x.v*100/mx)}%"></i><span>${esc(x.l)}</span></div>`).join('')}</div></div>
+ <h3>Откъде идват клиентите</h3><div class="card">${a.srcs.length?`<table class="ant"><thead><tr><th>Източник</th><th>Клиенти</th><th>Огледи</th><th>Сделки</th><th>Комисиона</th></tr></thead><tbody>${a.srcs.map(s=>`<tr><td><div class="ell">${esc(s.k)}</div><i class="anl"><u style="width:${Math.round(s.n*100/smax)}%"></u></i></td><td>${s.n}</td><td>${s.sh}</td><td>${s.dl}</td><td>${s.com?eur(s.com):'—'}</td></tr>`).join('')}</tbody></table>
+  ${best?`<div class="s" style="margin-top:10px">Най-добрият източник: <b>${esc(best.k)}</b></div>`:''}<div class="s" style="margin-top:6px">Сделка е клиент, стигнал до капаро. Комисионата е само получената.</div>`:'<div class="s">Няма нови клиенти за периода.</div>'}</div>
+ <h3>Фуния на клиентите</h3><div class="card"><div class="anb">
+  ${anBar('Нови клиенти',f.n,f.n,f.n)}${anBar('Имаха оглед',f.sh,f.n,`${f.sh} <small>${anPct(f.sh,f.n)}</small>`)}${anBar('Стигнаха до капаро',f.dl,f.n,`${f.dl} <small>${anPct(f.dl,f.n)}</small>`)}${anBar('Платиха комисиона',f.paid,f.n,`${f.paid} <small>${anPct(f.paid,f.n)}</small>`)}</div>
+  ${f.no?`<div class="s" style="margin-top:10px"><span>Отказали се клиенти:</span> ${f.no}</div>`:''}</div>
+ <h3>Резултат от огледите</h3><div class="card">${a.shows?`<div class="anb">${sorted(a.oc).map(([k,n])=>anBar(esc(k),n,a.shows,`${n} <small>${anPct(n,a.shows)}</small>`,k==='Не става'?'bad':k==='Хареса'?'good':'')).join('')}</div>`:'<div class="s">Няма проведени огледи за периода.</div>'}</div>
+ <h3>Защо се провалят сделките</h3><div class="card">${a.lost?`<div class="anb">${sorted(a.lr).map(([k,n])=>anBar(esc(k),n,a.lost,`${n} <small>${anPct(n,a.lost)}</small>`,'bad')).join('')}</div>`:'<div class="s">Няма провалени сделки за периода.</div>'}</div>
+ <h3>Дни на пазара</h3><div class="card"><div class="kv"><span>Продадени и отдадени</span><b>${a.soldAvg!=null?`${a.soldAvg} <small>дни средно · ${a.sold.length}</small>`:'—'}</b><span>Активни сега</span><b>${a.actAvg!=null?`${a.actAvg} <small>дни средно · ${a.act.length}</small>`:'—'}</b></div>
+  ${a.act.length?`<div class="s" style="margin:12px 0 4px">Най-дълго на пазара</div>${a.act.slice(0,3).map(x=>`<div class="task" data-goprop="${x.p.id}" style="cursor:pointer"><span class="tx ell">${esc(ptitle(x.p))}</span><span class="s">${x.days} дни</span></div>`).join('')}`:''}</div>`}
+document.addEventListener('click',e=>{if(tab!=='stat')return;const t=e.target;let b;
+ if(b=t.closest('[data-aper]')){AN.per=+b.dataset.aper;statRender();return}
+ if(b=t.closest('[data-goprop]')){P.open=b.dataset.goprop;P.edit=null;P.pdf=false;tab='obj';render();scrollTo(0,0);return}});
 
 // ---------- Showings ----------
 const ST={planned:['w','Планиран'],confirmed:['','Потвърден'],done:['n','Мина'],cancelled:['x','Отменен']};
@@ -1432,6 +1490,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-t]')
  const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
  if(error){$('load').textContent='Грешка при зареждане: '+error.message;return}
  if(!p){show('onb');$('f_name').focus();return}
- prof=p;const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h)||h==='deal'||(h==='adm'&&p.is_admin))tab=h;show('shell');render()})();
+ prof=p;const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h)||h==='deal'||h==='stat'||(h==='adm'&&p.is_admin))tab=h;show('shell');render()})();
 }
 </script>
