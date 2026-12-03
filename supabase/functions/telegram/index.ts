@@ -434,11 +434,13 @@ async function digest() {
   for (const s of sets) {
     const from = new Date(now.getTime() - 12 * 36e5).toISOString(), to = new Date(now.getTime() + 36 * 36e5).toISOString();
     const endToday = new Date(now.getTime() + 24 * 36e5).toISOString();
-    const [sh, wait, fresh, tk] = await Promise.all([
+    const soon = new Date(now.getTime() + 7 * 864e5).toISOString().slice(0, 10);
+    const [sh, wait, fresh, tk, ct] = await Promise.all([
       db.from("showings").select("starts_at,place,client_id,status").eq("owner_id", s.owner_id).neq("status", "cancelled").gte("starts_at", from).lte("starts_at", to).order("starts_at"),
       db.from("conversations").select("title,reason").eq("owner_id", s.owner_id).eq("status", "wait"),
       db.from("clients").select("id", { count: "exact", head: true }).eq("owner_id", s.owner_id).gte("created_at", new Date(now.getTime() - 864e5).toISOString()),
       db.from("client_tasks").select("text,due_at,client_id").eq("owner_id", s.owner_id).eq("done", false).not("due_at", "is", null).lte("due_at", endToday).order("due_at").limit(30),
+      db.from("properties").select("code,type,rooms,district,contract_to,own_name").eq("owner_id", s.owner_id).in("status", ["Активен", "Капаро"]).not("contract_to", "is", null).lte("contract_to", soon).order("contract_to").limit(10),
     ]);
     const todays = (sh.data ?? []).filter((v: any) => dayKey(new Date(v.starts_at)) === today);
     const tasks = (tk.data ?? []) as any[];
@@ -451,6 +453,8 @@ async function digest() {
     lines.push(todays.length ? `Огледи днес (${todays.length}):\n` + todays.map((v: any) => `• ${hm(v.starts_at)} ${names[v.client_id] ?? "клиент"}${v.place ? ", " + v.place : ""}${v.status === "planned" ? " (непотвърден)" : ""}`).join("\n") : "Днес няма огледи.");
     if (tday.length) lines.push("", `Задачи днес (${tday.length}):\n` + tday.slice(0, 10).map((t) => `• ${hm(t.due_at)} ${t.text}${names[t.client_id] ? " — " + names[t.client_id] : ""}`).join("\n"));
     if (late.length) lines.push("", `Просрочени задачи: ${late.length}`);
+    const cts = (ct.data ?? []) as any[];
+    if (cts.length) lines.push("", `Договори със собственици, които изтичат:\n` + cts.map((p) => { const d = Math.floor((Date.parse(p.contract_to + "T23:59:59Z") - now.getTime()) / 864e5); return `• ${ptitleBg(p)}${p.own_name ? " (" + p.own_name + ")" : ""}: ${d < 0 ? "изтече" : d === 0 ? "днес" : "след " + d + (d === 1 ? " ден" : " дни")}`; }).join("\n"));
     const w = wait.data ?? [];
     if (w.length) lines.push("", `Чакат вас (${w.length}):\n` + w.slice(0, 8).map((c: any) => `• ${c.title || "клиент"}${c.reason ? ": " + c.reason : ""}`).join("\n"));
     if (fresh.count) lines.push("", `Нови клиенти за последното денонощие: ${fresh.count}`);
