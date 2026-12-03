@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
-<script src="/assets/i18n.js?v=43"></script>
-<script src="/assets/i18n-landing.js?v=12"></script>
+<script src="/assets/i18n.js?v=44"></script>
+<script src="/assets/i18n-landing.js?v=13"></script>
 <style>
 :root{/* Landing aliases on top of tokens.css: one source of colour for site and app */
  --paper:var(--surface);--red:var(--brand);--redd:var(--brand-strong);--rose:var(--brand-soft);--g:var(--ok);
@@ -110,6 +110,10 @@ header .w{display:flex;align-items:center;justify-content:space-between;gap:16px
 .plan ul{list-style:none;padding:0;margin:16px 0 22px;display:grid;gap:8px;font-size:var(--fs-14);flex:1}
 .plan li{padding-left:24px;position:relative}.plan li::before{content:"";position:absolute;left:0;top:5px;width:14px;height:14px;background:var(--orn-star) center/contain no-repeat}
 .plan .btn{width:100%}
+.trialbar{display:flex;align-items:center;gap:14px;max-width:760px;margin:28px auto 0;padding:14px 20px;border:2px dashed var(--red);border-radius:var(--r-xl);background:var(--paper)}
+.trialbar b{font:700 var(--fs-36) var(--font-display);color:var(--red);line-height:1;flex:none}
+.trialbar div{font-size:var(--fs-14);color:var(--mute)}.trialbar strong{display:block;font-size:var(--fs-18);color:var(--ink);margin-bottom:2px}
+@media(max-width:560px){.trialbar{flex-direction:column;align-items:flex-start;gap:8px}}
 .note{color:var(--mute);font-size:14px;margin-top:18px}
 /* faq */
 .faq{max-width:820px;margin:36px auto 0}
@@ -262,10 +266,11 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
 
 <section id="ceni"><div class="w">
  <div class="center"><span class="eyebrow">Цени</span><h2 style="margin-top:14px">Започнете безплатно, плащайте, когато видите резултат</h2></div>
+ <div class="trialbar"><b>7 дни</b><div><strong>Всичко е включено, безплатно и без карта</strong>Секретарят, порталите, ИИ описанията и имоти без лимит работят от първия ден. След 7 дни избирате тариф. Ако не изберете, оставате на Безплатния.</div></div>
  <div class="plans swipe">
   <div class="plan" data-tilt><h3>Безплатен</h3><div class="pr">€0</div><small class="note" style="margin:0">завинаги</small><ul><li>До 10 имота</li><li>PDF презентация и лист за оглед</li><li>Базова CRM</li></ul><a class="btn sec" href="/login/">Започни</a></div>
-  <div class="plan" data-tilt><h3>Старт</h3><div class="pr">€15 <small>на месец</small></div><ul><li>Всичко от безплатния</li><li>Имоти без лимит</li><li>Публикуване в порталите</li><li>ИИ пише и превежда описанията</li></ul><a class="btn sec" href="/login/">Избери</a></div>
-  <div class="plan hot" data-tilt><span class="tag">7 дни безплатно</span><h3>ИИ секретар</h3><div class="pr">€39 <small>на месец</small></div><ul><li>Всичко от «Старт»</li><li>Telegram сега, WhatsApp и Viber скоро</li><li>Отговор до клиента до минута, на неговия език</li><li>Записване за оглед, CRM се попълва сама</li><li>Сводка всяка сутрин</li></ul><a class="btn pri" href="/login/">Започни 7 дни безплатно</a></div>
+  <div class="plan" data-tilt><h3>Старт</h3><div class="pr">€15 <small>на месец</small></div><ul><li>Всичко от безплатния</li><li>Имоти без лимит</li><li>Публикуване в порталите</li><li>ИИ пише и превежда описанията</li></ul><a class="btn sec" href="/login/">Пробвай 7 дни</a></div>
+  <div class="plan hot" data-tilt><span class="tag">Най-избиран</span><h3>ИИ секретар</h3><div class="pr">€39 <small>на месец</small></div><ul><li>Всичко от «Старт»</li><li>Telegram сега, WhatsApp и Viber скоро</li><li>Отговор до клиента до минута, на неговия език</li><li>Записване за оглед, CRM се попълва сама</li><li>Сводка всяка сутрин</li></ul><a class="btn pri" href="/login/">Започни 7 дни безплатно</a></div>
   <div class="plan" data-tilt><h3>Агенция</h3><div class="pr">от €29 <small>на брокер</small></div><ul><li>Секретар за целия екип</li><li>Разпределяне на клиенти</li><li>Отчети за ръководителя</li></ul><a class="btn sec" href="/login/">Скоро</a></div>
  </div>
  <p class="note center">Цените са без ДДС. Фактура всеки месец. Можете да откажете по всяко време.</p>
@@ -281,7 +286,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
   <details><summary>Мога ли да настроя как говори?</summary><p>Да. Избирате тон, езици, какво да пита клиента, кога да ви предаде разговора и ваши правила, например комисионна или райони, в които не работите.</p></details>
   <details><summary>А WhatsApp и Viber?</summary><p>Започваме с Telegram, защото работи веднага и без одобрения. WhatsApp е следващият, Viber след него.</p></details>
   <details><summary>Къде се пазят данните на клиентите ми?</summary><p>В Европейския съюз (Франкфурт). Виждате ги само вие. Можете да ги изтеглите или да изтриете акаунта си по всяко време.</p></details>
-  <details><summary>Трябва ли да въвеждам карта?</summary><p>Не. 7-те дни със секретаря са без карта. Безплатният план остава безплатен.</p></details>
+  <details><summary>Трябва ли да въвеждам карта?</summary><p>Не. Първите 7 дни всичко е включено, без карта. После избирате тариф, а Безплатният план остава безплатен.</p></details>
  </div>
 </div></section>
 
@@ -303,7 +308,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
  <form method="dialog"><button class="x" aria-label="Затвори">×</button></form>
  <div class="dlg-ic" aria-hidden="true"><svg viewBox="0 0 64 64" width="34" height="34" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></div>
  <h3>Пробвайте Огледко с вашите имоти</h3>
- <p>Регистрацията отнема минута. Получавате 7 дни ИИ секретар безплатно, без карта, и виждате как отговаря на вашите клиенти.</p>
+ <p>Регистрацията отнема минута. Получавате 7 дни с всичко включено, безплатно и без карта, и виждате как секретарят отговаря на вашите клиенти. После избирате тариф.</p>
  <ul><li>Само имейл, без парола</li><li>Без карта</li><li>Безплатният план остава завинаги</li></ul>
  <a class="btn pri" href="/login/">Регистрирай се безплатно</a>
  <a class="dlg-alt" href="/app/?demo">Само разгледай демото с примерни данни</a>
