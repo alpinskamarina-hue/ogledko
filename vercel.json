@@ -3,14 +3,14 @@
   "trailingSlash": true,
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/:path((?!sw\\.js$).*)",
       "has": [
         {
           "type": "host",
           "value": "ogledko.vercel.app"
         }
       ],
-      "destination": "https://ogledko.app/:path*",
+      "destination": "https://ogledko.app/:path",
       "permanent": true
     },
     {
