@@ -1,0 +1,109 @@
+<!doctype html><html lang="bg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Макет: критерии и автоподбор</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:#d9d2c5;font:15px/1.5 var(--font-text);color:var(--ink-900)}
+.wrap{display:flex;gap:36px;justify-content:center;align-items:flex-start;padding:30px;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;align-items:center;gap:12px}
+.cap{font:700 14px var(--font-text);color:#3a332b;max-width:390px;text-align:center}
+.ph{width:390px;background:var(--linen-100);border-radius:44px;border:10px solid #14110d;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.4)}
+.scr{height:900px;overflow:hidden;padding:18px 16px;position:relative}
+.back{color:var(--red-600);font-weight:700;font-size:14px}
+h1{font:700 22px var(--font-display);margin:6px 0 12px}
+h3{font:700 15px var(--font-text);margin:16px 0 8px;display:flex;align-items:center;gap:8px}
+h3 .n{background:var(--red-600);color:#fff;font-size:11px;border-radius:999px;padding:2px 8px}
+.card{background:#fff;border:1px solid var(--linen-300);border-radius:16px;padding:14px}
+.lb{font-size:12px;font-weight:600;color:var(--ink-500);margin:8px 0 5px}
+.lb:first-child{margin-top:0}
+.seg{display:flex;background:var(--linen-200);border-radius:12px;padding:3px}.seg span{flex:1;text-align:center;padding:7px;border-radius:9px;font-weight:600;font-size:14px;color:var(--ink-500)}.seg .on{background:#fff;color:var(--ink-900);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.c{border:1px solid var(--linen-300);background:#fff;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:500}
+.c.on{background:var(--red-600);border-color:var(--red-600);color:#fff}
+.c.add{border-style:dashed;color:var(--ink-500)}
+.c.no{background:#fff;border-color:var(--ink-300,#bbb);color:var(--ink-500);text-decoration:line-through}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.in{border:1.5px solid var(--linen-300);border-radius:10px;padding:8px 10px;font-size:14px;background:var(--linen-50,#fffdf8)}
+.in i{font-style:normal;color:var(--ink-500);font-size:12px;display:block}
+.hint{background:#fff4f1;border:1px solid #f3c9c0;border-radius:12px;padding:9px 11px;font-size:12.5px;margin-top:12px;color:#6b2a1e}
+.btn{display:block;text-align:center;background:var(--red-600);color:#fff;font-weight:700;border-radius:12px;padding:12px;margin-top:12px}
+.btn.sec{background:#fbe7e9;color:var(--red-700,#a00c25)}
+.hd{display:flex;gap:10px;align-items:center}
+.av{width:46px;height:46px;border-radius:50%;background:#fbe7e9;color:var(--red-600);display:grid;place-items:center;font-weight:700}
+.nm{font-weight:700;font-size:18px}.sub{font-size:13px;color:var(--ink-500)}
+.st{display:inline-block;background:#fbe7e9;color:var(--red-600);font-weight:700;font-size:11px;border-radius:999px;padding:3px 9px;margin-top:4px}
+.sum{display:flex;flex-wrap:wrap;gap:5px}.sum span{background:var(--linen-200);border-radius:8px;padding:3px 8px;font-size:12.5px}
+.pr{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--linen-200)}
+.pr:first-child{border-top:0;padding-top:0}
+.ck{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--linen-300);flex:none;display:grid;place-items:center;font-size:13px;color:#fff}
+.ck.on{background:var(--red-600);border-color:var(--red-600)}
+.ph-img{width:56px;height:56px;border-radius:10px;background:#d8c9b3 center/cover;flex:none}
+.pt{font-weight:700;font-size:14px;line-height:1.25}.pp{font-size:13px;color:var(--ink-700,#444)}
+.why{font-size:11.5px;color:var(--ink-500)}
+.m{margin-left:auto;font:700 12px var(--font-text);border-radius:999px;padding:3px 8px;flex:none}
+.m.a{background:#e3f3e8;color:#1d7a43}.m.b{background:#fff1d6;color:#9a6200}
+.new{background:var(--red-600);color:#fff;font-size:10px;font-weight:700;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:2px}
+.cover{height:170px;border-radius:16px;background:#d8c9b3 center/cover;position:relative}
+.cover b{position:absolute;left:10px;top:10px;background:#fff;color:var(--ink-900);font-size:11px;border-radius:999px;padding:3px 9px}
+.price{font:700 22px var(--font-display);margin-top:10px}
+.tg{background:#1d2733;color:#e8edf2;border-radius:14px;padding:11px 12px;font-size:13px;margin-top:12px}
+.tg b{color:#7cc0ff}
+.sent{font-size:11.5px;color:var(--ink-500);margin-top:2px}
+</style>
+<div class="wrap">
+
+<!-- 1. Form -->
+<div class="col"><div class="cap">1. Форма клиента: «Какво търси» — полями вместо одной строки</div>
+<div class="ph"><div class="scr">
+ <div class="back">← Назад</div><h1>Какво търси</h1>
+ <div class="card">
+  <div class="lb">Сделка</div><div class="seg"><span class="on">Купува</span><span>Наема</span></div>
+  <div class="lb">Вид имот</div><div class="chips"><span class="c on">Апартамент</span><span class="c on">Мезонет</span><span class="c">Студио</span><span class="c">Къща</span><span class="c">Парцел</span></div>
+  <div class="lb">Град и квартали</div><div class="chips"><span class="c on">Варна</span><span class="c on">Бриз</span><span class="c on">Левски</span><span class="c on">Чайка</span><span class="c add">+ квартал</span></div>
+  <div class="lb">Бюджет, €</div><div class="g2"><div class="in"><i>от</i>120 000</div><div class="in"><i>до</i>170 000</div></div>
+  <div class="lb">Стаи</div><div class="chips"><span class="c">1</span><span class="c on">2</span><span class="c on">3</span><span class="c">4+</span></div>
+  <div class="lb">Етаж и строителство</div><div class="chips"><span class="c on">не първи</span><span class="c">не последен</span><span class="c on">Тухла</span><span class="c on">ЕПК</span><span class="c no">Панел</span></div>
+  <div class="lb">Задължително</div><div class="chips"><span class="c on">Паркинг</span><span class="c on">Асансьор</span><span class="c">Морска гледка</span><span class="c">Ново строителство</span></div>
+  <div class="lb">Плащане и срок</div><div class="g2"><div class="in"><i>плащане</i>Ипотека, одобрена</div><div class="in"><i>до кога</i>март 2027</div></div>
+  <div class="hint">✨ Секретарят попълва тези полета сам от разговора в Telegram и на живата връзка. Вие само проверявате.</div>
+ </div>
+</div></div></div>
+
+<!-- 2. Client card -->
+<div class="col"><div class="cap">2. Карточка клиента: подходящие объекты с процентом совпадения</div>
+<div class="ph"><div class="scr">
+ <div class="back">← Клиенти</div>
+ <div class="hd" style="margin-top:8px"><div class="av">ГИ</div><div><div class="nm">Георги Иванов</div><div class="sub">+359 88 412 3344 · RU</div><span class="st">Квалифициран</span></div></div>
+ <h3>Какво търси</h3>
+ <div class="card"><div class="sum"><span>Купува</span><span>Апартамент, Мезонет</span><span>Бриз, Левски, Чайка</span><span>€120–170 хил.</span><span>2–3 стаи</span><span>не първи</span><span>Паркинг</span><span>Асансьор</span></div></div>
+ <h3>Подходящи имоти <span class="n">4</span></h3>
+ <div class="card">
+  <div class="pr"><span class="ck on">✓</span><div class="ph-img" style="background-image:url(https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-1.jpg)"></div><div><div class="pt">3-стаен, Бриз<span class="new">нов</span></div><div class="pp">€158 000 · 92 м² · 4/6</div><div class="why">всички критерии</div></div><span class="m a">100%</span></div>
+  <div class="pr"><span class="ck on">✓</span><div class="ph-img" style="background-image:url(https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-2.jpg)"></div><div><div class="pt">2-стаен, Левски</div><div class="pp">€134 000 · 71 м² · 3/8</div><div class="why">всички критерии</div></div><span class="m a">100%</span></div>
+  <div class="pr"><span class="ck on">✓</span><div class="ph-img" style="background-image:url(https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-3.jpg)"></div><div><div class="pt">Мезонет, Чайка</div><div class="pp">€169 000 · 110 м² · 5–6/6</div><div class="why">няма асансьор</div></div><span class="m b">85%</span></div>
+  <div class="pr"><span class="ck"></span><div class="ph-img" style="background-image:url(https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-4.jpg)"></div><div><div class="pt">2-стаен, Бриз</div><div class="pp">€176 000 · 74 м² · 2/5</div><div class="why">€6 000 над бюджета</div></div><span class="m b">80%</span></div>
+ </div>
+ <div class="btn">Изпрати подборка (3) в WhatsApp</div>
+ <div class="sent" style="text-align:center">Вече изпратени и огледани имоти не се показват</div>
+</div></div></div>
+
+<!-- 3. Property card -->
+<div class="col"><div class="cap">3. Карточка объекта: кому он подходит + рассылка в один клик</div>
+<div class="ph"><div class="scr">
+ <div class="back">← Имоти</div>
+ <div class="cover" style="margin-top:8px;background-image:url(https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-1.jpg)"><b>Активен</b></div>
+ <div class="price">€158 000</div><div class="pt" style="font-size:16px">3-стаен апартамент, Бриз</div><div class="sub">92 м² · 4/6 етаж · Тухла · паркинг</div>
+ <h3>Подходящи клиенти <span class="n">5</span></h3>
+ <div class="card">
+  <div class="pr"><span class="ck on">✓</span><div class="av" style="width:38px;height:38px;font-size:13px">ГИ</div><div><div class="pt">Георги Иванов</div><div class="why">Квалифициран · €120–170 хил.</div></div><span class="m a">100%</span></div>
+  <div class="pr"><span class="ck on">✓</span><div class="av" style="width:38px;height:38px;font-size:13px">AK</div><div><div class="pt">Anna Kowalski</div><div class="why">Оглед · €140–160 хил. · EN</div></div><span class="m a">100%</span></div>
+  <div class="pr"><span class="ck on">✓</span><div class="av" style="width:38px;height:38px;font-size:13px">ОС</div><div><div class="pt">Олег Смирнов</div><div class="why">Нов · търси 2-стаен</div></div><span class="m b">85%</span></div>
+  <div class="pr"><span class="ck"></span><div class="av" style="width:38px;height:38px;font-size:13px">МП</div><div><div class="pt">Мария Петрова</div><div class="why">бюджет до €150 хил.</div></div><span class="m b">75%</span></div>
+  <div class="pr"><span class="ck"></span><div class="av" style="width:38px;height:38px;font-size:13px">DS</div><div><div class="pt">David Schmidt</div><div class="why">вече огледа · Мисли</div></div><span class="m b">—</span></div>
+ </div>
+ <div class="btn">Изпрати живата връзка на 3 клиенти</div>
+ <div class="tg">🤖 <b>Огледко</b><br>Нов имот „3-стаен, Бриз“ пасва на <b>5 клиенти</b>. Да изпратя ли живата връзка на тези с 100%?</div>
+</div></div></div>
+
+</div>
