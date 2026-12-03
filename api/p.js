@@ -16,7 +16,7 @@ module.exports = async (req, res) => {
   }
   let head = '';
   if (d && bp && d.bpage) {
-    const host = req.headers['x-forwarded-host'] || req.headers.host || 'ogledko.vercel.app';
+    const host = req.headers['x-forwarded-host'] || req.headers.host || 'ogledko.app';
     const b = d.broker || {};
     const title = [b.name, b.agency].filter(Boolean).join(' · ') || 'Огледко';
     const sub = ['Брокер' + (b.city ? ', ' + b.city : ''), (d.items || []).length + ' обяви', (b.langs || []).join(' ')].filter(Boolean).join(' · ');
@@ -25,7 +25,7 @@ module.exports = async (req, res) => {
       + (img ? `<meta property="og:image" content="${esc(img)}">` : '') + `<meta name="description" content="${esc(sub)}">`
       + `<script>window.OG_P=${JSON.stringify(d).replace(/</g, '\\u003c')}</script>`;
   } else if (d && sel) {
-    const host = req.headers['x-forwarded-host'] || req.headers.host || 'ogledko.vercel.app';
+    const host = req.headers['x-forwarded-host'] || req.headers.host || 'ogledko.app';
     const title = d.title || (d.client ? 'Подборка за ' + d.client : 'Подборка имоти');
     const sub = (d.items || []).length + ' имота: снимки, цени и запис за оглед.';
     const img = (d.items || []).map(i => i.photo).find(Boolean);
@@ -37,7 +37,7 @@ module.exports = async (req, res) => {
     const pr = d.price != null ? '€' + Number(d.price).toLocaleString('bg-BG').replace(/\u202f|\u00a0/g, ' ') + (d.deal === 'Наем' ? '/мес.' : '') : '';
     const title = [pr, t].filter(Boolean).join(' · ');
     const sub = [d.area ? d.area + ' м²' : '', d.floor ? 'етаж ' + d.floor : '', d.city].filter(Boolean).join(' · ') + '. Снимки, описание и запис за оглед.';
-    const host = req.headers['x-forwarded-host'] || req.headers.host || 'ogledko.vercel.app';
+    const host = req.headers['x-forwarded-host'] || req.headers.host || 'ogledko.app';
     head = `<meta property="og:type" content="website"><meta property="og:site_name" content="Огледко">`
       + `<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(sub)}">`
       + `<meta property="og:url" content="https://${esc(host)}/p/${token}">`

@@ -53,7 +53,7 @@ async function tg(method: string, body: Record<string, unknown>) {
   return r.json();
 }
 const send = (chat_id: number, text: string) => tg("sendMessage", { chat_id, text });
-const CAB = "https://ogledko.vercel.app/app/";
+const CAB = "https://ogledko.app/app/";
 // Kinds the broker can switch off in the profile: new_client, booking, chat, views, reminders, match, digest.
 const sofiaHour = (d = new Date()) => +new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(d);
 function isQuiet(s: any, h = sofiaHour()) {
@@ -261,7 +261,7 @@ ${blist}
 }
 
 
-const SITE = "https://ogledko.vercel.app";
+const SITE = "https://ogledko.app";
 
 // Only fields the secretary actually learned; the broker's own edits are not wiped by empty values.
 function wantPatch(w: any) {
@@ -556,7 +556,7 @@ const H_SCHEMA = {
       client_id: { type: "string" }, property_id: { type: "string" }, text: { type: "string" }, when: { type: "string" }, place: { type: "string" } } },
   },
 };
-const H_GUIDE = `THE APP (cabinet ogledko.vercel.app/app/). UI labels are Bulgarian; in brackets the Russian / English labels the broker sees when the app is in that language. Always quote labels in the broker's language.
+const H_GUIDE = `THE APP (cabinet ogledko.app/app/). UI labels are Bulgarian; in brackets the Russian / English labels the broker sees when the app is in that language. Always quote labels in the broker's language.
 Bottom bar: Днес [Сегодня / Today], Секретар [Секретарь / Secretary], Клиенти [Клиенты / Clients], Огледи [Показы / Viewings], Имоти [Объекты / Properties], Профил [Профиль / Profile].
 - Днес: chats waiting for the broker ("Чакат вас"), today's viewings, deals close to the notary, leases ending, tasks for today and overdue, properties needing attention (contract ending, price not checked), "Анализ" card, new clients of the last 24 h, Telegram notifications card, "Първи стъпки" checklist.
 - Секретар: the AI secretary talks to clients in Telegram and in the chat on a property's live link. Statuses: Секретарят води / Чака вас / Вие водите / Приключен. The broker can open a chat, take over and reply; "Исправи" teaches the secretary. Secretary settings are in Профил → "Моят секретар" [Мой секретарь / My assistant].
@@ -1004,7 +1004,7 @@ function guideAllowed(key: string, perHour: number) {
   if (arr.length >= perHour) { G_LIMIT.set(key, arr); return false; }
   arr.push(now); G_LIMIT.set(key, arr); if (G_LIMIT.size > 5000) G_LIMIT.clear(); return true;
 }
-const L_FACTS = `ОГЛЕДКО (ogledko.vercel.app) — AI secretary + CRM for real estate brokers in Bulgaria. Made in Bulgaria. Works in the browser on phone and laptop, installs as an app from the browser (no app store).
+const L_FACTS = `ОГЛЕДКО (ogledko.app) — AI secretary + CRM for real estate brokers in Bulgaria. Made in Bulgaria. Works in the browser on phone and laptop, installs as an app from the browser (no app store).
 WHAT IT DOES
 - AI secretary in Telegram (WhatsApp next, then Viber; not available yet): answers the broker's clients 24/7 within a minute in Bulgarian, Russian or English (the client's language), knows the broker's properties and prices, asks budget/area/timing, offers only the broker's free hours and books viewings, adds the client to the CRM by itself. It does not invent: on bargaining, legal questions, complaints or when the client wants a human it hands the chat to the broker and notifies them in Telegram; the broker replies from the cabinet and the client sees it in the same chat. The broker can tune tone, languages, what to ask, when to hand over, own rules (commission, areas), ready answers, a test chat, SPIN sales mode. How clients reach it: a personal Telegram link the broker puts in listings, profiles and portal replies; also a chat on every property's live link.
 - CRM that fills itself: stages Нов → Квалифициран → Оглед → Преговори → Сделка / Отказ, criteria (budget, districts, rooms…), automatic matching of properties to clients with %, tasks with date and Telegram reminders, deals with commission and documents checklist, foreign buyers (ЛНЧ, power of attorney), rentals with renewal reminders, analytics (sources → viewings → deals → commission).
@@ -1021,7 +1021,7 @@ PRICES (without VAT, invoice monthly, cancel any time)
 - ИИ секретар €39/month: everything in Старт + Telegram secretary, answers within a minute in the client's language, books viewings, CRM fills itself, morning digest. 7 days free, no card.
 - Агенция from €29 per broker: secretary for the whole team, client distribution, reports for the leader (coming soon).
 - Online card payment is coming soon; for now no card is needed at all.
-START: sign up at ogledko.vercel.app/login/ with email only (no password, a link comes by email), about a minute; setup about 5 minutes. A demo with sample data: ogledko.vercel.app/demo/.`;
+START: sign up at ogledko.app/login/ with email only (no password, a link comes by email), about a minute; setup about 5 minutes. A demo with sample data: ogledko.app/demo/.`;
 async function landingGuide(b: any, req: Request) {
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
   const v = String(b.v ?? "").slice(0, 40);
