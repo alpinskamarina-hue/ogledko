@@ -163,17 +163,27 @@ function focusFacts(p: any) {
   if (p.desc_bg) out.push("Описание: " + String(p.desc_bg).slice(0, 1200));
   return out.length ? "\n" + out.join("\n") + "\nКогато използваш тези данни, преведи всички думи на езика на клиента (без български термини в руски или английски отговор)." : "";
 }
-async function think(c: Conv, set: any, focus?: any) {
+async function think(c: Conv, set: any, focus?: any, test?: { role: string; text: string }[]) {
   const owner = c.owner_id;
   const now = new Date();
   const until = new Date(now.getTime() + 14 * 864e5).toISOString();
-  const [props, busy, hist, prof, cli] = await Promise.all([
+  const [props, busy, hist, prof, cli, kn] = await Promise.all([
     db.from("properties").select("id,code,deal,type,rooms,area,floor,district,city,price,extra,status,desc_bg").eq("owner_id", owner).in("status", ["Активен", "Капаро"]).order("updated_at", { ascending: false }).limit(40),
     db.from("showings").select("starts_at,duration_min").eq("owner_id", owner).neq("status", "cancelled").gte("starts_at", now.toISOString()).lte("starts_at", until).order("starts_at"),
-    db.from("messages").select("role,text").eq("conversation_id", c.id).order("created_at", { ascending: false }).limit(30),
+    test ? Promise.resolve({ data: test.slice(-30).reverse() }) : db.from("messages").select("role,text").eq("conversation_id", c.id).order("created_at", { ascending: false }).limit(30),
     db.from("profiles").select("*").eq("id", owner).maybeSingle(),
-    db.from("clients").select("name,phone,budget,payment,timing,interest,want_deal,want_types,want_city,want_districts,budget_min,budget_max,rooms_min,rooms_max,must").eq("id", c.client_id!).maybeSingle(),
+    c.client_id ? db.from("clients").select("name,phone,budget,payment,timing,interest,want_deal,want_types,want_city,want_districts,budget_min,budget_max,rooms_min,rooms_max,must").eq("id", c.client_id).maybeSingle() : Promise.resolve({ data: null }),
+    db.from("secretary_knowledge").select("q,a").eq("owner_id", owner).order("created_at", { ascending: false }).limit(80),
   ]);
+  const know = ((kn as any).data ?? []).map((k: any) => `В: ${k.q}\nО: ${k.a}`).join("\n\n");
+  const bans = (set?.bans ?? []).filter((x: any) => x.on).map((x: any) => "- " + x.t).join("\n");
+  const style = [
+    set?.addr === "ty" ? "Обръщай се към клиента на „ти“ (на руски „ты“, на английски неформално)." : "Обръщай се към клиента на „Вие“ (на руски „вы“).",
+    set?.reply_len === "short" ? "Отговорите са много кратки: 1–2 изречения." : set?.reply_len === "long" ? "Можеш да отговаряш по-подробно, до 6–7 изречения, когато клиентът пита за детайли." : "Отговорите са кратки: 2–4 изречения.",
+    set?.emoji ? "Можеш да използваш по някое емоджи, умерено." : "Не използвай емоджи.",
+    set?.greeting ? `Първото съобщение в разговор започни с този поздрав (преведи го на езика на клиента): ${set.greeting}` : "",
+    set?.signature ? `Когато се представяш или завършваш важно съобщение, подписвай се така: ${set.signature}` : "",
+  ].filter(Boolean).join("\n");
   const on = (k: string) => (set?.[k] ?? []).filter((x: any) => x.on).map((x: any) => "- " + x.t).join("\n") || "- (няма)";
   const plist = (props.data ?? []).map((p: any) => `id=${p.id} | ${p.deal} | ${p.type}${p.rooms != null ? ", " + p.rooms + " стаи" : ""}${p.area ? ", " + p.area + " м²" : ""}${p.floor ? ", ет. " + p.floor : ""} | ${[p.district, p.city].filter(Boolean).join(", ")} | ${p.price ? p.price + " €" : "цена по запитване"}${p.status === "Капаро" ? " | КАПАРО (не е свободен)" : ""}${p.extra ? " | " + p.extra : ""}${p.desc_bg ? " | " + p.desc_bg.slice(0, 300) : ""}`).join("\n") || "(брокерът още не е добавил имоти)";
   const blist = (busy.data ?? []).map((s: any) => `${fmt(s.starts_at)} (${s.duration_min} мин)`).join("\n") || "(няма записани огледи)";
@@ -185,7 +195,8 @@ async function think(c: Conv, set: any, focus?: any) {
     ? `\n- Комисиона (кажи само ако клиентът пита): при покупка ${pr0.com_buyer_pct != null ? pct(pr0.com_buyer_pct) + " от цената" : "по договаряне"}${pr0.com_min_eur ? `, минимум ${pr0.com_min_eur} €` : ""}; при наем ${pr0.com_rent_pct != null ? pct(pr0.com_rent_pct) + " от един месечен наем" : "по договаряне"}.`
     : "\n- За комисионата не давай числа: кажи, че брокерът ще я уточни лично.";
   const system = `Ти си AI секретар на брокер на недвижими имоти в България (${pname}). Отговаряш на клиенти ${isWeb(c) ? "в чата на сайта, до снимките и описанието на имот" : "в Telegram"} от името на брокера.
-Тон: ${set?.tone ?? "Приятелски"}. Пиши кратко, като човек в чат, без markdown.
+Тон: ${set?.tone ?? "Приятелски"}. Пиши като човек в чат, без markdown.
+${style}
 Езици, на които отговаряш: ${(set?.langs ?? ["BG"]).join(", ")}. Отговаряй на езика на клиента, ако е в списъка; иначе на български или английски.
 Сега е ${sofiaNow()} (часова зона ${TZ}).
 
@@ -196,11 +207,11 @@ ${on("ask")}
 ${on("escalate")}
 
 Правила:
-${on("rules")}
+${on("rules")}${bans ? "\n\nНикога не прави следното (ако клиентът настоява, кажи, че брокерът ще отговори лично):\n" + bans : ""}
 - Не измисляй имоти, цени или факти, които не са в списъка.
 - Когато предлагаш конкретен имот от списъка, сложи неговото id в send_props: системата ще изпрати на клиента връзка със снимки, описание на неговия език и запис за оглед. Не пиши връзки сам и не изпращай отново имот, който вече е изпратен (виж бележките „[изпратена връзка]“).
 - Огледи: предлагай само кръгли часове в работното време на брокера (${hoursText(pr0.work_hours)}), огледът трае 45 мин и не се застъпва със заетите часове. showing.book=true само когато клиентът е потвърдил конкретен час и имот.${away}${comm}${(pr0.langs ?? []).length ? `\n- Брокерът лично говори: ${(pr0.langs as string[]).join(", ")}.` : ""}
-${set?.extra ? "\nДопълнително от брокера:\n" + set.extra : ""}
+${set?.extra ? "\nДопълнително от брокера:\n" + set.extra : ""}${know ? "\n\nГотови отговори от брокера. Когато въпросът на клиента съвпада по смисъл, отговори според тях (на езика на клиента, със свои думи); те са по-важни от общите ти знания:\n" + know : ""}
 
 Имоти на брокера:
 ${plist}
@@ -229,7 +240,7 @@ ${blist}
     system,
     messages: msgs,
   } as any);
-  await logUsage(owner, "chat", res);
+  await logUsage(owner, test ? "test" : "chat", res);
   if (res.stop_reason === "refusal") return null;
   const txt = res.content.filter((b: any) => b.type === "text").map((b: any) => b.text).join("");
   return JSON.parse(txt);
@@ -568,6 +579,21 @@ async function brokerSend(req: Request) {
     ]);
     await notify(String(b.user_id), `${me.data?.full_name || "Колега"} ви кани в агенция „${ag.data?.name ?? ""}“. Отворете кабинета, за да приемете или откажете.`);
     return json({ ok: true });
+  }
+  if (b.action === "test_secretary") { // the broker writes as a client in the cabinet; nothing is saved
+    const msgs = (Array.isArray(b.msgs) ? b.msgs : []).slice(-20)
+      .map((m: any) => ({ role: m.role === "ai" ? "ai" : "client", text: String(m.text ?? "").slice(0, 2000) })).filter((m: any) => m.text);
+    if (!msgs.length || msgs[msgs.length - 1].role !== "client") return json({ error: "empty" }, 400);
+    const set = (await db.from("secretary_settings").select("*").eq("owner_id", u.user.id).maybeSingle()).data;
+    const conv: Conv = { id: "00000000-0000-0000-0000-000000000000", owner_id: u.user.id, client_id: null, chat_id: 0, status: "ai", title: null, channel: "test" };
+    const out: any = await think(conv, set, undefined, msgs);
+    if (!out) return json({ error: "refused" }, 422);
+    let props: string[] = [];
+    if (Array.isArray(out.send_props) && out.send_props.length) {
+      const ps = (await db.from("properties").select("id,code,type,rooms,district").eq("owner_id", u.user.id).in("id", out.send_props.slice(0, 3))).data ?? [];
+      props = ps.map((p: any) => p.code || ptitleBg(p));
+    }
+    return json({ reply: out.reply ?? "", escalate: !!out.escalate, reason: out.reason ?? "", props, book: out.showing?.book ? out.showing.starts_at : "" });
   }
   if (b.action === "delete_account") {
     const uid = u.user.id;

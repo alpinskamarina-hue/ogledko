@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Огледко">
-<script src="/assets/i18n.js?v=35"></script>
+<script src="/assets/i18n.js?v=36"></script>
 <script src="/assets/match.js?v=1"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 
@@ -275,6 +275,11 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 .bprev .bln{display:flex;gap:5px;margin:10px 0 0}.bprev .bln b{font-size:11px;background:var(--brand-soft);color:var(--brand-strong);border-radius:6px;padding:2px 7px}.bprev .bab{margin-top:8px;font-size:14px;white-space:pre-line}
 .bprev .bms{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:6px;margin-top:12px}.bprev .bms span{display:flex;flex-direction:column;align-items:center;border-radius:12px;padding:8px 4px;font-size:12px;font-weight:700;color:#fff}.bprev .bms i{font-style:normal;font-size:16px}
 .bprev .m-call{background:var(--ink);color:var(--bg)!important}.bprev .m-wa{background:#1fa855}.bprev .m-vb{background:var(--viber)}.bprev .m-tg{background:#1f8fc7}.bprev .m-mail{background:var(--surface-2);color:var(--ink)!important;box-shadow:inset 0 0 0 1.5px var(--line)}
+.seg{display:flex;background:var(--line);border-radius:10px;padding:3px;gap:3px}.seg button{flex:1;min-height:32px;padding:4px 10px;white-space:nowrap;border-radius:8px;background:none;color:var(--mute);font-size:13px;font-weight:600}.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px;font-size:14px}.srow>span{flex:none}
+.qa{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:14px}.qa .q{font-weight:700;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.qa .a{color:var(--ink-2,var(--ink));margin-top:4px;white-space:pre-line}.qa.tpl{border-style:dashed;background:transparent}.qa.tpl .a{color:var(--mute)}.qact{display:flex;gap:10px;flex:none}.qa .link{font-weight:700;white-space:nowrap}
+.stest .bub{max-width:85%}.stest .bub.client{margin-left:auto}.stest .bub.ai{margin-left:0;background:var(--brand-soft)}.tnote{margin:-2px 0 6px;font-size:12px}.tfix,.bfix{display:flex;gap:8px;margin:2px 0 8px}.bfix{justify-content:flex-end;margin-top:-2px}.bfix .link{font-size:12.5px;font-weight:700}
+#fixs{position:fixed;inset:0;z-index:50}.fxdim{position:absolute;inset:0;background:rgba(20,17,13,.4)}.fxs{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:min(480px,100%);box-sizing:border-box;background:var(--card);border-radius:22px 22px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.18)}.fxs .grab{width:40px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 10px}.fxh{font:700 17px var(--font-display);display:block;margin-bottom:8px}.fxs textarea{min-height:90px}.learn{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:600;margin:8px 0}.fxb{display:flex;gap:8px;flex-wrap:wrap}.fxb button{flex:1;min-width:120px}
 .abtr{margin:4px 0 0;border:1px solid var(--line);border-radius:12px;padding:8px 12px}.abtr summary{cursor:pointer;font-size:14px;font-weight:600}.abtr label{margin-top:10px}.abtr textarea{min-height:96px}.abtr button{margin-top:8px}.paysoon{background:var(--warn-soft);border-color:transparent;margin-bottom:12px}.paysoon b{color:var(--warn)}
 .nt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.nt .hsel{display:inline-block;width:auto;min-height:32px;padding:2px 6px;margin:0 2px}.dim{opacity:.45;pointer-events:none}
 .peer{display:flex;gap:12px;align-items:flex-start;padding:12px 0 0;margin-top:12px;border-top:1px solid var(--line)}.pacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}.pacts .btn,.pacts button{min-height:32px;padding:4px 10px;font-size:13px}
@@ -368,13 +373,112 @@ function secConv(c){const M=SEC.msgs[c.id]||[];
  <div class="row" style="margin:6px 0 4px"><span class="t" style="font-size:19px">${esc(c.title||'Клиент')}</span><span class="chip ${CST[c.status][0]}">${CST[c.status][1]}</span></div>
  ${c.reason?`<div class="s">${esc(c.reason)}</div>`:''}
  <div class="stages" style="margin:12px 0">${['ai','me','done'].map(k=>`<button class="${c.status===k?'on':''}" data-cst="${k}">${k==='ai'?'Секретарят води':k==='me'?'Поемам аз':'Приключен'}</button>`).join('')}${c.client_id?`<button data-gocli="${c.client_id}">Карта на клиента ›</button>`:''}</div>
- <div class="card">${M.length?M.map(m=>`<div class="bub ${m.role}">${esc(m.text)}<small>${m.role==='client'?'Клиент':m.role==='ai'?'Секретар':m.role==='broker'?'Вие':''} · ${when(m.created_at)}</small></div>`).join(''):'<div class="s">Няма съобщения</div>'}</div>
+ <div class="card">${M.length?M.map((m,i)=>`<div class="bub ${m.role}">${esc(m.text)}<small>${m.role==='client'?'Клиент':m.role==='ai'?'Секретар':m.role==='broker'?'Вие':''} · ${when(m.created_at)}</small></div>${m.role==='ai'?`<div class="bfix"><button type="button" class="link" data-cfix="${i}">✎ Поправи</button></div>`:m.role==='broker'?`<div class="bfix"><button type="button" class="link" data-crem="${i}">Запомни отговора</button></div>`:''}`).join(''):'<div class="s">Няма съобщения</div>'}</div>
  <form class="card" id="s_reply" style="margin-top:10px"><textarea id="s_rtext" maxlength="4000" placeholder="${c.channel==='web'?'Напишете на клиента. Ще го види на страницата на имота, а секретарят спира да отговаря.':'Напишете на клиента. Отива направо в Telegram, а секретарят спира да отговаря.'}" required></textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="pri" type="submit">Изпрати</button><button class="sec" type="button" data-srefresh>Обнови</button><button class="sec" type="button" data-sprop>🏠 Имот</button></div>${SEC.pp?`<div class="sprops">${(P.list||[]).filter(p=>['Активен','Капаро'].includes(p.status)&&p.share_token).map(p=>`<button type="button" class="sec" data-spins="${p.id}">${esc(ptitle(p))} · ${esc(pprice(p))}</button>`).join('')||'<span class="s">Няма активни имоти</span>'}</div>`:''}</form>`}
 function secSettings(){const st=SEC.set;
  return `<h3 style="margin-top:0">Тон</h3><div class="stages">${['Приятелски','Делови','Кратък'].map(t=>`<button class="${st.tone===t?'on':''}" data-tone="${t}">${t}</button>`).join('')}</div>
  <h3>Езици, на които отговаря</h3><div class="stages">${['BG','RU','EN','UA','DE','TR'].map(l=>`<button class="${st.langs.includes(l)?'on':''}" data-lang="${l}">${l}</button>`).join('')}</div>
  ${togList('ask','Какво да пита клиента')}${togList('escalate','Кога да предаде на вас')}${togList('rules','Правила')}
  <h3>Допълнително за секретаря</h3><div class="card"><textarea id="s_extra" maxlength="2000" placeholder="Напр.: комисионна 3%, не работя с имоти извън Варна, огледите в неделя само следобед">${esc(st.extra)}</textarea><button class="pri" style="margin-top:10px" data-sextra>Запази</button></div>`}
+// ---------- My secretary (profile): style, bans, ready answers, test chat, learning from corrections ----------
+const KN={list:null,edit:null},TEST={msgs:[],busy:false};let FIX=null;
+const KTPL={
+ bg:[{k:'pets',q:'Може ли с домашни любимци?',a:'Зависи от собственика. Ще попитам и ще ви пиша днес.'},
+  {k:'lnch',q:'Трябва ли ми ВНЖ или ЛНЧ, за да купя?',a:'Не ви трябва разрешение за пребиваване. Трябва ЛНЧ (личен номер на чужденец), вадим го при нотариуса за един ден.'},
+  {k:'mortgage',q:'Може ли ипотека за чужденци?',a:'Банките дават ипотека на чужденци, обикновено до 60–70% от цената. Нужни са доход и документи. Мога да ви свържа с кредитен консултант.'},
+  {k:'bargain',q:'Има ли пазарлък?',a:'Собственикът обсъжда цената след оглед. Нека първо видите имота.'},
+  {k:'costs',q:'Какви са разходите при покупка?',a:'Около 3,5–4% над цената: местен данък ~2,5%, нотариус и вписване ~1%, плюс превод и пълномощно, ако са нужни.'},
+  {k:'remote',q:'Може ли да купя дистанционно?',a:'Да. Сделката може да мине с пълномощно, без да идвате в България. Ще ви обясним стъпките.'}],
+ ru:[{k:'pets',q:'Можно с животными?',a:'Зависит от собственника. Я уточню и напишу вам сегодня.'},
+  {k:'lnch',q:'Нужен ли ВНЖ или ЛНЧ для покупки?',a:'ВНЖ не нужен. Нужен ЛНЧ (личный номер иностранца), его оформляем у нотариуса за один день.'},
+  {k:'mortgage',q:'Дают ли ипотеку иностранцам?',a:'Банки дают ипотеку иностранцам, обычно до 60–70% от цены. Нужны подтверждение дохода и документы. Могу связать с кредитным консультантом.'},
+  {k:'bargain',q:'Возможен ли торг?',a:'Собственник обсуждает цену после показа. Давайте сначала посмотрим объект.'},
+  {k:'costs',q:'Какие расходы при покупке?',a:'Примерно 3,5–4% сверху: местный налог ~2,5%, нотариус и регистрация ~1%, плюс перевод и доверенность, если нужны.'},
+  {k:'remote',q:'Можно ли купить удалённо?',a:'Да. Сделку можно провести по доверенности, без приезда в Болгарию. Расскажем все шаги.'}],
+ en:[{k:'pets',q:'Are pets allowed?',a:'It depends on the owner. I will check and get back to you today.'},
+  {k:'lnch',q:'Do I need a residence permit to buy?',a:'No residence permit is needed. You need an LNCh (foreigner ID number), which we get at the notary in one day.'},
+  {k:'mortgage',q:'Can foreigners get a mortgage?',a:'Banks do lend to foreigners, usually up to 60–70% of the price. You need proof of income and documents. I can put you in touch with a mortgage adviser.'},
+  {k:'bargain',q:'Is the price negotiable?',a:'The owner discusses the price after a viewing. Let us see the home first.'},
+  {k:'costs',q:'What are the buying costs?',a:'About 3.5–4% on top: local tax ~2.5%, notary and registration ~1%, plus translation and power of attorney if needed.'},
+  {k:'remote',q:'Can I buy remotely?',a:'Yes. The deal can go through with a power of attorney, without coming to Bulgaria. We will explain every step.'}]};
+async function loadKn(){const {data,error}=await sb.from('secretary_knowledge').select('*').eq('owner_id',user.id).order('created_at',{ascending:false});KN.list=error?[]:data||[];if(error)toast('Грешка: '+error.message)}
+const knForm=x=>`<div class="card qa"><label style="margin-top:0">Когато клиентът пита<input id="k_q" maxlength="300" value="${esc(x?x.q:'')}" placeholder="Напр.: Може ли с куче?" data-noi18n></label><label>Секретарят отговаря<textarea id="k_a" maxlength="1500" data-noi18n placeholder="Напр.: Зависи от собственика. Ще попитам и ще ви пиша днес.">${esc(x?x.a:'')}</textarea></label><div style="display:flex;gap:8px;margin-top:8px"><button class="pri" data-knsave="${x?x.id:'new'}">Запази</button><button class="sec" data-kncancel>Отмени</button></div></div>`;
+const knCard=x=>KN.edit===x.id?knForm(x):`<div class="qa"><div class="q"><span data-noi18n>${esc(x.q)}</span><span class="qact"><button class="link" data-knedit="${x.id}" aria-label="Редактирай">✎</button><button class="link" data-knrm="${x.id}" aria-label="Изтрий">✕</button></span></div><div class="a" data-noi18n>${esc(x.a)}</div>${x.source==='fix'||x.source==='reply'?`<div class="s" style="margin-top:4px">${x.source==='fix'?'от поправка':'ваш отговор на клиент'} · ${esc(dshort(x.created_at))}</div>`:''}</div>`;
+function mySecTab(){const st=SEC.set,K=KN.list||[];
+ const seg=(k,o)=>`<div class="seg">${o.map(([v,l])=>`<button type="button" class="${st[k]===v?'on':''}" data-sset="${k}:${v}">${l}</button>`).join('')}</div>`;
+ const man=K.filter(x=>x.source==='manual'||x.source==='tpl'),learn=K.filter(x=>x.source==='fix'||x.source==='reply');
+ const lg=({ru:'ru',en:'en'})[window.OG_LANG]||'bg',tpls=KTPL[lg].filter(t=>!K.some(x=>x.tpl===t.k));
+ const last=TEST.msgs.length-1;
+ return `<h3 style="margin-top:6px">Проверете секретаря</h3>
+ <div class="card stest"><div class="s" style="margin:0 0 6px">Пишете като клиент. Отговора виждате само вие, нищо не влиза в CRM.</div>
+  ${TEST.msgs.map((m,i)=>`<div class="bub ${m.role==='client'?'client':'ai'}" data-noi18n>${esc(m.text)}</div>${m.note?`<div class="s tnote">${esc(m.note)}</div>`:''}${m.role==='ai'&&i===last&&!TEST.busy?`<div class="tfix"><button type="button" class="sec sm" data-tfix="${i}">✎ Поправи</button><button type="button" class="sec sm" data-treset>Нов разговор</button></div>`:''}`).join('')}
+  ${TEST.busy?'<div class="s" style="margin:6px 0">Секретарят пише…</div>':''}
+  <form id="testf" class="row" style="gap:8px;margin-top:8px"><input id="t_msg" maxlength="1000" placeholder="${TEST.msgs.length?'Отговорете като клиент…':'Напр.: Здравейте, свободен ли е още апартаментът?'}" autocomplete="off" style="flex:1"><button class="pri" ${TEST.busy?'disabled':''} aria-label="Изпрати">➤</button></form></div>
+ <h3>Стил на отговорите</h3><div class="card">
+  <div class="srow"><span>Обръщение</span>${seg('addr',[['vy','на „Вие“'],['ty','на „ти“']])}</div>
+  <div class="srow"><span>Дължина</span>${seg('reply_len',[['short','Кратко'],['mid','Средно'],['long','Подробно']])}</div>
+  <div class="srow"><span>Тон</span>${seg('tone',[['Приятелски','Приятелски'],['Делови','Делови']])}</div>
+  <div class="srow"><span>Емоджи</span><button type="button" class="sw ${st.emoji?'on':''}" data-semoji aria-label="Емоджи"><i></i></button></div>
+  <label>Поздрав в началото на разговора<input id="s_greet" maxlength="300" value="${esc(st.greeting)}" placeholder="Здравейте! Аз съм помощникът на ${esc((prof.full_name||'').split(' ')[0])}, отговарям веднага."></label>
+  <label>Подпис<input id="s_sign" maxlength="120" value="${esc(st.signature)}" placeholder="${esc([prof.full_name,prof.agency].filter(Boolean).join(', '))}" data-noi18n></label>
+  <button class="pri" data-sstyle style="margin-top:10px">Запази</button></div>
+ <h3>Какво не бива да казва</h3><div class="card">${(st.bans||[]).map((x,i)=>`<div class="tg ${x.on?'on':''}" data-tg="bans:${i}"><span class="box">${x.on?'✓':''}</span><span style="flex:1" ${x.own?'data-noi18n':''}>${esc(x.t)}</span>${x.own?`<button type="button" class="link" data-banrm="${i}" aria-label="Изтрий">✕</button>`:''}</div>`).join('')}
+  <form id="banf" class="row" style="gap:8px;margin-top:10px"><input id="ban_t" maxlength="200" placeholder="Напр.: да препоръчва други агенции" style="flex:1"><button class="sec">Добави</button></form></div>
+ <h3>Готови отговори</h3><div class="s" style="margin:-2px 2px 8px">Когато клиентът пита нещо подобно, секретарят отговаря по тях на неговия език. Пишете на удобния за вас език.</div>
+  ${KN.edit==='new'?knForm(null):''}${man.map(knCard).join('')}
+  ${KN.edit!=='new'?'<button class="sec" data-knnew style="margin-bottom:6px">+ Добави отговор</button>':''}
+  ${tpls.length?`<div class="s" style="margin:12px 2px 6px">Шаблони: включете и поправете за себе си</div>${tpls.map(t=>`<div class="qa tpl"><div class="q"><span data-noi18n>${esc(t.q)}</span><button type="button" class="link" data-ktpl="${t.k}">+ Включи</button></div><div class="a" data-noi18n>${esc(t.a)}</div></div>`).join('')}`:''}
+ <h3>Какво научи секретарят</h3>${learn.length?learn.map(knCard).join(''):'<div class="card s">Тук ще се появят поправките ви от проверката и от разговорите, както и вашите отговори на клиенти, които сте запомнили.</div>'}
+ <h3>Още настройки</h3>${secSettings().replace(/^<h3 style="margin-top:0">Тон<\/h3><div class="stages">[\s\S]*?<\/div>\s*/,'')}`}
+function fixSheet(){let d=$('fixs');if(!FIX){d&&d.remove();return}if(!d){d=document.createElement('div');d.id='fixs';document.body.append(d)}
+ d.innerHTML=`<div class="fxdim" data-fxclose></div><div class="fxs"><div class="grab"></div><b class="fxh">${FIX.src==='reply'?'Да запомни ли този отговор?':'Как трябваше да отговори?'}</b>
+  <label>Отговор<textarea id="fx_a" maxlength="1500" data-noi18n>${esc(FIX.a)}</textarea></label>
+  <label>Кога да отговаря така<input id="fx_q" maxlength="300" value="${esc(FIX.q)}" placeholder="Напр.: когато питат за пазарлък" data-noi18n></label>
+  <div class="learn">Секретарят ще запомни и ще отговаря така на всички клиенти.</div>
+  <div class="fxb"><button class="pri" data-fxsave>Запомни</button>${FIX.conv?'<button class="sec" data-fxsave="send">Запомни и изпрати на клиента</button>':''}<button class="sec" data-fxclose>Отмени</button></div></div>`;
+ setTimeout(()=>$('fx_a')?.focus(),50)}
+const rerenderSec=()=>{if(tab==='me')meRender();else if(tab==='sec')secRender()};
+document.addEventListener('click',async e=>{const t=e.target;let b;
+ if(t.closest('[data-fxclose]')){FIX=null;fixSheet();return}
+ if(b=t.closest('[data-fxsave]')){if(b.disabled)return;const a=val('fx_a'),q=val('fx_q');if(!a||!q){toast('Попълнете отговора и кога да отговаря така.');return}b.disabled=true;
+  const {data,error}=await sb.from('secretary_knowledge').insert({q,a,source:FIX.src}).select().single();if(error){b.disabled=false;toast('Грешка: '+error.message);return}
+  if(KN.list)KN.list.unshift(data);
+  if(b.dataset.fxsave==='send'&&FIX.conv){try{const j=await fnCall({action:'send',conversation_id:FIX.conv,text:a});(SEC.msgs[FIX.conv]=SEC.msgs[FIX.conv]||[]).push(j.message);const c=SEC.conv&&SEC.conv.find(x=>x.id===FIX.conv);if(c){c.status='me';c.reason=null}toast('Запомнено и изпратено')}catch(err){toast('Запомнено, но не се изпрати: '+err.message)}}
+  else toast('Секретарят запомни');
+  if(FIX.test!=null){TEST.msgs[FIX.test]={...TEST.msgs[FIX.test],text:a,note:'поправено от вас'}}
+  FIX=null;fixSheet();rerenderSec();return}
+ if(tab==='sec'){
+  if(t.closest('[data-gomysec]')){ME.t='sec';tab='me';render();scrollTo(0,0);return}
+  if(b=t.closest('[data-cfix],[data-crem]')){const c=SEC.conv.find(x=>x.id===SEC.open),M=SEC.msgs[c.id]||[],i=+(b.dataset.cfix||b.dataset.crem);let q='';for(let j=i-1;j>=0;j--)if(M[j].role==='client'){q=M[j].text.slice(0,300);break}
+   FIX={q,a:b.dataset.cfix?'':M[i].text,src:b.dataset.cfix?'fix':'reply',conv:b.dataset.cfix?c.id:null};fixSheet();return}
+  return}
+ if(tab!=='me'||ME.t!=='sec'||!SEC.set)return;
+ if(b=t.closest('[data-sset]')){const [k,v]=b.dataset.sset.split(':');sSave({[k]:v});return}
+ if(t.closest('[data-semoji]')){sSave({emoji:!SEC.set.emoji});return}
+ if(t.closest('[data-sstyle]')){await sSave({greeting:val('s_greet')||null,signature:val('s_sign')||null});toast('Запазено');return}
+ if(b=t.closest('[data-banrm]')){e.stopPropagation();sSave({bans:SEC.set.bans.filter((_,j)=>j!==+b.dataset.banrm)});return}
+ if(b=t.closest('[data-tone]')){sSave({tone:b.dataset.tone});return}
+ if(b=t.closest('[data-lang]')){const l=b.dataset.lang,L=SEC.set.langs.includes(l)?SEC.set.langs.filter(x=>x!==l):[...SEC.set.langs,l];if(!L.length){toast('Нужен е поне един език');return}sSave({langs:L});return}
+ if(b=t.closest('[data-tg]')){const [k,i]=b.dataset.tg.split(':');sSave({[k]:SEC.set[k].map((x,j)=>j==+i?{...x,on:!x.on}:x)});return}
+ if(t.closest('[data-sextra]')){await sSave({extra:val('s_extra')});toast('Запазено');return}
+ if(t.closest('[data-knnew]')){KN.edit='new';meRender();setTimeout(()=>$('k_q')?.focus(),50);return}
+ if(t.closest('[data-kncancel]')){KN.edit=null;meRender();return}
+ if(b=t.closest('[data-knedit]')){KN.edit=+b.dataset.knedit;meRender();return}
+ if(b=t.closest('[data-knsave]')){const q=val('k_q'),a=val('k_a');if(!q||!a){toast('Попълнете въпроса и отговора.');return}b.disabled=true;const id=b.dataset.knsave;
+  const r=id==='new'?await sb.from('secretary_knowledge').insert({q,a,source:'manual'}).select().single():await sb.from('secretary_knowledge').update({q,a}).eq('id',+id).select().single();
+  if(r.error){b.disabled=false;toast('Грешка: '+r.error.message);return}if(id==='new')KN.list.unshift(r.data);else Object.assign(KN.list.find(x=>x.id===+id),r.data);KN.edit=null;meRender();toast('Запазено');return}
+ if(b=t.closest('[data-knrm]')){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Изтрий?';return}const id=+b.dataset.knrm;const {error}=await sb.from('secretary_knowledge').delete().eq('id',id);if(error){toast('Грешка: '+error.message);return}KN.list=KN.list.filter(x=>x.id!==id);meRender();return}
+ if(b=t.closest('[data-ktpl]')){const lg=({ru:'ru',en:'en'})[window.OG_LANG]||'bg',tp=KTPL[lg].find(x=>x.k===b.dataset.ktpl);if(!tp)return;b.disabled=true;const {data,error}=await sb.from('secretary_knowledge').insert({q:tp.q,a:tp.a,source:'tpl',tpl:tp.k}).select().single();if(error){b.disabled=false;toast('Грешка: '+error.message);return}KN.list.unshift(data);meRender();toast('Включено. Можете да го поправите.');return}
+ if(t.closest('[data-treset]')){TEST.msgs=[];meRender();return}
+ if(b=t.closest('[data-tfix]')){const i=+b.dataset.tfix;let q='';for(let j=i-1;j>=0;j--)if(TEST.msgs[j].role==='client'){q=TEST.msgs[j].text.slice(0,300);break}FIX={q,a:TEST.msgs[i].text,src:'fix',test:i};fixSheet();return}});
+document.addEventListener('submit',async e=>{if(tab!=='me'||ME.t!=='sec')return;const f=e.target;
+ if(f.id==='banf'){e.preventDefault();const v=val('ban_t');if(!v)return;sSave({bans:[...(SEC.set.bans||[]),{t:v,on:true,own:true}]});return}
+ if(f.id==='testf'){e.preventDefault();const v=val('t_msg');if(!v||TEST.busy)return;TEST.msgs.push({role:'client',text:v});TEST.busy=true;meRender();
+  try{const j=await fnCall({action:'test_secretary',msgs:TEST.msgs.map(m=>({role:m.role,text:m.text}))});
+   const notes=[j.props&&j.props.length?'ще изпрати връзка: '+j.props.join(', '):'',j.book?'ще запише оглед':'',j.escalate?'ще предаде разговора на вас'+(j.reason?': '+j.reason:''):''].filter(Boolean);
+   TEST.msgs.push({role:'ai',text:j.reply||'…',note:notes.length?'Секретарят '+notes.join(', '):''})}
+  catch(err){TEST.msgs.pop();toast('Секретарят не отговори: '+err.message)}
+  TEST.busy=false;meRender();setTimeout(()=>{$('t_msg')?.focus();document.querySelector('.stest form')?.scrollIntoView({block:'nearest'})},50)}});
 async function secRender(){const m=$('main');
  if(SEC.set===null||needData()){m.innerHTML='<h1>Секретар</h1><p class="mute">Зареждане…</p>';await Promise.all([ensureData(),SEC.set===null?loadSec():null]);if(tab!=='sec')return}
  const c=SEC.open&&SEC.conv.find(x=>x.id===SEC.open);
@@ -384,13 +488,13 @@ async function secRender(){const m=$('main');
  <div class="card"><b>Telegram</b>${link?`<div class="s" style="margin:6px 0 10px">Дайте тази връзка на клиентите или я сложете в обявите. Който пише по нея, говори с вашия секретар.</div><div class="link-box"><span style="flex:1">${esc(link)}</span><button class="sec" data-scopy style="min-height:36px;padding:6px 12px">Копирай</button></div>`:`<div class="s" style="margin-top:6px">Ботът още не е свързан. Щом го включим, тук ще се появи вашата лична връзка за клиентите.</div>`}
  <div class="s" style="margin-top:10px">WhatsApp и Viber идват по-късно.<span class="soon">скоро</span></div></div>
  <div class="filt">${[['conv','Разговори'],['set','Настройки']].map(([k,l])=>`<button class="${SEC.tab===k?'on':''}" data-stab="${k}">${l}</button>`).join('')}</div>
- ${SEC.tab==='conv'?secConvList():secSettings()}`}
+ ${SEC.tab==='conv'?secConvList():`<div class="card"><div class="s" style="margin:0 0 10px">Стилът, забраните, готовите отговори и проверката на секретаря вече са в профила.</div><button class="pri" data-gomysec>Настрой секретаря</button></div>`}`}
 document.addEventListener('submit',async e=>{if(tab!=='sec'||e.target.id!=='s_reply')return;e.preventDefault();
  const c=SEC.conv.find(x=>x.id===SEC.open),text=val('s_rtext'),btn=e.target.querySelector('[type=submit]');if(!c||!text)return;btn.disabled=true;
  try{const {data:{session}}=await sb.auth.getSession();const r=await fetch(SB_URL+'/functions/v1/telegram',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({action:'send',conversation_id:c.id,text})});const j=await r.json();
   if(!r.ok)throw new Error(j.error||r.status);(SEC.msgs[c.id]=SEC.msgs[c.id]||[]).push(j.message);c.status='me';c.reason=null;secRender();toast(c.channel==='web'?'Изпратено':'Изпратено в Telegram')}
  catch(err){btn.disabled=false;toast('Не се изпрати: '+err.message)}});
-async function sSave(patch){Object.assign(SEC.set,patch);secRender();const {error}=await sb.from('secretary_settings').update(patch).eq('owner_id',user.id);if(error)toast('Грешка: '+error.message)}
+async function sSave(patch){Object.assign(SEC.set,patch);rerenderSec();const {error}=await sb.from('secretary_settings').update(patch).eq('owner_id',user.id);if(error)toast('Грешка: '+error.message)}
 document.addEventListener('click',async e=>{if(tab!=='sec')return;const t=e.target;let b;
  if(t.closest('[data-sprop]')){const v=$('s_rtext').value;SEC.pp=!SEC.pp;secRender();$('s_rtext').value=v;return}
  if(b=t.closest('[data-spins]')){const p=prop(b.dataset.spins),c=SEC.conv.find(x=>x.id===SEC.open);if(!p||!c)return;const ta=$('s_rtext');ta.value=(ta.value?ta.value.trim()+'\n\n':'')+`${ptitle(p)} · ${pprice(p)}\n${liveUrl(p,c.client_id||'')}`;ta.focus();return}
@@ -1069,18 +1173,19 @@ async function loadMe(){const ms=new Date();ms.setDate(1);ms.setHours(0,0,0,0);
  const [inv,ai]=await Promise.all([sb.from('invoices').select('*').order('issued_at',{ascending:false}),sb.from('messages').select('id',{count:'exact',head:true}).eq('role','ai').gte('created_at',ms.toISOString())]);
  ME.inv=inv.error?[]:inv.data;ME.ai=ai.count||0}
 async function meRender(){const m=$('main');
- if(ME.inv===null||needData()||(ME.t==='work'&&SEC.set===null)){m.innerHTML='<h1>Профил</h1><p class="mute">Зареждане…</p>';await Promise.all([ensureData(),ME.inv===null?loadMe():null,ME.t==='work'&&SEC.set===null?loadSec():null]);if(tab!=='me')return}
+ if(ME.inv===null||needData()||((ME.t==='work'||ME.t==='sec')&&SEC.set===null)||(ME.t==='sec'&&KN.list===null)){m.innerHTML='<h1>Профил</h1><p class="mute">Зареждане…</p>';await Promise.all([ensureData(),ME.inv===null?loadMe():null,(ME.t==='work'||ME.t==='sec')&&SEC.set===null?loadSec():null,ME.t==='sec'&&KN.list===null?loadKn():null]);if(tab!=='me')return}
  const ps=planState(),cur=PLANS.find(x=>x.k===ps.k)||PLANS[0];
  const btn=x=>{if(x.soon)return '<span class="soon">скоро</span>';if(x.team&&x.k!==ps.k)return AG.st?`<button class="sec" data-mt="work" style="width:100%">Вашата агенция · ${AG.st.members.length}</button>`:`<button class="pri" data-mt="work" data-agfocus style="width:100%">Създай агенция</button>`;if(x.k===ps.k)return '<span class="chip n">Текущ</span>';
   if(x.k==='free')return '';
   if(x.k==='sec'&&!prof.trial_ends_at)return `<button class="pri" data-trial style="width:100%">Започни 7 дни безплатно</button>`;
   return PAY[x.k]?`<a class="btn pri" style="width:100%" href="${PAY[x.k]}?client_reference_id=${user.id}&prefilled_email=${encodeURIComponent(user.email)}" target="_blank" rel="noopener">Плати ${x.p} на месец</a>`:'<span class="soon">Плащане с карта: скоро</span>'};
- const T=ME.t||'card',tabs=[['card','Аз и визитка'],['work','Работа'],['plan','Тариф'],['portals','Портали'],['acc','Акаунт']];
+ const T=ME.t||'card',tabs=[['card','Аз и визитка'],['work','Работа'],['sec','Моят секретар'],['plan','Тариф'],['portals','Портали'],['acc','Акаунт']];
  const head=`<h1>Профил</h1><p class="mute" style="margin:0 0 4px">${prof.handle?`<b data-noi18n>@${esc(prof.handle)}</b> · `:''}${esc(user.email)} · ${esc(cur.n)}</p>
  <div class="filt mtabs">${tabs.map(([k,l])=>`<button class="${T===k?'on':''}" data-mt="${k}">${l}</button>`).join('')}</div>`;
  let html='';
  if(T==='card')html=cardTab();
  else if(T==='work')html=workTab()+notifBox()+agBox()+peersBox();
+ else if(T==='sec')html=mySecTab();
  else if(T==='plan')html=`
   <h3 style="margin-top:0">Вашият план</h3>
   <div class="card"><div class="row"><span class="t" style="font-size:19px">${esc(cur.n)}</span><b class="price">${cur.p}${cur.k==='free'?'':'/мес.'}</b></div>
