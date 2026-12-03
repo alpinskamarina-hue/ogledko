@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Огледко">
-<script src="/assets/i18n.js?v=26"></script>
+<script src="/assets/i18n.js?v=27"></script>
 <script src="/assets/match.js?v=1"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 
@@ -128,6 +128,7 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 .dfup{min-height:30px;padding:4px 10px;font-size:12px;border-radius:8px;cursor:pointer;white-space:nowrap;flex:none;display:inline-flex;align-items:center}
 .dfin{display:none!important}.dfup{margin:0!important;width:auto!important}
 .dtask.done .tx{text-decoration:none;color:var(--ink);opacity:1}
+.rentf [data-sale],.salef [data-rent]{display:none!important}
 .dsum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.dsum .card{margin:0}.dsum b{display:block;font-size:22px;margin:4px 0 2px}
 .own .kv b small,.card .kv b small{font-weight:400;color:var(--mute)}
 .cdays{font-size:12px;font-weight:600;margin-left:6px}.cdays.late{color:var(--danger)}.cdays.soon{color:var(--warn,#b26a00)}
@@ -371,7 +372,7 @@ document.addEventListener('click',async e=>{if(tab!=='sec')return;const t=e.targ
  if(t.closest('[data-sextra]')){await sSave({extra:val('s_extra')});toast('Запазено');return}});
 
 // ---------- Properties ----------
-const PST={'Активен':'ok','Капаро':'w','Продаден':'n','Архив':'n'};
+const PST={'Активен':'ok','Капаро':'w','Продаден':'n','Отдаден':'n','Архив':'n'};
 const TYPES=['Апартамент','Студио','Мезонет','Къща','Парцел','Офис','Магазин','Гараж'];
 const P={list:null,f:'Всички',open:null,edit:null,pdf:false,lg:'bg',noaddr:true,pc:null,dl:'bg',files:[],rm:[]};
 const purl=path=>sb.storage.from('property-photos').getPublicUrl(path).data.publicUrl;
@@ -440,7 +441,7 @@ function objCard(p){const lg=P.dl;const cl=(C.list||[]).filter(c=>c.property_id=
  <div class="lvu">${esc(liveUrl(p).replace('https://',''))}</div>
  <div class="acts" style="margin:8px 0 0"><button class="pri" data-plink>Копирай</button><button class="sec" data-pshare>Изпрати</button><a class="btn sec" href="${esc(liveUrl(p))}?preview=1" target="_blank" rel="noopener">Отвори</a></div>
  <div class="s" id="pviews" data-noi18n style="margin-top:8px">…</div></div>`:''}
- <h3>Статус</h3><div class="stages">${Object.keys(PST).map(st=>`<button class="${p.status===st?'on':''}" data-pst="${st}">${st}</button>`).join('')}</div>
+ <h3>Статус</h3><div class="stages">${Object.keys(PST).filter(st=>st!=='Отдаден'||p.deal==='Наем'||p.status==='Отдаден').filter(st=>st!=='Продаден'||p.deal!=='Наем'||p.status==='Продаден').map(st=>`<button class="${p.status===st?'on':''}" data-pst="${st}">${st}</button>`).join('')}</div>${rentInfo(p)}
  ${ownerBox(p)}
  <h3>Параметри</h3><div class="card"><div class="kv"><span>Вид</span><b>${esc(p.type)}</b>${p.rooms!=null?`<span>Стаи</span><b>${p.rooms}</b>`:''}${p.area!=null?`<span>Площ</span><b>${p.area} м²</b>`:''}${p.floor?`<span>Етаж</span><b>${esc(p.floor)}</b>`:''}<span>Квартал</span><b>${esc([p.district,p.city].filter(Boolean).join(', ')||'—')}</b>${p.extra?`<span>Особености</span><b>${esc(p.extra)}</b>`:''}</div></div>
  ${p.lat!=null?`<h3>Наблизо</h3><div class="card nbc">${p.nearby&&p.nearby.items&&p.nearby.items.length?`<div class="kv">${p.nearby.items.map(x=>`<span>${NBI[x.k]} ${esc(NBL.bg[x.k])}</span><b>${esc(fmtM(x.m,'bg'))}${x.n?` <small class="s" data-noi18n>${esc(x.n)}</small>`:''}</b>`).join('')}</div>`:'<div class="s">Разстоянията се изчисляват до минута. Ако не се появят, натиснете „Обнови“.</div>'}<div class="acts" style="margin:8px 0 0"><button class="sec" data-pnb>Обнови</button></div></div>`:''}
@@ -721,7 +722,9 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='pfm')return;e.pre
 
 // ---------- Deals (CRM stage 4): stages from offer to notary, deposit, dates, commission from both sides ----------
 const DS=['Оферта','Капаро','Предварителен договор','Кредит и документи','Нотариален акт','Комисиона получена'];
-const DSC={'Оферта':'n','Капаро':'w','Предварителен договор':'w','Кредит и документи':'w','Нотариален акт':'ok','Комисиона получена':'ok','Провалена':'n'};
+const DSR=['Оферта','Капаро','Договор за наем','Комисиона получена'];
+const dRent=d=>{const p=d.property_id&&prop(d.property_id);return !!(p&&p.deal==='Наем')};
+const DSC={'Договор за наем':'ok','Оферта':'n','Капаро':'w','Предварителен договор':'w','Кредит и документи':'w','Нотариален акт':'ok','Комисиона получена':'ok','Провалена':'n'};
 const DL={list:null,open:null,edit:null,from:null,err:''};
 async function loadDeals(){const {data,error}=await sb.from('deals').select('*').order('updated_at',{ascending:false});DL.list=error?[]:data;DL.err=error?error.message:''}
 const dealOf=id=>(DL.list||[]).find(d=>d.id===id);
@@ -746,7 +749,7 @@ function dealCard(d){const {c,p,title}=dName(d),k=dCom(d),rent=p&&p.deal==='На
  const kv=(l,v)=>v?`<span>${l}</span><b>${v}</b>`:'';
  return `<button class="back" data-dback>← Сделки</button><div class="row" style="margin:6px 0 4px"><span class="t" style="font-size:19px">${esc(title)}</span>${d.price!=null?`<span class="price">${eur(d.price)}${rent?'/мес.':''}</span>`:''}</div>
  <div class="acts">${c?`<button class="sec" data-gocli="${c.id}">Клиент</button>`:''}${p?`<button class="sec" data-goprop="${p.id}">Имот</button>`:''}<button class="sec" data-dedit>Промени</button></div>
- <h3>Етап</h3><div class="stages">${DS.map(st=>`<button class="${d.stage===st?'on':''}" data-dst="${st}">${st}</button>`).join('')}<button class="${d.stage==='Провалена'?'on':''}" data-dst="Провалена">Провалена</button></div>
+ <h3>Етап</h3><div class="stages">${(rent?DSR:DS).map(st=>`<button class="${d.stage===st?'on':''}" data-dst="${st}">${st}</button>`).join('')}<button class="${d.stage==='Провалена'?'on':''}" data-dst="Провалена">Провалена</button></div>
  ${d.stage==='Провалена'?`<div class="stages" style="margin-top:8px">${['Цена','Кредит','Документи','Размисли','Друг имот'].map(r=>`<button class="${d.lost_reason===r?'on':''}" data-dlr="${r}">${r}</button>`).join('')}</div>`:''}
  <h3>Комисиона</h3><div class="card"><div class="kv">
  ${kv(rent?'От наемателя':'От купувача',d.com_buyer_pct!=null?`${pct(d.com_buyer_pct)} <small>${eur(k.b)}</small>`:'')}
@@ -756,28 +759,46 @@ function dealCard(d){const {c,p,title}=dName(d),k=dCom(d),rent=p&&p.deal==='На
  ${kv('Получена',d.paid_at?fd(d.paid_at):'')}</div>
  ${d.stage!=='Комисиона получена'&&d.stage!=='Провалена'?`<div class="acts" style="margin:10px 0 0"><button class="pri" data-dpaid>Комисионата е получена ✓</button></div>`:''}</div>
  ${docsBox(d)}
- <h3>Суми и дати</h3><div class="card"><div class="kv">${kv('Капаро',d.deposit!=null?eur(d.deposit)+(d.deposit_at?` <small>${fd(d.deposit_at)}</small>`:''):'')}${kv('Предварителен договор',fd(d.prelim_at))}${kv('Нотариус',fd(d.notary_at))}${!d.deposit&&!d.prelim_at&&!d.notary_at?'<span>Дати</span><b class="s">още няма</b>':''}</div></div>
+ ${rent?`<h3>Наем</h3><div class="card"><div class="kv">${kv('Депозит',d.deposit!=null?eur(d.deposit):'')}${kv('Договор',d.lease_from||d.lease_to?`${fd(d.lease_from)}–${fd(d.lease_to)}`:'')}${d.lease_to&&!d.lease_done?`<span>Остават</span><b>${dLeft(d.lease_to)<0?'изтекъл':dLeft(d.lease_to)+' дни'}</b>`:''}${kv('Решение',d.lease_done==='renewed'?'Продължен':d.lease_done==='relisted'?'Отдава се отново':'')}${!d.deposit&&!d.lease_to?'<span>Дати</span><b class="s">още няма</b>':''}</div>${leaseActs(d)}</div>`
+ :`<h3>Суми и дати</h3><div class="card"><div class="kv">${kv('Капаро',d.deposit!=null?eur(d.deposit)+(d.deposit_at?` <small>${fd(d.deposit_at)}</small>`:''):'')}${kv('Предварителен договор',fd(d.prelim_at))}${kv('Нотариус',fd(d.notary_at))}${!d.deposit&&!d.prelim_at&&!d.notary_at?'<span>Дати</span><b class="s">още няма</b>':''}</div></div>`}
  ${d.note?`<h3>Бележка</h3><div class="card" style="white-space:pre-wrap">${esc(d.note)}</div>`:''}
  <p style="margin-top:20px"><button class="danger" data-ddel>Изтрий сделката</button></p>`}
 const pct=x=>String(+x).replace('.',',')+'%';
 function dealForm(d){const n=!d.id,cs=(C.list||[]),ps=(P.list||[]).filter(p=>p.status!=='Архив'||p.id===d.property_id);
  const v=x=>x==null?'':esc(x);
- return `<button class="back" data-dback>← ${n?'Сделки':'Назад'}</button><h1 style="margin:6px 0 16px">${n?'Нова сделка':'Сделка'}</h1><form class="card" id="dfm" style="max-width:680px">
+ return `<button class="back" data-dback>← ${n?'Сделки':'Назад'}</button><h1 style="margin:6px 0 16px">${n?'Нова сделка':'Сделка'}</h1><form class="card ${d.property_id&&prop(d.property_id)&&prop(d.property_id).deal==='Наем'?'rentf':'salef'}" id="dfm" style="max-width:680px">
  <label>Клиент<select id="d_client_id"><option value="">—</option>${cs.map(c=>`<option value="${c.id}" ${c.id===d.client_id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
  <label>Имот<select id="d_property_id"><option value="">—</option>${ps.map(p=>`<option value="${p.id}" ${p.id===d.property_id?'selected':''}>${esc(ptitle(p))} · ${esc(pprice(p))}</option>`).join('')}</select></label>
- <div class="grid2"><label>Договорена цена, €<input id="d_price" inputmode="numeric" value="${v(d.price)}" placeholder="152000"></label><label>Етап<select id="d_stage">${[...DS,'Провалена'].map(s=>`<option ${s===d.stage?'selected':''}>${s}</option>`).join('')}</select></label></div>
- <div class="grid2"><label>Комисиона от купувача, %<input id="d_com_buyer_pct" inputmode="decimal" value="${v(d.com_buyer_pct)}" placeholder="3"></label><label>От продавача, %<input id="d_com_seller_pct" inputmode="decimal" value="${v(d.com_seller_pct)}" placeholder="3"></label></div>
+ <div class="grid2"><label>Договорена цена, €<input id="d_price" inputmode="numeric" value="${v(d.price)}" placeholder="152000"></label><label>Етап<select id="d_stage">${[...DS.slice(0,5),'Договор за наем','Комисиона получена','Провалена'].map(s=>`<option ${s===d.stage?'selected':''}>${s}</option>`).join('')}</select></label></div>
+ <div class="grid2"><label><span data-sale>Комисиона от купувача, %</span><span data-rent>Комисиона от наемателя, %</span><input id="d_com_buyer_pct" inputmode="decimal" value="${v(d.com_buyer_pct)}" placeholder="3"></label><label><span data-sale>От продавача, %</span><span data-rent>От наемодателя, %</span><input id="d_com_seller_pct" inputmode="decimal" value="${v(d.com_seller_pct)}" placeholder="3"></label></div>
  <div class="s" style="margin:-6px 0 12px">При наем: процент от един месечен наем.</div>
  <div class="grid2"><label>Партньор (агенция/брокер)<input id="d_partner" value="${v(d.partner)}" placeholder="Имоти Бриз"></label><label>Дял на партньора, %<input id="d_partner_pct" inputmode="decimal" value="${v(d.partner_pct)}" placeholder="50"></label></div>
- <div class="grid2"><label>Капаро, €<input id="d_deposit" inputmode="numeric" value="${v(d.deposit)}" placeholder="5000"></label><label>Дата на капарото<input type="date" id="d_deposit_at" value="${v(d.deposit_at)}"></label></div>
- <div class="grid2"><label>Предварителен договор<input type="date" id="d_prelim_at" value="${v(d.prelim_at)}"></label><label>Нотариус<input type="date" id="d_notary_at" value="${v(d.notary_at)}"></label></div>
+ <div class="grid2"><label><span data-sale>Капаро, €</span><span data-rent>Депозит, €</span><input id="d_deposit" inputmode="numeric" value="${v(d.deposit)}" placeholder="5000"></label><label data-sale>Дата на капарото<input type="date" id="d_deposit_at" value="${v(d.deposit_at)}"></label></div>
+ <div class="grid2" data-sale><label>Предварителен договор<input type="date" id="d_prelim_at" value="${v(d.prelim_at)}"></label><label>Нотариус<input type="date" id="d_notary_at" value="${v(d.notary_at)}"></label></div>
+ <div class="grid2" data-rent><label>Наем от<input type="date" id="d_lease_from" value="${v(d.lease_from)}"></label><label>Наем до<input type="date" id="d_lease_to" value="${v(d.lease_to)}"></label></div>
  <label>Бележка<textarea id="d_note" maxlength="2000">${v(d.note)}</textarea></label>
  <button class="pri" id="d_save">${n?'Създай сделката':'Запази'}</button><div class="msg" id="d_msg"></div></form>`}
 function dVals(){const num=id=>{const x=$(id).value.replace(/[^\d.,]/g,'').replace(',','.');return x===''?null:+x};const dt=id=>$(id).value||null;
- return{client_id:$('d_client_id').value||null,property_id:$('d_property_id').value||null,stage:$('d_stage').value,price:num('d_price'),com_buyer_pct:num('d_com_buyer_pct'),com_seller_pct:num('d_com_seller_pct'),partner:val('d_partner'),partner_pct:num('d_partner_pct'),deposit:num('d_deposit'),deposit_at:dt('d_deposit_at'),prelim_at:dt('d_prelim_at'),notary_at:dt('d_notary_at'),note:val('d_note')}}
+ return{client_id:$('d_client_id').value||null,property_id:$('d_property_id').value||null,stage:$('d_stage').value,price:num('d_price'),com_buyer_pct:num('d_com_buyer_pct'),com_seller_pct:num('d_com_seller_pct'),partner:val('d_partner'),partner_pct:num('d_partner_pct'),deposit:num('d_deposit'),deposit_at:dt('d_deposit_at'),prelim_at:dt('d_prelim_at'),notary_at:dt('d_notary_at'),lease_from:dt('d_lease_from'),lease_to:dt('d_lease_to'),note:val('d_note')}}
 // A new deal starts from what we already know: the client's property, its price and the owner's commission.
 function dDraft(cid,pid){const c=cid&&cli(cid);pid=pid||(c&&c.property_id)||null;const p=pid&&prop(pid);const rent=p&&p.deal==='Наем';
- return{client_id:cid||null,property_id:pid,stage:'Оферта',price:p?p.price:null,com_buyer_pct:rent?50:3,com_seller_pct:p&&p.commission_pct!=null&&p.contract&&p.contract!=='Без договор'?+p.commission_pct:null}}
+ const rn=DL.from&&DL.from.renew&&dealOf(DL.from.renew);
+ if(rn){const f=new Date(rn.lease_to+'T12:00:00');f.setDate(f.getDate()+1);const t=new Date(f);t.setFullYear(t.getFullYear()+1);t.setDate(t.getDate()-1);
+  return{client_id:rn.client_id,property_id:rn.property_id,stage:'Договор за наем',price:rn.price,deposit:rn.deposit,com_buyer_pct:rn.com_buyer_pct,com_seller_pct:rn.com_seller_pct,partner:rn.partner,partner_pct:rn.partner_pct,lease_from:ymd(f),lease_to:ymd(t)}}
+ return{client_id:cid||null,property_id:pid,stage:'Оферта',price:p?p.price:null,com_buyer_pct:rent?50:3,com_seller_pct:p&&p.commission_pct!=null&&p.contract&&p.contract!=='Без договор'?+p.commission_pct:null,lease_from:rent&&c&&c.move_in||null}}
+// ---- rentals (stage 6): a lease ending within 60 days asks the broker to renew it or rent the property out again ----
+const leaseEnding=()=>(DL.list||[]).filter(d=>d.lease_to&&!d.lease_done&&['Договор за наем','Комисиона получена'].includes(d.stage)&&dLeft(d.lease_to)<=60).sort((a,b)=>a.lease_to<b.lease_to?-1:1);
+const leaseTxt=d=>{const n=dLeft(d.lease_to);return n<0?`Наемът изтече на ${fd(d.lease_to)}`:n===0?'Наемът изтича днес':`Наемът изтича след ${n} ${n===1?'ден':'дни'}`};
+function leaseActs(d){if(!d.lease_to||d.lease_done||dLeft(d.lease_to)>60||!['Договор за наем','Комисиона получена'].includes(d.stage))return '';
+ return `<div class="cdays ${dLeft(d.lease_to)<=14?'late':'soon'}" style="margin:10px 0 0">${leaseTxt(d)}</div><div class="acts" style="margin:8px 0 0"><button class="pri" data-lren="${d.id}">Продължи договора</button><button class="sec" data-lrel="${d.id}">Отдай отново</button></div>`}
+function homeLeases(){const L=leaseEnding();if(!L.length)return '';
+ return `<h3>Наеми изтичат · ${L.length}</h3><div class="card">${L.slice(0,6).map(d=>`<div class="hq"><div class="tx" data-deal="${d.id}"><div class="t">${esc(dName(d).title)}</div><div class="s">${leaseTxt(d)}</div></div><button class="sec" data-lren="${d.id}" style="white-space:nowrap">Продължи</button><button class="sec" data-lrel="${d.id}" style="white-space:nowrap">Отдай</button></div>`).join('')}</div>`}
+function rentInfo(p){if(p.status!=='Отдаден')return '';const d=(DL.list||[]).filter(x=>x.property_id===p.id&&x.lease_to&&x.stage!=='Провалена').sort((a,b)=>a.lease_to<b.lease_to?1:-1)[0];if(!d)return '';const c=d.client_id&&cli(d.client_id);
+ return `<div class="s" style="margin-top:8px">Отдаден${c&&c.name?' на '+esc(c.name):''} до ${fd(d.lease_to)}${dLeft(d.lease_to)<=60&&!d.lease_done?` · <b style="color:var(--danger)">${leaseTxt(d).toLowerCase()}</b>`:''}</div>`}
+document.addEventListener('click',async e=>{const t=e.target;let b;
+ if(b=t.closest('[data-lren]')){const d=dealOf(b.dataset.lren);if(!d)return;DL.edit='new';DL.from={renew:d.id};DL.open=null;tab='deal';render();scrollTo(0,0);return}
+ if(b=t.closest('[data-lrel]')){const d=dealOf(b.dataset.lrel);if(!d)return;b.disabled=true;await dPatch(d,{lease_done:'relisted'});const p=d.property_id&&prop(d.property_id);
+  if(p){await pUpdate(p.id,{status:'Активен',checked_at:new Date().toISOString()});P.open=p.id;P.edit=null;P.pdf=false;tab='obj';render();scrollTo(0,0);toast('Имотът отново е активен. Обновете цената и снимките, ако трябва.')}else render();return}});
 async function dealRender(){const m=$('main');
  if(needData()||DL.list===null){m.innerHTML='<h1>Сделки</h1><p class="mute">Зареждане…</p>';await Promise.all([ensureData(),DL.list===null?loadDeals():null]);if(tab!=='deal')return}
  if(DL.edit){m.innerHTML=dealForm(DL.edit==='new'?dDraft(DL.from&&DL.from.c,DL.from&&DL.from.p):dealOf(DL.edit));return}
@@ -787,6 +808,7 @@ async function dSide(d,old){const p=d.property_id&&prop(d.property_id),c=d.clien
  if(d.stage!=='Провалена'&&i(d.stage)>=1){if(c&&c.stage!=='Сделка'&&C.list.find(x=>x.id===c.id)){await cliUpdate(c.id,{stage:'Сделка'});msg.push('клиентът е в етап „Сделка“')}
   if(p&&p.status==='Активен'&&i(d.stage)<4){await pUpdate(p.id,{status:'Капаро'});msg.push('имотът е „Капаро“')}}
  if(p&&i(d.stage)>=4&&p.status!=='Продаден'&&p.deal!=='Наем'){await pUpdate(p.id,{status:'Продаден'});msg.push('имотът е „Продаден“')}
+ if(p&&p.deal==='Наем'&&['Договор за наем','Комисиона получена'].includes(d.stage)){if(c&&c.stage!=='Сделка'&&C.list.find(x=>x.id===c.id)){await cliUpdate(c.id,{stage:'Сделка'});msg.push('клиентът е в етап „Сделка“')}if(p.status!=='Отдаден'){await pUpdate(p.id,{status:'Отдаден'});msg.push('имотът е „Отдаден“')}}
  if(p&&d.stage==='Провалена'&&old!=='Провалена'&&p.status==='Капаро'&&!(DL.list||[]).some(x=>x.id!==d.id&&x.property_id===p.id&&dOpen(x)&&i(x.stage)>=1)){await pUpdate(p.id,{status:'Активен'});msg.push('имотът отново е „Активен“')}
  return msg}
 async function dPatch(d,patch){const old={...d};Object.assign(d,patch);if(tab==='deal')dealRender();const {error}=await sb.from('deals').update(patch).eq('id',d.id);
@@ -808,7 +830,7 @@ document.addEventListener('click',async e=>{const t=e.target;let b;
 document.addEventListener('submit',async e=>{if(e.target.id!=='dfm')return;e.preventDefault();const btn=$('d_save'),msg=$('d_msg');btn.disabled=true;msg.className='msg';
  const row=dVals();if(!row.client_id&&!row.property_id){btn.disabled=false;msg.className='msg err';msg.textContent='Изберете клиент или имот';return}
  const isNew=DL.edit==='new';let d,old=null;
- if(isNew){const r=await sb.from('deals').insert(row).select().single();if(r.error){btn.disabled=false;msg.className='msg err';msg.textContent='Не успяхме да запазим: '+r.error.message;return}d=r.data;DL.list.unshift(d)}
+ if(isNew){const r=await sb.from('deals').insert(row).select().single();if(r.error){btn.disabled=false;msg.className='msg err';msg.textContent='Не успяхме да запазим: '+r.error.message;return}d=r.data;DL.list.unshift(d);const rn=DL.from&&DL.from.renew&&dealOf(DL.from.renew);if(rn)await dPatch(rn,{lease_done:'renewed'});DL.from=null}
  else{d=dealOf(DL.edit);old=d.stage;if(row.stage==='Комисиона получена'&&!d.paid_at)row.paid_at=ymd(new Date());const r=await sb.from('deals').update(row).eq('id',d.id).select().single();if(r.error){btn.disabled=false;msg.className='msg err';msg.textContent='Не успяхме да запазим: '+r.error.message;return}Object.assign(d,r.data)}
  DL.edit=null;DL.open=d.id;const m=old!==d.stage?await dSide(d,old):[];dealRender();scrollTo(0,0);toast(m.length?'Запазено: '+m.join(', '):'Сделката е запазена')});
 
@@ -850,6 +872,7 @@ document.addEventListener('click',async e=>{const t=e.target;let b;
  if(b=t.closest('[data-ddoc]')){const d=dealOf(DL.open);if(d)dDocsPatch(d,b.dataset.ddoc,x=>({...x,ok:!x.ok}));return}
  if(b=t.closest('[data-dfopen]')){const {data,error}=await sb.storage.from('deal-docs').createSignedUrl(b.dataset.dfopen,300);if(error){toast('Грешка: '+error.message);return}window.open(data.signedUrl,'_blank','noopener');return}
  if(b=t.closest('[data-dfdel]')){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='изтрий?';return}const d=dealOf(DL.open);const pth=b.dataset.dfdel;await sb.storage.from('deal-docs').remove([pth]);if(d)dDocsPatch(d,b.dataset.k,x=>({...x,files:(x.files||[]).filter(f=>f!==pth)}));return}});
+document.addEventListener('change',e=>{if(e.target.id!=='d_property_id')return;const p=prop(e.target.value);const f=$('dfm');const r=!!(p&&p.deal==='Наем');f.classList.toggle('rentf',r);f.classList.toggle('salef',!r);if(p&&$('d_price')&&!$('d_price').value&&p.price!=null)$('d_price').value=p.price});
 document.addEventListener('change',async e=>{const k=e.target.dataset&&e.target.dataset.dfile;if(!k)return;const d=dealOf(DL.open);const f=e.target.files&&e.target.files[0];if(!d||!f)return;
  if(f.size>10*1024*1024){toast('Файлът е над 10 MB');return}toast('Качване…');
  const ext=(f.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'bin';const pth=`${user.id}/${d.id}/${k}-${Date.now()}.${ext}`;
@@ -951,6 +974,7 @@ async function homeRender(){const m=$('main');
  ${wait.length?`<h3 style="margin-top:0">Чакат вас</h3>${wait.map(c=>`<div class="card shc" data-gocv="${c.id}" style="cursor:pointer"><div style="flex:1;min-width:0"><div class="t">${esc(c.title||'Клиент')}</div><div class="s">${esc(c.reason||'Секретарят предаде разговора на вас')}</div></div><span class="chip w">Чака вас</span></div>`).join('')}`:''}
  <h3${wait.length?'':' style="margin-top:0"'}>Огледи днес</h3>${today.length?today.map(shCard).join(''):'<div class="card s">Днес няма огледи. <a href="#" data-t="cal">Запишете оглед</a></div>'}
  ${homeDeals()}
+ ${homeLeases()}
  ${homeTasks(open)}
  ${homeProps()}
  ${fresh.length?`<h3>Нови клиенти за денонощие</h3><div class="card">${fresh.slice(0,6).map(c=>`<div class="task" data-gocli="${c.id}" style="cursor:pointer"><span class="tx">${esc(c.name)}</span><span class="s">${esc(c.source||'')}</span></div>`).join('')}</div>`:''}
@@ -1114,7 +1138,7 @@ function cliCard(c){const tk=C.tasks[c.id]||[];
  <div class="row" style="margin:6px 0 4px"><div class="row" style="justify-content:flex-start"><div class="av" style="width:48px;height:48px;font-size:16px">${esc(ini(c.name))}</div><div><div class="t" style="font-size:19px">${esc(c.name)}</div><div class="s">${esc(c.phone||'няма телефон')}${c.email?' · '+esc(c.email):''}</div></div></div>${c.hot?'<span class="tag">Горещ</span>':''}</div>
  <div class="acts">${c.phone?`<a class="btn sec" href="${telHref(c.phone)}">Обади се</a><a class="btn sec" href="${waHref(c.phone)}" target="_blank" rel="noopener">WhatsApp</a>`:'<button class="sec" disabled>Обади се</button><button class="sec" disabled>WhatsApp</button>'}<button class="sec" data-cedit>Редактирай</button></div>
  <h3>Етап</h3><div class="stages">${STAGES.map(st=>`<button class="${c.stage===st?'on':''}" data-st="${st}">${st}</button>`).join('')}</div>
- <h3>Какво търси</h3>${c.property_id&&prop(c.property_id)?`<div class="card lead" data-goprop="${c.property_id}" style="margin:0 0 8px"><div class="av" style="border-radius:10px;${prop(c.property_id).photos[0]?`background:center/cover url('${esc(purl(prop(c.property_id).photos[0]))}')`:''}"></div><div style="flex:1"><div class="t">${esc(ptitle(prop(c.property_id)))}</div><div class="s">${esc(pprice(prop(c.property_id)))}</div></div><span class="s">›</span></div>${prop(c.property_id).share_token?`<button class="sec" style="width:100%;margin:0 0 8px" data-clink="${c.id}">🔗 Изпрати жива връзка на ${esc(c.name.split(' ')[0])}</button>`:''}`:''}${selBox(c)}<div class="card">${wantSummary(c)?wantSummary(c)+'<div style="height:10px"></div>':''}<div class="kv">${c.interest?`<span>Търси</span><b>${esc(c.interest)}</b>`:''}<span>Бюджет</span><b>${esc(c.budget||'—')}</b><span>Плащане</span><b>${esc(c.payment||'—')}</b><span>Срокове</span><b>${esc(c.timing||'—')}</b><span>Език</span><b>${esc(c.lang||'—')}</b><span>Източник</span><b>${esc(c.source||'—')}</b></div></div>
+ <h3>Какво търси</h3>${c.property_id&&prop(c.property_id)?`<div class="card lead" data-goprop="${c.property_id}" style="margin:0 0 8px"><div class="av" style="border-radius:10px;${prop(c.property_id).photos[0]?`background:center/cover url('${esc(purl(prop(c.property_id).photos[0]))}')`:''}"></div><div style="flex:1"><div class="t">${esc(ptitle(prop(c.property_id)))}</div><div class="s">${esc(pprice(prop(c.property_id)))}</div></div><span class="s">›</span></div>${prop(c.property_id).share_token?`<button class="sec" style="width:100%;margin:0 0 8px" data-clink="${c.id}">🔗 Изпрати жива връзка на ${esc(c.name.split(' ')[0])}</button>`:''}`:''}${selBox(c)}<div class="card">${wantSummary(c)?wantSummary(c)+'<div style="height:10px"></div>':''}<div class="kv">${c.interest?`<span>Търси</span><b>${esc(c.interest)}</b>`:''}<span>Бюджет</span><b>${esc(c.budget||'—')}</b><span>Плащане</span><b>${esc(c.payment||'—')}</b><span>Срокове</span><b>${esc(c.timing||'—')}</b>${c.move_in?`<span>Нанасяне</span><b>${fd(c.move_in)}</b>`:''}<span>Език</span><b>${esc(c.lang||'—')}</b><span>Източник</span><b>${esc(c.source||'—')}</b></div></div>
  ${fgBox(c)}
  ${matchBox(c)}
  ${dealsBox((DL.list||[]).filter(d=>d.client_id===c.id),c.id,c.property_id||'')}
@@ -1135,7 +1159,7 @@ function cliForm(c){c=c||{};const opt=(v,list)=>list.map(o=>`<option value="${o}
   <label>Още за търсенето<input id="c_interest" value="${esc(c.interest)}" placeholder="близо до училище, южно изложение"></label>
   <label>Плащане<input id="c_payment" list="pays" value="${esc(c.payment)}"></label>
   <datalist id="pays"><option>В брой<option>Ипотека<option>Ипотека, одобрена<option>Наем</datalist>
-  <div class="grid2"><label>Срокове<input id="c_timing" value="${esc(c.timing)}" placeholder="до март"></label><label>Език<select id="c_lang">${opt(c.lang||'BG',['BG','EN','RU','UA','DE','TR'])}</select></label></div>
+  <div class="grid2"><label>Срокове<input id="c_timing" value="${esc(c.timing)}" placeholder="до март"></label><label>Нанасяне от<input type="date" id="c_move_in" value="${esc(c.move_in)}"></label></div><div class="grid2"><label>Език<select id="c_lang">${opt(c.lang||'BG',['BG','EN','RU','UA','DE','TR'])}</select></label></div>
   ${fgForm(c)}
   <label>Бележка<textarea id="c_note" maxlength="2000">${esc(c.note)}</textarea></label>
   <label class="chk"><input type="checkbox" id="c_hot" ${c.hot?'checked':''}>Горещ клиент</label>
@@ -1381,7 +1405,7 @@ document.addEventListener('submit',async e=>{
  if(e.target.id==='addt'){e.preventDefault();const txt=$('tt').value.trim();if(!txt)return;
   const d=await taskAdd(C.open,txt,dueFor(TK.due));if(!d)return;TK.due='';TK.at='';cliRender();$('tt').focus();if(d.due_at)toast('Ще ви напомним в Telegram');return}
  if(e.target.id!=='cf')return;e.preventDefault();$('c_save').disabled=true;
- const row={name:val('c_name'),phone:val('c_phone'),email:val('c_email'),stage:$('c_stage').value,source:val('c_source'),interest:val('c_interest'),payment:val('c_payment'),timing:val('c_timing'),lang:$('c_lang').value,note:val('c_note'),hot:$('c_hot').checked,property_id:$('c_prop').value||null,...cwVals(),...fgVals()};
+ const row={name:val('c_name'),phone:val('c_phone'),email:val('c_email'),stage:$('c_stage').value,source:val('c_source'),interest:val('c_interest'),payment:val('c_payment'),timing:val('c_timing'),move_in:$('c_move_in').value||null,lang:$('c_lang').value,note:val('c_note'),hot:$('c_hot').checked,property_id:$('c_prop').value||null,...cwVals(),...fgVals()};
  row.budget=row.budget_min||row.budget_max?budgetText(row):(C.edit==='new'?null:(C.list.find(x=>x.id===C.edit)||{}).budget||null);
  let res;if(C.edit==='new')res=await sb.from('clients').insert(row).select().single();else res=await sb.from('clients').update(row).eq('id',C.edit).select().single();
  $('c_save').disabled=false;

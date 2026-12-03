@@ -436,13 +436,15 @@ async function digest() {
     const endToday = new Date(now.getTime() + 24 * 36e5).toISOString();
     const soon = new Date(now.getTime() + 7 * 864e5).toISOString().slice(0, 10);
     const tomorrow = dayKey(new Date(now.getTime() + 864e5));
-    const [sh, wait, fresh, tk, ct, dl] = await Promise.all([
+    const in60 = dayKey(new Date(now.getTime() + 61 * 864e5));
+    const [sh, wait, fresh, tk, ct, dl, ls] = await Promise.all([
       db.from("showings").select("starts_at,place,client_id,status").eq("owner_id", s.owner_id).neq("status", "cancelled").gte("starts_at", from).lte("starts_at", to).order("starts_at"),
       db.from("conversations").select("title,reason").eq("owner_id", s.owner_id).eq("status", "wait"),
       db.from("clients").select("id", { count: "exact", head: true }).eq("owner_id", s.owner_id).gte("created_at", new Date(now.getTime() - 864e5).toISOString()),
       db.from("client_tasks").select("text,due_at,client_id").eq("owner_id", s.owner_id).eq("done", false).not("due_at", "is", null).lte("due_at", endToday).order("due_at").limit(30),
       db.from("properties").select("code,type,rooms,district,contract_to,own_name").eq("owner_id", s.owner_id).in("status", ["Активен", "Капаро"]).not("contract_to", "is", null).lte("contract_to", soon).order("contract_to").limit(10),
       db.from("deals").select("notary_at,client_id,property_id").eq("owner_id", s.owner_id).not("stage", "in", '("Провалена","Комисиона получена","Нотариален акт")').gte("notary_at", today).lte("notary_at", tomorrow).order("notary_at").limit(10),
+      db.from("deals").select("lease_to,client_id").eq("owner_id", s.owner_id).in("stage", ["Договор за наем", "Комисиона получена"]).is("lease_done", null).not("lease_to", "is", null).lte("lease_to", in60).order("lease_to").limit(20),
     ]);
     const todays = (sh.data ?? []).filter((v: any) => dayKey(new Date(v.starts_at)) === today);
     const tasks = (tk.data ?? []) as any[];
@@ -459,6 +461,13 @@ async function digest() {
     if (nts.length) {
       const nn = Object.fromEntries(((await db.from("clients").select("id,name").in("id", nts.map((d) => d.client_id).filter(Boolean))).data ?? []).map((c: any) => [c.id, c.name]));
       lines.push("", `Нотариус:\n` + nts.map((d) => `• ${d.notary_at === today ? "днес" : "утре"}${nn[d.client_id] ? " — " + nn[d.client_id] : ""}`).join("\n"));
+    }
+    // leases: remind on fixed days before the end, not every morning
+    const lday = (d: string) => Math.round((Date.parse(d + "T12:00:00Z") - Date.parse(today + "T12:00:00Z")) / 864e5);
+    const lss = ((ls.data ?? []) as any[]).filter((d) => [60, 30, 14, 7, 1, 0].includes(lday(d.lease_to)));
+    if (lss.length) {
+      const ln = Object.fromEntries(((await db.from("clients").select("id,name").in("id", lss.map((d) => d.client_id).filter(Boolean))).data ?? []).map((c: any) => [c.id, c.name]));
+      lines.push("", `Наеми, които изтичат (продължете или отдайте отново):\n` + lss.map((d) => { const n = lday(d.lease_to); return `• ${ln[d.client_id] ?? "наемател"}: ${n === 0 ? "днес" : "след " + n + (n === 1 ? " ден" : " дни")}`; }).join("\n"));
     }
     const cts = (ct.data ?? []) as any[];
     if (cts.length) lines.push("", `Договори със собственици, които изтичат:\n` + cts.map((p) => { const d = Math.floor((Date.parse(p.contract_to + "T23:59:59Z") - now.getTime()) / 864e5); return `• ${ptitleBg(p)}${p.own_name ? " (" + p.own_name + ")" : ""}: ${d < 0 ? "изтече" : d === 0 ? "днес" : "след " + d + (d === 1 ? " ден" : " дни")}`; }).join("\n"));
