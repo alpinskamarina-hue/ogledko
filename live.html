@@ -166,7 +166,7 @@ function brokerCard(b){const wa=digits(b.wa),vb=digits(b.viber),ph=digits(b.phon
  const ms=[ph?`<a class="m-call" href="tel:${esc(ph)}"><i>📞</i>${esc(t('call'))}</a>`:'',wa?`<a class="m-wa" href="https://wa.me/${esc(wa.replace(/^\+/,''))}" target="_blank" rel="noopener"><i>💬</i>WhatsApp</a>`:'',vb?`<a class="m-vb" href="viber://chat?number=${encodeURIComponent(vb.startsWith('+')?vb:'+'+vb)}"><i>💬</i>Viber</a>`:'',tg?`<a class="m-tg" href="https://t.me/${esc(tg)}" target="_blank" rel="noopener"><i>✈</i>Telegram</a>`:'',b.email?`<a class="m-mail" href="mailto:${esc(b.email)}"><i>✉</i>Email</a>`:''].filter(Boolean);
  return `<div class="card"><div class="broker">${avatar(b)}<div style="flex:1;min-width:0"><div class="n">${esc(b.name)}</div><div class="a">${esc([b.agency,b.city].filter(Boolean).join(', '))}</div></div>${b.logo?`<img class="blogo" src="${esc(b.logo)}" alt="${esc(b.agency||'')}">`:''}</div>
   ${(b.langs||[]).length?`<div class="blangs">${b.langs.map(l=>`<b>${esc(l)}</b>`).join('')}<span>${esc(t('speaks'))}</span></div>`:''}
-  ${b.about?`<div class="babout">${esc(b.about)}</div>`:''}
+  ${b.about?`<div class="babout">${esc((b.about_tr&&b.about_tr[lg])||b.about)}</div>`:''}
   ${ms.length?`<div class="bms">${ms.join('')}</div>`:''}
   ${hr?`<div class="bhrs">🕘 ${esc(t('hrs'))}: ${esc(hr)}</div>`:''}</div>`}
 function ini(n){return String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?'}

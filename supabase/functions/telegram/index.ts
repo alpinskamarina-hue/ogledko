@@ -542,6 +542,23 @@ async function brokerSend(req: Request) {
     const txt = res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("");
     return json(JSON.parse(txt));
   }
+  if (b.action === "translate_about") { // broker's "about me": same text in Bulgarian, Russian and English
+    const text = String(b.text ?? "").trim().slice(0, 600);
+    if (!text) return json({ error: "empty" }, 400);
+    const res: any = await ai.beta.messages.create({
+      model: MODEL, max_tokens: 2000,
+      ...fb(MODEL),
+      output_config: { effort: "low", format: { type: "json_schema", schema: {
+        type: "object", additionalProperties: false, required: ["bg", "ru", "en"],
+        properties: { bg: { type: "string" }, ru: { type: "string" }, en: { type: "string" } } } } },
+      system: "You translate a real estate agent's short 'about me' text for their public profile in Bulgaria. Return it in Bulgarian (bg), Russian (ru) and English (en). Keep the meaning, facts, numbers and first person exactly; add nothing. The language it is already written in stays as written, only fix obvious typos. Sound natural for a client, not like a literal translation. Keep line breaks. No markdown, no emoji unless the original has them. Keep local terms clients know: ЛНЧ / LNCh (Bulgarian foreigner ID number), нотариус.",
+      messages: [{ role: "user", content: text }],
+    } as any);
+    await logUsage(u.user.id, "translate", res);
+    if (res.stop_reason === "refusal") return json({ error: "refused" }, 422);
+    const txt = res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("");
+    return json(JSON.parse(txt));
+  }
   if (b.action === "delete_account") {
     const uid = u.user.id;
     const files = (await db.storage.from("property-photos").list(uid, { limit: 1000 })).data ?? [];
@@ -733,13 +750,13 @@ async function freeSlots(owner: string, prof?: any) {
   return out;
 }
 // Public card of the broker for the live link and selections. Only what the broker chose to show.
-const BROKER_COLS = "full_name,agency,phone,city,photo_path,logo_path,wa,viber,tg,email_pub,langs,about,work_hours,away_from,away_to,handle";
+const BROKER_COLS = "full_name,agency,phone,city,photo_path,logo_path,wa,viber,tg,email_pub,langs,about,about_tr,work_hours,away_from,away_to,handle";
 const brokerPub = (pr: any, tgBot = "") => {
   const st = (x: string | null) => x ? `${URL_}/storage/v1/object/public/brokers/${x}` : "";
   return {
     name: pr.full_name ?? "", agency: pr.agency ?? "", phone: pr.phone ?? "", city: pr.city ?? "", tg: tgBot,
     photo: st(pr.photo_path), logo: st(pr.logo_path), wa: pr.wa ?? "", viber: pr.viber ?? "", tgu: pr.tg ?? "", email: pr.email_pub ?? "",
-    langs: pr.langs ?? [], about: pr.about ?? "", hours: hoursText(pr.work_hours), wh: pr.work_hours ?? null, handle: pr.handle ?? "",
+    langs: pr.langs ?? [], about: pr.about ?? "", about_tr: pr.about_tr?.src === pr.about ? { bg: pr.about_tr.bg ?? "", ru: pr.about_tr.ru ?? "", en: pr.about_tr.en ?? "" } : null, hours: hoursText(pr.work_hours), wh: pr.work_hours ?? null, handle: pr.handle ?? "",
   };
 };
 const PUB_STATUS = ["Активен", "Капаро"];
