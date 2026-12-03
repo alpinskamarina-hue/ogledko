@@ -1059,7 +1059,7 @@ async function loadMe(){const ms=new Date();ms.setDate(1);ms.setHours(0,0,0,0);
 async function meRender(){const m=$('main');
  if(ME.inv===null||needData()||(ME.t==='work'&&SEC.set===null)){m.innerHTML='<h1>Профил</h1><p class="mute">Зареждане…</p>';await Promise.all([ensureData(),ME.inv===null?loadMe():null,ME.t==='work'&&SEC.set===null?loadSec():null]);if(tab!=='me')return}
  const ps=planState(),cur=PLANS.find(x=>x.k===ps.k)||PLANS[0];
- const btn=x=>{if(x.soon)return '<span class="soon">скоро</span>';if(x.team&&x.k!==ps.k)return AG.st?`<button class="sec" data-mt="work" style="width:100%">Вашата агенция · ${AG.st.members.length}</button>`:`<button class="pri" data-mt="work" data-agfocus style="width:100%">Създай агенция</button>`;if(x.k===ps.k)return '<span class="chip n">Текущ</span>';
+ const btn=x=>{if(x.soon)return '<span class="soon">скоро</span>';if(x.team&&x.k!==ps.k&&AG.st&&isLead()&&PAY.ag)return `<a class="btn pri" style="width:100%" href="${PAY.ag}?client_reference_id=${user.id}&prefilled_email=${encodeURIComponent(user.email)}" target="_blank" rel="noopener">Плати за ${AG.st.members.length} ${AG.st.members.length===1?'брокер':'брокери'}</a>`;if(x.team&&x.k!==ps.k)return AG.st?`<button class="sec" data-mt="work" style="width:100%">Вашата агенция · ${AG.st.members.length}</button>`:`<button class="pri" data-mt="work" data-agfocus style="width:100%">Създай агенция</button>`;if(x.k===ps.k)return '<span class="chip n">Текущ</span>';
   if(x.k==='free')return '';
   if(x.k==='sec'&&!prof.trial_ends_at)return `<button class="pri" data-trial style="width:100%">Започни 7 дни безплатно</button>`;
   return PAY[x.k]?`<a class="btn pri" style="width:100%" href="${PAY[x.k]}?client_reference_id=${user.id}&prefilled_email=${encodeURIComponent(user.email)}" target="_blank" rel="noopener">Плати ${x.p} на месец</a>`:`<button class="sec" data-paysoon style="width:100%">Плати ${x.p} на месец</button>`};
@@ -1074,6 +1074,7 @@ async function meRender(){const m=$('main');
   <div class="card"><div class="row"><span class="t" style="font-size:19px">${esc(cur.n)}</span><b class="price">${cur.p}${cur.k==='free'?'':'/мес.'}</b></div>
    <div class="s" style="margin-top:4px">${esc(ps.txt)}</div>
    <div class="kv" style="margin-top:12px"><span>Отговори на секретаря този месец</span><b>${ME.ai}</b><span>Имоти</span><b>${P.list.length}${ps.k==='free'?' от 10':''}</b><span>Клиенти</span><b>${C.list.length}</b></div></div>
+  ${prof.stripe_customer&&window.OGLEDKO_PORTAL?`<p style="margin:10px 0 0"><a class="btn sec" href="${window.OGLEDKO_PORTAL}?prefilled_email=${encodeURIComponent(user.email)}" target="_blank" rel="noopener">Управление на абонамента</a> <span class="s">карта, фактури, отказ</span></p>`:''}
   <h3>Планове</h3>
   <div class="plans">${PLANS.map(x=>`<div class="card plan ${x.k===ps.k?'on':''}"><b>${x.n}</b>${x.tag&&!prof.trial_ends_at?`<div><span class="chip">${x.tag}</span></div>`:''}<div class="price" style="margin:6px 0 8px">${x.p}<small style="font:500 13px Inter;color:var(--mute)"> ${x.per||'на месец'}</small></div><ul>${x.f.map(f=>`<li>${esc(f)}</li>`).join('')}</ul><div style="margin-top:12px">${btn(x)}</div></div>`).join('')}</div>
   <p class="s" style="margin-top:8px">Цените са без ДДС. Плащане с карта през Stripe, фактура всеки месец. Можете да откажете по всяко време.</p>
