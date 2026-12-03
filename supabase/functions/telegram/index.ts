@@ -72,10 +72,26 @@ const OUT = {
     reason: { type: "string", description: "Short reason for escalation in Bulgarian, empty if none" },
     client: {
       type: "object", additionalProperties: false,
-      required: ["name", "phone", "budget", "payment", "timing", "interest"],
+      required: ["name", "phone", "budget", "payment", "timing", "interest", "want"],
       properties: {
         name: { type: "string" }, phone: { type: "string" }, budget: { type: "string" },
         payment: { type: "string" }, timing: { type: "string" }, interest: { type: "string" },
+        want: {
+          type: "object", additionalProperties: false,
+          required: ["deal", "types", "city", "districts", "budget_min", "budget_max", "rooms_min", "rooms_max", "must"],
+          description: "Search criteria the client stated so far; empty string, empty array or 0 when unknown",
+          properties: {
+            deal: { type: "string", enum: ["", "Продажба", "Наем"], description: "Продажба = the client buys, Наем = the client rents" },
+            types: { type: "array", items: { type: "string", enum: ["Апартамент", "Студио", "Мезонет", "Къща", "Парцел", "Офис", "Магазин", "Гараж"] } },
+            city: { type: "string", description: "City in Bulgarian, e.g. Варна" },
+            districts: { type: "array", items: { type: "string" }, description: "District names in Bulgarian as locals write them, e.g. Бриз, Левски, Чайка" },
+            budget_min: { type: "integer", description: "EUR; for rent per month" },
+            budget_max: { type: "integer", description: "EUR; for rent per month" },
+            rooms_min: { type: "integer", description: "Bulgarian count: 2-стаен = 2 rooms (1 bedroom); 0 unknown" },
+            rooms_max: { type: "integer", description: "0 unknown or no upper limit" },
+            must: { type: "array", items: { type: "string", enum: ["Паркинг", "Асансьор", "Морска гледка", "Ново строителство", "Обзаведен"] }, description: "Only what the client said is required" },
+          },
+        },
       },
       description: "Facts learned about the client so far; empty string when unknown. Write values in Bulgarian.",
     },
@@ -128,7 +144,7 @@ async function think(c: Conv, set: any, focus?: any) {
     db.from("showings").select("starts_at,duration_min").eq("owner_id", owner).neq("status", "cancelled").gte("starts_at", now.toISOString()).lte("starts_at", until).order("starts_at"),
     db.from("messages").select("role,text").eq("conversation_id", c.id).order("created_at", { ascending: false }).limit(30),
     db.from("profiles").select("*").eq("id", owner).maybeSingle(),
-    db.from("clients").select("name,phone,budget,payment,timing,interest").eq("id", c.client_id!).maybeSingle(),
+    db.from("clients").select("name,phone,budget,payment,timing,interest,want_deal,want_types,want_city,want_districts,budget_min,budget_max,rooms_min,rooms_max,must").eq("id", c.client_id!).maybeSingle(),
   ]);
   const on = (k: string) => (set?.[k] ?? []).filter((x: any) => x.on).map((x: any) => "- " + x.t).join("\n") || "- (няма)";
   const plist = (props.data ?? []).map((p: any) => `id=${p.id} | ${p.deal} | ${p.type}${p.rooms != null ? ", " + p.rooms + " стаи" : ""}${p.area ? ", " + p.area + " м²" : ""}${p.floor ? ", ет. " + p.floor : ""} | ${[p.district, p.city].filter(Boolean).join(", ")} | ${p.price ? p.price + " €" : "цена по запитване"}${p.status === "Капаро" ? " | КАПАРО (не е свободен)" : ""}${p.extra ? " | " + p.extra : ""}${p.desc_bg ? " | " + p.desc_bg.slice(0, 300) : ""}`).join("\n") || "(брокерът още не е добавил имоти)";
@@ -187,18 +203,92 @@ ${blist}
 
 
 const SITE = "https://ogledko.vercel.app";
+
+// Only fields the secretary actually learned; the broker's own edits are not wiped by empty values.
+function wantPatch(w: any) {
+  const o: Record<string, unknown> = {};
+  if (!w) return o;
+  if (w.deal) o.want_deal = w.deal;
+  if (Array.isArray(w.types) && w.types.length) o.want_types = w.types.slice(0, 8);
+  if (w.city) o.want_city = String(w.city).slice(0, 60);
+  if (Array.isArray(w.districts) && w.districts.length) o.want_districts = w.districts.map((x: any) => String(x).slice(0, 60)).slice(0, 12);
+  const n = (x: any, max: number) => Number.isInteger(x) && x > 0 && x <= max ? x : null;
+  const bmin = n(w.budget_min, 1e9), bmax = n(w.budget_max, 1e9);
+  if (bmin) o.budget_min = bmin;
+  if (bmax) o.budget_max = bmax;
+  if (n(w.rooms_min, 50)) o.rooms_min = w.rooms_min;
+  if (n(w.rooms_max, 50)) o.rooms_max = w.rooms_max;
+  if (Array.isArray(w.must) && w.must.length) o.must = w.must;
+  return o;
+}
+
+// Same rules as assets/match.js (OGM.matchScore): keep the two in sync.
+const MATCH_MIN = 60;
+const lowS = (s: unknown) => String(s ?? "").trim().toLowerCase();
+function parseFloor(s0: unknown) {
+  const s = lowS(s0); if (!s) return null;
+  const n = (s.match(/\d+/g) ?? []).map(Number);
+  if (/партер/.test(s)) return { f: 0, t: n.length ? n[n.length - 1] : null };
+  return n.length ? { f: n[0], t: n.length > 1 ? n[n.length - 1] : null } : null;
+}
+function hasCriteria(c: any) {
+  return !!(c && (c.want_deal || (c.want_types ?? []).length || c.budget_max || c.budget_min || (c.want_districts ?? []).length || c.rooms_min != null || c.rooms_max != null));
+}
+function matchScore(c: any, p: any): { score: number; why: string[] } | null {
+  if (!hasCriteria(c) || !p || p.status !== "Активен") return null;
+  if (c.want_deal && p.deal !== c.want_deal) return null;
+  if ((c.want_types ?? []).length && !c.want_types.includes(p.type)) return null;
+  if (c.want_city && p.city && lowS(c.want_city) !== lowS(p.city)) return null;
+  let s = 100; const why: string[] = [];
+  if (c.budget_max && p.price != null) {
+    if (p.price > c.budget_max * 1.1) return null;
+    if (p.price > c.budget_max) { s -= 20; why.push(`€${Math.round(p.price - c.budget_max)} над бюджета`); }
+  }
+  if (c.budget_min && p.price != null && p.price < c.budget_min * 0.7) { s -= 10; why.push("под бюджета"); }
+  const ds = (c.want_districts ?? []).map(lowS).filter(Boolean);
+  if (ds.length && !ds.includes(lowS(p.district))) { s -= 15; why.push(p.district ? "кв. " + p.district : "без квартал"); }
+  if (p.rooms != null && ((c.rooms_min != null && p.rooms < c.rooms_min) || (c.rooms_max != null && p.rooms > c.rooms_max))) { s -= 15; why.push(p.rooms + " стаи"); }
+  const fl = parseFloor(p.floor);
+  if (fl) {
+    if (c.floor_not_first && fl.f <= 1) { s -= 10; why.push(fl.f === 0 ? "партер" : "първи етаж"); }
+    if (c.floor_not_last && fl.t && fl.f >= fl.t) { s -= 10; why.push("последен етаж"); }
+  }
+  if ((c.want_constr ?? []).length && p.construction && !c.want_constr.includes(p.construction)) { s -= 10; why.push(p.construction); }
+  const f = new Set<string>(p.features ?? []);
+  if (p.furniture === "Обзаведен" || p.furniture === "Частично обзаведен") f.add("Обзаведен");
+  for (const m of c.must ?? []) if (!f.has(m)) { s -= 15; why.push("няма " + String(m).toLowerCase()); }
+  return { score: Math.max(0, s), why };
+}
+const CRIT = "id,name,stage,property_id,want_deal,want_types,want_city,want_districts,budget_min,budget_max,rooms_min,rooms_max,floor_not_first,floor_not_last,want_constr,must";
+// Active clients that fit property p and have not been offered it yet.
+async function freshMatches(owner: string, p: any) {
+  const [cl, sel, sh, of] = await Promise.all([
+    db.from("clients").select(CRIT).eq("owner_id", owner).not("stage", "in", "(Сделка,Отказ)"),
+    db.from("selections").select("client_id").eq("owner_id", owner).contains("property_ids", [p.id]),
+    db.from("showings").select("client_id").eq("owner_id", owner).eq("property_id", p.id),
+    db.from("offers").select("client_id").eq("owner_id", owner).eq("property_id", p.id),
+  ]);
+  const off = new Set([...(sel.data ?? []), ...(sh.data ?? []), ...(of.data ?? [])].map((x: any) => x.client_id));
+  return (cl.data ?? []).filter((c: any) => c.property_id !== p.id && !off.has(c.id))
+    .map((c: any) => ({ c, m: matchScore(c, p) })).filter((x) => x.m && x.m.score >= MATCH_MIN)
+    .sort((a, b) => b.m!.score - a.m!.score);
+}
 async function sendProps(conv: Conv, ids: unknown) {
   const want = (Array.isArray(ids) ? ids : []).filter((x) => typeof x === "string" && /^[0-9a-f-]{36}$/i.test(x)).slice(0, 3) as string[];
-  if (!want.length) return;
+  if (!want.length) return [];
   const props = (await db.from("properties").select("id,code,deal,type,rooms,district,price,share_token,status").eq("owner_id", conv.owner_id).in("id", want).in("status", ["Активен", "Капаро"])).data ?? [];
   const sent = ((await db.from("messages").select("text").eq("conversation_id", conv.id).eq("role", "ai").like("text", "%/p/%").limit(200)).data ?? []).map((m: any) => m.text).join("\n");
+  const sentIds: string[] = [];
   for (const p of props as any[]) {
     if (!p.share_token || sent.includes("/p/" + p.share_token)) continue;
     const url = `${SITE}/p/${p.share_token}/${conv.client_id ? "?c=" + conv.client_id : ""}`;
     const text = `${ptitleBg(p)}${p.price ? " · €" + Number(p.price).toLocaleString("bg-BG").replace(/\u202f|\u00a0/g, " ") + (p.deal === "Наем" ? "/мес." : "") : ""}\n${url}`;
     await deliver(conv, text);
     await db.from("messages").insert({ conversation_id: conv.id, owner_id: conv.owner_id, role: "ai", text });
+    if (conv.client_id) await db.from("offers").insert({ owner_id: conv.owner_id, client_id: conv.client_id, property_id: p.id, channel: isWeb(conv) ? "web" : "telegram" });
+    sentIds.push(p.id);
   }
+  return sentIds;
 }
 async function onUpdate(u: any) {
   const m = u.message;
@@ -284,6 +374,7 @@ async function respond(conv: Conv, set: any, name: string, text: string, focus?:
   for (const k of ["phone", "budget", "payment", "timing", "interest"]) if (out.client?.[k]) cp[k] = out.client[k];
   if (out.client?.name && (!name || name === "")) cp.name = out.client.name;
   if (out.lang) cp.lang = out.lang;
+  Object.assign(cp, wantPatch(out.client?.want));
   if (Object.keys(cp).length) await db.from("clients").update(cp).eq("id", conv.client_id!);
   const cv: Record<string, unknown> = { lang: out.lang || null };
   if (isWeb(conv) && out.client?.name && (!conv.title || conv.title === "Клиент от сайта")) cv.title = out.client.name.slice(0, 80);
@@ -374,6 +465,30 @@ async function brokerSend(req: Request) {
     const { error } = await db.auth.admin.deleteUser(uid);
     if (error) return json({ error: error.message }, 500);
     return json({ ok: true });
+  }
+  if (b.action === "prop_matches") { // a new property was saved: tell the broker in Telegram who it fits
+    const p = (await db.from("properties").select("*").eq("id", b.property_id).eq("owner_id", u.user.id).maybeSingle()).data;
+    if (!p) return json({ error: "not found" }, 404);
+    const ms = await freshMatches(u.user.id, p);
+    if (ms.length) {
+      const top = ms.slice(0, 6).map((x) => `• ${x.c.name} (${x.m!.score}%${x.m!.why.length ? ", " + x.m!.why.join(", ") : ""})`).join("\n");
+      await notify(u.user.id, `🏠 Новият имот „${ptitleBg(p)}“ пасва на ${ms.length} ${ms.length === 1 ? "клиент" : "клиенти"}:\n${top}${ms.length > 6 ? "\n…" : ""}\n\nОтворете имота в кабинета и натиснете „Изпрати живата връзка“.`);
+    }
+    return json({ ok: true, count: ms.length });
+  }
+  if (b.action === "push_prop") { // send a property's live link to clients the secretary already talks to in Telegram
+    const ids = (Array.isArray(b.client_ids) ? b.client_ids : []).filter((x: any) => typeof x === "string").slice(0, 50);
+    const p = (await db.from("properties").select("id").eq("id", b.property_id).eq("owner_id", u.user.id).maybeSingle()).data;
+    if (!p || !ids.length) return json({ sent: [] });
+    const convs = (await db.from("conversations").select("*").eq("owner_id", u.user.id).in("client_id", ids).order("last_at", { ascending: false })).data ?? [];
+    const sent: { client_id: string; channel: string }[] = [];
+    for (const id of ids) {
+      // Telegram only: a web chat is read on the property page, so the client would not see a new link there.
+      const cv = (convs as any[]).find((x) => x.client_id === id && x.channel !== "web");
+      if (!cv) continue;
+      try { const r = await sendProps(cv, [p.id]); if (r.length) sent.push({ client_id: id, channel: "telegram" }); } catch (e) { console.error("push", e); }
+    }
+    return json({ sent });
   }
   const c = (await db.from("conversations").select("*").eq("id", b.conversation_id).eq("owner_id", u.user.id).maybeSingle()).data;
   if (!c) return json({ error: "not found" }, 404);
