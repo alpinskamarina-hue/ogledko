@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Огледко">
-<script src="/assets/i18n.js?v=29"></script>
+<script src="/assets/i18n.js?v=30"></script>
 <script src="/assets/match.js?v=1"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 
@@ -949,7 +949,7 @@ async function meRender(){const m=$('main');
   <h3>Данни и акаунт</h3>
   <div class="card"><div class="s" style="margin:0 0 10px">Вашите данни са в ЕС (Франкфурт) и се виждат само от вас${AG.st?' и ръководителите на агенцията':''}.</div>
    <div style="display:flex;gap:8px;flex-wrap:wrap">${INST?'<button class="pri" data-install>Инсталирай като приложение</button>':''}<button class="sec" data-export>Изтегли моите данни</button><button class="sec" id="out">Изход</button><button class="sec danger" data-delacc>Изтрий акаунта</button></div>
-   ${ME.del?`<div class="delbox"><b>Изтриване на акаунта</b><div class="s" style="margin:6px 0 10px">Изтриват се завинаги клиентите, огледите, имотите със снимките, разговорите и профилът. Това не може да се върне. Напишете ИЗТРИЙ, за да потвърдите.</div><input id="d_conf" autocomplete="off"><div style="display:flex;gap:8px;margin-top:10px"><button class="pri danger" data-delgo>Изтрий завинаги</button><button class="sec" data-delno>Отказ</button></div></div>`:''}
+   ${ME.del?`<div class="delbox"><b>Изтриване на акаунта</b><div class="s" style="margin:6px 0 10px">Изтриват се завинаги клиентите, огледите, имотите със снимките, разговорите и профилът. Това не може да се върне. Напишете ИЗТРИЙ, за да потвърдите.</div><input id="d_conf" autocomplete="off"><div style="display:flex;gap:8px;margin-top:10px"><button class="pri danger" data-delgo>Изтрий завинаги</button><button class="sec" data-delno>Откажи</button></div></div>`:''}
   </div>
  </div>`}
 document.addEventListener('submit',async e=>{if(e.target.id!=='pinv')return;e.preventDefault();$('i_save').disabled=true;
