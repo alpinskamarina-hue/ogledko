@@ -49,9 +49,37 @@ async function tg(method: string, body: Record<string, unknown>) {
 }
 const send = (chat_id: number, text: string) => tg("sendMessage", { chat_id, text });
 const CAB = "https://ogledko.vercel.app/app/";
-async function notify(owner: string, text: string) {
-  const s = (await db.from("secretary_settings").select("notify_chat_id,notify_on").eq("owner_id", owner).maybeSingle()).data;
-  if (s?.notify_chat_id && s.notify_on) await send(s.notify_chat_id, text + "\n\n" + CAB);
+// Kinds the broker can switch off in the profile: new_client, booking, chat, views, reminders, match, digest.
+const sofiaHour = (d = new Date()) => +new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(d);
+function isQuiet(s: any, h = sofiaHour()) {
+  const a = s?.quiet_from, b = s?.quiet_to;
+  if (a == null || b == null || a === b) return false;
+  return a < b ? h >= a && h < b : h >= a || h < b;
+}
+async function notify(owner: string, text: string, kind = "") {
+  const s: any = (await db.from("secretary_settings").select("*").eq("owner_id", owner).maybeSingle()).data;
+  if (!s?.notify_chat_id || !s.notify_on) return;
+  if (kind && s.notify_kinds && s.notify_kinds[kind] === false) return;
+  // Quiet hours: keep it for later. A client who opened a link is not worth waking up for at all.
+  if (isQuiet(s)) { if (kind !== "views") await db.from("notify_queue").insert({ owner_id: owner, text }); return; }
+  await send(s.notify_chat_id, text + "\n\n" + CAB);
+}
+// Sends what waited during quiet hours, one message per broker. Runs with the 5-minute reminder job.
+async function flushQueue() {
+  const q = (await db.from("notify_queue").select("id,owner_id,text,created_at").order("created_at").limit(500)).data ?? [];
+  const by = new Map<string, any[]>();
+  for (const x of q) { if (!by.has(x.owner_id)) by.set(x.owner_id, []); by.get(x.owner_id)!.push(x); }
+  let sent = 0;
+  for (const [owner, xs] of by) {
+    const s: any = (await db.from("secretary_settings").select("*").eq("owner_id", owner).maybeSingle()).data;
+    if (s && isQuiet(s)) continue;
+    if (s?.notify_chat_id && s.notify_on) {
+      await send(s.notify_chat_id, `🌙 Докато бяхте в тихите часове:\n\n${xs.map((x) => "• " + x.text).join("\n\n").slice(0, 3800)}\n\n${CAB}`);
+      sent++;
+    }
+    await db.from("notify_queue").delete().in("id", xs.map((x) => x.id));
+  }
+  return sent;
 }
 
 function sofiaNow() {
@@ -340,7 +368,7 @@ async function onUpdate(u: any) {
   if (!set) set = (await db.from("secretary_settings").select("*").eq("owner_id", conv.owner_id).maybeSingle()).data;
   const lang = (m.from?.language_code ?? "").slice(0, 2).toUpperCase() || undefined;
   await ensureClient(conv, name, lang);
-  if (isNew) await notify(conv.owner_id, `Нов клиент в Telegram: ${name || "без име"}. Секретарят вече разговаря с него.`);
+  if (isNew) await notify(conv.owner_id, `Нов клиент в Telegram: ${name || "без име"}. Секретарят вече разговаря с него.`, "new_client");
 
   const body = start ? "(клиентът отвори чата по линка на брокера)" : text || "(изпрати файл или снимка)";
   await db.from("messages").insert({ conversation_id: conv.id, owner_id: conv.owner_id, role: start ? "system" : "client", text: body });
@@ -359,7 +387,7 @@ async function respond(conv: Conv, set: any, name: string, text: string, focus?:
   const now = Date.now(), paid = pr?.paid_until && Date.parse(pr.paid_until) > now, trialOver = pr?.trial_ends_at && Date.parse(pr.trial_ends_at) <= now;
   if (trialOver && !paid) { // plan expired: keep the message, hand over to the broker
     await db.from("conversations").update({ status: "wait", reason: "Планът изтече, секретарят е на пауза" }).eq("id", conv.id);
-    if (isWeb(conv)) await notify(conv.owner_id, `💬 Клиент пише ${where}: „${text.slice(0, 200)}“. Секретарят е на пауза, отговорете от кабинета.`);
+    if (isWeb(conv)) await notify(conv.owner_id, `💬 Клиент пише ${where}: „${text.slice(0, 200)}“. Секретарят е на пауза, отговорете от кабинета.`, "chat");
     return;
   }
 
@@ -369,7 +397,7 @@ async function respond(conv: Conv, set: any, name: string, text: string, focus?:
   if (!out) {
     await db.from("conversations").update({ status: "wait", reason: "Секретарят не успя да отговори" }).eq("id", conv.id);
     await db.from("messages").insert({ conversation_id: conv.id, owner_id: conv.owner_id, role: "system", text: "Секретарят не успя да отговори. Отговорете лично." });
-    await notify(conv.owner_id, `Чака вас: ${conv.title || name || "клиент"}. Секретарят не успя да отговори, отговорете лично.\nПоследно съобщение: „${text.slice(0, 200)}“`);
+    await notify(conv.owner_id, `Чака вас: ${conv.title || name || "клиент"}. Секретарят не успя да отговори, отговорете лично.\nПоследно съобщение: „${text.slice(0, 200)}“`, "chat");
     return;
   }
   await deliver(conv, out.reply);
@@ -396,14 +424,14 @@ async function respond(conv: Conv, set: any, name: string, text: string, focus?:
       await db.from("clients").update({ stage: "Оглед" }).eq("id", conv.client_id!);
       await db.from("messages").insert({ conversation_id: conv.id, owner_id: conv.owner_id, role: "system", text: `Записан оглед: ${fmt(t.toISOString())}` });
       const pr = okProp ? (await db.from("properties").select("type,rooms,district,city").eq("id", okProp.id).maybeSingle()).data : null;
-      await notify(conv.owner_id, `Нов оглед: ${fmt(t.toISOString())}, ${conv.title || name || "клиент"}${pr ? ` · ${pr.type}${pr.rooms != null ? ", " + pr.rooms + " ст." : ""}, ${[pr.district, pr.city].filter(Boolean).join(", ")}` : ""}. Записа го секретарят, потвърдете с клиента.`);
+      await notify(conv.owner_id, `Нов оглед: ${fmt(t.toISOString())}, ${conv.title || name || "клиент"}${pr ? ` · ${pr.type}${pr.rooms != null ? ", " + pr.rooms + " ст." : ""}, ${[pr.district, pr.city].filter(Boolean).join(", ")}` : ""}. Записа го секретарят, потвърдете с клиента.`, "booking");
     } else {
       out.escalate = true; out.reason = out.reason || "Часът за оглед е зает или невалиден";
     }
   }
   if (out.escalate) {
     cv.status = "wait"; cv.reason = out.reason || "Нужен е брокерът";
-    await notify(conv.owner_id, `Чака вас: ${conv.title || name || "клиент"}. ${cv.reason}.\nПоследно съобщение: „${text.slice(0, 200)}“`);
+    await notify(conv.owner_id, `Чака вас: ${conv.title || name || "клиент"}. ${cv.reason}.\nПоследно съобщение: „${text.slice(0, 200)}“`, "chat");
   }
   await db.from("conversations").update(cv).eq("id", conv.id);
 }
@@ -424,7 +452,7 @@ async function remind() {
   let sent = 0;
   for (const [owner, ts] of Object.entries(byOwner)) {
     const lines = ts.map((t) => { const c = cl[t.client_id] ?? {}; return `${KIND_ICON[t.kind] ?? "✅"} ${hm(t.due_at)} ${t.text}\n   ${c.name ?? "клиент"}${c.phone ? " · " + c.phone : ""}`; });
-    await notify(owner, `⏰ ${ts.length === 1 ? "Напомняне" : "Напомняния"}:\n${lines.join("\n")}`);
+    await notify(owner, `⏰ ${ts.length === 1 ? "Напомняне" : "Напомняния"}:\n${lines.join("\n")}`, "reminders");
     await db.from("client_tasks").update({ reminded_at: now.toISOString() }).in("id", ts.map((t) => t.id));
     sent += ts.length;
   }
@@ -432,7 +460,10 @@ async function remind() {
 }
 
 async function digest() {
-  const sets = (await db.from("secretary_settings").select("owner_id,notify_chat_id").not("notify_chat_id", "is", null).eq("notify_on", true)).data ?? [];
+  // Runs every hour; each broker gets the digest at the hour chosen in the profile (default 08:00 Sofia).
+  const hNow = sofiaHour();
+  const sets = ((await db.from("secretary_settings").select("*").not("notify_chat_id", "is", null).eq("notify_on", true)).data ?? [])
+    .filter((s: any) => (s.digest_hour ?? 8) === hNow && s.notify_kinds?.digest !== false);
   const now = new Date();
   const dayKey = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(d);
   const today = dayKey(now);
@@ -528,7 +559,7 @@ async function brokerSend(req: Request) {
     const ms = await freshMatches(u.user.id, p);
     if (ms.length) {
       const top = ms.slice(0, 6).map((x) => `• ${x.c.name} (${x.m!.score}%${x.m!.why.length ? ", " + x.m!.why.join(", ") : ""})`).join("\n");
-      await notify(u.user.id, `🏠 Новият имот „${ptitleBg(p)}“ пасва на ${ms.length} ${ms.length === 1 ? "клиент" : "клиенти"}:\n${top}${ms.length > 6 ? "\n…" : ""}\n\nОтворете имота в кабинета и натиснете „Изпрати живата връзка“.`);
+      await notify(u.user.id, `🏠 Новият имот „${ptitleBg(p)}“ пасва на ${ms.length} ${ms.length === 1 ? "клиент" : "клиенти"}:\n${top}${ms.length > 6 ? "\n…" : ""}\n\nОтворете имота в кабинета и натиснете „Изпрати живата връзка“.`, "match");
     }
     return json({ ok: true, count: ms.length });
   }
@@ -755,6 +786,23 @@ async function pubSel(token: string) {
   const pr: any = prof.data ?? {};
   return json({ sel: true, title: s.title, client: (cl as any).data?.name?.split(" ")[0] ?? "", c: s.client_id, items, broker: brokerPub(pr) });
 }
+// Public broker page /b/<nick>: the card and all active listings with live links.
+async function pubBroker(handle: string) {
+  const h = handle.toLowerCase().replace(/^@/, "");
+  if (!/^[a-z0-9_]{3,24}$/.test(h)) return json({ error: "not_found" }, 404);
+  const pr: any = (await db.from("profiles").select("id," + BROKER_COLS).eq("handle", h).maybeSingle()).data;
+  if (!pr) return json({ error: "not_found" }, 404);
+  const [props, sec] = await Promise.all([
+    db.from("properties").select("code,deal,type,rooms,area,floor,district,city,price,status,photos,share_token,updated_at").eq("owner_id", pr.id).in("status", PUB_STATUS).not("share_token", "is", null).order("updated_at", { ascending: false }).limit(60),
+    db.from("secretary_settings").select("slug,enabled").eq("owner_id", pr.id).maybeSingle(),
+  ]);
+  const bot = sec.data?.slug && sec.data?.enabled ? await botName() : "";
+  const items = ((props.data ?? []) as any[]).map((p) => ({
+    active: p.status === "Активен", code: p.code, deal: p.deal, type: p.type, rooms: p.rooms, area: p.area, floor: p.floor, district: p.district, city: p.city, price: p.price,
+    photo: p.photos?.[0] ? `${URL_}/storage/v1/object/public/property-photos/${p.photos[0]}` : null, token: p.share_token,
+  }));
+  return json({ bpage: true, items, broker: brokerPub(pr, bot ? `https://t.me/${bot}?start=${sec.data!.slug}` : "") });
+}
 const ptitleBg = (p: any) => (p.type === "Апартамент" && p.rooms ? p.rooms + "-стаен" : p.type) + (p.district ? ", " + p.district : "");
 async function pubClient(p: any, c: unknown) {
   if (typeof c !== "string" || !/^[0-9a-f-]{36}$/i.test(c)) return null;
@@ -806,12 +854,12 @@ async function webChat(p: any, b: any) {
   await db.from("conversations").update(patch).eq("id", conv.id);
   const ref = `${ptitleBg(p)}${p.code ? " (" + p.code + ")" : ""}`;
   if (conv.status === "ai" && aiOn) {
-    if (isNew) await notify(p.owner_id, `💬 Нов клиент пише на сайта за „${ref}“. Секретарят вече отговаря.`);
+    if (isNew) await notify(p.owner_id, `💬 Нов клиент пише на сайта за „${ref}“. Секретарят вече отговаря.`, "new_client");
     await respond(conv, set, "", text, { ...p, _lang: lang });
   } else if (isNew || conv.status !== "me") {
-    await notify(p.owner_id, `💬 Клиент пише на сайта за „${ref}“: „${text.slice(0, 200)}“. Отговорете от кабинета: ${CAB}`);
+    await notify(p.owner_id, `💬 Клиент пише на сайта за „${ref}“: „${text.slice(0, 200)}“. Отговорете от кабинета: ${CAB}`, "chat");
   } else {
-    await notify(p.owner_id, `💬 ${conv.title || "Клиентът"} писа на сайта: „${text.slice(0, 200)}“`);
+    await notify(p.owner_id, `💬 ${conv.title || "Клиентът"} писа на сайта: „${text.slice(0, 200)}“`, "chat");
   }
   const st = (await db.from("conversations").select("status").eq("id", conv.id).maybeSingle()).data as any;
   return json({ msgs: await webMsgs(conv, mine.data?.created_at ? new Date(Date.parse(mine.data.created_at) - 1).toISOString() : b.after), status: st?.status ?? conv.status, ai: aiOn });
@@ -827,7 +875,7 @@ async function pubPost(req: Request) {
     await db.from("selections").update({ opens: n, last_open: new Date().toISOString() }).eq("id", sl.id);
     if (n === 1 || n === 3) {
       const cl = sl.client_id ? (await db.from("clients").select("name").eq("id", sl.client_id).maybeSingle()).data : null;
-      await notify(sl.owner_id, n === 1 ? `👀 ${cl?.name || "Някой"} отвори подборката (${sl.property_ids.length} имота).` : `🔥 ${cl?.name || "Някой"} отваря подборката вече 3-ти път.`);
+      await notify(sl.owner_id, n === 1 ? `👀 ${cl?.name || "Някой"} отвори подборката (${sl.property_ids.length} имота).` : `🔥 ${cl?.name || "Някой"} отваря подборката вече 3-ти път.`, "views");
     }
     return json({ ok: true });
   }
@@ -842,8 +890,8 @@ async function pubPost(req: Request) {
     if (error) return json({ error: error.message }, 500);
     const { count } = await db.from("property_views").select("id", { count: "exact", head: true }).eq("property_id", p.id).eq("visitor", visitor);
     const who = cl?.name || "Някой";
-    if (count === 1) await notify(p.owner_id, `👀 ${who} отвори връзката към „${ptitleBg(p)}“${p.code ? " (" + p.code + ")" : ""}.`);
-    else if (count === 3) await notify(p.owner_id, `🔥 ${who} отваря „${ptitleBg(p)}“ вече 3-ти път. Добър момент да се обадите.`);
+    if (count === 1) await notify(p.owner_id, `👀 ${who} отвори връзката към „${ptitleBg(p)}“${p.code ? " (" + p.code + ")" : ""}.`, "views");
+    else if (count === 3) await notify(p.owner_id, `🔥 ${who} отваря „${ptitleBg(p)}“ вече 3-ти път. Добър момент да се обадите.`, "views");
     return json({ id: data.id, n: count });
   }
   if (b.act === "ping") {
@@ -873,7 +921,7 @@ async function pubPost(req: Request) {
     } else await db.from("clients").update({ stage: "Оглед", property_id: p.id }).eq("id", clientId).in("stage", ["Нов", "Квалифициран"]);
     const sh = await db.from("showings").insert({ owner_id: p.owner_id, client_id: clientId, property_id: p.id, starts_at: at, place: [p.district, p.city].filter(Boolean).join(", ") || null, note: "Записан през живата връзка" }).select("id").single();
     if (sh.error) return json({ error: sh.error.message }, 500);
-    await notify(p.owner_id, `📅 Нов оглед: ${fmt(at)}, ${known?.name || name}, ${phone} · ${ptitleBg(p)}${p.code ? " (" + p.code + ")" : ""}. Клиентът се записа сам през връзката, потвърдете с него.`);
+    await notify(p.owner_id, `📅 Нов оглед: ${fmt(at)}, ${known?.name || name}, ${phone} · ${ptitleBg(p)}${p.code ? " (" + p.code + ")" : ""}. Клиентът се записа сам през връзката, потвърдете с него.`, "booking");
     return json({ ok: true, at });
   }
   return json({ error: "act" }, 400);
@@ -888,6 +936,7 @@ Deno.serve(async (req) => {
     const hook = await tg("setWebhook", { url: `${URL_}/functions/v1/telegram`, secret_token: await hookSecret(), allowed_updates: ["message"], drop_pending_updates: true });
     return json({ bot: me.result?.username ?? null, webhook: hook.ok, info: hook.description, ai_key: !!Deno.env.get("ANTHROPIC_API_KEY"), model: MODEL, model_describe: MODEL_DESCRIBE });
   }
+  if (req.method === "GET" && url.searchParams.has("b")) { try { return await pubBroker(url.searchParams.get("b") ?? ""); } catch (e) { console.error("bpage", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("s")) { try { return await pubSel(url.searchParams.get("s") ?? ""); } catch (e) { console.error("sel", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("p")) { try { return await pubGet(url.searchParams.get("p") ?? ""); } catch (e) { console.error("pub", e); return json({ error: "server" }, 500); } }
   if (req.method === "POST" && url.searchParams.has("pub")) { try { return await pubPost(req); } catch (e) { console.error("pub", e); return json({ error: "server" }, 500); } }
@@ -895,7 +944,7 @@ Deno.serve(async (req) => {
   if (url.searchParams.has("remind")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
     if (!ok) return json({ error: "forbidden" }, 403);
-    return json({ sent: await remind() });
+    return json({ sent: await remind(), queued: await flushQueue().catch(() => 0) });
   }
   if (url.searchParams.has("digest")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });

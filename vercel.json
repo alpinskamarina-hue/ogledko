@@ -23,6 +23,14 @@
       "destination": "/api/p?t=:t"
     },
     {
+      "source": "/b/:t",
+      "destination": "/api/p?b=:t"
+    },
+    {
+      "source": "/b/:t/",
+      "destination": "/api/p?b=:t"
+    },
+    {
       "source": "/s/:t",
       "destination": "/api/p?s=:t"
     },
