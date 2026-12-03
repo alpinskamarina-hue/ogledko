@@ -149,7 +149,13 @@ async function think(c: Conv, set: any, focus?: any) {
   const on = (k: string) => (set?.[k] ?? []).filter((x: any) => x.on).map((x: any) => "- " + x.t).join("\n") || "- (няма)";
   const plist = (props.data ?? []).map((p: any) => `id=${p.id} | ${p.deal} | ${p.type}${p.rooms != null ? ", " + p.rooms + " стаи" : ""}${p.area ? ", " + p.area + " м²" : ""}${p.floor ? ", ет. " + p.floor : ""} | ${[p.district, p.city].filter(Boolean).join(", ")} | ${p.price ? p.price + " €" : "цена по запитване"}${p.status === "Капаро" ? " | КАПАРО (не е свободен)" : ""}${p.extra ? " | " + p.extra : ""}${p.desc_bg ? " | " + p.desc_bg.slice(0, 300) : ""}`).join("\n") || "(брокерът още не е добавил имоти)";
   const blist = (busy.data ?? []).map((s: any) => `${fmt(s.starts_at)} (${s.duration_min} мин)`).join("\n") || "(няма записани огледи)";
-  const pname = (prof.data as any)?.full_name || (prof.data as any)?.name || "брокера";
+  const pr0: any = prof.data ?? {};
+  const pname = pr0.full_name || pr0.name || "брокера";
+  const away = pr0.away_from && pr0.away_to && pr0.away_to >= new Date().toISOString().slice(0, 10) ? `\n- Брокерът е в отпуск от ${pr0.away_from} до ${pr0.away_to}: в тези дни не записвай огледи.` : "";
+  const pct = (x: any) => String(x).replace(".", ",") + "%";
+  const comm = pr0.com_tell && (pr0.com_buyer_pct != null || pr0.com_rent_pct != null)
+    ? `\n- Комисиона (кажи само ако клиентът пита): при покупка ${pr0.com_buyer_pct != null ? pct(pr0.com_buyer_pct) + " от цената" : "по договаряне"}${pr0.com_min_eur ? `, минимум ${pr0.com_min_eur} €` : ""}; при наем ${pr0.com_rent_pct != null ? pct(pr0.com_rent_pct) + " от един месечен наем" : "по договаряне"}.`
+    : "\n- За комисионата не давай числа: кажи, че брокерът ще я уточни лично.";
   const system = `Ти си AI секретар на брокер на недвижими имоти в България (${pname}). Отговаряш на клиенти ${isWeb(c) ? "в чата на сайта, до снимките и описанието на имот" : "в Telegram"} от името на брокера.
 Тон: ${set?.tone ?? "Приятелски"}. Пиши кратко, като човек в чат, без markdown.
 Езици, на които отговаряш: ${(set?.langs ?? ["BG"]).join(", ")}. Отговаряй на езика на клиента, ако е в списъка; иначе на български или английски.
@@ -165,7 +171,7 @@ ${on("escalate")}
 ${on("rules")}
 - Не измисляй имоти, цени или факти, които не са в списъка.
 - Когато предлагаш конкретен имот от списъка, сложи неговото id в send_props: системата ще изпрати на клиента връзка със снимки, описание на неговия език и запис за оглед. Не пиши връзки сам и не изпращай отново имот, който вече е изпратен (виж бележките „[изпратена връзка]“).
-- Огледи: предлагай само свободни часове между 9:00 и 20:00, като огледът трае 45 мин и не се застъпва със заетите часове. showing.book=true само когато клиентът е потвърдил конкретен час и имот.
+- Огледи: предлагай само кръгли часове в работното време на брокера (${hoursText(pr0.work_hours)}), огледът трае 45 мин и не се застъпва със заетите часове. showing.book=true само когато клиентът е потвърдил конкретен час и имот.${away}${comm}${(pr0.langs ?? []).length ? `\n- Брокерът лично говори: ${(pr0.langs as string[]).join(", ")}.` : ""}
 ${set?.extra ? "\nДопълнително от брокера:\n" + set.extra : ""}
 
 Имоти на брокера:
@@ -655,8 +661,29 @@ function sofiaAt(ymd: string, h: number) {
   const guess = Date.UTC(y, mo - 1, d, h);
   return new Date(guess - tzOffsetMin(new Date(guess)) * 60000);
 }
-const SLOT_HOURS = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
-async function freeSlots(owner: string) {
+// Working hours from the broker profile: {"0":null,"1":[9,20],...} by day of week (0 = Sunday); viewings start from start to end-1.
+const DEF_HOURS: Record<string, [number, number] | null> = { "0": null, "1": [9, 20], "2": [9, 20], "3": [9, 20], "4": [9, 20], "5": [9, 20], "6": [9, 20] };
+function dayHours(wh: any, dow: number): number[] {
+  const v = (wh && typeof wh === "object" ? wh : DEF_HOURS)[String(dow)];
+  if (!Array.isArray(v) || v.length !== 2) return [];
+  const a = Math.max(6, Math.min(23, +v[0] | 0)), b = Math.max(a, Math.min(24, +v[1] | 0));
+  return Array.from({ length: b - a }, (_, i) => a + i);
+}
+const DOW_BG = ["Нд", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+// "Пн–Пт 9–20, Сб 10–14": consecutive days with the same hours are joined.
+function hoursText(wh: any) {
+  const order = [1, 2, 3, 4, 5, 6, 0], out: string[] = [];
+  let i = 0;
+  while (i < order.length) {
+    const h = dayHours(wh, order[i]); let j = i;
+    while (j + 1 < order.length && JSON.stringify(dayHours(wh, order[j + 1])) === JSON.stringify(h)) j++;
+    if (h.length) out.push(`${DOW_BG[order[i]]}${j > i ? "–" + DOW_BG[order[j]] : ""} ${h[0]}–${h[h.length - 1] + 1}`);
+    i = j + 1;
+  }
+  return out.join(", ") || "по договаряне";
+}
+async function freeSlots(owner: string, prof?: any) {
+  const pr: any = prof ?? (await db.from("profiles").select("work_hours,away_from,away_to").eq("id", owner).maybeSingle()).data ?? {};
   const now = Date.now(), from = new Date(now), to = new Date(now + 8 * 864e5);
   const busy = ((await db.from("showings").select("starts_at,duration_min").eq("owner_id", owner).in("status", ["planned", "confirmed"])
     .gte("starts_at", new Date(now - 864e5).toISOString()).lte("starts_at", to.toISOString())).data ?? [])
@@ -664,8 +691,8 @@ async function freeSlots(owner: string) {
   const out: string[] = [];
   for (let i = 0; i < 7; i++) {
     const ymd = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(from.getTime() + i * 864e5));
-    if (new Date(sofiaAt(ymd, 12)).getUTCDay() === 0) continue; // no showings on Sunday
-    for (const h of SLOT_HOURS) {
+    if (pr.away_from && pr.away_to && ymd >= pr.away_from && ymd <= pr.away_to) continue; // on vacation
+    for (const h of dayHours(pr.work_hours, new Date(sofiaAt(ymd, 12)).getUTCDay())) {
       const a = sofiaAt(ymd, h).getTime(), b = a + 60 * 60000;
       if (a < now + 2 * 36e5) continue;
       if (busy.some(([s, e]) => s < b && e > a)) continue;
@@ -674,6 +701,16 @@ async function freeSlots(owner: string) {
   }
   return out;
 }
+// Public card of the broker for the live link and selections. Only what the broker chose to show.
+const BROKER_COLS = "full_name,agency,phone,city,photo_path,logo_path,wa,viber,tg,email_pub,langs,about,work_hours,away_from,away_to,handle";
+const brokerPub = (pr: any, tgBot = "") => {
+  const st = (x: string | null) => x ? `${URL_}/storage/v1/object/public/brokers/${x}` : "";
+  return {
+    name: pr.full_name ?? "", agency: pr.agency ?? "", phone: pr.phone ?? "", city: pr.city ?? "", tg: tgBot,
+    photo: st(pr.photo_path), logo: st(pr.logo_path), wa: pr.wa ?? "", viber: pr.viber ?? "", tgu: pr.tg ?? "", email: pr.email_pub ?? "",
+    langs: pr.langs ?? [], about: pr.about ?? "", hours: hoursText(pr.work_hours), wh: pr.work_hours ?? null, handle: pr.handle ?? "",
+  };
+};
 const PUB_STATUS = ["Активен", "Капаро"];
 async function pubProperty(token: string) {
   if (!/^[a-z0-9]{8,32}$/i.test(token)) return null;
@@ -683,7 +720,7 @@ async function pubGet(token: string) {
   const p: any = await pubProperty(token);
   if (!p) return json({ error: "not_found" }, 404);
   const [prof, sec] = await Promise.all([
-    db.from("profiles").select("full_name,agency,phone,city").eq("id", p.owner_id).maybeSingle(),
+    db.from("profiles").select(BROKER_COLS).eq("id", p.owner_id).maybeSingle(),
     db.from("secretary_settings").select("slug,enabled").eq("owner_id", p.owner_id).maybeSingle(),
   ]);
   const pr: any = prof.data ?? {};
@@ -697,8 +734,8 @@ async function pubGet(token: string) {
     // area only: rounded to ~100 m so the exact address stays private
     loc: p.lat != null && p.lng != null ? { lat: Math.round(p.lat * 1e3) / 1e3, lng: Math.round(p.lng * 1e3) / 1e3 } : null,
     nearby: Array.isArray(p.nearby?.items) ? p.nearby.items.slice(0, 8) : [],
-    broker: { name: pr.full_name ?? "", agency: pr.agency ?? "", phone: pr.phone ?? "", tg: bot && sec.data?.slug ? `https://t.me/${bot}?start=${sec.data.slug}` : "" },
-    slots: active ? await freeSlots(p.owner_id) : [],
+    broker: brokerPub(pr, bot && sec.data?.slug ? `https://t.me/${bot}?start=${sec.data.slug}` : ""),
+    slots: active ? await freeSlots(p.owner_id, pr) : [],
   });
 }
 async function pubSel(token: string) {
@@ -707,7 +744,7 @@ async function pubSel(token: string) {
   if (!s) return json({ error: "not_found" }, 404);
   const [props, prof, cl] = await Promise.all([
     db.from("properties").select("id,code,deal,type,rooms,area,floor,district,city,price,status,photos,share_token").eq("owner_id", s.owner_id).in("id", s.property_ids),
-    db.from("profiles").select("full_name,agency,phone").eq("id", s.owner_id).maybeSingle(),
+    db.from("profiles").select(BROKER_COLS).eq("id", s.owner_id).maybeSingle(),
     s.client_id ? db.from("clients").select("name").eq("id", s.client_id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   const order = new Map((s.property_ids as string[]).map((id, i) => [id, i]));
@@ -716,7 +753,7 @@ async function pubSel(token: string) {
     photo: p.photos?.[0] ? `${URL_}/storage/v1/object/public/property-photos/${p.photos[0]}` : null, token: p.share_token,
   }));
   const pr: any = prof.data ?? {};
-  return json({ sel: true, title: s.title, client: (cl as any).data?.name?.split(" ")[0] ?? "", c: s.client_id, items, broker: { name: pr.full_name ?? "", agency: pr.agency ?? "", phone: pr.phone ?? "" } });
+  return json({ sel: true, title: s.title, client: (cl as any).data?.name?.split(" ")[0] ?? "", c: s.client_id, items, broker: brokerPub(pr) });
 }
 const ptitleBg = (p: any) => (p.type === "Апартамент" && p.rooms ? p.rooms + "-стаен" : p.type) + (p.district ? ", " + p.district : "");
 async function pubClient(p: any, c: unknown) {
