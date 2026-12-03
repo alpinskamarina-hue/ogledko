@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Огледко · Иконки и штрихи</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=1">
+<link rel="stylesheet" href="/assets/ds.css?v=1">
+<link rel="stylesheet" href="/assets/og-stitch.css?v=1">
+<script src="/assets/og-icons.js?v=1"></script>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:var(--fs-16)/var(--lh-body) var(--font-text);background:var(--bg);color:var(--ink)}
+.w{max-width:1120px;margin:0 auto;padding:0 max(16px,4vw)}
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .w{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+.logo{display:flex;align-items:center;gap:10px;font:700 18px var(--font-display);text-decoration:none;color:var(--ink)}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--brand-fill);display:grid;place-items:center}
+.toc{display:flex;gap:16px;font-weight:600;font-size:14px;overflow-x:auto;scrollbar-width:none}
+.toc a{color:var(--mute);text-decoration:none;white-space:nowrap}.toc a:hover{color:var(--ink)}
+.thm{display:flex;gap:4px}
+section{padding:52px 0;border-bottom:1px solid var(--line)}
+.og-lead{max-width:66ch;margin:12px 0 24px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));align-items:start}
+.g4{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.demo{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px}
+.demo h4{margin:0 0 14px;font:700 12px var(--font-text);color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+.rowx{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* аудит */
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.kpi div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 16px}
+.kpi b{display:block;font:700 28px/1.1 var(--font-display);color:var(--brand)}
+.kpi span{font-size:13px;color:var(--mute)}
+.aud{width:100%;border-collapse:collapse;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.aud th{text-align:left;font:700 12px var(--font-text);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:10px 12px;background:var(--surface-2)}
+.aud td{padding:8px 12px;border-top:1px solid var(--line);vertical-align:middle}
+.aud .em{font-size:20px;white-space:nowrap;letter-spacing:4px}
+.aud .to{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.aud .to span{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--mute)}
+.aud .g td{background:var(--brand-soft);font:700 12px var(--font-text);letter-spacing:.06em;text-transform:uppercase;color:var(--brand-strong)}
+.tw{overflow-x:auto;border-radius:var(--r-lg)}
+/* сетка */
+.anat{display:grid;grid-template-columns:260px 1fr;gap:28px;align-items:center}
+.big{width:240px;height:240px;border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--line);position:relative;display:grid;place-items:center;
+ background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:10px 10px;background-position:0 0}
+.big::before{content:"";position:absolute;inset:20px;border:1px dashed color-mix(in srgb,var(--brand) 60%,transparent)}
+.big .ogi{width:240px;height:240px;stroke-width:1.75}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.rules div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:14px}
+.rules b{display:flex;gap:8px;align-items:center;margin-bottom:4px}
+/* набор */
+.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.ic{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:16px 6px 10px;text-align:center;display:grid;justify-items:center;gap:8px}
+.ic .ogi{width:var(--isz,28px);height:var(--isz,28px)}
+.ic span{font-size:12px;color:var(--mute);line-height:1.2}
+.ic code{font-size:11px;color:var(--faint)}
+.grp{font:700 12px var(--font-text);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:22px 0 10px;grid-column:1/-1}
+.ctl{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+/* было/стало */
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.og-btn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.ba>div{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);padding:14px;position:relative}
+.ba>div::before{content:attr(data-l);display:block;font:700 11px var(--font-text);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
+.ba>div.new::before{color:var(--brand)}
+.mchip{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--surface);font:600 13px var(--font-text);color:var(--ink)}
+.mchip .ogi{width:18px;height:18px}
+.nb{display:flex;flex-direction:column;gap:8px;font-size:14px}
+.nb div{display:flex;align-items:center;gap:10px}
+.nb .ogi{width:20px;height:20px}
+.nb i{font-style:normal;width:20px;text-align:center}
+.nb small{margin-left:auto;color:var(--mute);white-space:nowrap}
+.nav{display:flex;justify-content:space-around;border-top:1px solid var(--line);padding-top:8px}
+.nav button{all:unset;display:grid;justify-items:center;gap:3px;font:600 10.5px var(--font-text);color:var(--mute);cursor:pointer}
+.nav button.on{color:var(--brand)}
+.nav .ogi{width:24px;height:24px}
+.nav button.on .ogi{--ogi-accent:var(--brand)}
+.lnk{display:inline-flex;align-items:center;gap:6px;font:600 14px var(--font-text);color:var(--brand)}
+.lnk .ogi{width:18px;height:18px;--ogi-accent:var(--brand)}
+.tk{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.tk:first-child{border:0}
+.tk .ogi{width:18px;height:18px;color:var(--mute)}
+.tk small{margin-left:auto;color:var(--mute);white-space:nowrap}
+.oldbox{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;color:#fff;flex:none}
+.oldbox.on{background:var(--ok);border-color:var(--ok)}
+.next{display:grid;gap:10px;counter-reset:n}
+.next div{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px}
+.next div::before{counter-increment:n;content:counter(n);font:700 14px var(--font-display);color:var(--brand);width:22px;flex:none}
+@media(max-width:720px){.anat{grid-template-columns:1fr}.ba{grid-template-columns:1fr}.toc{display:none}}
+</style>
+
+<header class="top"><div class="w">
+ <a class="logo" href="/ds/"><i><svg width="23" height="23" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></i>Иконки «Шев»</a>
+ <nav class="toc"><a href="#audit">Аудит</a><a href="#grid">Сетка</a><a href="#set">Набор</a><a href="#stitch">Штрихи</a><a href="#ba">Было / стало</a><a href="#plan">Замена</a></nav>
+ <div class="thm og-tabs"><button data-th="light">Светлая</button><button data-th="dark">Тёмная</button></div>
+</div></header>
+
+<main>
+<section><div class="w">
+ <h1 class="og-h1" style="margin:0">Свои иконки и штрихи</h1>
+ <p class="og-lead">Сейчас кабинет говорит стандартными эмодзи: на iPhone, Android и Windows они выглядят по-разному и делают продукт похожим на любой другой. Набор «Шев» рисуем сами из того же, из чего логотип: ромб, крестик и строчка шва.</p>
+ <div class="og-stitch"><i></i></div>
+</div></section>
+
+<section id="audit"><div class="w">
+ <h2 class="og-h2">Аудит: что сейчас</h2>
+ <p class="og-lead">Посчитано по коду: кабинет, лендинг, живая ссылка и подборка, помощник Рада/Радо, переводы и сообщения бота.</p>
+ <div class="kpi">
+  <div><b>264</b><span>эмодзи и значков в интерфейсе</span></div>
+  <div><b>47</b><span>разных знаков</span></div>
+  <div><b>6</b><span>своих иконок (только нижнее меню)</span></div>
+  <div><b>4</b><span>места, где один смысл = разные эмодзи (👁/👀, ✓/✅, 💬 для WhatsApp и Viber)</span></div>
+ </div>
+ <div class="tw"><table class="aud" id="aud"></table></div>
+ <p class="og-small" style="margin-top:12px">Не меняем: сообщения в Telegram (там нельзя свои картинки, эмодзи оставляем, но сокращаем до 5 постоянных), 🙂 в примере переписки на лендинге (это речь клиента), логотипы WhatsApp/Viber/Telegram на кнопках связи (узнаваемость важнее, рисуем их в одну линию в нашей толщине).</p>
+</div></section>
+
+<section id="grid"><div class="w">
+ <h2 class="og-h2">Как устроена иконка</h2>
+ <div class="anat" style="margin-top:20px">
+  <div class="big" id="bigic"></div>
+  <div class="rules">
+   <div><b>Сетка 24 × 24</b>Поле 2 px, рисунок в квадрате 20 × 20. Размеры 16, 20, 24, 32.</div>
+   <div><b>Линия 1,75</b>Одна толщина везде, концы и углы скруглены, как нитка.</div>
+   <div><b>Ромб вместо круга</b>Голова человека, зрачок, объектив, кнопка ползунка — ромбы под 45°, как в шевице.</div>
+   <div><b>Один стежок цветом</b>В каждой иконке одна деталь красная: крестик ×, ромб или пунктир шва. Остальное цвета текста.</div>
+   <div><b>Шов = движение</b>Стрелки, «отправить», «поделиться» имеют пунктирный хвост: след иглы.</div>
+   <div><b>На красном — белая</b>На красной кнопке и в активной вкладке стежок становится цвета текста.</div>
+  </div>
+ </div>
+</div></section>
+
+<section id="set"><div class="w">
+ <h2 class="og-h2">Набор «Шев» · <span id="cnt"></span> иконок</h2>
+ <div class="ctl">
+  <div class="og-tabs" id="szs"><button data-s="20">20</button><button data-s="28" class="is-on">28</button><button data-s="40">40</button></div>
+  <label class="rowx" style="gap:8px;font-size:14px"><input type="checkbox" class="og-x" id="mono">Без красного стежка</label>
+ </div>
+ <div class="set" id="iset"></div>
+</div></section>
+
+<section id="stitch"><div class="w">
+ <h2 class="og-h2">Фирменные штрихи</h2>
+ <p class="og-lead">Мелочи, по которым Огледко узнают без логотипа. Спокойные, без анимации там, где работают.</p>
+ <div class="grid g2">
+  <div class="demo"><h4>Разделитель-шов</h4>
+   <p class="og-small" style="margin:0">Между блоками в карточке объекта, в PDF и на живой ссылке.</p>
+   <div class="og-stitch"><i></i></div>
+   <div class="og-stitch og-stitch--quiet" style="margin-bottom:0"><i></i></div>
+  </div>
+  <div class="demo"><h4>Заголовок раздела</h4>
+   <div class="og-hx" style="margin-top:0">Сегодня</div>
+   <div class="og-hx">Какво търси клиентът</div>
+   <div class="og-hx" style="margin-bottom:0">Документы сделки</div>
+  </div>
+  <div class="demo"><h4>«Пришитые» ярлыки</h4>
+   <div class="rowx">
+    <span class="og-tag"><svg data-i="hot"></svg>Горячий</span>
+    <span class="og-tag og-tag--info">Новый</span>
+    <span class="og-tag og-tag--warn"><svg data-i="eye"></svg>Показ</span>
+    <span class="og-tag og-tag--ok"><svg data-i="check"></svg>Подписан</span>
+    <span class="og-tag og-tag--n">Отказ</span>
+    <span class="og-tag og-tag--solid">7 дней бесплатно</span>
+   </div>
+  </div>
+  <div class="demo"><h4>Списки, флажки, загрузка</h4>
+   <ul class="og-list"><li>2 спальни, до €150 000</li><li>Рядом с морем</li></ul>
+   <ul class="og-list og-list--x" style="margin-top:8px"><li>Паспорт покупателя</li><li>Нотариальный акт</li></ul>
+   <div class="rowx" style="margin-top:14px;gap:16px"><label class="rowx" style="gap:8px"><input type="checkbox" class="og-x" checked>Позвонить Ирине</label><label class="rowx" style="gap:8px"><input type="checkbox" class="og-x">Отправить подборку</label></div>
+   <div class="rowx" style="margin-top:14px;gap:10px;font-size:14px;color:var(--mute)"><span class="og-load"><i></i><i></i><i></i></span>Секретарь пишет…</div>
+  </div>
+  <div class="demo"><h4>Шаги сделки</h4>
+   <ol class="og-steps"><li class="done">Оферта</li><li class="done">Депозит</li><li class="now">Нотариус</li><li>Комиссия</li></ol>
+  </div>
+  <div class="demo"><h4>Уведомление и аватар</h4>
+   <div class="rowx" style="gap:16px">
+    <span class="og-note"><i><svg data-i="check"></svg></i>Показ записан · сб, 11:00</span>
+    <span class="og-rav"><span>ИП</span></span><span class="og-rav"><span>АШ</span></span>
+   </div>
+  </div>
+  <div class="demo og-corner"><h4>Уголок на важной карточке</h4>
+   <div style="font:700 18px var(--font-display)">Сделка закрыта</div>
+   <div class="og-small">Комиссия €4 500 получена. Уголок только на «победах»: сделка, подписанный лист, первый клиент.</div>
+  </div>
+  <div class="demo"><h4>Пустой экран</h4>
+   <div class="og-void" style="padding:8px 0 0">
+    <div class="og-void__f"><b></b><b></b><b></b><b></b><svg data-i="obj"></svg></div>
+    <h3>Пока нет объектов</h3><p>Добавьте первый, ИИ напишет описание на трёх языках.</p>
+    <button class="og-btn og-btn--pri og-btn--sm" style="margin-top:14px"><svg data-i="plus"></svg>Добавить объект</button>
+   </div>
+  </div>
+ </div>
+</div></section>
+
+<section id="ba"><div class="w">
+ <h2 class="og-h2">Было / стало</h2>
+ <p class="og-lead">Те же места кабинета и живой ссылки, только с нашими знаками.</p>
+ <div class="grid">
+  <div class="demo"><h4>Нижнее меню</h4><div class="ba">
+   <div data-l="Было"><div class="nav" id="navOld"></div></div>
+   <div data-l="Стало" class="new"><div class="nav" id="navNew"></div></div></div></div>
+  <div class="demo"><h4>Связь с брокером</h4><div class="ba">
+   <div data-l="Было"><div class="rowx" style="gap:6px"><span class="mchip">📞 Позвонить</span><span class="mchip">💬 WhatsApp</span><span class="mchip">💬 Viber</span><span class="mchip">✉ Email</span></div></div>
+   <div data-l="Стало" class="new"><div class="rowx" style="gap:6px"><span class="mchip"><svg data-i="phone"></svg>Позвонить</span><span class="mchip"><svg data-i="chat"></svg>WhatsApp</span><span class="mchip"><svg data-i="send"></svg>Viber</span><span class="mchip"><svg data-i="mail"></svg>Email</span></div></div></div></div>
+  <div class="demo"><h4>Что рядом (живая ссылка, PDF)</h4><div class="ba">
+   <div data-l="Было"><div class="nb"><div><i>🌊</i>Море<small>450 м</small></div><div><i>🏫</i>Школа<small>800 м</small></div><div><i>🛒</i>Магазин<small>120 м</small></div><div><i>🚌</i>Остановка<small>200 м</small></div><div><i>🌳</i>Парк<small>600 м</small></div><div><i>🏥</i>Больница<small>1,9 км</small></div></div></div>
+   <div data-l="Стало" class="new"><div class="nb"><div><svg data-i="sea"></svg>Море<small>450 м</small></div><div><svg data-i="school"></svg>Школа<small>800 м</small></div><div><svg data-i="shop"></svg>Магазин<small>120 м</small></div><div><svg data-i="bus"></svg>Остановка<small>200 м</small></div><div><svg data-i="park"></svg>Парк<small>600 м</small></div><div><svg data-i="med"></svg>Больница<small>1,9 км</small></div></div></div></div></div>
+  <div class="demo"><h4>Задачи и кнопки</h4><div class="ba">
+   <div data-l="Было"><div class="tk"><span class="oldbox on">✓</span>📞 Позвонить Ирине<small>сегодня</small></div><div class="tk"><span class="oldbox"></span>📤 Отправить подборку<small>завтра</small></div><div class="tk"><span class="oldbox"></span>🏠 Показ, Бриз<small>сб</small></div>
+    <div class="rowx" style="margin-top:12px;gap:6px"><button class="og-btn og-btn--sec og-btn--sm">✨ Написать с ИИ</button><button class="og-btn og-btn--pri og-btn--sm">📤 Поделиться</button></div><div style="margin-top:10px;font:600 14px var(--font-text);color:var(--brand)">← Объекты</div></div>
+   <div data-l="Стало" class="new"><div class="tk"><input type="checkbox" class="og-x" checked><svg data-i="phone"></svg>Позвонить Ирине<small>сегодня</small></div><div class="tk"><input type="checkbox" class="og-x"><svg data-i="share"></svg>Отправить подборку<small>завтра</small></div><div class="tk"><input type="checkbox" class="og-x"><svg data-i="cal"></svg>Показ, Бриз<small>сб</small></div>
+    <div class="rowx" style="margin-top:12px;gap:6px"><button class="og-btn og-btn--sec og-btn--sm"><svg data-i="ai"></svg>Написать с ИИ</button><button class="og-btn og-btn--pri og-btn--sm"><svg data-i="share"></svg>Поделиться</button></div><div style="margin-top:10px"><span class="lnk"><svg data-i="back"></svg>Объекты</span></div></div></div></div>
+ </div>
+</div></section>
+
+<section id="plan" style="border:0"><div class="w">
+ <h2 class="og-h2">Как заменим после «да»</h2>
+ <div class="next" style="margin-top:20px">
+  <div>Подключаем og-icons.js и og-stitch.css в кабинет, на живую ссылку и в помощника; один вызов OGI.svg('имя') вместо эмодзи.</div>
+  <div>Меняем по экранам: меню и «Сегодня», клиенты, объекты и «что рядом», показы и задачи, сделки, профиль, помощник. 47 знаков → 57 иконок.</div>
+  <div>Пустые экраны, флажки задач, этапы сделки и заголовки разделов переводим на штрихи.</div>
+  <div>PDF и лист показа: «что рядом» и разделители тем же набором. Лендинг: звёзды отзывов → восьмиконечная звезда.</div>
+  <div>Telegram-бот: оставляем эмодзи, но сводим к 5 постоянным (📅 показ, 🏠 объект, 💬 сообщение, ✅ готово, ⏰ напоминание).</div>
+ </div>
+</div></section>
+</main>
+
+<script>
+(function(){
+ const I=OGI.list, ic=(n,o)=>OGI.svg(n,o);
+ // аудит
+ const AUD=[
+  ['Навигация и действия'],
+  ['← →','76','кабинет, бот, i18n','back next'],
+  ['✓ ✅','36','флажки, шаги, «подписан», лендинг','check task'],
+  ['✕','6','закрыть окна, помощник','close'],
+  ['✎','6','редактировать','edit'],
+  ['➤ ↷ 👉','6','отправить в чате, далее','send next'],
+  ['▾','1','раскрыть','down'],
+  ['Связь'],
+  ['📞','5','визитка, клиент, живая ссылка','phone'],
+  ['💬','10','WhatsApp, Viber, «Вопрос», разговоры','chat'],
+  ['✈ ✉','4','Telegram, email','send mail'],
+  ['📤 🔗','10','поделиться PDF, живая ссылка','share link'],
+  ['👁 👀','11','просмотры ссылки, «как вас видят»','eye'],
+  ['🌐','11','языки, переводы «О себе»','globe'],
+  ['Объекты CRM'],
+  ['🏠','7','объект, показ, кнопка в чате','obj home'],
+  ['📄 📎','3','документы сделки, PDF','doc pdf attach'],
+  ['📅 🕘 ⏰','5','срок задачи, часы работы, напоминание','date clock bell'],
+  ['📷 💳 👤','3','фото, оплата, агент','camera card user'],
+  ['📍 🔥 🌙','4','место, горячий клиент, ночь','pin hot moon'],
+  ['Помощник и ИИ'],
+  ['✨','2','«Напиши с ИИ»','ai'],
+  ['🎤','2','голосовое','mic'],
+  ['🧭 ⚡ 🔒 ☀️ ●','5','экран выбора Рады, статус','guide bolt lock sun dot'],
+  ['Район'],
+  ['🌊 🏫 🛒 🚌 🌳 🏥','30','«что рядом» в кабинете, на ссылке, в PDF','sea school shop bus park med'],
+  ['Лендинг'],
+  ['★ ✦','16','отзывы, искры в сценах','star ai'],
+ ];
+ document.getElementById('aud').innerHTML='<tr><th>Сейчас</th><th>Раз</th><th>Где</th><th>Станет</th></tr>'+AUD.map(r=>r.length===1?`<tr class="g"><td colspan="4">${r[0]}</td></tr>`:`<tr><td class="em">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><div class="to">${r[3].split(' ').map(n=>`<span>${ic(n,{size:22})}${n}</span>`).join('')}</div></td></tr>`).join('');
+ document.getElementById('bigic').innerHTML=ic('cli');
+ // набор
+ const GR=[['Навигация',['home','sec','cli','cal','obj','me']],['Действия',['back','next','down','check','close','plus','more','edit','send','share','link','search','filter','sliders','trash']],['CRM',['chat','mail','phone','eye','doc','pdf','date','clock','bell','task','camera','attach','card','user','globe','deal','coin','stat','key','pin','lock']],['ИИ и помощник',['ai','star','mic','guide','bolt','hot','moon','sun','dot']],['Район',['sea','school','shop','bus','park','med']]];
+ const draw=()=>{const mono=document.getElementById('mono').checked;document.getElementById("iset").innerHTML=GR.map(([g,L])=>`<div class="grp">${g}</div>`+L.map(n=>`<div class="ic">${ic(n,{mono})}<span>${I[n][0]}</span><code>${n}</code></div>`).join('')).join('')};
+ draw();document.getElementById('mono').onchange=draw;
+ document.getElementById('cnt').textContent=Object.keys(I).length;
+ document.querySelectorAll('#szs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#szs button').forEach(x=>x.classList.toggle('is-on',x===b));document.getElementById("iset").style.setProperty('--isz',b.dataset.s+'px')});
+ // меню
+ const T=[['home','Днес'],['sec','Секретар'],['cli','Клиенти'],['cal','Огледи'],['obj','Имоти'],['me','Профил']];
+ const OLD={home:'<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',sec:'<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M9 10.5h.01M12 10.5h.01M15 10.5h.01"/>',cli:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.6c2 .8 3.2 2.6 3.6 5.4"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',obj:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h3M13 7h3M8 11h3M13 11h3M10 21v-4h4v4"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'};
+ document.getElementById('navOld').innerHTML=T.map(([k,l],i)=>`<button class="${i?'':'on'}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${OLD[k]}</svg>${l}</button>`).join('');
+ document.getElementById('navNew').innerHTML=T.map(([k,l],i)=>`<button class="${i?'':'on'}">${ic(k)}${l}</button>`).join('');
+ // data-i
+ document.querySelectorAll('svg[data-i]').forEach(s=>{s.outerHTML=ic(s.dataset.i,{size:18})});
+ const set=t=>{document.documentElement.dataset.theme=t;document.querySelectorAll('[data-th]').forEach(b=>b.classList.toggle('is-on',b.dataset.th===t))};
+ document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>set(b.dataset.th));
+ set(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+})();
+</script>

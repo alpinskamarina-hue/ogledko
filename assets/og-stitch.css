@@ -1,0 +1,92 @@
+/* Огледко — иконки и фирменные «штрихи» (шев). Нужен tokens.css. */
+
+/* ── Иконки ── */
+.ogi{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.22em}
+.ogi .a{stroke:var(--ogi-accent,var(--brand))}
+.ogi .s{stroke-dasharray:1.1 3.5}
+.ogi--mono .a,.og-btn--pri .ogi .a,.og-btn--danger .ogi .a,.is-on>.ogi .a{stroke:currentColor}
+.ogi--fill .a{fill:var(--ogi-accent,var(--brand))}
+
+/* ── Шов-разделитель: намёточный шов + мотив в центре ── */
+.og-stitch{display:flex;align-items:center;gap:10px;color:var(--brand);margin:var(--sp-6) 0}
+.og-stitch::before,.og-stitch::after{content:"";flex:1;height:2px;background:repeating-linear-gradient(90deg,currentColor 0 7px,transparent 7px 12px);opacity:.55;border-radius:2px}
+.og-stitch>i{width:48px;height:22px;flex:none;background:currentColor;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 14' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M15 1l6 6-6 6-6-6z'/%3E%3Cpath d='M13.6 5.6l2.8 2.8M16.4 5.6l-2.8 2.8M1.5 5.5l3 3M4.5 5.5l-3 3M25.5 5.5l3 3M28.5 5.5l-3 3'/%3E%3C/svg%3E") center/contain no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 14' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M15 1l6 6-6 6-6-6z'/%3E%3Cpath d='M13.6 5.6l2.8 2.8M16.4 5.6l-2.8 2.8M1.5 5.5l3 3M4.5 5.5l-3 3M25.5 5.5l3 3M28.5 5.5l-3 3'/%3E%3C/svg%3E") center/contain no-repeat}
+.og-stitch--quiet{color:var(--line-strong)}
+
+/* ── Заголовок раздела с тремя стежками ── */
+.og-hx{display:flex;align-items:center;gap:10px;font:700 var(--fs-12)/1 var(--font-text);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:var(--sp-6) 0 var(--sp-3)}
+.og-hx::before{content:"";width:26px;height:8px;flex:none;background:var(--brand);
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 8' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M1 1l6 6M7 1L1 7M10 1l6 6M16 1l-6 6M19 1l6 6M25 1l-6 6'/%3E%3C/svg%3E") center/contain no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 8' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M1 1l6 6M7 1L1 7M10 1l6 6M16 1l-6 6M19 1l6 6M25 1l-6 6'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* ── «Пришитый» ярлык: плашка с внутренним швом ── */
+.og-tag{position:relative;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:var(--r-sm);font:700 12px/1.2 var(--font-text);background:var(--brand-soft);color:var(--brand-strong);white-space:nowrap}
+.og-tag::before{content:"";position:absolute;inset:2.5px;border:1px dashed currentColor;border-radius:6px;opacity:.5;pointer-events:none}
+.og-tag .ogi{width:14px;height:14px;--ogi-accent:currentColor}
+.og-tag--ok{background:var(--ok-soft);color:var(--ok)}
+.og-tag--warn{background:var(--warn-soft);color:var(--warn)}
+.og-tag--info{background:var(--info-soft);color:var(--info)}
+.og-tag--n{background:var(--st-lost-bg);color:var(--mute)}
+.og-tag--solid{background:var(--brand-fill);color:var(--on-brand)}
+
+/* ── Список с ромбиками ── */
+.og-list{list-style:none;padding:0;margin:0}
+.og-list li{position:relative;padding:3px 0 3px 22px}
+.og-list li::before{content:"";position:absolute;left:3px;top:.62em;width:7px;height:7px;border:1.6px solid var(--brand);transform:rotate(45deg)}
+.og-list--x li::before{border:0;width:9px;height:9px;top:.55em;transform:none;background:linear-gradient(45deg,transparent 42%,var(--brand) 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,var(--brand) 42% 58%,transparent 58%)}
+
+/* ── Флажок-стежок ── */
+.og-x{appearance:none;-webkit-appearance:none;width:22px;height:22px;margin:0;border:1.75px solid var(--line-strong);border-radius:6px;display:inline-grid;place-items:center;cursor:pointer;flex:none;background:var(--surface-2);transition:background var(--dur-1),border-color var(--dur-1)}
+.og-x::after{content:"";width:12px;height:12px;background:var(--on-brand);transform:scale(0);transition:transform var(--dur-2) var(--ease-pop);
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1.5 6.5l3 3 6-7'/%3E%3C/svg%3E") center/contain no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1.5 6.5l3 3 6-7'/%3E%3C/svg%3E") center/contain no-repeat}
+.og-x:checked{background:var(--brand-fill);border-color:var(--brand-fill)}
+.og-x:checked::after{transform:scale(1)}
+.og-x:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* ── Шаги: ромбы, соединённые швом ── */
+.og-steps{display:flex;align-items:flex-start;list-style:none;padding:0;margin:0}
+.og-steps li{flex:1;position:relative;text-align:center;font-size:12px;color:var(--mute);padding-top:30px}
+.og-steps li::before{content:"";position:absolute;top:4px;left:50%;width:14px;height:14px;margin-left:-7px;transform:rotate(45deg);border:1.75px solid var(--line-strong);background:var(--surface);z-index:1}
+.og-steps li+li::after{content:"";position:absolute;top:11px;right:50%;width:100%;height:2px;background:repeating-linear-gradient(90deg,var(--line-strong) 0 5px,transparent 5px 9px)}
+.og-steps li.done{color:var(--ink)}
+.og-steps li.done::before{background:var(--brand-fill);border-color:var(--brand-fill)}
+.og-steps li.done::after,.og-steps li.now::after{background:repeating-linear-gradient(90deg,var(--brand) 0 5px,transparent 5px 9px)}
+.og-steps li.now{color:var(--ink);font-weight:700}
+.og-steps li.now::before{border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-soft)}
+
+/* ── Загрузка: три стежка ── */
+.og-load{display:inline-flex;gap:5px;color:var(--brand)}
+.og-load i{width:10px;height:10px;background:linear-gradient(45deg,transparent 40%,currentColor 40% 60%,transparent 60%),linear-gradient(-45deg,transparent 40%,currentColor 40% 60%,transparent 60%);animation:og-st 1.2s var(--ease) infinite both}
+.og-load i:nth-child(2){animation-delay:.15s}.og-load i:nth-child(3){animation-delay:.3s}
+@keyframes og-st{0%,70%,100%{transform:scale(.4) rotate(-45deg);opacity:.25}30%{transform:scale(1) rotate(0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.og-load i{animation:none;opacity:.8}}
+
+/* ── Пустой экран: иконка в ромбе с прошитой рамкой ── */
+.og-void{text-align:center;padding:var(--sp-8) var(--sp-4);color:var(--mute)}
+.og-void__f{position:relative;width:96px;height:96px;margin:0 auto var(--sp-5);display:grid;place-items:center;color:var(--ink)}
+.og-void__f::before{content:"";position:absolute;inset:14px;transform:rotate(45deg);border-radius:10px;background:var(--brand-soft);outline:1.5px dashed color-mix(in srgb,var(--brand) 55%,transparent);outline-offset:5px}
+.og-void__f .ogi{position:relative;width:34px;height:34px;stroke-width:1.6}
+.og-void__f b{position:absolute;width:9px;height:9px;background:linear-gradient(45deg,transparent 40%,var(--brand) 40% 60%,transparent 60%),linear-gradient(-45deg,transparent 40%,var(--brand) 40% 60%,transparent 60%)}
+.og-void__f b:nth-of-type(1){top:-4px;left:50%;margin-left:-4.5px}.og-void__f b:nth-of-type(2){bottom:-4px;left:50%;margin-left:-4.5px}
+.og-void__f b:nth-of-type(3){left:-4px;top:50%;margin-top:-4.5px}.og-void__f b:nth-of-type(4){right:-4px;top:50%;margin-top:-4.5px}
+.og-void h3{font:500 var(--fs-18)/1.3 var(--font-display);color:var(--ink);margin:0 0 6px}
+.og-void p{margin:0 auto;max-width:34ch;font-size:14px}
+
+/* ── Уголок-шевица на важной карточке ── */
+.og-corner{position:relative;overflow:hidden}
+.og-corner::after{content:"";position:absolute;top:0;right:0;width:52px;height:52px;background:var(--brand);opacity:.9;pointer-events:none;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M38 4l4 4M42 4l-4 4M30 4l4 4M34 4l-4 4M38 12l4 4M42 12l-4 4M22 4l4 4M26 4l-4 4M38 20l4 4M42 20l-4 4M30 12l4 4M34 12l-4 4'/%3E%3C/svg%3E") right 6px top 6px no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M38 4l4 4M42 4l-4 4M30 4l4 4M34 4l-4 4M38 12l4 4M42 12l-4 4M22 4l4 4M26 4l-4 4M38 20l4 4M42 20l-4 4M30 12l4 4M34 12l-4 4'/%3E%3C/svg%3E") right 6px top 6px no-repeat}
+
+/* ── Аватар-ромб без фото ── */
+.og-rav{width:44px;height:44px;display:grid;place-items:center;position:relative;flex:none;font:700 13px var(--font-text);color:var(--brand-strong)}
+.og-rav::before{content:"";position:absolute;inset:6px;transform:rotate(45deg);border-radius:8px;background:var(--brand-soft);border:1.5px solid color-mix(in srgb,var(--brand) 35%,transparent)}
+.og-rav span{position:relative}
+
+/* ── Уведомление со стежком ── */
+.og-note{display:inline-flex;align-items:center;gap:10px;padding:10px 14px 10px 10px;border-radius:var(--r-md);background:var(--ink);color:var(--bg);font:600 14px var(--font-text);box-shadow:var(--sh-2)}
+.og-note>i{width:28px;height:28px;border-radius:8px;background:var(--brand-fill);display:grid;place-items:center;color:#fff}
+.og-note>i .ogi{width:18px;height:18px;--ogi-accent:#fff}
