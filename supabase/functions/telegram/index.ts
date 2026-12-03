@@ -538,6 +538,67 @@ async function digest() {
   return sent;
 }
 
+// ---- In-app helper (Рада / Радо) for the broker: how-to answers, on-screen steps, and actions the app runs after the broker says "Да" ----
+const H_TARGETS = ["nav_home", "nav_sec", "nav_cli", "nav_cal", "nav_obj", "nav_me", "cli_new", "cli_book", "cli_edit", "cal_new", "obj_new", "obj_edit", "obj_pdf", "obj_link_copy", "obj_link_send", "obj_book", "deal_new", "stat", "me_card", "me_work", "me_sec", "me_plan", "me_portals", "me_acc"];
+const H_SCHEMA = {
+  type: "object", additionalProperties: false, required: ["reply", "steps", "go", "action"],
+  properties: {
+    reply: { type: "string" },
+    steps: { type: "array", items: { type: "object", additionalProperties: false, required: ["target", "text"], properties: { target: { type: "string", enum: H_TARGETS }, text: { type: "string" } } } },
+    go: { type: "object", additionalProperties: false, required: ["tab", "client_id", "property_id"], properties: { tab: { type: "string", enum: ["", "home", "sec", "cli", "cal", "obj", "me", "deal", "stat"] }, client_id: { type: "string" }, property_id: { type: "string" } } },
+    action: { type: "object", additionalProperties: false, required: ["type", "name", "phone", "note", "client_id", "property_id", "text", "when", "place"], properties: {
+      type: { type: "string", enum: ["none", "add_client", "add_task", "add_showing"] }, name: { type: "string" }, phone: { type: "string" }, note: { type: "string" },
+      client_id: { type: "string" }, property_id: { type: "string" }, text: { type: "string" }, when: { type: "string" }, place: { type: "string" } } },
+  },
+};
+const H_GUIDE = `THE APP (cabinet ogledko.vercel.app/app/). UI labels are Bulgarian; in brackets the Russian / English labels the broker sees when the app is in that language. Always quote labels in the broker's language.
+Bottom bar: Днес [Сегодня / Today], Секретар [Секретарь / Secretary], Клиенти [Клиенты / Clients], Огледи [Показы / Viewings], Имоти [Объекты / Properties], Профил [Профиль / Profile].
+- Днес: chats waiting for the broker ("Чакат вас"), today's viewings, deals close to the notary, leases ending, tasks for today and overdue, properties needing attention (contract ending, price not checked), "Анализ" card, new clients of the last 24 h, Telegram notifications card, "Първи стъпки" checklist.
+- Секретар: the AI secretary talks to clients in Telegram and in the chat on a property's live link. Statuses: Секретарят води / Чака вас / Вие водите / Приключен. The broker can open a chat, take over and reply; "Исправи" teaches the secretary. Secretary settings are in Профил → "Моят секретар" [Мой секретарь / My assistant].
+- Клиенти: stages Нов, Квалифициран, Оглед, Преговори, Сделка, Отказ; search; "+ Нов клиент" [+ Новый клиент / + New client]. Client card: stage buttons, "Какво търси" criteria (sale/rent, types, city, districts, budget, rooms, floor), matching properties with % and sending the live link, подборка (several properties in one link), tasks with date and time (Telegram reminder), "+ Запиши оглед" [+ Записать на показ / + Book viewing], deals ("+ Започни сделка"), foreign buyer block (citizenship, ЛНЧ, power of attorney, translator), chat with the secretary, "Редактирай" to edit, delete at the bottom.
+- Огледи: week strip, day, free hours, "+ Нов оглед" [+ Новый показ / + New viewing]. Viewing: confirm, after it mark the outcome (Харесва / Мисли / Не става; follow-up tasks are created), "Лист за оглед" viewing sheet the client signs on the phone, as PDF.
+- Имоти: "+ Нов имот" [+ Новый объект / + New property]: photos, sale or rent, type, rooms, area, floor, price, district, a point on the map (distances to sea, school, shop, bus stop are found automatically), AI writes the description in BG/RU/EN, owner and contract (exclusive, dates, owner price, minimum price), price history, "is it still actual" check, report to the owner. Property card: "PDF" (4-page presentation with QR, can be personalised for a client with watermark; download or share to WhatsApp/Viber/Telegram), "Жива връзка" [Живая ссылка / Live link] with "Копирай", "Изпрати", "Отвори": a page for the client with photos, area map, costs for foreigners, booking a viewing, chat with the secretary; the broker sees who opened it. "Запиши оглед за имота", matching clients, "Промени" to edit, portals (alo.bg import feed in Профил → Портали; marks for imot.bg and others), "Копирай обявата".
+- Сделки (from a client card, Днес, or the deals list with "+ Нова сделка"): sale stages Оферта → Капаро → Предварителен договор → Кредит и документи → Нотариален акт → Комисиона получена; rent: Оферта → Капаро → Договор за наем → Комисиона получена; Провалена. Commission % from buyer and seller, partner share, documents checklist with files, lease dates and renewal reminders 60 days ahead.
+- Анализ: sources → viewings → deals → commission, funnel, viewing outcomes, why deals fail, days on market, commission by month; 30 days / 3 months / 12 months / all.
+- Профил tabs: "Аз и визитка" [Я и визитка / Me and card]: photo, agency logo, @nick, WhatsApp/Viber/Telegram, email for clients, languages, "about me" (auto-translated); this card is shown on live links, selections and PDFs. "Работа" [Работа / Work]: working hours and days off (used for viewing slots the secretary offers), vacation, default commission, Telegram notifications, quiet hours, morning digest, agency (create, invite colleagues by @nick, roles owner/manager/agent; agency properties are visible to all members). "Моят секретар": style, forbidden topics, ready answers, a test chat, SPIN sales mode. "Тариф" [Тариф / Plan]: Безплатен, Старт, ИИ секретар (7-day free trial), Агенция; card payment is coming soon. "Портали": alo.bg import link. "Акаунт" [Аккаунт / Account]: app language BG/RU/EN, light/dark theme, choosing the helper (Рада or Радо), export data, sign out, delete account.
+- Telegram: notifications to the broker come from the bot; the broker turns them on from Днес ("Включи известия").
+Things the app does NOT do yet: online card payment, WhatsApp and Viber for the secretary (planned), imot.bg auto-import, email campaigns.`;
+async function helper(owner: string, b: any) {
+  const lang = ["bg", "ru", "en"].includes(b.lang) ? b.lang : "bg";
+  const who = b.persona === "m" ? "Радо (a man)" : "Рада (a woman)";
+  const raw = (Array.isArray(b.msgs) ? b.msgs : []).slice(-16)
+    .map((m: any) => ({ role: m.role === "ai" ? "assistant" : "user", content: String(m.text ?? "").slice(0, 2000) })).filter((m: any) => m.content);
+  const msgs: { role: string; content: string }[] = [];
+  for (const m of raw) { if (!msgs.length && m.role !== "user") continue; const l = msgs[msgs.length - 1]; if (l && l.role === m.role) l.content += "\n" + m.content; else msgs.push(m); }
+  if (!msgs.length || msgs[msgs.length - 1].role !== "user") return { error: "empty" };
+  const ctx = JSON.stringify(b.ctx ?? {}).slice(0, 14000);
+  const LN = { bg: "Bulgarian", ru: "Russian", en: "English" }[lang];
+  const system = `You are ${who}, the friendly built-in helper of Огледко, a CRM app for real estate brokers in Bulgaria. You talk to the BROKER (the app's user), never to their clients; the AI secretary is a different assistant that talks to clients. Speak ${LN}, in the grammatical gender of ${who}. Be warm, brief and concrete: 1–5 short sentences, no markdown headings, no tables; a numbered list only for steps. Use "вы" in Russian and "Вие" in Bulgarian.
+Now: ${sofiaNow()} (Europe/Sofia).
+
+${H_GUIDE}
+
+ANSWER FORMAT (JSON):
+- reply: your message.
+- steps: when the broker asks where something is or how to do it, 1–4 on-screen steps in order; each target is one of the app's buttons, text ≤ 80 characters in ${LN}. The app will open the right screen and highlight each button. Targets: nav_* = bottom bar tabs; cli_new new client; cli_book / cli_edit inside the client card; cal_new new viewing; obj_new new property; obj_edit, obj_pdf, obj_link_copy, obj_link_send, obj_book inside the property card; deal_new; stat analytics; me_card, me_work, me_sec, me_plan, me_portals, me_acc = Profile tabs. Card targets (cli_book, cli_edit, obj_*) need a client or property: set go.client_id / go.property_id from DATA, or use the one on screen. Otherwise steps = [].
+- go: open a screen when the broker asks to open or find something (tab and ids from DATA); else tab "" and empty ids.
+- action: only when the broker clearly asks you to create something. add_client: name (required), phone, note. add_task: client_id (required), text, when. add_showing: client_id (required), property_id if known, when (required), place. "when" is local Sofia time "YYYY-MM-DDTHH:MM". Use only ids from DATA. If a required detail is missing or two records fit, ask in reply and set type "none". The app shows the broker a confirmation card and creates nothing without their "Да": so in reply say what you prepared and that it waits for confirmation; never say it is already done. Unused fields are "".
+- If the broker asks what to do today, use DATA: waiting chats first, then today's viewings, overdue and today's tasks, then quiet clients.
+- Never invent features, numbers or records. If the app can't do something, say so and offer the closest way. For questions outside the app (law, taxes), answer briefly and suggest checking with a notary or lawyer.
+
+DATA (the broker's own records and the screen they are on):
+${ctx}`;
+  const res: any = await ai.beta.messages.create({
+    model: MODEL, max_tokens: 1500, ...fb(MODEL),
+    output_config: { effort: "low", format: { type: "json_schema", schema: H_SCHEMA } },
+    system, messages: msgs,
+  } as any);
+  await logUsage(owner, "helper", res);
+  if (res.stop_reason === "refusal") return { error: "refused" };
+  try { return JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); }
+  catch (_) { return { error: "bad output" }; }
+}
+
 async function brokerSend(req: Request) {
   const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   const { data: u } = await db.auth.getUser(jwt);
@@ -604,6 +665,7 @@ async function brokerSend(req: Request) {
     }
     return json({ reply: out.reply ?? "", escalate: !!out.escalate, reason: out.reason ?? "", props, book: out.showing?.book ? out.showing.starts_at : "" });
   }
+  if (b.action === "helper") return json(await helper(u.user.id, b));
   if (b.action === "delete_account") {
     const uid = u.user.id;
     const files = (await db.storage.from("property-photos").list(uid, { limit: 1000 })).data ?? [];

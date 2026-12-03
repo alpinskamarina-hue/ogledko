@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Огледко">
-<script src="/assets/i18n.js?v=37"></script>
+<script src="/assets/i18n.js?v=38"></script>
 <script src="/assets/match.js?v=1"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 
@@ -314,6 +314,7 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 
 <script src="/assets/supabase.js"></script>
 <script src="/assets/sb.js"></script>
+<script src="/assets/helper.js?v=1"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -338,7 +339,7 @@ function show(id){['load','onb','shell'].forEach(x=>$(x).style.display=x===id?(x
 function render(){
  $('nav').innerHTML=TABS.map(([k,l,i])=>`<button class="${tab===k?'on':''}" data-t="${k}">${svg(i)}<span class="nl">${l}</span></button>`).join('');
  $('who').innerHTML=esc(prof.full_name)+'<br>'+esc(user.email);
- const m=$('main');
+ const m=$('main');window.OGH&&OGH.rendered();
  if(tab==='home'){homeRender();return}
  if(tab==='me'){meRender();return}
  if(tab==='cli'){cliRender();return}
@@ -1216,6 +1217,8 @@ async function meRender(){const m=$('main');
  else html=`
  <h3>Език на приложението</h3>
   <div class="card">${OG_LANGBAR()}</div>
+ <h3>Помощник</h3>
+  <div class="card"><div class="s" style="margin:0 0 10px">Подсказва в приложението и върши рутината по ваша молба. Изберете образ.</div>${window.OGH?OGH.pickHtml():''}</div>
  <h3>Тема</h3>
   <div class="card">${OG_THEMEBAR()}<div class="s" style="margin-top:8px">Автоматично следва настройката на телефона.</div></div>
  ${prof.is_admin?`<h3>Администрация</h3><div class="card"><div class="s" style="margin:0 0 10px">Всички брокери, тарифи, отговори на секретаря и разходи за ИИ.</div><button class="pri" data-t="adm">Отвори админ панела</button></div>`:''}
@@ -1828,7 +1831,7 @@ $('pf').onsubmit=async e=>{e.preventDefault();$('f_save').disabled=true;
  const row={id:user.id,full_name:val('f_name'),agency:val('f_agency'),city:val('f_city'),phone:val('f_phone')};
  const {error}=await sb.from('profiles').insert(row);$('f_save').disabled=false;
  if(error){$('f_msg').className='msg err';$('f_msg').textContent='Не успяхме да запазим: '+error.message;return}
- prof={...row,plan:'free'};show('shell');render()};
+ prof={...row,plan:'free'};show('shell');render();window.OGH&&OGH.mount()};
 const peVals=()=>$('e_name')?{full_name:val('e_name'),handle:(val('e_handle')||'').replace(/^@/,'').toLowerCase()||null,agency:val('e_agency'),city:val('e_city'),phone:val('e_phone'),wa:val('e_wa'),viber:val('e_viber'),
  tg:(val('e_tg')||'').replace(/^https?:\/\/t\.me\//,'').replace(/^@/,'')||null,email_pub:val('e_email_pub'),about:val('e_about'),langs:[...document.querySelectorAll('[data-plang].on')].map(x=>x.dataset.plang)}:null;
 function peFill(v){if(!v||!$('e_name'))return;for(const k of ['name','handle','agency','city','phone','wa','viber','tg','email_pub','about'])if($('e_'+k))$('e_'+k).value=v[k==='name'?'full_name':k]??'';document.querySelectorAll('[data-plang]').forEach(b=>b.classList.toggle('on',v.langs.includes(b.dataset.plang)))}
@@ -1840,6 +1843,42 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='pe')return;e.prev
  else if(prof.about_tr&&prof.about_tr.src===upd.about&&$('e_ab_bg'))upd.about_tr={src:upd.about,bg:val('e_ab_bg')||'',ru:val('e_ab_ru')||'',en:val('e_ab_en')||''};
  else{$('e_msg').className='msg';$('e_msg').textContent='Превеждаме „Накратко за вас“…';try{upd.about_tr={src:upd.about,...await aboutTranslate(upd.about)}}catch(err){toast('Преводът не успя, ще опитаме при следващо запазване.')}}
  const ok=await profSave(upd,'e_msg');$('e_save').disabled=false;if(!ok)return;$('who').innerHTML=esc(prof.full_name)+'<br>'+esc(user.email);if(ME.prev){meRender();toast('Запазено')}});
+// ---------- Bridge for the in-app helper (assets/helper.js) ----------
+window.OGAPP={get user(){return user},get prof(){return prof},fnCall,toast,ensureData,
+ where(){return {tab,client:tab==='cli'&&!C.edit?C.open:null,property:tab==='obj'&&!P.edit?P.open:null}},
+ ctxIds(){const w=this.where();return {client:w.client||'',property:w.property||''}},
+ ctxLabel(){const w=this.where();if(w.client){const c=cli(w.client);return OG_T('Клиент')+' · '+c.name}if(w.property){const p=prop(w.property);return p?OG_T('Имот')+' · '+(p.code?p.code+' · ':'')+ptitle(p):''}
+  if(tab==='obj'&&P.edit)return OG_T('Имоти')+' · '+OG_T('Промени');if(tab==='cli'&&C.edit)return OG_T('Клиенти')+' · '+OG_T('Редактирай');if(tab==='me')return OG_T('Профил');
+  const t=TABS.find(x=>x[0]===tab);return t?OG_T(t[1]):tab==='deal'?OG_T('Сделки'):tab==='stat'?OG_T('Анализ'):''},
+ ctx(){const w=this.where(),now=Date.now(),eod=new Date();eod.setHours(23,59,59,999);const loc=d=>new Date(d).toLocaleString('sv-SE').slice(0,16);
+  const scr={tab,label:this.ctxLabel()};if(w.client)scr.client_id=w.client;if(w.property)scr.property_id=w.property;if(tab==='me')scr.profile_tab=ME.t||'card';
+  return {screen:scr,broker:{name:prof.full_name,city:prof.city,plan:prof.plan},
+   clients:(C.list||[]).slice(0,150).map(c=>[c.id,c.name,c.stage,c.phone||'']),
+   properties:(P.list||[]).filter(p=>p.status!=='Архив').slice(0,150).map(p=>[p.id,p.code||'',ptitle(p),p.status,p.deal,p.price]),
+   viewings_next_7d:(V.list||[]).filter(v=>v.status!=='cancelled'&&+new Date(v.starts_at)>now-3*36e5&&+new Date(v.starts_at)<now+7*864e5).slice(0,30).map(v=>[loc(v.starts_at),cli(v.client_id).name,(prop(v.property_id)||{}).code||v.place||'',v.status]),
+   tasks_due:allTasks().filter(t=>!t.done&&t.due_at&&new Date(t.due_at)<=eod).slice(0,30).map(t=>[loc(t.due_at),t.text,cli(t.client_id).name]),
+   quiet_clients:quietClients().slice(0,8).map(c=>c.name),waiting_chats:(SEC.conv||[]).filter(c=>c.status==='wait').map(c=>c.title||'').slice(0,10),
+   open_deals:(DL.list||[]).filter(dOpen).length}},
+ go(t,o={}){if(t==='cli'){C.open=o.client||null;C.edit=null}if(t==='obj'){P.open=o.property||null;P.edit=null;P.pdf=false}
+  if(t==='cal'){V.pick=null;V.sheet=false;V.open=o.view||null;if(o.view){const v=V.list.find(x=>x.id===o.view);if(v){V.day=sod(v.starts_at);V.week=new Date(V.day)}}}
+  if(t==='deal'){DL.open=null;DL.edit=null}if(t==='sec')SEC.open=null;tab=t;render();scrollTo(0,0)},
+ cliName:id=>cli(id).name,propName:id=>{const p=prop(id);return p?(p.code?p.code+' · ':'')+ptitle(p):''},hasClient:id=>!!id&&!!(C.list||[]).find(c=>c.id===id),hasProp:id=>!!id&&!!prop(id),
+ fmtWhen:w=>{const d=new Date(w);return isNaN(d)?String(w||''):dlong(d)+' · '+hm(d)},
+ async run(a){
+  if(a.type==='add_client'){const row={name:String(a.name).trim(),phone:a.phone||null,note:a.note||null,stage:'Нов'};const {data,error}=await sb.from('clients').insert(row).select().single();
+   if(error){toast('Грешка: '+error.message);return null}C.list.unshift(data);if(tab==='cli'||tab==='home')render();return {tab:'cli',client:data.id}}
+  if(a.type==='add_task'){const d=a.when?new Date(a.when):null;const r=await taskAdd(a.client_id,String(a.text).trim(),d&&!isNaN(d)?d:null);if(!r)return null;if(tab==='cli'||tab==='home')render();return {tab:'cli',client:a.client_id}}
+  if(a.type==='add_showing'){const p=a.property_id&&prop(a.property_id);const row={client_id:a.client_id,property_id:p?p.id:null,starts_at:new Date(a.when).toISOString(),duration_min:60,place:a.place||(p?addrOf(p):null)};
+   const {data,error}=await sb.from('showings').insert(row).select().single();if(error){toast('Грешка: '+error.message);return null}
+   V.list.push(data);V.list.sort((x,y)=>x.starts_at.localeCompare(y.starts_at));const c=C.list.find(x=>x.id===data.client_id);
+   if(c){const pt={};if(['Нов','Квалифициран'].includes(c.stage))pt.stage='Оглед';if(!c.property_id&&data.property_id)pt.property_id=data.property_id;if(Object.keys(pt).length)await cliUpdate(c.id,pt)}
+   if(tab==='cal'||tab==='home')render();return {tab:'cal',view:data.id}}
+  return null},
+ async setHelper(k){const old=prof.helper;prof.helper=k;const {error}=await sb.from('profiles').update({helper:k}).eq('id',user.id);if(error){prof.helper=old;toast('Грешка: '+error.message)}},
+ todaySummary(){if(!V.list||!C.list)return '';const n=new Date(),eod=new Date();eod.setHours(23,59,59,999);const v=V.list.filter(x=>sameDay(x.starts_at,n)&&x.status!=='cancelled').length,
+  t=allTasks().filter(x=>!x.done&&x.due_at&&new Date(x.due_at)<=eod).length,w=(SEC.conv||[]).filter(c=>c.status==='wait').length;
+  const parts=[];if(w)parts.push(OG_T('Чакат вас')+': '+w);if(v)parts.push(OG_T('Огледи днес')+': '+v);if(t)parts.push(OG_T('Задачи')+': '+t);
+  return parts.length?parts.join(' · ')+'. '+OG_T('Да започнем?'):OG_T('Днес е спокойно. Питайте ме, ако нещо не е ясно.')}};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-t]');if(b){e.preventDefault();if(b.dataset.t==='cli'&&tab==='cli'){C.open=null;C.edit=null}if(b.dataset.t==='cal'&&tab==='cal'){V.open=null;V.pick=null;V.sheet=false}if(b.dataset.t==='obj'&&tab==='obj'){P.open=null;P.edit=null;P.pdf=false}if(b.dataset.t==='sec'&&tab==='sec'){SEC.open=null}if(b.dataset.t==='deal'){DL.open=null;DL.edit=null}tab=b.dataset.t;render();scrollTo(0,0);return}
  if(e.target.id==='out'){await sb.auth.signOut();location.replace('/login/')}});
 (async()=>{
@@ -1849,6 +1888,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-t]')
  const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
  if(error){$('load').textContent='Грешка при зареждане: '+error.message;return}
  if(!p){show('onb');$('f_name').focus();return}
- prof=p;await loadAg();const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h)||h==='deal'||h==='stat'||(h==='adm'&&p.is_admin))tab=h;show('shell');render()})();
+ prof=p;await loadAg();const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h)||h==='deal'||h==='stat'||(h==='adm'&&p.is_admin))tab=h;show('shell');render();window.OGH&&OGH.mount()})();
 }
 </script>
