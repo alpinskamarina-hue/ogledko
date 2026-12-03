@@ -607,6 +607,7 @@
     for (const k of Object.keys(D)) { const k2 = k.replace(EMO, ''); if (k2 !== k && k2 && !D[k2]) D[k2] = D[k].map(v => String(v).replace(EMO, '')); } }
   let L = 'bg';
   try { L = localStorage.getItem('ogledko-lang') || (navigator.language || '').slice(0, 2); } catch (_) {}
+  try { const q = new URLSearchParams(location.search).get('lang'); if (['bg', 'ru', 'en'].includes(q)) { L = q; localStorage.setItem('ogledko-lang', q); } } catch (_) {}
   if (!['bg', 'ru', 'en'].includes(L)) L = 'bg';
   const idx = () => (L === 'ru' ? 0 : 1);
   function tr(s) {

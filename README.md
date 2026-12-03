@@ -6,3 +6,7 @@
 - `/ru/` — прототип на русском
 
 Пока это статические прототипы. Следующий шаг: приложение (Next.js + Supabase) и Telegram-секретарь.
+
+## Блог «Наръчник»
+
+Статьи в `content/blog/<bg|ru|en>/*.md`, сборка `node tools/blog/build.mjs`. Как публиковать: [docs/BLOG.md](docs/BLOG.md).

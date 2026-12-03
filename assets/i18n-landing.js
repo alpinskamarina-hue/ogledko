@@ -1,7 +1,7 @@
 // Landing page translations (BG source → [RU, EN]); merged into assets/i18n.js before the page is translated.
 window.OG_ADD && window.OG_ADD({
   'Огледко · ИИ секретар за брокери': ['Огледко · ИИ-секретарь для риелторов', 'Ogledko · AI secretary for brokers'],
-  'Как работи': ['Как это работает', 'How it works'], 'Възможности': ['Возможности', 'Features'], 'Цени': ['Цены', 'Pricing'], 'Вход': ['Вход', 'Sign in'],
+  'Как работи': ['Как это работает', 'How it works'], 'Възможности': ['Возможности', 'Features'], 'Цени': ['Цены', 'Pricing'], 'Вход': ['Вход', 'Sign in'], 'Наръчник': ['Справочник', 'Guide'],
   'Започни безплатно': ['Начать бесплатно', 'Start free'], 'Започни 7 дни безплатно': ['Начать 7 дней бесплатно', 'Start 7 days free'], 'Виж демото': ['Посмотреть демо', 'See the demo'],
   'За брокери на имоти в България': ['Для риелторов в Болгарии', 'For real estate brokers in Bulgaria'],
   'Секретар, който отговаря на клиентите ви,': ['Секретарь, который отвечает вашим клиентам,', 'A secretary that answers your clients'],

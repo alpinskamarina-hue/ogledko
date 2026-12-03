@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>Огледко · Наръчник за имоти</title>
+<link>https://ogledko.app/blog/</link>
+<atom:link href="https://ogledko.app/blog/rss.xml" rel="self" type="application/rss+xml"/>
+<description>Документи, такси, договори и съвети за покупка, продажба и наем на имот в България. Пишем ясно, проверяваме с брокери.</description>
+<language>bg</language>
+
+</channel>
+</rss>
