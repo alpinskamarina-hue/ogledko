@@ -1,0 +1,197 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Макет: помощник Рада и Радо</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:#d9d2c5;font:14px/1.45 var(--font-text);color:var(--ink-900)}
+.wrap{display:flex;gap:30px;justify-content:center;align-items:flex-start;padding:30px;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;align-items:center}
+.cap{width:390px;font:600 14px var(--font-text);color:#3a332a;margin-top:10px;text-align:center}
+.ph{width:390px;background:var(--linen-100);border-radius:44px;border:10px solid #14110d;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.4)}
+.scr{height:820px;overflow:hidden;position:relative;padding:18px 16px 0}
+h1{font:700 22px var(--font-display);margin:4px 0 2px}
+h3{font:700 13.5px var(--font-display);margin:14px 2px 8px}
+.s{font-size:12.5px;color:var(--ink-500)}
+.card{background:var(--linen-50);border:1px solid var(--linen-300);border-radius:16px;padding:12px 14px;margin-bottom:9px}
+.row{display:flex;gap:10px;align-items:center}
+.tm{font:700 13px var(--font-display);color:var(--red-600);width:46px;flex:none}
+.chip{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--amber-50);color:var(--amber-700)}
+.chip.b{background:var(--blue-50);color:var(--blue-600)}
+.btn{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;font:700 14px var(--font-text);gap:6px;padding:0 14px}
+.btn.pri{background:var(--red-600);color:#fff}.btn.sec{background:var(--red-100);color:var(--red-700)}
+.btn.sm{min-height:34px;font-size:12.5px;border-radius:10px;padding:0 11px}
+/* bottom nav */
+.nav{position:absolute;left:0;right:0;bottom:0;background:var(--linen-50);border-top:1px solid var(--linen-300);display:grid;grid-template-columns:repeat(6,1fr);padding:7px 4px 16px}
+.nav b{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:500;color:var(--ink-500)}
+.nav b i{width:22px;height:22px;border-radius:7px;background:var(--linen-300)}
+.nav b.on{color:var(--red-700);font-weight:700}.nav b.on i{background:var(--red-600)}
+/* floating helper */
+.fab{position:absolute;right:14px;bottom:86px;width:60px;height:60px;border-radius:50%;background:var(--red-600);padding:3px;box-shadow:0 10px 24px -8px rgba(122,9,28,.6)}
+.fab svg{width:100%;height:100%;display:block;border-radius:50%}
+.fab:after{content:'';position:absolute;right:1px;bottom:3px;width:13px;height:13px;border-radius:50%;background:var(--green-500);border:2.5px solid #fff}
+.tip{position:absolute;right:84px;bottom:94px;width:230px;background:#fff;border-radius:16px 16px 4px 16px;padding:10px 12px;font-size:13px;box-shadow:var(--sh-2);border:1px solid var(--linen-300)}
+.tip b{font-family:var(--font-display);font-size:13px}
+.tip .x{position:absolute;right:8px;top:4px;color:var(--ink-400)}
+/* choose */
+.dim{position:absolute;inset:0;background:rgba(20,17,13,.4)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--linen-50);border-radius:24px 24px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.15);padding:14px 16px 22px}
+.grab{width:40px;height:4px;border-radius:4px;background:var(--linen-300);margin:0 auto 12px}
+.band{height:10px;background:var(--orn-band) center/auto 100% repeat-x;margin:0 -16px 12px;opacity:.9}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.pk{border:2px solid var(--linen-300);border-radius:18px;padding:12px 10px 12px;text-align:center;background:#fff;position:relative}
+.pk.on{border-color:var(--red-600);box-shadow:0 0 0 4px var(--red-100)}
+.pk.on:after{content:'✓';position:absolute;right:8px;top:8px;width:22px;height:22px;border-radius:50%;background:var(--red-600);color:#fff;font-weight:700;font-size:12px;display:grid;place-items:center}
+.pk svg{width:108px;height:108px;display:block;margin:0 auto 8px;border-radius:50%}
+.pk b{font:700 18px var(--font-display);display:block}
+.pk span{font-size:12px;color:var(--ink-500)}
+.can{display:grid;grid-template-columns:auto 1fr;gap:6px 9px;font-size:13px;margin:4px 2px 14px}
+.can i{font-style:normal;width:22px;height:22px;border-radius:7px;background:var(--red-100);display:grid;place-items:center;font-size:12px}
+/* chat panel */
+.ph.chat .scr{padding:0;background:var(--linen-50)}
+.ch{display:flex;gap:10px;align-items:center;padding:16px 16px 10px;border-bottom:1px solid var(--linen-300);background:var(--linen-50)}
+.ch svg{width:44px;height:44px;border-radius:50%;flex:none}
+.ch .n{font:700 16px var(--font-display)}.ch .on{font-size:12px;color:var(--green-700);font-weight:600}
+.ch .cl{margin-left:auto;color:var(--ink-400);font-size:20px}
+.ctx{margin:10px 16px 0;font-size:11.5px;font-weight:600;color:var(--ink-500);background:var(--linen-200);border-radius:999px;padding:4px 10px;display:inline-block}
+.msgs{padding:4px 14px}
+.bub{max-width:84%;padding:9px 12px;border-radius:15px;font-size:13px;margin:8px 0;line-height:1.42}
+.bub.me{background:var(--red-600);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+.bub.ai{background:#fff;border:1px solid var(--linen-300);border-bottom-left-radius:4px}
+.bub ol{margin:4px 0 6px;padding-left:18px}.bub li{margin:2px 0}
+.show{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:var(--red-700);background:var(--red-100);border-radius:999px;padding:5px 11px;font-size:12.5px;margin-top:4px}
+.act{border:1.5px solid var(--red-600);border-radius:14px;padding:10px 12px;background:#fff;margin:8px 0;max-width:90%}
+.act .t{font:700 10.5px var(--font-text);letter-spacing:.06em;text-transform:uppercase;color:var(--red-600)}
+.act .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13px;margin:6px 0 10px}.act .kv span{color:var(--ink-500)}
+.act .bt{display:flex;gap:7px}
+.sug{display:flex;gap:6px;overflow:hidden;padding:0 14px 8px}
+.sug b{flex:none;font-size:12px;font-weight:600;border:1.5px solid var(--linen-300);border-radius:999px;padding:5px 10px;background:#fff;color:var(--ink-700)}
+.inp{position:absolute;left:0;right:0;bottom:0;background:var(--linen-50);border-top:1px solid var(--linen-300);padding:10px 12px 18px}
+.inp .r{display:flex;gap:8px;align-items:center}
+.inp .f{flex:1;background:#fff;border:1.5px solid var(--linen-300);border-radius:22px;padding:10px 14px;color:var(--ink-400);font-size:13.5px}
+.inp .mic,.inp .snd{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:16px}
+.inp .mic{background:var(--linen-200)}.inp .snd{background:var(--red-600);color:#fff}
+/* spotlight */
+.spot{position:absolute;border-radius:14px;box-shadow:0 0 0 9999px rgba(20,17,13,.55),0 0 0 3px #fff,0 0 0 7px var(--red-600)}
+.coach{position:absolute;left:16px;right:16px;background:#fff;border-radius:18px;padding:12px;box-shadow:var(--sh-3);display:flex;gap:10px}
+.coach svg{width:46px;height:46px;border-radius:50%;flex:none}
+.coach .st{font-size:11px;font-weight:700;color:var(--red-600);letter-spacing:.05em;text-transform:uppercase}
+.coach p{margin:3px 0 8px;font-size:13px}
+.coach .bt{display:flex;gap:7px}
+.field{background:#fff;border:1.5px solid var(--linen-300);border-radius:11px;padding:9px 11px;font-size:14px;margin-top:4px}
+label{display:block;font-size:12px;font-weight:600;color:var(--ink-500);margin-bottom:9px}
+.live{border:1px solid var(--linen-300);border-radius:16px;padding:12px;background:var(--linen-50)}
+.live .u{font:600 12.5px ui-monospace,Menlo,monospace;background:var(--linen-100);border-radius:8px;padding:8px 10px;margin:8px 0}
+</style>
+<body>
+<div class="wrap">
+
+<!-- 1. Today + floating button -->
+<div class="col"><div class="ph"><div class="scr">
+ <div class="s">Четверг, 4 декабря</div>
+ <h1>Днес</h1>
+ <h3>Показы</h3>
+ <div class="card row"><span class="tm">10:00</span><div><b>Двушка в Чайке</b><div class="s">Мария · VA-112</div></div><span class="chip" style="margin-left:auto">Показ</span></div>
+ <div class="card row"><span class="tm">13:30</span><div><b>Студия у Морской</b><div class="s">Иван Петров · VA-097</div></div><span class="chip" style="margin-left:auto">Показ</span></div>
+ <h3>Задачи</h3>
+ <div class="card row"><span class="tm">⏰</span><div><b>Позвонить собственнику VA-120</b><div class="s">Цена не обновлялась 30 дней</div></div></div>
+ <div class="card row"><span class="tm">⏰</span><div><b>Отправить подборку Георгию</b><div class="s">3 новых объекта по критериям</div></div></div>
+ <h3>Новые клиенты</h3>
+ <div class="card row"><span class="tm">✉️</span><div><b>Анна · Telegram</b><div class="s">Ищет 2-комн. в Варне до €120 000</div></div><span class="chip b" style="margin-left:auto">Новый</span></div>
+ <div class="tip"><span class="x">✕</span><b>Привет, я Рада!</b><br>У вас 2 показа и 2 задачи. Начнём с подборки для Георгия?</div>
+ <div class="fab" data-av="f"></div>
+ <div class="nav"><b class="on"><i></i>Днес</b><b><i></i>Клиенты</b><b><i></i>Показы</b><b><i></i>Объекты</b><b><i></i>Чаты</b><b><i></i>Профиль</b></div>
+</div></div><div class="cap">1. Кнопка-аватар на всех экранах + подсказка дня</div></div>
+
+<!-- 2. Choose -->
+<div class="col"><div class="ph"><div class="scr">
+ <div class="s">Четверг, 4 декабря</div><h1>Днес</h1>
+ <div class="card" style="height:70px"></div><div class="card" style="height:70px"></div><div class="card" style="height:70px"></div>
+ <div class="dim"></div>
+ <div class="sheet"><div class="grab"></div>
+  <div class="band"></div>
+  <b style="font:700 19px/1.25 var(--font-display)">Кто будет вашим помощником?</b>
+  <div class="s" style="margin-top:4px">Подскажет, где что в Огледко, и сделает рутину за вас. Умеют одинаково, выберите, с кем приятнее.</div>
+  <div class="pick">
+   <div class="pk on"><div data-av="f" data-sz="108"></div><b>Рада</b><span>женский образ</span></div>
+   <div class="pk"><div data-av="m" data-sz="108"></div><b>Радо</b><span>мужской образ</span></div>
+  </div>
+  <div class="can">
+   <i>🧭</i><span>Покажет, где кнопка, и проведёт по шагам</span>
+   <i>⚡</i><span>Создаст клиента, показ, задачу, PDF, если попросите</span>
+   <i>☀️</i><span>Утром подскажет, что важно сегодня</span>
+   <i>🔒</i><span>Перед любым действием спросит «Да?»</span>
+  </div>
+  <div class="btn pri">Выбрать Раду</div>
+  <div class="s" style="text-align:center;margin-top:8px">Сменить можно в Профиле → Помощник</div>
+ </div>
+</div></div><div class="cap">2. Выбор образа при первом входе</div></div>
+
+<!-- 3. Chat panel -->
+<div class="col"><div class="ph chat"><div class="scr">
+ <div class="ch"><div data-av="f" data-sz="44"></div><div><div class="n">Рада</div><div class="on">● помощник по Огледко</div></div><span class="cl">✕</span></div>
+ <span class="ctx">Вы на экране: Клиент · Иван Петров</span>
+ <div class="msgs">
+  <div class="bub me">Как отправить Ивану объект, чтобы он видел фото?</div>
+  <div class="bub ai">Лучше живой ссылкой, Иван увидит фото, район и сможет записаться на показ:
+   <ol><li>Откройте объект → «Живая ссылка»</li><li>Нажмите «Отправить клиенту»</li><li>Выберите Ивана</li></ol>
+   <span class="show">👉 Показать на экране</span></div>
+  <div class="bub me">Назначь ему показ VA-097 на завтра в 11</div>
+  <div class="act"><div class="t">Создать показ?</div>
+   <div class="kv"><span>Клиент</span><b>Иван Петров</b><span>Объект</span><b>VA-097 · Студия у Морской</b><span>Когда</span><b>Пт, 5 дек · 11:00</b><span>Напомнить</span><b>за 1 час, Ивану в Telegram</b></div>
+   <div class="bt"><div class="btn pri sm">Да, создать</div><div class="btn sec sm">Изменить</div></div></div>
+ </div>
+ <div class="inp">
+  <div class="sug" style="padding:0 0 8px"><b>Что сделать сегодня?</b><b>Сделать PDF</b><b>Добавить объект</b></div>
+  <div class="r"><div class="f">Спросите Раду…</div><div class="mic">🎤</div><div class="snd">➤</div></div>
+ </div>
+</div></div><div class="cap">3. Панель-чат: отвечает и делает по «Да»</div></div>
+
+<!-- 4. Spotlight -->
+<div class="col"><div class="ph"><div class="scr">
+ <div class="s">← Объекты</div><h1 style="font-size:19px">VA-097 · Студия у Морской</h1>
+ <div class="s">€68 000 · 38 м² · 4 этаж</div>
+ <div style="height:150px;border-radius:16px;margin:12px 0;background:url(https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-3.jpg) center/cover,linear-gradient(160deg,#9fb8c9,#e7dcc8 60%,#c9a77d)"></div>
+ <div class="live"><b>Живая ссылка</b><div class="s">Клиент видит фото, район и записывается на показ</div>
+  <div class="u">ogledko.vercel.app/p/k3f9a2/</div>
+  <div style="display:flex;gap:8px"><div class="btn sec sm" style="flex:1">Копировать</div><div class="btn pri sm" style="flex:1">Отправить клиенту</div></div></div>
+ <label style="margin-top:12px">Собственник<div class="field">Елена Димитрова · +359 88…</div></label>
+ <div class="spot" style="left:176px;top:355px;width:160px;height:40px"></div>
+ <div class="coach" style="top:420px"><div data-av="f" data-sz="46"></div><div><div class="st">Шаг 2 из 3</div><p>Нажмите <b>«Отправить клиенту»</b>, я открою список, и выберете Ивана.</p><div class="bt"><div class="btn pri sm">Дальше</div><div class="btn sec sm">Сделай сама</div></div></div></div>
+ <div class="nav"><b><i></i>Днес</b><b><i></i>Клиенты</b><b><i></i>Показы</b><b class="on"><i></i>Объекты</b><b><i></i>Чаты</b><b><i></i>Профиль</b></div>
+</div></div><div class="cap">4. «Показать на экране»: подсветка кнопки по шагам</div></div>
+
+</div>
+<script>
+// Flat avatars: Рада (f) and Радо (m). White shirt with red cross-stitch (шевица) collar, red brand background.
+function avatar(k){
+  const skin='#efc8a6',skin2='#dcae8a',hair=k==='f'?'#3b2620':'#2e231c',red='#c8102e';
+  const x=(cx,cy,s)=>`M${cx-s} ${cy-s}L${cx+s} ${cy+s}M${cx+s} ${cy-s}L${cx-s} ${cy+s}`;
+  let st='';[[38,79],[42,83],[46,87],[62,79],[58,83],[54,87],[50,91],[34,84],[66,84],[30,90],[70,90]].forEach(p=>st+=x(p[0],p[1],1.6));
+  const back=k==='f'?`<path d="M27 46Q24 74 31 84L69 84Q76 74 73 46Q72 22 50 21Q28 22 27 46Z" fill="${hair}"/>`:'';
+  const front=k==='f'
+    ?`<circle cx="50" cy="20" r="8" fill="${hair}"/><path d="M33 47Q32 25 50 25Q68 25 67 47Q63 33 52 31Q44 36 33 47Z" fill="${hair}"/><circle cx="66" cy="39" r="2.2" fill="${red}"/><circle cx="68" cy="35" r="1.8" fill="#fff"/>`
+    :`<path d="M33 44Q31 23 50 23Q69 23 67 44Q66 34 60 31Q50 35 38 33Q34 37 33 44Z" fill="${hair}"/><path d="M35 50Q37 66 50 67Q63 66 65 50Q63 60 50 61Q37 60 35 50Z" fill="${hair}" opacity=".28"/><path d="M45 57Q50 55 55 57" stroke="${hair}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  const vest=k==='m'?`<path d="M18 100Q19 80 34 74L44 100Z M82 100Q81 80 66 74L56 100Z" fill="#1b1a17"/>`:'';
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c${k}${Math.random().toString(36).slice(2,6)}"><circle cx="50" cy="50" r="50"/></clipPath></defs>
+  <circle cx="50" cy="50" r="50" fill="#f5c6c4"/><circle cx="50" cy="50" r="50" fill="none"/>
+  ${back}
+  <rect x="43.5" y="58" width="13" height="16" rx="5" fill="${skin2}"/>
+  <path d="M14 104Q16 76 50 72Q84 76 86 104Z" fill="#fffdf8"/>
+  <path d="M40 73L50 84L60 73" fill="none" stroke="${skin2}" stroke-width="0"/>
+  <path d="${st}" stroke="${red}" stroke-width="1.5" stroke-linecap="round"/>
+  ${vest}
+  <ellipse cx="50" cy="46" rx="16.5" ry="19" fill="${skin}"/>
+  <circle cx="44" cy="47" r="1.9" fill="#1b1a17"/><circle cx="56" cy="47" r="1.9" fill="#1b1a17"/>
+  <path d="M41 42.5Q44 41 47 42.5M53 42.5Q56 41 59 42.5" stroke="${hair}" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+  <circle cx="40" cy="53" r="3" fill="#f19a95" opacity=".55"/><circle cx="60" cy="53" r="3" fill="#f19a95" opacity=".55"/>
+  <path d="M45.5 ${k==='m'?59.5:55}Q50 ${k==='m'?62.5:59} 54.5 ${k==='m'?59.5:55}" stroke="#7a091c" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  ${front}</svg>`;
+}
+document.querySelectorAll('[data-av]').forEach(el=>{
+  const s=avatar(el.dataset.av);
+  if(el.classList.contains('fab')){el.innerHTML=s;return}
+  el.outerHTML=s.replace('<svg ',`<svg style="width:${el.dataset.sz}px;height:${el.dataset.sz}px;border-radius:50%;flex:none;display:block${el.dataset.sz>100?';margin:0 auto 8px':''}" `);
+});
+</script>
+</body></html>
