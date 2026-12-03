@@ -559,6 +559,16 @@ async function brokerSend(req: Request) {
     const txt = res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("");
     return json(JSON.parse(txt));
   }
+  if (b.action === "agency_invited") { // tell the invited broker in Telegram, if they connected it
+    const inv: any = (await db.from("agency_invites").select("agency_id").eq("user_id", String(b.user_id ?? "")).eq("invited_by", u.user.id).maybeSingle()).data;
+    if (!inv) return json({ error: "not found" }, 404);
+    const [ag, me] = await Promise.all([
+      db.from("agencies").select("name").eq("id", inv.agency_id).maybeSingle(),
+      db.from("profiles").select("full_name").eq("id", u.user.id).maybeSingle(),
+    ]);
+    await notify(String(b.user_id), `${me.data?.full_name || "Колега"} ви кани в агенция „${ag.data?.name ?? ""}“. Отворете кабинета, за да приемете или откажете.`);
+    return json({ ok: true });
+  }
   if (b.action === "delete_account") {
     const uid = u.user.id;
     const files = (await db.storage.from("property-photos").list(uid, { limit: 1000 })).data ?? [];

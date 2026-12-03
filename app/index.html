@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Огледко">
-<script src="/assets/i18n.js?v=34"></script>
+<script src="/assets/i18n.js?v=35"></script>
 <script src="/assets/match.js?v=1"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 
@@ -1021,7 +1021,7 @@ function peersBox(){const r=PEER.res;
   <form class="row" id="peerf" style="gap:8px"><div class="nick" style="flex:1"><span>@</span><input id="peer_q" value="${esc(PEER.q)}" placeholder="ник" autocapitalize="off" autocomplete="off" spellcheck="false" data-noi18n></div><button class="sec">Намери</button></form>
   ${r===null?'':r.length?r.map(x=>{const ph=digitsP(x.phone),wa=digitsP(x.wa).replace(/^\+/,''),tg=String(x.tg||'').replace(/^@/,'');
    return `<div class="peer"><span class="bav" ${x.photo?`style="background-image:url('${esc(bpub(x.photo))}')"`:''}>${x.photo?'':esc(ini(x.name||'?'))}</span><div style="flex:1;min-width:0"><b data-noi18n>${esc(x.name||'')}</b> <a class="s" data-noi18n href="/b/${esc(x.handle)}/" target="_blank" rel="noopener">@${esc(x.handle)}</a><div class="s ell" data-noi18n>${esc([x.agency,x.city,(x.langs||[]).join(' ')].filter(Boolean).join(' · '))}</div>
-    <div class="pacts">${ph?`<a class="btn sec sm" href="tel:${esc(ph)}">📞</a>`:''}${wa?`<a class="btn sec sm" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`:''}${tg?`<a class="btn sec sm" href="https://t.me/${esc(tg)}" target="_blank" rel="noopener">Telegram</a>`:''}${x.same?'<span class="chip ok">в агенцията</span>':AG.st&&isLead()&&AG.st.invite_code&&x.id!==user.id?`<button class="sec sm" data-peerinv="${esc(x.name||x.handle)}">Покани</button>`:''}</div></div></div>`}).join(''):'<div class="s" style="margin-top:10px">Никого не намерихме с този ник.</div>'}</div>`}
+    <div class="pacts">${ph?`<a class="btn sec sm" href="tel:${esc(ph)}">📞</a>`:''}${wa?`<a class="btn sec sm" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`:''}${tg?`<a class="btn sec sm" href="https://t.me/${esc(tg)}" target="_blank" rel="noopener">Telegram</a>`:''}${x.same?'<span class="chip ok">в агенцията</span>':AG.st&&isLead()&&x.id!==user.id?((AG.st.invited||[]).some(i=>i.user_id===x.id)?'<span class="chip n">Поканен</span>':x.busy?'<span class="chip n">в друга агенция</span>':`<button class="sec sm" data-peerinv="${esc(x.id)}">Покани в агенцията</button>`):''}</div></div></div>`}).join(''):'<div class="s" style="margin-top:10px">Никого не намерихме с този ник.</div>'}</div>`}
 async function upBroker(kind,file){if(!file||!file.type.startsWith('image/'))return;const png=kind==='logo'&&file.type==='image/png';
  let blob;try{const img=await createImageBitmap(file);const max=kind==='photo'?640:400;let sx=0,sy=0,sw=img.width,sh=img.height;
   if(kind==='photo'){const m=Math.min(sw,sh);sx=(sw-m)/2;sy=(sh-m)/2;sw=sh=m}
@@ -1062,7 +1062,7 @@ document.addEventListener('click',async e=>{if(tab!=='me')return;const t=e.targe
  if(t.closest('[data-bprev]')){ME.prev=!ME.prev;const v=peVals();meRender();peFill(v);if(ME.prev)setTimeout(()=>document.querySelector('.bprev')?.scrollIntoView({behavior:'smooth',block:'center'}),50);return}
  if(b=t.closest('[data-uprm]')){e.preventDefault();const col=b.dataset.uprm+'_path',old=prof[col];const {error}=await sb.from('profiles').update({[col]:null}).eq('id',user.id);if(error){toast('Грешка: '+error.message);return}if(old)sb.storage.from('brokers').remove([old]);prof[col]=null;meRender();return}
  if(b=t.closest('[data-whon]')){const d=b.dataset.whon,wh={...WH()};wh[d]=Array.isArray(wh[d])?null:[9,20];prof.work_hours=wh;keepWork();return}
- if(b=t.closest('[data-peerinv]')){const v=location.origin+'/app/?join='+AG.st.invite_code;navigator.clipboard.writeText(v).then(()=>toast('Връзката за покана е копирана. Изпратете я на '+b.dataset.peerinv),()=>toast('Браузърът не позволи копиране'));return}});
+ if(b=t.closest('[data-peerinv]')){if(b.disabled)return;b.disabled=true;const id=b.dataset.peerinv;if(await agCall('invite_broker',{p_user:id},'Поканата е изпратена. Колегата ще я види в кабинета си.')){fnCall({action:'agency_invited',user_id:id}).catch(()=>{});meRender()}else b.disabled=false;return}});
 async function loadMe(){const ms=new Date();ms.setDate(1);ms.setHours(0,0,0,0);
  const [inv,ai]=await Promise.all([sb.from('invoices').select('*').order('issued_at',{ascending:false}),sb.from('messages').select('id',{count:'exact',head:true}).eq('role','ai').gte('created_at',ms.toISOString())]);
  ME.inv=inv.error?[]:inv.data;ME.ai=ai.count||0}
@@ -1177,7 +1177,9 @@ async function loadAg(){const {data,error}=await sb.rpc('agency_state');AG.st=er
  if(!AG.st||(AG.scope!=='me'&&AG.scope!=='all'&&!AG.st.members.some(x=>x.user_id===AG.scope)))AG.scope='me';
  let code=null;try{code=localStorage.getItem('og-join')}catch(_){}
  if(code&&AG.st){try{localStorage.removeItem('og-join')}catch(_){}code=null}
- if(code){const r=await sb.rpc('agency_preview',{p_code:code});AG.prev=r.data?{...r.data,code}:null;if(!r.data)try{localStorage.removeItem('og-join')}catch(_){}}}
+ if(code){const r=await sb.rpc('agency_preview',{p_code:code});AG.prev=r.data?{...r.data,code}:null;if(!r.data)try{localStorage.removeItem('og-join')}catch(_){}}
+ AG.inv=[];if(!AG.st){const r=await sb.rpc('my_invites');AG.inv=r.error?[]:r.data||[]}}
+async function fnCall(body){const {data:{session}}=await sb.auth.getSession();const r=await fetch(SB_URL+'/functions/v1/telegram',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}
 const isLead=()=>!!(AG.st&&['owner','manager'].includes(AG.st.role));
 const agTeam=()=>!!(AG.st&&AG.st.members.length>1);
 const agName=uid=>{const m=AG.st&&AG.st.members.find(x=>x.user_id===uid);return m?(m.name||m.email||'—'):'—'};
@@ -1194,10 +1196,11 @@ function scopeBar(){if(!agTeam())return '';
  return `<div class="scope"><span class="s">${isLead()?'Показване':'Имоти'}</span><select data-scope>${o.map(([k,l])=>`<option value="${esc(k)}" ${AG.scope===k?'selected':''}>${esc(l)}</option>`).join('')}</select></div>`}
 document.addEventListener('change',e=>{const s=e.target.closest('[data-scope]');if(!s)return;AG.scope=s.value;try{localStorage.setItem('og-scope',AG.scope)}catch(_){}
  if(isLead()){C.list=null;V.list=null;DL.list=null}C.open=null;render()});
-function joinCard(){const p=AG.prev;if(!p||AG.st)return '';
- return `<div class="card agj"><b>Покана в агенция „${esc(p.name)}“</b><div class="s" style="margin:6px 0 10px">${p.by?esc(p.by)+' ви кани като агент. ':''}Ще виждате имотите на агенцията, а ръководителят ще вижда вашите клиенти и сделки.</div><div class="acts" style="margin:0"><button class="pri" data-agjoin>Присъедини се</button><button class="sec" data-agskip>Не сега</button></div></div>`}
+function invCards(){if(AG.st)return '';return (AG.inv||[]).map(v=>`<div class="card agj"><b>Покана в агенция „${esc(v.agency)}“</b><div class="s" style="margin:6px 0 10px">${v.by?esc(v.by)+' ви кани като агент. ':''}Ще виждате имотите на агенцията, а ръководителят ще вижда вашите клиенти и сделки.</div><div class="acts" style="margin:0;grid-template-columns:1fr 1fr"><button class="pri" data-invok="${v.id}">Присъедини се</button><button class="sec" data-invno="${v.id}">Отклони</button></div></div>`).join('')}
+function joinCard(){const p=AG.prev;if(!p||AG.st)return invCards();
+ return `<div class="card agj"><b>Покана в агенция „${esc(p.name)}“</b><div class="s" style="margin:6px 0 10px">${p.by?esc(p.by)+' ви кани като агент. ':''}Ще виждате имотите на агенцията, а ръководителят ще вижда вашите клиенти и сделки.</div><div class="acts" style="margin:0;grid-template-columns:1fr 1fr"><button class="pri" data-agjoin>Присъедини се</button><button class="sec" data-agskip>Не сега</button></div></div>`}
 function agBox(){const a=AG.st;
- if(!a)return `<h3>Агенция</h3><div class="card"><div class="s" style="margin:0 0 10px">Работите с колеги? Създайте агенция и поканете агентите. Ръководителят вижда всички клиенти и сделки, а агентите виждат общите имоти и само своите клиенти.</div>
+ if(!a)return `<h3>Агенция</h3>${invCards()}<div class="card"><div class="s" style="margin:0 0 10px">Работите с колеги? Създайте агенция и поканете агентите. Ръководителят вижда всички клиенти и сделки, а агентите виждат общите имоти и само своите клиенти.</div>
   <div class="row" style="gap:8px"><input id="ag_name" value="${esc(prof.agency||'')}" placeholder="Име на агенцията" style="flex:1"><button class="pri" data-agnew>Създай</button></div></div>`;
  const link=location.origin+'/app/?join='+(a.invite_code||''),me=a.role;
  return `<h3>Агенция</h3><div class="card"><div class="row"><span class="t" style="font-size:17px">${esc(a.name)}</span><span class="chip ${me==='agent'?'n':'ok'}">${ROLE[me]}</span></div>
@@ -1207,15 +1210,19 @@ function agBox(){const a=AG.st;
  ${a.members.map(x=>`<div class="task agm"><span class="bav" style="width:34px;height:34px;font-size:12px;${x.photo?`background-image:url('${esc(bpub(x.photo))}')`:''}">${x.photo?'':esc(ini(x.name||'?'))}</span><div style="flex:1;min-width:0"><div class="ell"><b data-noi18n>${esc(x.name||'—')}</b>${x.handle?` <span class="s" data-noi18n>@${esc(x.handle)}</span>`:''}${x.user_id===user.id?' <span class="s">(вие)</span>':''}</div><div class="s ell" data-noi18n>${esc(x.email||'')}</div></div>
   ${me==='owner'&&x.role!=='owner'?`<select data-agrole="${x.user_id}">${['manager','agent'].map(r=>`<option value="${r}" ${x.role===r?'selected':''}>${ROLE[r]}</option>`).join('')}</select>`:`<span class="chip n">${ROLE[x.role]}</span>`}
   ${x.user_id!==user.id&&x.role!=='owner'&&(me==='owner'||(me==='manager'&&x.role==='agent'))?`<button class="sec sm" data-agrm="${x.user_id}">Махни</button>`:''}</div>`).join('')}
+ ${(a.invited||[]).length?`<div class="s" style="margin:14px 0 2px">Чакат отговор · ${a.invited.length}</div>${a.invited.map(x=>`<div class="task agm"><span class="bav" style="width:34px;height:34px;font-size:12px;${x.photo?`background-image:url('${esc(bpub(x.photo))}')`:''}">${x.photo?'':esc(ini(x.name||'?'))}</span><div style="flex:1;min-width:0"><div class="ell"><b data-noi18n>${esc(x.name||'—')}</b>${x.handle?` <span class="s" data-noi18n>@${esc(x.handle)}</span>`:''}</div></div><span class="chip n">Поканен</span><button class="sec sm" data-invcancel="${x.user_id}">Отмени</button></div>`).join('')}`:''}
  <div class="s" style="margin-top:12px">Собственикът и мениджърите виждат и променят клиентите, огледите и сделките на всички. Агентите виждат имотите на агенцията и само своите клиенти.</div>
  ${me!=='owner'?`<p style="margin:12px 0 0"><button class="sec" data-agrm="${user.id}">Напусни агенцията</button></p>`:''}</div>`}
 async function agCall(fn,args,ok){const {data,error}=await sb.rpc(fn,args);if(error){toast('Грешка: '+error.message);return false}AG.st=data;if(ok)toast(ok);return true}
 document.addEventListener('click',async e=>{const t=e.target;let b;
  if(t.closest('[data-agjoin]')){const c=AG.prev&&AG.prev.code;if(!c)return;if(await agCall('join_agency',{p_code:c},'Вече сте в агенцията')){AG.prev=null;try{localStorage.removeItem('og-join')}catch(_){}P.list=null;render()}return}
+ if(b=t.closest('[data-invok],[data-invno]')){const ok=!!b.dataset.invok,id=+(b.dataset.invok||b.dataset.invno);const {data,error}=await sb.rpc('answer_invite',{p_id:id,p_accept:ok});if(error){toast('Грешка: '+error.message);return}
+  if(ok){AG.st=data;AG.inv=[];P.list=null;toast('Вече сте в агенцията')}else{AG.inv=(AG.inv||[]).filter(x=>x.id!==id);toast('Поканата е отказана')}render();return}
  if(t.closest('[data-agskip]')){AG.prev=null;try{localStorage.removeItem('og-join')}catch(_){}render();return}
  if(tab!=='me')return;
  if(t.closest('[data-agnew]')){const n=($('ag_name').value||'').trim();if(!n){$('ag_name').focus();return}if(await agCall('create_agency',{p_name:n},'Агенцията е създадена. Изпратете връзката на колегите.'))meRender();return}
  if(t.closest('[data-agcopy]')){const v=location.origin+'/app/?join='+AG.st.invite_code;navigator.clipboard.writeText(v).then(()=>toast('Връзката е копирана'),()=>toast('Браузърът не позволи копиране'));return}
+ if(b=t.closest('[data-invcancel]')){if(await agCall('cancel_invite',{p_user:b.dataset.invcancel},'Поканата е отменена'))meRender();return}
  if(t.closest('[data-agcode]')){e.preventDefault();if(await agCall('agency_update',{p_name:'',p_new_code:true},'Новата връзка е готова'))meRender();return}
  if(b=t.closest('[data-agrm]')){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Сигурни ли сте? Натиснете пак';return}
   const self=b.dataset.agrm===user.id;if(await agCall('remove_member',{p_user:b.dataset.agrm},self?'Напуснахте агенцията':'Агентът е махнат от агенцията')){if(self){AG.scope='me';C.list=null;V.list=null;DL.list=null;P.list=null}meRender()}return}});
