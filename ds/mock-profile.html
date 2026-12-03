@@ -1,0 +1,159 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Макет: профиль брокера</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:#d9d2c5;font:14px/1.45 var(--font-text);color:var(--ink-900)}
+.wrap{display:flex;gap:34px;justify-content:center;align-items:flex-start;padding:30px;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;align-items:center}
+.cap{width:390px;font:600 14px var(--font-text);color:#3a332a;margin-top:10px;text-align:center}
+.ph{width:390px;background:var(--linen-100);border-radius:44px;border:10px solid #14110d;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.4)}
+.scr{height:860px;overflow:hidden;position:relative;padding:18px 16px 0}
+h1{font:700 22px var(--font-display);margin:4px 0 2px}
+.mute{color:var(--ink-500)}.s{font-size:12.5px;color:var(--ink-500)}
+.tabs{display:flex;gap:6px;overflow:hidden;margin:12px -16px 12px;padding:0 16px}
+.tabs b{flex:none;padding:7px 12px;border-radius:999px;background:var(--linen-50);border:1px solid var(--linen-300);font-size:12.5px;font-weight:600;color:var(--ink-500)}
+.tabs b.on{background:var(--red-600);border-color:var(--red-600);color:#fff}
+.card{background:var(--linen-50);border:1px solid var(--linen-300);border-radius:16px;padding:14px;margin-bottom:10px}
+h3{font:700 13.5px var(--font-display);margin:14px 2px 8px}
+.prog{display:flex;align-items:center;gap:10px}
+.prog .bar{flex:1;height:8px;border-radius:9px;background:var(--linen-300);overflow:hidden}.prog .bar i{display:block;height:100%;width:60%;background:var(--red-600);border-radius:9px}
+.prog b{font:700 15px var(--font-display);color:var(--red-600)}
+.todo{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.todo span{font-size:12px;font-weight:600;background:var(--red-100);color:var(--red-700);border-radius:999px;padding:3px 9px}
+.who{display:flex;gap:12px;align-items:center}
+.ph-av{width:76px;height:76px;border-radius:50%;flex:none;position:relative;background:radial-gradient(circle at 50% 38%,#e9c9a8 0 17px,transparent 18px),radial-gradient(ellipse 34px 26px at 50% 100%,#3b3a46 0 98%,transparent 100%),linear-gradient(160deg,#c7b59a,#8e7a5e);border:3px solid #fff;box-shadow:0 0 0 1px var(--linen-300)}
+.ph-av:after{content:'📷';position:absolute;right:-4px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--red-600);display:grid;place-items:center;font-size:12px;border:2px solid #fff}
+.logo-up{width:76px;height:76px;border-radius:14px;border:1.5px dashed var(--linen-400);display:grid;place-items:center;text-align:center;font-size:11px;color:var(--ink-500);font-weight:600;background:#fff;flex:none}
+label{display:block;font-size:12px;font-weight:600;color:var(--ink-500);margin-bottom:9px}
+.in{margin-top:4px;background:#fff;border:1.5px solid var(--linen-300);border-radius:11px;padding:9px 11px;font-size:14px;color:var(--ink-900);min-height:40px;display:flex;align-items:center;gap:8px}
+.in.ph0{color:var(--ink-400)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ic{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700;flex:none}
+.wa{background:var(--whatsapp)}.vb{background:var(--viber)}.tg{background:var(--telegram)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips b{padding:6px 11px;border-radius:999px;border:1.5px solid var(--linen-300);background:#fff;font-size:12.5px}
+.chips b.on{border-color:var(--red-600);background:var(--red-100);color:var(--red-700)}
+.ta{margin-top:4px;background:#fff;border:1.5px solid var(--linen-300);border-radius:11px;padding:9px 11px;font-size:13.5px;min-height:64px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;font:700 14px var(--font-text);gap:6px}
+.btn.pri{background:var(--red-600);color:#fff}.btn.sec{background:var(--red-100);color:var(--red-700)}
+.sticky{position:absolute;left:0;right:0;bottom:0;padding:10px 16px 16px;background:linear-gradient(transparent,var(--linen-100) 30%);display:flex;gap:8px}
+.sticky .btn{flex:1}
+/* hours */
+.day{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:8px;padding:3px 0;border-bottom:1px solid var(--linen-200);font-size:13px}
+.day:last-child{border:0}.day b{font-weight:700}
+.tm{display:flex;gap:4px;align-items:center}.tm span{background:#fff;border:1px solid var(--linen-300);border-radius:8px;padding:3px 7px;font-variant-numeric:tabular-nums}
+.sw{width:36px;height:21px;border-radius:12px;background:var(--green-700);position:relative}.sw:after{content:'';position:absolute;right:2px;top:2px;width:17px;height:17px;border-radius:50%;background:#fff}
+.sw.off{background:var(--linen-400)}.sw.off:after{right:auto;left:2px}
+.off-t{color:var(--ink-400)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:8px 10px;align-items:center;font-size:13px}
+.kv .n{background:#fff;border:1.5px solid var(--linen-300);border-radius:9px;padding:5px 9px;font-weight:700;min-width:58px;text-align:right}
+.nt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--linen-200);font-size:13px}.nt:last-child{border:0}
+/* client view */
+.cv{background:#fff;padding:0}
+.cvhead{height:120px;background:url(https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-2.jpg) center/cover,linear-gradient(160deg,#9fb8c9,#e7dcc8 60%,#c9a77d);position:relative}
+.cvhead .pill{position:absolute;left:12px;top:12px;background:rgba(20,17,13,.6);color:#fff;font:600 12px var(--font-text);padding:6px 10px;border-radius:999px}
+.cvb{padding:14px 16px}
+.bk{border:1px solid var(--linen-300);border-radius:18px;padding:14px;background:var(--linen-50)}
+.bk .top{display:flex;gap:12px;align-items:center}
+.bk .ph-av{width:60px;height:60px}.bk .ph-av:after{display:none}
+.bk .n{font:700 16px var(--font-display)}.bk .a{font-size:12.5px;color:var(--ink-500)}
+.alogo{margin-left:auto;width:46px;height:46px;border-radius:12px;background:#0e2a47;color:#e8b45a;display:grid;place-items:center;font:700 8.5px/1.1 var(--font-display);text-align:center;flex:none;letter-spacing:.02em}
+.bk .lg{display:flex;gap:5px;margin:10px 0 6px}.bk .lg span{font-size:11px;font-weight:700;background:var(--linen-200);border-radius:6px;padding:2px 7px}
+.bk p{margin:6px 0 10px;font-size:13px;color:var(--ink-700)}
+.ms{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ms a{display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:12px;padding:8px 4px;font-size:11px;font-weight:700;color:#fff;text-decoration:none}
+.ms .call{background:var(--ink-900)}
+.ms a.wa{background:var(--whatsapp)}.ms a.vb{background:var(--viber)}.ms a.tg{background:var(--telegram)}
+.ms i{font-style:normal;font-size:16px}
+.hrs{display:flex;justify-content:space-between;font-size:12.5px;margin-top:10px;color:var(--ink-500)}.hrs b{color:var(--green-700)}
+.slots{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.slots b{border:1.5px dashed var(--linen-400);border-radius:10px;padding:6px 9px;font-size:12.5px;background:#fff}
+.slots b.x{opacity:.35;text-decoration:line-through}
+.pdf{margin-top:12px;border:1px solid var(--linen-300);border-radius:10px;overflow:hidden;box-shadow:var(--sh-2)}
+.pdf .band{height:8px;background:repeating-linear-gradient(90deg,var(--red-600) 0 8px,transparent 8px 12px,#14110d 12px 16px,transparent 16px 20px)}
+.pdf .in2{padding:12px;display:flex;gap:10px;align-items:center;background:#fffdf8}
+.pdf .ph-av{width:46px;height:46px;border-width:2px}.pdf .ph-av:after{display:none}
+.pdf .qr{width:46px;height:46px;margin-left:auto;background:conic-gradient(#14110d 25%,#fff 0 50%,#14110d 0 75%,#fff 0) 0 0/11px 11px;border:3px solid #fff;outline:1px solid var(--linen-300)}
+.tag{display:inline-block;font:700 10px var(--font-text);letter-spacing:.06em;text-transform:uppercase;color:var(--red-600);margin:2px 0 4px}
+.new{background:var(--amber-50);color:var(--amber-700);border-radius:6px;font-size:10px;font-weight:700;padding:1px 6px;margin-left:6px;vertical-align:2px;letter-spacing:.03em}
+</style>
+<body><div class="wrap">
+
+<!-- 1. Я и визитка -->
+<div class="col"><div class="ph"><div class="scr">
+ <h1>Профиль</h1><div class="s">ivan@imoti-varna.bg · ИИ секретарь до 10 декабря</div>
+ <div class="tabs"><b class="on">Я и визитка</b><b>Работа</b><b>Тариф</b><b>Порталы</b><b>Аккаунт</b></div>
+ <div class="card"><div class="prog"><div class="bar"><i></i></div><b>60%</b></div>
+  <div class="s" style="margin-top:6px">Заполненный профиль чаще получает звонки по ссылке объекта. Осталось:</div>
+  <div class="todo"><span>+ фото</span><span>+ WhatsApp</span><span>+ о себе</span></div></div>
+ <div class="card">
+  <div class="who"><div class="ph-av"></div><div class="logo-up">Логотип<br>агентства</div><div class="s" style="flex:1">Фото и логотип видны клиенту на ссылке объекта, в подборке и в PDF.</div></div>
+ </div>
+ <div class="card">
+  <label>Имя и фамилия<div class="in">Иван Петров</div></label>
+  <div class="g2"><label>Агентство<div class="in">Имоти Варна</div></label><label>Город<div class="in">Варна</div></label></div>
+  <h3 style="margin-top:4px">Как с вами связаться <span class="new">НОВОЕ</span></h3>
+  <label>Телефон<div class="in">+359 88 812 3456</div></label>
+  <div class="g2"><label>WhatsApp<div class="in"><span class="ic wa">W</span>тот же</div></label><label>Viber<div class="in"><span class="ic vb">V</span>тот же</div></label></div>
+  <div class="g2"><label>Telegram<div class="in"><span class="ic tg">T</span>@ivan_imoti</div></label><label>Email для клиентов<div class="in ph0">как при входе</div></label></div>
+  <h3 style="margin-top:4px">Языки, на которых вы говорите <span class="new">НОВОЕ</span></h3>
+  <div class="chips"><b class="on">BG</b><b class="on">RU</b><b class="on">EN</b><b>UA</b><b>DE</b><b>TR</b></div>
+  <h3>Коротко о себе <span class="new">НОВОЕ</span></h3>
+  <div class="ta">12 лет на рынке Варны. Помогаю иностранцам купить без риска: проверка документов, нотариус, ЛНЧ.</div>
+  <div class="s" style="margin-top:4px">ИИ переведёт на BG / RU / EN для клиентов.</div>
+ </div>
+ <div class="sticky"><div class="btn sec">👁 Как видят клиенты</div><div class="btn pri">Сохранить</div></div>
+</div></div><div class="cap">1. Вкладка «Я и визитка»: фото, логотип, мессенджеры, языки, о себе</div></div>
+
+<!-- 2. Работа -->
+<div class="col"><div class="ph"><div class="scr">
+ <h1>Профиль</h1><div class="s">ivan@imoti-varna.bg · ИИ секретарь до 10 декабря</div>
+ <div class="tabs"><b>Я и визитка</b><b class="on">Работа</b><b>Тариф</b><b>Порталы</b><b>Аккаунт</b></div>
+ <h3 style="margin-top:0">Часы для показов <span class="new">НОВОЕ</span></h3>
+ <div class="card" style="padding:8px 14px">
+  <div class="day"><b>Пн</b><div class="tm"><span>09:00</span>–<span>19:00</span></div><div class="sw"></div></div>
+  <div class="day"><b>Вт</b><div class="tm"><span>09:00</span>–<span>19:00</span></div><div class="sw"></div></div>
+  <div class="day"><b>Ср</b><div class="tm"><span>09:00</span>–<span>19:00</span></div><div class="sw"></div></div>
+  <div class="day"><b>Чт</b><div class="tm"><span>09:00</span>–<span>19:00</span></div><div class="sw"></div></div>
+  <div class="day"><b>Пт</b><div class="tm"><span>09:00</span>–<span>18:00</span></div><div class="sw"></div></div>
+  <div class="day"><b>Сб</b><div class="tm"><span>10:00</span>–<span>14:00</span></div><div class="sw"></div></div>
+  <div class="day off-t"><b>Вс</b><div>выходной</div><div class="sw off"></div></div>
+  <div class="s" style="padding:6px 0 4px">Показ длится <b style="color:var(--ink-900)">1 ч</b> · перерыв между показами <b style="color:var(--ink-900)">30 мин</b> · <span style="color:var(--red-600);font-weight:700">+ отпуск</span></div>
+ </div>
+ <h3>Комиссия по умолчанию <span class="new">НОВОЕ</span></h3>
+ <div class="card"><div class="kv">
+  <span>Продажа, с покупателя</span><span class="n">3 %</span>
+  <span>Продажа, с продавца</span><span class="n">2 %</span>
+  <span>Аренда, от месячной платы</span><span class="n">50 %</span>
+  <span>Минимальная комиссия</span><span class="n">€1 000</span></div>
+  <div class="s" style="margin-top:8px">Подставляется в новые объекты и сделки. Секретарь называет её клиенту, только если вы разрешили.</div></div>
+ <h3>Уведомления в Telegram</h3>
+ <div class="card" style="padding:6px 14px">
+  <div class="nt"><span>Утренняя сводка</span><span class="tm"><span>08:00</span><span class="sw"></span></span></div>
+  <div class="nt"><span>Новый клиент от секретаря</span><span class="sw"></span></div>
+  <div class="nt"><span>Запись на показ со ссылки</span><span class="sw"></span></div>
+  <div class="nt"><span>Клиент открыл ссылку объекта</span><span class="sw"></span></div>
+  <div class="nt"><span>Не беспокоить ночью 22–08</span><span class="sw"></span></div>
+ </div>
+</div></div><div class="cap">2. Вкладка «Работа»: часы и выходные, комиссия, уведомления</div></div>
+
+<!-- 3. Как видят клиенты -->
+<div class="col"><div class="ph"><div class="scr cv">
+ <div class="cvhead"><span class="pill">← Как вас видят клиенты</span></div>
+ <div class="cvb">
+  <div class="tag">Ссылка объекта · подборка</div>
+  <div class="bk">
+   <div class="top"><div class="ph-av"></div><div><div class="n">Иван Петров</div><div class="a">Брокер · Имоти Варна, Варна</div></div><div class="alogo">ИМОТИ<br>ВАРНА</div></div>
+   <div class="lg"><span>BG</span><span>RU</span><span>EN</span><span style="background:none;color:var(--ink-500);font-weight:600">говорит на вашем языке</span></div>
+   <p>12 лет на рынке Варны. Помогаю иностранцам купить без риска: проверка документов, нотариус, ЛНЧ.</p>
+   <div class="ms"><a class="call"><i>📞</i>Звонок</a><a class="wa"><i>💬</i>WhatsApp</a><a class="vb"><i>💬</i>Viber</a><a class="tg"><i>✈</i>Telegram</a></div>
+   <div class="hrs"><span>Пн–Пт 9–19, Сб 10–14</span><b>● сейчас на связи</b></div>
+  </div>
+  <div class="tag" style="margin-top:14px">Свободные часы для показа · суббота</div>
+  <div class="slots"><b>10:00</b><b class="x">11:00</b><b>12:00</b><b>13:00</b></div>
+  <div class="s" style="margin-top:4px">Только в ваши рабочие часы. В воскресенье запись закрыта.</div>
+  <div class="tag" style="margin-top:14px">PDF · стр. 4</div>
+  <div class="pdf"><div class="band"></div><div class="in2"><div class="ph-av"></div><div><b style="font-family:var(--font-display);font-size:13px">Иван Петров</b><div class="s">+359 88 812 3456 · WhatsApp · Viber<br>ivan@imoti-varna.bg</div></div><div class="qr"></div></div></div>
+ </div>
+</div></div><div class="cap">3. Результат: визитка на ссылке объекта, слоты по часам, PDF</div></div>
+
+</div></body></html>
