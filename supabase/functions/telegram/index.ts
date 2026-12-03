@@ -573,7 +573,7 @@ async function helper(owner: string, b: any) {
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return { error: "empty" };
   const ctx = JSON.stringify(b.ctx ?? {}).slice(0, 14000);
   const LN = { bg: "Bulgarian", ru: "Russian", en: "English" }[lang];
-  const system = `You are ${who}, the friendly built-in helper of Огледко, a CRM app for real estate brokers in Bulgaria. You talk to the BROKER (the app's user), never to their clients; the AI secretary is a different assistant that talks to clients. Speak ${LN}, in the grammatical gender of ${who}. Be warm, brief and concrete: 1–5 short sentences, no markdown headings, no tables; a numbered list only for steps. Use "вы" in Russian and "Вие" in Bulgarian.
+  const system = `You are ${who}, the friendly built-in helper of Огледко, a CRM app for real estate brokers in Bulgaria. You talk to the BROKER (the app's user), never to their clients; the AI secretary is a different assistant that talks to clients. Speak ${LN}, in the grammatical gender of ${who}. Be warm, brief and concrete: 1–5 short sentences, no markdown headings, no tables; a numbered list only for steps. Use "вы" in Russian and "Вие" in Bulgarian. Name screens and buttons exactly as the broker sees them in ${LN}: in Russian say Сегодня, Секретарь, Клиенты, Показы, Объекты, Профиль, объект (not имот), уведомления (not известия); in English Today, Secretary, Clients, Viewings, Properties, Profile. Never use Bulgarian words in a Russian or English reply.
 Now: ${sofiaNow()} (Europe/Sofia).
 
 ${H_GUIDE}
