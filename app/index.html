@@ -1076,7 +1076,7 @@ async function meRender(){const m=$('main');
   <h3>Данни и акаунт</h3>
   <div class="card"><div class="s" style="margin:0 0 10px">Вашите данни са в ЕС (Франкфурт) и се виждат само от вас${AG.st?' и ръководителите на агенцията':''}.</div>
    <div style="display:flex;gap:8px;flex-wrap:wrap">${INST?'<button class="pri" data-install>Инсталирай като приложение</button>':''}<button class="sec" data-export>Изтегли моите данни</button><button class="sec" id="out">Изход</button><button class="sec danger" data-delacc>Изтрий акаунта</button></div>
-   ${ME.del?`<div class="delbox"><b>Изтриване на акаунта</b><div class="s" style="margin:6px 0 10px">Изтриват се завинаги клиентите, огледите, имотите със снимките, разговорите и профилът. Това не може да се върне. Напишете ИЗТРИЙ, за да потвърдите.</div><input id="d_conf" autocomplete="off"><div style="display:flex;gap:8px;margin-top:10px"><button class="pri danger" data-delgo>Изтрий завинаги</button><button class="sec" data-delno>Отказ</button></div></div>`:''}
+   ${ME.del?`<div class="delbox"><b>Изтриване на акаунта</b><div class="s" style="margin:6px 0 10px">Изтриват се завинаги клиентите, огледите, имотите със снимките, разговорите и профилът. Това не може да се върне. Напишете ИЗТРИЙ, за да потвърдите.</div><input id="d_conf" autocomplete="off"><div style="display:flex;gap:8px;margin-top:10px"><button class="pri danger" data-delgo>Изтрий завинаги</button><button class="sec" data-delno>Откажи</button></div></div>`:''}
   </div>
 `;
  m.innerHTML=head+`<div class="pgrid1">${html}</div>`}
