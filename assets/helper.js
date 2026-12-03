@@ -55,6 +55,7 @@
 #ogh .m{max-width:86%;padding:9px 12px;border-radius:15px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 #ogh .m.me{background:var(--brand-fill);color:var(--on-brand);margin-left:auto;border-bottom-right-radius:4px}
 #ogh .m.ai{background:var(--surface-2);border:1px solid var(--line);border-bottom-left-radius:4px}
+#ogh .m.ai{white-space:normal;line-height:1.45}#ogh .m.ai p{margin:0 0 8px}#ogh .m.ai p:last-of-type{margin-bottom:0}#ogh .m.ai ul{margin:0 0 8px;padding-left:18px}#ogh .m.ai li{margin:2px 0}#ogh .m.ai li::marker{color:var(--brand)}#ogh .m.ai b{font-weight:700;color:var(--ink)}#ogh .m.ai p.q{font-weight:600;color:var(--ink);border-top:1px solid var(--line);padding-top:8px}
 #ogh .m.typing{color:var(--mute);font-style:italic}
 #ogh .show{display:inline-flex;align-items:center;gap:5px;margin-top:8px;border:0;font:700 13px var(--font-text);color:var(--brand-strong);background:var(--brand-soft);border-radius:999px;padding:6px 12px;cursor:pointer}
 #ogh .act{border:1.5px solid var(--brand);border-radius:14px;padding:10px 12px;background:var(--surface-2);margin:8px 0;max-width:92%}
@@ -193,9 +194,19 @@ ${SR ? `<button type="button" class="rb mic" data-hmic aria-label="${T('Глас
   }
   const CTA = { signup: ['Започни 7 дни безплатно', '/login/'], demo: ['Виж демото', '/demo/'], pricing: ['Виж цените', '#ceni'], features: ['Виж възможностите', '#vazmozhnosti'] };
   const ATITLE = { add_client: 'Да добавя ли клиент?', add_task: 'Да добавя ли задача?', add_showing: 'Да запиша ли оглед?' };
+  // Light formatting for AI replies: paragraphs (blank line), "- " bullets, **bold**. Escaped first, so no HTML from the model.
+  function rich(t) {
+    const b = x => esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    const ps = String(t || '').trim().split(/\n\s*\n/);
+    return ps.map((par, k) => {
+      const ls = par.split('\n').map(l => l.trim()).filter(Boolean);
+      if (ls.length && ls.every(l => /^([-•*]|\d+[.)])\s+/.test(l))) return '<ul>' + ls.map(l => '<li>' + b(l.replace(/^([-•*]|\d+[.)])\s+/, '')) + '</li>').join('') + '</ul>';
+      return '<p' + (k && k === ps.length - 1 && /\?\s*$/.test(par) ? ' class="q"' : '') + '>' + ls.map(l => /^([-•*])\s+/.test(l) ? '• ' + b(l.replace(/^[-•*]\s+/, '')) : b(l)).join('<br>') + '</p>';
+    }).join('');
+  }
   function msgHtml(m, i) {
     if (m.role === 'me') return `<div class="m me">${m.voice ? '<span class="vic">🎤</span>' : ''}${esc(m.text)}</div>`;
-    let h = `<div class="m ai">${esc(m.text)}${m.cta && CTA[m.cta] ? `<div><button type="button" class="show" data-hcta="${m.cta}">${T(CTA[m.cta][0])}</button></div>` : ''}${m.steps && m.steps.length ? `<div><button type="button" class="show" data-hshow="${i}">👉 ${T('Покажи на екрана')}</button></div>` : ''}</div>`;
+    let h = `<div class="m ai">${rich(m.text)}${m.cta && CTA[m.cta] ? `<div><button type="button" class="show" data-hcta="${m.cta}">${T(CTA[m.cta][0])}</button></div>` : ''}${m.steps && m.steps.length ? `<div><button type="button" class="show" data-hshow="${i}">👉 ${T('Покажи на екрана')}</button></div>` : ''}</div>`;
     const a = m.action;
     if (a && a.type && a.type !== 'none') {
       const rows = actRows(a).map(([k, v]) => `<span>${T(k)}</span><b>${esc(v)}</b>`).join('');

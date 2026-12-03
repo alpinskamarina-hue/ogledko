@@ -320,5 +320,5 @@ window.OGAPP={public:true,
   const r=await fetch('https://grjsklkpunjvkdkelkpl.supabase.co/functions/v1/telegram?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({act:'guide',msgs:body.msgs,lang:body.lang,persona:body.persona,v})});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}};
 </script>
-<script src="/assets/helper.js?v=3"></script>
+<script src="/assets/helper.js?v=4"></script>
 <script>OGH.mount()</script>
