@@ -7,9 +7,10 @@
 (function () {
   const x = (cx, cy, s = 1.5) => `M${cx - s} ${cy - s}l${2 * s} ${2 * s}M${cx + s} ${cy - s}l${-2 * s} ${2 * s}`;
   const rh = (cx, cy, r) => `M${cx} ${cy - r}l${r} ${r}-${r} ${r}-${r}-${r}z`;
-  const P = (d, cls) => `<path${cls ? ` class="${cls}"` : ''} d="${d}"/>`;
-  const A = d => P(d, 'a');             // акцент-стежок
-  const S = d => P(d, 'a s');           // акцент пунктиром (шов)
+  // атрибуты дублируют CSS, чтобы иконка рисовалась и без og-stitch.css (PDF, html2canvas)
+  const P = (d, cls, at = '') => `<path${cls ? ` class="${cls}"` : ''}${at} d="${d}"/>`;
+  const A = d => P(d, 'a', ' stroke="#c8102e"');                                 // акцент-стежок
+  const S = d => P(d, 'a s', ' stroke="#c8102e" stroke-dasharray="1.1 3.5"');    // акцент пунктиром (шов)
   const M = d => P(d);                  // основной контур
 
   const I = {
@@ -84,7 +85,7 @@
   function svg(name, o = {}) {
     const it = I[name]; if (!it) return '';
     const sz = o.size || 24;
-    return `<svg class="ogi${o.mono ? ' ogi--mono' : ''}${o.cls ? ' ' + o.cls : ''}" width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true">${it[1]}</svg>`;
+    return `<svg class="ogi${o.mono ? ' ogi--mono' : ''}${o.cls ? ' ' + o.cls : ''}" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${o.mono ? it[1].split(' stroke="#c8102e"').join('') : it[1]}</svg>`;
   }
   window.OGI = { svg, list: I, x, rh };
 })();

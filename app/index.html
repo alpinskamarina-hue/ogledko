@@ -6,6 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/app.css?v=2">
+<link rel="stylesheet" href="/assets/og-stitch.css?v=1">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#c8102e">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
@@ -13,8 +14,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Огледко">
 <script src="/assets/demo.js?v=1"></script>
-<script src="/assets/i18n.js?v=42"></script>
+<script src="/assets/i18n.js?v=43"></script>
 <script src="/assets/match.js?v=1"></script>
+<script src="/assets/og-icons.js?v=1"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 
 <style>
@@ -32,6 +34,13 @@ nav svg{width:20px;height:20px;flex:none}
 .content h1{font-size:clamp(24px,6vw,30px);margin:0 0 4px}
 .empty{text-align:center;padding:48px 16px;color:var(--mute)}
 .empty b{display:block;color:var(--ink);font:500 20px var(--font-display);margin-bottom:6px}
+/* штрихи «Шев»: пустой экран в ромбе с прошивкой, заголовки разделов со стежками, иконки в тексте */
+.card.empty::before{content:"";display:block;width:52px;height:52px;margin:6px auto 22px;border-radius:10px;transform:rotate(45deg);background:linear-gradient(var(--brand),var(--brand)) center/16px 2px no-repeat,linear-gradient(var(--brand),var(--brand)) center/2px 16px no-repeat,var(--brand-soft);outline:1.5px dashed color-mix(in srgb,var(--brand) 55%,transparent);outline-offset:5px}
+h3{display:flex;align-items:center;gap:8px}
+h3::before{content:"";width:20px;height:6px;flex:none;background:var(--brand);opacity:.85;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 6' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M1 1l4 4M5 1L1 5M8 1l4 4M12 1L8 5M15 1l4 4M19 1l-4 4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 6' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M1 1l4 4M5 1L1 5M8 1l4 4M12 1L8 5M15 1l4 4M19 1l-4 4'/%3E%3C/svg%3E") center/contain no-repeat}
+.pp h3::before,#print h3::before{display:none}
+.chip .ogi,.s .ogi,.t .ogi{vertical-align:-.15em}
+.back{gap:4px}
 .steps{display:grid;gap:10px;margin-top:18px}
 .step{display:flex;gap:12px;align-items:center}
 .dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:13px;color:#fff}
@@ -315,11 +324,12 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 
 <script src="/assets/supabase.js"></script>
 <script src="/assets/sb.js?v=2"></script>
-<script src="/assets/helper.js?v=5"></script>
+<script src="/assets/helper.js?v=6"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IC=(n,z=18,o={})=>OGI.svg(n,Object.assign({size:z},o)),ICM=(n,z=14)=>IC(n,z,{mono:1});
 const svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const TABS=[
  ['home','Днес','<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>'],
@@ -338,7 +348,7 @@ let INST=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST
 const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 function show(id){['load','onb','shell'].forEach(x=>$(x).style.display=x===id?(x==='shell'?'grid':'block'):'none')}
 function render(){
- $('nav').innerHTML=TABS.map(([k,l,i])=>`<button class="${tab===k?'on':''}" data-t="${k}">${svg(i)}<span class="nl">${l}</span></button>`).join('');
+ $('nav').innerHTML=TABS.map(([k,l,i])=>`<button class="${tab===k?'on':''}" data-t="${k}">${IC(k,24)}<span class=\"nl\">${l}</span></button>`).join('');
  $('who').innerHTML=esc(prof.full_name)+'<br>'+esc(user.email);
  const m=$('main');window.OGH&&OGH.rendered();
  if(tab==='home'){homeRender();return}
@@ -366,17 +376,17 @@ async function loadSec(){
   ({data,error}=await sb.from('secretary_settings').insert(row).select().single())}
  if(error){toast('Грешка: '+error.message);SEC.set={ask:[],escalate:[],rules:[],langs:[]}}else SEC.set=data;
  const c=await sb.from('conversations').select('*').eq('owner_id',user.id).order('last_at',{ascending:false});SEC.conv=c.error?[]:c.data}
-const togList=(key,title)=>`<h3>${title}</h3><div class="card">${SEC.set[key].map((x,i)=>`<div class="tg ${x.on?'on':''}" data-tg="${key}:${i}"><span class="box">${x.on?'✓':''}</span><span>${esc(x.t)}</span></div>`).join('')}</div>`;
+const togList=(key,title)=>`<h3>${title}</h3><div class="card">${SEC.set[key].map((x,i)=>`<div class="tg ${x.on?'on':''}" data-tg="${key}:${i}"><span class="box">${x.on?ICM('check'):''}</span><span>${esc(x.t)}</span></div>`).join('')}</div>`;
 function secConvList(){const L=SEC.conv.filter(c=>SEC.f==='all'||c.status===SEC.f);
  return `<div class="filt" style="padding-top:0">${[['all','Всички'],['wait','Чака вас'],['ai','Секретарят води'],['me','Вие водите'],['done','Приключени']].map(([k,l])=>`<button class="${SEC.f===k?'on':''}" data-cf="${k}">${l}${k==='all'?'':' '+SEC.conv.filter(c=>c.status===k).length}</button>`).join('')}</div>
  ${L.length?L.map(c=>`<div class="card lead" data-cv="${c.id}"><div class="av">${esc(ini(c.title||'?'))}</div><div style="flex:1;min-width:0"><div class="row"><span class="t">${esc(c.title||'Клиент')}</span><span class="s">${when(c.last_at)}</span></div>${c.reason?`<div class="s">${esc(c.reason)}</div>`:''}<span class="chip ${CST[c.status][0]}">${CST[c.status][1]}</span><span class="chip n">${c.channel==='web'?'Сайт':'Telegram'}</span></div></div>`).join(''):`<div class="card empty"><b>${SEC.conv.length?'Няма разговори тук':'Още няма разговори'}</b>${SEC.conv.length?'':'Когато клиент пише на секретаря в Telegram или от страницата на имот, разговорът ще се появи тук, а клиентът ще влезе в „Клиенти“.'}</div>`}`}
 function secConv(c){const M=SEC.msgs[c.id]||[];
- return `<button class="back" data-cvback>← Разговори</button>
+ return `<button class="back" data-cvback>${IC('back')}Разговори</button>
  <div class="row" style="margin:6px 0 4px"><span class="t" style="font-size:19px">${esc(c.title||'Клиент')}</span><span class="chip ${CST[c.status][0]}">${CST[c.status][1]}</span></div>
  ${c.reason?`<div class="s">${esc(c.reason)}</div>`:''}
  <div class="stages" style="margin:12px 0">${['ai','me','done'].map(k=>`<button class="${c.status===k?'on':''}" data-cst="${k}">${k==='ai'?'Секретарят води':k==='me'?'Поемам аз':'Приключен'}</button>`).join('')}${c.client_id?`<button data-gocli="${c.client_id}">Карта на клиента ›</button>`:''}</div>
- <div class="card">${M.length?M.map((m,i)=>`<div class="bub ${m.role}">${esc(m.text)}<small>${m.role==='client'?'Клиент':m.role==='ai'?'Секретар':m.role==='broker'?'Вие':''} · ${when(m.created_at)}</small></div>${m.role==='ai'?`<div class="bfix"><button type="button" class="link" data-cfix="${i}">✎ Поправи</button></div>`:m.role==='broker'?`<div class="bfix"><button type="button" class="link" data-crem="${i}">Запомни отговора</button></div>`:''}`).join(''):'<div class="s">Няма съобщения</div>'}</div>
- <form class="card" id="s_reply" style="margin-top:10px"><textarea id="s_rtext" maxlength="4000" placeholder="${c.channel==='web'?'Напишете на клиента. Ще го види на страницата на имота, а секретарят спира да отговаря.':'Напишете на клиента. Отива направо в Telegram, а секретарят спира да отговаря.'}" required></textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="pri" type="submit">Изпрати</button><button class="sec" type="button" data-srefresh>Обнови</button><button class="sec" type="button" data-sprop>🏠 Имот</button></div>${SEC.pp?`<div class="sprops">${(P.list||[]).filter(p=>['Активен','Капаро'].includes(p.status)&&p.share_token).map(p=>`<button type="button" class="sec" data-spins="${p.id}">${esc(ptitle(p))} · ${esc(pprice(p))}</button>`).join('')||'<span class="s">Няма активни имоти</span>'}</div>`:''}</form>`}
+ <div class="card">${M.length?M.map((m,i)=>`<div class="bub ${m.role}">${esc(m.text)}<small>${m.role==='client'?'Клиент':m.role==='ai'?'Секретар':m.role==='broker'?'Вие':''} · ${when(m.created_at)}</small></div>${m.role==='ai'?`<div class="bfix"><button type="button" class="link" data-cfix="${i}">${IC('edit',16)}Поправи</button></div>`:m.role==='broker'?`<div class="bfix"><button type="button" class="link" data-crem="${i}">Запомни отговора</button></div>`:''}`).join(''):'<div class="s">Няма съобщения</div>'}</div>
+ <form class="card" id="s_reply" style="margin-top:10px"><textarea id="s_rtext" maxlength="4000" placeholder="${c.channel==='web'?'Напишете на клиента. Ще го види на страницата на имота, а секретарят спира да отговаря.':'Напишете на клиента. Отива направо в Telegram, а секретарят спира да отговаря.'}" required></textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="pri" type="submit">Изпрати</button><button class="sec" type="button" data-srefresh>Обнови</button><button class="sec" type="button" data-sprop>${IC('obj',16)}Имот</button></div>${SEC.pp?`<div class="sprops">${(P.list||[]).filter(p=>['Активен','Капаро'].includes(p.status)&&p.share_token).map(p=>`<button type="button" class="sec" data-spins="${p.id}">${esc(ptitle(p))} · ${esc(pprice(p))}</button>`).join('')||'<span class="s">Няма активни имоти</span>'}</div>`:''}</form>`}
 function secSettings(){const st=SEC.set;
  return `<h3 style="margin-top:0">Тон</h3><div class="stages">${['Приятелски','Делови','Кратък'].map(t=>`<button class="${st.tone===t?'on':''}" data-tone="${t}">${t}</button>`).join('')}</div>
  <h3>Езици, на които отговаря</h3><div class="stages">${['BG','RU','EN','UA','DE','TR'].map(l=>`<button class="${st.langs.includes(l)?'on':''}" data-lang="${l}">${l}</button>`).join('')}</div>
@@ -405,7 +415,7 @@ const KTPL={
   {k:'remote',q:'Can I buy remotely?',a:'Yes. The deal can go through with a power of attorney, without coming to Bulgaria. We will explain every step.'}]};
 async function loadKn(){const {data,error}=await sb.from('secretary_knowledge').select('*').eq('owner_id',user.id).order('created_at',{ascending:false});KN.list=error?[]:data||[];if(error)toast('Грешка: '+error.message)}
 const knForm=x=>`<div class="card qa"><label style="margin-top:0">Когато клиентът пита<input id="k_q" maxlength="300" value="${esc(x?x.q:'')}" placeholder="Напр.: Може ли с куче?" data-noi18n></label><label>Секретарят отговаря<textarea id="k_a" maxlength="1500" data-noi18n placeholder="Напр.: Зависи от собственика. Ще попитам и ще ви пиша днес.">${esc(x?x.a:'')}</textarea></label><div style="display:flex;gap:8px;margin-top:8px"><button class="pri" data-knsave="${x?x.id:'new'}">Запази</button><button class="sec" data-kncancel>Отмени</button></div></div>`;
-const knCard=x=>KN.edit===x.id?knForm(x):`<div class="qa"><div class="q"><span data-noi18n>${esc(x.q)}</span><span class="qact"><button class="link" data-knedit="${x.id}" aria-label="Редактирай">✎</button><button class="link" data-knrm="${x.id}" aria-label="Изтрий">✕</button></span></div><div class="a" data-noi18n>${esc(x.a)}</div>${x.source==='fix'||x.source==='reply'?`<div class="s" style="margin-top:4px">${x.source==='fix'?'от поправка':'ваш отговор на клиент'} · ${esc(dshort(x.created_at))}</div>`:''}</div>`;
+const knCard=x=>KN.edit===x.id?knForm(x):`<div class="qa"><div class="q"><span data-noi18n>${esc(x.q)}</span><span class="qact"><button class="link" data-knedit="${x.id}" aria-label="Редактирай">${IC('edit',16)}</button><button class="link" data-knrm="${x.id}" aria-label="Изтрий">${IC('close',16)}</button></span></div><div class="a" data-noi18n>${esc(x.a)}</div>${x.source==='fix'||x.source==='reply'?`<div class="s" style="margin-top:4px">${x.source==='fix'?'от поправка':'ваш отговор на клиент'} · ${esc(dshort(x.created_at))}</div>`:''}</div>`;
 function mySecTab(){const st=SEC.set,K=KN.list||[];
  const seg=(k,o)=>`<div class="seg">${o.map(([v,l])=>`<button type="button" class="${(st[k]??(k==='sales_model'?'spin':''))===v?'on':''}" data-sset="${k}:${v}">${l}</button>`).join('')}</div>`;
  const man=K.filter(x=>x.source==='manual'||x.source==='tpl'),learn=K.filter(x=>x.source==='fix'||x.source==='reply');
@@ -413,9 +423,9 @@ function mySecTab(){const st=SEC.set,K=KN.list||[];
  const last=TEST.msgs.length-1;
  return `<h3 style="margin-top:6px">Проверете секретаря</h3>
  <div class="card stest"><div class="s" style="margin:0 0 6px">Пишете като клиент. Отговора виждате само вие, нищо не влиза в CRM.</div>
-  ${TEST.msgs.map((m,i)=>`<div class="bub ${m.role==='client'?'client':'ai'}" data-noi18n>${esc(m.text)}</div>${m.note?`<div class="s tnote">${esc(m.note)}</div>`:''}${m.role==='ai'&&i===last&&!TEST.busy?`<div class="tfix"><button type="button" class="sec sm" data-tfix="${i}">✎ Поправи</button><button type="button" class="sec sm" data-treset>Нов разговор</button></div>`:''}`).join('')}
+  ${TEST.msgs.map((m,i)=>`<div class="bub ${m.role==='client'?'client':'ai'}" data-noi18n>${esc(m.text)}</div>${m.note?`<div class="s tnote">${esc(m.note)}</div>`:''}${m.role==='ai'&&i===last&&!TEST.busy?`<div class="tfix"><button type="button" class="sec sm" data-tfix="${i}">${IC('edit',16)}Поправи</button><button type="button" class="sec sm" data-treset>Нов разговор</button></div>`:''}`).join('')}
   ${TEST.busy?'<div class="s" style="margin:6px 0">Секретарят пише…</div>':''}
-  <form id="testf" class="row" style="gap:8px;margin-top:8px"><input id="t_msg" maxlength="1000" placeholder="${TEST.msgs.length?'Отговорете като клиент…':'Напр.: Здравейте, свободен ли е още апартаментът?'}" autocomplete="off" style="flex:1"><button class="pri" ${TEST.busy?'disabled':''} aria-label="Изпрати">➤</button></form></div>
+  <form id="testf" class="row" style="gap:8px;margin-top:8px"><input id="t_msg" maxlength="1000" placeholder="${TEST.msgs.length?'Отговорете като клиент…':'Напр.: Здравейте, свободен ли е още апартаментът?'}" autocomplete="off" style="flex:1"><button class="pri" ${TEST.busy?'disabled':''} aria-label="Изпрати">${IC('send',20,{mono:1})}</button></form></div>
  <h3>Стил на отговорите</h3><div class="card">
   <div class="srow"><span>Обръщение</span>${seg('addr',[['vy','на „Вие“'],['ty','на „ти“']])}</div>
   <div class="srow"><span>Дължина</span>${seg('reply_len',[['short','Кратко'],['mid','Средно'],['long','Подробно']])}</div>
@@ -426,7 +436,7 @@ function mySecTab(){const st=SEC.set,K=KN.list||[];
   <label>Поздрав в началото на разговора<input id="s_greet" maxlength="300" value="${esc(st.greeting)}" placeholder="Здравейте! Аз съм помощникът на ${esc((prof.full_name||'').split(' ')[0])}, отговарям веднага."></label>
   <label>Подпис<input id="s_sign" maxlength="120" value="${esc(st.signature)}" placeholder="${esc([prof.full_name,prof.agency].filter(Boolean).join(', '))}" data-noi18n></label>
   <button class="pri" data-sstyle style="margin-top:10px">Запази</button></div>
- <h3>Какво не бива да казва</h3><div class="card">${(st.bans||[]).map((x,i)=>`<div class="tg ${x.on?'on':''}" data-tg="bans:${i}"><span class="box">${x.on?'✓':''}</span><span style="flex:1" ${x.own?'data-noi18n':''}>${esc(x.t)}</span>${x.own?`<button type="button" class="link" data-banrm="${i}" aria-label="Изтрий">✕</button>`:''}</div>`).join('')}
+ <h3>Какво не бива да казва</h3><div class="card">${(st.bans||[]).map((x,i)=>`<div class="tg ${x.on?'on':''}" data-tg="bans:${i}"><span class="box">${x.on?ICM('check'):''}</span><span style="flex:1" ${x.own?'data-noi18n':''}>${esc(x.t)}</span>${x.own?`<button type="button" class="link" data-banrm="${i}" aria-label="Изтрий">${IC('close',16)}</button>`:''}</div>`).join('')}
   <form id="banf" class="row" style="gap:8px;margin-top:10px"><input id="ban_t" maxlength="200" placeholder="Напр.: да препоръчва други агенции" style="flex:1"><button class="sec">Добави</button></form></div>
  <h3>Готови отговори</h3><div class="s" style="margin:-2px 2px 8px">Когато клиентът пита нещо подобно, секретарят отговаря по тях на неговия език. Пишете на удобния за вас език.</div>
   ${KN.edit==='new'?knForm(null):''}${man.map(knCard).join('')}
@@ -541,7 +551,7 @@ function objList(){const L=P.list.filter(p=>pIn(p)&&(P.f==='Всички'?p.stat
  ${L.length?`<div class="pgrid">${L.map(pCard).join('')}</div>`:'<div class="empty">Няма имоти с този статус.</div>'}`}
 function objForm(p){const n=!p;p=p||{deal:'Продажба',type:'Апартамент',city:prof.city||'Варна',photos:[]};const sel=(id,v,list)=>`<select id="${id}">${list.map(o=>`<option value="${o}" ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
  const kept=p.photos.filter(x=>!P.rm.includes(x));const osel=(id,v,list)=>`<select id="${id}"><option value="">—</option>${list.map(o=>`<option value="${o}" ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
- return `<button class="back" data-pback>← ${n?'Имоти':'Назад'}</button><h1 style="margin:6px 0 16px">${n?'Нов имот':'Редактиране'}</h1>
+ return `<button class="back" data-pback>${IC('back')}${n?'Имоти':'Назад'}</button><h1 style="margin:6px 0 16px">${n?'Нов имот':'Редактиране'}</h1>
  <form class="card" id="pfm" style="max-width:680px">
   <div class="grid2"><label>Сделка${sel('p_deal',p.deal,['Продажба','Наем'])}</label><label>Вид${sel('p_type',p.type,TYPES)}</label></div>
   <div class="grid2"><label>Стаи<input id="p_rooms" inputmode="numeric" value="${esc(p.rooms)}" placeholder="2"></label><label>Площ, м²<input id="p_area" inputmode="decimal" value="${esc(p.area)}" placeholder="68"></label></div>
@@ -563,7 +573,7 @@ function objForm(p){const n=!p;p=p||{deal:'Продажба',type:'Апарта�
   <label>Особености<input id="p_extra" value="${esc(p.extra)}" placeholder="изглед към морето, асансьор, паркинг"></label>
   <label>Снимки, до 20<input type="file" id="p_files" accept="image/*" multiple style="padding:9px"></label>
   <div class="thumbs" id="p_thumbs">${kept.map(x=>`<div style="background-image:url('${esc(purl(x))}')"><button type="button" data-prm="${esc(x)}" aria-label="Махни">×</button></div>`).join('')}${P.files.map((f,i)=>`<div style="background-image:url('${f.url}')"><button type="button" data-pfrm="${i}" aria-label="Махни">×</button></div>`).join('')}</div>
-  <div class="row" style="margin:6px 0 4px"><b>Описание</b><span><button type="button" class="link" data-pai>✨ Напиши с ИИ</button> · <button type="button" class="link" data-ptpl>По шаблон</button></span></div>
+  <div class="row" style="margin:6px 0 4px"><b>Описание</b><span><button type="button" class="link" data-pai>${IC('ai',16)}Напиши с ИИ</button> · <button type="button" class="link" data-ptpl>По шаблон</button></span></div>
   <div class="s" style="margin-bottom:8px">ИИ пише на три езика от параметрите и особеностите. Ако вече има текст на български, го подобрява. Прегледайте преди да запазите.</div>
   <label>Български<textarea id="p_desc_bg" maxlength="3000">${esc(p.desc_bg)}</textarea></label>
   <label>Руски<textarea id="p_desc_ru" maxlength="3000">${esc(p.desc_ru)}</textarea></label>
@@ -576,7 +586,7 @@ function formVals(){const num=id=>{const v=$(id).value.replace(/[^\d.,]/g,'').re
 const PFEAT=['Паркинг','Асансьор','Морска гледка','Ново строителство'];
 document.addEventListener('change',e=>{if(e.target.id==='p_type'&&$('p_hfl_w'))$('p_hfl_w').style.display=e.target.value==='Къща'?'block':'none'});
 function objCard(p){const lg=P.dl;const cl=(C.list||[]).filter(c=>c.property_id===p.id);const sv=(V.list||[]).filter(v=>v.property_id===p.id&&v.status!=='cancelled'&&new Date(v.starts_at)>Date.now()-36e5);const d=p['desc_'+lg];
- return `<button class="back" data-pback>← Имоти</button>
+ return `<button class="back" data-pback>${IC('back')}Имоти</button>
  ${p.photos.length?`<div class="gal">${p.photos.map(x=>`<img src="${esc(purl(x))}" alt="" loading="lazy">`).join('')}</div>`:`<div class="cover" style="border-radius:14px;margin:6px 0 12px;display:grid;place-items:center;color:#fff">Няма снимки</div>`}
  <div class="row"><span class="t" style="font-size:19px">${esc(ptitle(p))}</span><span class="price">${esc(pprice(p))}</span></div>
  <div class="s">${esc(p.code||'')} · ${esc(p.deal)} · ${esc([p.address,p.city].filter(Boolean).join(', '))}</div>
@@ -609,7 +619,7 @@ function cDays(p,inl){if(!p.contract_to||!PLIVE(p))return '';const n=dLeft(p.con
 const chkDays=p=>Math.floor((Date.now()-new Date(p.checked_at||p.created_at))/864e5);
 function ownerBox(p){const has=p.own_name||p.own_phone||p.contract||p.own_price||p.min_price||p.keys;
  const mk=daysAgo(p.created_at),ck=p.checked_at?chkDays(p):null;
- const chk=`<div class="row" style="margin-top:10px;align-items:center;gap:8px"><span class="s">На пазара ${mk} ${mk===1?'ден':'дни'} · ${ck===null?'не е проверяван':ck===0?'проверен днес':`проверен преди ${ck} ${ck===1?'ден':'дни'}`}</span><button class="sec" data-pchk="${p.id}" style="margin-left:auto;min-height:34px;padding:5px 12px;font-size:13px;white-space:nowrap;flex:none">Актуален ✓</button></div><div class="phist" id="pprices"></div>`;
+ const chk=`<div class="row" style="margin-top:10px;align-items:center;gap:8px"><span class="s">На пазара ${mk} ${mk===1?'ден':'дни'} · ${ck===null?'не е проверяван':ck===0?'проверен днес':`проверен преди ${ck} ${ck===1?'ден':'дни'}`}</span><button class="sec" data-pchk="${p.id}" style="margin-left:auto;min-height:34px;padding:5px 12px;font-size:13px;white-space:nowrap;flex:none">Актуален ${ICM('check')}</button></div><div class="phist" id="pprices"></div>`;
  if(!has)return `<h3>Собственик и договор</h3><div class="card own"><div class="s">Добавете собственика и договора: ще виждате кога изтича договорът и колко е комисионата, а отчетът за собственика ще се праща с един бутон.</div><div class="acts" style="margin:10px 0 0"><button class="sec" data-pedit>+ Добави собственика</button></div>${chk}</div>`;
  const ph=p.own_phone?String(p.own_phone):'';
  const com=p.deal!=='Наем'&&p.price!=null&&p.commission_pct!=null?` <small>≈ ${eur(p.price*p.commission_pct/100)}</small>`:'';
@@ -631,7 +641,7 @@ function homeProps(){const L=P.list||[];
  const st=L.filter(p=>p.status==='Активен'&&!ex.includes(p)&&chkDays(p)>=14).sort((a,b)=>chkDays(b)-chkDays(a));
  if(!ex.length&&!st.length)return '';
  const row=(p,sub,btn)=>`<div class="hq"><div class="tx" data-goprop="${p.id}"><div class="t">${esc(ptitle(p))}</div><div class="s">${sub}</div></div>${btn}</div>`;
- return `<h3>Имоти за проверка</h3><div class="card">${ex.slice(0,5).map(p=>row(p,cDays(p,1).replace(/<[^>]+>/g,'')+(p.own_name?' · '+esc(p.own_name):''),`<button class="sec" data-goprop="${p.id}">Отвори</button>`)).join('')}${st.slice(0,5).map(p=>row(p,`${p.checked_at?'Проверен преди':'Не е проверяван'} ${chkDays(p)} дни`,`<button class="sec" data-pchk="${p.id}" style="white-space:nowrap">Актуален ✓</button>`)).join('')}${st.length>5?`<div class="s" style="margin-top:8px">Още ${st.length-5} в раздел „Имоти“</div>`:''}</div>`}
+ return `<h3>Имоти за проверка</h3><div class="card">${ex.slice(0,5).map(p=>row(p,cDays(p,1).replace(/<[^>]+>/g,'')+(p.own_name?' · '+esc(p.own_name):''),`<button class="sec" data-goprop="${p.id}">Отвори</button>`)).join('')}${st.slice(0,5).map(p=>row(p,`${p.checked_at?'Проверен преди':'Не е проверяван'} ${chkDays(p)} дни`,`<button class="sec" data-pchk="${p.id}" style="white-space:nowrap">Актуален ${ICM('check')}</button>`)).join('')}${st.length>5?`<div class="s" style="margin-top:8px">Още ${st.length-5} в раздел „Имоти“</div>`:''}</div>`}
 const RPT={
  bg:{hi:n=>`Здравейте${n?', '+n:''}!`,head:(t,d)=>`Отчет за имота ${t} към ${d}:`,mk:n=>`• На пазара: ${n} ${n===1?'ден':'дни'}`,vw:(n,k)=>`• Обявата е отворена ${n} ${n===1?'път':'пъти'} от ${k} ${k===1?'човек':'души'}`,sent:n=>`• Изпратен на ${n} ${n===1?'клиент':'клиенти'}`,sh:(n,u)=>`• Огледи: ${n}${u?`, предстоят още ${u}`:''}`,oc:o=>`• След огледите: ${o}`,O:{'Хареса':'харесва','Мисли':'мисли','Не става':'не става'},pr:(p,h)=>`• Цена: ${p}${h?` (промени: ${h})`:''}`,bye:'Поздрави,'},
  ru:{hi:n=>`Здравствуйте${n?', '+n:''}!`,head:(t,d)=>`Отчёт по объекту ${t} на ${d}:`,mk:n=>`• На рынке: ${n} дн.`,vw:(n,k)=>`• Объявление открыли ${n} раз(а), ${k} чел.`,sent:n=>`• Отправлено клиентам: ${n}`,sh:(n,u)=>`• Показы: ${n}${u?`, запланировано ещё ${u}`:''}`,oc:o=>`• После показов: ${o}`,O:{'Хареса':'понравилось','Мисли':'думают','Не става':'не подошло'},pr:(p,h)=>`• Цена: ${p}${h?` (изменения: ${h})`:''}`,bye:'С уважением,'},
@@ -676,7 +686,7 @@ async function loadViews(p){const el=$('pviews');if(!el)return;const lg=(window.
  if(!data.length){box.textContent=W.none;return}
  const people=new Set(data.map(v=>v.client_id||v.visitor)).size;const avg=Math.round(data.reduce((a,v)=>a+v.seconds,0)/data.length);
  const last=new Date(data[0].created_at);const names=[...new Set(data.filter(v=>v.client_id).map(v=>(C.list||[]).find(c=>c.id===v.client_id)?.name).filter(Boolean))].slice(0,3);
- box.innerHTML=`👀 ${W.op} <b>${data.length}</b> ${data.length===1?W.x1:W.xn} · ${people} ${people===1?W.p1:W.pn}${avg>=5?` · ${W.avg} ${avg>=60?Math.round(avg/60)+' '+W.min:avg+' '+W.sec}`:''} · ${W.last} ${esc(last.toLocaleString(window.OG_LOC||'bg-BG',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}${names.length?'<br>'+W.cl+': '+names.map(esc).join(', '):''}`}
+ box.innerHTML=`${IC('eye',16)} ${W.op} <b>${data.length}</b> ${data.length===1?W.x1:W.xn} · ${people} ${people===1?W.p1:W.pn}${avg>=5?` · ${W.avg} ${avg>=60?Math.round(avg/60)+' '+W.min:avg+' '+W.sec}`:''} · ${W.last} ${esc(last.toLocaleString(window.OG_LOC||'bg-BG',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}${names.length?'<br>'+W.cl+': '+names.map(esc).join(', '):''}`}
 async function shareLink(p,c){const url=liveUrl(p,c);const text=`${ptitle(p)} · ${pprice(p)}`;
  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:text,text,url});return}catch(e){if(e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(url);toast('Връзката е копирана')}catch(_){prompt('Копирайте връзката',url)}}
@@ -739,10 +749,10 @@ async function fillQr(root){const els=[...root.querySelectorAll('[data-qr]')];if
   els.forEach(el=>{const q=qrcode(0,'M');q.addData(el.dataset.qr);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})})}catch(_){}}
 function pdfFit(){const v=$('pdfv');if(!v)return;const k=Math.min(1,(v.clientWidth||794)/794);v.querySelector('.pdf4').style.zoom=k}
 function objPdf(p){const cls=(C.list||[]).slice().sort((a,b)=>(b.property_id===p.id)-(a.property_id===p.id));
- return `<button class="back" data-ppdfback>← Имот</button><h1 style="margin:6px 0 12px">PDF презентация</h1>
+ return `<button class="back" data-ppdfback>${IC('back')}Имот</button><h1 style="margin:6px 0 12px">PDF презентация</h1>
  <div class="filt" style="padding-top:0">${[['bg','Български'],['ru','Руски'],['en','English']].map(([k,l])=>`<button class="${P.lg===k?'on':''}" data-plg="${k}">${l}</button>`).join('')}<button class="${P.noaddr?'on':''}" data-pnoaddr>Без адрес</button></div>
- <label style="margin:8px 0 12px">За клиент (име и воден знак на всяка страница)<select id="p_pc"><option value="">— без клиент —</option>${cls.map(c=>`<option value="${c.id}" ${P.pc===c.id?'selected':''}>${esc(c.name)}${c.property_id===p.id?' ★':''}</option>`).join('')}</select></label>
- <div style="display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap"><button class="pri" data-pdfsh>📤 Сподели</button><button class="sec" data-pdfdl>Свали PDF</button><button class="sec" data-pprint>Печат</button></div><div id="pshare"></div>
+ <label style="margin:8px 0 12px">За клиент (име и воден знак на всяка страница)<select id="p_pc"><option value="">— без клиент —</option>${cls.map(c=>`<option value="${c.id}" ${P.pc===c.id?'selected':''}>${esc(c.name)}${c.property_id===p.id?' ◆':''}</option>`).join('')}</select></label>
+ <div style="display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap"><button class="pri" data-pdfsh>${IC('share',18,{mono:1})}Сподели</button><button class="sec" data-pdfdl>Свали PDF</button><button class="sec" data-pprint>Печат</button></div><div id="pshare"></div>
  <div id="pdfv">${pdfHtml(p)}</div>
  <div class="s" style="margin-top:8px"><span>${P.noaddr?'Без адрес: удобно преди огледа, за да не отиде клиентът направо при собственика.':'С адрес: за клиенти, които вече са записани за оглед.'}</span> <span>${P.pc?'QR кодът води към живата връзка с името на клиента.':'QR кодът води към живата връзка.'}</span> <span>„Сподели“ изпраща PDF файла направо във Viber, WhatsApp, Telegram, Messenger или имейл.</span></div>`}
 document.addEventListener('change',e=>{if(e.target.id==='p_pc'){P.pc=e.target.value||null;objRender()}});
@@ -800,7 +810,7 @@ async function findNearby(lat,lng){
    const m=pts.length>1?segMin(lat,lng,pts):distM(lat,lng,pts[0][0],pts[0][1]);if(!best[k]||m<best[k].m)best[k]={m,n:(t.name||'').slice(0,60)}}
   return {lat,lng,at:new Date().toISOString(),items:NB.map(([k])=>best[k]?{k,...best[k]}:null).filter(Boolean)}}catch(_){return null}}
 const NBL={bg:{sea:'Море, плаж',school:'Училище',shop:'Магазин',bus:'Спирка',park:'Парк',med:'Лекар, клиника',min:'мин пеша'},ru:{sea:'Море, пляж',school:'Школа',shop:'Магазин',bus:'Остановка',park:'Парк',med:'Врач, клиника',min:'мин пешком'},en:{sea:'Sea, beach',school:'School',shop:'Shop',bus:'Bus stop',park:'Park',med:'Doctor, clinic',min:'min walk'}};
-const NBI={sea:'🌊',school:'🏫',shop:'🛒',bus:'🚌',park:'🌳',med:'🏥'};
+const NBI=new Proxy({},{get:(_,k)=>IC(k,18)});
 const fmtM=(m,lg)=>{const u=lg==='en'?['m','km']:lg==='ru'?['м','км']:['м','км'];return m<1000?Math.round(m/10)*10+' '+u[0]:(m/1000).toFixed(1).replace('.',lg==='en'?'.':',')+' '+u[1]};
 const walkMin=m=>Math.max(1,Math.round(m*1.25/80));
 const NBSRC={bg:'Разстояния по права линия, OpenStreetMap',ru:'Расстояния по прямой, OpenStreetMap',en:'Straight-line distances, OpenStreetMap'};
@@ -886,14 +896,14 @@ const monthName=()=>new Date().toLocaleDateString(OG_LOC,{month:'long'});
 function dRow(d){const {title}=dName(d),k=dCom(d);
  return `<div class="card lead" data-deal="${d.id}" style="cursor:pointer;margin-top:8px"><div style="flex:1;min-width:0"><div class="t ell">${esc(title)}</div>${whoTag(d)}<div class="s">${d.price!=null?eur(d.price):'без цена'}${k.mine?' · комисиона '+eur(k.mine):''}${d.notary_at&&dOpen(d)?' · нотариус '+fd(d.notary_at):''}</div></div><span class="chip ${DSC[d.stage]}" style="margin:0">${esc(d.stage)}</span></div>`}
 function dealList(){const L=DL.list||[],t=dTotals();const open=L.filter(dOpen).sort((a,b)=>(a.notary_at||'9')<(b.notary_at||'9')?-1:1),paid=L.filter(d=>d.stage==='Комисиона получена'),lost=L.filter(d=>d.stage==='Провалена');
- return `<button class="back" data-t="cli">← Клиенти</button><div class="bar"><h1 style="margin:6px 0 0">Сделки</h1><div style="display:flex;gap:8px"><button class="sec" data-t="stat">Анализ</button><button class="pri" data-dnew>+ Нова сделка</button></div></div>${isLead()?scopeBar():''}${DL.err?`<div class="msg err">Грешка: ${esc(DL.err)}</div>`:''}
+ return `<button class="back" data-t="cli">${IC('back')}Клиенти</button><div class="bar"><h1 style="margin:6px 0 0">Сделки</h1><div style="display:flex;gap:8px"><button class="sec" data-t="stat">Анализ</button><button class="pri" data-dnew>+ Нова сделка</button></div></div>${isLead()?scopeBar():''}${DL.err?`<div class="msg err">Грешка: ${esc(DL.err)}</div>`:''}
  <div class="dsum"><div class="card"><div class="s">Получено през ${esc(monthName())}</div><b>${eur(t.paid)}</b></div><div class="card"><div class="s">Очаква се</div><b>${eur(t.exp)}</b><div class="s">${t.open} в процес</div></div></div>
  <h3>В процес · ${open.length}</h3>${open.map(dRow).join('')||'<div class="card s">Няма сделки в процес. Започнете сделка от картата на клиента.</div>'}
  ${paid.length?`<h3>Комисиона получена · ${paid.length}</h3>${paid.slice(0,20).map(dRow).join('')}`:''}
  ${lost.length?`<h3>Провалени · ${lost.length}</h3>${lost.slice(0,10).map(dRow).join('')}`:''}`}
 function dealCard(d){const {c,p,title}=dName(d),k=dCom(d),rent=p&&p.deal==='Наем';
  const kv=(l,v)=>v?`<span>${l}</span><b>${v}</b>`:'';
- return `<button class="back" data-dback>← Сделки</button><div class="row" style="margin:6px 0 4px"><span class="t" style="font-size:19px">${esc(title)}</span>${d.price!=null?`<span class="price">${eur(d.price)}${rent?'/мес.':''}</span>`:''}</div>
+ return `<button class="back" data-dback>${IC('back')}Сделки</button><div class="row" style="margin:6px 0 4px"><span class="t" style="font-size:19px">${esc(title)}</span>${d.price!=null?`<span class="price">${eur(d.price)}${rent?'/мес.':''}</span>`:''}</div>
  <div class="acts">${c?`<button class="sec" data-gocli="${c.id}">Клиент</button>`:''}${p?`<button class="sec" data-goprop="${p.id}">Имот</button>`:''}<button class="sec" data-dedit>Промени</button></div>
  <h3>Етап</h3><div class="stages">${(rent?DSR:DS).map(st=>`<button class="${d.stage===st?'on':''}" data-dst="${st}">${st}</button>`).join('')}<button class="${d.stage==='Провалена'?'on':''}" data-dst="Провалена">Провалена</button></div>
  ${d.stage==='Провалена'?`<div class="stages" style="margin-top:8px">${['Цена','Кредит','Документи','Размисли','Друг имот'].map(r=>`<button class="${d.lost_reason===r?'on':''}" data-dlr="${r}">${r}</button>`).join('')}</div>`:''}
@@ -903,7 +913,7 @@ function dealCard(d){const {c,p,title}=dName(d),k=dCom(d),rent=p&&p.deal==='На
  ${d.partner||d.partner_pct?kv('Партньор',`${esc(d.partner||'—')}${d.partner_pct?` <small>${pct(d.partner_pct)} · ${eur(k.pa)}</small>`:''}`):''}
  <span>За вас</span><b style="font-size:17px">${eur(k.mine)}</b>
  ${kv('Получена',d.paid_at?fd(d.paid_at):'')}</div>
- ${d.stage!=='Комисиона получена'&&d.stage!=='Провалена'?`<div class="acts" style="margin:10px 0 0"><button class="pri" data-dpaid>Комисионата е получена ✓</button></div>`:''}</div>
+ ${d.stage!=='Комисиона получена'&&d.stage!=='Провалена'?`<div class="acts" style="margin:10px 0 0"><button class="pri" data-dpaid>Комисионата е получена ${ICM('check')}</button></div>`:''}</div>
  ${docsBox(d)}
  ${rent?`<h3>Наем</h3><div class="card"><div class="kv">${kv('Депозит',d.deposit!=null?eur(d.deposit):'')}${kv('Договор',d.lease_from||d.lease_to?`${fd(d.lease_from)}–${fd(d.lease_to)}`:'')}${d.lease_to&&!d.lease_done?`<span>Остават</span><b>${dLeft(d.lease_to)<0?'изтекъл':dLeft(d.lease_to)+' дни'}</b>`:''}${kv('Решение',d.lease_done==='renewed'?'Продължен':d.lease_done==='relisted'?'Отдава се отново':'')}${!d.deposit&&!d.lease_to?'<span>Дати</span><b class="s">още няма</b>':''}</div>${leaseActs(d)}</div>`
  :`<h3>Суми и дати</h3><div class="card"><div class="kv">${kv('Капаро',d.deposit!=null?eur(d.deposit)+(d.deposit_at?` <small>${fd(d.deposit_at)}</small>`:''):'')}${kv('Предварителен договор',fd(d.prelim_at))}${kv('Нотариус',fd(d.notary_at))}${!d.deposit&&!d.prelim_at&&!d.notary_at?'<span>Дати</span><b class="s">още няма</b>':''}</div></div>`}
@@ -912,7 +922,7 @@ function dealCard(d){const {c,p,title}=dName(d),k=dCom(d),rent=p&&p.deal==='На
 const pct=x=>String(+x).replace('.',',')+'%';
 function dealForm(d){const n=!d.id,cs=(C.list||[]),ps=(P.list||[]).filter(p=>p.status!=='Архив'||p.id===d.property_id);
  const v=x=>x==null?'':esc(x);
- return `<button class="back" data-dback>← ${n?'Сделки':'Назад'}</button><h1 style="margin:6px 0 16px">${n?'Нова сделка':'Сделка'}</h1><form class="card ${d.property_id&&prop(d.property_id)&&prop(d.property_id).deal==='Наем'?'rentf':'salef'}" id="dfm" style="max-width:680px">
+ return `<button class="back" data-dback>${IC('back')}${n?'Сделки':'Назад'}</button><h1 style="margin:6px 0 16px">${n?'Нова сделка':'Сделка'}</h1><form class="card ${d.property_id&&prop(d.property_id)&&prop(d.property_id).deal==='Наем'?'rentf':'salef'}" id="dfm" style="max-width:680px">
  <label>Клиент<select id="d_client_id"><option value="">—</option>${cs.map(c=>`<option value="${c.id}" ${c.id===d.client_id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
  <label>Имот<select id="d_property_id"><option value="">—</option>${ps.map(p=>`<option value="${p.id}" ${p.id===d.property_id?'selected':''}>${esc(ptitle(p))} · ${esc(pprice(p))}</option>`).join('')}</select></label>
  <div class="grid2"><label>Договорена цена, €<input id="d_price" inputmode="numeric" value="${v(d.price)}" placeholder="152000"></label><label>Етап<select id="d_stage">${[...DS.slice(0,5),'Договор за наем','Комисиона получена','Провалена'].map(s=>`<option ${s===d.stage?'selected':''}>${s}</option>`).join('')}</select></label></div>
@@ -1012,7 +1022,7 @@ function dDocs(d){const c=d.client_id&&cli(d.client_id),p=d.property_id&&prop(d.
  const prop_=[['na','Нотариален акт на продавача'],['sk','Скица / схема'],['do','Данъчна оценка'],['te','Удостоверение за тежести']];if(new_)prop_.push(['a16','Акт 16']);
  return[['Имот',prop_],['Купувач',buyer],['Сделка',[['pc','Предварителен договор'],['dp','Разписка или превод за капарото'],['bf','Банково извлечение за парите'],['nd','Нов нотариален акт'],['rg','Вписване в Имотния регистър']]]]}
 function docsBox(d){const G=dDocs(d),dc=d.docs||{};const all=G.flatMap(g=>g[1]),done=all.filter(([k])=>dc[k]&&dc[k].ok).length;
- return `<h3>Документи · ${done} от ${all.length}</h3><div class="card">${G.map(([g,L])=>`<div class="cwl" style="margin:6px 0 4px">${g}</div>${L.map(([k,l])=>{const x=dc[k]||{};const fs=x.files||[];return `<div class="task dtask ${x.ok?'done':''}"><button class="box" data-ddoc="${k}" aria-label="Готово">${x.ok?'✓':''}</button><span class="tx">${esc(l)}${fs.length?`<br>${fs.map((pth,i)=>`<button type="button" class="link" data-dfopen="${esc(pth)}">📎 ${i+1}</button> <button type="button" class="x" data-dfdel="${esc(pth)}" data-k="${k}" aria-label="Махни файла" style="width:auto;padding:0 4px">×</button>`).join(' ')}`:''}</span><label class="sec dfup" title="Прикачи файл">+ файл<input type="file" data-dfile="${k}" accept="image/*,application/pdf" class="dfin"></label></div>`}).join('')}`).join('')}</div>`}
+ return `<h3>Документи · ${done} от ${all.length}</h3><div class="card">${G.map(([g,L])=>`<div class="cwl" style="margin:6px 0 4px">${g}</div>${L.map(([k,l])=>{const x=dc[k]||{};const fs=x.files||[];return `<div class="task dtask ${x.ok?'done':''}"><button class="box" data-ddoc="${k}" aria-label="Готово">${x.ok?ICM('check'):''}</button><span class="tx">${esc(l)}${fs.length?`<br>${fs.map((pth,i)=>`<button type="button" class="link" data-dfopen="${esc(pth)}">${IC('attach',16)}${i+1}</button> <button type="button" class="x" data-dfdel="${esc(pth)}" data-k="${k}" aria-label="Махни файла" style="width:auto;padding:0 4px">×</button>`).join(' ')}`:''}</span><label class="sec dfup" title="Прикачи файл">+ файл<input type="file" data-dfile="${k}" accept="image/*,application/pdf" class="dfin"></label></div>`}).join('')}`).join('')}</div>`}
 async function dDocsPatch(d,k,fn){const docs=JSON.parse(JSON.stringify(d.docs||{}));docs[k]=fn(docs[k]||{ok:false,files:[]});return dPatch(d,{docs})}
 document.addEventListener('click',async e=>{const t=e.target;let b;
  if(b=t.closest('[data-ddoc]')){const d=dealOf(DL.open);if(d)dDocsPatch(d,b.dataset.ddoc,x=>({...x,ok:!x.ok}));return}
@@ -1055,13 +1065,13 @@ const digitsP=x=>String(x||'').replace(/[^\d+]/g,'');
 const aboutTrOk=()=>!!(prof.about&&prof.about_tr&&prof.about_tr.src===prof.about);
 const aboutIn=lg=>aboutTrOk()&&prof.about_tr[lg]||prof.about||'';
 async function aboutTranslate(text){const {data:{session}}=await sb.auth.getSession();const r=await fetch(SB_URL+'/functions/v1/telegram',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({action:'translate_about',text})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}
-function brokerPreview(){const b=prof,ph=digitsP(b.phone),ms=[ph?['m-call','📞','Обади се']:null,b.wa?['m-wa','💬','WhatsApp']:null,b.viber?['m-vb','💬','Viber']:null,b.tg?['m-tg','✈','Telegram']:null,(b.email_pub||'')?['m-mail','✉','Email']:null].filter(Boolean);
+function brokerPreview(){const b=prof,ph=digitsP(b.phone),ms=[ph?['m-call',ICM('phone',18),'Обади се']:null,b.wa?['m-wa',ICM('chat',18),'WhatsApp']:null,b.viber?['m-vb',ICM('chat',18),'Viber']:null,b.tg?['m-tg',ICM('send',18),'Telegram']:null,(b.email_pub||'')?['m-mail',ICM('mail',18),'Email']:null].filter(Boolean);
  return `<div class="card bprev"><div class="bpt" data-noi18n><span class="bav" ${b.photo_path?`style="background-image:url('${esc(bpub(b.photo_path))}')"`:''}>${b.photo_path?'':esc(ini(b.full_name||'?'))}</span><div style="flex:1;min-width:0"><b>${esc(b.full_name||'')}</b><div class="s">${esc([b.agency,b.city].filter(Boolean).join(', '))}</div></div>${b.logo_path?`<img class="blg" src="${esc(bpub(b.logo_path))}" alt="">`:''}</div>
  ${(b.langs||[]).length?`<div class="bln">${b.langs.map(l=>`<b>${esc(l)}</b>`).join('')}</div>`:''}${b.about?`<div class="bab" data-noi18n>${esc(aboutIn(({ru:'ru',en:'en'})[window.OG_LANG]||'bg'))}</div>`:''}
- ${ms.length?`<div class="bms">${ms.map(([c,i,l])=>`<span class="${c}"><i>${i}</i>${l}</span>`).join('')}</div>`:''}<div class="s" style="margin-top:8px" data-noi18n>🕘 ${esc(hoursLine()||'—')}</div></div>`}
+ ${ms.length?`<div class="bms">${ms.map(([c,i,l])=>`<span class="${c}"><i>${i}</i>${l}</span>`).join('')}</div>`:''}<div class="s" style="margin-top:8px" data-noi18n>${IC('clock',16)} ${esc(hoursLine()||'—')}</div></div>`}
 function cardTab(){const n=pDone(),pc=Math.round(n/PCHK.length*100),miss=PCHK.filter(([k])=>!prof[k]);
  return `${pc<100?`<div class="card"><div class="prog"><div class="pbar"><i style="width:${pc}%"></i></div><b>${pc}%</b></div><div class="s" style="margin-top:6px">Попълненият профил получава повече обаждания от връзката на имота. Остава:</div><div class="todo">${miss.map(([,l])=>`<span>+ ${l}</span>`).join('')}</div></div>`:''}
- <div class="card"><div class="pwho"><label class="upav" title="Снимка"><span class="bav big" ${prof.photo_path?`style="background-image:url('${esc(bpub(prof.photo_path))}')"`:''}>${prof.photo_path?'':esc(ini(prof.full_name||'?'))}</span><i>📷</i><input type="file" accept="image/*" data-upl="photo" style="display:none"></label>
+ <div class="card"><div class="pwho"><label class="upav" title="Снимка"><span class="bav big" ${prof.photo_path?`style="background-image:url('${esc(bpub(prof.photo_path))}')"`:''}>${prof.photo_path?'':esc(ini(prof.full_name||'?'))}</span><i>${ICM('camera',15)}</i><input type="file" accept="image/*" data-upl="photo" style="display:none"></label>
   <label class="uplg">${prof.logo_path?`<img src="${esc(bpub(prof.logo_path))}" alt="">`:'<span>Лого на агенцията</span>'}<input type="file" accept="image/png,image/jpeg,image/webp" data-upl="logo" style="display:none"></label>
   <div class="s" style="flex:1">Снимката и логото се виждат от клиента на страницата на имота, в подборката и в PDF.${prof.photo_path||prof.logo_path?`<div style="margin-top:6px">${prof.photo_path?'<a href="#" data-uprm="photo">Махни снимката</a>':''}${prof.photo_path&&prof.logo_path?' · ':''}${prof.logo_path?'<a href="#" data-uprm="logo">Махни логото</a>':''}</div>`:''}</div></div></div>
  <form class="card" id="pe">
@@ -1078,11 +1088,11 @@ function cardTab(){const n=pDone(),pc=Math.round(n/PCHK.length*100),miss=PCHK.fi
   <h3>Накратко за вас</h3>
   <textarea id="e_about" maxlength="600" placeholder="Напр.: 12 години на пазара във Варна. Помагам на чужденци да купят без риск: проверка на документи, нотариус, ЛНЧ.">${esc(prof.about)}</textarea>
   <div class="s" style="margin:4px 0 8px">Пишете на удобния за вас език. При запазване ИИ го превежда на български, руски и английски, и клиентът вижда текста на своя език. Секретарят също го чете.</div>
-  ${prof.about?`<details class="abtr" ${ME.abOpen?'open':''}><summary>🌐 Преводи за клиентите${aboutTrOk()?'':' · ще се обновят при запазване'}</summary>
+  ${prof.about?`<details class="abtr" ${ME.abOpen?'open':''}><summary>${IC('globe',16)} Преводи за клиентите${aboutTrOk()?'':' · ще се обновят при запазване'}</summary>
    ${['bg','ru','en'].map(l=>`<label>${{bg:'Български',ru:'Руски',en:'Английски'}[l]}<textarea id="e_ab_${l}" maxlength="900" data-noi18n>${esc(aboutTrOk()?prof.about_tr[l]:'')}</textarea></label>`).join('')}
-   <button type="button" class="sec" data-abtr>🌐 Преведи отново</button></details>`:''}
+   <button type="button" class="sec" data-abtr>${IC('globe',16)}Преведи отново</button></details>`:''}
   <div style="height:12px"></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" id="e_save">Запази</button><button type="button" class="sec" data-bprev>👁 Как ви виждат клиентите</button></div><div class="msg" id="e_msg"></div></form>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" id="e_save">Запази</button><button type="button" class="sec" data-bprev>${IC('eye',16)}Как ви виждат клиентите</button></div><div class="msg" id="e_msg"></div></form>
  <h3>Вашата страница</h3><div class="card">${prof.handle?`<div class="s" style="margin:0 0 10px">Визитката и всички активни обяви на една страница. Сложете връзката в Instagram, Facebook, Viber или на визитката си.</div>
   <div class="row" style="gap:8px"><input readonly value="${esc(bpageUrl())}" data-noi18n style="flex:1;font-size:13px"><button class="sec" data-bcopy>Копирай</button></div><div class="s" style="margin-top:8px"><a href="${esc(bpageUrl())}" target="_blank" rel="noopener">Отвори страницата</a></div>`:'<div class="s">Изберете ник по-горе и запазете: ще получите своя страница ogledko.vercel.app/b/ник с визитката и всички обяви.</div>'}</div>
  ${ME.prev?`<h3>Как ви виждат клиентите</h3>${brokerPreview()}<div class="s">Така изглежда карта „Вашият брокер“ на страницата на имота и в подборката. Същите данни отиват на 4-та страница на PDF.</div>`:''}`}
@@ -1131,7 +1141,7 @@ function peersBox(){const r=PEER.res;
   <form class="row" id="peerf" style="gap:8px"><div class="nick" style="flex:1"><span>@</span><input id="peer_q" value="${esc(PEER.q)}" placeholder="ник" autocapitalize="off" autocomplete="off" spellcheck="false" data-noi18n></div><button class="sec">Намери</button></form>
   ${r===null?'':r.length?r.map(x=>{const ph=digitsP(x.phone),wa=digitsP(x.wa).replace(/^\+/,''),tg=String(x.tg||'').replace(/^@/,'');
    return `<div class="peer"><span class="bav" ${x.photo?`style="background-image:url('${esc(bpub(x.photo))}')"`:''}>${x.photo?'':esc(ini(x.name||'?'))}</span><div style="flex:1;min-width:0"><b data-noi18n>${esc(x.name||'')}</b> <a class="s" data-noi18n href="/b/${esc(x.handle)}/" target="_blank" rel="noopener">@${esc(x.handle)}</a><div class="s ell" data-noi18n>${esc([x.agency,x.city,(x.langs||[]).join(' ')].filter(Boolean).join(' · '))}</div>
-    <div class="pacts">${ph?`<a class="btn sec sm" href="tel:${esc(ph)}">📞</a>`:''}${wa?`<a class="btn sec sm" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`:''}${tg?`<a class="btn sec sm" href="https://t.me/${esc(tg)}" target="_blank" rel="noopener">Telegram</a>`:''}${x.same?'<span class="chip ok">в агенцията</span>':AG.st&&isLead()&&x.id!==user.id?((AG.st.invited||[]).some(i=>i.user_id===x.id)?'<span class="chip n">Поканен</span>':x.busy?'<span class="chip n">в друга агенция</span>':`<button class="sec sm" data-peerinv="${esc(x.id)}">Покани в агенцията</button>`):''}</div></div></div>`}).join(''):'<div class="s" style="margin-top:10px">Никого не намерихме с този ник.</div>'}</div>`}
+    <div class="pacts">${ph?`<a class="btn sec sm" href="tel:${esc(ph)}">${IC('phone',16)}</a>`:''}${wa?`<a class="btn sec sm" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`:''}${tg?`<a class="btn sec sm" href="https://t.me/${esc(tg)}" target="_blank" rel="noopener">Telegram</a>`:''}${x.same?'<span class="chip ok">в агенцията</span>':AG.st&&isLead()&&x.id!==user.id?((AG.st.invited||[]).some(i=>i.user_id===x.id)?'<span class="chip n">Поканен</span>':x.busy?'<span class="chip n">в друга агенция</span>':`<button class="sec sm" data-peerinv="${esc(x.id)}">Покани в агенцията</button>`):''}</div></div></div>`}).join(''):'<div class="s" style="margin-top:10px">Никого не намерихме с този ник.</div>'}</div>`}
 async function upBroker(kind,file){if(!file||!file.type.startsWith('image/'))return;const png=kind==='logo'&&file.type==='image/png';
  let blob;try{const img=await createImageBitmap(file);const max=kind==='photo'?640:400;let sx=0,sy=0,sw=img.width,sh=img.height;
   if(kind==='photo'){const m=Math.min(sw,sh);sx=(sw-m)/2;sy=(sh-m)/2;sw=sh=m}
@@ -1196,7 +1206,7 @@ async function meRender(){const m=$('main');
    <div class="s" style="margin-top:4px">${esc(ps.txt)}</div>
    <div class="kv" style="margin-top:12px"><span>Отговори на секретаря този месец</span><b>${ME.ai}</b><span>Имоти</span><b>${P.list.length}${ps.k==='free'?' от 10':''}</b><span>Клиенти</span><b>${C.list.length}</b></div></div>
   <h3>Планове</h3>
-  ${Object.keys(PAY).length?'':`<div class="card paysoon"><b>💳 Онлайн плащането идва скоро</b><div class="s" style="margin-top:4px">Дотогава всичко работи както сега, без карта. Ще ви пишем, когато плащането се включи.</div></div>`}
+  ${Object.keys(PAY).length?'':`<div class="card paysoon"><b>${IC('card',18)} Онлайн плащането идва скоро</b><div class="s" style="margin-top:4px">Дотогава всичко работи както сега, без карта. Ще ви пишем, когато плащането се включи.</div></div>`}
   <div class="plans">${PLANS.map(x=>`<div class="card plan ${x.k===ps.k?'on':''}"><b>${x.n}</b>${x.tag&&!prof.trial_ends_at?`<div><span class="chip">${x.tag}</span></div>`:''}<div class="price" style="margin:6px 0 8px">${x.p}<small style="font:500 13px Inter;color:var(--mute)"> ${x.per||'на месец'}</small></div><ul>${x.f.map(f=>`<li>${esc(f)}</li>`).join('')}</ul><div style="margin-top:12px">${btn(x)}</div></div>`).join('')}</div>
   <p class="s" style="margin-top:8px">Цените са без ДДС. ${Object.keys(PAY).length?'Плащане с карта през Stripe, фактура всеки месец. Можете да откажете по всяко време.':'Фактура всеки месец, отказ по всяко време.'}</p>
   <h3>Фактури</h3>
@@ -1259,7 +1269,7 @@ async function homeRender(){const m=$('main');
  const nlink=BOT&&st.notify_token?`https://t.me/${BOT}?start=n_${st.notify_token}`:'';
  const notif=st.notify_chat_id?`<div class="card"><div class="row"><b>Известия в Telegram</b><span class="chip ${st.notify_on?'ok':'n'}">${st.notify_on?'Включени':'Изключени'}</span></div><div class="s" style="margin:6px 0 10px">Нов клиент, разговор, който чака вас, записан оглед, и сводка всяка сутрин в ${String(st.digest_hour??8).padStart(2,'0')}:00.</div><button class="sec" data-ntoggle style="min-height:36px;padding:6px 12px">${st.notify_on?'Изключи':'Включи'}</button> <button class="link" data-nset style="margin-left:8px">Настройки</button></div>`
   :nlink?`<div class="card"><b>Известия в Telegram</b><div class="s" style="margin:6px 0 10px">Секретарят ще ви пише, когато клиент чака вас или е записан оглед, а всяка сутрин в 8:00 ще идва сводка за деня. Отворете връзката от телефона и натиснете „Старт“.</div><a class="btn pri" href="${nlink}" target="_blank" rel="noopener">Включи известия</a> <button class="sec" data-nrefresh style="min-height:36px;padding:6px 12px;margin-left:6px">Включих ги</button></div>`:'';
- const step=(done,txt,t,soon)=>`<div class="step ${done?'done':''}" ${t&&!done?`data-t="${t}" style="cursor:pointer"`:''}><span class="dot">${done?'✓':''}</span>${txt}${soon?'<span class="soon">скоро</span>':''}</div>`;
+ const step=(done,txt,t,soon)=>`<div class="step ${done?'done':''}" ${t&&!done?`data-t="${t}" style="cursor:pointer"`:''}><span class="dot">${done?ICM('check'):''}</span>${txt}${soon?'<span class="soon">скоро</span>':''}</div>`;
  m.innerHTML=`<h1>Здравейте, ${esc(prof.full_name.split(' ')[0])}</h1><p class="mute" style="margin:0 0 20px;text-transform:capitalize">${esc(dlong(now))}</p>
  ${joinCard()}${isLead()?scopeBar():''}
  ${wait.length?`<h3 style="margin-top:0">Чакат вас</h3>${wait.map(c=>`<div class="card shc" data-gocv="${c.id}" style="cursor:pointer"><div style="flex:1;min-width:0"><div class="t">${esc(c.title||'Клиент')}</div><div class="s">${esc(c.reason||'Секретарят предаде разговора на вас')}</div></div><span class="chip w">Чака вас</span></div>`).join('')}`:''}
@@ -1303,7 +1313,7 @@ const own=q=>{const u=scopeUid();return u&&isLead()?q.eq('owner_id',u):q};
 const pIn=p=>{const u=scopeUid();return !u||p.owner_id===u};
 const canEditP=p=>!p.owner_id||p.owner_id===user.id||isLead();
 const notMine=x=>AG.st&&x.owner_id&&x.owner_id!==user.id;
-const whoTag=x=>notMine(x)?`<span class="chip n agt">👤 ${esc(agName(x.owner_id))}</span>`:'';
+const whoTag=x=>notMine(x)?`<span class="chip n agt">${ICM('user',12)} ${esc(agName(x.owner_id))}</span>`:'';
 function scopeBar(){if(!agTeam())return '';
  const o=isLead()?[['me','Моите'],['all','Всички'],...AG.st.members.filter(x=>x.user_id!==user.id).map(x=>[x.user_id,x.name||x.email])]:[['me','Моите'],['all','На агенцията']];
  return `<div class="scope"><span class="s">${isLead()?'Показване':'Имоти'}</span><select data-scope>${o.map(([k,l])=>`<option value="${esc(k)}" ${AG.scope===k?'selected':''}>${esc(l)}</option>`).join('')}</select></div>`}
@@ -1384,7 +1394,7 @@ function statRender(){const m=$('main');
  const a=anData(),f=a.f,mx=Math.max(...a.months.map(x=>x.v),1),smax=Math.max(...a.srcs.map(s=>s.n),1);
  const sorted=o=>Object.entries(o).sort((x,y)=>y[1]-x[1]),tot=o=>Object.values(o).reduce((x,y)=>x+y,0);
  const best=a.srcs.find(s=>s.com>0)||a.srcs.find(s=>s.dl>0);
- m.innerHTML=`<button class="back" data-t="home">← Днес</button><h1 style="margin:6px 0 10px">Анализ</h1>${isLead()?scopeBar():''}
+ m.innerHTML=`<button class="back" data-t="home">${IC('back')}Днес</button><h1 style="margin:6px 0 10px">Анализ</h1>${isLead()?scopeBar():''}
  <div class="stages">${APER.map(([d,l])=>`<button class="${AN.per===d?'on':''}" data-aper="${d}">${l}</button>`).join('')}</div>
  <div class="dsum"><div class="card"><div class="s">Получена комисиона</div><b>${eur(a.got)}</b><div class="s"><span>Сделки:</span> ${a.paidN}</div></div><div class="card"><div class="s">Очаква се</div><b>${eur(a.exp)}</b><div class="s">${a.open} в процес</div></div>
  <div class="card"><div class="s">Нови клиенти</div><b>${f.n}</b></div><div class="card"><div class="s">Проведени огледи</div><b>${a.shows}</b></div></div>
@@ -1420,7 +1430,7 @@ async function loadShowings(){const {data,error}=await own(sb.from('showings').s
 const needData=()=>C.list===null||V.list===null||P.list===null||DL.list===null;
 async function ensureData(){const j=[];if(C.list===null)j.push(loadClients());if(V.list===null)j.push(loadShowings());if(P.list===null)j.push(loadProperties());if(DL.list===null)j.push(loadDeals());if(j.length)await Promise.all(j)}
 function shCard(v){const c=cli(v.client_id),st=ST[v.status];
- return `<div class="card shc ${v.status==='cancelled'?'off':''}" data-sh="${v.id}"><div class="tm">${hm(v.starts_at)}<small>${v.duration_min} мин</small></div><div class="mid"><div class="t">${esc(c.name)}${v.signed_at?' <span class="ok" title="Листът е подписан">✓</span>':''}</div><div class="s ell">${esc(v.place||c.interest||'Без адрес')}${v.outcome?' · '+esc(v.outcome):''}</div></div><span class="chip ${st[0]}">${st[1]}</span></div>`}
+ return `<div class="card shc ${v.status==='cancelled'?'off':''}" data-sh="${v.id}"><div class="tm">${hm(v.starts_at)}<small>${v.duration_min} мин</small></div><div class="mid"><div class="t">${esc(c.name)}${v.signed_at?' <span class="ok" title="Листът е подписан">'+ICM('check')+'</span>':''}</div><div class="s ell">${esc(v.place||c.interest||'Без адрес')}${v.outcome?' · '+esc(v.outcome):''}</div></div><span class="chip ${st[0]}">${st[1]}</span></div>`}
 function calWeek(){
  const days=[...Array(7)].map((_,i)=>{const d=new Date(V.week);d.setDate(d.getDate()+i);return d});
  const strip=`<div class="wk"><button class="nav" data-wk="-1" aria-label="Предишна седмица">‹</button><div class="days">${days.map(d=>{const n=V.list.filter(v=>sameDay(v.starts_at,d)&&v.status!=='cancelled').length;return `<button class="${sameDay(d,V.day)?'on':''} ${sameDay(d,new Date())?'today':''}" data-day="${d.getTime()}"><small>${d.toLocaleDateString(OG_LOC,{weekday:'short'})}</small><b>${d.getDate()}</b><i class="dt ${n?'':'no'}"></i></button>`}).join('')}</div><button class="nav" data-wk="1" aria-label="Следваща седмица">›</button></div>`;
@@ -1432,9 +1442,9 @@ function calWeek(){
  ${dv.length?dv.map(shCard).join(''):'<div class="card s" style="text-align:center;padding:14px">Няма огледи този ден.</div>'}
  <h3>Свободни часове</h3>${free.length?`<div class="slots">${free.map(h=>`<button class="slot" data-slot="${h}">${h}:00</button>`).join('')}</div>`:'<div class="s" style="margin:0 2px">Няма свободни часове.</div>'}`}
 function calPick(){const K=V.pick;const act=(C.list||[]).filter(c=>!['Сделка','Отказ'].includes(c.stage));
- if(!act.length)return `<button class="back" data-vback>← Огледи</button><div class="card empty"><b>Първо добавете клиент</b>Огледът се записва за конкретен клиент.<div style="margin-top:16px"><button class="pri" data-gonew>+ Добави клиент</button></div></div>`;
+ if(!act.length)return `<button class="back" data-vback>${IC('back')}Огледи</button><div class="card empty"><b>Първо добавете клиент</b>Огледът се записва за конкретен клиент.<div style="margin-top:16px"><button class="pri" data-gonew>+ Добави клиент</button></div></div>`;
  const sel=K.client||act[0].id;const P_sel=K.property!==undefined?K.property:(cli(sel).property_id||'');
- return `<button class="back" data-vback>← ${K.from==='cli'?'Клиент':K.from==='obj'?'Имот':'Огледи'}</button><h1 style="margin:6px 0 16px">Нов оглед</h1>
+ return `<button class="back" data-vback>${IC('back')}${K.from==='cli'?'Клиент':K.from==='obj'?'Имот':'Огледи'}</button><h1 style="margin:6px 0 16px">Нов оглед</h1>
  <form class="card" id="vf" style="max-width:620px">
   <label>Клиент<select id="v_client">${act.map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(c.name)}${c.interest?' · '+esc(c.interest):''}</option>`).join('')}</select></label>
   <div class="grid2"><label>Дата и час<input id="v_at" type="datetime-local" required value="${localInput(K.at)}"></label><label>Продължителност<select id="v_dur">${[30,45,60,90].map(m=>`<option value="${m}" ${m===45?'selected':''}>${m} мин</option>`).join('')}</select></label></div>
@@ -1444,7 +1454,7 @@ function calPick(){const K=V.pick;const act=(C.list||[]).filter(c=>!['Сделк
   <button class="pri" id="v_save">Запиши огледа</button><div class="msg" id="v_msg"></div>
  </form>`}
 function calCard(v){const c=cli(v.client_id),st=ST[v.status];const past=new Date(v.starts_at)<Date.now();
- return `<button class="back" data-vback>← Огледи</button>
+ return `<button class="back" data-vback>${IC('back')}Огледи</button>
  <div class="row" style="margin:6px 0 2px"><span class="t" style="font-size:19px;text-transform:capitalize">${esc(dlong(v.starts_at))}, ${hm(v.starts_at)}</span><span class="chip ${st[0]}">${st[1]}</span></div>
  <div class="s">${esc(v.place||'Без адрес')} · ${v.duration_min} мин</div>
  <div class="acts">${c.phone?`<a class="btn sec" href="${telHref(c.phone)}">Обади се</a><a class="btn sec" href="${waHref(c.phone)}" target="_blank" rel="noopener">WhatsApp</a>`:'<button class="sec" disabled>Обади се</button><button class="sec" disabled>WhatsApp</button>'}${v.place?`<a class="btn sec" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.place)}" target="_blank" rel="noopener">Маршрут</a>`:'<button class="sec" disabled>Маршрут</button>'}</div>
@@ -1453,12 +1463,12 @@ function calCard(v){const c=cli(v.client_id),st=ST[v.status];const past=new Date
  <h3>Статус</h3><div class="stages">${['planned','confirmed','cancelled'].map(k=>`<button class="${v.status===k?'on':''}" data-vst="${k}">${ST[k][1]}</button>`).join('')}</div>
  <div class="s" style="margin-top:8px">Скоро секретарят сам ще иска потвърждение от клиента и ще му напомня ден преди огледа.</div>
  ${v.note?`<h3>Бележка</h3><div class="card" style="white-space:pre-wrap">${esc(v.note)}</div>`:''}
- <h3>Лист за оглед</h3><div class="card">${v.signed_at?`<div class="t" style="color:var(--ok)">✓ Подписан ${esc(dshort(v.signed_at))}, ${hm(v.signed_at)}</div><div class="s sheet" style="margin-top:6px">${esc(v.sheet_text)}</div><img class="sigimg" src="${v.signature}" alt="Подпис на клиента"><button class="sec" style="margin-top:12px" data-print>Печат или PDF</button>`:`<div class="s" style="margin-bottom:10px">Клиентът се подписва с пръст на вашия телефон, че е видял имота чрез вас.</div><button class="pri" style="width:100%" data-sheet>Отвори листа за оглед</button>`}</div>
+ <h3>Лист за оглед</h3><div class="card">${v.signed_at?`<div class="t" style="color:var(--ok)">${ICM('check')} Подписан ${esc(dshort(v.signed_at))}, ${hm(v.signed_at)}</div><div class="s sheet" style="margin-top:6px">${esc(v.sheet_text)}</div><img class="sigimg" src="${v.signature}" alt="Подпис на клиента"><button class="sec" style="margin-top:12px" data-print>Печат или PDF</button>`:`<div class="s" style="margin-bottom:10px">Клиентът се подписва с пръст на вашия телефон, че е видял имота чрез вас.</div><button class="pri" style="width:100%" data-sheet>Отвори листа за оглед</button>`}</div>
  ${v.status!=='cancelled'?`<h3>Резултат от огледа · обновява клиента</h3><div class="stages">${['Хареса','Мисли','Не става'].map(x=>`<button class="${v.outcome===x?'on':''}" data-out="${x}">${x}</button>`).join('')}</div>${v.outcome?`<div class="s" style="margin-top:8px">${v.outcome==='Хареса'?'Клиентът е преместен в етап „Преговори“.':v.outcome==='Мисли'?'Добавена е задача „Да се обадя след 2 дни“.':'Клиентът е върнат в етап „Квалифициран“, за да му предложите други имоти.'}</div>`:past?'':'<div class="s" style="margin-top:8px">Отбележете след огледа.</div>'}`:''}
  <p style="margin-top:20px"><button class="danger" data-vdel>Изтрий огледа</button></p>`}
 function sheetText(v){const c=cli(v.client_id);const ag=prof.agency?`, агенция „${prof.agency}“`:'';
  return `Аз, ${c.name}, на ${dlongBG(v.starts_at)} в ${hmBG(v.starts_at)} ч. огледах имота „${[v.property_id&&prop(v.property_id)?ptitle(prop(v.property_id)):'',v.place].filter(Boolean).join(', ')||'—'}“, представен от брокера ${prof.full_name}${ag}. Задължавам се да водя преговорите за този имот чрез брокера.`}
-function calSheet(v){return `<button class="back" data-sheetback>← Оглед</button><h1 style="margin:6px 0 14px">Лист за оглед</h1>
+function calSheet(v){return `<button class="back" data-sheetback>${IC('back')}Оглед</button><h1 style="margin:6px 0 14px">Лист за оглед</h1>
  <div class="card sheet" data-noi18n>${esc(sheetText(v))}</div><h3>Подпис на клиента</h3><canvas id="sig"></canvas>
  <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:10px"><button class="sec" data-clr>Изчисти</button><button class="pri" data-sign>Подпиши</button></div>
  <div class="s" style="margin-top:8px">Подписът се пази в огледа. После можете да го разпечатате или запазите като PDF.</div>`}
@@ -1548,12 +1558,12 @@ function cliList(){
  <input class="search" id="cq" placeholder="Търсене по име, телефон или имот" value="${esc(C.q)}" style="width:100%">
  <div id="cl">${L.length?L.map(cliRow).join(''):'<div class="empty">Никого не намерихме. Опитайте друг етап или име.</div>'}</div>`}
 function cliCard(c){const tk=C.tasks[c.id]||[];
- return `<button class="back" data-cback>← Клиенти</button>
+ return `<button class="back" data-cback>${IC('back')}Клиенти</button>
  <div class="row" style="margin:6px 0 4px"><div class="row" style="justify-content:flex-start"><div class="av" style="width:48px;height:48px;font-size:16px">${esc(ini(c.name))}</div><div><div class="t" style="font-size:19px">${esc(c.name)}</div><div class="s">${esc(c.phone||'няма телефон')}${c.email?' · '+esc(c.email):''}</div></div></div>${c.hot?'<span class="tag">Горещ</span>':''}</div>
  <div class="acts">${c.phone?`<a class="btn sec" href="${telHref(c.phone)}">Обади се</a><a class="btn sec" href="${waHref(c.phone)}" target="_blank" rel="noopener">WhatsApp</a>`:'<button class="sec" disabled>Обади се</button><button class="sec" disabled>WhatsApp</button>'}<button class="sec" data-cedit>Редактирай</button></div>
  <h3>Етап</h3><div class="stages">${STAGES.map(st=>`<button class="${c.stage===st?'on':''}" data-st="${st}">${st}</button>`).join('')}</div>
  ${cOwnBox(c)}
- <h3>Какво търси</h3>${c.property_id&&prop(c.property_id)?`<div class="card lead" data-goprop="${c.property_id}" style="margin:0 0 8px"><div class="av" style="border-radius:10px;${prop(c.property_id).photos[0]?`background:center/cover url('${esc(purl(prop(c.property_id).photos[0]))}')`:''}"></div><div style="flex:1"><div class="t">${esc(ptitle(prop(c.property_id)))}</div><div class="s">${esc(pprice(prop(c.property_id)))}</div></div><span class="s">›</span></div>${prop(c.property_id).share_token?`<button class="sec" style="width:100%;margin:0 0 8px" data-clink="${c.id}">🔗 Изпрати жива връзка на ${esc(c.name.split(' ')[0])}</button>`:''}`:''}${selBox(c)}<div class="card">${wantSummary(c)?wantSummary(c)+'<div style="height:10px"></div>':''}<div class="kv">${c.interest?`<span>Търси</span><b>${esc(c.interest)}</b>`:''}<span>Бюджет</span><b>${esc(c.budget||'—')}</b><span>Плащане</span><b>${esc(c.payment||'—')}</b><span>Срокове</span><b>${esc(c.timing||'—')}</b>${c.move_in?`<span>Нанасяне</span><b>${fd(c.move_in)}</b>`:''}<span>Език</span><b>${esc(c.lang||'—')}</b><span>Източник</span><b>${esc(c.source||'—')}</b></div></div>
+ <h3>Какво търси</h3>${c.property_id&&prop(c.property_id)?`<div class="card lead" data-goprop="${c.property_id}" style="margin:0 0 8px"><div class="av" style="border-radius:10px;${prop(c.property_id).photos[0]?`background:center/cover url('${esc(purl(prop(c.property_id).photos[0]))}')`:''}"></div><div style="flex:1"><div class="t">${esc(ptitle(prop(c.property_id)))}</div><div class="s">${esc(pprice(prop(c.property_id)))}</div></div><span class="s">›</span></div>${prop(c.property_id).share_token?`<button class="sec" style="width:100%;margin:0 0 8px" data-clink="${c.id}">${IC('link',16)}Изпрати жива връзка на ${esc(c.name.split(' ')[0])}</button>`:''}`:''}${selBox(c)}<div class="card">${wantSummary(c)?wantSummary(c)+'<div style="height:10px"></div>':''}<div class="kv">${c.interest?`<span>Търси</span><b>${esc(c.interest)}</b>`:''}<span>Бюджет</span><b>${esc(c.budget||'—')}</b><span>Плащане</span><b>${esc(c.payment||'—')}</b><span>Срокове</span><b>${esc(c.timing||'—')}</b>${c.move_in?`<span>Нанасяне</span><b>${fd(c.move_in)}</b>`:''}<span>Език</span><b>${esc(c.lang||'—')}</b><span>Източник</span><b>${esc(c.source||'—')}</b></div></div>
  ${fgBox(c)}
  ${matchBox(c)}
  ${dealsBox((DL.list||[]).filter(d=>d.client_id===c.id),c.id,c.property_id||'')}
@@ -1563,7 +1573,7 @@ function cliCard(c){const tk=C.tasks[c.id]||[];
  <h3>Разговор със секретаря</h3><div class="card s">Тук ще е историята на разговора, когато секретарят започне да води клиентите.<span class="soon">скоро</span></div>
  <p style="margin-top:20px"><button class="danger" data-cdel>Изтрий клиента</button></p>`}
 function cliForm(c){c=c||{};const opt=(v,list)=>list.map(o=>`<option value="${o}" ${o===v?'selected':''}>${o}</option>`).join('');
- return `<button class="back" data-cback>← ${c.id?'Назад':'Клиенти'}</button><h1 style="margin:6px 0 16px">${c.id?'Редактиране':'Нов клиент'}</h1>
+ return `<button class="back" data-cback>${IC('back')}${c.id?'Назад':'Клиенти'}</button><h1 style="margin:6px 0 16px">${c.id?'Редактиране':'Нов клиент'}</h1>
  <form class="card" id="cf" style="max-width:620px">
   <label>Име*<input id="c_name" required maxlength="120" value="${esc(c.name)}" placeholder="Георги Иванов"></label>
   <div class="grid2"><label>Телефон<input id="c_phone" inputmode="tel" value="${esc(c.phone)}" placeholder="+359 88 …"></label><label>Имейл<input id="c_email" type="email" value="${esc(c.email)}"></label></div>
@@ -1586,16 +1596,16 @@ const atHour=(days,h)=>{const d=new Date();d.setDate(d.getDate()+days);d.setHour
 function dueFor(k){if(k==='today'){const d=new Date();d.setMinutes(0,0,0);d.setHours(d.getHours()+2);return d.getHours()>=20||d.getDate()!==new Date().getDate()?atHour(1,10):d}
  if(k==='tom')return atHour(1,10);if(k==='3d')return atHour(3,10);if(k==='at'&&TK.at)return new Date(TK.at);return null}
 const taskKind=t=>/обад|звън|позвън|call|позвон/i.test(t)?'call':/изпрат|прат|send|отправ/i.test(t)?'send':/документ|договор|нотари|акт|пълномощ|скица/i.test(t)?'docs':/оглед|показ/i.test(t)?'showing':'other';
-const KICON={call:'📞',send:'📤',showing:'🏠',docs:'📄',other:''};
+const KICON={call:IC('phone',16,{mono:1}),send:IC('share',16,{mono:1}),showing:IC('cal',16,{mono:1}),docs:IC('doc',16,{mono:1}),other:''};
 const isLate=t=>!t.done&&t.due_at&&new Date(t.due_at)<Date.now();
 function dueLabel(t){if(!t.due_at||t.done)return '';const d=new Date(t.due_at),n=new Date(),hmv=hm(d);
  const day=sameDay(d,n)?'днес':sameDay(d,new Date(+n+864e5))?'утре':sameDay(d,new Date(+n-864e5))?'вчера':d.toLocaleDateString(OG_LOC,{weekday:'short',day:'numeric',month:'numeric'});
  return `<span class="due ${isLate(t)?'late':sameDay(d,n)?'today':''}">${day} ${hmv}</span>`}
 const taskSort=(a,b)=>(a.done-b.done)||((a.due_at?0:1)-(b.due_at?0:1))||(new Date(a.due_at||a.created_at)-new Date(b.due_at||b.created_at));
-function taskRow(t,withClient){return `<div class="task ${t.done?'done':''} ${isLate(t)?'late':''}"><button class="box" ${withClient?'data-tkh':'data-tk'}="${t.id}" aria-label="Готово">${t.done?'✓':''}</button><span class="tx" ${withClient?`data-gocli="${t.client_id}"`:`data-tk="${t.id}"`}>${KICON[t.kind]||''} ${esc(t.text)}${withClient?`<br><span class="s">${esc(cli(t.client_id).name)}</span>`:''}</span>${dueLabel(t)}${!t.done&&t.due_at&&new Date(t.due_at)<atHour(1,0)?`<button class="x snz" data-tsnz="${t.id}" title="Отложи за утре" aria-label="Отложи за утре">↷</button>`:''}${withClient?'':`<button class="x" data-tdel="${t.id}" aria-label="Изтрий">×</button>`}</div>`}
+function taskRow(t,withClient){return `<div class="task ${t.done?'done':''} ${isLate(t)?'late':''}"><button class="box" ${withClient?'data-tkh':'data-tk'}="${t.id}" aria-label="Готово">${t.done?ICM('check'):''}</button><span class="tx" ${withClient?`data-gocli="${t.client_id}"`:`data-tk="${t.id}"`}>${KICON[t.kind]||''} ${esc(t.text)}${withClient?`<br><span class="s">${esc(cli(t.client_id).name)}</span>`:''}</span>${dueLabel(t)}${!t.done&&t.due_at&&new Date(t.due_at)<atHour(1,0)?`<button class="x snz" data-tsnz="${t.id}" title="Отложи за утре" aria-label="Отложи за утре">${IC('next',16)}</button>`:''}${withClient?'':`<button class="x" data-tdel="${t.id}" aria-label="Изтрий">×</button>`}</div>`}
 function taskForm(){const ch=(k,l)=>`<button type="button" class="${TK.due===k?'on':''}" data-tdue="${k}">${l}</button>`;
  return `<form class="add" id="addt"><input id="tt" placeholder="Нова задача, напр. „Обади се за офертата“" maxlength="200"><button class="pri">+</button></form>
- <div class="tdue">${ch('','Без срок')}${ch('today','Днес')}${ch('tom','Утре')}${ch('3d','След 3 дни')}<label class="${TK.due==='at'?'on':''}">📅<input type="datetime-local" id="tdt" value="${TK.at}"></label></div>
+ <div class="tdue">${ch('','Без срок')}${ch('today','Днес')}${ch('tom','Утре')}${ch('3d','След 3 дни')}<label class="${TK.due==='at'?'on':''}">${IC('date',16)}<input type="datetime-local" id="tdt" value="${TK.at}"></label></div>
  ${TK.due?`<div class="s" style="margin-top:6px">Напомняне в Telegram: ${esc(dshort(dueFor(TK.due)||new Date()))}, ${hm(dueFor(TK.due)||new Date())}</div>`:''}`}
 async function taskAdd(cid,text,due,extra={}){const {data,error}=await sb.from('client_tasks').insert({client_id:cid,text,due_at:due?due.toISOString():null,kind:taskKind(text),...extra}).select().single();
  if(error){toast('Грешка: '+error.message);return null}(C.tasks[cid]=C.tasks[cid]||[]).push(data);return data}
@@ -1720,7 +1730,7 @@ function selBox(c){const list=SL.by[c.id];if(list===undefined){SL.by[c.id]=null;
  ${open?`<div class="s" style="margin:4px 0 8px">Изберете имотите. Клиентът получава една връзка с всички тях и сам се записва за оглед.</div>
   <div class="selp">${act.map(p=>`<label class="selc ${SL.pick.includes(p.id)?'on':''}"><input type="checkbox" data-selpick="${p.id}" ${SL.pick.includes(p.id)?'checked':''}><span class="av" style="border-radius:8px;${p.photos[0]?`background:center/cover url('${esc(purl(p.photos[0]))}')`:''}"></span><span style="flex:1;min-width:0"><b>${esc(ptitle(p))}</b><br><span class="s">${esc(pprice(p))}${p.code?' · '+esc(p.code):''}</span></span></label>`).join('')}</div>
   <div style="display:flex;gap:8px;margin-top:10px"><button class="pri" data-selmake="${c.id}" ${SL.pick.length?'':'disabled'}>Създай (${SL.pick.length})</button><button class="sec" data-selcancel>Отказ</button></div>`
- :(list&&list.length?list.map(s=>`<div class="selr"><div style="flex:1;min-width:0"><div class="t">${s.property_ids.length} ${s.property_ids.length===1?'имот':'имота'} · ${esc(new Date(s.created_at).toLocaleDateString(OG_LOC,{day:'numeric',month:'short'}))}</div><div class="s">${s.opens?`👀 ${s.opens} отв.`:'Още не е отворена'}</div></div><button class="sec" data-selsend="${s.id}" style="min-height:36px;padding:6px 12px">Изпрати</button></div>`).join(''):`<div class="s" style="margin-top:4px">${act.length?'Изпратете няколко подходящи имота с една връзка.':'Добавете активни имоти, за да направите подборка.'}</div>`)}</div>`}
+ :(list&&list.length?list.map(s=>`<div class="selr"><div style="flex:1;min-width:0"><div class="t">${s.property_ids.length} ${s.property_ids.length===1?'имот':'имота'} · ${esc(new Date(s.created_at).toLocaleDateString(OG_LOC,{day:'numeric',month:'short'}))}</div><div class="s">${s.opens?`${IC('eye',14)} ${s.opens} отв.`:'Още не е отворена'}</div></div><button class="sec" data-selsend="${s.id}" style="min-height:36px;padding:6px 12px">Изпрати</button></div>`).join(''):`<div class="s" style="margin-top:4px">${act.length?'Изпратете няколко подходящи имота с една връзка.':'Добавете активни имоти, за да направите подборка.'}</div>`)}</div>`}
 document.addEventListener('change',e=>{const b=e.target.closest('[data-selpick]');if(!b)return;const id=b.dataset.selpick;SL.pick=b.checked?[...SL.pick,id]:SL.pick.filter(x=>x!==id);cliRender()});
 document.addEventListener('click',async e=>{if(tab!=='cli')return;const t=e.target;let b;
  if(b=t.closest('[data-selnew]')){const c=C.list.find(x=>x.id===b.dataset.selnew);SL.open=c.id;SL.pick=c.property_id&&prop(c.property_id)?[c.property_id]:[];cliRender();return}
@@ -1756,7 +1766,7 @@ async function admRender(){const m=$('main');
  const pay=L.filter(r=>!r.is_admin&&r.plan!=='free'&&r.paid_until&&+new Date(r.paid_until)>now).length;
  const trial=L.filter(r=>r.trial_ends_at&&+new Date(r.trial_ends_at)>now&&!(r.paid_until&&+new Date(r.paid_until)>now)).length;
  const rep=L.reduce((a,r)=>a+Number(r.ai_replies_month||0),0),cost=L.reduce((a,r)=>a+Number(r.ai_cost_month||0),0);
- m.innerHTML=`<button class="back" data-t="me">← Профил</button><div class="bar"><h1 style="margin:6px 0 0">Админ панел</h1><button class="sec" data-admre>Обнови</button></div>
+ m.innerHTML=`<button class="back" data-t="me">${IC('back')}Профил</button><div class="bar"><h1 style="margin:6px 0 0">Админ панел</h1><button class="sec" data-admre>Обнови</button></div>
  ${ADM.err?`<div class="msg err">Грешка: ${esc(ADM.err)}</div>`:''}
  <div class="grid2" style="margin:14px 0">${[['Брокери',L.length],['Плащащи',pay],['На пробен период',trial],['Отговори на секретаря този месец',rep],['Разходи за ИИ този месец','$'+cost.toFixed(2)],['Средно на отговор',rep?'$'+(cost/rep).toFixed(4):'—']].map(([l,v])=>`<div class="card" style="margin:0"><div class="s">${l}</div><b style="font:700 22px 'Space Grotesk'">${v}</b></div>`).join('')}</div>
  <input id="adm_q" placeholder="Търсене по име, имейл, агенция или град" value="${esc(ADM.q)}" style="margin-bottom:12px">

@@ -4,6 +4,7 @@
 // Needs window.OGAPP (bridge from app/index.html). Static UI text is Bulgarian and goes through OG_T (dictionary in i18n.js).
 (function () {
   const T = s => (window.OG_T ? OG_T(s) : s);
+  const HI = (n, z = 18, mono) => (window.OGI ? OGI.svg(n, { size: z, mono }) : ''); // иконки «Шев» (assets/og-icons.js)
   const LG = () => window.OG_LANG || 'bg';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const A = () => window.OGAPP;
@@ -166,13 +167,13 @@
 <div class="pick"><div class="oghband"></div><h2>${T('Кой ще е вашият помощник?')}</h2>
 <div style="color:var(--mute);font-size:13.5px">${T('Подсказва къде какво има в Огледко и върши рутината вместо вас. Двамата могат едно и също, изберете с кого ви е по-приятно.')}</div>
 ${pickHtml(false)}
-<div class="can"><i>🧭</i><span>${T('Показва къде е бутонът и води стъпка по стъпка')}</span><i>⚡</i><span>${T('Добавя клиент, оглед или задача, ако помолите')}</span><i>☀️</i><span>${T('Сутрин подсказва какво е важно днес')}</span><i>🔒</i><span>${T('Преди всяко действие пита „Да?“')}</span></div>
+<div class="can"><i>${HI('guide')}</i><span>${T('Показва къде е бутонът и води стъпка по стъпка')}</span><i>${HI('bolt')}</i><span>${T('Добавя клиент, оглед или задача, ако помолите')}</span><i>${HI('sun')}</i><span>${T('Сутрин подсказва какво е важно днес')}</span><i>${HI('lock')}</i><span>${T('Преди всяко действие пита „Да?“')}</span></div>
 <button class="b pri go" data-hgo>${T(k === 'f' ? 'Избери Рада' : 'Избери Радо')}</button>
 <div style="text-align:center;font-size:12.5px;color:var(--mute);margin-top:8px">${T('Можете да смените в Профил → Акаунт')}</div></div>`;
       return;
     }
     const msgs = S.msgs.length ? S.msgs : [{ role: 'ai', text: greet(), local: 1 }];
-    p.innerHTML = `<div class="hd">${avatar(k)}<div><div class="n">${esc(nm(k))}</div><div class="on">● ${T(PUB() ? 'консултант на Огледко' : 'помощник в Огледко')}</div></div><div class="sp"></div>
+    p.innerHTML = `<div class="hd">${avatar(k)}<div><div class="n">${esc(nm(k))}</div><div class="on">${HI('dot',10,1)} ${T(PUB() ? 'консултант на Огледко' : 'помощник в Огледко')}</div></div><div class="sp"></div>
 <button class="ib" data-hsw title="${T(k === 'f' ? 'Смени на Радо' : 'Смени на Рада')}" aria-label="${T(k === 'f' ? 'Смени на Радо' : 'Смени на Рада')}">${ICON.sw}</button>
 <button class="ib" data-hclr title="${T('Изчисти разговора')}" aria-label="${T('Изчисти разговора')}">${ICON.clr}</button>
 <button class="ib" data-hx aria-label="${T('Затвори')}">${ICON.x}</button></div>
@@ -180,8 +181,8 @@ ${ctxLabel()}
 <div class="ms" aria-live="polite">${msgs.map((m, i) => msgHtml(m, i)).join('')}${S.busy ? `<div class="m ai typing">${esc(nm(k))} ${T('пише…')}</div>` : ''}</div>
 ${S.msgs.length < 2 && !S.busy && !S.rec ? `<div class="sug">${(PUB() ? SUG_PUB : SUG).map(s => `<button type="button" data-hsug>${T(s)}</button>`).join('')}</div>` : ''}
 ${S.rec ? voiceBar() : `<form id="oghf"><textarea rows="1" placeholder="${esc(nmAsk(k))}…" aria-label="${T('Съобщение')}"></textarea>
-${SR ? `<button type="button" class="rb mic" data-hmic aria-label="${T('Гласово съобщение')}" title="${T('Натиснете или задръжте, за да говорите')}">🎤</button>` : ''}
-<button class="rb snd" ${S.busy ? 'disabled' : ''} aria-label="${T('Изпрати')}">➤</button></form>`}`;
+${SR ? `<button type="button" class="rb mic" data-hmic aria-label="${T('Гласово съобщение')}" title="${T('Натиснете или задръжте, за да говорите')}">${HI('mic',20,1)}</button>` : ''}
+<button class="rb snd" ${S.busy ? 'disabled' : ''} aria-label="${T('Изпрати')}">${HI('send',20,1)}</button></form>`}`;
     const ms = p.querySelector('.ms'); ms.scrollTop = ms.scrollHeight;
   }
 
@@ -205,12 +206,12 @@ ${SR ? `<button type="button" class="rb mic" data-hmic aria-label="${T('Глас
     }).join('');
   }
   function msgHtml(m, i) {
-    if (m.role === 'me') return `<div class="m me">${m.voice ? '<span class="vic">🎤</span>' : ''}${esc(m.text)}</div>`;
-    let h = `<div class="m ai">${rich(m.text)}${m.cta && CTA[m.cta] ? `<div><button type="button" class="show" data-hcta="${m.cta}">${T(CTA[m.cta][0])}</button></div>` : ''}${m.steps && m.steps.length ? `<div><button type="button" class="show" data-hshow="${i}">👉 ${T('Покажи на екрана')}</button></div>` : ''}</div>`;
+    if (m.role === 'me') return `<div class="m me">${m.voice ? '<span class="vic">'+HI('mic',14,1)+'</span>' : ''}${esc(m.text)}</div>`;
+    let h = `<div class="m ai">${rich(m.text)}${m.cta && CTA[m.cta] ? `<div><button type="button" class="show" data-hcta="${m.cta}">${T(CTA[m.cta][0])}</button></div>` : ''}${m.steps && m.steps.length ? `<div><button type="button" class="show" data-hshow="${i}">${HI('next',16)} ${T('Покажи на екрана')}</button></div>` : ''}</div>`;
     const a = m.action;
     if (a && a.type && a.type !== 'none') {
       const rows = actRows(a).map(([k, v]) => `<span>${T(k)}</span><b>${esc(v)}</b>`).join('');
-      h += `<div class="act${m.done ? ' done' : ''}"><div class="t">${T(ATITLE[a.type])}</div><div class="kv">${rows}</div>${m.done === 'yes' ? `<div class="bt"><span class="res">✓ ${T('Готово')}</span>${m.ref ? `<button type="button" class="b sec" data-hopen="${i}">${T('Отвори')}</button>` : ''}</div>` : m.done === 'no' ? `<div class="res no">${T('Отказано')}</div>` : `<div class="bt"><button type="button" class="b pri" data-hyes="${i}">${T('Да, направи го')}</button><button type="button" class="b sec" data-hno="${i}">${T('Не')}</button></div>`}</div>`;
+      h += `<div class="act${m.done ? ' done' : ''}"><div class="t">${T(ATITLE[a.type])}</div><div class="kv">${rows}</div>${m.done === 'yes' ? `<div class="bt"><span class="res">${HI('check',14,1)} ${T('Готово')}</span>${m.ref ? `<button type="button" class="b sec" data-hopen="${i}">${T('Отвори')}</button>` : ''}</div>` : m.done === 'no' ? `<div class="res no">${T('Отказано')}</div>` : `<div class="bt"><button type="button" class="b pri" data-hyes="${i}">${T('Да, направи го')}</button><button type="button" class="b sec" data-hno="${i}">${T('Не')}</button></div>`}</div>`;
     }
     return h;
   }
@@ -316,10 +317,10 @@ ${SR ? `<button type="button" class="rb mic" data-hmic aria-label="${T('Глас
   function voiceBar() {
     const sec = Math.floor((Date.now() - V.t0) / 1000), tm = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
     const txt = (V.fin + ' ' + V.tmp).trim();
-    return `<div class="vbar"><button type="button" class="rb vx" data-hvx aria-label="${T('Откажи')}">✕</button>
+    return `<div class="vbar"><button type="button" class="rb vx" data-hvx aria-label="${T('Откажи')}">${HI('close',18,1)}</button>
 <div class="vmid"><div class="vt"><i></i><span class="vtm">${tm}</span><span class="vw">${Array.from({ length: 18 }, (_, k) => `<b style="animation-delay:-${((k * 0.37) % 1).toFixed(2)}s"></b>`).join('')}</span></div>
 <div class="vtx${txt ? ' on' : ''}">${esc(tail(txt) || T(V.hold ? 'Говорете… пуснете, за да изпратите' : 'Говорете…'))}</div></div>
-<button type="button" class="rb snd" data-hvs aria-label="${T('Изпрати')}">➤</button></div>`;
+<button type="button" class="rb snd" data-hvs aria-label="${T('Изпрати')}">${HI('send',20,1)}</button></div>`;
   }
   const tail = t => (t.length > 34 ? '…' + t.slice(-33) : t);
   function vRefresh() {
@@ -352,7 +353,7 @@ ${SR ? `<button type="button" class="rb mic" data-hmic aria-label="${T('Глас
     const s = app.todaySummary(); if (!s) return;
     try { localStorage.setItem(k, d); } catch (_) {}
     const t = document.createElement('div'); t.id = 'ogh-tip'; t.setAttribute('data-noi18n', '');
-    t.innerHTML = `<b>${T(pk() === 'f' ? 'Здравейте, аз съм Рада!' : 'Здравейте, аз съм Радо!')}</b>${esc(s)}<button class="x" type="button" aria-label="${T('Затвори')}">✕</button>`;
+    t.innerHTML = `<b>${T(pk() === 'f' ? 'Здравейте, аз съм Рада!' : 'Здравейте, аз съм Радо!')}</b>${esc(s)}<button class="x" type="button" aria-label="${T('Затвори')}">${HI('close',16,1)}</button>`;
     t.onclick = e => { if (e.target.closest('.x')) { hideTip(); return; } open(); if (persona()) ask(T('Какво да направя днес?')); };
     document.body.appendChild(t); setTimeout(hideTip, 12000);
   }
@@ -394,7 +395,7 @@ ${SR ? `<button type="button" class="rb mic" data-hmic aria-label="${T('Глас
     setTimeout(() => {
       if (S.open || document.getElementById('ogh-tip')) return;
       const t = document.createElement('div'); t.id = 'ogh-tip'; t.setAttribute('data-noi18n', '');
-      t.innerHTML = `<b>${T(pk() === 'f' ? 'Здравейте, аз съм Рада!' : 'Здравейте, аз съм Радо!')}</b>${T('Да ви покажа как Огледко отговаря на клиентите вместо вас?')}<button class="x" type="button" aria-label="${T('Затвори')}">✕</button>`;
+      t.innerHTML = `<b>${T(pk() === 'f' ? 'Здравейте, аз съм Рада!' : 'Здравейте, аз съм Радо!')}</b>${T('Да ви покажа как Огледко отговаря на клиентите вместо вас?')}<button class="x" type="button" aria-label="${T('Затвори')}">${HI('close',16,1)}</button>`;
       t.onclick = e => { if (e.target.closest('.x')) { hideTip(); return; } open(); };
       document.body.appendChild(t); setTimeout(hideTip, 15000);
     }, 9000);

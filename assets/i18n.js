@@ -588,9 +588,14 @@
     [/^🔗 Изпрати жива връзка на (.+)$/, m => '🔗 Отправить живую ссылку: ' + m[1], m => '🔗 Send live link to ' + m[1]],
     [/^Създай \((\d+)\)$/, m => `Создать (${m[1]})`, m => `Create (${m[1]})`],
     [/^(\d+) имота? · (.+)$/, m => `Объектов: ${m[1]} · ${m[2]}`, m => `${m[1]} propert${m[1] === '1' ? 'y' : 'ies'} · ${m[2]}`],
+    [/^Изпрати жива връзка на (.+)$/, m => 'Отправить живую ссылку: ' + m[1], m => 'Send live link to ' + m[1]],
+    [/^(\d+) отв\.$/, m => `открыта ${m[1]} раз`, m => `opened ${m[1]}×`],
     [/^👀 (\d+) отв\.$/, m => `👀 открыта ${m[1]} раз`, m => `👀 opened ${m[1]}×`],
     [/^днес (\d\d:\d\d)$/, m => 'сегодня ' + m[1], m => 'today ' + m[1]],
   ];
+  // Иконки «Шев» заменили эмодзи в разметке: ключи вида «🌐 Текст» / «Текст ✓» работают и без значка
+  { const EMO = /^(?:\p{Extended_Pictographic}|[\u2190-\u21FF\u2700-\u27BF\u2600-\u26FF])\uFE0F?\s+|\s+(?:\p{Extended_Pictographic}|[\u2700-\u27BF])\uFE0F?$/gu;
+    for (const k of Object.keys(D)) { const k2 = k.replace(EMO, ''); if (k2 !== k && k2 && !D[k2]) D[k2] = D[k].map(v => String(v).replace(EMO, '')); } }
   let L = 'bg';
   try { L = localStorage.getItem('ogledko-lang') || (navigator.language || '').slice(0, 2); } catch (_) {}
   if (!['bg', 'ru', 'en'].includes(L)) L = 'bg';

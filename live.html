@@ -10,6 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
+<link rel="stylesheet" href="/assets/og-stitch.css?v=1">
+<script src="/assets/og-icons.js?v=1"></script>
 <style>
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--font-text);-webkit-font-smoothing:antialiased}
@@ -138,6 +140,7 @@ const T={
 const V={ru:{'Апартамент':'Квартира','Къща':'Дом','Мезонет':'Мезонет','Студио':'Студия','Офис':'Офис','Магазин':'Магазин','Парцел':'Участок','Гараж':'Гараж','Тухла':'Кирпич','Панел':'Панель','ЕПК':'ЕПК (монолит)','ПК':'Монолит','Гредоред':'Деревянные перекрытия','Обзаведен':'С мебелью','Необзаведен':'Без мебели','Частично обзаведен':'Частично с мебелью'},
  en:{'Апартамент':'Apartment','Къща':'House','Мезонет':'Maisonette','Студио':'Studio','Офис':'Office','Магазин':'Shop','Парцел':'Plot','Гараж':'Garage','Тухла':'Brick','Панел':'Panel','ЕПК':'Monolithic (EPK)','ПК':'Monolithic','Гредоред':'Timber floors','Обзаведен':'Furnished','Необзаведен':'Unfurnished','Частично обзаведен':'Partly furnished'}};
 const LOC={bg:'bg-BG',ru:'ru-RU',en:'en-GB'};
+const IC=(n,z=18,o={})=>OGI.svg(n,Object.assign({size:z},o)),ICM=(n,z=18)=>IC(n,z,{mono:1});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const qs=new URLSearchParams(location.search);
 const token=(location.pathname.match(/\/p\/([a-z0-9]+)/i)||[])[1]||qs.get('t')||'';
@@ -163,14 +166,14 @@ function hoursT(wh){if(!wh||typeof wh!=='object')return '';const o=[1,2,3,4,5,6,
 function avatar(b,sz){return b.photo?`<span class="av ph" role="img" aria-label="${esc(b.name)}" style="background-image:url('${esc(b.photo)}')${sz?';width:'+sz+'px;height:'+sz+'px':''}"></span>`:`<span class="av"${sz?` style="width:${sz}px;height:${sz}px;font-size:13px"`:''}>${esc(ini(b.name))}</span>`}
 // The broker's card: photo, agency logo, languages, a few words, messengers, working hours.
 function brokerCard(b){const wa=digits(b.wa),vb=digits(b.viber),ph=digits(b.phone),tg=String(b.tgu||'').replace(/^@/,'').replace(/^https?:\/\/t\.me\//,''),hr=hoursT(b.wh);
- const ms=[ph?`<a class="m-call" href="tel:${esc(ph)}"><i>📞</i>${esc(t('call'))}</a>`:'',wa?`<a class="m-wa" href="https://wa.me/${esc(wa.replace(/^\+/,''))}" target="_blank" rel="noopener"><i>💬</i>WhatsApp</a>`:'',vb?`<a class="m-vb" href="viber://chat?number=${encodeURIComponent(vb.startsWith('+')?vb:'+'+vb)}"><i>💬</i>Viber</a>`:'',tg?`<a class="m-tg" href="https://t.me/${esc(tg)}" target="_blank" rel="noopener"><i>✈</i>Telegram</a>`:'',b.email?`<a class="m-mail" href="mailto:${esc(b.email)}"><i>✉</i>Email</a>`:''].filter(Boolean);
+ const ms=[ph?`<a class="m-call" href="tel:${esc(ph)}"><i>${ICM('phone')}</i>${esc(t('call'))}</a>`:'',wa?`<a class="m-wa" href="https://wa.me/${esc(wa.replace(/^\+/,''))}" target="_blank" rel="noopener"><i>${ICM('chat')}</i>WhatsApp</a>`:'',vb?`<a class="m-vb" href="viber://chat?number=${encodeURIComponent(vb.startsWith('+')?vb:'+'+vb)}"><i>${ICM('chat')}</i>Viber</a>`:'',tg?`<a class="m-tg" href="https://t.me/${esc(tg)}" target="_blank" rel="noopener"><i>${ICM('send')}</i>Telegram</a>`:'',b.email?`<a class="m-mail" href="mailto:${esc(b.email)}"><i>${ICM('mail')}</i>Email</a>`:''].filter(Boolean);
  return `<div class="card"><div class="broker">${avatar(b)}<div style="flex:1;min-width:0"><div class="n">${esc(b.name)}</div><div class="a">${esc([b.agency,b.city].filter(Boolean).join(', '))}</div></div>${b.logo?`<img class="blogo" src="${esc(b.logo)}" alt="${esc(b.agency||'')}">`:''}</div>
   ${(b.langs||[]).length?`<div class="blangs">${b.langs.map(l=>`<b>${esc(l)}</b>`).join('')}<span>${esc(t('speaks'))}</span></div>`:''}
   ${b.about?`<div class="babout">${esc((b.about_tr&&b.about_tr[lg])||b.about)}</div>`:''}
   ${ms.length?`<div class="bms">${ms.join('')}</div>`:''}
-  ${hr?`<div class="bhrs">🕘 ${esc(t('hrs'))}: ${esc(hr)}</div>`:''}</div>`}
+  ${hr?`<div class="bhrs">${IC('clock',16)} ${esc(t('hrs'))}: ${esc(hr)}</div>`:''}</div>`}
 function ini(n){return String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?'}
-const NBI={sea:'🌊',school:'🏫',shop:'🛒',bus:'🚌',park:'🌳',med:'🏥'};
+const NBI=new Proxy({},{get:(_,k)=>IC(k,20)});
 const fM=m=>m<1000?Math.round(m/10)*10+' '+t('mU'):(m/1000).toFixed(1).replace('.',lg==='en'?'.':',')+' '+t('kmU');
 // Map from OSM tiles around the rounded point, with a circle for the area (never the exact address).
 function areaMap(lat,lng){const z=15,n=2**z,px=(lng+180)/360*n*256,py=(1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*n*256;
@@ -201,13 +204,13 @@ function render(){
   ${ds?`<div class="card"><div class="lb">${esc(t('about'))}</div><div class="desc ${long&&!open?'cut':''}">${esc(ds)}</div>${long?`<button class="more" data-more>${esc(open?t('less'):t('more'))}</button>`:''}</div>`:''}
   ${D.active?`<h2>${esc(t('slots'))}</h2>${days.length?`<div class="days">${days.map(k=>{const iso=D.slots.find(s=>dayKey(s)===k);return `<button data-day="${k}" class="${k===day?'on':''}">${esc(fD(iso,{weekday:'short'}))}<small>${esc(fD(iso,{day:'numeric',month:'short'}))}</small></button>`}).join('')}</div>
   <div class="slots">${D.slots.filter(s=>dayKey(s)===day).map(s=>`<button data-slot="${s}" class="${pick===s?'on':''}">${esc(fD(s,{hour:'2-digit',minute:'2-digit'}))}</button>`).join('')}</div>`:`<div class="card mute">${esc(t('noslots'))}</div>`}`:''}
-  ${D.loc?`<h2>${esc(t('nbT'))}</h2>${areaMap(D.loc.lat,D.loc.lng)}<div class="mute" style="font-size:13px;margin:6px 0 10px">${esc(t('nbN'))}</div>${(D.nearby||[]).length?`<div class="card"><ul class="nb">${D.nearby.map(x=>`<li><i>${NBI[x.k]||'📍'}</i><span>${esc(t('k_'+x.k)||x.k)}${x.n?`<small>${esc(x.n)}</small>`:''}</span><b>${esc(fM(x.m))}${x.m<=2000?`<small>${Math.max(1,Math.round(x.m*1.25/80))} ${esc(t('walk'))}</small>`:''}</b></li>`).join('')}</ul><div class="mute" style="font-size:11px;margin-top:8px">${esc(t('nbS'))}</div></div>`:''}`:''}
+  ${D.loc?`<h2>${esc(t('nbT'))}</h2>${areaMap(D.loc.lat,D.loc.lng)}<div class="mute" style="font-size:13px;margin:6px 0 10px">${esc(t('nbN'))}</div>${(D.nearby||[]).length?`<div class="card"><ul class="nb">${D.nearby.map(x=>`<li><i>${NBI[x.k]||IC('pin',20)}</i><span>${esc(t('k_'+x.k)||x.k)}${x.n?`<small>${esc(x.n)}</small>`:''}</span><b>${esc(fM(x.m))}${x.m<=2000?`<small>${Math.max(1,Math.round(x.m*1.25/80))} ${esc(t('walk'))}</small>`:''}</b></li>`).join('')}</ul><div class="mute" style="font-size:11px;margin-top:8px">${esc(t('nbS'))}</div></div>`:''}`:''}
   ${kv.length?`<h2>${esc(t('params'))}</h2><div class="card"><div class="kv">${kv.map(([k,v])=>`<span>${esc(k)}</span><b>${esc(v)}</b>`).join('')}</div></div>`:''}
   ${b.name?`<h2>${esc(t('your'))}</h2>${brokerCard(b)}`:''}
   <p class="foot"><a href="/" target="_blank" rel="noopener">${esc(t('by'))}</a></p>
  </div>`;
  let bar=document.querySelector('.bar');if(!bar){bar=document.createElement('div');bar.className='bar';document.body.appendChild(bar)}
- bar.innerHTML=`<div class="in">${b.name?avatar(b,40):''}<button class="btn sec" data-chat>💬 ${esc(t('ask'))}<i class="dot" id="chdot" hidden></i></button>${D.active?`<button class="btn pri" data-book>${esc(t('book'))}</button>`:''}</div>`;
+ bar.innerHTML=`<div class="in">${b.name?avatar(b,40):''}<button class="btn sec" data-chat>${IC('chat',18)} ${esc(t('ask'))}<i class="dot" id="chdot" hidden></i></button>${D.active?`<button class="btn pri" data-book>${esc(t('book'))}</button>`:''}</div>`;
  const st=document.getElementById('strip');if(st){st.addEventListener('scroll',()=>{const i=Math.round(st.scrollLeft/st.clientWidth);document.querySelectorAll('.dots i').forEach((d,j)=>d.classList.toggle('on',j===i))},{passive:true})}
 }
 // Broker page /b/<nick>: card first, then all active listings.
@@ -218,7 +221,7 @@ function renderBroker(){
  document.title=(b.name||'Огледко')+(b.agency?' · '+b.agency:'');
  const f=BF.f,flt=items.filter(it=>f==='all'||(f==='sale'?it.deal!=='Наем':it.deal==='Наем'));
  document.getElementById('root').innerHTML=`<div class="sh"><div style="display:flex;justify-content:flex-end"><div class="langs" style="background:var(--ink-900)">${['bg','ru','en'].map(k=>`<button data-l="${k}" class="${lg===k?'on':''}" aria-pressed="${lg===k}">${k.toUpperCase()}</button>`).join('')}</div></div></div>
- <div style="padding:0 16px">${brokerCard(b)}${b.tg?`<a class="btn pri" style="width:100%;margin-top:10px" href="${esc(b.tg)}" target="_blank" rel="noopener">💬 ${esc(t('bAsk'))}</a>`:''}</div>
+ <div style="padding:0 16px">${brokerCard(b)}${b.tg?`<a class="btn pri" style="width:100%;margin-top:10px" href="${esc(b.tg)}" target="_blank" rel="noopener">${ICM('send')} ${esc(t('bAsk'))}</a>`:''}</div>
  <div class="sh" style="padding-top:22px"><h1>${esc(t('bList'))}</h1><div class="mute">${esc(t('bCount')(items.length))}</div>
   ${items.some(i=>i.deal==='Наем')&&items.some(i=>i.deal!=='Наем')?`<div class="bflt">${[['all',t('bAll')],['sale',t('sale')],['rent',t('rent')]].map(([k,l])=>`<button data-bf="${k}" class="${f===k?'on':''}">${esc(l)}</button>`).join('')}</div>`:''}</div>
  <div class="sl">${flt.map(it=>`<a class="it ${it.active?'':'off'}" href="/p/${esc(it.token)}/?l=${lg}"><div class="ph" ${it.photo?`style="background-image:url('${esc(it.photo)}')"`:''}>${it.code?`<span class="pill">${esc(it.code)}</span>`:''}</div><div class="b"><div class="p">${esc(pr(it))}</div><div class="t">${esc(ttl(it))}</div><div class="m">${esc([it.area?it.area+' '+t('m2'):'',it.floor?t('floor')+' '+it.floor:'',it.city].filter(Boolean).join(' · '))}</div><span class="go">${esc(it.active?t('open')+' →':t('deal'))}</span></div></a>`).join('')||`<div class="card mute">${esc(t('bNone'))}</div>`}</div>
@@ -249,10 +252,10 @@ function chList(){const b=D.broker||{};const h=CH.msgs.map(m=>`<div class="cb ${
  return `<div class="cb ai">${esc(t('chatHi'))}</div>${h}${CH.busy?'<div class="cb ai typing"><i></i><i></i><i></i></div>':''}${CH.wait&&!CH.busy?`<div class="cnote">${esc(t('chatWait'))}</div>`:''}`}
 function chDraw(){const l=document.getElementById('cm');if(!l)return;l.innerHTML=chList();const q=document.getElementById('cq');if(q)q.hidden=CH.msgs.length>0;l.scrollTop=l.scrollHeight}
 function chatOpen(){const b=D.broker||{};CH.open=true;try{localStorage.setItem('og-cs',new Date().toISOString())}catch(_){}
- sheet(`<div class="chh"><span class="av">${esc(ini(b.name||'?'))}</span><div style="flex:1;min-width:0"><h3 id="sh_t">${esc(t('chatT'))}</h3><div class="mute" style="font-size:13px">${esc(b.name?t('chatS')(b.name.split(' ')[0]):t('chatS0'))}</div></div><button class="x" data-close aria-label="${esc(t('close'))}">✕</button></div>
+ sheet(`<div class="chh"><span class="av">${esc(ini(b.name||'?'))}</span><div style="flex:1;min-width:0"><h3 id="sh_t">${esc(t('chatT'))}</h3><div class="mute" style="font-size:13px">${esc(b.name?t('chatS')(b.name.split(' ')[0]):t('chatS0'))}</div></div><button class="x" data-close aria-label="${esc(t('close'))}">${ICM('close',20)}</button></div>
  <div class="cm" id="cm" aria-live="polite"></div>
  <div class="cq" id="cq">${t('q').map(x=>`<button type="button" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div>
- <form id="cf" class="cf"><textarea id="ct" rows="1" maxlength="1000" placeholder="${esc(t('chatPh'))}" aria-label="${esc(t('chatPh'))}"></textarea><button class="btn pri" id="cgo" aria-label="${esc(t('chatGo'))}">➤</button></form>`);
+ <form id="cf" class="cf"><textarea id="ct" rows="1" maxlength="1000" placeholder="${esc(t('chatPh'))}" aria-label="${esc(t('chatPh'))}"></textarea><button class="btn pri" id="cgo" aria-label="${esc(t('chatGo'))}">${ICM('send',20)}</button></form>`);
  document.getElementById('sheet_in').classList.add('chat');document.getElementById('chdot')?.setAttribute('hidden','');chDraw();
  if(matchMedia('(pointer:fine)').matches)document.getElementById('ct').focus();
  if(CH.key)chPoll(true)}
@@ -299,7 +302,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='bf')return;e.prev
  const go=document.getElementById('b_go');go.disabled=true;
  try{const r=await api({act:'book',name,phone,at:pick,lang:lg,c:cid||undefined});const j=await r.json().catch(()=>({}));
   if(r.ok){const w=fD(pick,{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});D.slots=D.slots.filter(x=>x!==pick);pick=null;render();
-   sheet(`<div class="ok"><div class="big">✓</div><h3 id="sh_t">${esc(t('okT'))}</h3><p class="mute">${esc(t('okS')(w))}</p><button class="btn sec" data-close style="width:100%">${esc(t('close'))}</button></div>`);return}
+   sheet(`<div class="ok"><div class="big">${ICM('check',34)}</div><h3 id="sh_t">${esc(t('okT'))}</h3><p class="mute">${esc(t('okS')(w))}</p><button class="btn sec" data-close style="width:100%">${esc(t('close'))}</button></div>`);return}
   if(j.error==='slot'){D.slots=D.slots.filter(x=>x!==pick);pick=null;render();bookForm(t('e_slot'));return}
   bookForm(t(j.error==='busy'?'e_busy':j.error==='fields'?'e_fields':'e_net'))}catch(_){bookForm(t('e_net'))}});
 // View tracking: one row per open, time on page sent when the visitor leaves.
