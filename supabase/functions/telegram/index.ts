@@ -402,6 +402,29 @@ async function respond(conv: Conv, set: any, name: string, text: string, focus?:
   await db.from("conversations").update(cv).eq("id", conv.id);
 }
 
+// Due tasks go to the broker's Telegram once; moving the due time re-arms the reminder (trigger in 018).
+const KIND_ICON: Record<string, string> = { call: "📞", send: "📤", showing: "🏠", docs: "📄", other: "✅" };
+async function remind() {
+  const now = new Date();
+  const due = (await db.from("client_tasks").select("id,owner_id,client_id,text,kind,due_at")
+    .eq("done", false).is("reminded_at", null).not("due_at", "is", null).lte("due_at", now.toISOString())
+    .gte("due_at", new Date(now.getTime() - 2 * 864e5).toISOString()).order("due_at").limit(200)).data ?? [];
+  if (!due.length) return 0;
+  const ids = [...new Set(due.map((t: any) => t.client_id))];
+  const cl = Object.fromEntries(((await db.from("clients").select("id,name,phone").in("id", ids)).data ?? []).map((c: any) => [c.id, c]));
+  const hm = (iso: string) => new Intl.DateTimeFormat("bg-BG", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+  const byOwner: Record<string, any[]> = {};
+  for (const t of due as any[]) (byOwner[t.owner_id] ??= []).push(t);
+  let sent = 0;
+  for (const [owner, ts] of Object.entries(byOwner)) {
+    const lines = ts.map((t) => { const c = cl[t.client_id] ?? {}; return `${KIND_ICON[t.kind] ?? "✅"} ${hm(t.due_at)} ${t.text}\n   ${c.name ?? "клиент"}${c.phone ? " · " + c.phone : ""}`; });
+    await notify(owner, `⏰ ${ts.length === 1 ? "Напомняне" : "Напомняния"}:\n${lines.join("\n")}`);
+    await db.from("client_tasks").update({ reminded_at: now.toISOString() }).in("id", ts.map((t) => t.id));
+    sent += ts.length;
+  }
+  return sent;
+}
+
 async function digest() {
   const sets = (await db.from("secretary_settings").select("owner_id,notify_chat_id").not("notify_chat_id", "is", null).eq("notify_on", true)).data ?? [];
   const now = new Date();
@@ -410,17 +433,24 @@ async function digest() {
   let sent = 0;
   for (const s of sets) {
     const from = new Date(now.getTime() - 12 * 36e5).toISOString(), to = new Date(now.getTime() + 36 * 36e5).toISOString();
-    const [sh, wait, fresh] = await Promise.all([
+    const endToday = new Date(now.getTime() + 24 * 36e5).toISOString();
+    const [sh, wait, fresh, tk] = await Promise.all([
       db.from("showings").select("starts_at,place,client_id,status").eq("owner_id", s.owner_id).neq("status", "cancelled").gte("starts_at", from).lte("starts_at", to).order("starts_at"),
       db.from("conversations").select("title,reason").eq("owner_id", s.owner_id).eq("status", "wait"),
       db.from("clients").select("id", { count: "exact", head: true }).eq("owner_id", s.owner_id).gte("created_at", new Date(now.getTime() - 864e5).toISOString()),
+      db.from("client_tasks").select("text,due_at,client_id").eq("owner_id", s.owner_id).eq("done", false).not("due_at", "is", null).lte("due_at", endToday).order("due_at").limit(30),
     ]);
     const todays = (sh.data ?? []).filter((v: any) => dayKey(new Date(v.starts_at)) === today);
-    const ids = [...new Set(todays.map((v: any) => v.client_id))];
+    const tasks = (tk.data ?? []) as any[];
+    const late = tasks.filter((t) => Date.parse(t.due_at) < now.getTime() && dayKey(new Date(t.due_at)) !== today);
+    const tday = tasks.filter((t) => dayKey(new Date(t.due_at)) === today);
+    const ids = [...new Set([...todays.map((v: any) => v.client_id), ...tasks.map((t) => t.client_id)])];
     const names = ids.length ? Object.fromEntries(((await db.from("clients").select("id,name").in("id", ids)).data ?? []).map((c: any) => [c.id, c.name])) : {};
     const hm = (iso: string) => new Intl.DateTimeFormat("bg-BG", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
     const lines = ["Добро утро! Ето деня ви в Огледко:", ""];
     lines.push(todays.length ? `Огледи днес (${todays.length}):\n` + todays.map((v: any) => `• ${hm(v.starts_at)} ${names[v.client_id] ?? "клиент"}${v.place ? ", " + v.place : ""}${v.status === "planned" ? " (непотвърден)" : ""}`).join("\n") : "Днес няма огледи.");
+    if (tday.length) lines.push("", `Задачи днес (${tday.length}):\n` + tday.slice(0, 10).map((t) => `• ${hm(t.due_at)} ${t.text}${names[t.client_id] ? " — " + names[t.client_id] : ""}`).join("\n"));
+    if (late.length) lines.push("", `Просрочени задачи: ${late.length}`);
     const w = wait.data ?? [];
     if (w.length) lines.push("", `Чакат вас (${w.length}):\n` + w.slice(0, 8).map((c: any) => `• ${c.title || "клиент"}${c.reason ? ": " + c.reason : ""}`).join("\n"));
     if (fresh.count) lines.push("", `Нови клиенти за последното денонощие: ${fresh.count}`);
@@ -805,6 +835,11 @@ Deno.serve(async (req) => {
   if (req.method === "GET" && url.searchParams.has("p")) { try { return await pubGet(url.searchParams.get("p") ?? ""); } catch (e) { console.error("pub", e); return json({ error: "server" }, 500); } }
   if (req.method === "POST" && url.searchParams.has("pub")) { try { return await pubPost(req); } catch (e) { console.error("pub", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.get("feed") === "alo") return await aloFeed(url.searchParams.get("k") ?? "");
+  if (url.searchParams.has("remind")) {
+    const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
+    if (!ok) return json({ error: "forbidden" }, 403);
+    return json({ sent: await remind() });
+  }
   if (url.searchParams.has("digest")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
     if (!ok) return json({ error: "forbidden" }, 403);

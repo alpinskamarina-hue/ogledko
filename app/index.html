@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Огледко">
-<script src="/assets/i18n.js?v=21"></script>
+<script src="/assets/i18n.js?v=22"></script>
 <script src="/assets/match.js?v=1"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 
@@ -220,6 +220,17 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 .msc{font:700 12px var(--font-text);border-radius:var(--r-pill);padding:3px 8px;flex:none}
 .msc.a{background:var(--ok-soft);color:var(--ok)}.msc.b{background:var(--warn-soft);color:var(--warn)}
 .mrow .wa{min-height:34px;padding:5px 10px;font-size:13px}
+.task .due{font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap}
+.task .due.today{color:var(--ink)}.task .due.late{color:var(--danger)}
+.task.late .box{border-color:var(--danger)}
+.task .snz{font-size:16px}
+.tdue{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tdue button,.tdue label{min-height:32px;padding:4px 12px;font-size:13px;font-weight:500;border-radius:var(--r-pill);background:var(--surface);color:var(--ink);border:1px solid var(--line);margin:0;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.tdue .on{background:var(--brand-fill);border-color:var(--brand-fill);color:var(--on-brand)}
+.tdue label input{border:0;padding:0;margin:0;min-height:0;width:auto;background:none;color:inherit;font-size:13px;max-width:170px}
+.tdue label:not(.on) input{width:0;opacity:0;position:absolute}
+.hq{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.hq:first-child{border-top:0}
+.hq .tx{flex:1;min-width:0;cursor:pointer}.hq button{min-height:32px;padding:4px 10px;font-size:13px}
 </style>
 <div id="print"></div>
 <div id="load">Зареждане…</div>
@@ -720,7 +731,7 @@ async function homeRender(){const m=$('main');
  m.innerHTML=`<h1>Здравейте, ${esc(prof.full_name.split(' ')[0])}</h1><p class="mute" style="margin:0 0 20px;text-transform:capitalize">${esc(dlong(now))}</p>
  ${wait.length?`<h3 style="margin-top:0">Чакат вас</h3>${wait.map(c=>`<div class="card shc" data-gocv="${c.id}" style="cursor:pointer"><div style="flex:1;min-width:0"><div class="t">${esc(c.title||'Клиент')}</div><div class="s">${esc(c.reason||'Секретарят предаде разговора на вас')}</div></div><span class="chip w">Чака вас</span></div>`).join('')}`:''}
  <h3${wait.length?'':' style="margin-top:0"'}>Огледи днес</h3>${today.length?today.map(shCard).join(''):'<div class="card s">Днес няма огледи. <a href="#" data-t="cal">Запишете оглед</a></div>'}
- <h3>Отворени задачи</h3><div class="card">${open.length?open.slice(0,6).map(t=>`<div class="task" data-gocli="${t.client_id}" style="cursor:pointer"><span class="tx">${esc(t.text)}</span><span class="s">${esc(cli(t.client_id).name)}</span></div>`).join(''):'<div class="s">Няма отворени задачи</div>'}</div>
+ ${homeTasks(open)}
  ${fresh.length?`<h3>Нови клиенти за денонощие</h3><div class="card">${fresh.slice(0,6).map(c=>`<div class="task" data-gocli="${c.id}" style="cursor:pointer"><span class="tx">${esc(c.name)}</span><span class="s">${esc(c.source||'')}</span></div>`).join('')}</div>`:''}
  ${notif?`<h3>Известия</h3>${notif}`:''}
  <h3>Първи стъпки</h3><div class="card"><div class="steps" style="margin-top:0">
@@ -830,7 +841,9 @@ document.addEventListener('click',async e=>{if(tab!=='cal')return;const t=e.targ
   const c=C.list.find(x=>x.id===v.client_id);if(!c)return;
   if(out==='Хареса'&&c.stage!=='Сделка')await cliUpdate(c.id,{stage:'Преговори'});
   if(out==='Не става')await cliUpdate(c.id,{stage:'Квалифициран'});
-  if(out==='Мисли'){const {data}=await sb.from('client_tasks').insert({client_id:c.id,text:OG_T('Да се обадя след 2 дни')}).select().single();if(data)(C.tasks[c.id]=C.tasks[c.id]||[]).push(data)}
+  if(out==='Хареса')await taskAdd(c.id,OG_T('Обади се за офертата'),atHour(1,11),{auto:true});
+  if(out==='Мисли')await taskAdd(c.id,OG_T('Обади се за решението'),atHour(2,11),{auto:true});
+  if(out==='Не става')await taskAdd(c.id,OG_T('Изпрати нови варианти'),atHour(1,11),{auto:true});
   calRender();toast('Клиентът е обновен');return}
  if(b=t.closest('[data-vdel]')){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Сигурни ли сте? Натиснете пак';return}
   const id=V.open;const {error}=await sb.from('showings').delete().eq('id',id);if(error){toast('Грешка: '+error.message);return}
@@ -881,7 +894,7 @@ function cliCard(c){const tk=C.tasks[c.id]||[];
  <h3>Етап</h3><div class="stages">${STAGES.map(st=>`<button class="${c.stage===st?'on':''}" data-st="${st}">${st}</button>`).join('')}</div>
  <h3>Какво търси</h3>${c.property_id&&prop(c.property_id)?`<div class="card lead" data-goprop="${c.property_id}" style="margin:0 0 8px"><div class="av" style="border-radius:10px;${prop(c.property_id).photos[0]?`background:center/cover url('${esc(purl(prop(c.property_id).photos[0]))}')`:''}"></div><div style="flex:1"><div class="t">${esc(ptitle(prop(c.property_id)))}</div><div class="s">${esc(pprice(prop(c.property_id)))}</div></div><span class="s">›</span></div>${prop(c.property_id).share_token?`<button class="sec" style="width:100%;margin:0 0 8px" data-clink="${c.id}">🔗 Изпрати жива връзка на ${esc(c.name.split(' ')[0])}</button>`:''}`:''}${selBox(c)}<div class="card">${wantSummary(c)?wantSummary(c)+'<div style="height:10px"></div>':''}<div class="kv">${c.interest?`<span>Търси</span><b>${esc(c.interest)}</b>`:''}<span>Бюджет</span><b>${esc(c.budget||'—')}</b><span>Плащане</span><b>${esc(c.payment||'—')}</b><span>Срокове</span><b>${esc(c.timing||'—')}</b><span>Език</span><b>${esc(c.lang||'—')}</b><span>Източник</span><b>${esc(c.source||'—')}</b></div></div>
  ${matchBox(c)}
- <h3>Задачи</h3><div class="card"><div>${tk.length?tk.map(t=>`<div class="task ${t.done?'done':''}"><button class="box" data-tk="${t.id}" aria-label="Готово">${t.done?'✓':''}</button><span class="tx" data-tk="${t.id}">${esc(t.text)}</span><button class="x" data-tdel="${t.id}" aria-label="Изтрий">×</button></div>`).join(''):'<div class="s">Още няма задачи</div>'}</div><form class="add" id="addt"><input id="tt" placeholder="Нова задача, напр. „Изпрати плана“" maxlength="200"><button class="pri">+</button></form></div>
+ <h3>Задачи</h3><div class="card"><div>${tk.length?tk.slice().sort(taskSort).map(t=>taskRow(t,false)).join(''):'<div class="s">Още няма задачи</div>'}</div>${taskForm()}</div>
  <h3>Огледи</h3><div class="card">${(V.list||[]).filter(v=>v.client_id===c.id).map(v=>`<div class="task" data-goview="${v.id}" style="cursor:pointer"><span class="tx">${esc(dshort(v.starts_at))}, ${hm(v.starts_at)} · ${esc(v.place||'')}</span><span class="chip ${ST[v.status][0]}" style="margin:0">${ST[v.status][1]}</span></div>`).join('')||'<div class="s">Още няма огледи</div>'}<button class="sec" style="margin-top:10px" data-book>+ Запиши оглед</button></div>
  <h3>Бележка</h3><div class="card"><div style="white-space:pre-wrap">${c.note?esc(c.note):'<span class="s">Засега е празно. Натиснете „Редактирай“.</span>'}</div></div>
  <h3>Разговор със секретаря</h3><div class="card s">Тук ще е историята на разговора, когато секретарят започне да води клиентите.<span class="soon">скоро</span></div>
@@ -903,6 +916,46 @@ function cliForm(c){c=c||{};const opt=(v,list)=>list.map(o=>`<option value="${o}
   <label class="chk"><input type="checkbox" id="c_hot" ${c.hot?'checked':''}>Горещ клиент</label>
   <button class="pri" id="c_save" style="margin-top:8px">${c.id?'Запази':'Добави клиента'}</button><div class="msg" id="c_msg"></div>
  </form>`}
+// ---- tasks with a due time (stage 2) ----
+const TK={due:'',at:''};
+const atHour=(days,h)=>{const d=new Date();d.setDate(d.getDate()+days);d.setHours(h,0,0,0);return d};
+function dueFor(k){if(k==='today'){const d=new Date();d.setMinutes(0,0,0);d.setHours(d.getHours()+2);return d.getHours()>=20||d.getDate()!==new Date().getDate()?atHour(1,10):d}
+ if(k==='tom')return atHour(1,10);if(k==='3d')return atHour(3,10);if(k==='at'&&TK.at)return new Date(TK.at);return null}
+const taskKind=t=>/обад|звън|позвън|call|позвон/i.test(t)?'call':/изпрат|прат|send|отправ/i.test(t)?'send':/документ|договор|нотари|акт|пълномощ|скица/i.test(t)?'docs':/оглед|показ/i.test(t)?'showing':'other';
+const KICON={call:'📞',send:'📤',showing:'🏠',docs:'📄',other:''};
+const isLate=t=>!t.done&&t.due_at&&new Date(t.due_at)<Date.now();
+function dueLabel(t){if(!t.due_at||t.done)return '';const d=new Date(t.due_at),n=new Date(),hmv=hm(d);
+ const day=sameDay(d,n)?'днес':sameDay(d,new Date(+n+864e5))?'утре':sameDay(d,new Date(+n-864e5))?'вчера':d.toLocaleDateString(OG_LOC,{weekday:'short',day:'numeric',month:'numeric'});
+ return `<span class="due ${isLate(t)?'late':sameDay(d,n)?'today':''}">${day} ${hmv}</span>`}
+const taskSort=(a,b)=>(a.done-b.done)||((a.due_at?0:1)-(b.due_at?0:1))||(new Date(a.due_at||a.created_at)-new Date(b.due_at||b.created_at));
+function taskRow(t,withClient){return `<div class="task ${t.done?'done':''} ${isLate(t)?'late':''}"><button class="box" ${withClient?'data-tkh':'data-tk'}="${t.id}" aria-label="Готово">${t.done?'✓':''}</button><span class="tx" ${withClient?`data-gocli="${t.client_id}"`:`data-tk="${t.id}"`}>${KICON[t.kind]||''} ${esc(t.text)}${withClient?`<br><span class="s">${esc(cli(t.client_id).name)}</span>`:''}</span>${dueLabel(t)}${!t.done&&t.due_at&&new Date(t.due_at)<atHour(1,0)?`<button class="x snz" data-tsnz="${t.id}" title="Отложи за утре" aria-label="Отложи за утре">↷</button>`:''}${withClient?'':`<button class="x" data-tdel="${t.id}" aria-label="Изтрий">×</button>`}</div>`}
+function taskForm(){const ch=(k,l)=>`<button type="button" class="${TK.due===k?'on':''}" data-tdue="${k}">${l}</button>`;
+ return `<form class="add" id="addt"><input id="tt" placeholder="Нова задача, напр. „Обади се за офертата“" maxlength="200"><button class="pri">+</button></form>
+ <div class="tdue">${ch('','Без срок')}${ch('today','Днес')}${ch('tom','Утре')}${ch('3d','След 3 дни')}<label class="${TK.due==='at'?'on':''}">📅<input type="datetime-local" id="tdt" value="${TK.at}"></label></div>
+ ${TK.due?`<div class="s" style="margin-top:6px">Напомняне в Telegram: ${esc(dshort(dueFor(TK.due)||new Date()))}, ${hm(dueFor(TK.due)||new Date())}</div>`:''}`}
+async function taskAdd(cid,text,due,extra={}){const {data,error}=await sb.from('client_tasks').insert({client_id:cid,text,due_at:due?due.toISOString():null,kind:taskKind(text),...extra}).select().single();
+ if(error){toast('Грешка: '+error.message);return null}(C.tasks[cid]=C.tasks[cid]||[]).push(data);return data}
+async function taskPatch(t,patch){const old={...t};Object.assign(t,patch);render();const {error}=await sb.from('client_tasks').update(patch).eq('id',t.id);if(error){Object.assign(t,old);render();toast('Грешка: '+error.message)}}
+const allTasks=()=>Object.values(C.tasks).flat();
+// Active clients nobody has touched for 7+ days and with no open task: the ones that slip away.
+function quietClients(){const wk=Date.now()-7*864e5;const busy=new Set(allTasks().filter(t=>!t.done).map(t=>t.client_id));
+ const lastShow={};for(const v of V.list||[])if(!lastShow[v.client_id]||v.starts_at>lastShow[v.client_id])lastShow[v.client_id]=v.starts_at;
+ return C.list.filter(c=>['Нов','Квалифициран','Оглед','Преговори'].includes(c.stage)&&!busy.has(c.id)&&new Date(c.updated_at)<wk&&(!lastShow[c.id]||new Date(lastShow[c.id])<wk))
+  .sort((a,b)=>(b.hot-a.hot)||(new Date(a.updated_at)-new Date(b.updated_at)))}
+function homeTasks(open){const n=new Date(),eod=atHour(1,0);
+ const late=open.filter(isLate).sort(taskSort),today=open.filter(t=>t.due_at&&!isLate(t)&&new Date(t.due_at)<eod).sort(taskSort),nodue=open.filter(t=>!t.due_at);
+ const q=quietClients().slice(0,5);let h='';
+ if(late.length)h+=`<h3 style="color:var(--danger)">Просрочени · ${late.length}</h3><div class="card">${late.slice(0,8).map(t=>taskRow(t,true)).join('')}</div>`;
+ h+=`<h3>Задачи за днес${today.length?' · '+today.length:''}</h3><div class="card">${today.length?today.map(t=>taskRow(t,true)).join(''):'<div class="s">Няма задачи със срок днес</div>'}${nodue.length?`<div class="s" style="margin-top:10px">Още ${nodue.length} без срок: ${nodue.slice(0,3).map(t=>`<button type="button" class="link" data-gocli="${t.client_id}">${esc(cli(t.client_id).name)}</button>`).join(', ')}${nodue.length>3?'…':''}</div>`:''}</div>`;
+ if(q.length)h+=`<h3>Дълго без контакт</h3><div class="card">${q.map(c=>`<div class="hq"><div class="tx" data-gocli="${c.id}"><div class="t">${esc(c.name)}${c.hot?' <span class="tag">Горещ</span>':''}</div><div class="s">${esc(c.stage)} · ${daysAgo(c.updated_at)} дни без промяна</div></div><button class="sec" data-qtask="${c.id}">+ Обади се днес</button></div>`).join('')}</div>`;
+ return h}
+const daysAgo=d=>Math.max(1,Math.round((Date.now()-new Date(d))/864e5));
+document.addEventListener('click',async e=>{const t=e.target;let b;
+ if(b=t.closest('[data-tdue]')){TK.due=b.dataset.tdue;if(TK.due!=='at')TK.at='';const v=$('tt')?$('tt').value:'';cliRender();if($('tt')){$('tt').value=v;$('tt').focus()}return}
+ if(b=t.closest('[data-tsnz]')){const tk=allTasks().find(x=>x.id===b.dataset.tsnz);if(tk){await taskPatch(tk,{due_at:atHour(1,10).toISOString()});toast('Отложено за утре 10:00')}return}
+ if(b=t.closest('[data-tkh]')){const tk=allTasks().find(x=>x.id===b.dataset.tkh);if(tk)await taskPatch(tk,{done:!tk.done});return}
+ if(b=t.closest('[data-qtask]')){const c=cli(b.dataset.qtask);b.disabled=true;if(await taskAdd(c.id,OG_T('Обади се')+' '+c.name.split(' ')[0],dueFor('today'))){toast('Задачата е добавена за днес');render()}return}});
+document.addEventListener('change',e=>{if(e.target.id==='tdt'){TK.due=e.target.value?'at':'';TK.at=e.target.value;const v=$('tt').value;cliRender();$('tt').value=v}});
 // ---- search criteria and auto-matching (clients <-> properties) ----
 const CW_CONSTR=['Тухла','ЕПК','ПК','Панел','Гредоред'];
 const MT={sels:null,offers:null,pick:{},q:[],qp:null};
@@ -1101,8 +1154,7 @@ document.addEventListener('click',async e=>{if(tab!=='cli')return;const t=e.targ
   C.list=C.list.filter(c=>c.id!==id);delete C.tasks[id];if(V.list)V.list=V.list.filter(v=>v.client_id!==id);C.open=null;cliRender();toast('Клиентът е изтрит')}});
 document.addEventListener('submit',async e=>{
  if(e.target.id==='addt'){e.preventDefault();const txt=$('tt').value.trim();if(!txt)return;
-  const {data,error}=await sb.from('client_tasks').insert({client_id:C.open,text:txt}).select().single();
-  if(error){toast('Грешка: '+error.message);return}(C.tasks[C.open]=C.tasks[C.open]||[]).push(data);cliRender();$('tt').focus();return}
+  const d=await taskAdd(C.open,txt,dueFor(TK.due));if(!d)return;TK.due='';TK.at='';cliRender();$('tt').focus();if(d.due_at)toast('Ще ви напомним в Telegram');return}
  if(e.target.id!=='cf')return;e.preventDefault();$('c_save').disabled=true;
  const row={name:val('c_name'),phone:val('c_phone'),email:val('c_email'),stage:$('c_stage').value,source:val('c_source'),interest:val('c_interest'),payment:val('c_payment'),timing:val('c_timing'),lang:$('c_lang').value,note:val('c_note'),hot:$('c_hot').checked,property_id:$('c_prop').value||null,...cwVals()};
  row.budget=row.budget_min||row.budget_max?budgetText(row):(C.edit==='new'?null:(C.list.find(x=>x.id===C.edit)||{}).budget||null);
