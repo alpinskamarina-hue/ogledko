@@ -236,9 +236,35 @@
 .coast.on .ct{opacity:1;transform:none}
 .coast .pulse{fill:none;stroke:var(--red);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-out infinite}
 @keyframes pulse{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.6);opacity:0}}
-.coast .seat{font:700 13px Manrope;fill:#2a6fdb;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+.coast .seat{font:700 11px Manrope;fill:#2a6fdb;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
 
 footer .w{flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){.bt i{width:var(--w)!important}.sl,.cx{opacity:1!important;transform:none!important}.coast .ct{opacity:1;transform:none}.o1 .sum,.o1 .vat,.o2 .cl,.o3 .rg,.o3 .stamp,.o5 .lose,.o5 .wait{opacity:1!important}}
 
 .cgr{display:grid;gap:14px;margin-top:22px}.cgr>div>b{display:block;font:800 12px Manrope;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-bottom:8px}.cgr .cities2{margin-top:0;gap:6px}.cgr .cities2 span{padding:5px 11px;font-size:13.5px}
+
+/* living sea */
+.coast .sea{fill:url(#seaG)}
+.coast .wv{fill:none;stroke:#fff;stroke-width:1.3;stroke-linecap:round;animation:wv var(--t) linear infinite}
+@keyframes wv{to{transform:translateX(var(--wl))}}
+.coast .sp{fill:#fff;opacity:0;animation:sp 4s ease-in-out infinite}
+@keyframes sp{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.95;transform:scale(1)}}
+.coast .sp{transform-box:fill-box;transform-origin:center}
+.coast .foam{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-dasharray:14 10;opacity:.8;animation:foam 3.2s linear infinite}
+.coast .foam.f2{stroke-width:1.6;stroke-dasharray:6 14;opacity:.55;animation-duration:4.6s;animation-direction:reverse}
+@keyframes foam{to{stroke-dashoffset:-48}}
+.coast .shore{stroke:#2a6fdb;opacity:.85}
+.coast .voy{offset-path:path("M300 410C270 330 300 250 270 170C250 110 290 50 262 -10");offset-rotate:0deg;animation:voy 46s linear infinite}
+@keyframes voy{from{offset-distance:0%}to{offset-distance:100%}}
+.coast .bob{animation:bob2 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+@keyframes bob2{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(5deg) translateY(-1.5px)}}
+.coast .wake{fill:none;stroke:#fff;stroke-width:1.4;stroke-linecap:round;opacity:.8;transform:rotate(90deg);transform-box:fill-box;transform-origin:left center}
+.coast .gull path{fill:none;stroke:var(--ink);stroke-width:1.3;stroke-linecap:round;animation:flap .7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes flap{50%{transform:scaleY(.4)}}
+.coast .gull{offset-rotate:0deg;animation:fly 18s linear infinite}
+.coast .g1{offset-path:path("M330 120C300 100 270 140 240 110S190 60 150 80")}
+.coast .g2{offset-path:path("M340 300C300 280 280 320 250 300S200 250 160 270");animation-duration:23s;animation-delay:-9s}
+@keyframes fly{0%{offset-distance:0%;opacity:0}8%{opacity:1}90%{opacity:1}100%{offset-distance:100%;opacity:0}}
+.coast .seat{fill:#fff;opacity:.95;paint-order:stroke;stroke:#2a6fdb;stroke-width:3px;stroke-opacity:.35}
+.coast svg{overflow:hidden;border-radius:0}
+@media (prefers-reduced-motion:reduce){.coast .wv,.coast .foam,.coast .voy,.coast .gull,.coast .bob{animation:none}}
