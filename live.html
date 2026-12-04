@@ -141,6 +141,7 @@ input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--br
  .sheet{align-items:center}.sheet .in{border-radius:20px;max-width:520px}
 }
 .inactive{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px;margin-top:12px}
+.vmode{display:flex;gap:6px;margin-top:12px}.vmode button{flex:1;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px;font-weight:700;font-size:14px}.vmode button.on{border-color:var(--brand);background:var(--brand-soft,#fbe7ea);color:var(--brand-strong,var(--brand))}
 </style>
 </head>
 <body>
@@ -171,8 +172,11 @@ const plink=(it,extra)=>{const q=new URLSearchParams(extra||{});if(lg==='bg')q.s
 let lg=(qs.get('l')||window.OG_LP||(location.pathname.match(/^\/(ru|en)\/imot\//)||[])[1]||'').toLowerCase();
 if(!T[lg]){const n=(navigator.language||'bg').slice(0,2).toLowerCase();lg=n==='ru'||n==='uk'||n==='be'?'ru':n==='bg'?'bg':'en'}
 let vis;try{vis=localStorage.getItem('og-v');if(!vis){vis=Math.random().toString(36).slice(2,12);localStorage.setItem('og-v',vis)}}catch(_){vis='s'+Math.random().toString(36).slice(2,10)}
-let D=window.OG_P||null,day=null,pick=null,open=false;
+let D=window.OG_P||null,day=null,pick=null,open=false,vid=false;
 // Listings straight from a private owner (Огледко Owner): no agent card, no contacts, chat only.
+Object.assign(T.bg,{vIn:'На място',vVid:'По видео',vNote:'Брокерът ще ви покаже имота на живо във WhatsApp или Viber в избрания час.'});
+Object.assign(T.ru,{vIn:'Лично',vVid:'По видео',vNote:'Брокер покажет объект вживую в WhatsApp или Viber в выбранное время.'});
+Object.assign(T.en,{vIn:'In person',vVid:'By video',vNote:'The agent will show you the home live on WhatsApp or Viber at the chosen time.'});
 Object.assign(T.bg,{ownT:'Собственик',ownBy:'От собственика · без комисиона',ownCard:'Продава или отдава директно, без посредник. Пишете в чата: ще ви отговори тук.',chatO:n=>`${n} · отговаря Рада, помощничката на собственика`,chatO0:'Собственикът ще ви отговори тук',chatOW:'Собственикът ще ви отговори лично тук. Можете да затворите страницата и да се върнете по-късно.',dep:'Депозит',term:'Срок',pets:'Домашни любимци',avail:'Свободен от'});
 Object.assign(T.ru,{ownT:'Собственник',ownBy:'От собственника · без комиссии',ownCard:'Продаёт или сдаёт напрямую, без посредника. Пишите в чат: ответ придёт здесь.',chatO:n=>`${n} · отвечает Рада, помощница собственника`,chatO0:'Собственник ответит вам здесь',chatOW:'Собственник ответит вам лично здесь. Можно закрыть страницу и вернуться позже.',dep:'Депозит',term:'Срок',pets:'Домашние животные',avail:'Свободна с'});
 Object.assign(T.en,{ownT:'Owner',ownBy:'Direct from the owner · no commission',ownCard:'Selling or renting directly, without an agent. Write in the chat: the reply comes here.',chatO:n=>`${n} · Rada, the owner's assistant, replies`,chatO0:'The owner will reply here',chatOW:'The owner will reply here in person. You can close the page and come back later.',dep:'Deposit',term:'Term',pets:'Pets',avail:'Available from'});
@@ -315,6 +319,7 @@ function bookForm(err){
  sheet(`<h3 id="sh_t">${esc(t('book'))}</h3><div class="mute" style="font-size:14px">${esc(title())} · ${esc(price())}</div>
  <label>${esc(t('when'))}</label><div class="days" style="margin-top:6px">${days.map(k=>{const iso=D.slots.find(s=>dayKey(s)===k);return `<button type="button" data-day="${k}" class="${k===day?'on':''}">${esc(fD(iso,{weekday:'short'}))}<small>${esc(fD(iso,{day:'numeric',month:'short'}))}</small></button>`}).join('')}</div>
  <div class="slots">${D.slots.filter(s=>dayKey(s)===day).map(s=>`<button type="button" data-slot="${s}" class="${pick===s?'on':''}">${esc(fD(s,{hour:'2-digit',minute:'2-digit'}))}</button>`).join('')}</div>
+ <div class="vmode">${[[0,'vIn'],[1,'vVid']].map(([v,k])=>`<button type="button" data-vid="${v}" class="${+vid===v?'on':''}">${esc(t(k))}</button>`).join('')}</div>${vid?`<div class="mute" style="font-size:13px;margin-top:6px">${esc(t('vNote'))}</div>`:''}
  <form id="bf"><label>${esc(t('name'))}<input id="b_name" autocomplete="name" required maxlength="80" value="${esc(sessionStorage.getItem('og-n')||'')}"></label>
  <label>${esc(t('phone'))}<input id="b_phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="30" value="${esc(sessionStorage.getItem('og-p')||'')}"></label>
  <div class="err" id="b_err" role="alert">${esc(err||'')}</div>
@@ -327,6 +332,7 @@ document.addEventListener('click',async e=>{
  const g=e.target.closest('[data-gal]');if(g){const st=document.getElementById('strip');if(st){const n=st.children.length,i=Math.round(st.scrollLeft/st.clientWidth);st.scrollTo({left:((i+(+g.dataset.gal)+n)%n)*st.clientWidth,behavior:'smooth'})}return}
  if(e.target.closest('[data-more]')){open=!open;render();return}
  const d=e.target.closest('[data-day]');if(d){day=d.dataset.day;if(pick&&dayKey(pick)!==day)pick=null;const inSheet=d.closest('#sheet');render();if(inSheet)keepForm();return}
+ const vb=e.target.closest('[data-vid]');if(vb){vid=vb.dataset.vid==='1';keepForm();return}
  const s=e.target.closest('[data-slot]');if(s){pick=s.dataset.slot;const inSheet=s.closest('#sheet');render();if(inSheet)keepForm();else bookForm();return}
  if(e.target.closest('[data-book]')){bookForm();return}
  if(e.target.closest('[data-chat]')){chatOpen();return}
@@ -343,7 +349,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='bf')return;e.prev
  try{sessionStorage.setItem('og-n',name);sessionStorage.setItem('og-p',phone)}catch(_){}
  if(!pick)return;if(name.length<2||(phone.match(/\d/g)||[]).length<6){document.getElementById('b_err').textContent=t('e_fields');return}
  const go=document.getElementById('b_go');go.disabled=true;
- try{const r=await api({act:'book',name,phone,at:pick,lang:lg,c:cid||undefined});const j=await r.json().catch(()=>({}));
+ try{const r=await api({act:'book',name,phone,at:pick,lang:lg,c:cid||undefined,...(vid?{video:1}:{})});const j=await r.json().catch(()=>({}));
   if(r.ok){const w=fD(pick,{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});D.slots=D.slots.filter(x=>x!==pick);pick=null;render();
    sheet(`<div class="ok"><div class="big">${ICM('check',34)}</div><h3 id="sh_t">${esc(t('okT'))}</h3><p class="mute">${esc(t('okS')(w))}</p><button class="btn sec" data-close style="width:100%">${esc(t('close'))}</button></div>`);return}
   if(j.error==='slot'){D.slots=D.slots.filter(x=>x!==pick);pick=null;render();bookForm(t('e_slot'));return}
@@ -359,6 +365,7 @@ async function start(){
   if(!D){render();return}renderSel();if(!/[?&]preview=1/.test(location.search)){try{fetch(FN+'?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({act:'sview',s:stoken,v:vis,lang:lg})})}catch(_){}}return}
  if(!D&&token){try{const r=await fetch(FN+'?p='+encodeURIComponent(token));if(r.ok)D=await r.json()}catch(_){}}
  render();
+ if(D&&D.active&&location.hash==='#book'){try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}bookForm()}
  if(D&&token&&CH.key){api({act:'chat_get',k:CH.key}).then(r=>r.json()).then(j=>{const m=(j.msgs||[]).slice(-1)[0];if(m&&m.role!=='client'){let seen='';try{seen=localStorage.getItem('og-cs')||''}catch(_){}if(m.created_at>seen)document.getElementById('chdot')?.removeAttribute('hidden')}}).catch(()=>{})}
  if(D&&token&&!/[?&]preview=1/.test(location.search)){try{const r=await api({act:'view',lang:lg,c:cid||undefined});const j=await r.json();viewId=j.id||null}catch(_){}}
 }

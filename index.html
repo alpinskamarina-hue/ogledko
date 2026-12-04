@@ -183,6 +183,21 @@ h2{font:700 24px var(--font-display);margin:34px 0 14px}
 #rpan form .go{border:0;background:var(--brand);color:#fff;border-radius:12px;width:42px;height:42px;font-weight:800;flex:none}
 #rpan .rdots{display:inline-flex;gap:3px}#rpan .rdots i{width:6px;height:6px;border-radius:50%;background:var(--brand);opacity:.4;animation:rtp 1s infinite}#rpan .rdots i:nth-child(2){animation-delay:.15s}#rpan .rdots i:nth-child(3){animation-delay:.3s}
 @keyframes rtp{50%{opacity:1;transform:translateY(-2px)}}
+/* wave 2 */
+.hfav{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--ink);font:700 14px var(--font-text);padding:4px 6px}.hfav svg{width:20px;height:20px;color:var(--brand)}.hfav b{background:var(--brand);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px}
+.it .im .hrt{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;color:var(--ink-700,#3a332b);cursor:pointer}.it .im .hrt svg{width:19px;height:19px}.it .im .hrt.on{color:var(--brand)}.it .im .hrt.on svg{fill:currentColor}
+.bdg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.bdg span{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;background:var(--surface-2,#f4efe6);color:var(--ink-700,var(--ink))}.bdg .ok{background:var(--ok-soft);color:var(--ok)}.bdg .vid{background:var(--brand-soft,#fbe7ea);color:var(--brand-strong,var(--brand))}
+.it .bkb{display:block;text-align:center;margin-top:10px;border:1.5px solid var(--brand);color:var(--brand-strong,var(--brand));border-radius:10px;padding:7px;font-weight:800;font-size:13.5px;cursor:pointer}.it .bkb:hover{background:var(--brand);color:#fff}
+.sub{display:flex;gap:14px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:4px 0 12px}.sub b{font-size:15px}.sub p{margin:2px 0 0;font-size:13.5px;color:var(--mute)}.sub p.ok{color:var(--ok);font-weight:700;margin:0}.sub p.err{color:var(--brand-strong,var(--brand));font-weight:700}
+.sub button{display:inline-flex;align-items:center;gap:7px;border:0;background:#229ed9;color:#fff;border-radius:12px;padding:10px 14px;font-weight:800;font-size:14px;white-space:nowrap;flex:none}.sub button svg{width:18px;height:18px}.sub button:disabled{opacity:.6}
+.fvw{padding-bottom:40px}.fvw .back{border:0;background:none;color:var(--mute);font-weight:700;padding:18px 0 0}.fsend{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}.fbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.fbtn a,.fbtn button{border:1.5px solid var(--line-strong,var(--line));background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 13px;font-weight:800;font-size:13.5px;text-decoration:none}
+.flist{max-width:720px}
+.rem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:10px 28px;background:#14110d;color:#fff;border-radius:20px;padding:26px 28px;margin-top:34px}.rem h2{color:#fff;margin:0 0 8px}.rem .rh2 p{color:#d9cfbf;margin:0;font-size:15px}
+.rem ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;counter-reset:r}.rem li{counter-increment:r;background:rgba(255,255,255,.07);border-radius:14px;padding:14px 14px 14px 48px;position:relative}.rem li::before{content:counter(r);position:absolute;left:14px;top:14px;width:24px;height:24px;border-radius:50%;background:var(--brand);display:grid;place-items:center;font:800 12px var(--font-text)}.rem li b{display:block;font-size:15px;margin-bottom:3px}.rem li span{font-size:13.5px;color:#d9cfbf}
+.rem .rq{grid-column:1;align-self:end;justify-self:start;display:inline-flex;align-items:center;gap:10px;border:0;background:#fff;color:#14110d;border-radius:999px;padding:5px 16px 5px 5px;font-weight:800;font-size:14px}.rem .rq .rav{width:34px;height:34px}
+#rhint{position:fixed;right:18px;bottom:84px;z-index:71;display:flex;align-items:flex-start;gap:4px;animation:rhin .35s ease-out}#rhint .ht{border:0;background:var(--ink-900,#14110d);color:#fff;border-radius:16px 16px 4px 16px;padding:10px 14px;font-weight:800;font-size:14px;box-shadow:var(--sh-3)}#rhint .hx{border:0;background:var(--surface);color:var(--mute);border-radius:50%;width:24px;height:24px;line-height:1;box-shadow:var(--sh-1)}
+@keyframes rhin{from{opacity:0;transform:translateY(6px)}}
+@media (max-width:860px){.hfav span{display:none}.sub{flex-direction:column;align-items:stretch}.rem{grid-template-columns:1fr;padding:20px 16px}.rem ol{grid-template-columns:1fr}.rem .rq{grid-column:auto}#rhint{right:12px;bottom:78px}}
 /* wave 1 */
 .trust{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:13.5px;font-weight:700;color:#efe7da}.trust span{display:inline-flex;align-items:center;gap:6px}.trust svg{width:16px;height:16px;color:#7fd6a0}
 .bens{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:-26px max(16px,calc((100vw - 1240px)/2)) 0;position:relative;z-index:2;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh-2,0 10px 30px -12px rgba(0,0,0,.25))}
@@ -260,6 +275,22 @@ Object.assign(T.en,{bens:[['Price with all costs','tax, notary and translation a
  pickT:'We will find it for you',pickS:'Describe what you are looking for. Rada will pass your request to three agents and they will send options to your messenger.',pickQ:'For example: 2-bed in Varna up to €100,000, 15 min to the sea',
  cityM2:x=>`≈ ${x}/m²`,cityAir:(a,k)=>`${a} airport ${k} km`,citySea:'sea in town',cityReq:'search on request',citySrc:'Prices per m² are a market guide (imotitrend.com, apartamenti.bg, 2026), not the price of a specific home.',
  calcT:'What buying costs',calcS:'Enter the price and we will add up the costs on top.',calcP:'Property price, €',calcTax:'Local tax ~2.5%',calcNot:'Notary and registration ~1%',calcTr:'Translation and documents',calcCom:'Agent commission 3%',calcComL:'the agent charges the buyer a commission',calcTot:'Total',calcGo:x=>`Find homes up to ${x}`,calcNote:'A guide. The notary gives the exact amount.',faqT:'Frequently asked questions',cForm:'Leave a contact and agents will send you options.'});
+// wave 2: subscription, saved homes, badges, Rada hints, buying remotely
+Object.assign(T.bg,{subT:'Съобщавай за нови имоти',subS:'Ще ви пишем в Telegram, когато се появи имот по това търсене. Без регистрация.',subGo:'Съобщавай в Telegram',subOk:'Отворете Telegram и натиснете „Start“. Отписване по всяко време с /stop.',subErr:'Не стана. Опитайте пак след малко.',
+ fav:'Любими',favAdd:'Запази',favT:'Любими имоти',favE:'Още нямате любими. Натиснете ♡ на имот, за да го запазите.',favSend:'Изпратете си списъка',favCopy:'Копирай',favCopied:'Копирано',favMsg:'Моите любими имоти от Огледко:',favBack:'← Към търсенето',
+ bFor:'Може за чужденци',bForCo:'Чужденци: чрез фирма',bVid:'Оглед по видео',bBook:'Запиши оглед',
+ hNarrow:'Да стесним ли търсенето?',hNarrowA:'Кажете какво е най-важно: квартал, бюджет, близо до морето или нещо друго. Ще стесня подбора.',hLeave:'Да пратим запитване до брокерите?',hLeaveA:'Ако не намерихте подходящо, оставете контакт и брокерите ще ви пратят варианти безплатно.',cCalc:'Отвори калкулатора',cSub:'Съобщавай за нови',
+ remT:'Купете, без да идвате',remS:'Повечето купувачи на Огледко са в чужбина. Ето как минава покупката от разстояние.',remSt:[['Оглед по видео','Брокерът показва имота на живо във WhatsApp или Viber, а вие питате каквото искате.'],['Капаро и предварителен договор','Договорът се подписва от разстояние, капарото се превежда по банков път.'],['Пълномощно','Подписвате го при нотариус или в консулство във вашата страна, с апостил и превод.'],['Нотариален акт без вас','Вашият пълномощник подписва при нотариуса, а вие получавате копие на акта.']],remA:'Попитай Рада как става'});
+Object.assign(T.ru,{subT:'Сообщать о новых объектах',subS:'Напишем в Telegram, когда появится объект по этому запросу. Без регистрации.',subGo:'Сообщать в Telegram',subOk:'Откройте Telegram и нажмите «Start». Отписаться можно в любой момент командой /stop.',subErr:'Не получилось. Попробуйте ещё раз чуть позже.',
+ fav:'Избранное',favAdd:'Сохранить',favT:'Избранные объекты',favE:'В избранном пока пусто. Нажмите ♡ на объекте, чтобы сохранить его.',favSend:'Отправьте список себе',favCopy:'Копировать',favCopied:'Скопировано',favMsg:'Мои избранные объекты на Огледко:',favBack:'← К поиску',
+ bFor:'Можно иностранцу',bForCo:'Иностранцу: через фирму',bVid:'Показ по видео',bBook:'Записаться на показ',
+ hNarrow:'Помочь сузить поиск?',hNarrowA:'Скажите, что важнее всего: район, бюджет, близость к морю или что-то ещё. Я сужу подборку.',hLeave:'Оставить запрос брокерам?',hLeaveA:'Если подходящего не нашлось, оставьте контакт, и брокеры бесплатно пришлют варианты.',cCalc:'Открыть калькулятор',cSub:'Сообщать о новых',
+ remT:'Купить, не приезжая',remS:'Многие покупатели на Огледко живут за границей. Вот как проходит покупка на расстоянии.',remSt:[['Показ по видео','Брокер показывает объект вживую в WhatsApp или Viber, а вы спрашиваете, что хотите.'],['Задаток и предварительный договор','Договор подписывают на расстоянии, задаток переводят на банковский счёт.'],['Доверенность','Её оформляют у нотариуса или в консульстве в вашей стране, с апостилем и переводом.'],['Сделка у нотариуса без вас','Ваш представитель подписывает у нотариуса, а вы получаете копию нотариального акта.']],remA:'Спросить Раду, как это сделать'});
+Object.assign(T.en,{subT:'Notify me about new homes',subS:'We will message you in Telegram when a home for this search appears. No sign-up.',subGo:'Notify me in Telegram',subOk:'Open Telegram and press “Start”. Unsubscribe any time with /stop.',subErr:'That did not work. Please try again in a moment.',
+ fav:'Saved',favAdd:'Save',favT:'Saved homes',favE:'Nothing saved yet. Press ♡ on a home to save it.',favSend:'Send the list to yourself',favCopy:'Copy',favCopied:'Copied',favMsg:'My saved homes on Ogledko:',favBack:'← Back to search',
+ bFor:'Foreigners can buy',bForCo:'Foreigners: via a company',bVid:'Video viewing',bBook:'Book a viewing',
+ hNarrow:'Shall I narrow the search?',hNarrowA:'Tell me what matters most: the area, the budget, being close to the sea or something else. I will narrow the list.',hLeave:'Send your request to agents?',hLeaveA:'If nothing fits, leave a contact and agents will send you options for free.',cCalc:'Open the calculator',cSub:'Notify me about new',
+ remT:'Buy without travelling',remS:'Many buyers on Ogledko live abroad. This is how a purchase works from a distance.',remSt:[['Video viewing','The agent shows the home live on WhatsApp or Viber and you ask anything you want.'],['Deposit and preliminary contract','The contract is signed remotely and the deposit is paid by bank transfer.'],['Power of attorney','You sign it at a notary or a consulate in your country, with an apostille and translation.'],['Notary deed without you','Your representative signs at the notary and you get a copy of the deed.']],remA:'Ask Rada how it works'});
 function pl(n,a,b,c){const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c}
 const CITY={ 'Варна':{ru:'Варна',en:'Varna'},'Бургас':{ru:'Бургас',en:'Burgas'},'София':{ru:'София',en:'Sofia'},'Пловдив':{ru:'Пловдив',en:'Plovdiv'},'Созопол':{ru:'Созопол',en:'Sozopol'},'Несебър':{ru:'Несебр',en:'Nessebar'},'Банско':{ru:'Банско',en:'Bansko'},'Балчик':{ru:'Балчик',en:'Balchik'},'Поморие':{ru:'Поморие',en:'Pomorie'},'Слънчев бряг':{ru:'Солнечный Берег',en:'Sunny Beach'},'Свети Влас':{ru:'Святой Влас',en:'Sveti Vlas'},'Царево':{ru:'Царево',en:'Tsarevo'},'Приморско':{ru:'Приморско',en:'Primorsko'},'Обзор':{ru:'Обзор',en:'Obzor'},'Каварна':{ru:'Каварна',en:'Kavarna'}};
 const TYPE={ru:{'Апартамент':'Квартира','Къща':'Дом','Мезонет':'Мезонет','Студио':'Студия','Парцел':'Участок','Офис':'Офис','Магазин':'Магазин','Гараж':'Гараж'},en:{'Апартамент':'Apartment','Къща':'House','Мезонет':'Maisonette','Студио':'Studio','Парцел':'Plot','Офис':'Office','Магазин':'Shop','Гараж':'Garage'}};
@@ -289,7 +320,7 @@ const total=p=>p.deal==='Продажба'&&p.price?p.price*1.025+Math.max(600,p
 const ttl=p=>(p.type==='Апартамент'&&p.rooms?t('rooms')(p.rooms):lg==='bg'?p.type:(TYPE[lg][p.type]||p.type))+(p.district?', '+p.district:'');
 const priceTxt=p=>p.price!=null?eur(p.price)+(p.deal==='Наем'?t('per'):''):t('onreq');
 
-function hdr(){const L=lg==='bg'?'':lg+'/';return `<div class="hd"><a class="logo" href="${LANG_URL[lg]}" data-home><img src="/assets/icons/icon.svg" alt="">Огледко</a><nav><a href="${LANG_URL[lg]}#kak" data-how>${esc(t('how'))}</a></nav><div class="sp"></div><a class="br" href="/owner/${lg==='bg'?'':'?lang='+lg}">${esc(t('own'))}</a><a class="pro" href="/pro/${L}"><span>${esc(t('pro'))}</span><em>Pro</em></a>${OGFLAGS.html(lg,LANG_URL)}</div>`}
+function hdr(){const L=lg==='bg'?'':lg+'/';return `<div class="hd"><a class="logo" href="${LANG_URL[lg]}" data-home><img src="/assets/icons/icon.svg" alt="">Огледко</a><nav><a href="${LANG_URL[lg]}#kak" data-how>${esc(t('how'))}</a></nav><div class="sp"></div><button class="hfav" data-favs aria-label="${esc(t('fav'))}">${HEART}<span>${esc(t('fav'))}</span>${FAV.length?`<b>${FAV.length}</b>`:''}</button><a class="br" href="/owner/${lg==='bg'?'':'?lang='+lg}">${esc(t('own'))}</a><a class="pro" href="/pro/${L}"><span>${esc(t('pro'))}</span><em>Pro</em></a>${OGFLAGS.html(lg,LANG_URL)}</div>`}
 OGFLAGS.onpick=(l,href)=>{S.ai=null;save();location.href=LANG_URL[l]+(qs.has('demo')?'?demo':'')};
 
 
@@ -310,10 +341,34 @@ function home(){
  <div class="wrap"><h2>${esc(t('cities'))}</h2><div class="cities">${cs.concat(DEF_CITIES.filter(c=>!cs.some(x=>x[0]===c)).map(c=>[c,{n:0,ph:null}])).map(([c,v],i)=>`<button class="city" data-city="${esc(c)}" style="background-image:url('${esc(v.ph||PH+((i%4)+1)+'.jpg')}')"><div><b>${esc(cityName(c))}</b><small class="${v.n?'':'s'}">${esc(v.n?t('n')(v.n):t('cityReq'))}</small>${cityGuide(c)}</div></button>`).join('')}</div><p class="csrc">${esc(t('citySrc'))}</p>
  <div class="duo">${reqForm(0,1)}${calcBox()}</div>
  <h2 id="kak">${esc(t('how'))}</h2><div class="how">${t('howS').map(([b,x],i)=>`<div><i>${i+1}</i><b>${esc(b)}</b><span>${esc(x)}</span></div>`).join('')}</div>
+ <div class="rem"><div class="rh2"><h2>${esc(t('remT'))}</h2><p>${esc(t('remS'))}</p></div><ol>${t('remSt').map(([b,x])=>`<li><b>${esc(b)}</b><span>${esc(x)}</span></li>`).join('')}</ol><button class="rq" data-remask>${rav()}${esc(t('remA'))}</button></div>
  <h2 id="faq">${esc(t('faqT'))}</h2><div class="faq">${(OG_PFAQ[lg]||[]).map(([q,a],i)=>`<details ${i?'':'open'}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
  <div class="who"><div><span class="tag">Огледко Pro</span><b>${esc(t('wB'))}</b><p>${esc(t('wBs'))}</p><a href="/pro/${lg==='bg'?'':lg+'/'}">${esc(t('wBa'))}</a></div><div class="o"><span class="tag w">Owner</span><b>${esc(t('wO'))}</b><p>${esc(t('wOs'))}</p><a href="/owner/${lg==='bg'?'':'?lang='+lg}">${esc(t('wOa'))}</a></div></div></div>
  ${foot()}`}
 const DEF_CITIES=['Варна','Бургас','Слънчев бряг','София'];
+// saved homes live in this browser (a small copy of each card, so they show even after the listing leaves the portal)
+const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg>';
+let FAV=(()=>{try{return JSON.parse(ls.get('og-fav')||'[]')}catch(_){return []}})();
+const isFav=tk=>FAV.some(x=>x.t===tk);
+function favToggle(tk){const p=(ALL||[]).find(x=>x.t===tk)||FAV.find(x=>x.t===tk);if(!p)return;if(isFav(tk))FAV=FAV.filter(x=>x.t!==tk);else{FAV.unshift(p);tr('fav')}FAV=FAV.slice(0,50);ls.set('og-fav',JSON.stringify(FAV));render()}
+const propUrl=p=>location.origin+OG_SLUG.prop(p,lg==='bg'?'':lg)+(lg==='bg'?'?l=bg&':'?')+'src=portal';
+function favText(){return t('favMsg')+'\n\n'+FAV.map(p=>`${priceTxt(p)} · ${ttl(p)} · ${cityName(p.city)}\n${propUrl(p)}`).join('\n\n')}
+function favPage(){const tx=favText(),u=encodeURIComponent(tx);
+ return hdr()+`<div class="wrap fvw"><button class="back" data-back>${esc(t('favBack'))}</button><h2>${esc(t('favT'))}</h2>
+ ${FAV.length?`<div class="fsend"><b>${esc(t('favSend'))}</b><div class="fbtn"><a href="https://wa.me/?text=${u}" target="_blank" rel="noopener" data-share>WhatsApp</a><a href="https://t.me/share/url?url=${encodeURIComponent(location.origin+LANG_URL[lg])}&text=${u}" target="_blank" rel="noopener" data-share>Telegram</a><a href="viber://forward?text=${u}" data-share>Viber</a><a href="mailto:?subject=${encodeURIComponent(t('favT')+' · Огледко')}&body=${u}" data-share>Email</a><button data-fcopy>${esc(t('favCopy'))}</button></div></div>
+ <div class="flist">${FAV.map(p=>card(p,0)).join('')}</div>`:`<div class="empty">${esc(t('favE'))}</div>`}</div>${foot()}`}
+// badges: who can buy, video viewing
+const BLD=['Апартамент','Студио','Мезонет','Офис','Магазин','Гараж'];
+function badges(p){const r=[];if(p.deal==='Продажба')r.push(BLD.includes(p.type)?['ok',t('bFor')]:['co',t('bForCo')]);if(!(p.b&&p.b.owner))r.push(['vid',t('bVid')]);return `<div class="bdg">${r.map(([k,x])=>`<span class="${k}">${esc(x)}</span>`).join('')}</div>`}
+// subscription to new homes for the current search (Telegram bot, 037_portal_subs.sql)
+const SUB={busy:false,ok:false,err:''};
+function subBox(){return `<div class="sub">${SUB.ok?`<p class="ok">${esc(t('subOk'))}</p>`:`<div><b>${esc(t('subT'))}</b><p>${esc(t('subS'))}</p>${SUB.err?`<p class="err">${esc(SUB.err)}</p>`:''}</div><button data-sub ${SUB.busy?'disabled':''}>${TG_SVG}${esc(t('subGo'))}</button>`}</div>`}
+const TG_SVG='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.4 4.3 2.9 11.4c-1.2.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.8-1.4-1.4zM8.8 14.1l9.4-5.9c.4-.3.8-.1.5.2l-7.9 7.1-.3 3.3-1.7-4.7z"/></svg>';
+async function subGo(f,deal){if(SUB.busy)return;SUB.busy=true;SUB.err='';render();chRender();const w=window.open('','_blank');
+ try{const r=await fetch(FN+'?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({act:'portal_sub',f:f||S.f,deal:deal||S.deal,lang:lg,v:vis})});const j=await r.json();
+  if(j&&j.ok&&j.url){SUB.ok=true;tr('sub',(f||S.f).city);if(w)w.location.href=j.url;else location.href=j.url}else{SUB.err=t('subErr');w&&w.close()}}
+ catch(_){SUB.err=t('subErr');w&&w.close()}
+ SUB.busy=false;render();chRender()}
 const OK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
 const BEN_ICO=['coin','obj','camera','check'].map(k=>window.OGI?OGI.svg(k):'');
 function cityGuide(c){const g=(window.OG_PCITY||{})[c];if(!g)return '';return `<small class="g">${esc(t('cityM2')(eur(g.m2)))} · ${esc(g.sea?t('citySea'):t('cityAir')(cityName(g.air[0]),g.air[1]))}${g.sea?' · '+esc(t('cityAir')(cityName(g.air[0]),g.air[1])):''}</small>`}
@@ -375,7 +430,7 @@ function list(){
   <label>${esc(t('f_rooms'))}<select data-f="rooms_min"><option value="">${esc(t('any'))}</option>${[1,2,3,4].map(n=>`<option ${f.rooms_min==n?'selected':''}>${n}</option>`).join('')}</select></label>
   <label>${esc(t('f_pmax'))}<input data-f="price_max" inputmode="numeric" value="${f.price_max||''}"></label>
   <label>${esc(t('f_sea'))}<input data-f="sea_max" inputmode="numeric" value="${f.sea_max||''}"></label></div>
- ${r.length?r.map(({p,s})=>card(p,s)).join(''):''}${r.length<3?reqForm(r.length):''}
+ ${r.length?r.map(({p,s})=>card(p,s)).join(''):''}${r.length<3?reqForm(r.length):''}${subBox()}
  </div><div class="mapbox"><div id="map"></div><span class="mapnote">${esc(t('mapn'))}</span></div></div>`}
 function reqForm(n,home){const c=!home&&S.f.city?cityName(S.f.city):'';
  if(RQ.done)return `<div class="req done"><h4>${esc(t('rqOk'))}</h4></div>`;
@@ -399,10 +454,10 @@ async function sendReq(src){const chat=src&&src.chat,home=!chat&&!!document.quer
 function card(p,s){const tot=total(p),b=p.b||{};
  const fx=[p.area?p.area+' '+t('m2'):'',p.floor?p.floor+' '+t('fl'):'',p.sea!=null?t('sea')(p.sea):'',p.furn==='Обзаведен'?t('furn'):''].filter(Boolean);
  const ini=(b.name||'?').split(/\s+/).map(x=>x[0]).slice(0,2).join('');
- return `<a class="it ${hot===p.t?'hot':''}" data-t="${esc(p.t)}" href="${esc(OG_SLUG.prop(p,lg==='bg'?'':lg))}?${lg==='bg'?'l=bg&':''}src=portal"><div class="im" style="${p.photo?`background-image:url('${esc(p.photo)}')`:''}">${p.nph?`<span class="m">${esc(t('photos')(p.nph))}</span>`:''}</div><div class="tx">
- <div class="pr">${esc(priceTxt(p))}${tot?`<small>${esc(t('withc').replace('{x}',eur(tot)))}</small>`:''}</div><div class="tt">${esc(ttl(p))}</div><div class="loc">${esc([cityName(p.city),p.district].filter(Boolean).join(' · '))}</div>${whyLine(p)}
+ return `<a class="it ${hot===p.t?'hot':''}" data-t="${esc(p.t)}" href="${esc(OG_SLUG.prop(p,lg==='bg'?'':lg))}?${lg==='bg'?'l=bg&':''}src=portal"><div class="im" style="${p.photo?`background-image:url('${esc(p.photo)}')`:''}">${p.nph?`<span class="m">${esc(t('photos')(p.nph))}</span>`:''}<span class="hrt ${isFav(p.t)?'on':''}" role="button" tabindex="0" data-fav="${esc(p.t)}" aria-label="${esc(t('favAdd'))}">${HEART}</span></div><div class="tx">
+ <div class="pr">${esc(priceTxt(p))}${tot?`<small>${esc(t('withc').replace('{x}',eur(tot)))}</small>`:''}</div><div class="tt">${esc(ttl(p))}</div><div class="loc">${esc([cityName(p.city),p.district].filter(Boolean).join(' · '))}</div>${whyLine(p)}${badges(p)}
  ${fx.length?`<div class="fx">${fx.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
- <div class="ft"><span class="bk"><i style="${b.photo?`background-image:url('${esc(b.photo)}')`:''}">${b.photo?'':esc(ini)}</i><span>${esc(b.owner?b.name+' · '+({bg:'от собственика',ru:'от собственника',en:'direct from owner'}[lg]||'от собственика'):[b.name,b.agency].filter(Boolean).join(' · '))}</span></span>${Object.keys(S.f).length?`<span class="match">${esc(t('fit')(s))}</span>`:''}</div></div></a>`}
+ <div class="ft"><span class="bk"><i style="${b.photo?`background-image:url('${esc(b.photo)}')`:''}">${b.photo?'':esc(ini)}</i><span>${esc(b.owner?b.name+' · '+({bg:'от собственика',ru:'от собственника',en:'direct from owner'}[lg]||'от собственика'):[b.name,b.agency].filter(Boolean).join(' · '))}</span></span>${Object.keys(S.f).length&&s?`<span class="match">${esc(t('fit')(s))}</span>`:''}</div><span class="bkb" role="button" tabindex="0" data-bk="${esc(p.t)}">${esc(t('bBook'))}</span></div></a>`}
 
 // Google Maps with price pins (the key is restricted to ogledko.app and Vercel previews); OpenStreetMap if Google fails
 let gSeq=0;
@@ -432,8 +487,8 @@ function drawLMap(el){if(!window.L)return;
  if(ll.length)map.fitBounds(ll,{padding:[40,40],maxZoom:14});else map.setView([42.7,25.3],7)}
 
 function render(){document.documentElement.lang=lg;if(S.view==='list')document.title=t('found')(results().length)+' · Огледко';else if(window.OG_TITLE0)document.title=OG_TITLE0;
- document.getElementById('app').innerHTML=S.view==='list'?list():home();
- if(S.view==='list'){drawMap();tr('list')}else tr('home');if(S.view==='list'&&document.getElementById('reqf'))tr('req_form');save()}
+ document.getElementById('app').innerHTML=S.view==='list'?list():S.view==='fav'?favPage():home();
+ if(S.view==='list'){drawMap();tr('list')}else if(S.view==='home')tr('home');if(S.view==='fav')hintOff();hintArm();if(S.view==='list'&&document.getElementById('reqf'))tr('req_form');save()}
 
 async function ask(q){q=q.trim();if(!q||S.busy)return;S.busy=true;S.q=q;tr('search');render();
  const cs=cities().map(x=>x[0]);
@@ -459,7 +514,15 @@ document.addEventListener('input',e=>{const id=e.target.id;
  if(id==='ccom'){CALC.com=e.target.checked;calcUpd()}
  if(id==='rqq')RQ.q=e.target.value;if(id==='rcn')RQ.name=e.target.value;if(id==='rcc')RQ.contact=e.target.value});
 document.addEventListener('change',e=>{if(e.target.id==='ccom'){CALC.com=e.target.checked;calcUpd()}});
-document.addEventListener('click',e=>{if(e.target.closest('[data-cgo]')){S.deal='Продажба';S.f=CALC.p?{price_max:Math.round(CALC.p)}:{};S.ai=null;tr('search');S.view='list';render();scrollTo(0,0);return}
+document.addEventListener('click',e=>{const fv=e.target.closest('[data-fav]');if(fv){e.preventDefault();e.stopPropagation();favToggle(fv.dataset.fav);return}
+ const bk=e.target.closest('[data-bk]');if(bk){e.preventDefault();e.stopPropagation();const p=(ALL||[]).concat(FAV).find(x=>x.t===bk.dataset.bk);if(p&&p.t!=='demo'){tr('book');location.href=propUrl(p)+'#book'}return}
+ if(e.target.closest('[data-favs]')){S.view='fav';render();scrollTo(0,0);return}
+ if(e.target.closest('[data-back]')){S.view=Object.keys(S.f).length||S.ai?'list':'home';render();return}
+ if(e.target.closest('[data-sub]')){subGo();return}
+ if(e.target.closest('[data-share]'))tr('share');
+ const fc=e.target.closest('[data-fcopy]');if(fc){try{navigator.clipboard.writeText(favText());fc.textContent=t('favCopied');tr('share')}catch(_){}return}
+ if(e.target.closest('[data-remask]')){chOpen();chSend(t('remT')+'?');return}
+ if(e.target.closest('[data-cgo]')){S.deal='Продажба';S.f=CALC.p?{price_max:Math.round(CALC.p)}:{};S.ai=null;tr('search');S.view='list';render();scrollTo(0,0);return}
  const a=e.target.closest('a.it,.rmini a');if(a&&a.dataset.t!=='demo')tr('open')});
 document.addEventListener('input',e=>{if(e.target.id==='rqn')RQ.name=e.target.value;if(e.target.id==='rqc')RQ.contact=e.target.value});
 document.addEventListener('click',e=>{const x=e.target.closest('[data-deal],[data-sug],[data-city],[data-rm],[data-flt],[data-home],[data-ch],[data-how],[data-mode],[data-opt]');if(!x)return;
@@ -521,16 +584,24 @@ function chForm(){if(RQ.done)return `<div class="rqd">${esc(t('rqOk'))}</div>`;
  <input id="rcc" ${RQ.ch==='email'?'type="email" autocomplete="email"':'inputmode="tel" autocomplete="tel"'} placeholder="${esc(t('rqPh')[RQ.ch])}" value="${esc(RQ.contact)}">
  ${RQ.err?`<div class="err">${esc(RQ.err)}</div>`:''}<button class="go" ${RQ.busy?'disabled':''}>${esc(RQ.busy?t('think'):t('rqGo'))}</button><div class="small">${esc(t('rqNote'))}</div></form>`}
 function chMsg(m,i){if(m.role==='user')return `<div class="me">${esc(m.text)}</div>`;
- let x='';
+ let x='';const cost=/налог|нотари|данък|tax|notary/i.test(m.text||'');
  if(m.f){const r=chMatches(m.f);
   if(r.length)x+=`<div class="rmini">${r.slice(0,4).map(({p})=>`<a href="${esc(OG_SLUG.prop(p,lg==='bg'?'':lg))}?${lg==='bg'?'l=bg&':''}src=portal" data-t="${esc(p.t)}"><i style="${p.photo?`background-image:url('${esc(p.photo)}')`:''}"></i><b>${esc(priceTxt(p))}</b><br>${esc(ttl(p))}</a>`).join('')}</div>`;
   x+=`<div class="racts">${r.length?`<button data-cshow="${i}">${esc(t('cShow')(r.length))}</button>`:''}${r.length<3&&CH.fi!==i?`<button class="${r.length?'o':''}" data-creq="${i}">${esc(t('cReq'))}</button>`:''}</div>`}
  else if(m.req&&CH.fi!==i)x+=`<div class="racts"><button data-creq="${i}">${esc(t('cReq'))}</button></div>`;
+ if(cost||m.f)x+=`<div class="racts">${cost?`<button class="o" data-ccalc>${esc(t('cCalc'))}</button>`:''}${m.f&&!SUB.ok?`<button class="o" data-csub="${i}">${esc(t('cSub'))}</button>`:''}</div>`;
  if(CH.fi===i)x+=chForm();
  return `<div class="ra">${rav()}<div class="rbub">${rich(m.text)}${x}</div></div>`}
+// soft hints from Rada next to her button: after 25 s on results, and once when the mouse leaves the page (desktop)
+let hintT=null,hintShown=(()=>{try{return sessionStorage.getItem('og-hint')||''}catch(_){return ''}})();
+function hint(k){if(CH.open||RQ.done||hintShown.includes(k))return;hintShown+=k+',';try{sessionStorage.setItem('og-hint',hintShown)}catch(_){}
+ hintOff();document.body.insertAdjacentHTML('beforeend',`<div id="rhint"><button class="hx" data-hx aria-label="×">×</button><button class="ht" data-hint="${k}">${esc(t(k==='leave'?'hLeave':'hNarrow'))}</button></div>`)}
+function hintOff(){document.getElementById('rhint')?.remove()}
+function hintArm(){clearTimeout(hintT);if(S.view==='list')hintT=setTimeout(()=>{if(S.view==='list')hint('narrow')},25000)}
+document.addEventListener('mouseout',e=>{if(!e.relatedTarget&&e.clientY<=0&&innerWidth>860&&(S.view==='list'||CH.msgs.length))hint('leave')});
 function chRender(){let fab=document.getElementById('rfab'),pan=document.getElementById('rpan');
  if(!fab){document.body.insertAdjacentHTML('beforeend','<button id="rfab" type="button"></button><div id="rpan" role="dialog" aria-label="Рада"></div>');fab=document.getElementById('rfab');pan=document.getElementById('rpan')}
- fab.innerHTML=`${rav(1)}<span>${esc(t('cFab'))}<small>${esc(t('cFabS'))}</small></span>`;fab.style.display=CH.open?'none':'';
+ fab.innerHTML=`${rav(1)}<span>${esc(t('cFab'))}<small>${esc(t('cFabS'))}</small></span>`;fab.style.display=CH.open?'none':'';if(CH.open)hintOff();
  pan.classList.toggle('on',CH.open);if(!CH.open){pan.innerHTML='';return}
  const last=CH.msgs[CH.msgs.length-1],opts=last&&last.role==='assistant'&&!CH.busy?(last.opts||[]):[];
  const keep=document.getElementById('rin')?.value||'';const fsel=document.activeElement&&['rcn','rcc'].includes(document.activeElement.id)?document.activeElement.id:null;
@@ -554,6 +625,10 @@ document.addEventListener('click',e=>{const x=e.target.closest('#rfab,[data-cx],
  if(x.dataset.copt){chSend(x.dataset.copt);return}
  if(x.dataset.cshow){chApply(x.dataset.cshow);return}
  if(x.dataset.creq){CH.fi=+x.dataset.creq;RQ.err='';tr('req_form');chRender();setTimeout(()=>{const n=document.getElementById('rcn');n&&n.scrollIntoView({block:'center'});n?.focus()},40)}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-ccalc]')){if(innerWidth<=860)chClose();S.view='home';render();setTimeout(()=>document.getElementById('calc')?.scrollIntoView({behavior:'smooth',block:'center'}),40);return}
+ const cs=e.target.closest('[data-csub]');if(cs){const m=CH.msgs[+cs.dataset.csub]||{};const f={...(m.f||{})},d=f.deal;delete f.deal;subGo(f,d);return}
+ const hn=e.target.closest('[data-hint]');if(hn){const k=hn.dataset.hint;hintOff();chPush({role:'assistant',text:t(k==='leave'?'hLeaveA':'hNarrowA')});if(k==='leave')CH.fi=CH.msgs.length-1;chOpen();return}
+ if(e.target.closest('[data-hx]')){hintOff();return}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cch]');if(!b)return;RQ.ch=b.dataset.cch;RQ.err='';chRender();document.getElementById('rcc')?.focus()});
 document.addEventListener('submit',e=>{if(e.target.id==='rchat'){e.preventDefault();chSend(document.getElementById('rin').value)}
  if(e.target.id==='rchreq'){e.preventDefault();const m=CH.msgs[CH.fi]||{};const u=CH.msgs.slice(0,CH.fi).reverse().find(x=>x.role==='user');sendReq({chat:1,f:m.f||{},q:u?u.text:'',summary:''})}});

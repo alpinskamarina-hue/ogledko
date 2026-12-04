@@ -378,6 +378,16 @@ async function onUpdate(u: any) {
   let set: any = null;
 
   const start = text.match(/^\/start(?:\s+(\S+))?/);
+  if (start?.[1]?.startsWith("s_")) { // portal subscription to new listings (037_portal_subs.sql)
+    const r = await db.from("portal_subs").update({ tg_chat: chat, active: true, checked_at: new Date().toISOString() }).eq("token", start[1].slice(2)).select("lang,deal,filters").maybeSingle();
+    const l = (r.data?.lang ?? "en") as "bg" | "ru" | "en";
+    await send(chat, r.data ? SUB_TXT[l].ok(subWhat(r.data, l)) : SUB_TXT[l].bad);
+    return;
+  }
+  if (/^\/stop\b/.test(text)) {
+    const r = await db.from("portal_subs").update({ active: false }).eq("tg_chat", chat).eq("active", true).select("lang");
+    if (r.data?.length) { await send(chat, SUB_TXT[(r.data[0].lang ?? "en") as "bg" | "ru" | "en"].off); return; }
+  }
   if (start?.[1]?.startsWith("n_")) {
     const r = await db.from("secretary_settings").update({ notify_chat_id: chat, notify_on: true }).eq("notify_token", start[1].slice(2)).select("owner_id").maybeSingle();
     await send(chat, r.data
@@ -1294,7 +1304,52 @@ async function webChat(p: any, b: any) {
 
 // ---- Рада / Радо on the landing page: answers future customers (brokers) about Огледко. No access to any account data. ----
 const G_LIMIT = new Map<string, number[]>();
-const PORTAL_EV = ["home", "search", "chat", "calc", "list", "open", "req_form", "req"];
+// Portal subscriptions: texts, the same hard filters as the portal search, and the 5-minute sender
+const SUB_TXT = {
+  bg: { ok: (w: string) => `Готово! Ще ви пиша, когато на портала Огледко се появи нов имот${w ? ": " + w : ""}. Най-много веднъж на 3 часа. Отписване: /stop`, bad: "Връзката е невалидна. Натиснете отново „Съобщавай за нови“ на ogledko.app.", off: "Отписахте се от новите имоти. Ако искате пак, натиснете „Съобщавай за нови“ на ogledko.app.", news: (n: number) => n === 1 ? "Нов имот по вашето търсене в Огледко:" : `${n} нови имота по вашето търсене в Огледко:`, foot: "Отписване: /stop" },
+  ru: { ok: (w: string) => `Готово! Напишу вам, когда на портале Огледко появится новый объект${w ? ": " + w : ""}. Не чаще раза в 3 часа. Отписаться: /stop`, bad: "Ссылка недействительна. Нажмите «Сообщать о новых» на ogledko.app ещё раз.", off: "Вы отписались от новых объектов. Чтобы подписаться снова, нажмите «Сообщать о новых» на ogledko.app.", news: (n: number) => n === 1 ? "Новый объект по вашему запросу на Огледко:" : `Новых объектов по вашему запросу на Огледко: ${n}`, foot: "Отписаться: /stop" },
+  en: { ok: (w: string) => `Done! I will message you when a new home appears on Ogledko${w ? ": " + w : ""}. At most once every 3 hours. Unsubscribe: /stop`, bad: "This link is not valid. Press “Notify me” on ogledko.app again.", off: "You are unsubscribed from new homes. To subscribe again, press “Notify me” on ogledko.app.", news: (n: number) => n === 1 ? "A new home for your search on Ogledko:" : `${n} new homes for your search on Ogledko:`, foot: "Unsubscribe: /stop" },
+};
+const SUB_TYPE: Record<string, Record<string, string>> = { ru: { "Апартамент": "квартира", "Къща": "дом", "Студио": "студия", "Мезонет": "мезонет", "Парцел": "участок" }, en: { "Апартамент": "apartment", "Къща": "house", "Студио": "studio", "Мезонет": "maisonette", "Парцел": "plot" } };
+function subWhat(s: any, l: "bg" | "ru" | "en") {
+  const f = s.filters ?? {}, w: string[] = [];
+  if (s.deal) w.push(s.deal === "Наем" ? { bg: "под наем", ru: "аренда", en: "to rent" }[l] : { bg: "продажба", ru: "покупка", en: "to buy" }[l]);
+  if (f.type) w.push(l === "bg" ? f.type : SUB_TYPE[l][f.type] ?? f.type);
+  if (f.rooms_min) w.push({ bg: `от ${f.rooms_min} стаи`, ru: `от ${f.rooms_min} комн.`, en: `${f.rooms_min}+ rooms` }[l]);
+  if (f.city) w.push(f.city + (f.district ? ", " + f.district : ""));
+  if (f.price_max) w.push({ bg: "до €", ru: "до €", en: "up to €" }[l] + Number(f.price_max).toLocaleString("en").replace(/,/g, " "));
+  return w.join(", ");
+}
+function subFits(p: any, s: any) {
+  const f = s.filters ?? {};
+  if (s.deal && p.deal !== s.deal) return false;
+  if (f.city && p.city !== f.city) return false;
+  if (f.district && p.district && !String(p.district).toLowerCase().includes(String(f.district).toLowerCase())) return false;
+  if (f.type && p.type !== f.type && !(f.type === "Студио" && p.rooms === 1)) return false;
+  if (f.rooms_min && p.rooms != null && p.rooms < f.rooms_min) return false;
+  if (f.price_max && p.price != null && p.price > f.price_max * 1.05) return false;
+  return true;
+}
+async function portalSubsSend() {
+  const now = new Date(), cut = new Date(now.getTime() - 3 * 36e5).toISOString();
+  const subs = ((await db.from("portal_subs").select("*").eq("active", true).not("tg_chat", "is", null).lte("checked_at", cut).order("checked_at").limit(200)).data ?? []) as any[];
+  if (!subs.length) return 0;
+  const since = subs.reduce((m, x) => x.checked_at < m ? x.checked_at : m, now.toISOString());
+  const props = ((await db.from("properties").select("share_token,deal,type,rooms,area,district,city,price,portal_at")
+    .eq("on_portal", true).eq("status", "Активен").not("share_token", "is", null).gt("portal_at", since).limit(500)).data ?? []) as any[];
+  let n = 0;
+  for (const s of subs) {
+    const l = (["bg", "ru", "en"].includes(s.lang) ? s.lang : "en") as "bg" | "ru" | "en";
+    const hit = props.filter((p) => p.portal_at > s.checked_at && subFits(p, s)).slice(0, 5);
+    if (hit.length) {
+      const lines = hit.map((p) => `• ${p.price ? "€" + Number(p.price).toLocaleString("en").replace(/,/g, " ") + (p.deal === "Наем" ? "/" + { bg: "мес.", ru: "мес.", en: "mo" }[l] : "") : ""} · ${l === "bg" ? p.type : SUB_TYPE[l][p.type] ?? p.type}${p.rooms ? " " + p.rooms + { bg: " ст.", ru: " комн.", en: " rm" }[l] : ""}${p.area ? ", " + p.area + " m²" : ""} · ${[p.city, p.district].filter(Boolean).join(", ")}\n${SITE}/p/${p.share_token}/?src=portal${l === "bg" ? "" : "&l=" + l}`);
+      try { await send(Number(s.tg_chat), `${SUB_TXT[l].news(hit.length)}\n\n${lines.join("\n\n")}\n\n${SUB_TXT[l].foot}`); n++; } catch (_) { /* blocked bot: keep going */ }
+    }
+    await db.from("portal_subs").update({ checked_at: now.toISOString(), sent: s.sent + (hit.length ? 1 : 0) }).eq("id", s.id);
+  }
+  return n;
+}
+const PORTAL_EV = ["home", "search", "chat", "calc", "list", "open", "req_form", "req", "sub", "fav", "share", "book"];
 function guideAllowed(key: string, perHour: number) {
   const now = Date.now(), arr = (G_LIMIT.get(key) ?? []).filter((t) => now - t < 36e5);
   if (arr.length >= perHour) { G_LIMIT.set(key, arr); return false; }
@@ -1432,6 +1487,19 @@ async function pubPost(req: Request) {
   if (b.act === "portal_ask") return json(await portalAsk(b, req));
   if (b.act === "portal_chat") return json(await portalChat(b, req));
   if (b.act === "portal_request") return json(await portalRequest(b, req));
+  if (b.act === "portal_sub") { // create a pending subscription; the visitor confirms it in Telegram (t.me/<bot>?start=s_<token>)
+    const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
+    const v = String(b.v ?? "").replace(/[^a-z0-9]/gi, "").slice(0, 20);
+    if (!guideAllowed("psub:" + ip, 10) || (v && !guideAllowed("psubv:" + v, 6)) || !guideAllowed("psuball", 500)) return json({ error: "busy" });
+    const f0 = b.f && typeof b.f === "object" ? b.f : {};
+    const f: Record<string, unknown> = {};
+    for (const k of ["city", "district", "type"]) if (typeof f0[k] === "string" && f0[k].trim()) f[k] = f0[k].trim().slice(0, 60);
+    for (const k of ["rooms_min", "price_max", "sea_max"]) if (Number.isFinite(+f0[k]) && +f0[k] > 0) f[k] = Math.round(+f0[k]);
+    const token = crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+    const ins = await db.from("portal_subs").insert({ token, v: v || null, lang: ["bg", "ru", "en"].includes(b.lang) ? b.lang : "en", deal: ["Продажба", "Наем"].includes(b.deal) ? b.deal : null, filters: f });
+    if (ins.error) return json({ error: "db" });
+    return json({ ok: true, url: `https://t.me/${(await botName()) || "OgledkoBot_bot"}?start=s_${token}` });
+  }
   if (b.act === "portal_ev") { // portal funnel: one row per visitor step (036_portal_events.sql); no personal data, only the random visitor id
     const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
     const v = String(b.v ?? "").replace(/[^a-z0-9]/gi, "").slice(0, 20);
@@ -1486,9 +1554,9 @@ async function pubPost(req: Request) {
       if (ins.error) return json({ error: ins.error.message }, 500);
       clientId = ins.data.id;
     } else await db.from("clients").update({ stage: "Оглед", property_id: p.id }).eq("id", clientId).in("stage", ["Нов", "Квалифициран"]);
-    const sh = await db.from("showings").insert({ owner_id: p.owner_id, client_id: clientId, property_id: p.id, starts_at: at, place: [p.district, p.city].filter(Boolean).join(", ") || null, note: b.src === "portal" ? "Записан през портала Огледко" : "Записан през живата връзка" }).select("id").single();
+    const sh = await db.from("showings").insert({ owner_id: p.owner_id, client_id: clientId, property_id: p.id, starts_at: at, place: [p.district, p.city].filter(Boolean).join(", ") || null, note: (b.video ? "Оглед по видео. " : "") + (b.src === "portal" ? "Записан през портала Огледко" : "Записан през живата връзка") }).select("id").single();
     if (sh.error) return json({ error: sh.error.message }, 500);
-    await notify(p.owner_id, `📅 Нов оглед: ${fmt(at)}, ${known?.name || name}, ${phone} · ${ptitleBg(p)}${p.code ? " (" + p.code + ")" : ""}. Клиентът се записа сам през ${b.src === "portal" ? "портала Огледко" : "връзката"}, потвърдете с него.`, "booking");
+    await notify(p.owner_id, `📅 Нов оглед: ${fmt(at)}, ${known?.name || name}, ${phone} · ${ptitleBg(p)}${p.code ? " (" + p.code + ")" : ""}. Клиентът се записа сам през ${b.src === "portal" ? "портала Огледко" : "връзката"}${b.video ? " и иска оглед по видео (WhatsApp/Viber)" : ""}, потвърдете с него.`, "booking");
     return json({ ok: true, at });
   }
   return json({ error: "act" }, 400);
@@ -1512,7 +1580,7 @@ Deno.serve(async (req) => {
   if (url.searchParams.has("remind")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
     if (!ok) return json({ error: "forbidden" }, 403);
-    return json({ sent: await remind(), queued: await flushQueue().catch(() => 0) });
+    return json({ sent: await remind(), queued: await flushQueue().catch(() => 0), subs: await portalSubsSend().catch((e) => { console.error("subs", e); return 0; }) });
   }
   if (url.searchParams.has("digest")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
