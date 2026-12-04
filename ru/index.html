@@ -145,6 +145,7 @@ h2{font:700 24px var(--font-display);margin:34px 0 14px}
 <div id="app"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="/assets/slug.js?v=1"></script>
+<script src="/assets/og-flags.js?v=1"></script>
 <script>
 // Огледко: portal for buyers and tenants on the main page ogledko.app (/ru/, /en/ are the same page with a fixed language). Data: public listings brokers put on the portal (function telegram ?portal=1).
 // Rада turns a request in plain words into filters (act portal_ask). A property opens the live page /p/<token>/?src=portal,
@@ -184,7 +185,8 @@ const total=p=>p.deal==='Продажба'&&p.price?p.price*1.025+Math.max(600,p
 const ttl=p=>(p.type==='Апартамент'&&p.rooms?t('rooms')(p.rooms):lg==='bg'?p.type:(TYPE[lg][p.type]||p.type))+(p.district?', '+p.district:'');
 const priceTxt=p=>p.price!=null?eur(p.price)+(p.deal==='Наем'?t('per'):''):t('onreq');
 
-function hdr(){const L=lg==='bg'?'':lg+'/';return `<div class="hd"><a class="logo" href="${LANG_URL[lg]}" data-home><img src="/assets/icons/icon.svg" alt="">Огледко</a><nav><a href="${LANG_URL[lg]}#kak" data-how>${esc(t('how'))}</a></nav><div class="sp"></div><a class="br" href="/owner/${lg==='bg'?'':'?lang='+lg}">${esc(t('own'))}</a><a class="pro" href="/pro/${L}"><span>${esc(t('pro'))}</span><em>Pro</em></a><select class="lsel" id="lsel" aria-label="Language">${['bg','ru','en'].map(k=>`<option value="${k}" ${k===lg?'selected':''}>${k.toUpperCase()}</option>`).join('')}</select></div>`}
+function hdr(){const L=lg==='bg'?'':lg+'/';return `<div class="hd"><a class="logo" href="${LANG_URL[lg]}" data-home><img src="/assets/icons/icon.svg" alt="">Огледко</a><nav><a href="${LANG_URL[lg]}#kak" data-how>${esc(t('how'))}</a></nav><div class="sp"></div><a class="br" href="/owner/${lg==='bg'?'':'?lang='+lg}">${esc(t('own'))}</a><a class="pro" href="/pro/${L}"><span>${esc(t('pro'))}</span><em>Pro</em></a>${OGFLAGS.html(lg,LANG_URL)}</div>`}
+OGFLAGS.onpick=(l,href)=>{S.ai=null;save();location.href=LANG_URL[l]+(qs.has('demo')?'?demo':'')};
 
 
 function cities(){const m=new Map();for(const p of ALL||[]){if(p.deal!==S.deal||!p.city)continue;const c=m.get(p.city)||{n:0,ph:null};c.n++;if(!c.ph&&p.photo)c.ph=p.photo;m.set(p.city,c)}return [...m.entries()].sort((a,b)=>b[1].n-a[1].n)}
