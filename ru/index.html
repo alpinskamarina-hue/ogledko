@@ -16,7 +16,7 @@
 <meta property="og:description" content="Опишите, какое жильё ищете в Болгарии: Рада подберёт объекты брокеров, покажет итоговую цену с налогом и нотариусом, район и время для показа. На русском, английском и болгарском.">
 <meta property="og:url" content="https://ogledko.app/ru/">
 <meta property="og:locale" content="ru_RU">
-<meta property="og:image" content="https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-2.jpg">
+<meta property="og:image" content="https://ogledko.app/assets/hero/sea-og.jpg">
 <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <script type="application/ld+json" id="faqld">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ru","mainEntity":[{"@type":"Question","name":"Может ли иностранец купить недвижимость в Болгарии?","acceptedAnswer":{"@type":"Answer","text":"Да. Квартиру или дом в многоквартирном здании может купить любой иностранец. Граждане ЕС могут покупать и землю. Если вы не из ЕС и хотите дом с участком, обычно покупают через болгарскую фирму (ЕООД), её регистрируют за несколько дней."}},{"@type":"Question","name":"Сколько стоит покупка сверх цены?","acceptedAnswer":{"@type":"Answer","text":"Обычно 3–4% от цены: местный налог 2–3% (зависит от общины), нотариус примерно до 1%, регистрация 0,1% и перевод около €300. Если брокер берёт комиссию с покупателя, обычно это 2–3%. Огледко показывает итоговую цену у каждого объекта."}},{"@type":"Question","name":"Нужно ли приезжать в Болгарию?","acceptedAnswer":{"@type":"Answer","text":"Не обязательно. Показ можно провести по видео, а сделку подпишет ваш представитель по нотариальной доверенности (из-за границы с апостилем)."}},{"@type":"Question","name":"Сколько стоит портал для меня?","acceptedAnswer":{"@type":"Answer","text":"Ничего. Поиск, Рада и заявки бесплатны для покупателей и арендаторов. Платят брокеры, которые работают в Огледко Pro."}},{"@type":"Question","name":"Какие расходы на жильё каждый год?","acceptedAnswer":{"@type":"Answer","text":"Налог на недвижимость и сбор за мусор, обычно вместе несколько сотен евро в год. В курортных комплексах добавляется плата за обслуживание, часто €8–15 за м² в год. Рада посчитает для конкретного объекта."}},{"@type":"Question","name":"Даёт ли покупка право на ВНЖ?","acceptedAnswer":{"@type":"Answer","text":"Сама покупка жилья ВНЖ не даёт. Основания: работа, бизнес, пенсия или учёба. Гражданам ЕС достаточно регистрации."}}]}</script>
 <!--lang: собрано tools/lang/build.mjs из index.html, не править руками-->
@@ -38,8 +38,8 @@ button{font:inherit;cursor:pointer}
 .hd .sp{flex:1}
 .hd .br{font-weight:700;font-size:14px;color:var(--brand-strong,var(--brand));text-decoration:none}
 .lsel{border:1px solid var(--line-strong,var(--line));background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 8px;font:700 13px var(--font-text)}
-.hero{position:relative;padding:64px max(16px,calc((100vw - 1240px)/2)) 56px;color:#fff;background:#2a241d center/cover no-repeat}
-.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,17,13,.86),rgba(20,17,13,.35))}
+.hero{position:relative;padding:64px max(16px,calc((100vw - 1240px)/2)) 56px;color:#fff;background:#24506a url(/assets/hero/sea.jpg) center 60%/cover no-repeat}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,17,13,.72) 0,rgba(20,17,13,.38) 45%,rgba(20,17,13,.05) 75%),linear-gradient(transparent 70%,rgba(20,17,13,.25))}
 .hero>*{position:relative}
 .hero h1{font:700 clamp(28px,4.2vw,46px)/1.1 var(--font-display);max-width:720px;margin:14px 0 12px}
 .hero p{font-size:18px;max-width:620px;color:#efe7da;margin:0 0 24px}
@@ -111,7 +111,8 @@ h2{font:700 24px var(--font-display);margin:34px 0 14px}
  .mapbox{height:320px}
  .it{grid-template-columns:1fr}.it .im{min-height:190px}.it .tx{padding:0 14px 14px}
  .hd nav{display:none}
- .hero{padding:40px 16px}
+ .hero{padding:40px 16px;background-image:url(/assets/hero/sea-m.jpg);background-position:center 20%}
+ .hero::before{background:linear-gradient(rgba(20,17,13,.6),rgba(20,17,13,.3) 55%,rgba(20,17,13,.15))}
  .ask{flex-wrap:wrap}.ask input{min-width:60%}.ask button{width:100%}
 }
 .hd nav{display:flex;gap:18px;font-weight:600;font-size:14px}.hd nav a{text-decoration:none;color:var(--mute)}.hd nav a:hover{color:var(--ink)}
@@ -386,9 +387,8 @@ OGFLAGS.onpick=(l,href)=>{S.ai=null;save();location.href=LANG_URL[l]+(qs.has('de
 function cities(){const m=new Map();for(const p of ALL||[]){if(p.deal!==S.deal||!p.city)continue;const c=m.get(p.city)||{n:0,ph:null};c.n++;if(!c.ph&&p.photo)c.ph=p.photo;m.set(p.city,c)}return [...m.entries()].sort((a,b)=>b[1].n-a[1].n)}
 
 function home(){
- const heroPh='https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-2.jpg';
  const cs=cities();
- return hdr()+`<div class="hero" style="background-image:url('${esc(heroPh)}')">
+ return hdr()+`<div class="hero">
  <span class="tag">${esc(t('tag'))}</span><h1>${esc(t('h1'))}</h1><p>${esc(t('sub'))}</p>
  <div class="seg">${[['Продажба','buy'],['Наем','rent']].map(([d,k])=>`<button data-deal="${d}" class="${S.deal===d?'on':''}">${esc(t(k))}</button>`).join('')}</div>
  <div class="rbox"><div class="rtabs">${[['search','mSearch'],['ask','mAsk']].map(([m,k])=>`<button type="button" data-mode="${m}" class="${S.mode===m?'on':''}">${esc(t(k))}</button>`).join('')}</div>
