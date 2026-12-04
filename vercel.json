@@ -24,13 +24,13 @@
       "permanent": true
     },
     {
-      "source": "/sobstvenik/vhod/:rest*",
+      "source": "/sobstvenik/vhod/:rest(.*)",
       "destination": "/owner/login/",
       "permanent": true
     },
     {
-      "source": "/sobstvenik/:path*",
-      "destination": "/owner/:path*",
+      "source": "/sobstvenik/:path(.*)",
+      "destination": "/owner/:path",
       "permanent": true
     },
     {
@@ -39,7 +39,7 @@
       "permanent": true
     },
     {
-      "source": "/owner/vhod/:rest*",
+      "source": "/owner/vhod/:rest(.*)",
       "destination": "/owner/login/",
       "permanent": true
     },
