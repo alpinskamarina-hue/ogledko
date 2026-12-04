@@ -71,10 +71,14 @@ export const COVER_CSS = `
 .cover .intro{color:#4a4138;font-size:11pt;max-width:150mm;margin-top:6mm}
 .cover.map .intro,.cover.map h1{max-width:112mm}
 .cover .site{position:absolute;left:16mm;bottom:10mm;font:700 10pt Manrope,sans-serif;color:#fff;background:rgba(20,17,13,.55);border-radius:2mm;padding:1.5mm 3.5mm}
-.cover.map .site{background:#1c1712}`;
+.cover.map .site{background:#1c1712}
+.cover img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover .shade{position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.88) 0,rgba(255,255,255,.72) 30%,rgba(255,255,255,0) 52%)}
+.cover.photo .intro{color:#2b241e}`;
 
-export function cover(g, logo, v, esc) {
-  return `<div class="pg cover ${v}">${SCENES[v](g.sea, g.cities)}<div class="tri"></div>
+export function cover(g, logo, v, esc, img) {
+  const bg = img ? `<img class="ph" src="${img}"><div class="shade"></div>` : SCENES[v](g.sea, g.cities);
+  return `<div class="pg cover ${img ? 'photo' : v}">${bg}<div class="tri"></div>
  <div class="ct"><div class="lg">${logo}${esc(g.brand)}</div>
  <div class="yr">${esc(g.year4)}</div><h1>${esc(g.title)}</h1><div class="sub">${esc(g.sub)}</div><div class="intro">${esc(g.intro)}</div></div>
  <div class="site">ogledko.app</div></div>`;

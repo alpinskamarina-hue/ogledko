@@ -8,6 +8,8 @@ import { join } from 'node:path';
 import { G } from './content.mjs';
 import { cover, COVER_CSS } from './covers.mjs';
 const V = process.env.COVER || 'sea';
+// COVER_IMG — фото обложки (jpg); встраивается в PDF как data URI.
+const IMG = process.env.COVER_IMG ? 'data:image/jpeg;base64,' + readFileSync(process.env.COVER_IMG).toString('base64') : '';
 const EXTRA = { bg: { brand: 'Огледко', year4: 'Издание 2026', sea: 'Черно море', cities: ['Варна', 'Бургас', 'Несебър', 'Созопол'] }, ru: { brand: 'Огледко', year4: 'Издание 2026', sea: 'Чёрное море', cities: ['Варна', 'Бургас', 'Несебр', 'Созополь'] }, en: { brand: 'Ogledko', year4: '2026 edition', sea: 'Black Sea', cities: ['Varna', 'Burgas', 'Nesebar', 'Sozopol'] } };
 
 const ROOT = process.cwd();
@@ -38,7 +40,7 @@ ul{margin:0;padding-left:5mm}li{margin:1.2mm 0}
 .ft{position:absolute;left:16mm;right:16mm;bottom:8mm;font-size:8.5pt;color:#8a7f73;display:flex;justify-content:space-between}
 ${COVER_CSS}
 </style></head><body>
-${cover({ ...g, ...EXTRA[lang] }, logo, V, esc)}
+${cover({ ...g, ...EXTRA[lang] }, logo, V, esc, IMG)}
 <div class="pg">
  <div class="sec"><h2>${esc(g.who[0])}</h2><div class="grid" style="grid-template-columns:1fr 1fr 1fr">${g.who[1].map(([b, x]) => `<div class="box"><b>${esc(b)}</b>${esc(x)}</div>`).join('')}</div></div>
  <div class="sec"><h2>${esc(g.steps[0])}</h2><div class="steps">${g.steps[1].map(([b, x]) => `<div class="box"><b>${esc(b)}</b>${esc(x)}</div>`).join('')}</div></div>
