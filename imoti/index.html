@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Огледко · Имоти</title>
+<link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--font-text);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+.hd{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:18px;padding:12px max(16px,calc((100vw - 1240px)/2));background:var(--bg);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:9px;font:700 18px var(--font-display);text-decoration:none}
+.logo img{width:30px;height:30px;border-radius:8px}
+.tag{display:inline-block;background:var(--brand);color:#fff;font:800 10px var(--font-text);letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:3px 8px;vertical-align:middle}
+.hd .sp{flex:1}
+.hd .br{font-weight:700;font-size:14px;color:var(--brand-strong,var(--brand));text-decoration:none}
+.lsel{border:1px solid var(--line-strong,var(--line));background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 8px;font:700 13px var(--font-text)}
+.hero{position:relative;padding:64px max(16px,calc((100vw - 1240px)/2)) 56px;color:#fff;background:#2a241d center/cover no-repeat}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,17,13,.86),rgba(20,17,13,.35))}
+.hero>*{position:relative}
+.hero h1{font:700 clamp(28px,4.2vw,46px)/1.1 var(--font-display);max-width:720px;margin:14px 0 12px}
+.hero p{font-size:18px;max-width:620px;color:#efe7da;margin:0 0 24px}
+.seg{display:inline-flex;background:rgba(255,255,255,.16);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{border:0;background:none;color:#fff;padding:7px 16px;border-radius:9px;font-weight:700;font-size:14px}
+.seg button.on{background:#fff;color:var(--ink-900)}
+.ask{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:7px 7px 7px 14px;max-width:780px;box-shadow:0 20px 40px -10px rgba(0,0,0,.5)}
+.ask .av{width:36px;height:36px;border-radius:50%;background:var(--brand);color:#fff;font:700 14px var(--font-display);display:grid;place-items:center;flex:none}
+.ask input{flex:1;border:0;outline:0;font:500 17px var(--font-text);color:var(--ink-900);background:none;padding:8px 2px}
+.ask button{border:0;background:var(--brand);color:#fff;border-radius:12px;padding:12px 22px;font-weight:800;font-size:15px;flex:none}
+.ask button:disabled{opacity:.6}
+.sug{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;max-width:800px}
+.sug button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.32);color:#fff;border-radius:999px;padding:6px 13px;font-size:13.5px;font-weight:600}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+h2{font:700 24px var(--font-display);margin:34px 0 14px}
+.cities{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.city{height:150px;border-radius:16px;background:#5b4e40 center/cover;position:relative;overflow:hidden;color:#fff;border:0;text-align:left;padding:0}
+.city::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.68),transparent 62%)}
+.city div{position:absolute;left:16px;bottom:12px;z-index:1}.city b{font:700 20px var(--font-display);display:block}.city small{font-size:13px;opacity:.9}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:22px 0 48px}
+.why div{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.why i{width:34px;height:34px;border-radius:9px;background:var(--brand-soft,#fbe7ea);color:var(--brand-strong,var(--brand));display:grid;place-items:center;font:800 16px var(--font-text);font-style:normal;margin-bottom:10px}
+.why b{display:block;font-size:16px;margin-bottom:4px}.why span{font-size:14px;color:var(--mute)}
+.empty{background:var(--surface);border:1px dashed var(--line-strong,var(--line));border-radius:16px;padding:22px;color:var(--mute)}
+/* results */
+.res{display:grid;grid-template-columns:minmax(0,640px) 1fr;height:calc(100vh - 57px)}
+.list{overflow:auto;padding:16px 18px 40px;border-right:1px solid var(--line)}
+.rada{display:flex;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.rada .av{width:36px;height:36px;border-radius:50%;background:var(--brand);color:#fff;font:700 13px var(--font-display);display:grid;place-items:center;flex:none}
+.rada p{margin:0 0 8px;font-size:14.5px}
+.rada form{display:flex;gap:8px;margin-top:10px}
+.rada input{flex:1;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font:500 14px var(--font-text);background:var(--surface-2,var(--surface));color:var(--ink)}
+.rada form button{border:0;background:var(--brand);color:#fff;border-radius:10px;padding:0 14px;font-weight:800}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.ch{border:1px solid var(--line-strong,var(--line));background:var(--surface-2,var(--surface));border-radius:999px;padding:4px 11px;font-size:13px;font-weight:600;color:var(--ink)}
+.ch.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;margin:4px 0 12px;color:var(--mute);flex-wrap:wrap}
+.tools b{color:var(--ink)}
+.tools select,.tools .flt{border:1px solid var(--line-strong,var(--line));border-radius:10px;padding:6px 10px;font:700 13px var(--font-text);background:var(--surface);color:var(--ink)}
+.fpanel{display:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.fpanel.on{display:grid}
+.fpanel label{font-size:12px;font-weight:700;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+.fpanel input,.fpanel select{border:1.5px solid var(--line);border-radius:9px;padding:7px 8px;font:500 14px var(--font-text);background:var(--surface-2,var(--surface));color:var(--ink)}
+.it{display:grid;grid-template-columns:210px 1fr;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:12px;text-decoration:none;color:inherit}
+.it:hover,.it.hot{outline:2px solid var(--brand)}
+.it .im{background:#cfc6b6 center/cover;min-height:150px;position:relative}
+.it .im .m{position:absolute;left:8px;top:8px;background:rgba(20,17,13,.65);color:#fff;font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px}
+.it .tx{padding:12px 14px 12px 0}
+.pr{font:700 20px var(--font-display)}.pr small{font:600 12.5px var(--font-text);color:var(--mute);margin-left:6px}
+.tt{font-weight:700;margin:2px 0}.loc{font-size:13.5px;color:var(--mute)}
+.fx{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-top:8px;font-weight:600}
+.ft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--mute)}
+.bk{display:flex;align-items:center;gap:6px;min-width:0}.bk i{width:22px;height:22px;border-radius:50%;background:var(--ink-700) center/cover;color:#fff;font:700 9px var(--font-text);display:grid;place-items:center;font-style:normal;flex:none}
+.bk span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.match{white-space:nowrap;background:var(--ok-soft);color:var(--ok);font-weight:800;border-radius:999px;padding:2px 9px;font-size:12px}
+#map{height:100%;background:#e8e3d6}
+.pin{background:#fff;border:1.5px solid var(--ink-700);border-radius:999px;padding:2px 8px;font:800 12.5px var(--font-text);color:#14110d;white-space:nowrap;box-shadow:0 4px 10px -4px rgba(0,0,0,.4);transform:translate(-50%,-50%);display:inline-block}
+.pin.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.leaflet-div-icon{background:none;border:0}
+.mapnote{position:absolute;right:12px;bottom:22px;z-index:500;background:#fff;color:#14110d;border-radius:10px;padding:5px 10px;font-size:12px;font-weight:700}
+.mapbox{position:relative}
+.beta{background:var(--warn-soft,#fff4e0);color:var(--ink);border-bottom:1px solid var(--line);font-size:13px;text-align:center;padding:6px 12px}
+.soon{max-width:640px;margin:12vh auto;padding:0 20px;text-align:center}
+.soon h1{font:700 32px/1.15 var(--font-display);margin:16px 0 10px}
+.soon p{color:var(--mute);font-size:17px}
+.soon a.b{display:inline-block;margin-top:14px;background:var(--brand);color:#fff;border-radius:12px;padding:12px 20px;font-weight:800;text-decoration:none}
+@media (max-width:860px){
+ .res{display:block;height:auto}.list{border:0;padding:14px 12px}
+ .mapbox{height:320px}
+ .it{grid-template-columns:1fr}.it .im{min-height:190px}.it .tx{padding:0 14px 14px}
+ .hd nav{display:none}
+ .hero{padding:40px 16px}
+ .ask{flex-wrap:wrap}.ask input{min-width:60%}.ask button{width:100%}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+// Огледко portal for buyers (closed beta). Data: public listings brokers put on the portal (function telegram ?portal=1).
+// Rада turns a request in plain words into filters (act portal_ask). A property opens the live page /p/<token>/?src=portal,
+// so viewings and chats land in the broker's cabinet marked as coming from the portal.
+const FN='https://grjsklkpunjvkdkelkpl.supabase.co/functions/v1/telegram';
+const KEY='og7k3q';               // closed beta: /imoti/?k=og7k3q opens the portal in this browser
+const T={
+ bg:{brk:'Аз съм брокер',beta:'Затворен тест: порталът още не е публичен.',tag:'Имоти в България за чужденци',h1:'Опишете какво жилище търсите. Ще подберем и покажем.',sub:'Имоти от брокери, на вашия език. Веднага виждате крайната цена с разходите, района и свободните часове за оглед.',buy:'Купувам',rent:'Наемам',ph:'Например: двустаен във Варна до €90 000, близо до морето',go:'Търси',sug:['Студио до морето до €60 000','Къща край Варна с двор','Апартамент в Бургас за отдаване през лятото','Апартамент в Банско'],cities:'Градове',n:n=>`${n} ${n===1?'имот':'имота'}`,why:[['€','Без изненади','Цена + данък, нотариус, превод: една сума.'],['◇','Районът на картата','Колко до морето, училище, магазин. Без точния адрес до огледа.'],['Я','На вашия език','Описание, чат и документи на руски, английски, български.'],['✓','Само актуални','Брокерът потвърждава имота поне веднъж на 30 дни.']],found:n=>`${n} ${n===1?'имот':'имота'}`,sort:'Подреди',s_fit:'най-подходящи',s_cheap:'по-евтини',s_new:'нови',filters:'Филтри',fit:p=>`${p}% съвпадение`,withc:'≈ {x} с разходите',none:'Няма имоти по тези условия. Махнете някое условие или опишете търсенето иначе.',noneAll:'Все още добавяме имоти. Порталът е в затворен тест.',think:'Мисля…',ask2:'Уточнете или опишете иначе…',all:'Всички',f_deal:'Сделка',f_city:'Град',f_rooms:'Стаи от',f_pmax:'Цена до, €',f_sea:'До морето, м',any:'без значение',photos:n=>`${n} снимки`,mapn:'Точките показват района, не точния адрес',rooms:n=>n===1?'Студио':n+'-стаен',sea:m=>`Море ${m<1000?m+' м':(m/1000).toFixed(1).replace('.',',')+' км'}`,m2:'м²',fl:'ет.',per:'/мес.',onreq:'Цена при запитване',home:'Начало',soonT:'Скоро: търсене на имоти в България на вашия език',soonS:'Подготвяме портала. Брокерите вече добавят имоти.',soonB:'Аз съм брокер',chipRooms:n=>`${n}+ стаи`,chipMax:x=>`до ${x}`,chipSea:m=>`до морето ≤ ${m} м`,furn:'обзаведен',start:'Започнете с описание на това, което търсите.'},
+ ru:{brk:'Я брокер',beta:'Закрытый тест: портал пока не публичный.',tag:'Недвижимость в Болгарии для иностранцев',h1:'Опишите, какое жильё ищете. Подберём и покажем.',sub:'Объекты от брокеров, на вашем языке. Сразу видно итоговую цену с расходами, район и свободное время для показа.',buy:'Купить',rent:'Снять',ph:'Например: двушка в Варне до €90 000, до моря пешком',go:'Найти',sug:['Студия у моря до €60 000','Дом у Варны с участком','Квартира в Бургасе для сдачи летом','Апартамент в Банско'],cities:'Города',n:n=>`${n} ${pl(n,'объект','объекта','объектов')}`,why:[['€','Итог без сюрпризов','Цена + налог, нотариус, перевод: одна сумма.'],['◇','Район на карте','Сколько до моря, школы, магазина. Без точного адреса до показа.'],['Я','На вашем языке','Описание, чат и документы на русском, английском, болгарском.'],['✓','Только актуальное','Брокер подтверждает объект минимум раз в 30 дней.']],found:n=>`${n} ${pl(n,'объект','объекта','объектов')}`,sort:'Сортировка',s_fit:'подходит лучше всего',s_cheap:'дешевле',s_new:'новые',filters:'Фильтры',fit:p=>`${p}% подходит`,withc:'≈ {x} с расходами',none:'По этим условиям ничего нет. Уберите одно из условий или опишите поиск иначе.',noneAll:'Объекты ещё добавляются. Портал в закрытом тесте.',think:'Думаю…',ask2:'Уточните или опишите иначе…',all:'Все',f_deal:'Сделка',f_city:'Город',f_rooms:'Комнат от',f_pmax:'Цена до, €',f_sea:'До моря, м',any:'не важно',photos:n=>`${n} фото`,mapn:'Точки — район, не точный адрес',rooms:n=>n===1?'Студия':n+'-комнатная',sea:m=>`Море ${m<1000?m+' м':(m/1000).toFixed(1).replace('.',',')+' км'}`,m2:'м²',fl:'эт.',per:'/мес.',onreq:'Цена по запросу',home:'Главная',soonT:'Скоро: поиск жилья в Болгарии на вашем языке',soonS:'Готовим портал. Брокеры уже добавляют объекты.',soonB:'Я брокер',chipRooms:n=>`от ${n} комн.`,chipMax:x=>`до ${x}`,chipSea:m=>`до моря ≤ ${m} м`,furn:'с мебелью',start:'Начните с описания того, что ищете.'},
+ en:{brk:'I am an agent',beta:'Closed beta: the portal is not public yet.',tag:'Homes in Bulgaria for buyers from abroad',h1:'Describe the home you want. We will find and show it.',sub:'Listings from local agents, in your language. See the total price with buying costs, the area and free viewing times right away.',buy:'Buy',rent:'Rent',ph:'For example: 2-bedroom in Varna under €90,000, walk to the sea',go:'Search',sug:['Studio by the sea under €60,000','House near Varna with a garden','Flat in Burgas to rent out in summer','Apartment in Bansko'],cities:'Cities',n:n=>`${n} ${n===1?'home':'homes'}`,why:[['€','No surprises','Price + tax, notary, translation: one total.'],['◇','The area on a map','How far the sea, school, shop are. No exact address before the viewing.'],['A','In your language','Description, chat and documents in English, Russian, Bulgarian.'],['✓','Only current','Agents confirm each listing at least every 30 days.']],found:n=>`${n} ${n===1?'home':'homes'}`,sort:'Sort',s_fit:'best match',s_cheap:'cheapest',s_new:'newest',filters:'Filters',fit:p=>`${p}% match`,withc:'≈ {x} with costs',none:'Nothing matches. Remove a condition or describe it differently.',noneAll:'Listings are still being added. The portal is in closed beta.',think:'Thinking…',ask2:'Refine or describe differently…',all:'All',f_deal:'Deal',f_city:'City',f_rooms:'Rooms from',f_pmax:'Max price, €',f_sea:'To the sea, m',any:'any',photos:n=>`${n} photos`,mapn:'Pins show the area, not the exact address',rooms:n=>n===1?'Studio':n+'-room flat',sea:m=>`Sea ${m<1000?m+' m':(m/1000).toFixed(1)+' km'}`,m2:'m²',fl:'fl.',per:'/mo',onreq:'Price on request',home:'Home',soonT:'Coming soon: find a home in Bulgaria in your language',soonS:'We are preparing the portal. Agents are adding listings.',soonB:'I am an agent',chipRooms:n=>`${n}+ rooms`,chipMax:x=>`under ${x}`,chipSea:m=>`sea ≤ ${m} m`,furn:'furnished',start:'Start by describing what you are looking for.'}
+};
+function pl(n,a,b,c){const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c}
+const CITY={ 'Варна':{ru:'Варна',en:'Varna'},'Бургас':{ru:'Бургас',en:'Burgas'},'София':{ru:'София',en:'Sofia'},'Пловдив':{ru:'Пловдив',en:'Plovdiv'},'Созопол':{ru:'Созопол',en:'Sozopol'},'Несебър':{ru:'Несебр',en:'Nessebar'},'Банско':{ru:'Банско',en:'Bansko'},'Балчик':{ru:'Балчик',en:'Balchik'},'Поморие':{ru:'Поморие',en:'Pomorie'},'Слънчев бряг':{ru:'Солнечный Берег',en:'Sunny Beach'},'Свети Влас':{ru:'Святой Влас',en:'Sveti Vlas'},'Царево':{ru:'Царево',en:'Tsarevo'},'Приморско':{ru:'Приморско',en:'Primorsko'},'Обзор':{ru:'Обзор',en:'Obzor'},'Каварна':{ru:'Каварна',en:'Kavarna'}};
+const TYPE={ru:{'Апартамент':'Квартира','Къща':'Дом','Мезонет':'Мезонет','Студио':'Студия','Парцел':'Участок','Офис':'Офис','Магазин':'Магазин','Гараж':'Гараж'},en:{'Апартамент':'Apartment','Къща':'House','Мезонет':'Maisonette','Студио':'Studio','Парцел':'Plot','Офис':'Office','Магазин':'Shop','Гараж':'Garage'}};
+const LOC={bg:'bg-BG',ru:'ru-RU',en:'en-GB'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const qs=new URLSearchParams(location.search);
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(_){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}}};
+const ss={get:k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch(_){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
+if(qs.get('k')===KEY)ls.set('og-portal',KEY);
+const OPEN=ls.get('og-portal')===KEY;
+const ck=(document.cookie.match(/(?:^|; )og_lang=([a-z]{2})/)||[])[1];
+let lg=(qs.get('l')||ck||'').toLowerCase();
+if(!T[lg]){const n=(navigator.language||'en').slice(0,2).toLowerCase();lg=n==='ru'||n==='uk'||n==='be'?'ru':n==='bg'?'bg':'en'}
+const t=k=>T[lg][k];
+let vis=ls.get('og-v');if(!vis){vis=Math.random().toString(36).slice(2,12);ls.set('og-v',vis)}
+const S=Object.assign({view:'home',deal:'Продажба',q:'',f:{},sort:'fit',ai:null,busy:false,fopen:false},ss.get('og-portal-s')||{});
+let ALL=null,map=null,layer=null,hot=null;
+const save=()=>ss.set('og-portal-s',{view:S.view,deal:S.deal,q:S.q,f:S.f,sort:S.sort,ai:S.ai});
+const cityName=c=>lg==='bg'?c:(CITY[c]&&CITY[c][lg])||c;
+const eur=n=>'€'+Math.round(n).toLocaleString(LOC[lg]).replace(/ | /g,' ');
+const kEur=n=>n>=1000?'€'+(Math.round(n/100)/10).toLocaleString(LOC[lg])+'k':'€'+n;
+const total=p=>p.deal==='Продажба'&&p.price?p.price*1.025+Math.max(600,p.price*.01)+300:null;
+const ttl=p=>(p.type==='Апартамент'&&p.rooms?t('rooms')(p.rooms):lg==='bg'?p.type:(TYPE[lg][p.type]||p.type))+(p.district?', '+p.district:'');
+const priceTxt=p=>p.price!=null?eur(p.price)+(p.deal==='Наем'?t('per'):''):t('onreq');
+
+function hdr(){return `<div class="hd"><a class="logo" href="?l=${lg}" data-home><img src="/assets/icons/icon.svg" alt="">Огледко <span class="tag">Имоти</span></a><div class="sp"></div><a class="br" href="/${lg==='bg'?'':lg+'/'}" target="_blank" rel="noopener">${esc(t('brk'))} →</a><select class="lsel" id="lsel" aria-label="Language">${['bg','ru','en'].map(k=>`<option value="${k}" ${k===lg?'selected':''}>${k.toUpperCase()}</option>`).join('')}</select></div>`}
+
+function soon(){document.getElementById('app').innerHTML=hdr()+`<div class="soon"><span class="tag">Скоро · Soon</span><h1>${esc(t('soonT'))}</h1><p>${esc(t('soonS'))}</p><a class="b" href="/${lg==='bg'?'':lg+'/'}">${esc(t('soonB'))}</a></div>`}
+
+function cities(){const m=new Map();for(const p of ALL||[]){if(p.deal!==S.deal||!p.city)continue;const c=m.get(p.city)||{n:0,ph:null};c.n++;if(!c.ph&&p.photo)c.ph=p.photo;m.set(p.city,c)}return [...m.entries()].sort((a,b)=>b[1].n-a[1].n)}
+
+function home(){
+ const heroPh=(ALL||[]).find(p=>p.photo)?.photo||'https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-2.jpg';
+ const cs=cities();
+ return hdr()+`<div class="beta">${esc(t('beta'))}</div><div class="hero" style="background-image:url('${esc(heroPh)}')">
+ <span class="tag">${esc(t('tag'))}</span><h1>${esc(t('h1'))}</h1><p>${esc(t('sub'))}</p>
+ <div class="seg">${[['Продажба','buy'],['Наем','rent']].map(([d,k])=>`<button data-deal="${d}" class="${S.deal===d?'on':''}">${esc(t(k))}</button>`).join('')}</div>
+ <form class="ask" id="askf"><div class="av">Р</div><input id="q" autocomplete="off" placeholder="${esc(t('ph'))}" value="${esc(S.q)}"><button ${S.busy?'disabled':''}>${esc(S.busy?t('think'):t('go'))}</button></form>
+ <div class="sug">${t('sug').map(x=>`<button data-sug="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>
+ <div class="wrap"><h2>${esc(t('cities'))}</h2>${cs.length?`<div class="cities">${cs.map(([c,v])=>`<button class="city" data-city="${esc(c)}" style="${v.ph?`background-image:url('${esc(v.ph)}')`:''}"><div><b>${esc(cityName(c))}</b><small>${esc(t('n')(v.n))}</small></div></button>`).join('')}</div>`:`<div class="empty">${esc(ALL?t('noneAll'):'…')}</div>`}
+ <div class="why">${t('why').map(([i,b,s])=>`<div><i>${esc(i)}</i><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')}</div></div>`}
+
+// how well a listing fits the filters: 100 minus penalties; listings that break a hard limit are dropped
+function score(p,f){let s=100;
+ if(f.deal&&p.deal!==f.deal)return -1;
+ if(f.city&&p.city!==f.city)return -1;
+ if(f.type&&p.type!==f.type&&!(f.type==='Студио'&&p.rooms===1))return -1;
+ if(f.price_max&&p.price!=null&&p.price>f.price_max*1.05)return -1;
+ if(f.price_max&&p.price>f.price_max)s-=10;
+ if(f.price_min&&p.price!=null&&p.price<f.price_min*.9)return -1;
+ if(f.rooms_min&&p.rooms!=null&&p.rooms<f.rooms_min)return -1;
+ if(f.rooms_max&&p.rooms!=null&&p.rooms>f.rooms_max)s-=15;
+ if(f.area_min&&p.area!=null&&p.area<f.area_min)s-=Math.min(30,(f.area_min-p.area)*2);
+ if(f.sea_max){if(p.sea==null)s-=20;else if(p.sea>f.sea_max*2)return -1;else if(p.sea>f.sea_max)s-=15}
+ if(f.district&&p.district&&!p.district.toLowerCase().includes(String(f.district).toLowerCase()))s-=20;
+ if(f.furnished&&p.furn!=='Обзаведен')s-=p.furn==='Частично обзаведен'?6:12;
+ for(const x of f.features||[])if(!(p.feat||[]).includes(x))s-=8;
+ if(!p.photo)s-=10;
+ return Math.max(40,s)}
+function results(){const f={deal:S.deal,...S.f};let r=(ALL||[]).map(p=>({p,s:score(p,f)})).filter(x=>x.s>=0);
+ if(S.sort==='cheap')r.sort((a,b)=>(a.p.price??1e12)-(b.p.price??1e12));else if(S.sort==='new')r.sort((a,b)=>Date.parse(b.p.at||0)-Date.parse(a.p.at||0));else r.sort((a,b)=>b.s-a.s||(a.p.price??0)-(b.p.price??0));
+ return r}
+function chips(){const f=S.f,c=[];
+ if(f.city)c.push(['city',cityName(f.city)]);if(f.district)c.push(['district',f.district]);
+ if(f.type)c.push(['type',lg==='bg'?f.type:(TYPE[lg][f.type]||f.type)]);
+ if(f.rooms_min)c.push(['rooms_min',t('chipRooms')(f.rooms_min)]);if(f.price_max)c.push(['price_max',t('chipMax')(eur(f.price_max))]);
+ if(f.sea_max)c.push(['sea_max',t('chipSea')(f.sea_max)]);if(f.furnished)c.push(['furnished',t('furn')]);
+ for(const x of f.features||[])c.push(['feat:'+x,x]);
+ return c}
+function list(){
+ const r=results(),cs=cities().map(x=>x[0]);
+ const f=S.f;
+ return hdr()+`<div class="beta">${esc(t('beta'))}</div><div class="res"><div class="list">
+ <div class="rada"><div class="av">Р</div><div style="flex:1">
+  <p>${S.ai&&S.ai.summary?esc(S.ai.summary):esc(t('start'))}${S.ai&&S.ai.question?' <b>'+esc(S.ai.question)+'</b>':''}</p>
+  <div class="chips">${chips().map(([k,v])=>`<button class="ch on" data-rm="${esc(k)}">${esc(v)} ×</button>`).join('')}</div>
+  <form id="askf"><input id="q" autocomplete="off" placeholder="${esc(t('ask2'))}"><button ${S.busy?'disabled':''}>${esc(S.busy?t('think'):t('go'))}</button></form></div></div>
+ <div class="tools"><span><b>${esc(t('found')(r.length))}</b>${f.city?' · '+esc(cityName(f.city)):''}</span><label>${esc(t('sort'))}: <select id="sort">${['fit','cheap','new'].map(k=>`<option value="${k}" ${S.sort===k?'selected':''}>${esc(t('s_'+k))}</option>`).join('')}</select></label><button class="flt" data-flt>${esc(t('filters'))}</button></div>
+ <div class="fpanel ${S.fopen?'on':''}">
+  <label>${esc(t('f_deal'))}<select data-f="deal_"><option value="Продажба" ${S.deal==='Продажба'?'selected':''}>${esc(t('buy'))}</option><option value="Наем" ${S.deal==='Наем'?'selected':''}>${esc(t('rent'))}</option></select></label>
+  <label>${esc(t('f_city'))}<select data-f="city"><option value="">${esc(t('all'))}</option>${cs.map(c=>`<option value="${esc(c)}" ${f.city===c?'selected':''}>${esc(cityName(c))}</option>`).join('')}</select></label>
+  <label>${esc(t('f_rooms'))}<select data-f="rooms_min"><option value="">${esc(t('any'))}</option>${[1,2,3,4].map(n=>`<option ${f.rooms_min==n?'selected':''}>${n}</option>`).join('')}</select></label>
+  <label>${esc(t('f_pmax'))}<input data-f="price_max" inputmode="numeric" value="${f.price_max||''}"></label>
+  <label>${esc(t('f_sea'))}<input data-f="sea_max" inputmode="numeric" value="${f.sea_max||''}"></label></div>
+ ${r.length?r.map(({p,s})=>card(p,s)).join(''):`<div class="empty">${esc(ALL&&ALL.length?t('none'):t('noneAll'))}</div>`}
+ </div><div class="mapbox"><div id="map"></div><span class="mapnote">${esc(t('mapn'))}</span></div></div>`}
+function card(p,s){const tot=total(p),b=p.b||{};
+ const fx=[p.area?p.area+' '+t('m2'):'',p.floor?p.floor+' '+t('fl'):'',p.sea!=null?t('sea')(p.sea):'',p.furn==='Обзаведен'?t('furn'):''].filter(Boolean);
+ const ini=(b.name||'?').split(/\s+/).map(x=>x[0]).slice(0,2).join('');
+ return `<a class="it ${hot===p.t?'hot':''}" data-t="${esc(p.t)}" href="/p/${esc(p.t)}/?l=${lg}&src=portal"><div class="im" style="${p.photo?`background-image:url('${esc(p.photo)}')`:''}">${p.nph?`<span class="m">${esc(t('photos')(p.nph))}</span>`:''}</div><div class="tx">
+ <div class="pr">${esc(priceTxt(p))}${tot?`<small>${esc(t('withc').replace('{x}',eur(tot)))}</small>`:''}</div><div class="tt">${esc(ttl(p))}</div><div class="loc">${esc([cityName(p.city),p.district].filter(Boolean).join(' · '))}</div>
+ ${fx.length?`<div class="fx">${fx.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
+ <div class="ft"><span class="bk"><i style="${b.photo?`background-image:url('${esc(b.photo)}')`:''}">${b.photo?'':esc(ini)}</i><span>${esc([b.name,b.agency].filter(Boolean).join(' · '))}</span></span>${Object.keys(S.f).length?`<span class="match">${esc(t('fit')(s))}</span>`:''}</div></div></a>`}
+
+function drawMap(){const el=document.getElementById('map');if(!el||!window.L)return;
+ if(map){map.remove();map=null}
+ map=L.map(el,{scrollWheelZoom:true,zoomControl:true});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
+ const pts=results().map(x=>x.p).filter(p=>p.loc);const ll=[];
+ for(const p of pts){const m=L.marker([p.loc.lat,p.loc.lng],{icon:L.divIcon({className:'',html:`<span class="pin ${hot===p.t?'on':''}" data-pin="${esc(p.t)}">${p.price?esc(kEur(p.price)):'•'}</span>`,iconSize:[0,0]})}).addTo(map);m.on('click',()=>{if(p.t!=='demo')location.href=`/p/${p.t}/?l=${lg}&src=portal`});ll.push([p.loc.lat,p.loc.lng])}
+ if(ll.length)map.fitBounds(ll,{padding:[40,40],maxZoom:14});else map.setView([42.7,25.3],7)}
+
+function render(){document.documentElement.lang=lg;document.title=(S.view==='list'?t('found')(results().length)+' · ':'')+'Огледко · Имоти';
+ document.getElementById('app').innerHTML=S.view==='list'?list():home();
+ if(S.view==='list')drawMap();save()}
+
+async function ask(q){q=q.trim();if(!q||S.busy)return;S.busy=true;S.q=q;render();
+ const cs=cities().map(x=>x[0]);
+ try{const r=await fetch(FN+'?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({act:'portal_ask',q,lang:lg,v:vis,f:S.view==='list'?{deal:S.deal,...S.f}:{},cities:cs})});const j=await r.json();
+  if(j&&!j.error){if(j.deal)S.deal=j.deal;const f={};for(const k of ['city','district','type','rooms_min','rooms_max','price_min','price_max','area_min','sea_max','furnished'])if(j[k]!=null&&j[k]!==''&&j[k]!==false)f[k]=j[k];if((j.features||[]).length)f.features=j.features;S.f=f;S.ai={summary:j.summary,question:j.question}}
+  else{S.f=localParse(q);S.ai=null}}
+ catch(_){S.f=localParse(q);S.ai=null}
+ S.busy=false;S.view='list';render();scrollTo(0,0)}
+// fallback when the AI is busy: numbers, rooms and city names in any of the three languages
+function localParse(q){const s=q.toLowerCase(),f={};
+ const m=s.match(/(\d[\d\s.,]*)\s*(k|к|тыс|хил|000|€|eur|евро)/);if(m){let n=+m[1].replace(/[\s.,]/g,'');if(/k|к|тыс|хил/.test(m[2])&&n<5000)n*=1000;if(n>1000)f.price_max=n}
+ const r=s.match(/(\d)\s*-?\s*(комн|стаен|room|bed|спал)/);if(r)f.rooms_min=+r[1];
+ if(/двуш|двустаен|two.?room|1.?bed/.test(s))f.rooms_min=2;if(/треш|трёш|тристаен|three.?room|2.?bed/.test(s))f.rooms_min=3;if(/студи|studio/.test(s))f.type='Студио';
+ if(/мор|sea|beach|плаж/.test(s))f.sea_max=1000;
+ const al={'варн':'Варна',varna:'Варна','бургас':'Бургас',burgas:'Бургас','софи':'София',sofia:'София','созопол':'Созопол',sozopol:'Созопол','несеб':'Несебър',nesseb:'Несебър','банско':'Банско',bansko:'Банско','пловдив':'Пловдив',plovdiv:'Пловдив'};
+ for(const k in al)if(s.includes(k)){f.city=al[k];break}
+ return f}
+
+document.addEventListener('submit',e=>{if(e.target.id==='askf'){e.preventDefault();ask(document.getElementById('q').value)}});
+document.addEventListener('click',e=>{const x=e.target.closest('[data-deal],[data-sug],[data-city],[data-rm],[data-flt],[data-home]');if(!x)return;
+ if(x.dataset.home!==undefined){e.preventDefault();S.view='home';S.f={};S.ai=null;S.q='';render();return}
+ if(x.dataset.deal){S.deal=x.dataset.deal;render();return}
+ if(x.dataset.sug){ask(x.dataset.sug);return}
+ if(x.dataset.city){S.f={city:x.dataset.city};S.ai=null;S.view='list';render();scrollTo(0,0);return}
+ if(x.dataset.rm){const k=x.dataset.rm;if(k.startsWith('feat:'))S.f.features=(S.f.features||[]).filter(v=>v!==k.slice(5));else delete S.f[k];render();return}
+ if(x.dataset.flt!==undefined){S.fopen=!S.fopen;render();return}});
+document.addEventListener('change',e=>{if(e.target.id==='lsel'){lg=e.target.value;document.cookie='og_lang='+lg+';path=/;max-age=31536000;samesite=lax';const u=new URL(location.href);u.searchParams.set('l',lg);history.replaceState(null,'',u);S.ai=null;OPEN?render():soon();return}
+ if(e.target.id==='sort'){S.sort=e.target.value;render();return}
+ const k=e.target.dataset.f;if(!k)return;const v=e.target.value.trim();
+ if(k==='deal_'){S.deal=v}else if(!v)delete S.f[k];else S.f[k]=k==='city'?v:+v.replace(/\D/g,'')||undefined;render()});
+document.addEventListener('mouseover',e=>{const a=e.target.closest('.it');const tk=a?a.dataset.t:null;if(tk===hot)return;hot=tk;document.querySelectorAll('.pin').forEach(p=>p.classList.toggle('on',p.dataset.pin===hot))});
+
+// ?demo shows sample listings (for previews and for showing brokers how it will look); nothing is real
+const PH='https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-';
+const DB={name:'Иван Петров',agency:'',photo:'',langs:['BG','RU','EN']},DM={name:'Мария Димитрова',agency:'Капитал Имоти',photo:'',langs:['BG','RU']};
+const DEMO=[
+ {t:'demo',deal:'Продажба',type:'Апартамент',rooms:2,area:68,floor:'4/6',district:'Бриз',city:'Варна',price:87000,photo:PH+'2.jpg',nph:12,loc:{lat:43.222,lng:27.958},sea:900,furn:'Обзаведен',feat:['Ново строителство'],at:'2026-12-03',b:DB},
+ {t:'demo',deal:'Продажба',type:'Апартамент',rooms:2,area:61,floor:'3/8',district:'Чайка',city:'Варна',price:79500,photo:PH+'1.jpg',nph:8,loc:{lat:43.214,lng:27.937},sea:600,furn:'Необзаведен',feat:['Паркинг'],at:'2026-12-01',b:DM},
+ {t:'demo',deal:'Продажба',type:'Апартамент',rooms:3,area:96,floor:'5/7',district:'Левски',city:'Варна',price:118000,photo:PH+'4.jpg',nph:15,loc:{lat:43.226,lng:27.905},sea:2100,furn:'Частично обзаведен',feat:['Асансьор'],at:'2026-11-28',b:DM},
+ {t:'demo',deal:'Продажба',type:'Студио',rooms:1,area:38,floor:'2/5',district:'Сарафово',city:'Бургас',price:52000,photo:PH+'3.jpg',nph:9,loc:{lat:42.561,lng:27.522},sea:300,furn:'Обзаведен',feat:['Морска гледка'],at:'2026-12-02',b:DB},
+ {t:'demo',deal:'Продажба',type:'Апартамент',rooms:2,area:74,floor:'6/9',district:'Лазур',city:'Бургас',price:92000,photo:PH+'2.jpg',nph:11,loc:{lat:42.497,lng:27.477},sea:700,furn:'Необзаведен',feat:['Асансьор','Паркинг'],at:'2026-11-30',b:DM},
+ {t:'demo',deal:'Продажба',type:'Къща',rooms:4,area:160,floor:'2',district:'Виница',city:'Варна',price:245000,photo:PH+'4.jpg',nph:20,loc:{lat:43.236,lng:28.007},sea:1500,furn:'Обзаведен',feat:['Паркинг','Морска гледка'],at:'2026-11-25',b:DB},
+ {t:'demo',deal:'Наем',type:'Апартамент',rooms:2,area:65,floor:'3/6',district:'Център',city:'Варна',price:650,photo:PH+'1.jpg',nph:7,loc:{lat:43.205,lng:27.915},sea:1200,furn:'Обзаведен',feat:[],at:'2026-12-03',b:DM},
+ {t:'demo',deal:'Продажба',type:'Апартамент',rooms:2,area:58,floor:'1/4',district:'',city:'Банско',price:64000,photo:PH+'3.jpg',nph:10,loc:{lat:41.836,lng:23.488},sea:null,furn:'Обзаведен',feat:[],at:'2026-11-29',b:DB},
+ {t:'demo',deal:'Продажба',type:'Апартамент',rooms:1,area:44,floor:'3/5',district:'',city:'Созопол',price:69000,photo:PH+'2.jpg',nph:6,loc:{lat:42.418,lng:27.696},sea:250,furn:'Обзаведен',feat:['Морска гледка'],at:'2026-12-01',b:DM},
+];
+if(qs.has('demo'))document.addEventListener('click',e=>{const a=e.target.closest('a.it');if(a&&a.dataset.t==='demo')e.preventDefault()},true);
+if(!OPEN)soon();
+else if(qs.has('demo')){ALL=DEMO;render()}
+else{render();fetch(FN+'?portal=1').then(r=>r.json()).then(j=>{ALL=j.items||[];render()}).catch(()=>{ALL=[];render()})}
+</script>
+</body>
+</html>

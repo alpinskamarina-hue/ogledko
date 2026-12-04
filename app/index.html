@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Огледко">
 <script src="/assets/demo.js?v=2"></script>
-<script src="/assets/i18n.js?v=49"></script>
+<script src="/assets/i18n.js?v=50"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
@@ -1288,6 +1288,7 @@ async function homeRender(){const m=$('main');
  ${homeLeases()}
  ${homeTasks(open)}
  ${homeProps()}
+ ${(P.list||[]).length?homePortal():''}
  ${C.list.length||(DL.list||[]).length?`<div class="card lead" data-t="stat" style="cursor:pointer;margin-top:18px"><div style="flex:1"><div class="t">Анализ</div><div class="s">Откъде идват клиентите, кои портали носят сделки, защо се провалят</div></div><span class="s">›</span></div>`:''}
  ${fresh.length?`<h3>Нови клиенти за денонощие</h3><div class="card">${fresh.slice(0,6).map(c=>`<div class="task" data-gocli="${c.id}" style="cursor:pointer"><span class="tx">${esc(c.name)}</span><span class="s">${esc(c.source||'')}</span></div>`).join('')}</div>`:''}
  ${notif?`<h3>Известия</h3>${notif}`:''}
@@ -1803,12 +1804,32 @@ function portalBox(p){const m=aloMissing(p);let st;const mk=p.portals||{};
  else if(p.status!=='Активен')st='<span class="chip n">Само активните имоти отиват в портала</span>';
  else st='<span class="chip">Влиза в обявите за alo.bg</span>';
  const done=PORTALS.filter(([k])=>mk[k]).length;
- return `<div class="card"><div class="row"><b>alo.bg <span class="s" style="font-weight:400">· автоматично</span></b>${m!==null?`<button class="link" data-palo>${p.portal_alo?'Не публикувай':'Публикувай'}</button>`:''}</div>${st}
+ return ogPortalBox(p)+`<div class="card"><div class="row"><b>alo.bg <span class="s" style="font-weight:400">· автоматично</span></b>${m!==null?`<button class="link" data-palo>${p.portal_alo?'Не публикувай':'Публикувай'}</button>`:''}</div>${st}
  <div class="s" style="margin-top:8px">Обявите се обновяват по вашата връзка за импорт. Настройка: „Профил“ → „Портали“.</div></div>
  <div class="card"><div class="row"><b>Другите портали</b><span class="s">Публикувано ${done} от ${PORTALS.length}</span></div>
  <div class="s" style="margin:6px 0 10px">Тези портали нямат отворен импорт. Копирайте текста, свалете снимките и поставете обявата в портала. После я отбележете тук.</div>
  <div class="acts" style="margin:0 0 6px"><button class="sec" data-pcopy>Копирай текста</button>${p.photos.length?`<button class="sec" data-pphotos>Свали снимките (${p.photos.length})</button>`:''}</div>
  ${PORTALS.map(([k,n,u])=>`<div class="task"><span class="tx"><b>${n}</b>${mk[k]?` <span class="chip" style="margin:0 0 0 6px">Публикувано ${esc(shortD(mk[k]))}</span>`:''}</span><span style="display:flex;gap:10px;align-items:center;white-space:nowrap"><a href="${u}" target="_blank" rel="noopener" class="s">Отвори</a><button class="link" data-pmark="${k}">${mk[k]?'Махни отметката':'Публикувах'}</button></span></div>`).join('')}</div>`}
+// ---- Огледко portal for buyers from abroad (closed beta, "скоро" for brokers): the broker chooses what goes there ----
+const OGP_DAYS=30;
+function ogpChecks(p){const fresh=Math.max(Date.parse(p.checked_at||0)||0,Date.parse(p.updated_at||0)||0,Date.parse(p.portal_at||0)||0)>=Date.now()-OGP_DAYS*864e5;
+ return [[(p.photos||[]).length>0,'Снимки'],[!!(p.price&&p.area),'Цена и площ'],[p.lat!=null,'Точка на картата'],[p.status==='Активен','Статус „Активен“'],[fresh,'Потвърден като актуален']]}
+function ogPortalBox(p){const ch=ogpChecks(p),ok=ch.every(x=>x[0]);
+ const st=!p.on_portal?'<span class="chip n">Изключен</span>':ok?'<span class="chip ok">Ще се показва на портала</span>':'<span class="chip w">Не е готов</span>';
+ return `<div class="card"><div class="row"><b>Портал Огледко <span class="soon">скоро</span></b><button class="link" data-pog>${p.on_portal?'Махни от портала':'Покажи на портала'}</button></div>${st}
+ <div class="s" style="margin:6px 0 8px">Купувачи от чужбина и от България ще виждат имота на своя език. Заявките и огледите идват при вас. Без точния адрес и без данните на собственика.</div>
+ ${ch.map(([y,t])=>`<div class="task"><span class="tx">${y?ICM('check'):'<b style="color:var(--danger)">×</b>'} ${t}</span></div>`).join('')}
+ <div class="s" style="margin-top:8px">Порталът ще се отвори, когато наберем около 300 актуални имота във Варна и Бургас.</div></div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-pog]');if(!b)return;const p=prop(P.open);if(!p)return;b.disabled=true;
+ await pUpdate(p.id,p.on_portal?{on_portal:false}:{on_portal:true,portal_at:new Date().toISOString()});toast(p.on_portal?'Имотът няма да се показва на портала':'Имотът ще се показва на портала')});
+let OGP_N=null;
+function homePortal(){const mine=(P.list||[]).filter(p=>p.owner_id===user.id||!p.owner_id),on=mine.filter(p=>p.on_portal),ready=on.filter(p=>ogpChecks(p).every(x=>x[0]));
+ if(OGP_N===null){OGP_N=-1;fetch(window.SB_URL+'/functions/v1/telegram?portal=1&n=1').then(r=>r.json()).then(j=>{OGP_N=j.n??0;if(tab==='home')render()}).catch(()=>{})}
+ const n=Math.max(0,OGP_N),pct=Math.min(100,Math.round(n/300*100));
+ return `<div class="card" style="margin-top:18px"><div style="flex:1"><div class="t">Портал за купувачи от чужбина <span class="soon">скоро</span></div>
+ <div class="s" style="margin:4px 0 8px">Ще го отворим, когато наберем 300 актуални имота във Варна и Бургас. Включете имотите си: „Имоти“ → имот → „Портали“.</div>
+ <div style="height:8px;background:var(--line);border-radius:99px;overflow:hidden"><i style="display:block;height:100%;width:${pct}%;background:var(--brand)"></i></div>
+ <div class="s" style="display:flex;justify-content:space-between;margin-top:6px"><span>На портала: <b>${OGP_N<0?'…':n}</b> / 300</span><span>Ваши готови: <b>${ready.length}</b> / ${mine.length}</span></div></div></div>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pmark]');if(!b)return;const p=prop(P.open);if(!p)return;const k=b.dataset.pmark;const mk={...(p.portals||{})};if(mk[k])delete mk[k];else mk[k]=new Date().toISOString();await pUpdate(p.id,{portals:mk})});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pphotos]');if(!b)return;const p=prop(P.open);if(!p)return;b.disabled=true;let ok=0;
  for(let i=0;i<p.photos.length;i++){try{const r=await fetch(purl(p.photos[i]));const bl=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`${p.code||'imot'}-${i+1}.${(bl.type.split('/')[1]||'jpg').replace('jpeg','jpg')}`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);ok++;await new Promise(r=>setTimeout(r,250))}catch(_){}}

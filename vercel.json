@@ -344,5 +344,25 @@
     "api/p.js": {
       "includeFiles": "live.html"
     }
-  }
+  },
+  "headers": [
+    {
+      "source": "/imoti/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/imoti",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ]
 }

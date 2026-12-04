@@ -935,6 +935,69 @@ async function pubBroker(handle: string) {
   }));
   return json({ bpage: true, items, broker: brokerPub(pr, bot ? `https://t.me/${bot}?start=${sec.data!.slug}` : "") });
 }
+// ---- Portal for buyers from abroad (closed beta at /imoti/): only properties the broker put on the portal,
+// active, and confirmed (checked, edited or published) within the last 30 days. Same safe fields as the live link.
+const PORTAL_FRESH_DAYS = 30;
+async function portalList(countOnly = false) {
+  const since = Date.now() - PORTAL_FRESH_DAYS * 864e5;
+  const rows = ((await db.from("properties").select("owner_id,code,deal,type,rooms,area,floor,district,city,price,photos,share_token,lat,lng,nearby,furniture,construction,features,desc_bg,desc_ru,desc_en,checked_at,updated_at,portal_at")
+    .eq("on_portal", true).eq("status", "Активен").not("share_token", "is", null).limit(2000)).data ?? []) as any[];
+  const fresh = rows.filter((p) => Math.max(Date.parse(p.checked_at ?? 0) || 0, Date.parse(p.updated_at ?? 0) || 0, Date.parse(p.portal_at ?? 0) || 0) >= since);
+  if (countOnly) return json({ n: fresh.length, goal: 300 }, 200);
+  const ids = [...new Set(fresh.map((p) => p.owner_id))];
+  const profs = ids.length ? ((await db.from("profiles").select("id,full_name,agency,photo_path,langs").in("id", ids)).data ?? []) as any[] : [];
+  const pm = new Map(profs.map((x) => [x.id, x]));
+  const st = (x: string | null) => x ? `${URL_}/storage/v1/object/public/brokers/${x}` : "";
+  const items = fresh.map((p) => {
+    const b: any = pm.get(p.owner_id) ?? {};
+    const nb = Array.isArray(p.nearby?.items) ? p.nearby.items : [];
+    const sea = nb.find((x: any) => x.k === "sea");
+    const short = (t: string | null) => (t ?? "").replace(/\s+/g, " ").slice(0, 220);
+    return {
+      t: p.share_token, code: p.code, deal: p.deal, type: p.type, rooms: p.rooms, area: p.area, floor: p.floor, district: p.district, city: p.city, price: p.price,
+      photo: p.photos?.[0] ? `${URL_}/storage/v1/object/public/property-photos/${p.photos[0]}` : null, nph: (p.photos ?? []).length,
+      loc: p.lat != null && p.lng != null ? { lat: Math.round(p.lat * 1e3) / 1e3, lng: Math.round(p.lng * 1e3) / 1e3 } : null,
+      sea: sea ? Math.round(sea.m) : null, furn: p.furniture ?? null, constr: p.construction ?? null, feat: p.features ?? [],
+      desc: { bg: short(p.desc_bg), ru: short(p.desc_ru), en: short(p.desc_en) },
+      at: p.portal_at ?? p.updated_at,
+      b: { name: b.full_name ?? "", agency: b.agency ?? "", photo: st(b.photo_path), langs: b.langs ?? [] },
+    };
+  });
+  return json({ items, n: items.length, goal: 300 }, 200);
+}
+// Рада turns a request in plain words into search filters. Cheap model, no account data, rate-limited like the landing chat.
+async function portalAsk(b: any, req: Request) {
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
+  const v = String(b.v ?? "").slice(0, 40);
+  if (!guideAllowed("pip:" + ip, 60) || !guideAllowed("pall", 1500) || (v && !guideAllowed("pv:" + v, 40))) return { error: "busy" };
+  const q = String(b.q ?? "").trim().slice(0, 400);
+  if (!q) return { error: "empty" };
+  const lang = ["bg", "ru", "en"].includes(b.lang) ? b.lang : "en";
+  const LN = { bg: "Bulgarian", ru: "Russian", en: "English" }[lang];
+  const prev = b.f && typeof b.f === "object" ? JSON.stringify(b.f).slice(0, 600) : "{}";
+  const cities = Array.isArray(b.cities) ? b.cities.map((x: any) => String(x).slice(0, 40)).slice(0, 30).join(", ") : "";
+  const n = (d: string) => ({ anyOf: [{ type: "number" }, { type: "null" }], description: d });
+  const sOrN = (d: string, e?: string[]) => ({ anyOf: [e ? { type: "string", enum: e } : { type: "string" }, { type: "null" }], description: d });
+  const schema = { type: "object", additionalProperties: false, required: ["deal", "city", "district", "type", "rooms_min", "rooms_max", "price_min", "price_max", "area_min", "sea_max", "furnished", "features", "summary", "question"], properties: {
+    deal: sOrN("Sale or rent", ["Продажба", "Наем"]), city: sOrN("City in Bulgarian Cyrillic, e.g. Варна, Бургас, София, Созопол, Несебър, Банско, Пловдив"), district: sOrN("District in Bulgarian Cyrillic if named"),
+    type: sOrN("Property type", ["Апартамент", "Студио", "Къща", "Мезонет", "Парцел", "Офис", "Магазин", "Гараж"]),
+    rooms_min: n("Rooms min. A studio is 1, a 'двушка'/two-room flat is 2 (Bulgarian 'двустаен' = 2)"), rooms_max: n("Rooms max"), price_min: n("EUR"), price_max: n("EUR; for rent per month"), area_min: n("m2"),
+    sea_max: n("Max distance to the sea in metres if they want it near the sea ('у моря' ≈ 1000, 'first line' ≈ 300)"), furnished: { anyOf: [{ type: "boolean" }, { type: "null" }] },
+    features: { type: "array", items: { type: "string", enum: ["Паркинг", "Асансьор", "Морска гледка", "Ново строителство"] } },
+    summary: { type: "string", description: `One short line in ${LN} restating what is searched, e.g. 'Ищу: 2 комнаты в Варне до €90 000, до моря до 1 км'` },
+    question: { type: "string", description: `One short friendly clarifying question in ${LN} that would most improve the search (e.g. living all year or renting out in summer?), or empty` },
+  } };
+  const res: any = await ai.beta.messages.create({
+    model: MODEL, max_tokens: 500, ...fb(MODEL),
+    output_config: { effort: "low", format: { type: "json_schema", schema } },
+    system: `You turn a home-search request for Bulgaria into filters. The visitor may write in any language. Previous filters (refine them if the new message is a follow-up, otherwise start over): ${prev}. Cities with listings: ${cities || "unknown"}. Use null when not stated. Never invent constraints. If the message is not about finding a home, return all nulls, a summary saying what you can help with, and a question.`,
+    messages: [{ role: "user", content: q }],
+  } as any);
+  await logUsage(null, "portal", res);
+  if (res.stop_reason === "refusal") return { error: "refused" };
+  try { return JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); }
+  catch (_) { return { error: "bad output" }; }
+}
 const ptitleBg = (p: any) => (p.type === "Апартамент" && p.rooms ? p.rooms + "-стаен" : p.type) + (p.district ? ", " + p.district : "");
 async function pubClient(p: any, c: unknown) {
   if (typeof c !== "string" || !/^[0-9a-f-]{36}$/i.test(c)) return null;
@@ -971,7 +1034,7 @@ async function webChat(p: any, b: any) {
     const { count } = await db.from("conversations").select("id", { count: "exact", head: true }).eq("owner_id", p.owner_id).eq("channel", "web").gte("created_at", hourAgo);
     if ((count ?? 0) >= 30) return json({ error: "busy" }, 429);
     const cl = await pubClient(p, b.c);
-    const ins = await db.from("conversations").insert({ owner_id: p.owner_id, channel: "web", chat_id: chatId, title: cl?.name ?? "Клиент от сайта", client_id: cl?.id ?? null, status: aiOn ? "ai" : "wait", reason: aiOn ? null : "Клиент пише на сайта", last_at: new Date().toISOString() }).select("*").single();
+    const ins = await db.from("conversations").insert({ owner_id: p.owner_id, channel: "web", chat_id: chatId, title: cl?.name ?? (b.src === "portal" ? "Клиент от портала" : "Клиент от сайта"), client_id: cl?.id ?? null, status: aiOn ? "ai" : "wait", reason: aiOn ? null : "Клиент пише на сайта", last_at: new Date().toISOString() }).select("*").single();
     if (ins.error) return json({ error: ins.error.message }, 500);
     conv = ins.data; isNew = true;
   } else {
@@ -1015,6 +1078,7 @@ WHAT IT DOES
 - Agencies: team, roles owner/manager/agent, shared properties, clients per agent, leader sees deals and analytics, invite by link or @nick.
 - Built-in helper Рада/Радо inside the app (that is you) explains the app and does routine tasks on request.
 - Data: servers in the EU (Frankfurt), only the broker sees them, export or delete the account any time.
+- COMING SOON (not open yet): the Огледко portal, a property search for buyers from abroad and in Bulgaria, in RU/EN/BG, where the buyer describes the home in plain words, sees the total price with buying costs and the area, and books a viewing. Brokers choose which listings to show (off by default); requests and viewings go straight into the broker's cabinet; no separate fee for listings; early brokers get priority in results. It opens publicly once there are enough listings (about 300 in Varna and Burgas). Present it as coming, never as available.
 EARLY ACCESS (now): Огледко has just launched. The first brokers get EVERYTHING free (AI secretary, portals, AI descriptions, unlimited properties, agency features), with no card and no end date while early access lasts. Nothing is charged automatically: before any payment starts, brokers get an email at least 30 days ahead. Brokers from early access keep a 30% discount on any plan for life (while the account is active). If later someone does not want to pay, they stay on a free plan (up to 10 properties, PDF presentation and viewing sheet, basic CRM) and keep their data.
 PRICES: do NOT name any amounts or plan prices, even if asked directly. Say that right now everything is free in early access, the future plans are on the Цени page (ogledko.app/ceni/), and early brokers keep a 30% discount for life (cta pricing if they insist on numbers).
 START: sign up at ogledko.app/login/ with email only (no password, a link comes by email), about a minute; setup about 5 minutes. A demo with sample data: ogledko.app/demo/.`;
@@ -1079,6 +1143,7 @@ async function pubPost(req: Request) {
     return json({ ok: true });
   }
   if (b.act === "guide") return json(await landingGuide(b, req));
+  if (b.act === "portal_ask") return json(await portalAsk(b, req));
   if (b.act === "demo_helper") { // Рада/Радо inside the public demo cabinet (sample data comes from the browser)
     const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
     const v = String(b.v ?? "").slice(0, 40);
@@ -1121,13 +1186,13 @@ async function pubPost(req: Request) {
     let clientId = known?.id;
     if (!clientId) {
       const lang = String(b.lang ?? "").toUpperCase().slice(0, 2) || null;
-      const ins = await db.from("clients").insert({ owner_id: p.owner_id, name, phone, source: "Връзка", lang, stage: "Оглед", property_id: p.id, interest: ptitleBg(p) }).select("id").single();
+      const ins = await db.from("clients").insert({ owner_id: p.owner_id, name, phone, source: b.src === "portal" ? "Портал" : "Връзка", lang, stage: "Оглед", property_id: p.id, interest: ptitleBg(p) }).select("id").single();
       if (ins.error) return json({ error: ins.error.message }, 500);
       clientId = ins.data.id;
     } else await db.from("clients").update({ stage: "Оглед", property_id: p.id }).eq("id", clientId).in("stage", ["Нов", "Квалифициран"]);
-    const sh = await db.from("showings").insert({ owner_id: p.owner_id, client_id: clientId, property_id: p.id, starts_at: at, place: [p.district, p.city].filter(Boolean).join(", ") || null, note: "Записан през живата връзка" }).select("id").single();
+    const sh = await db.from("showings").insert({ owner_id: p.owner_id, client_id: clientId, property_id: p.id, starts_at: at, place: [p.district, p.city].filter(Boolean).join(", ") || null, note: b.src === "portal" ? "Записан през портала Огледко" : "Записан през живата връзка" }).select("id").single();
     if (sh.error) return json({ error: sh.error.message }, 500);
-    await notify(p.owner_id, `📅 Нов оглед: ${fmt(at)}, ${known?.name || name}, ${phone} · ${ptitleBg(p)}${p.code ? " (" + p.code + ")" : ""}. Клиентът се записа сам през връзката, потвърдете с него.`, "booking");
+    await notify(p.owner_id, `📅 Нов оглед: ${fmt(at)}, ${known?.name || name}, ${phone} · ${ptitleBg(p)}${p.code ? " (" + p.code + ")" : ""}. Клиентът се записа сам през ${b.src === "portal" ? "портала Огледко" : "връзката"}, потвърдете с него.`, "booking");
     return json({ ok: true, at });
   }
   return json({ error: "act" }, 400);
@@ -1144,6 +1209,7 @@ Deno.serve(async (req) => {
   }
   if (req.method === "GET" && url.searchParams.has("b")) { try { return await pubBroker(url.searchParams.get("b") ?? ""); } catch (e) { console.error("bpage", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("s")) { try { return await pubSel(url.searchParams.get("s") ?? ""); } catch (e) { console.error("sel", e); return json({ error: "server" }, 500); } }
+  if (req.method === "GET" && url.searchParams.has("portal")) { try { return await portalList(url.searchParams.has("n")); } catch (e) { console.error("portal", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("p")) { try { return await pubGet(url.searchParams.get("p") ?? ""); } catch (e) { console.error("pub", e); return json({ error: "server" }, 500); } }
   if (req.method === "POST" && url.searchParams.has("pub")) { try { return await pubPost(req); } catch (e) { console.error("pub", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.get("feed") === "alo") return await aloFeed(url.searchParams.get("k") ?? "");

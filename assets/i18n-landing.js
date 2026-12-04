@@ -1,5 +1,11 @@
 // Landing page translations (BG source → [RU, EN]); merged into assets/i18n.js before the page is translated.
 window.OG_ADD && window.OG_ADD({
+  'Портал Огледко: вашите имоти ще виждат купувачи от чужбина': ['Портал Огледко: ваши объекты увидят покупатели из-за рубежа', 'Ogledko portal: buyers from abroad will see your listings'],
+  'Купувачите търсят на своя език, с думи, а не с филтри. Веднага виждат крайната цена с разходите и района. Заявките и огледите идват направо във вашия кабинет.': ['Покупатели ищут на своём языке, словами, а не фильтрами. Сразу видят итоговую цену с расходами и район. Заявки и показы приходят прямо в ваш кабинет.', 'Buyers search in their own language, in plain words instead of filters. They see the total price with costs and the area right away. Requests and viewings land straight in your cabinet.'],
+  'Включено в Огледко': ['Входит в Огледко', 'Included in Ogledko'], 'Без отделно плащане за обяви.': ['Без отдельной платы за объявления.', 'No separate fee for listings.'],
+  'Предимство за първите брокери': ['Преимущество для первых брокеров', 'An edge for the first brokers'], 'По-високо място в резултатите.': ['Выше в результатах поиска.', 'Higher in the search results.'],
+  'Руски, английски, български': ['Русский, английский, болгарский', 'Russian, English, Bulgarian'], 'След това полски и немски.': ['Затем польский и немецкий.', 'Then Polish and German.'],
+  'Скоро': ['Скоро', 'Soon'],
   'Огледко · ИИ секретар за брокери': ['Огледко · ИИ-секретарь для риелторов', 'Ogledko · AI secretary for brokers'],
   'Как работи': ['Как это работает', 'How it works'], 'Възможности': ['Возможности', 'Features'], 'Цени': ['Цены', 'Pricing'], 'Вход': ['Вход', 'Sign in'], 'Наръчник': ['Справочник', 'Guide'],
   'Започни безплатно': ['Начать бесплатно', 'Start free'], 'Започни 7 дни безплатно': ['Начать 7 дней бесплатно', 'Start 7 days free'], 'Виж демото': ['Посмотреть демо', 'See the demo'],
