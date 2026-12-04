@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Огледко">
 <script src="/assets/demo.js?v=2"></script>
-<script src="/assets/i18n.js?v=46"></script>
+<script src="/assets/i18n.js?v=47"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
@@ -1042,7 +1042,7 @@ const PLANS=[
  {k:'sec',n:'ИИ секретар',p:'€39',f:['Всичко от «Старт»','Telegram бот, по-късно WhatsApp','Отговор до клиента до минута, на неговия език','Записване за оглед, CRM се попълва сама'],tag:'Безплатно в ранния достъп'},
  {k:'ag',n:'Агенция',p:'от €29',per:'на брокер',f:['Секретар за всеки брокер в екипа','Общи имоти, клиентите по агенти','Ръководителят вижда сделките и анализа','Покана по връзка или по @ник'],team:1}];
 const ME={inv:null,ai:null,del:false};
-const EARLY_ALL='Вие сте в ранния достъп: всичко е включено безплатно, без карта. Ще ви пишем поне 30 дни преди първото плащане, а като ранен брокер запазвате отстъпка завинаги.';
+const EARLY_ALL='Вие сте в ранния достъп: всичко е включено безплатно, без карта. Ще ви пишем поне 30 дни преди първото плащане, а като ранен брокер запазвате отстъпка 30% завинаги.';
 const TRIAL_ALL='Всичко е включено: ИИ секретар, порталите, ИИ описанията, имоти без лимит, агенция. После изберете тариф. Ако не изберете, оставате на Безплатния, а секретарят спира.';
 function trialCard(){const ps=planState();
  if(ps.early)return '';
