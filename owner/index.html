@@ -3,110 +3,279 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Огледко Owner · Продайте или отдайте сами</title>
-<meta name="description" content="Публикувайте апартамента си безплатно: Рада помага със снимките, описанието на 3 езика, цената и документите. Варна, Бургас и цялото крайбрежие. Или повикайте брокер с един бутон.">
+<meta name="description" content="Продайте или отдайте имота си без комисиона на агенция. Рада прави обявата с вас: снимки, описание на 3 езика, реална цена, документи. Отговаря на купувачите 24/7. Варна, Бургас и крайбрежието.">
 <meta property="og:title" content="Огледко Owner · Продайте или отдайте сами">
-<meta property="og:description" content="Обява безплатно, описание на BG/RU/EN, купувачи от България и чужбина. Варна, Бургас и крайбрежието.">
+<meta property="og:description" content="Без 3% комисиона и без звънящи агенции. Обява безплатно, описание на BG/RU/EN, Рада отговаря на купувачите 24/7.">
 <meta property="og:image" content="https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-3.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/tokens.css?v=2">
-<link rel="stylesheet" href="/assets/owner.css?v=2">
-<meta name="theme-color" content="#c8102e">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
+<meta name="theme-color" content="#c8102e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<link rel="stylesheet" href="/assets/owner-landing.css?v=1">
+<link rel="stylesheet" href="/assets/landing-fx.css?v=13">
+<link rel="stylesheet" href="/assets/owner-landing-fx.css?v=1">
 <script src="/assets/i18n.js?v=53"></script>
 <script src="/assets/i18n-owner.js?v=2"></script>
-<body>
-<header class="hd">
- <a class="logo" href="/owner/"><i><svg width="22" height="22" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></i>Огледко <em>Owner</em></a>
- <nav><a href="#kak">Как работи</a><a href="#sravnenie">Сам или с брокер</a><a href="#ceni">Цени</a><a href="/">За брокери</a></nav>
- <div class="sp"></div>
- <span id="lsel"></span>
- <a class="btn sm s" href="/owner/login/">Вход</a>
-</header>
-<div class="band"></div>
-<main class="wrapL">
- <section class="hero">
-  <div>
-   <span class="tag l">Обявата е безплатна</span>
-   <h1>Продайте или отдайте <span>сами</span>, или с брокер, когато решите</h1>
-   <p>Рада ще ви помогне със снимките, ще напише описание на български, руски и английски и ще подскаже цената и документите. Обявата влиза в портала на Огледко за купувачи и наематели от България и чужбина.</p>
-   <div class="cities">Варна, Бургас и цялото крайбрежие: Балчик, Несебър, Поморие, Созопол, Царево, а също Девня, Провадия, Айтос, Карнобат и малките градове наоколо.</div>
-   <div class="cta"><a class="btn p" href="/owner/login/">Публикувай имота</a><a class="btn s" href="/owner/login/?go=price">Разбери цената</a><a class="btn g" href="/owner/login/?go=broker">Повикай брокер →</a></div>
-   <div class="trust"><div><b>15 мин</b>до публикуване</div><div><b>3 езика</b>описание веднага</div><div><b>€0</b>без комисиона</div><div><b>Продажба и наем</b>от първия ден</div></div>
-  </div>
-  <div class="hv">
-   <div class="listing">
-    <div class="im"><span class="tag k">От собственика</span></div>
-    <div class="bd"><div class="pr">€118 000</div><div class="mute">2-стаен · 68 м² · Варна, Левски</div><div class="ft"><span>Етаж 5/8</span><span>Тухла</span><span>Обзаведен</span><span>350 м до морето</span></div></div>
-   </div>
-   <div class="bubble" style="left:-30px;bottom:0"><span class="av">Р</span><span><b>Рада:</b> Купувач от Германия попита за паркинг. Отговорих и го записах за събота, 11:00.</span></div>
-   <div class="bubble" style="right:-16px;top:-6px"><span class="av">Р</span><span>Описанието е готово на 3 езика. Ще го прегледате ли?</span></div>
-  </div>
- </section>
+<script src="/assets/i18n-owner-landing.js?v=1"></script>
+<body class="ol">
 
- <section class="sec2" id="kak">
-  <h2>Как работи</h2>
-  <div class="three" style="margin:0">
-   <div class="card"><span class="n">1</span><b>Разкажете за имота</b><span>Адрес, етаж, площ, продажба или наем. Рада задава въпросите и подсказва какво интересува купувачите.</span></div>
-   <div class="card"><span class="n">2</span><b>Снимайте по подсказките</b><span>Списък със снимки по стаи. Рада проверява всяка снимка: дали е светла, права и подредена, и какво да оправите.</span></div>
-   <div class="card"><span class="n">3</span><b>Получавайте запитвания</b><span>Купувачите пишат в чата на обявата, вие избирате час за оглед. Не върви? С един бутон брокери наблизо ще ви изпратят предложения.</span></div>
+<header><div class="w">
+ <a class="logo" href="/owner/"><i><svg width="25" height="25" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></i>Огледко<em>Owner</em></a>
+ <nav class="hnav"><a class="lnk" href="#problemi">Проблемите</a><a class="lnk" href="#kak">Как работи</a><a class="lnk" href="#ceni">Цени</a><a class="lnk" href="/">За брокери</a><a class="lnk" href="/owner/login/">Вход</a>
+  <span id="lsel"></span>
+  <a class="btn pri hcta" href="/owner/login/" style="min-height:42px;padding:0 16px;font-size:14px"><span class="lg">Публикувай безплатно</span><span class="sm">Започни</span></a></nav>
+</div></header>
+
+<!-- HERO -->
+<section class="hero"><div class="w">
+ <div>
+  <span class="eyebrow">За собственици · Варна, Бургас и морето</span>
+  <h1 style="margin-top:16px">Продайте или отдайте имота си <em>без 3% комисиона</em></h1>
+  <p class="lead">И без агенции, които звънят цял ден. Рада, вашият ИИ помощник, прави обявата заедно с вас: снимки по стаи, описание на български, руски и английски, цена по пазара. После отговаря на купувачите денонощно и ги записва на оглед, когато на вас ви е удобно.</p>
+  <div class="ctas"><a class="btn pri" href="/owner/login/">Публикувай безплатно</a><a class="btn sec" href="/owner/login/?go=price">Колко струва имотът ми?</a></div>
+  <div class="trust"><span>Обявата е безплатна</span><span>Телефонът ви е скрит</span><span>Без договор с агенция</span></div>
+ </div>
+ <div class="stage">
+  <div class="fl f1" aria-hidden="true"><i style="background:#f2b632;color:#5a3d00">€</i><span>€3 600 остават при вас<small>имот за €120 000</small></span></div>
+  <div class="fl f2" aria-hidden="true"><i style="background:#00a862"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.8 4.8L19.5 7"/></svg></i><span>Оглед записан<small>Сб, 11:00</small></span></div>
+  <div class="fl f3" aria-hidden="true"><i style="background:#14110d">0</i><span>обаждания от агенции<small>телефонът е скрит</small></span></div>
+  <div class="phone" data-tilt aria-label="Пример: Рада отговаря на купувач"><div class="scr">
+   <div class="lst"><div class="lim"><span>От собственика</span></div><div class="lbd"><b data-noi18n>€118 000</b><small>2-стаен · 68 м² · Варна, Левски</small></div></div>
+   <div class="chat">
+    <div class="m me" data-noi18n style="animation-delay:.4s">Hi! Is the flat in Levski still available? Is there parking?<small>23:41</small></div>
+    <div class="m ai" data-noi18n style="animation-delay:1.4s">Good evening! Yes, it is: 68 m², 5th floor, €118,000, parking space in front of the building. Would you like to see it on Saturday at 11:00 or 16:00?<small>23:41</small></div>
+    <div class="m me" data-noi18n style="animation-delay:2.6s">Saturday 11:00 is perfect. I'm in Varna until Monday.<small>23:42</small></div>
+    <div class="m ai" data-noi18n style="animation-delay:3.6s">Booked for Saturday, 11:00. The owner will confirm and send the exact address. 🙂<small>23:42</small></div>
+    <div class="m note" style="animation-delay:4.6s">Рада отговори, докато собственикът спи</div>
+   </div>
+  </div></div>
+ </div>
+</div></section>
+
+<div class="band" aria-hidden="true"></div>
+
+<!-- PAINS -->
+<section class="pains" id="problemi"><div class="w">
+ <div class="center"><span class="eyebrow">Познато ли ви е?</span><h2 style="margin-top:14px">Решихте да продавате сами. И започна…</h2>
+ <p class="lead">Частният продавач губи пари и нерви не защото имотът е лош, а защото всичко пада върху него: агенции, обаждания, чужди езици, цена на око и документи.</p></div>
+ <div class="grid3 swipe">
+
+  <div class="pain" data-tilt><div class="scene o1" aria-hidden="true">
+   <div class="ptag"><small>Цена на имота</small><b data-noi18n>€120 000</b><i></i></div>
+   <i class="cn" style="--k:0"></i><i class="cn" style="--k:1"></i><i class="cn" style="--k:2"></i><i class="cn" style="--k:3"></i><i class="cn" style="--k:4"></i>
+   <div class="agb"><div class="lid"></div><span>Агенция</span></div>
+   <span class="chipx sum" data-noi18n>−€3 600</span><span class="chipx vat">+ ДДС</span>
+  </div><div class="tx"><div class="n">01</div><h3>3% отиват при агенцията</h3><p>При имот за €120 000 това са €3 600, често плюс ДДС. А ако и купувачът плаща комисиона, имотът му излиза по-скъпо и той избира друг.</p></div></div>
+
+  <div class="pain" data-tilt><div class="scene o2" aria-hidden="true">
+   <div class="ad"><div class="adi"></div><b data-noi18n>imot.bg</b><small>Публикувано преди 1 ч</small></div>
+   <div class="ph2"><div class="ps2">
+    <div class="cl a"><i></i><span><b>Агенция за имоти</b>„Имам купувач за вас!“</span></div>
+    <div class="cl b"><i></i><span><b>Непознат номер</b><em data-noi18n>+359 89 …</em></span></div>
+    <div class="cl c"><i></i><span><b>Брокер</b>„Да подпишем ексклузивен договор?“</span></div>
+    <div class="cl d"><i></i><span><b>Агенция</b>„Ще дойда с клиент утре“</span></div>
+   </div><em class="bdg">5</em></div>
+   <span class="chipx hr">5 агенции за 1 час</span>
+  </div><div class="tx"><div class="n">02</div><h3>Агенциите звънят първи</h3><p>Пускате обява в imot.bg или OLX и до час звънят пет агенции: „Имам купувач за вас“. Истинският купувач чува „заето“.</p></div></div>
+
+  <div class="pain" data-tilt><div class="scene o3" aria-hidden="true">
+   <div class="clock"><i class="hh"></i><i class="mm"></i><b></b></div>
+   <span class="rg r1" data-noi18n>07:30</span><span class="rg r2"><b data-noi18n>13:15</b> на работа</span><span class="rg r3" data-noi18n>23:10</span>
+   <div class="slot"><small>Оглед</small><b>Сб 11:00</b><span class="stamp">Не дойде</span></div>
+  </div><div class="tx"><div class="n">03</div><h3>Обаждания по всяко време, огледи без хора</h3><p>Звънят в 7:30, по време на работа и в 23:00. Уговаряте оглед, отпросвате се от работа, а купувачът не идва.</p></div></div>
+
+  <div class="pain" data-tilt><div class="scene s6" aria-hidden="true">
+   <div class="ring"></div><svg class="hs" viewBox="0 0 92 92"><path d="M10 44 46 14l36 30" fill="#c8102e"/><path d="M18 40h56v40H18z" fill="#f7efe2" stroke="#c8102e" stroke-width="2"/><path d="M18 52h56" stroke="#c8102e" stroke-width="1.5" stroke-dasharray="3 3"/><rect x="40" y="58" width="13" height="22" fill="#6b4a2a"/><rect x="25" y="58" width="10" height="10" fill="#9fd3f0"/><rect x="58" y="58" width="10" height="10" fill="#9fd3f0"/><path d="M60 22v-8h8v15" fill="#8a6a3a"/></svg><div data-noi18n><span class="ob" style="--c:#2a6fdb;--d:-0.0s">Здравствуйте!</span><span class="ob" style="--c:#c8102e;--d:-1.5s">Hello!</span><span class="ob" style="--c:#f2b632;--d:-3.0s">Hallo!</span><span class="ob" style="--c:#1e88e5;--d:-4.5s">Привіт!</span><span class="ob" style="--c:#e53935;--d:-6.0s">Dzień dobry!</span><span class="ob" style="--c:#00a862;--d:-7.5s">Merhaba!</span></div>
+   <span class="chipx bgo">Обявата е само на български</span>
+  </div><div class="tx"><div class="n">04</div><h3>Купувачи, с които не говорите</h3><p>Германци, британци, украинци, руснаци и поляци търсят жилище на морето. Пишат на английски или руски, а обявата и вие сте само на български.</p></div></div>
+
+  <div class="pain" data-tilt><div class="scene o5" aria-hidden="true">
+   <svg class="gauge" viewBox="0 0 240 140"><path d="M24 124a96 96 0 0 1 48-83" class="z lo"/><path d="M78 37a96 96 0 0 1 84 0" class="z ok"/><path d="M168 41a96 96 0 0 1 48 83" class="z hi"/><g class="needle"><path d="M120 124 L116 40 L120 32 L124 40 Z"/><circle cx="120" cy="124" r="9"/></g></svg>
+   <span class="gl l">твърде ниско</span><span class="gl r">твърде високо</span>
+   <span class="chipx lose" data-noi18n>−€8 000</span><span class="chipx wait">6 месеца без обаждания</span>
+  </div><div class="tx"><div class="n">05</div><h3>Цена на око</h3><p>Твърде висока и обявата стои месеци. Твърде ниска и подарявате хиляди. Съседът казва едно, агенцията друго, интернет трето.</p></div></div>
+
+  <div class="pain" data-tilt><div class="scene o6" aria-hidden="true">
+   <div class="docs"><div class="dc" style="--i:0"><b>Нотариален акт</b><i></i><i></i><i></i></div><div class="dc" style="--i:1"><b>Схема</b><i></i><i></i><i></i></div><div class="dc" style="--i:2"><b>Данъчна оценка</b><i></i><i></i><i></i></div><div class="dc" style="--i:3"><b>Тежести</b><i></i><i></i><i></i></div><div class="dc" style="--i:4"><b>Декларации</b><i></i><i></i><i></i></div></div>
+   <div class="stmp">Нотариус</div><div class="qm2">?</div>
+  </div><div class="tx"><div class="n">06</div><h3>Документи и нотариус</h3><p>Нотариален акт, схема, данъчна оценка, удостоверение за тежести, декларации. Кое е нужно, откъде се взима и колко време отнема?</p></div></div>
+ </div>
+</div></section>
+
+<!-- COST OF THE OLD WAY -->
+<section class="cost"><div class="w">
+ <div class="center"><span class="eyebrow">Сметката</span><h2 style="margin-top:14px">Колко струва да продадете по стария начин</h2>
+ <p class="lead">Пример: апартамент за €120 000 във Варна. Таксите при нотариуса и местният данък се плащат и в двата случая.</p></div>
+ <div class="bars">
+  <div class="br"><div class="bl"><b>Агенция</b><span>комисиона 3%</span></div><div class="bt"><i class="b1" style="--w:100%"></i></div><div class="bv" data-noi18n>€3 600</div></div>
+  <div class="br"><div class="bl"><b>Сам, без помощ</b><span>вашето време и нерви</span></div><div class="bt"><i class="b2" style="--w:62%"></i><em>десетки обаждания и празни огледи</em></div><div class="bv" data-noi18n>€0</div></div>
+  <div class="br hl"><div class="bl"><b>Огледко Owner Plus</b><span>Рада отговаря и записва огледи</span></div><div class="bt"><i class="b3" style="--w:2%"></i></div><div class="bv" data-noi18n>€39</div></div>
+ </div>
+ <p class="note center">€39 е цената на Плюс до продажбата. Първите 100 собственици го получават безплатно.</p>
+</div></section>
+
+<div class="band" aria-hidden="true"></div>
+
+<!-- SOLUTION MAP -->
+<section id="reshenie"><div class="w">
+ <div class="center"><span class="eyebrow">Решението</span><h2 style="margin-top:14px">Огледко Owner: вие продавате, Рада върши черната работа</h2>
+ <p class="lead">За всяка от шестте болки има конкретен отговор.</p></div>
+ <div class="map">
+  <div class="row"><span class="pn">3% комисиона</span><span class="cx"><i></i></span><div class="sl"><div class="ic" data-i="coin"></div><div><b>Обявата е безплатна</b><span>Плюс струва €14,90 за 30 дни или €39 до продажбата. Без процент от цената.</span></div></div></div>
+  <div class="row"><span class="pn">Агенциите звънят</span><span class="cx"><i></i></span><div class="sl"><div class="ic" data-i="lock"></div><div><b>Телефонът ви е скрит</b><span>Брокерите могат само да изпратят предложение в кабинета. Вие решавате дали да отговорите.</span></div></div></div>
+  <div class="row"><span class="pn">Обаждания в 23:00</span><span class="cx"><i></i></span><div class="sl"><div class="ic" data-i="clock"></div><div><b>Рада отговаря 24/7</b><span>Отговаря на въпросите и записва огледи само в часовете, които сте избрали. С Плюс.</span></div></div></div>
+  <div class="row"><span class="pn">Чужди езици</span><span class="cx"><i></i></span><div class="sl"><div class="ic" data-i="globe"></div><div><b>Български, руски, английски</b><span>Описанието е на три езика веднага, Рада отговаря на езика на купувача.</span></div></div></div>
+  <div class="row"><span class="pn">Цена на око</span><span class="cx"><i></i></span><div class="sl"><div class="ic" data-i="stat"></div><div><b>Цена по подобни обяви</b><span>Рада сравнява с подобни имоти в района и показва дали цената ви е в пазара.</span></div></div></div>
+  <div class="row"><span class="pn">Документи</span><span class="cx"><i></i></span><div class="sl"><div class="ic" data-i="doc"></div><div><b>Списък с документите</b><span>Кое е нужно за продажба или наем, откъде се взима и какво следва до нотариуса.</span></div></div></div>
+ </div>
+</div></section>
+
+<!-- RADA FEATURES -->
+<section class="pains" id="rada"><div class="w">
+ <div class="center"><span class="eyebrow">Рада</span><h2 style="margin-top:14px">Обява като от професионалист за 15 минути</h2>
+ <p class="lead">Рада води по стъпки и проверява всичко, както би направил добър брокер.</p></div>
+ <div class="feats r3 swipe">
+  <div class="feat"><div class="scene r1" aria-hidden="true">
+   <div class="rooms"><div class="rm"><i></i><span>Хол</span></div><div class="rm"><i></i><span>Кухня</span></div><div class="rm"><i></i><span>Спалня</span></div><div class="rm"><i></i><span>Баня</span></div><div class="rm"><i></i><span>Тераса</span></div></div>
+   <div class="shot"><div class="sim"></div><span class="warn">Твърде тъмно: включете лампите</span></div>
+  </div><h3>Снимки по стаи</h3><p>Списък какво да снимате. Рада проверява всяка снимка: светлина, хоризонт, ред, и казва какво да оправите.</p></div>
+  <div class="feat"><div class="scene r2" aria-hidden="true">
+   <div class="tri"><div class="tabs" data-noi18n><span>BG</span><span>RU</span><span>EN</span></div>
+    <div class="txs" data-noi18n><p>Светъл двустаен апартамент с изглед към морето, 5 минути пеша до плажа…</p><p>Светлая двухкомнатная квартира с видом на море, 5 минут пешком до пляжа…</p><p>Bright one-bedroom flat with sea view, a 5-minute walk to the beach…</p></div></div>
+  </div><h3>Описание на 3 езика</h3><p>Рада пише продаващо описание на български, руски и английски. Вие само преглеждате и одобрявате.</p></div>
+  <div class="feat"><div class="scene r3" aria-hidden="true">
+   <div class="rng"><div class="axis"></div><div class="band2"></div><i class="pt" style="--x:14%;--d:.1s"></i><i class="pt" style="--x:31%;--d:.3s"></i><i class="pt" style="--x:40%;--d:.5s"></i><i class="pt" style="--x:47%;--d:.7s"></i><i class="pt" style="--x:55%;--d:.9s"></i><i class="pt" style="--x:62%;--d:1.1s"></i><i class="pt" style="--x:83%;--d:1.3s"></i>
+    <div class="you"><span>Вашата цена</span></div><small class="lo" data-noi18n>€1 450/м²</small><small class="hi" data-noi18n>€1 950/м²</small></div>
+   <span class="chipx inm">В пазара</span>
+  </div><h3>Цена по пазара</h3><p>Сравнение с подобни обяви в същия град: на колко се предлагат, къде е вашата цена и какво да очаквате.</p></div>
+ </div>
+</div></section>
+
+<!-- HOW IT WORKS: FLOW -->
+<section id="kak"><div class="w">
+ <div class="center"><span class="eyebrow">Как работи</span><h2 style="margin-top:14px">От първата снимка до огледа</h2></div>
+ <div class="flow">
+  <svg class="fline" viewBox="0 0 1000 20" preserveAspectRatio="none" aria-hidden="true"><path d="M20 10H980"/></svg>
+  <div class="fn"><span class="dm">1</span><b>Разкажете</b><span>Адрес, площ, етаж, продажба или наем. Точният адрес остава скрит.</span></div>
+  <div class="fn"><span class="dm">2</span><b>Снимайте по списък</b><span>Рада проверява всяка снимка.</span></div>
+  <div class="fn"><span class="dm">3</span><b>Цена и описание</b><span>Цена по подобни обяви, текст на 3 езика.</span></div>
+  <div class="fn"><span class="dm">4</span><b>Публикувано</b><span>Порталът на Огледко, жива връзка и QR за WhatsApp, Viber и Facebook.</span></div>
+  <div class="fn hot"><span class="dm">5</span><b>Запитвания и огледи</b><span>Безплатно: отговаряте вие. С Плюс: Рада отговаря и записва огледи.</span></div>
+ </div>
+ <div class="fork">
+  <div class="fk"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 0v26M30 26L8 54M30 26l22 28"/></svg></div>
+  <div class="fc"><b>Продали сте сами?</b><span>Чудесно. Не дължите процент на никого.</span></div>
+  <div class="fc br2"><b>Не върви? Повикайте брокер</b><span>С един бутон до 3 брокери наблизо изпращат предложения. Вие избирате, условията са между вас.</span></div>
+ </div>
+</div></section>
+
+<!-- COMPARISON -->
+<section class="pains" id="sravnenie"><div class="w">
+ <div class="center"><span class="eyebrow">Честно сравнение</span><h2 style="margin-top:14px">Сам, с Рада или с брокер</h2></div>
+ <div class="tblw"><table class="cmp">
+  <tr><th></th><th>Сам, безплатно</th><th class="hl">Сам + Плюс</th><th>С брокер от Огледко</th></tr>
+  <tr><td>Колко струва</td><td>€0</td><td class="hl">€14,90 за 30 дни или €39 до продажбата</td><td>обикновено 2–3% при продажба</td></tr>
+  <tr><td>Вашето време</td><td>отговаряте на всички и правите огледите</td><td class="hl">само огледите</td><td>почти нищо</td></tr>
+  <tr><td>Обява, снимки, описание</td><td class="y">Рада помага</td><td class="hl y">Рада помага</td><td>брокерът я прави</td></tr>
+  <tr><td>Отговори на купувачите 24/7</td><td class="x">отговаряте сами</td><td class="hl y">Рада отговаря и записва огледи</td><td class="y">брокерът и неговият секретар</td></tr>
+  <tr><td>Обаждания от агенции</td><td class="y">телефонът е скрит</td><td class="hl y">телефонът е скрит</td><td>само вашият брокер</td></tr>
+  <tr><td>Документи и сделка</td><td>списък с документите</td><td class="hl">списък и съвети от Рада</td><td class="y">брокерът води до нотариуса</td></tr>
+ </table></div>
+</div></section>
+
+<!-- PRICES -->
+<section id="ceni"><div class="w">
+ <div class="center"><span class="eyebrow">Цени</span><h2 style="margin-top:14px">Плащате за удобство, не процент от цената</h2></div>
+ <div class="plans o3p swipe">
+  <div class="plan">
+   <h3>Безплатно</h3><div class="pr">€0</div>
+   <ul><li>1 обява: продажба или наем</li><li>Рада помага със снимките, описанието и цената</li><li>Описание на 3 езика</li><li>Жива връзка и QR за споделяне</li><li>Купувачите пишат в чата, вие отговаряте</li></ul>
+   <a class="btn sec" href="/owner/login/">Започни безплатно</a>
   </div>
- </section>
-
- <section class="sec2" id="sravnenie">
-  <h2>Сам или с брокер: честно сравнение</h2>
-  <div class="tblw"><table class="cmp">
-   <tr><th></th><th>Сам, безплатно</th><th class="hl">Сам + Плюс</th><th>С брокер от Огледко</th></tr>
-   <tr><td>Колко струва</td><td>€0</td><td class="hl">€14,90 за 30 дни или €39 до продажбата</td><td>обикновено 2–3% при продажба</td></tr>
-   <tr><td>Вашето време</td><td>отговаряте на всички и правите огледите</td><td class="hl">само огледите</td><td>почти нищо</td></tr>
-   <tr><td>Помощ с обявата</td><td class="y">Рада помага да качите всичко</td><td class="hl y">Рада помага да качите всичко</td><td>брокерът я прави</td></tr>
-   <tr><td>Отговори на купувачите 24/7</td><td class="x">отговаряте сами</td><td class="hl y">Рада отговаря и записва огледи</td><td class="y">брокерът и неговият секретар</td></tr>
-   <tr><td>Документи и сделка</td><td>списък с документите</td><td class="hl">списък + съвети от Рада</td><td class="y">брокерът води до нотариуса</td></tr>
-   <tr><td>Къде се вижда обявата</td><td>порталът на Огледко</td><td class="hl">порталът на Огледко, по-високо в търсенето</td><td>порталът + порталите на брокера</td></tr>
-  </table></div>
- </section>
-
- <section class="sec2" id="ceni">
-  <h2>Цени за собственици</h2>
-  <div class="plans">
-   <div class="pl">
-    <h3>Безплатно</h3><div class="pr">€0</div>
-    <ul><li>1 обява: продажба или наем</li><li>Рада помага със снимките, описанието и цената</li><li>Описание на 3 езика</li><li>Жива връзка и QR за споделяне</li><li>Купувачите пишат в чата, вие отговаряте</li><li class="o">Рада не отговаря на купувачите</li></ul>
-    <a class="btn s w" href="/owner/login/">Започни безплатно</a>
-   </div>
-   <div class="pl hl">
-    <span class="tag">Най-удобно</span>
-    <h3>Owner Plus</h3><div class="pr">€14,90 <small>за 30 дни</small></div>
-    <div class="alt">или <b>€39 до продажбата</b> (или до отдаването)</div>
-    <ul><li>Всичко от Безплатно</li><li>Рада отговаря на купувачите 24/7 на BG/RU/EN</li><li>Рада записва огледи в удобните ви часове</li><li>До 3 обяви</li><li>По-високо в търсенето на портала</li></ul>
-    <a class="btn p w" href="/owner/login/">Вземи Плюс</a>
-   </div>
-   <div class="pl">
-    <h3>С брокер</h3><div class="pr">2–3% <small>при сделка</small></div>
-    <ul><li>Брокер от вашия район</li><li>Огледи, договаряне, документи, нотариус</li><li>Плащате само при сделка, условията са между вас и брокера</li><li>Предложенията идват в кабинета ви, вие избирате</li></ul>
-    <a class="btn s w" href="/owner/login/?go=broker">Повикай брокер</a>
-   </div>
+  <div class="plan hot">
+   <span class="tag">Най-удобно</span>
+   <h3>Owner Plus</h3><div class="pr">€14,90 <small>за 30 дни</small></div>
+   <div class="alt">или <b>€39 до продажбата</b> (или до отдаването)</div>
+   <ul><li>Всичко от Безплатно</li><li>Рада отговаря на купувачите 24/7 на BG/RU/EN</li><li>Рада записва огледи в удобните ви часове</li><li>До 3 обяви</li><li>По-високо в търсенето на портала</li></ul>
+   <a class="btn pri" href="/owner/login/">Вземи Плюс</a>
   </div>
-  <div class="early"><b>Ранен достъп</b><span class="tx">Плюс е безплатен за първите 100 собственици във Варна, Бургас и по крайбрежието, докато пуснем плащането с карта. <span id="left"></span></span><a class="btn p" href="/owner/login/">Вземи място</a></div>
- </section>
+  <div class="plan">
+   <h3>С брокер</h3><div class="pr">2–3% <small>при сделка</small></div>
+   <ul><li>Брокер от вашия район</li><li>Огледи, договаряне, документи, нотариус</li><li>Плащате само при сделка</li><li>Предложенията идват в кабинета, вие избирате</li></ul>
+   <a class="btn sec" href="/owner/login/?go=broker">Повикай брокер</a>
+  </div>
+ </div>
+ <div class="early2">
+  <div class="ring2"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="bgc"/><circle cx="60" cy="60" r="52" class="fgc" id="eRing"/></svg><b id="eNum" data-noi18n>100</b><small>свободни места</small></div>
+  <div class="etx"><b>Ранен достъп</b><span>Плюс е безплатен за първите 100 собственици във Варна, Бургас и по крайбрежието, докато пуснем плащането с карта.</span></div>
+  <a class="btn pri" href="/owner/login/">Вземи място</a>
+ </div>
+</div></section>
 
- <section class="sec2 faq">
-  <h2>Въпроси</h2>
+<!-- COVERAGE -->
+<section class="pains" id="kade"><div class="w cov">
+ <div>
+  <span class="eyebrow">Къде работим</span><h2 style="margin-top:14px">Цялото крайбрежие, от Шабла до Ахтопол</h2>
+  <p class="lead">Варненска и Бургаска област: големите градове, курортите и малките градове навътре в сушата. Продажба и наем от първия ден.</p>
+  <div class="cities2"><span>Варна</span><span>Бургас</span><span>Балчик</span><span>Каварна</span><span>Несебър</span><span>Поморие</span><span>Созопол</span><span>Приморско</span><span>Царево</span><span>Обзор</span><span>Девня</span><span>Провадия</span><span>Айтос</span><span>Карнобат</span></div>
+ </div>
+ <div class="coast" aria-hidden="true"><svg viewBox="0 0 320 420"><defs><linearGradient id="seaG" x1="0" x2="1"><stop offset="0" stop-color="#2a6fdb" stop-opacity=".18"/><stop offset="1" stop-color="#2a6fdb" stop-opacity="0"/></linearGradient></defs>
+  <path class="sea" d="M214 0C200 40 236 70 222 110C208 150 170 160 178 196C186 230 214 240 204 272C194 300 156 300 168 334C178 362 210 380 200 420H320V0Z"/>
+  <path class="shore" d="M214 0C200 40 236 70 222 110C208 150 170 160 178 196C186 230 214 240 204 272C194 300 156 300 168 334C178 362 210 380 200 420"/>
+  <g class="ct" style="--d:0s"><path d="M210 22l6 6-6 6-6-6z"/><text x="196" y="32" text-anchor="end">Шабла</text></g>
+  <g class="ct" style="--d:.2s"><path d="M216 70l6 6-6 6-6-6z"/><text x="202" y="80" text-anchor="end">Балчик</text></g>
+  <g class="ct big" style="--d:.4s"><path d="M196 126l10 10-10 10-10-10z"/><circle cx="196" cy="136" r="18" class="pulse"/><text x="176" y="141" text-anchor="end">Варна</text></g>
+  <g class="ct" style="--d:.6s"><path d="M132 158l6 6-6 6-6-6z"/><text x="132" y="188" text-anchor="middle">Девня</text></g>
+  <g class="ct" style="--d:.7s"><path d="M60 120l6 6-6 6-6-6z"/><text x="60" y="114" text-anchor="middle">Провадия</text></g>
+  <g class="ct" style="--d:.8s"><path d="M188 202l6 6-6 6-6-6z"/><text x="174" y="212" text-anchor="end">Обзор</text></g>
+  <g class="ct" style="--d:1s"><path d="M202 248l6 6-6 6-6-6z"/><text x="188" y="250" text-anchor="end">Несебър</text></g>
+  <g class="ct big" style="--d:1.2s"><path d="M170 290l10 10-10 10-10-10z"/><circle cx="170" cy="300" r="18" class="pulse"/><text x="150" y="305" text-anchor="end">Бургас</text></g>
+  <g class="ct" style="--d:1.3s"><path d="M84 316l6 6-6 6-6-6z"/><text x="84" y="346" text-anchor="middle">Айтос</text></g>
+  <g class="ct" style="--d:1.4s"><path d="M40 258l6 6-6 6-6-6z"/><text x="40" y="252" text-anchor="middle">Карнобат</text></g>
+  <g class="ct" style="--d:1.5s"><path d="M180 334l6 6-6 6-6-6z"/><text x="166" y="344" text-anchor="end">Созопол</text></g>
+  <g class="ct" style="--d:1.7s"><path d="M198 390l6 6-6 6-6-6z"/><text x="184" y="400" text-anchor="end">Ахтопол</text></g>
+  <text x="268" y="210" class="seat" text-anchor="middle">Черно море</text>
+ </svg></div>
+</div></section>
+
+<!-- FAQ -->
+<section><div class="w">
+ <div class="center"><span class="eyebrow">Въпроси</span><h2 style="margin-top:14px">Често питат</h2></div>
+ <div class="faq">
   <details><summary>Наистина ли е безплатно?</summary><p>Да. Обявата, помощта на Рада при попълването и описанието на 3 езика са безплатни. Плащате само ако искате Рада да отговаря на купувачите вместо вас (Плюс).</p></details>
-  <details><summary>Ще ми звънят ли брокери?</summary><p>Телефонът ви не се показва в обявата. Брокерите могат да ви изпратят предложение в кабинета, а вие решавате дали да го приемете. Само тогава брокерът вижда телефона ви.</p></details>
+  <details><summary>Ще ми звънят ли агенции?</summary><p>Телефонът ви не се показва в обявата. Брокерите могат само да ви изпратят предложение в кабинета, а вие решавате дали да го приемете. Само тогава брокерът вижда телефона ви.</p></details>
+  <details><summary>Какво прави Рада, когато купувач пише през нощта?</summary><p>С Плюс Рада отговаря веднага на български, руски или английски: цена, площ, етаж, разходи, район. Предлага час за оглед само от часовете, които сте избрали, и ви изпраща известие. При пазарлък или правни въпроси предава разговора на вас.</p></details>
+  <details><summary>Как Рада определя цената?</summary><p>Сравнява имота ви с подобни обяви в същия град по площ и тип и показва диапазона на цените на квадратен метър. Решението е ваше: Рада само подсказва дали сте в пазара.</p></details>
   <details><summary>Мога ли да отдам под наем?</summary><p>Да, от първия ден: месечен наем, депозит, срок, домашни любимци и от кога е свободен.</p></details>
-  <details><summary>Кой вижда обявата?</summary><p>Купувачи и наематели на портала на Огледко, включително от чужбина: обявата е на български, руски и английски. Можете да споделите и живата връзка в WhatsApp, Viber или Facebook.</p></details>
+  <details><summary>А ако все пак искам брокер?</summary><p>Натиснете „Повикай брокер“: до 3 брокери от вашия район ще изпратят предложения. Вие избирате, условията са между вас и брокера.</p></details>
   <details><summary>В кои градове работи?</summary><p>Засега във Варненска и Бургаска област и на крайбрежието от Шабла и Балчик до Царево и Ахтопол, включително малките градове и курортите.</p></details>
- </section>
- <div class="foot"><span>© Огледко</span><a href="/">За брокери</a><a href="/imoti/">Портал</a><span class="sp"></span><span id="thm" style="min-width:260px"></span></div>
-</main>
+ </div>
+</div></section>
+
+<section class="final"><div class="w">
+ <h2>Следващият купувач ще пише в 23:00. Рада ще му отговори.</h2>
+ <p>Публикувайте имота за 15 минути, безплатно. Ако след месец решите, че искате брокер, той е на един бутон.</p>
+ <div class="ctas" style="justify-content:center"><a class="btn pri" href="/owner/login/">Публикувай имота</a><a class="btn sec" href="/owner/login/?go=price" style="color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)">Разбери цената</a></div>
+</div></section>
+
+<footer><div class="w">
+ <span>© Огледко · Направено в България</span>
+ <span><a href="/">За брокери</a> · <a href="/imoti/">Портал</a> · <a href="/owner/login/">Вход</a></span>
+ <span id="thm" style="min-width:260px"></span>
+</div></footer>
+
+<div class="mcta" aria-hidden="true"><a class="btn pri" href="/owner/login/" tabindex="-1">Публикувай безплатно</a><span>Без карта · 15 минути</span></div>
+
 <script src="/assets/supabase.js"></script>
 <script src="/assets/sb.js"></script>
+<script src="/assets/og-icons.js?v=1"></script>
+<script src="/assets/landing-fx.js?v=13" defer></script>
+<script src="/assets/owner-landing.js?v=1" defer></script>
 <script>
-document.getElementById('lsel').innerHTML=OG_LANGSEL();
+document.getElementById('lsel').outerHTML=OG_LANGSEL();
 document.getElementById('thm').innerHTML=OG_THEMEBAR();
-sb.rpc('owner_early_left').then(({data})=>{if(typeof data==='number'&&data>0)document.getElementById('left').textContent=OG_T('Свободни места')+': '+data+'.'}).catch(()=>{});
 </script>
 </body>
 </html>
