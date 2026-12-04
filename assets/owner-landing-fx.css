@@ -294,3 +294,6 @@ footer .w{flex-wrap:wrap}
 @keyframes pst{0%,62%,100%{opacity:0;transform:scale(.2) rotate(0)}74%{opacity:1;transform:scale(1.25) rotate(45deg)}86%{opacity:0;transform:scale(.4) rotate(90deg)}}
 .coast .ct{transform:none!important}
 .coast .ct text{paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
+
+/* Рада button above the sticky mobile CTA */
+@media (max-width:640px){.ogh-pub #ogh-fab{bottom:calc(84px + env(safe-area-inset-bottom))}.ogh-pub #ogh-tip{bottom:calc(94px + env(safe-area-inset-bottom))}}

@@ -15,11 +15,11 @@
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
 <link rel="stylesheet" href="/assets/owner-landing.css?v=1">
 <link rel="stylesheet" href="/assets/landing-fx.css?v=13">
-<link rel="stylesheet" href="/assets/owner-landing-fx.css?v=4">
+<link rel="stylesheet" href="/assets/owner-landing-fx.css?v=5">
 <script src="/assets/i18n.js?v=53"></script>
 <script src="/assets/i18n-owner.js?v=2"></script>
 <script src="/assets/owner-cities.js"></script>
-<script src="/assets/i18n-owner-landing.js?v=2"></script>
+<script src="/assets/i18n-owner-landing.js?v=3"></script>
 <body class="ol">
 
 <header><div class="w">
@@ -277,6 +277,23 @@
 <script src="/assets/landing-fx.js?v=13" defer></script>
 <script src="/assets/owner-landing.js?v=1" defer></script>
 <script src="/assets/owner-sea.js?v=1" defer></script>
+<script>
+// Рада on the Owner landing: a consultant for private owners (SPIN), no account data. Chat history stays in this browser.
+window.OGAPP={public:true,pubKey:'og-helper-owner',
+ get prof(){let h=null;try{h=localStorage.getItem('og-helper-persona')}catch(_){}return {helper:h==='m'?'m':'f'}},
+ async setHelper(k){try{localStorage.setItem('og-helper-persona',k)}catch(_){}},
+ async ensureData(){},ctx(){return {}},toast(){},
+ pubGreet:k=>OG_T(k==='f'?'Здравейте, аз съм Рада от Огледко Owner!':'Здравейте, аз съм Радо от Огледко Owner!')+' '+OG_T('Ще ви помогна да продадете или отдадете имота си без комисиона. Питайте за цената, документите или как да започнете.'),
+ pubSug:['Как да продам без агенция?','Колко струва?','Ще ми звънят ли агенции?','Какво прави Рада за мен?','Искам да отдам под наем'],
+ pubTip:()=>OG_T('Да ви покажа колко ще спестите, ако продавате сами?'),
+ pubCta:{signup:['Публикувай безплатно','/owner/login/'],plus:['Вземи Owner Plus безплатно','/owner/login/?go=plus'],broker:['Повикай брокер','/owner/login/?go=broker'],price:['Разбери цената','/owner/login/?go=price']},
+ async fnCall(body){let v='';try{v=localStorage.getItem('og-hv')||'';if(!v){v=Math.random().toString(36).slice(2,14);localStorage.setItem('og-hv',v)}}catch(_){}
+  const r=await fetch('https://grjsklkpunjvkdkelkpl.supabase.co/functions/v1/telegram?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({act:'owner_guide',msgs:body.msgs,lang:body.lang,persona:body.persona,v})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}};
+</script>
+<link rel="stylesheet" href="/assets/og-stitch.css?v=1">
+<script src="/assets/helper.js?v=8"></script>
+<script>OGH.mount()</script>
 <script>
 document.getElementById('lsel').outerHTML=OG_LANGSEL();
 document.getElementById('thm').innerHTML=OG_THEMEBAR();

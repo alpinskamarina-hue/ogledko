@@ -123,3 +123,16 @@ window.OG_ADD && OG_ADD({
 });
 window.OG_ADD && window.OWN_CITY_TR && OG_ADD(window.OWN_CITY_TR);
 window.OG_ADD && OG_ADD({'От Шабла до Варна': ['От Шаблы до Варны', 'Shabla to Varna'], 'От Варна до Бургас': ['От Варны до Бургаса', 'Varna to Burgas'], 'На юг от Бургас': ['К югу от Бургаса', 'South of Burgas'], 'Навътре в сушата': ['Вглубь от моря', 'Inland']});
+window.OG_ADD && OG_ADD({
+ 'Здравейте, аз съм Рада от Огледко Owner!': ['Здравствуйте, я Рада из Огледко Owner!', 'Hi, I am Rada from Ogledko Owner!'],
+ 'Здравейте, аз съм Радо от Огледко Owner!': ['Здравствуйте, я Радо из Огледко Owner!', 'Hi, I am Rado from Ogledko Owner!'],
+ 'Ще ви помогна да продадете или отдадете имота си без комисиона. Питайте за цената, документите или как да започнете.': ['Помогу продать или сдать вашу недвижимость без комиссии. Спрашивайте о цене, документах или о том, как начать.', 'I will help you sell or rent out your home without a commission. Ask me about the price, the documents or how to start.'],
+ 'Как да продам без агенция?': ['Как продать без агентства?', 'How do I sell without an agency?'],
+ 'Колко струва?': ['Сколько это стоит?', 'How much does it cost?'],
+ 'Какво прави Рада за мен?': ['Что Рада сделает для меня?', 'What will Rada do for me?'],
+ 'Искам да отдам под наем': ['Хочу сдать в аренду', 'I want to rent it out'],
+ 'Да ви покажа колко ще спестите, ако продавате сами?': ['Показать, сколько вы сэкономите, если продадите сами?', 'Shall I show you how much you save by selling yourself?'],
+ 'Вземи Owner Plus безплатно': ['Взять Owner Plus бесплатно', 'Get Owner Plus free'],
+ 'Разбери цената': ['Узнать цену', 'Check the price'],
+ 'Повикай брокер': ['Позвать брокера', 'Call an agent'],
+});

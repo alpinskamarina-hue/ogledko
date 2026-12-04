@@ -47,7 +47,7 @@
 @keyframes oghIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
 #ogh{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--surface);color:var(--ink);font:14px/1.45 var(--font-text);animation:oghIn .25s var(--ease)}
 #ogh .hd{display:flex;gap:10px;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line)}
-#ogh .hd svg{width:44px;height:44px;border-radius:50%;flex:none}#ogh .hd .n{font:700 16px var(--font-display)}
+#ogh .hd>svg{width:44px;height:44px;border-radius:50%;flex:none}#ogh .hd .on svg{width:10px;height:10px;vertical-align:-1px}#ogh .hd .n{font:700 16px var(--font-display)}
 #ogh .hd .on{font-size:12px;color:var(--ok);font-weight:600}#ogh .hd .sp{flex:1}
 #ogh .ib{width:38px;height:38px;border-radius:10px;border:0;background:none;color:var(--mute);font-size:18px;cursor:pointer;display:grid;place-items:center}
 #ogh .ib:hover{background:var(--bg)}#ogh .ib svg{width:20px;height:20px}
@@ -121,7 +121,7 @@
   // ---- State: the chat lives in this browser (last 40 messages), nothing is stored on the server ----
   const S = { open: false, busy: false, msgs: [], pick: false, rec: null, tour: null };
   const PUB = () => !!(A() && A().public);
-  const key = () => PUB() ? 'og-helper-pub' : 'og-helper-' + (A() && A().user ? A().user.id : '');
+  const key = () => PUB() ? (A().pubKey || 'og-helper-pub') : 'og-helper-' + (A() && A().user ? A().user.id : '');
   function load() { try { S.msgs = JSON.parse(localStorage.getItem(key()) || '[]'); } catch (_) { S.msgs = []; } }
   function save() { try { localStorage.setItem(key(), JSON.stringify(S.msgs.slice(-40))); } catch (_) {} }
 
@@ -152,7 +152,7 @@
   }
   function greet() {
     const k = pk();
-    if (PUB()) return T(k === 'f' ? 'Здравейте, аз съм Рада от Огледко!' : 'Здравейте, аз съм Радо от Огледко!') + ' ' + T('Питайте ме как работи приложението, колко струва и как да започнете. Можете и с глас.');
+    if (PUB()) return A().pubGreet ? A().pubGreet(k) : T(k === 'f' ? 'Здравейте, аз съм Рада от Огледко!' : 'Здравейте, аз съм Радо от Огледко!') + ' ' + T('Питайте ме как работи приложението, колко струва и как да започнете. Можете и с глас.');
     return T(k === 'f' ? 'Здравейте, аз съм Рада!' : 'Здравейте, аз съм Радо!') + ' ' + T('Питайте ме къде какво има в Огледко и как се прави, или ме помолете: „добави клиент“, „запиши оглед“. Преди всяко действие ще ви питам.');
   }
   const SUG_PUB = ['Какво прави Огледко?', 'Колко струва?', 'Как работи ИИ секретарят?', 'Има ли пробен период?', 'Подходящо ли е за агенция?'];
@@ -179,7 +179,7 @@ ${pickHtml(false)}
 <button class="ib" data-hx aria-label="${T('Затвори')}">${ICON.x}</button></div>
 ${ctxLabel()}
 <div class="ms" aria-live="polite">${msgs.map((m, i) => msgHtml(m, i)).join('')}${S.busy ? `<div class="m ai typing">${esc(nm(k))} ${T('пише…')}</div>` : ''}</div>
-${S.msgs.length < 2 && !S.busy && !S.rec ? `<div class="sug">${(PUB() ? SUG_PUB : SUG).map(s => `<button type="button" data-hsug>${T(s)}</button>`).join('')}</div>` : ''}
+${S.msgs.length < 2 && !S.busy && !S.rec ? `<div class="sug">${(PUB() ? (A().pubSug || SUG_PUB) : SUG).map(s => `<button type="button" data-hsug>${T(s)}</button>`).join('')}</div>` : ''}
 ${S.rec ? voiceBar() : `<form id="oghf"><textarea rows="1" placeholder="${esc(nmAsk(k))}…" aria-label="${T('Съобщение')}"></textarea>
 ${SR ? `<button type="button" class="rb mic" data-hmic aria-label="${T('Гласово съобщение')}" title="${T('Натиснете или задръжте, за да говорите')}">${HI('mic',20,1)}</button>` : ''}
 <button class="rb snd" ${S.busy ? 'disabled' : ''} aria-label="${T('Изпрати')}">${HI('send',20,1)}</button></form>`}`;
@@ -193,7 +193,8 @@ ${SR ? `<button type="button" class="rb mic" data-hmic aria-label="${T('Глас
     if (a.type === 'add_showing') { r.push(['Клиент', app.cliName(a.client_id)]); if (a.property_id) r.push(['Имот', app.propName(a.property_id)]); r.push(['Кога', app.fmtWhen(a.when)]); if (a.place) r.push(['Място', a.place]); }
     return r;
   }
-  const CTA = { signup: ['Вземи ранен достъп', '/login/'], demo: ['Виж демото', '/app/?demo'], pricing: ['Виж цените', '/ceni/'], features: ['Виж възможностите', '#vazmozhnosti'] };
+  const CTA0 = { signup: ['Вземи ранен достъп', '/login/'], demo: ['Виж демото', '/app/?demo'], pricing: ['Виж цените', '/ceni/'], features: ['Виж възможностите', '#vazmozhnosti'] };
+  const CTA = new Proxy(CTA0, { get: (o, k) => (A() && A().pubCta && A().pubCta[k]) || o[k] }); // a public page may bring its own buttons
   const ATITLE = { add_client: 'Да добавя ли клиент?', add_task: 'Да добавя ли задача?', add_showing: 'Да запиша ли оглед?' };
   // Light formatting for AI replies: paragraphs (blank line), "- " bullets, **bold**. Escaped first, so no HTML from the model.
   function rich(t) {
@@ -395,7 +396,7 @@ ${SR ? `<button type="button" class="rb mic" data-hmic aria-label="${T('Глас
     setTimeout(() => {
       if (S.open || document.getElementById('ogh-tip')) return;
       const t = document.createElement('div'); t.id = 'ogh-tip'; t.setAttribute('data-noi18n', '');
-      t.innerHTML = `<b>${T(pk() === 'f' ? 'Здравейте, аз съм Рада!' : 'Здравейте, аз съм Радо!')}</b>${T('Да ви покажа как Огледко отговаря на клиентите вместо вас?')}<button class="x" type="button" aria-label="${T('Затвори')}">${HI('close',16,1)}</button>`;
+      t.innerHTML = `<b>${T(pk() === 'f' ? 'Здравейте, аз съм Рада!' : 'Здравейте, аз съм Радо!')}</b>${A().pubTip ? A().pubTip() : T('Да ви покажа как Огледко отговаря на клиентите вместо вас?')}<button class="x" type="button" aria-label="${T('Затвори')}">${HI('close',16,1)}</button>`;
       t.onclick = e => { if (e.target.closest('.x')) { hideTip(); return; } open(); };
       document.body.appendChild(t); setTimeout(hideTip, 15000);
     }, 9000);
