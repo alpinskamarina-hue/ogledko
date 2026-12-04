@@ -190,7 +190,7 @@ function list(){
  <div class="rada"><div class="av">Р</div><div style="flex:1">
   <p>${S.ai&&S.ai.summary?esc(S.ai.summary):esc(t('start'))}${S.ai&&S.ai.question?' <b>'+esc(S.ai.question)+'</b>':''}</p>
   <div class="chips">${chips().map(([k,v])=>`<button class="ch on" data-rm="${esc(k)}">${esc(v)} ×</button>`).join('')}</div>
-  <form id="askf"><input id="q" autocomplete="off" placeholder="${esc(t('ask2'))}"><button ${S.busy?'disabled':''}>${esc(S.busy?t('think'):t('go'))}</button></form></div></div>
+  <form id="askf"><input id="q" autocomplete="off" placeholder="${esc(t('ask2'))}" value="${S.busy?esc(S.q):''}"><button ${S.busy?'disabled':''}>${esc(S.busy?t('think'):t('go'))}</button></form></div></div>
  <div class="tools"><span><b>${esc(t('found')(r.length))}</b>${f.city?' · '+esc(cityName(f.city)):''}</span><label>${esc(t('sort'))}: <select id="sort">${['fit','cheap','new'].map(k=>`<option value="${k}" ${S.sort===k?'selected':''}>${esc(t('s_'+k))}</option>`).join('')}</select></label><button class="flt" data-flt>${esc(t('filters'))}</button></div>
  <div class="fpanel ${S.fopen?'on':''}">
   <label>${esc(t('f_deal'))}<select data-f="deal_"><option value="Продажба" ${S.deal==='Продажба'?'selected':''}>${esc(t('buy'))}</option><option value="Наем" ${S.deal==='Наем'?'selected':''}>${esc(t('rent'))}</option></select></label>
@@ -228,7 +228,7 @@ async function ask(q){q=q.trim();if(!q||S.busy)return;S.busy=true;S.q=q;render()
  S.busy=false;S.view='list';render();scrollTo(0,0)}
 // fallback when the AI is busy: numbers, rooms and city names in any of the three languages
 function localParse(q){const s=q.toLowerCase(),f={};
- const m=s.match(/(\d[\d\s.,]*)\s*(k|к|тыс|хил|000|€|eur|евро)/);if(m){let n=+m[1].replace(/[\s.,]/g,'');if(/k|к|тыс|хил/.test(m[2])&&n<5000)n*=1000;if(n>1000)f.price_max=n}
+ for(const m of s.matchAll(/(\d[\d\s.,]*\d|\d)\s*(k|к|тыс|хил)?(?![a-zа-я])/g)){let n=+m[1].replace(/[\s.,]/g,'');if(m[2]&&n<5000)n*=1000;if(n>=5000&&(!f.price_max||n>f.price_max))f.price_max=n}
  const r=s.match(/(\d)\s*-?\s*(комн|стаен|room|bed|спал)/);if(r)f.rooms_min=+r[1];
  if(/двуш|двустаен|two.?room|1.?bed/.test(s))f.rooms_min=2;if(/треш|трёш|тристаен|three.?room|2.?bed/.test(s))f.rooms_min=3;if(/студи|studio/.test(s))f.type='Студио';
  if(/мор|sea|beach|плаж/.test(s))f.sea_max=1000;
