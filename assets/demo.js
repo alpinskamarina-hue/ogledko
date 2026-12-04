@@ -102,6 +102,15 @@
   }
   const uid = () => 'n' + Math.random().toString(36).slice(2, 10);
   const J = (body, status = 200, headers = {}) => new Response(body === undefined ? null : JSON.stringify(body), { status, headers: Object.assign({ 'content-type': 'application/json' }, headers) });
+  // «Собственици»: sample listings from private owners (Огледко Собственик)
+  const own = o => Object.assign({ deal: 'Продажба', type: 'Двустаен', rooms: 2, floor: '', district: '', city: 'Варна', construction: 'Тухла', furniture: 'Обзаведен', features: [], photos: [], share_token: 'demo', call_broker: false, owner_phone: null, my_offers: [], offers_n: 0, deposit: null, avail_from: null }, o);
+  const OWNF = [
+    own({ id: 'o1', district: 'Бриз', area: 68, floor: '4/6', price: 124000, photos: [PH(3)], created_at: ago(3), call_broker: true, owner_first: 'Петя', offers_n: 1 }),
+    own({ id: 'o2', deal: 'Наем', district: 'Център', area: 55, floor: '3/5', price: 550, photos: [PH(1)], created_at: ago(6), owner_first: 'Стоян', deposit: 550, avail_from: day(10) }),
+    own({ id: 'o3', type: 'Тристаен', rooms: 3, district: 'Левски', area: 92, floor: '6/8', price: 159000, photos: [PH(2)], created_at: ago(71), owner_first: 'Румяна', construction: 'ЕПК' }),
+    own({ id: 'o4', city: 'Несебър', type: 'Студио', rooms: 1, area: 38, floor: '2/5', price: 59000, photos: [PH(4)], created_at: ago(12), owner_first: 'Олга', features: ['Морска гледка'] }),
+    own({ id: 'o5', city: 'Бургас', district: 'Лазур', area: 71, floor: '5/7', price: 132000, photos: [], created_at: ago(1), owner_first: 'Иван', call_broker: true }),
+  ];
   const realFetch = window.fetch.bind(window);
   let helperN = 0;
   async function api(url, init) {
@@ -117,6 +126,8 @@
       if (r === 'my_invites') return J([]);
       if (r === 'handle_free') return J(true);
       if (r === 'find_brokers') return J([]);
+      if (r === 'owner_feed') return J(OWNF);
+      if (r === 'broker_offer') { const x = OWNF.find(o => o.id === body.pid); if (x) { x.my_offers = x.my_offers.filter(o => o.kind !== body.k).concat([{ kind: body.k, status: 'new' }]); x.offers_n++; } return J(uid()); }
       return J(null);
     }
     const t = p.split('/').pop(); if (!DB[t]) DB[t] = [];

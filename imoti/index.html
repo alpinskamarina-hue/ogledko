@@ -174,7 +174,7 @@ function score(p,f){let s=100;
  if(!p.photo)s-=10;
  return Math.max(40,s)}
 function results(){const f={deal:S.deal,...S.f};let r=(ALL||[]).map(p=>({p,s:score(p,f)})).filter(x=>x.s>=0);
- if(S.sort==='cheap')r.sort((a,b)=>(a.p.price??1e12)-(b.p.price??1e12));else if(S.sort==='new')r.sort((a,b)=>Date.parse(b.p.at||0)-Date.parse(a.p.at||0));else r.sort((a,b)=>b.s-a.s||(a.p.price??0)-(b.p.price??0));
+ if(S.sort==='cheap')r.sort((a,b)=>(a.p.price??1e12)-(b.p.price??1e12));else if(S.sort==='new')r.sort((a,b)=>Date.parse(b.p.at||0)-Date.parse(a.p.at||0));else r.sort((a,b)=>b.s-a.s||(b.p.up||0)-(a.p.up||0)||(a.p.price??0)-(b.p.price??0));
  return r}
 function chips(){const f=S.f,c=[];
  if(f.city)c.push(['city',cityName(f.city)]);if(f.district)c.push(['district',f.district]);
@@ -206,7 +206,7 @@ function card(p,s){const tot=total(p),b=p.b||{};
  return `<a class="it ${hot===p.t?'hot':''}" data-t="${esc(p.t)}" href="/p/${esc(p.t)}/?l=${lg}&src=portal"><div class="im" style="${p.photo?`background-image:url('${esc(p.photo)}')`:''}">${p.nph?`<span class="m">${esc(t('photos')(p.nph))}</span>`:''}</div><div class="tx">
  <div class="pr">${esc(priceTxt(p))}${tot?`<small>${esc(t('withc').replace('{x}',eur(tot)))}</small>`:''}</div><div class="tt">${esc(ttl(p))}</div><div class="loc">${esc([cityName(p.city),p.district].filter(Boolean).join(' · '))}</div>
  ${fx.length?`<div class="fx">${fx.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
- <div class="ft"><span class="bk"><i style="${b.photo?`background-image:url('${esc(b.photo)}')`:''}">${b.photo?'':esc(ini)}</i><span>${esc([b.name,b.agency].filter(Boolean).join(' · '))}</span></span>${Object.keys(S.f).length?`<span class="match">${esc(t('fit')(s))}</span>`:''}</div></div></a>`}
+ <div class="ft"><span class="bk"><i style="${b.photo?`background-image:url('${esc(b.photo)}')`:''}">${b.photo?'':esc(ini)}</i><span>${esc(b.owner?b.name+' · '+({bg:'от собственика',ru:'от собственника',en:'direct from owner'}[lg]||'от собственика'):[b.name,b.agency].filter(Boolean).join(' · '))}</span></span>${Object.keys(S.f).length?`<span class="match">${esc(t('fit')(s))}</span>`:''}</div></div></a>`}
 
 function drawMap(){const el=document.getElementById('map');if(!el||!window.L)return;
  if(map){map.remove();map=null}

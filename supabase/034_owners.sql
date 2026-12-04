@@ -37,26 +37,35 @@ alter table public.properties
   add column if not exists deposit numeric(12,0) check (deposit >= 0),    -- rent: deposit, €
   add column if not exists lease_term text,                               -- rent: «от 1 година», «от 6 месеца»
   add column if not exists pets text,                                     -- rent: «Да» / «Не» / «По договаряне»
-  add column if not exists avail_from date;                               -- rent: free from
+  add column if not exists avail_from date,                               -- rent: free from
+  add column if not exists published_at timestamptz;                      -- null = the owner's draft (not in the feed or portal)
 
 create index if not exists properties_by_owner_idx on public.properties(city, updated_at desc) where by_owner;
 
--- by_owner follows the account kind; owners have a listing limit per plan.
+-- by_owner follows the account kind. Owners: published listings are limited per plan (1 free, 3 on Plus),
+-- drafts (published_at is null) a few more.
 create or replace function public.owner_property_guard() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare k text; pl text; n int; lim int;
 begin
   select kind, plan into k, pl from public.profiles where id = new.owner_id;
   new.by_owner := coalesce(k = 'owner', false);
-  if new.by_owner and tg_op = 'INSERT' then
-    select count(*) into n from public.properties where owner_id = new.owner_id and status <> 'Архив';
-    lim := case when pl = 'oplus' then 3 else 1 end;
+  if not new.by_owner then return new; end if;
+  lim := case when pl = 'oplus' then 3 else 1 end;
+  if tg_op = 'INSERT' then
+    select count(*) into n from public.properties where owner_id = new.owner_id;
+    if n >= lim + 3 then raise exception 'Твърде много обяви и чернови'; end if;
+  end if;
+  if new.published_at is not null and new.status <> 'Архив'
+     and (tg_op = 'INSERT' or old.published_at is null or old.status = 'Архив') then
+    select count(*) into n from public.properties
+     where owner_id = new.owner_id and id <> new.id and published_at is not null and status <> 'Архив';
     if n >= lim then raise exception 'Лимит на обявите: %', lim; end if;
   end if;
   return new;
 end $$;
 drop trigger if exists properties_owner_guard on public.properties;
-create trigger properties_owner_guard before insert or update of owner_id on public.properties
+create trigger properties_owner_guard before insert or update of owner_id, status, published_at on public.properties
   for each row execute function public.owner_property_guard();
 
 -- 3. Brokers' offers to owners: sell for the owner, bring a buyer/tenant, or a free price evaluation.
@@ -107,7 +116,7 @@ begin
          p.deposit, p.avail_from
     from public.properties p
     join public.profiles o on o.id = p.owner_id
-   where p.by_owner and p.open_brokers and p.status = 'Активен' and p.with_broker is null
+   where p.by_owner and p.open_brokers and p.status = 'Активен' and p.published_at is not null and p.with_broker is null
    order by (p.call_broker_at is not null) desc, p.created_at desc
    limit 300;
 end $$;
@@ -118,7 +127,7 @@ declare p record; oid uuid;
 begin
   if not exists (select 1 from public.profiles where id = auth.uid() and kind = 'broker') then raise exception 'Само за брокери'; end if;
   if k not in ('sell','buyer','eval') then raise exception 'bad kind'; end if;
-  select * into p from public.properties where id = pid and by_owner and open_brokers and status = 'Активен' and with_broker is null;
+  select * into p from public.properties where id = pid and by_owner and open_brokers and status = 'Активен' and published_at is not null and with_broker is null;
   if p.id is null then raise exception 'Обявата не приема предложения'; end if;
   insert into public.broker_offers (property_id, owner_id, broker_id, kind, message, commission_pct)
   values (pid, p.owner_id, auth.uid(), k, left(coalesce(msg, ''), 1000), case when k = 'sell' then pct end)
@@ -230,6 +239,7 @@ revoke all on function public.owner_feed(), public.broker_offer(uuid, text, text
 grant execute on function public.owner_feed(), public.broker_offer(uuid, text, text, numeric), public.broker_withdraw_offer(uuid),
   public.owner_offers(), public.owner_answer_offer(uuid, boolean), public.owner_call_broker(uuid), public.owner_early_plus(),
   public.owner_early_left(), public.price_guide(text, text, text, text) to authenticated;
+grant execute on function public.owner_early_left() to anon; -- the landing shows how many early-access places are left
 
 -- 6. Owners' documents (private, own folder): notary deed, sketch, tax assessment, energy certificate…
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

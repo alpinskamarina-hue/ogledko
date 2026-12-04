@@ -152,7 +152,13 @@ let lg=(qs.get('l')||'').toLowerCase();
 if(!T[lg]){const n=(navigator.language||'bg').slice(0,2).toLowerCase();lg=n==='ru'||n==='uk'||n==='be'?'ru':n==='bg'?'bg':'en'}
 let vis;try{vis=localStorage.getItem('og-v');if(!vis){vis=Math.random().toString(36).slice(2,12);localStorage.setItem('og-v',vis)}}catch(_){vis='s'+Math.random().toString(36).slice(2,10)}
 let D=window.OG_P||null,day=null,pick=null,open=false;
+// Listings straight from a private owner (Огледко Собственик): no agent card, no contacts, chat only.
+Object.assign(T.bg,{ownT:'Собственик',ownBy:'От собственика · без комисиона',ownCard:'Продава или отдава директно, без посредник. Пишете в чата: ще ви отговори тук.',chatO:n=>`${n} · отговаря Рада, помощничката на собственика`,chatO0:'Собственикът ще ви отговори тук',chatOW:'Собственикът ще ви отговори лично тук. Можете да затворите страницата и да се върнете по-късно.',dep:'Депозит',term:'Срок',pets:'Домашни любимци',avail:'Свободен от'});
+Object.assign(T.ru,{ownT:'Собственник',ownBy:'От собственника · без комиссии',ownCard:'Продаёт или сдаёт напрямую, без посредника. Пишите в чат: ответ придёт здесь.',chatO:n=>`${n} · отвечает Рада, помощница собственника`,chatO0:'Собственник ответит вам здесь',chatOW:'Собственник ответит вам лично здесь. Можно закрыть страницу и вернуться позже.',dep:'Депозит',term:'Срок',pets:'Домашние животные',avail:'Свободна с'});
+Object.assign(T.en,{ownT:'Owner',ownBy:'Direct from the owner · no commission',ownCard:'Selling or renting directly, without an agent. Write in the chat: the reply comes here.',chatO:n=>`${n} · Rada, the owner's assistant, replies`,chatO0:'The owner will reply here',chatOW:'The owner will reply here in person. You can close the page and come back later.',dep:'Deposit',term:'Term',pets:'Pets',avail:'Available from'});
 const t=k=>T[lg][k];
+Object.assign(V.ru,{'от 1 месец':'от 1 месяца','от 6 месеца':'от 6 месяцев','от 1 година':'от 1 года','по договаряне':'по договорённости','Да':'Да','Не':'Нет','По договаряне':'По договорённости'});
+Object.assign(V.en,{'от 1 месец':'from 1 month','от 6 месеца':'from 6 months','от 1 година':'from 1 year','по договаряне':'negotiable','Да':'Yes','Не':'No','По договаряне':'Negotiable'});
 const vv=x=>x&&V[lg]&&V[lg][x]||x;
 const tz='Europe/Sofia';
 const fD=(iso,o)=>new Intl.DateTimeFormat(LOC[lg],{timeZone:tz,...o}).format(new Date(iso));
@@ -172,7 +178,8 @@ function hoursT(wh){if(!wh||typeof wh!=='object')return '';const o=[1,2,3,4,5,6,
  while(i<o.length){const x=h(o[i]);let j=i;while(j+1<o.length&&h(o[j+1])===x)j++;if(x)out.push(DOW[lg][o[i]]+(j>i?'–'+DOW[lg][o[j]]:'')+' '+x);i=j+1}return out.join(', ')}
 function avatar(b,sz){return b.photo?`<span class="av ph" role="img" aria-label="${esc(b.name)}" style="background-image:url('${esc(b.photo)}')${sz?';width:'+sz+'px;height:'+sz+'px':''}"></span>`:`<span class="av"${sz?` style="width:${sz}px;height:${sz}px;font-size:13px"`:''}>${esc(ini(b.name))}</span>`}
 // The broker's card: photo, agency logo, languages, a few words, messengers, working hours.
-function brokerCard(b){const wa=digits(b.wa),vb=digits(b.viber),ph=digits(b.phone),tg=String(b.tgu||'').replace(/^@/,'').replace(/^https?:\/\/t\.me\//,''),hr=hoursT(b.wh);
+function brokerCard(b){if(b.owner)return `<div class="card"><div class="broker"><span class="av">${esc(ini(b.name))}</span><div style="flex:1;min-width:0"><div class="n">${esc(b.name)}</div><div class="a">${esc(t('ownT'))}${b.city?', '+esc(b.city):''}</div></div></div><div class="babout">${esc(t('ownCard'))}</div></div>`;
+ const wa=digits(b.wa),vb=digits(b.viber),ph=digits(b.phone),tg=String(b.tgu||'').replace(/^@/,'').replace(/^https?:\/\/t\.me\//,''),hr=hoursT(b.wh);
  const ms=[ph?`<a class="m-call" href="tel:${esc(ph)}"><i>${ICM('phone')}</i>${esc(t('call'))}</a>`:'',wa?`<a class="m-wa" href="https://wa.me/${esc(wa.replace(/^\+/,''))}" target="_blank" rel="noopener"><i>${ICM('chat')}</i>WhatsApp</a>`:'',vb?`<a class="m-vb" href="viber://chat?number=${encodeURIComponent(vb.startsWith('+')?vb:'+'+vb)}"><i>${ICM('chat')}</i>Viber</a>`:'',tg?`<a class="m-tg" href="https://t.me/${esc(tg)}" target="_blank" rel="noopener"><i>${ICM('send')}</i>Telegram</a>`:'',b.email?`<a class="m-mail" href="mailto:${esc(b.email)}"><i>${ICM('mail')}</i>Email</a>`:''].filter(Boolean);
  return `<div class="card"><div class="broker">${avatar(b)}<div style="flex:1;min-width:0"><div class="n">${esc(b.name)}</div><div class="a">${esc([b.agency,b.city].filter(Boolean).join(', '))}</div></div>${b.logo?`<img class="blogo" src="${esc(b.logo)}" alt="${esc(b.agency||'')}">`:''}</div>
   ${(b.langs||[]).length?`<div class="blangs">${b.langs.map(l=>`<b>${esc(l)}</b>`).join('')}<span>${esc(t('speaks'))}</span></div>`:''}
@@ -195,7 +202,7 @@ function render(){
  const ph=D.photos||[];const days=[...new Set((D.slots||[]).map(dayKey))];if(!day||!days.includes(day))day=days[0]||null;
  const ds=desc(),long=ds.length>360;
  const facts=[[D.area,t('m2')],[D.floor,t('floor')],[D.rooms,t('rooms')]].filter(x=>x[0]!=null&&x[0]!=='');
- const kv=[[t('type'),vv(D.type)],[t('area'),D.area?D.area+' '+t('m2'):''],[t('fl'),D.floor],[t('constr'),vv(D.construction)],[t('furn'),vv(D.furniture)],[t('district'),[D.district,D.city].filter(Boolean).join(', ')],[t('feat'),D.extra]].filter(x=>x[1]);
+ const kv=[[t('type'),vv(D.type)],[t('area'),D.area?D.area+' '+t('m2'):''],[t('fl'),D.floor],[t('constr'),vv(D.construction)],[t('furn'),vv(D.furniture)],[t('district'),[D.district,D.city].filter(Boolean).join(', ')],[t('feat'),D.extra],...(D.rent?[[t('dep'),D.rent.deposit?'€'+D.rent.deposit:''],[t('term'),vv(D.rent.term)],[t('pets'),vv(D.rent.pets)],[t('avail'),D.rent.from?fD(D.rent.from+'T12:00:00',{day:'numeric',month:'long',year:'numeric'}):'']]:[])].filter(x=>x[1]);
  const b=D.broker||{};
  document.getElementById('root').innerHTML=`
  <div class="gal">${ph.length?`<div class="strip" id="strip">${ph.map((u,i)=>`<img src="${esc(u)}" alt="" ${i?'loading="lazy"':'fetchpriority="high"'}>`).join('')}</div>`:`<div class="none">Огледко</div>`}
@@ -204,7 +211,7 @@ function render(){
  </div>
  <div class="body">
   <div class="pr">${esc(price())}</div>
-  <div class="tt">${esc(title())}</div>
+  <div class="tt">${esc(title())}</div>${D.by_owner?`<div style="margin:6px 0 2px"><span style="display:inline-block;background:var(--ink-900);color:#fff;font:800 11px var(--font-text);letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:3px 10px">${esc(t('ownBy'))}</span></div>`:''}
   <div class="loc">${esc([D.city,D.district].filter(Boolean).join(' · '))} · ${esc(t('addr'))}</div>
   ${D.active?'':`<div class="inactive">${esc(t('inact'))}</div>`}
   ${facts.length?`<div class="facts">${facts.map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`:''}
@@ -214,7 +221,7 @@ function render(){
   <div class="slots">${D.slots.filter(s=>dayKey(s)===day).map(s=>`<button data-slot="${s}" class="${pick===s?'on':''}">${esc(fD(s,{hour:'2-digit',minute:'2-digit'}))}</button>`).join('')}</div>`:`<div class="card mute">${esc(t('noslots'))}</div>`}`:''}
   ${D.loc?`<h2>${esc(t('nbT'))}</h2>${areaMap(D.loc.lat,D.loc.lng)}<div class="mute" style="font-size:13px;margin:6px 0 10px">${esc(t('nbN'))}</div>${(D.nearby||[]).length?`<div class="card"><ul class="nb">${D.nearby.map(x=>`<li><i>${NBI[x.k]||IC('pin',20)}</i><span>${esc(t('k_'+x.k)||x.k)}${x.n?`<small>${esc(x.n)}</small>`:''}</span><b>${esc(fM(x.m))}${x.m<=2000?`<small>${Math.max(1,Math.round(x.m*1.25/80))} ${esc(t('walk'))}</small>`:''}</b></li>`).join('')}</ul><div class="mute" style="font-size:11px;margin-top:8px">${esc(t('nbS'))}</div></div>`:''}`:''}
   ${kv.length?`<h2>${esc(t('params'))}</h2><div class="card"><div class="kv">${kv.map(([k,v])=>`<span>${esc(k)}</span><b>${esc(v)}</b>`).join('')}</div></div>`:''}
-  ${b.name?`<h2>${esc(t('your'))}</h2>${brokerCard(b)}`:''}
+  ${b.name?`<h2>${esc(b.owner?t('ownT'):t('your'))}</h2>${brokerCard(b)}`:''}
   <p class="foot"><a href="/" target="_blank" rel="noopener">${esc(t('by'))}</a></p>
  </div>`;
  let bar=document.querySelector('.bar');if(!bar){bar=document.createElement('div');bar.className='bar';document.body.appendChild(bar)}
@@ -257,10 +264,10 @@ function chKey(){if(!CH.key){const a=new Uint8Array(16);crypto.getRandomValues(a
 const linkify=x=>esc(x).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\//,'').slice(0,40)}…</a>`);
 function chMerge(list){for(const m of list||[]){if(CH.msgs.some(x=>x.id===m.id))continue;CH.msgs=CH.msgs.filter(x=>!(x.tmp&&x.role==='client'&&x.text===m.text));CH.msgs.push(m)}CH.msgs.sort((a,b)=>(a.created_at||'9').localeCompare(b.created_at||'9'))}
 function chList(){const b=D.broker||{};const h=CH.msgs.map(m=>`<div class="cb ${m.role}">${linkify(m.text)}${m.role!=='client'?`<small>${esc(m.role==='ai'?t('chatAi'):b.name||t('chatBr'))}</small>`:''}</div>`).join('');
- return `<div class="cb ai">${esc(t('chatHi'))}</div>${h}${CH.busy?'<div class="cb ai typing"><i></i><i></i><i></i></div>':''}${CH.wait&&!CH.busy?`<div class="cnote">${esc(t('chatWait'))}</div>`:''}`}
+ return `<div class="cb ai">${esc(t('chatHi'))}</div>${h}${CH.busy?'<div class="cb ai typing"><i></i><i></i><i></i></div>':''}${CH.wait&&!CH.busy?`<div class="cnote">${esc((D.broker||{}).owner?t('chatOW'):t('chatWait'))}</div>`:''}`}
 function chDraw(){const l=document.getElementById('cm');if(!l)return;l.innerHTML=chList();const q=document.getElementById('cq');if(q)q.hidden=CH.msgs.length>0;l.scrollTop=l.scrollHeight}
 function chatOpen(){const b=D.broker||{};CH.open=true;try{localStorage.setItem('og-cs',new Date().toISOString())}catch(_){}
- sheet(`<div class="chh"><span class="av">${esc(ini(b.name||'?'))}</span><div style="flex:1;min-width:0"><h3 id="sh_t">${esc(t('chatT'))}</h3><div class="mute" style="font-size:13px">${esc(b.name?t('chatS')(b.name.split(' ')[0]):t('chatS0'))}</div></div><button class="x" data-close aria-label="${esc(t('close'))}">${ICM('close',20)}</button></div>
+ sheet(`<div class="chh"><span class="av">${esc(ini(b.name||'?'))}</span><div style="flex:1;min-width:0"><h3 id="sh_t">${esc(t('chatT'))}</h3><div class="mute" style="font-size:13px">${esc(b.owner?(b.ai?t('chatO')(b.name):t('chatO0')):b.name?t('chatS')(b.name.split(' ')[0]):t('chatS0'))}</div></div><button class="x" data-close aria-label="${esc(t('close'))}">${ICM('close',20)}</button></div>
  <div class="cm" id="cm" aria-live="polite"></div>
  <div class="cq" id="cq">${t('q').map(x=>`<button type="button" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div>
  <form id="cf" class="cf"><textarea id="ct" rows="1" maxlength="1000" placeholder="${esc(t('chatPh'))}" aria-label="${esc(t('chatPh'))}"></textarea><button class="btn pri" id="cgo" aria-label="${esc(t('chatGo'))}">${ICM('send',20)}</button></form>`);
