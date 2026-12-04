@@ -1349,7 +1349,7 @@ async function portalSubsSend() {
   }
   return n;
 }
-const PORTAL_EV = ["home", "search", "chat", "calc", "list", "open", "req_form", "req", "sub", "fav", "share", "book"];
+const PORTAL_EV = ["home", "search", "chat", "calc", "list", "open", "req_form", "req", "sub", "fav", "share", "book", "guide"];
 function guideAllowed(key: string, perHour: number) {
   const now = Date.now(), arr = (G_LIMIT.get(key) ?? []).filter((t) => now - t < 36e5);
   if (arr.length >= perHour) { G_LIMIT.set(key, arr); return false; }
