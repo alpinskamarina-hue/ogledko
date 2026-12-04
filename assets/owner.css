@@ -95,22 +95,61 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--focus);outline-o
 
 /* ---- owner cabinet ---- */
 .oapp{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.otop{display:none}
 .onav{border-right:1px solid var(--line);background:var(--surface);padding:18px 12px;display:flex;flex-direction:column;gap:3px;position:sticky;top:0;height:100vh}
 .onav .logo{margin:0 8px 18px}
-.onav button{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;font-weight:700;font-size:15px;color:var(--ink);border:0;background:none;cursor:pointer;text-align:left;min-height:42px}
-.onav button.on{background:var(--brand-fill);color:#fff}
-.onav button em{margin-left:auto;font-style:normal;background:var(--brand-fill);color:#fff;border-radius:var(--r-pill);font-size:11px;padding:1px 7px}
-.onav button.on em{background:#fff;color:var(--brand-strong)}
-.onav .who{margin-top:auto;font-size:13px;color:var(--mute);padding:8px 12px}
+.onav>button{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;font-weight:700;font-size:15px;color:var(--ink);border:0;background:none;cursor:pointer;text-align:left;min-height:44px}
+.onav>button:hover{background:var(--brand-soft)}
+.onav>button.on{background:var(--brand-fill);color:#fff}
+.onav .ti{display:flex;position:relative;font-weight:inherit}
+.onav .ti em{position:absolute;top:-6px;right:-9px;font-style:normal;background:var(--brand-fill);color:#fff;border-radius:var(--r-pill);font-size:11px;line-height:1;padding:3px 6px;font-weight:800;box-shadow:0 0 0 2px var(--surface)}
+.onav>button.on .ti em{background:#fff;color:var(--brand-strong);box-shadow:none}
+.onav .lbs{display:none}
+.onav .who{margin-top:auto;font-size:14px;gap:10px}
+.onav .who small{display:block;font-size:12px;color:var(--mute);font-weight:500;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.onav .who.on small{color:#fff}
+.oav{width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 15px var(--font-display);display:grid;place-items:center;flex:none;border:0;cursor:pointer;padding:0}
+.oav.on{background:var(--brand-fill);color:#fff;box-shadow:0 0 0 3px var(--brand-soft)}
 .ocontent{padding:26px clamp(16px,4vw,40px) 100px;max-width:1040px;width:100%}
 .ocontent>h1{font-size:clamp(22px,5vw,28px);margin:0 0 6px}
 .bar2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+/* listing actions */
+.hact{display:grid;gap:10px;margin-top:14px;max-width:460px}
+.hact .btn svg{flex:none}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tiles>*{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;border:1.5px solid var(--line-strong);border-radius:var(--r-md);background:var(--surface-2);color:var(--ink);font:700 13.5px var(--font-text);text-decoration:none;cursor:pointer;padding:8px 4px}
+.tiles>*:active{transform:translateY(1px)}.tiles svg{color:var(--brand-strong)}
+.more{display:flex;gap:8px}
+.more button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:0;border-radius:var(--r-md);background:none;color:var(--mute);font:700 14px var(--font-text);cursor:pointer}
+.more button:hover{background:var(--brand-soft);color:var(--brand-strong)}
 @media (max-width:820px){
- .oapp{grid-template-columns:1fr}
- .onav{position:fixed;bottom:0;left:0;right:0;top:auto;height:auto;flex-direction:row;padding:6px;z-index:20;border-right:0;border-top:1px solid var(--line);justify-content:space-around}
- .onav .logo,.onav .who{display:none}
- .onav button{flex-direction:column;gap:2px;font-size:11px;padding:6px 4px;min-height:52px;flex:1;justify-content:center;text-align:center;position:relative}
- .onav button em{position:absolute;top:2px;right:18%}
+ .oapp{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100dvh}
+ .otop{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:25;padding:calc(8px + env(safe-area-inset-top)) 12px 8px 16px;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);min-height:60px}
+ .otop .logo{font-size:17px;gap:8px}.otop .logo i{width:32px;height:32px;border-radius:9px}
+ .otr{display:flex;align-items:center;gap:7px;height:42px;padding:3px 14px 3px 3px;border:0;border-radius:var(--r-pill);background:var(--brand-fill);color:#fff;font:700 15px var(--font-display);cursor:pointer;box-shadow:var(--sh-1)}
+ .otr .rav{width:36px;height:36px;box-shadow:0 0 0 2px #fff}
+ .otop .oav{width:42px;height:42px;font-size:16px}
+ .onav{position:fixed;bottom:0;left:0;right:0;top:auto;height:auto;flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20;border-right:0;border-top:1px solid var(--line);background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);gap:2px}
+ .onav .logo,.onav .who,.onav .lbl{display:none}
+ .onav .lbs{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .onav>button{flex:1;min-width:0;flex-direction:column;gap:3px;font-size:12px;font-weight:700;padding:4px 2px;min-height:58px;justify-content:center;text-align:center;color:var(--mute);border-radius:12px}
+ .onav>button:hover{background:none}
+ .onav>button .ti{padding:4px 16px;border-radius:var(--r-pill);transition:background var(--dur-1)}
+ .onav>button.on{background:none;color:var(--brand-strong)}
+ .onav>button.on .ti{background:var(--brand-soft)}
+ .onav>button.on .ti em{background:var(--brand-fill);color:#fff;box-shadow:0 0 0 2px var(--surface)}
+ .onav .ti em{top:0;right:6px}
+ .ocontent{padding:18px 16px calc(96px + env(safe-area-inset-bottom))}
+ .ocontent>h1,.bar2 h1{font-size:24px!important}
+ .btn{min-height:48px;font-size:16px}
+ .btn.sm{min-height:44px;font-size:15px;padding:8px 14px}
+ .hact{max-width:none}
+ .steps>.card{display:none}
+ .rada{display:none!important}
+ .chk label{flex-wrap:wrap}.chk label>.btn{margin-left:32px;flex-basis:calc(100% - 32px)}
+ .bar2 .btn.sm{min-height:40px;font-size:14px}
+ @media (max-width:410px){.otop .logo em{display:none}}
+ .otop .logo{min-width:0;overflow:hidden;white-space:nowrap}
 }
 .obj{display:grid;grid-template-columns:260px 1fr;gap:18px}
 .obj .im{height:180px;border-radius:14px;background:var(--line) center/cover}

@@ -7,12 +7,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
-<link rel="stylesheet" href="/assets/owner.css?v=2">
+<link rel="stylesheet" href="/assets/owner.css?v=3">
 <meta name="theme-color" content="#c8102e">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <script src="/assets/i18n.js?v=53"></script>
-<script src="/assets/i18n-owner.js?v=2"></script>
+<script src="/assets/i18n-owner.js?v=3"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
 <script src="/assets/slug.js?v=1"></script>
 <body>
@@ -34,6 +34,7 @@
  <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn p" href="/app/">Брокерски кабинет</a><button class="btn s" data-out>Изход</button></div>
 </main></div>
 <div id="shell" class="oapp" style="display:none">
+ <header class="otop" id="otop"></header>
  <aside class="onav" id="nav"></aside>
  <main class="ocontent" id="main"></main>
 </div>
@@ -96,14 +97,21 @@ const waitN=()=>D.convs.filter(c=>c.status==='wait').length;
 const newOffers=()=>D.offers.filter(x=>x.status==='new').length;
 
 // ---------- shell ----------
-const TABS=[['home','Моята обява','<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>'],['leads','Запитвания','<path d="M4 5h16v11H9l-5 4z"/>'],['brokers','Брокери','<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.6c1.8.8 3 2.6 3.5 5.4"/>'],['docs','Документи','<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>'],['plan','План','<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>']];
+const TABS=[['home','Начало','<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>'],['leads','Запитвания','<path d="M4 5h16v11H9l-5 4z"/>'],['brokers','Брокери','<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.6c1.8.8 3 2.6 3.5 5.4"/>'],['docs','Документи','<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>'],['plan','План','<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>']];
+const ICS={edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',share:'<circle cx="17" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="18.5" r="2.5"/><path d="M8.3 10.8l6.4-3.9M8.3 13.2l6.4 3.9"/>',open:'<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v6H4V6h6"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>',done:'<path d="M5 12.5l4.5 4.5L19 7"/>',down:'<path d="M12 4v12M6 10l6 6 6-6M4 20h16"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.4 4.2-6.5 8-6.5s7 2.1 8 6.5"/>'};
+const ic=(k,z=20)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICS[k]}</svg>`;
+const TLONG={home:'Моята обява',plan:'План'};
 function nav(){const b=k=>k==='leads'?waitN():k==='brokers'?newOffers():0;
+ const ini=esc(String(prof.full_name||user.email||'?').trim().slice(0,1).toUpperCase());
+ $('otop').innerHTML=`<a class="logo" href="/owner/app/"><i><svg width="18" height="18" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/></svg></i>Огледко <em>Owner</em></a><span class="sp"></span>
+  <button class="otr" data-rada aria-label="Рада"><span class="rav">${radaFace('rtp')}</span><span>Рада</span></button>
+  <button class="oav ${tab==='me'&&!W?'on':''}" data-tab="me" aria-label="${esc(T('Профил'))}">${ini}</button>`;
  $('nav').innerHTML=`<a class="logo" href="/owner/"><i><svg width="20" height="20" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/></svg></i>Огледко <em>Owner</em></a>`+
- TABS.map(([k,l,i])=>`<button class="${tab===k&&!W?'on':''}" data-tab="${k}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${i}</svg><span>${l}</span>${b(k)?`<em>${b(k)}</em>`:''}</button>`).join('')+
- `<div class="who">${esc(prof.full_name)}<br>${esc(user.email)}</div>`}
+ TABS.map(([k,l,i])=>`<button class="${tab===k&&!W?'on':''}" data-tab="${k}"><b class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${i}</svg>${b(k)?`<em>${b(k)}</em>`:''}</b><span class="lbs">${l}</span><span class="lbl">${TLONG[k]||l}</span></button>`).join('')+
+ `<button class="who ${tab==='me'&&!W?'on':''}" data-tab="me"><span class="oav">${ini}</span><span>${esc(prof.full_name)}<small>${esc(user.email)}</small></span></button>`}
 function render(){nav();$('rada').style.display='block';
  if(W){wizRender();return}
- ({home:homeRender,leads:leadsRender,brokers:brokersRender,docs:docsRender,plan:planRender}[tab]||homeRender)()}
+ ({home:homeRender,leads:leadsRender,brokers:brokersRender,docs:docsRender,plan:planRender,me:meRender}[tab]||homeRender)()}
 function show(id){['load','onb','broker','shell'].forEach(x=>$(x).style.display=x===id?(x==='shell'?'grid':'block'):'none')}
 
 // ---------- home ----------
@@ -123,10 +131,9 @@ function cardHome(p){const q=quality(p),v=D.views[p.id]||[],ppl=new Set(v.map(x=
   <div style="display:flex;gap:6px;flex-wrap:wrap">${st}<span class="tag l">${isRent(p)?'Наем':'Продажба'}</span>${p.with_broker?'<span class="tag k">С брокер</span>':''}</div>
   <h3>${esc(ptitle(p))}, ${esc(OWN_CITY(p.city))}</h3><div style="font:700 20px var(--font-display)">${p.price?esc(fmtEur(p.price))+(isRent(p)?' / мес.':''):'<span class="mute" style="font-size:15px">без цена</span>'}</div>
   <div class="kpi"><div><b>${v.length}</b><span>прегледа</span></div><div><b>${ppl}</b><span>души</span></div><div><b>${D.convs.length}</b><span>запитвания</span></div><div><b>${offs.length}</b><span>от брокери</span></div></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-   <button class="btn p sm" data-wedit="${p.id}">${p.published_at?'Промени':'Продължи'}</button>
-   ${p.published_at?`<button class="btn s sm" data-copy="${p.id}">Копирай връзката</button><a class="btn s sm" href="${esc(liveUrl(p))}" target="_blank" rel="noopener">Отвори</a><button class="btn s sm" data-share="${p.id}">Сподели</button>`:`<a class="btn s sm" href="${esc(liveUrl(p))}" target="_blank" rel="noopener">Преглед</a>`}
-   ${p.published_at&&p.status==='Активен'?`<button class="btn g sm" data-sold="${p.id}">${isRent(p)?'Отдаден':'Продаден'}</button><button class="btn g sm" data-arch="${p.id}">Свали</button>`:''}
+  <div class="hact"><button class="btn p w" data-wedit="${p.id}">${ic('edit')}<span>${p.published_at?'Промени обявата':'Продължи'}</span></button>
+   ${p.published_at?`<div class="tiles"><button data-share="${p.id}">${ic('share',22)}<span>Сподели</span></button><a href="${esc(liveUrl(p))}" target="_blank" rel="noopener">${ic('open',22)}<span>Отвори</span></a><button data-copy="${p.id}">${ic('copy',22)}<span>Копирай</span></button></div>`:`<a class="btn s w" href="${esc(liveUrl(p))}" target="_blank" rel="noopener">${ic('open')}<span>Преглед</span></a>`}
+   ${p.published_at&&p.status==='Активен'?`<div class="more"><button data-sold="${p.id}">${ic('done',18)}<span>${isRent(p)?'Отдаден':'Продаден'}</span></button><button data-arch="${p.id}">${ic('down',18)}<span>Свали</span></button></div>`:''}
   </div>${p.published_at?`<div class="s" style="margin-top:6px">${T('Онлайн от')} ${days} ${T(days===1?'ден':'дни')}</div>`:''}</div></div>
   <div class="cols"><div class="card" style="box-shadow:none"><div class="qual">${ring}<div><b>Качество на обявата</b><div class="s">Пълните обяви получават повече запитвания.</div></div></div><div class="todo">${todo}</div></div>
   <div style="display:grid;gap:14px">
@@ -179,7 +186,9 @@ async function planRender(){const m=$('main');let left=null;try{left=(await sb.r
    ${plus()?`<div class="s">${prof.owner_early?'Ранен достъп: безплатно, докато пуснем плащането с карта. Ще ви предупредим 30 дни по-рано.':'Активен до '+esc(new Date(prof.paid_until).toLocaleDateString(OG_LOC))}</div>`:(left>0?`<button class="btn p w" data-early>Вземи Плюс безплатно</button><div class="s">Ранен достъп: свободни места ${left} от 100. Плащането с карта още не е пуснато.</div>`:'<button class="btn s w" disabled>Плащане с карта: скоро</button>')}</div>
   <div class="pl"><h3>С брокер</h3><div class="pr">2–3% <small>при сделка</small></div><ul><li>Брокерът прави всичко до нотариуса</li><li>Плащате само при сделка</li></ul><button class="btn s w" data-tab="brokers">Към брокерите</button></div>
  </div>
- <h2 style="font-size:20px;margin:30px 0 12px">Профил</h2>
+ `}
+function meRender(){const m=$('main');const BOT=window.OGLEDKO_BOT,nl=BOT&&set&&set.notify_token?`https://t.me/${BOT}?start=n_${set.notify_token}`:'';
+ m.innerHTML=`<h1>Профил</h1><p class="mute">${esc(user.email)}</p>
  <form class="card" id="accf" style="max-width:560px"><label>Име и фамилия<input id="a_name" maxlength="80" value="${esc(prof.full_name)}"></label><label>Телефон<input id="a_phone" type="tel" maxlength="30" value="${esc(prof.phone||'')}"></label><label>Град<select id="a_city">${OWN_CITY_OPTS(prof.city)}</select></label><button class="btn p">Запази</button></form>
  <div class="card" style="max-width:560px;margin-top:14px"><b>Известия в Telegram</b><div class="s" style="margin:4px 0 10px">Нов купувач, ново предложение от брокер, записан оглед.</div>${set&&set.notify_chat_id?'<span class="tag ok">Включени</span>':nl?`<a class="btn s sm" href="${esc(nl)}" target="_blank" rel="noopener">Включи в Telegram</a>`:'<button class="btn s sm" data-notif>Включи в Telegram</button>'}</div>
  <div class="card" style="max-width:560px;margin-top:14px;display:grid;gap:12px"><b>Език и тема</b><div>${OG_LANGSEL({names:true,left:true})}</div><div>${OG_THEMEBAR()}</div></div>
@@ -309,6 +318,7 @@ async function callBroker(id,quiet){const j=await fn({action:'owner_call',proper
 
 document.addEventListener('click',async e=>{const t=e.target;let b;
  if(b=t.closest('[data-tab]')){W=null;CONV=null;tab=b.dataset.tab;render();scrollTo(0,0);return}
+ if(t.closest('[data-rada]')){radaOpen(!$('rpanel').classList.contains('open'));return}
  if(t.closest('[data-out]')){await sb.auth.signOut();location.replace('/owner/');return}
  if(b=t.closest('[data-dealpick]')){sessionStorage.setItem('og-deal',b.dataset.dealpick);document.querySelectorAll('[data-dealpick]').forEach(x=>x.classList.toggle('on',x===b));return}
  if(t.closest('[data-wnew]')){wizOpen(null,1,sessionStorage.getItem('og-owner-go')==='broker'?'broker':null);return}
