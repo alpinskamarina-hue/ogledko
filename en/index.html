@@ -1,370 +1,338 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ogledko Pro · AI secretary for brokers</title>
-<meta name="description" content="AI secretary in Telegram, CRM, viewings and listings for real estate brokers in Bulgaria. Answers your clients in three languages while you are at a viewing.">
-<meta property="og:title" content="Ogledko Pro · AI secretary for real estate brokers">
-<meta property="og:description" content="Answers your clients in Bulgarian, Russian and English, books viewings and keeps your CRM. Early access is free.">
-<!--lang: собрано tools/lang/build.mjs из index.html, не править руками-->
-<script>window.OG_FORCE_LANG='en';window.OG_PRE=1</script>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ogledko — property in Bulgaria: search in plain words, price with all costs</title>
+<meta name="description" content="Describe the home you want in Bulgaria: Rada finds listings from local brokers and shows the total price with tax and notary, the area and free viewing times. In English, Russian and Bulgarian.">
 <link rel="canonical" href="https://ogledko.app/en/">
 <link rel="alternate" hreflang="bg" href="https://ogledko.app/">
 <link rel="alternate" hreflang="ru" href="https://ogledko.app/ru/">
 <link rel="alternate" hreflang="en" href="https://ogledko.app/en/">
 <link rel="alternate" hreflang="x-default" href="https://ogledko.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Огледко">
+<meta property="og:title" content="Ogledko — property in Bulgaria: search in plain words, price with all costs">
+<meta property="og:description" content="Describe the home you want in Bulgaria: Rada finds listings from local brokers and shows the total price with tax and notary, the area and free viewing times. In English, Russian and Bulgarian.">
 <meta property="og:url" content="https://ogledko.app/en/">
 <meta property="og:locale" content="en_GB">
-<script>window.OG_ALT={bg:'/',ru:'/ru/',en:'/en/'};
-// Браузер без bg/ru/en (например только de или nl): София → остаёмся на болгарском, иначе английская версия. Остальное решают правила в vercel.json.
-(function(){if(window.OG_FORCE_LANG)return;try{if(/(^|; )og_lang=/.test(document.cookie)||localStorage.getItem('ogledko-lang'))return;var l=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];for(var i=0;i<l.length;i++)if(/^(bg|ru|en)/i.test(l[i]))return;if(Intl.DateTimeFormat().resolvedOptions().timeZone==='Europe/Sofia')return;location.replace(OG_ALT.en+location.hash)}catch(e){}})()</script>
-<!--/lang-->
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
-<link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
-<meta name="theme-color" content="#c8102e">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&amp;family=Manrope:wght@400;500;600;700&amp;family=Caveat:wght@600&amp;display=swap" rel="stylesheet">
+<meta property="og:image" content="https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-2.jpg">
+<link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
+<!--lang: собрано tools/lang/build.mjs из index.html, не править руками-->
+<script>window.OG_FORCE_LANG='en'</script>
+<link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
-<script src="/assets/i18n.js?v=53"></script>
-<script src="/assets/i18n-landing.js?v=19"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-:root{/* Landing aliases on top of tokens.css: one source of colour for site and app */
- --paper:var(--surface);--red:var(--brand);--redd:var(--brand-strong);--rose:var(--brand-soft);--g:var(--ok);
- --tg:light-dark(#e9eef3,#0f1a22);--bub:light-dark(#ffffff,#1f2b35);--mine:light-dark(#e3f7d0,#2b4a2a)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs-16)/var(--lh-body) var(--font-text);overflow-x:clip}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--font-text);-webkit-font-smoothing:antialiased}
 a{color:inherit}
-.w{max-width:1160px;margin:0 auto;padding:0 max(16px,4vw)}
-h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;letter-spacing:-.01em;margin:0}
-h1{font-weight:700;font-size:clamp(30px,4.4vw,52px);line-height:1.1}
-h2{font-weight:700;font-size:clamp(26px,3.4vw,40px);line-height:1.15}
-h3{font-weight:500;font-size:var(--fs-18);line-height:var(--lh-snug)}
-.lead{font-size:var(--fs-18);color:var(--mute);max-width:56ch}
-.eyebrow{display:inline-flex;align-items:center;gap:10px;font:700 13px Manrope;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
-.eyebrow::before{content:"";width:22px;height:22px;background:var(--orn-star) center/contain no-repeat}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--ctl-lg);padding:0 var(--sp-6);border-radius:14px;font:var(--fw-bold) var(--fs-16) var(--font-text);text-decoration:none;border:0;cursor:pointer;transition:background var(--dur-1),box-shadow var(--dur-1),transform var(--dur-1)}
-.btn:active{transform:scale(.98)}.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.btn.pri{background:var(--brand-fill);color:var(--on-brand)}.btn.pri:hover{background:light-dark(var(--red-700),var(--red-600))}
-.btn.sec{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line-strong)}.btn.sec:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
-.band{height:44px;background:var(--orn-band) repeat-x center/auto 44px;opacity:.95}
-section{padding:clamp(56px,8vw,104px) 0}
-/* header */
-header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-header .w{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px}
-.logo{display:flex;align-items:center;gap:10px;font:700 20px Unbounded,sans-serif;text-decoration:none}
-.logo i{width:32px;height:32px;border-radius:10px;background:var(--brand-fill);display:grid;place-items:center}
-.logo em{font:800 11px Manrope,sans-serif;font-style:normal;color:var(--brand-strong,#a50d26);background:var(--brand-soft,#fbe4e7);border-radius:999px;padding:3px 8px;letter-spacing:.06em;text-transform:uppercase;line-height:1}
-.hnav{display:flex;align-items:center;gap:22px;font-weight:600;font-size:var(--fs-14)}
-.hnav a{text-decoration:none;color:var(--mute)}.hnav a:hover{color:var(--ink)}
-.lang{display:flex;gap:2px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:3px}
-.lang button{border:0;background:none;color:var(--mute);font:700 12px Manrope;padding:6px 8px;border-radius:7px;cursor:pointer}
-.lang button.on{background:var(--ink);color:var(--bg)}
-@media(max-width:860px){.hnav .lnk{display:none}}
-
-/* hero */
-.hero{padding:clamp(40px,6vw,80px) 0 clamp(48px,7vw,96px);position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;right:-120px;top:-60px;width:520px;height:520px;background:var(--orn-star) center/contain no-repeat;opacity:.07;pointer-events:none}
-.hero .w{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(28px,5vw,64px);align-items:center}
-.hero h1 em{font-style:normal;color:var(--red)}
-.hero .lead{margin:20px 0 30px}
-.ctas{display:flex;gap:12px;flex-wrap:wrap}
-.trust{display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:26px;font-size:var(--fs-14);color:var(--mute);font-weight:600}
-.trust span::before{content:"✓ ";color:var(--g)}
-@media(max-width:900px){.hero .w{grid-template-columns:1fr}}
-/* phone */
-.phone{width:min(360px,100%);margin:0 auto;background:var(--ink-950);border-radius:42px;padding:10px;box-shadow:0 30px 60px -20px rgba(60,20,10,.35);position:relative}
-.phone::before{content:"";position:absolute;inset:-18px;border-radius:56px;background:var(--orn-band) repeat-x top/auto 26px,var(--orn-band) repeat-x bottom/auto 26px;z-index:-1;opacity:.9}
-.scr{background:var(--tg);border-radius:33px;overflow:hidden;height:640px;display:flex;flex-direction:column}
-.tgh{display:flex;align-items:center;gap:10px;padding:16px 16px 12px;background:var(--paper);border-bottom:1px solid var(--line)}
-.tgh .av{width:38px;height:38px;border-radius:50%;background:var(--brand-fill);display:grid;place-items:center;color:#fff;font:700 14px Manrope}
-.tgh b{display:block;font-size:15px;line-height:1.2}.tgh small{color:var(--g);font-weight:600;font-size:12px}
-.chat{flex:1;padding:14px 12px;display:flex;flex-direction:column;gap:8px;overflow:hidden;font-size:14px;line-height:1.45}
-.m{max-width:84%;padding:8px 12px;border-radius:16px;background:var(--bub);box-shadow:0 1px 1px rgba(0,0,0,.06);opacity:0;transform:translateY(8px);animation:in .4s forwards}
-.m.me{align-self:flex-end;background:var(--mine);border-bottom-right-radius:5px}.m.ai{border-bottom-left-radius:5px}
-.m small{display:block;text-align:right;font-size:11px;color:var(--mute);margin-top:2px}
-.m.note{align-self:center;background:var(--rose);color:var(--red);font-weight:700;font-size:12px;border-radius:999px;padding:5px 12px}
-@keyframes in{to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.m{animation:none;opacity:1;transform:none}}
-/* pains */
-.pains{background:var(--paper);border-block:1px solid var(--line)}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
-@media(max-width:900px){.grid3{grid-template-columns:1fr 1fr}}@media(max-width:600px){.grid3{grid-template-columns:1fr}}
-.pain{padding:var(--sp-6);border-radius:var(--r-lg);background:var(--bg);border:1px solid var(--line)}
-.pain .n{font:700 34px Unbounded;color:var(--red);line-height:1}
-.pain h3{margin:12px 0 8px}.pain p{margin:0;color:var(--mute);font-size:var(--fs-16)}
-/* how */
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:44px;counter-reset:s}
-@media(max-width:800px){.steps{grid-template-columns:1fr}}
-.step{padding:28px 26px;position:relative;border-left:2px dashed var(--line)}
-.step:first-child{border-left:0}@media(max-width:800px){.step{border-left:0;border-top:2px dashed var(--line)}.step:first-child{border-top:0}}
-.step::before{counter-increment:s;content:"0" counter(s);display:flex;align-items:center;height:48px;padding-left:60px;background:var(--orn-star) left center/48px no-repeat;font:700 26px Unbounded;color:var(--red);margin-bottom:16px}
-.step h3{margin-bottom:8px}.step p{margin:0;color:var(--mute);font-size:var(--fs-16)}
-/* features */
-.feats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px}
-@media(max-width:1000px){.feats{grid-template-columns:1fr 1fr}}@media(max-width:560px){.feats{grid-template-columns:1fr}}
-.feat{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-5)}
-.feat .ic{width:44px;height:44px;border-radius:12px;background:var(--rose);color:var(--red);display:grid;place-items:center;margin-bottom:14px}
-.feat .ic svg{width:22px;height:22px}
-.feat h3{font-size:var(--fs-18);margin-bottom:6px}.feat p{margin:0;color:var(--mute);font-size:var(--fs-14)}
-.feat.big{grid-column:span 2;background:var(--ink);color:var(--bg);border:0;position:relative;overflow:hidden}
-.feat.big p{color:color-mix(in srgb,var(--bg) 75%,transparent)}
-.feat.big::after{content:"";position:absolute;right:-30px;bottom:-30px;width:170px;height:170px;background:url(/assets/orn/star-d.svg) center/contain no-repeat;opacity:.35}
-@media(max-width:560px){.feat.big{grid-column:auto}}
-/* stats */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:8px}
-@media(max-width:800px){.stats{grid-template-columns:1fr 1fr}}
-.stat{text-align:center;padding:26px 12px}.stat b{display:block;font:700 clamp(24px,2.6vw,34px)/1.1 var(--font-display);color:var(--red);white-space:nowrap}.stat span{color:var(--mute);font-weight:600;font-size:var(--fs-14)}
-/* portal teaser */
-.psoon{position:relative;overflow:hidden;background:#14110d;color:#fff;border-radius:28px;padding:40px 44px;margin-top:44px;display:grid;grid-template-columns:1.3fr 1fr;gap:28px;align-items:center}
-.psoon::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;background:url(/assets/orn/star-d.svg) center/contain no-repeat;opacity:.28;pointer-events:none}
-.psoon .tag{background:var(--brand);color:#fff}
-.psoon h3{font:700 clamp(22px,2.6vw,30px)/1.15 var(--font-display);margin:12px 0 10px;color:#fff}
-.psoon p{color:#d8cfc0;margin:0}
-.psoon ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;position:relative;z-index:1}
-.psoon li{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;color:#efe7da;font-size:15px}
-.psoon li b{color:#fff;display:block}
-@media(max-width:860px){.psoon{grid-template-columns:1fr;padding:28px 22px}}
-/* early access */
-.early{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
-@media(max-width:860px){.early{grid-template-columns:1fr}}
-.ea{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-xl);padding:var(--sp-6);position:relative}
-.ea.hot{border:2px solid var(--red)}
-.ea .tag{position:absolute;top:-13px;left:22px;background:var(--brand-fill);color:var(--on-brand);font:var(--fw-bold) var(--fs-12) var(--font-text);padding:4px 10px;border-radius:999px}
-.ea b{display:block;font:700 var(--fs-36) var(--font-display);color:var(--red);line-height:1.1;margin-bottom:12px}
-.ea p{margin:8px 0 0;color:var(--mute);font-size:var(--fs-14)}
-/* pricing */
-.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px;align-items:stretch}
-@media(max-width:1000px){.plans{grid-template-columns:1fr 1fr}}@media(max-width:560px){.plans{grid-template-columns:1fr}}
-.plan{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-xl);padding:var(--sp-6);display:flex;flex-direction:column}
-.plan.hot{border:2px solid var(--red);position:relative}
-.plan .tag{position:absolute;top:-13px;left:22px;background:var(--brand-fill);color:var(--on-brand);font:var(--fw-bold) var(--fs-12) var(--font-text);padding:4px 10px;border-radius:999px}
-.plan h3{font-size:var(--fs-18)}.plan .pr{font:700 var(--fs-36) var(--font-display);margin:10px 0 2px}.plan .pr small{font:600 14px Manrope;color:var(--mute)}
-.plan ul{list-style:none;padding:0;margin:16px 0 22px;display:grid;gap:8px;font-size:var(--fs-14);flex:1}
-.plan li{padding-left:24px;position:relative}.plan li::before{content:"";position:absolute;left:0;top:5px;width:14px;height:14px;background:var(--orn-star) center/contain no-repeat}
-.plan .btn{width:100%}
-.trialbar{display:flex;align-items:center;gap:14px;max-width:760px;margin:28px auto 0;padding:14px 20px;border:2px dashed var(--red);border-radius:var(--r-xl);background:var(--paper)}
-.trialbar b{font:700 var(--fs-36) var(--font-display);color:var(--red);line-height:1;flex:none}
-.trialbar div{font-size:var(--fs-14);color:var(--mute)}.trialbar strong{display:block;font-size:var(--fs-18);color:var(--ink);margin-bottom:2px}
-@media(max-width:560px){.trialbar{flex-direction:column;align-items:flex-start;gap:8px}}
-.note{color:var(--mute);font-size:14px;margin-top:18px}
-/* faq */
-.faq{max-width:820px;margin:36px auto 0}
-details{border-bottom:1px solid var(--line);padding:6px 0}
-summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;padding:16px 0;font:600 var(--fs-18) var(--font-text)}
-summary::after{content:"+";font:500 26px Unbounded;color:var(--red);line-height:1}
-details[open] summary::after{content:"–"}
-details p{margin:0 0 18px;color:var(--mute)}
-/* final */
-.final{background:var(--brand-fill);color:var(--on-brand);text-align:center;position:relative;overflow:hidden}
-.final::before,.final::after{content:"";position:absolute;width:260px;height:260px;background:url(/assets/orn/star-d.svg) center/contain no-repeat;opacity:.25;top:50%;transform:translateY(-50%)}
-.final::before{left:-70px}.final::after{right:-70px}
-.final h2{max-width:20ch;margin:0 auto}.final p{max-width:54ch;margin:16px auto 28px;opacity:.9}
-.final .btn.pri{background:#fff;color:var(--red-600)}.final .btn.pri:hover{background:var(--red-100)}
-footer{padding:36px 0 48px;color:var(--mute);font-size:var(--fs-14)}
-footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
-.center{text-align:center}.center .lead{margin:16px auto 0}
+button{font:inherit;cursor:pointer}
+.hd{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:18px;padding:12px max(16px,calc((100vw - 1240px)/2));background:var(--bg);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:9px;font:700 18px var(--font-display);text-decoration:none}
+.logo img{width:30px;height:30px;border-radius:8px}
+.tag{display:inline-block;background:var(--brand);color:#fff;font:800 10px var(--font-text);letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:3px 8px;vertical-align:middle}
+.hd .sp{flex:1}
+.hd .br{font-weight:700;font-size:14px;color:var(--brand-strong,var(--brand));text-decoration:none}
+.lsel{border:1px solid var(--line-strong,var(--line));background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 8px;font:700 13px var(--font-text)}
+.hero{position:relative;padding:64px max(16px,calc((100vw - 1240px)/2)) 56px;color:#fff;background:#2a241d center/cover no-repeat}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,17,13,.86),rgba(20,17,13,.35))}
+.hero>*{position:relative}
+.hero h1{font:700 clamp(28px,4.2vw,46px)/1.1 var(--font-display);max-width:720px;margin:14px 0 12px}
+.hero p{font-size:18px;max-width:620px;color:#efe7da;margin:0 0 24px}
+.seg{display:inline-flex;background:rgba(255,255,255,.16);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{border:0;background:none;color:#fff;padding:7px 16px;border-radius:9px;font-weight:700;font-size:14px}
+.seg button.on{background:#fff;color:var(--ink-900)}
+.ask{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:7px 7px 7px 14px;max-width:780px;box-shadow:0 20px 40px -10px rgba(0,0,0,.5)}
+.ask .av{width:36px;height:36px;border-radius:50%;background:var(--brand);color:#fff;font:700 14px var(--font-display);display:grid;place-items:center;flex:none}
+.ask input{flex:1;border:0;outline:0;font:500 17px var(--font-text);color:var(--ink-900);background:none;padding:8px 2px}
+.ask button{border:0;background:var(--brand);color:#fff;border-radius:12px;padding:12px 22px;font-weight:800;font-size:15px;flex:none}
+.ask button:disabled{opacity:.6}
+.sug{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;max-width:800px}
+.sug button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.32);color:#fff;border-radius:999px;padding:6px 13px;font-size:13.5px;font-weight:600}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+h2{font:700 24px var(--font-display);margin:34px 0 14px}
+.cities{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.city{height:150px;border-radius:16px;background:#5b4e40 center/cover;position:relative;overflow:hidden;color:#fff;border:0;text-align:left;padding:0}
+.city::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.68),transparent 62%)}
+.city div{position:absolute;left:16px;bottom:12px;z-index:1}.city b{font:700 20px var(--font-display);display:block}.city small{font-size:13px;opacity:.9}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:22px 0 48px}
+.why div{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.why i{width:34px;height:34px;border-radius:9px;background:var(--brand-soft,#fbe7ea);color:var(--brand-strong,var(--brand));display:grid;place-items:center;font:800 16px var(--font-text);font-style:normal;margin-bottom:10px}
+.why b{display:block;font-size:16px;margin-bottom:4px}.why span{font-size:14px;color:var(--mute)}
+.empty{background:var(--surface);border:1px dashed var(--line-strong,var(--line));border-radius:16px;padding:22px;color:var(--mute)}
+/* results */
+.res{display:grid;grid-template-columns:minmax(0,640px) 1fr;height:calc(100vh - 57px)}
+.list{overflow:auto;padding:16px 18px 40px;border-right:1px solid var(--line)}
+.rada{display:flex;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.rada .av{width:36px;height:36px;border-radius:50%;background:var(--brand);color:#fff;font:700 13px var(--font-display);display:grid;place-items:center;flex:none}
+.rada p{margin:0 0 8px;font-size:14.5px}
+.rada form{display:flex;gap:8px;margin-top:10px}
+.rada input{flex:1;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font:500 14px var(--font-text);background:var(--surface-2,var(--surface));color:var(--ink)}
+.rada form button{border:0;background:var(--brand);color:#fff;border-radius:10px;padding:0 14px;font-weight:800}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.ch{border:1px solid var(--line-strong,var(--line));background:var(--surface-2,var(--surface));border-radius:999px;padding:4px 11px;font-size:13px;font-weight:600;color:var(--ink)}
+.ch.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;margin:4px 0 12px;color:var(--mute);flex-wrap:wrap}
+.tools b{color:var(--ink)}
+.tools select,.tools .flt{border:1px solid var(--line-strong,var(--line));border-radius:10px;padding:6px 10px;font:700 13px var(--font-text);background:var(--surface);color:var(--ink)}
+.fpanel{display:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.fpanel.on{display:grid}
+.fpanel label{font-size:12px;font-weight:700;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+.fpanel input,.fpanel select{border:1.5px solid var(--line);border-radius:9px;padding:7px 8px;font:500 14px var(--font-text);background:var(--surface-2,var(--surface));color:var(--ink)}
+.it{display:grid;grid-template-columns:210px 1fr;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:12px;text-decoration:none;color:inherit}
+.it:hover,.it.hot{outline:2px solid var(--brand)}
+.it .im{background:#cfc6b6 center/cover;min-height:150px;position:relative}
+.it .im .m{position:absolute;left:8px;top:8px;background:rgba(20,17,13,.65);color:#fff;font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px}
+.it .tx{padding:12px 14px 12px 0}
+.pr{font:700 20px var(--font-display)}.pr small{font:600 12.5px var(--font-text);color:var(--mute);margin-left:6px}
+.tt{font-weight:700;margin:2px 0}.loc{font-size:13.5px;color:var(--mute)}
+.fx{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-top:8px;font-weight:600}
+.ft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--mute)}
+.bk{display:flex;align-items:center;gap:6px;min-width:0}.bk i{width:22px;height:22px;border-radius:50%;background:var(--ink-700) center/cover;color:#fff;font:700 9px var(--font-text);display:grid;place-items:center;font-style:normal;flex:none}
+.bk span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.match{white-space:nowrap;background:var(--ok-soft);color:var(--ok);font-weight:800;border-radius:999px;padding:2px 9px;font-size:12px}
+#map{height:100%;background:#e8e3d6}
+.pin{background:#fff;border:1.5px solid var(--ink-700);border-radius:999px;padding:2px 8px;font:800 12.5px var(--font-text);color:#14110d;white-space:nowrap;box-shadow:0 4px 10px -4px rgba(0,0,0,.4);transform:translate(-50%,-50%);display:inline-block}
+.pin.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.leaflet-div-icon{background:none;border:0}
+.mapnote{position:absolute;right:12px;bottom:22px;z-index:500;background:#fff;color:#14110d;border-radius:10px;padding:5px 10px;font-size:12px;font-weight:700}
+.mapbox{position:relative}
+.beta{background:var(--warn-soft,#fff4e0);color:var(--ink);border-bottom:1px solid var(--line);font-size:13px;text-align:center;padding:6px 12px}
+.soon{max-width:640px;margin:12vh auto;padding:0 20px;text-align:center}
+.soon h1{font:700 32px/1.15 var(--font-display);margin:16px 0 10px}
+.soon p{color:var(--mute);font-size:17px}
+.soon a.b{display:inline-block;margin-top:14px;background:var(--brand);color:#fff;border-radius:12px;padding:12px 20px;font-weight:800;text-decoration:none}
+@media (max-width:860px){
+ .res{display:block;height:auto}.list{border:0;padding:14px 12px}
+ .mapbox{height:320px}
+ .it{grid-template-columns:1fr}.it .im{min-height:190px}.it .tx{padding:0 14px 14px}
+ .hd nav{display:none}
+ .hero{padding:40px 16px}
+ .ask{flex-wrap:wrap}.ask input{min-width:60%}.ask button{width:100%}
+}
+.hd nav{display:flex;gap:18px;font-weight:600;font-size:14px}.hd nav a{text-decoration:none;color:var(--mute)}.hd nav a:hover{color:var(--ink)}
+.hd .pro{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--ink);border-radius:11px;padding:6px 11px;font-weight:800;font-size:13.5px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.hd .pro em{font-style:normal;background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 6px;font-size:11px}
+.city small.s{background:rgba(255,255,255,.22);border-radius:999px;padding:2px 8px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.how div{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.how i{font:800 12px var(--font-text);color:var(--brand);font-style:normal;letter-spacing:.08em}
+.how b{display:block;font:700 17px var(--font-display);margin:6px 0 4px}.how span{font-size:14px;color:var(--mute)}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:26px 0 48px}
+.who>div{border-radius:18px;padding:22px 24px;color:#fff;background:#14110d}
+.who>div.o{background:var(--brand-strong,#a50d26)}
+.who b{display:block;font:700 22px var(--font-display);margin:8px 0 6px}.who p{margin:0 0 12px;color:#e8dfd0;font-size:14.5px}
+.who a{display:inline-block;background:#fff;color:#14110d;border-radius:10px;padding:8px 14px;font-weight:800;font-size:14px;text-decoration:none}
+.who .tag.w{background:#fff;color:var(--brand-strong,#a50d26)}
+.req{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;margin:4px 0 12px}
+.req h4{font:700 19px var(--font-display);margin:0 0 6px}.req>p{margin:0 0 12px;color:var(--mute);font-size:14.5px}
+.req input{width:100%;border:1.5px solid var(--line-strong,var(--line));border-radius:12px;padding:11px 14px;font:500 15px var(--font-text);margin-bottom:8px;background:var(--surface-2,var(--surface));color:var(--ink)}
+.chn{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.chn button{border:1.5px solid var(--line-strong,var(--line));border-radius:10px;padding:6px 12px;font-weight:700;font-size:13px;background:var(--surface);color:var(--ink)}
+.chn button.on{border-color:var(--brand);background:var(--brand-soft,#fbe7ea);color:var(--brand-strong,var(--brand))}
+.req .go{width:100%;border:0;background:var(--brand);color:#fff;border-radius:12px;padding:13px;font-weight:800;font-size:15px}
+.req .go:disabled{opacity:.6}
+.req .small{font-size:12.5px;color:var(--mute);margin-top:8px}
+.req .err{color:var(--brand-strong,var(--brand));font-size:13px;font-weight:700;margin:2px 0 8px}
+.req.done{border-color:var(--ok);background:var(--ok-soft)}
+.foot{border-top:1px solid var(--line);padding:22px 16px 36px;text-align:center;color:var(--mute);font-size:13.5px}.foot a{color:inherit;margin:0 8px}
+@media (max-width:860px){.hd .pro span{display:none}}
 </style>
-<link rel="stylesheet" href="/assets/landing-fx.css?v=13">
-
-</head><body><header><div class="w">
- <a class="logo" href="/en/"><i><svg width="25" height="25" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"></path><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"></path></svg></i>Ogledko<em>Pro</em></a>
- <nav class="hnav"><a class="lnk" href="#kak">How it works</a><a class="lnk" href="#vazmozhnosti">Features</a><a class="lnk" href="/en/ceni/">Pricing</a><a class="lnk" href="/login/?lang=en">Sign in</a>
-  <span id="langs"></span><script>document.getElementById('langs').outerHTML=OG_FLAGS(false,true)</script>
-  <a class="btn pri hcta" href="/login/?lang=en" style="min-height:42px;padding:0 16px;font-size:14px"><span class="lg">Start free</span><span class="sm">Start</span></a></nav>
-</div></header>
-
-<section class="hero"><div class="w">
- <div>
-  <span class="eyebrow">For real estate brokers in Bulgaria</span>
-  <h1 style="margin-top:16px">A secretary that answers your clients <em>while you are at a viewing</em></h1>
-  <p class="lead">Ogledko answers enquiries in Telegram in Bulgarian, Russian and English, books viewings into your free slots and fills in the CRM itself. You step in when the client is ready.</p>
-  <div class="ctas"><a class="btn pri" href="/login/?lang=en">Start free</a><a class="btn sec" href="/app/?demo&amp;lang=en" data-demo="">See the demo</a></div>
-  <div class="chn"><span class="ok"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="12" fill="#2aa3df"></circle><path d="M5.5 11.8l11-4.3c.5-.2 1 .1.8.9l-1.9 8.8c-.1.6-.5.8-1 .5l-2.8-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-2.9 5.2-4.7c.2-.2 0-.3-.3-.1l-6.4 4-2.8-.9c-.6-.2-.6-.6.1-.9z" fill="#fff"></path></svg>Telegram</span><span><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="12" fill="#25d366"></circle><path d="M12 5.5a6.5 6.5 0 00-5.6 9.8L5.5 18.5l3.3-.9A6.5 6.5 0 1012 5.5z" fill="none" stroke="#fff" stroke-width="1.5"></path><path d="M9.6 9.3c.2-.4.4-.4.6-.4h.4c.1 0 .3 0 .4.3l.6 1.3c0 .1.1.3 0 .4l-.4.5c-.1.1-.1.2 0 .4.4.7 1.1 1.4 1.9 1.8.1.1.3.1.4 0l.5-.6c.1-.2.3-.2.4-.1l1.3.6c.2.1.3.2.3.3 0 .5-.2 1-.6 1.2-.5.3-1.2.4-2.6-.2-1.5-.7-2.6-2.1-3-2.9-.4-.9-.3-1.6 0-2z" fill="#fff"></path></svg>WhatsApp <em>soon</em></span><span><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="12" fill="#7360f2"></circle><path d="M12 5.8c3.4 0 6 2 6 5.2s-2.6 5.2-6 5.2c-.6 0-1.1 0-1.6-.2L8 17.6v-2.4C6.8 14.3 6 12.8 6 11c0-3.2 2.6-5.2 6-5.2z" fill="none" stroke="#fff" stroke-width="1.5"></path><path d="M12.6 8.6a2.4 2.4 0 012.2 2.2M12.5 9.9c.5.1.8.4.9.9" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round"></path></svg>Viber <em>soon</em></span></div>
-  <div class="trust"><span>No card</span><span>Set up in 5 minutes</span><span>Data stays in the EU</span></div>
- </div>
- <div class="stage"><div class="fl f1" aria-hidden="true"><i style="background:#00a862"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.8 4.8L19.5 7"></path></svg></i><span>Viewing booked<small>Sat, 11:00</small></span></div><div class="fl f2" aria-hidden="true"><i style="background:#c8102e">+1</i><span>New client in CRM<small>1-bed, Briz</small></span></div><div class="fl f3" aria-hidden="true"><i style="background:#2aa3df"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3L5 13.5h6L10 21l9-11h-6z"></path></svg></i><span>Reply in 40 sec<small>at 21:47</small></span></div>
- <div class="phone" data-tilt="" aria-label="Example conversation with the secretary"><div class="scr">
-  <div class="tgh"><div class="av">IP</div><div><b>Ivana Petrova · broker</b><small>AI secretary · online</small></div></div>
-  <div class="chat" data-noi18n="">
-   <div class="m me" style="animation-delay:.3s">Здравствуйте! Двушка в Бризе ещё актуальна? Можно посмотреть в субботу?<small>21:47</small></div>
-   <div class="m ai" style="animation-delay:1.3s">Добрый вечер! Да, 2-комнатная в Бризе, 68 м², 145 000 €, свободна. В субботу есть время в 11:00 или 15:30. Какое удобнее?<small>21:47</small></div>
-   <div class="m me" style="animation-delay:2.4s">В 11 отлично. Ипотека одобрена, если что 🙂<small>21:48</small></div>
-   <div class="m ai" style="animation-delay:3.4s">Записала вас на субботу, 11:00. Ивана подтвердит и пришлёт точный адрес. Как вас зовут?<small>21:48</small></div>
-   <div class="m me" style="animation-delay:4.4s">Андрей<small>21:48</small></div>
-   <div class="m note" style="animation-delay:5.2s">✓ Оглед записан · клиентът е в CRM</div>
-  </div>
- </div></div></div>
-</div></section>
-
-<div class="band" aria-hidden="true"></div>
-
-<section class="pains"><div class="w">
- <div class="center"><span class="eyebrow">Sound familiar?</span><h2 style="margin-top:14px">Clients write when you can’t answer</h2>
- <p class="lead">Brokers lose deals not for lack of listings, but because they reply late, forget to call back and spend evenings retyping listings.</p></div>
- <div class="grid3 swipe">
-  <div class="pain" data-tilt=""><div class="scene s1" aria-hidden="true">
- <div class="ph"><div class="ps">
-  <div class="nt a"><i style="--c:#7360f2"></i><span><b>Viber</b>3 new messages</span></div>
-  <div class="nt b"><i style="--c:#e5484d"></i><span><b>Missed call</b>+359 88 412 …</span></div>
-  <div class="nt c"><i style="--c:#2aa3df"></i><span><b>Telegram</b>Still available?</span></div>
- </div><em class="bdg">7</em></div>
- <div class="tm">2 h</div>
- <div class="away"><div class="arw"></div><span class="chipx">The client wrote to another broker</span></div>
-</div><div class="tx"><div class="n">01</div><h3>Missed enquiries</h3><p>You are at a viewing, the phone rings, three messages wait in Viber. By the time you reply, the client is writing to another broker.</p></div></div>
-  <div class="pain" data-tilt=""><div class="scene s2" aria-hidden="true">
- <div class="col" data-noi18n=""><div class="rail"><div class="q">Актуално ли е?</div><div class="q">Какая цена?</div><div class="q">Има ли паркинг?</div><div class="q">Is it still available?</div><div class="q">Можно посмотреть?</div><div class="q">Каква е цената?</div><div class="q">What floor is it?</div><div class="q">Есть ли парковка?</div><div class="q">Актуално ли е?</div><div class="q">Какая цена?</div><div class="q">Има ли паркинг?</div><div class="q">Is it still available?</div><div class="q">Можно посмотреть?</div><div class="q">Каква е цената?</div><div class="q">What floor is it?</div><div class="q">Есть ли парковка?</div></div></div>
- <div class="clk">23:00</div><span class="chipx cnt">×20 a day</span>
-</div><div class="tx"><div class="n">02</div><h3>The same questions</h3><p>“Is it still available? What’s the price? Is there parking?” Twenty times a day, in three languages, often at 11 pm.</p></div></div>
-  <div class="pain" data-tilt=""><div class="scene s3" aria-hidden="true">
- <div class="nb"><div class="pg l"><svg viewBox="0 0 100 130" preserveAspectRatio="none"><path d="M4 12c8-3 14 2 22-1s12 2 20 0M4 28c10 2 18-3 30 0s10 1 16-1M4 44c6-2 12 3 20 0M4 60c12 1 20-2 34 1M4 92c9-3 15 2 24-1s8 2 14 0M30 70l20 18M50 70l-20 18" stroke="#3a5fa0" stroke-width="1.6" fill="none" stroke-linecap="round"></path></svg></div><div class="pg r"><svg viewBox="0 0 100 130" preserveAspectRatio="none"><path d="M4 12c10 2 16-2 26 0s14-2 22 1M4 28c8-2 14 2 24-1M4 44c12 1 18-3 30 0s8 1 12 0M4 76c6-2 12 2 18 0s10-2 16 1M60 40c10-14 24 4 8 14s-12-20 6-18" stroke="#3a5fa0" stroke-width="1.6" fill="none" stroke-linecap="round"></path><path d="M8 104h60" stroke="#c8102e" stroke-width="2"></path></svg></div></div>
- <div class="st a">Maria · 1-bed in Briz?</div>
- <div class="st b">Call on Friday!!</div>
- <div class="st c">Who saw OG-102?</div>
- <div class="qm">?</div>
-</div><div class="tx"><div class="n">03</div><h3>Clients in a notebook</h3><p>Who wants what, when to call back, who saw which property. It all lives in your head, your notes and your chats.</p></div></div>
-  <div class="pain" data-tilt=""><div class="scene s4" aria-hidden="true"><div class="pl">
- <svg viewBox="0 0 320 230" preserveAspectRatio="xMidYMid meet">
-  <path class="ok" d="M70 160 L160 62 L250 160"></path>
-  <path id="badp" class="bad" d="M70 160 Q160 236 250 160"></path>
-  <g class="me"><g class="nd " transform="translate(160 56)"><ellipse cx="0" cy="34" rx="26" ry="6" fill="rgba(40,10,5,.18)"></ellipse><circle class="bg" r="26"></circle><circle class="pp" cy="-7" r="8" fill="#00a862" style="fill:#00a862"></circle><path d="M-14 16c2-9 8-13 14-13s12 4 14 13z" fill="#00a862"></path><text y="50">You</text></g></g>
-  <g class="nd " transform="translate(70 154)"><ellipse cx="0" cy="34" rx="26" ry="6" fill="rgba(40,10,5,.18)"></ellipse><circle class="bg" r="26"></circle><circle class="pp" cy="-7" r="8" fill="#2aa3df" style="fill:#2aa3df"></circle><path d="M-14 16c2-9 8-13 14-13s12 4 14 13z" fill="#2aa3df"></path><text y="50">Client</text></g>
-  <g class="nd " transform="translate(250 154)"><ellipse cx="0" cy="34" rx="26" ry="6" fill="rgba(40,10,5,.18)"></ellipse><circle class="bg" r="26"></circle><circle class="pp" cy="-7" r="8" fill="#8a6a3a" style="fill:#8a6a3a"></circle><path d="M-14 16c2-9 8-13 14-13s12 4 14 13z" fill="#8a6a3a"></path><text y="50">Owner</text></g>
-  <g class="coin"><circle r="11" fill="#f2b632" stroke="#b07d10" stroke-width="2"></circle><text y="4" text-anchor="middle" style="font:700 12px Manrope;fill:#6b4a00">€</text><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.42;.84;1" calcMode="linear"><mpath href="#badp"></mpath></animateMotion></g>
- </svg></div>
- <span class="chipx zero">Commission: €0</span>
- <span class="chipx nosig">No signed sheet</span>
-</div><div class="tx"><div class="n">04</div><h3>Deals that bypass you</h3><p>You show the property, then the client deals with the owner directly. Without a signed viewing sheet you can’t prove it.</p></div></div>
-  <div class="pain" data-tilt=""><div class="scene s5" aria-hidden="true">
- <div class="fan" data-noi18n=""><div class="cd" style="--i:0"><div class="ph" style="--ph:var(--p1)"></div><b>alo.bg</b><i></i><i></i></div><div class="cd" style="--i:1"><div class="ph" style="--ph:var(--p2)"></div><b>imot.bg</b><i></i><i></i></div><div class="cd" style="--i:2"><div class="ph" style="--ph:var(--p3)"></div><b>imoti.net</b><i></i><i></i></div><div class="cd" style="--i:3"><div class="ph" style="--ph:var(--p4)"></div><b>homes.bg</b><i></i><i></i></div><div class="cd" style="--i:4"><div class="ph" style="--ph:var(--p1)"></div><b>bazar.bg</b><i></i><i></i></div><div class="cd" style="--i:5"><div class="ph" style="--ph:var(--p2)"></div><b>olx.bg</b><i></i><i></i></div><div class="cd" style="--i:6"><div class="ph" style="--ph:var(--p3)"></div><b>imoteka.bg</b><i></i><i></i></div><div class="cd" style="--i:7"><div class="ph" style="--ph:var(--p4)"></div><b>domaza.bg</b><i></i><i></i></div></div>
- <span class="chipx tmr" data-noi18n=""><span class="tv">0:00</span></span>
- <span class="chipx cv" data-noi18n="">Ctrl+C · Ctrl+V</span>
-</div><div class="tx"><div class="n">05</div><h3>Listings on eight portals</h3><p>The same text and photos on alo.bg, imot.bg, olx.bg and the rest. Hours of manual work every week.</p></div></div>
-  <div class="pain" data-tilt=""><div class="scene s6" aria-hidden="true">
- <div class="ring"></div><svg class="hs" viewBox="0 0 92 92"><path d="M10 44 46 14l36 30" fill="#c8102e"></path><path d="M18 40h56v40H18z" fill="#f7efe2" stroke="#c8102e" stroke-width="2"></path><path d="M18 52h56" stroke="#c8102e" stroke-width="1.5" stroke-dasharray="3 3"></path><rect x="40" y="58" width="13" height="22" fill="#6b4a2a"></rect><rect x="25" y="58" width="10" height="10" fill="#9fd3f0"></rect><rect x="58" y="58" width="10" height="10" fill="#9fd3f0"></rect><path d="M60 22v-8h8v15" fill="#8a6a3a"></path></svg><div data-noi18n=""><span class="ob" style="--c:#2a6fdb;--d:-0.0s">Здравствуйте!</span><span class="ob" style="--c:#c8102e;--d:-1.5s">Hello!</span><span class="ob" style="--c:#f2b632;--d:-3.0s">Hallo!</span><span class="ob" style="--c:#1e88e5;--d:-4.5s">Привіт!</span><span class="ob" style="--c:#e53935;--d:-6.0s">Dzień dobry!</span><span class="ob" style="--c:#00a862;--d:-7.5s">Merhaba!</span></div>
- <span class="chipx bgo">Description only in Bulgarian</span>
-</div><div class="tx"><div class="n">06</div><h3>Foreign buyers</h3><p>Russians, Ukrainians, Brits and Germans look for homes in Varna and Burgas. A description in their language means more calls.</p></div></div>
- </div>
-</div></section>
-
-<section id="kak"><div class="w">
- <div class="center"><span class="eyebrow">How it works</span><h2 style="margin-top:14px">Three steps to your first booked viewing</h2></div>
- <div class="steps">
-  <div class="step"><div class="scene k1" aria-hidden="true"><div class="card3"><div class="ph" style="--ph:var(--p2)"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="lg" data-noi18n=""><span>BG</span><span>RU</span><span>EN</span></div></div></div><h3>Add your properties</h3><p>Details, photos and price. AI writes the description in Bulgarian, Russian and English, and the PDF brochure is one tap away.</p></div>
-  <div class="step"><div class="scene k2" aria-hidden="true"><svg viewBox="0 0 300 170" preserveAspectRatio="none"><path class="ln2" d="M150 85 L52 32"></path><path class="ln2" d="M150 85 L250 34"></path><path class="ln2" d="M150 85 L60 140"></path><path class="ln2" d="M150 85 L244 138"></path></svg>
- <span class="tg" style="left:6%;top:12%" data-noi18n="">alo.bg</span><span class="tg" style="right:6%;top:12%" data-noi18n="">imot.bg</span><span class="tg" style="left:8%;bottom:12%" data-noi18n="">Facebook</span><span class="tg" style="right:8%;bottom:12%" data-noi18n="">Instagram</span>
- <span class="lk" data-noi18n="">t.me/OgledkoBot</span></div><h3>Share the link with clients</h3><p>Put your secretary’s personal link in your listings and profiles. Clients write in Telegram as they would to a person.</p></div>
-  <div class="step"><div class="scene k3" aria-hidden="true"><div class="cal"><i></i><i class="bz"></i><i></i><i></i><i></i><i class="bz"></i><i></i><i></i><i class="bz"></i><i></i><i></i><i></i><i class="nw"></i><i></i><i class="bz"></i><i></i><i></i><i class="bz"></i><i></i><i></i></div><span class="chipx bell">✓ Sat 11:00 · Andrey</span></div><h3>The secretary handles the chat</h3><p>It replies within a minute, finds out what the client wants, offers a free slot and books the viewing. You get a notification and step in when needed.</p></div>
- </div>
-</div></section>
-
-<div class="band" aria-hidden="true"></div>
-
-<section id="vazmozhnosti"><div class="w">
- <div class="center"><span class="eyebrow">Features</span><h2 style="margin-top:14px">Everything a broker needs in one place</h2></div>
- <div class="feats swipe">
-  <div class="feat big" data-tilt=""><div class="scene f0" aria-hidden="true"><div class="pan" data-noi18n="">
- <div class="b me" style="animation-delay:0s">Hello! Is the 2-bed in Briz still available?</div>
- <div class="b" style="animation-delay:1.2s">Yes, it is! 68 m², €145,000. Viewing on Saturday at 11:00 or 15:30?</div>
- <div class="b me" style="animation-delay:2.6s">Здравствуйте! А парковка есть?</div>
- <div class="b" style="animation-delay:3.8s">Да, место в подземном паркинге входит в цену.</div>
-</div><span class="chipx mini hand">✓ Viewing booked</span></div><h3>AI secretary in Telegram</h3><div class="chn dk"><span class="ok"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="12" fill="#2aa3df"></circle><path d="M5.5 11.8l11-4.3c.5-.2 1 .1.8.9l-1.9 8.8c-.1.6-.5.8-1 .5l-2.8-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-2.9 5.2-4.7c.2-.2 0-.3-.3-.1l-6.4 4-2.8-.9c-.6-.2-.6-.6.1-.9z" fill="#fff"></path></svg>Telegram</span><span><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="12" fill="#25d366"></circle><path d="M12 5.5a6.5 6.5 0 00-5.6 9.8L5.5 18.5l3.3-.9A6.5 6.5 0 1012 5.5z" fill="none" stroke="#fff" stroke-width="1.5"></path><path d="M9.6 9.3c.2-.4.4-.4.6-.4h.4c.1 0 .3 0 .4.3l.6 1.3c0 .1.1.3 0 .4l-.4.5c-.1.1-.1.2 0 .4.4.7 1.1 1.4 1.9 1.8.1.1.3.1.4 0l.5-.6c.1-.2.3-.2.4-.1l1.3.6c.2.1.3.2.3.3 0 .5-.2 1-.6 1.2-.5.3-1.2.4-2.6-.2-1.5-.7-2.6-2.1-3-2.9-.4-.9-.3-1.6 0-2z" fill="#fff"></path></svg>WhatsApp <em>soon</em></span><span><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="12" fill="#7360f2"></circle><path d="M12 5.8c3.4 0 6 2 6 5.2s-2.6 5.2-6 5.2c-.6 0-1.1 0-1.6-.2L8 17.6v-2.4C6.8 14.3 6 12.8 6 11c0-3.2 2.6-5.2 6-5.2z" fill="none" stroke="#fff" stroke-width="1.5"></path><path d="M12.6 8.6a2.4 2.4 0 012.2 2.2M12.5 9.9c.5.1.8.4.9.9" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round"></path></svg>Viber <em>soon</em></span></div><p>Replies around the clock in the client’s language, knows your properties and prices, offers only your free slots and hands over to you for haggling, legal questions or when the client asks for a person.</p></div>
-  <div class="feat" data-tilt=""><div class="scene f1" aria-hidden="true"><div class="kb">
- <div class="cl"><b>New</b><i class="kc"></i><i class="kc"></i></div>
- <div class="cl"><b>Viewing</b><i class="kc"></i></div>
- <div class="cl"><b>Deal</b><i class="kc"></i><i class="kc"></i><i class="kc"></i></div>
- <span class="mv" data-noi18n="">Андрей</span></div></div><h3>A CRM that fills itself in</h3><p>Every client from the chat comes in with budget, area and timing. A funnel from “New” to “Deal” and call-back tasks.</p></div>
-  <div class="feat" data-tilt=""><div class="scene f2" aria-hidden="true"><div class="wk"><div class="dy"><i class="ev " style="top:20%;height:30%;animation-delay:0.0s"></i></div><div class="dy"><i class="ev g" style="top:50%;height:22%;animation-delay:0.45s"></i></div><div class="dy"><i class="ev " style="top:14%;height:26%;animation-delay:0.9s"></i></div><div class="dy"><i class="ev " style="top:60%;height:20%;animation-delay:1.35s"></i></div><div class="dy"><i class="ev g" style="top:30%;height:34%;animation-delay:1.8s"></i></div><div class="dy"><i class="ev " style="top:8%;height:20%;animation-delay:2.25s"></i></div><div class="dy"><i class="ev " style="top:44%;height:24%;animation-delay:2.7s"></i></div></div></div><h3>Viewings and calendar</h3><p>A weekly calendar with no double bookings. Viewings from the secretary appear on their own.</p></div>
-  <div class="feat" data-tilt=""><div class="scene f3" aria-hidden="true"><div class="sh"><b>Viewing sheet</b><i></i><i style="width:70%"></i><i style="width:85%"></i>
- <svg viewBox="0 0 150 46"><path class="sig" d="M4 34c10-22 16-28 18-18s-6 22 2 14 12-26 18-20-4 22 4 18 10-14 16-12 0 10 8 8 14-12 22-10 6 8 16 4 18-8 34-6"></path></svg></div>
- <span class="chipx mini stp">✓ Signed</span></div><h3>Signed viewing sheet</h3><p>The client signs with a finger on your phone that they saw the property through you. Keep it as a PDF.</p></div>
-  <div class="feat" data-tilt=""><div class="scene f4" aria-hidden="true"><div class="bk"><div class="pg" style="--ph:var(--p3)"><div class="im"></div><i></i><i style="width:70%"></i><i style="width:85%"></i></div><div class="pg t2" style="--ph:var(--p2)"><div class="im"></div><i></i><i style="width:70%"></i><i style="width:85%"></i></div><div class="pg t" style="--ph:var(--p1)"><div class="im"></div><i></i><i style="width:70%"></i><i style="width:85%"></i></div></div><span class="chipx mini pdf" data-noi18n="">PDF</span></div><h3>Properties and PDF brochures</h3><p>A good-looking brochure for the client, with or without the exact address, in three languages.</p></div>
-  <div class="feat" data-tilt=""><div class="scene f5" aria-hidden="true"><div class="dc"><div class="lc" data-noi18n=""><span>BG</span><span>RU</span><span>EN</span></div><i></i><i></i><i></i><i></i></div>
- <span class="sp" style="left:16%;top:22%"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></span><span class="sp" style="right:14%;top:58%;animation-delay:.6s"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></span><span class="sp" style="left:24%;bottom:14%;animation-delay:1.1s;font-size:12px"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></div><h3>AI descriptions in 3 languages</h3><p>A lively description from the details in 10 seconds. No clichés, no invented facts.</p></div>
-  <div class="feat" data-tilt=""><div class="scene f6" aria-hidden="true"><div class="ls"><div class="im rot"><i style="--ph:var(--p1)"></i><i style="--ph:var(--p2)"></i><i style="--ph:var(--p3)"></i><i style="--ph:var(--p4)"></i></div><i></i><i style="width:70%"></i></div><span class="fly"></span><div class="rows" data-noi18n=""><div class="rw au" style="animation-delay:0.0s">alo.bg</div><div class="rw" style="animation-delay:0.35s">imot.bg</div><div class="rw" style="animation-delay:0.7s">olx.bg</div><div class="rw" style="animation-delay:1.0499999999999998s">homes.bg</div><div class="rw" style="animation-delay:1.4s">bazar.bg</div></div></div><h3>Portal listings</h3><p>alo.bg updates automatically. For imot.bg and the rest: ready text, photos in one tap and marks for where it’s posted.</p></div>
-  <div class="feat" data-tilt=""><div class="scene f7" aria-hidden="true"><div class="sun"></div><div class="nf"><b>08:00 · Daily summary</b><span>3 viewings today</span><span>2 clients waiting for a reply</span><span>4 new clients</span></div></div><h3>A summary every morning</h3><p>At 8:00 in Telegram: today’s viewings, who is waiting for a reply and new clients.</p></div>
-  <div class="feat" data-tilt=""><div class="scene f8" aria-hidden="true"><div class="pp"><div class="hs2"><i></i><i></i><i></i><i></i><i class="og"></i><i></i><i></i><i></i><i></i></div></div><span class="chipx mini tap">Add to home screen</span></div><h3>An app on your phone</h3><p>Installs from the browser on your phone and laptop. No app stores, no updates.</p></div>
-  <div class="feat" data-tilt=""><div class="scene f9" aria-hidden="true"><div class="eu"><div class="rg"><b style="--k:0">★</b><b style="--k:1">★</b><b style="--k:2">★</b><b style="--k:3">★</b><b style="--k:4">★</b><b style="--k:5">★</b><b style="--k:6">★</b><b style="--k:7">★</b><b style="--k:8">★</b><b style="--k:9">★</b><b style="--k:10">★</b><b style="--k:11">★</b></div></div>
- <svg class="shd" viewBox="0 0 60 70"><path d="M30 3l25 10v20c0 16-11 27-25 33C16 60 5 49 5 33V13z" fill="#1f3a8a"></path><path d="M19 35l8 8 15-16" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg>
- <span class="chipx mini ff" data-noi18n="">EU · Frankfurt</span></div><h3>Your data is yours</h3><p>EU servers, access only for you, export and delete at any time.</p></div>
- </div>
-</div></section>
-
-<section class="pains" style="padding-block:clamp(40px,5vw,64px)"><div class="w"><div class="stats">
- <div class="stat"><b>&lt;1 min</b><span>reply to the client</span></div>
- <div class="stat"><b>24/7</b><span>weekends included</span></div>
- <div class="stat"><b>3 languages</b><span>Bulgarian, Russian, English</span></div>
- <div class="stat"><b>€0</b><span>during early access</span></div>
-</div></div></section>
-
-<section id="ranen"><div class="w">
- <div class="center"><span class="eyebrow">Early access</span><h2 style="margin-top:14px">Free for the first brokers</h2><p class="lead">Ogledko is just launching. The first brokers use everything for free and help us make it better.</p></div>
- <div class="early">
-  <div class="ea" data-tilt=""><b>€0</b><h3>Everything included</h3><p>AI secretary in Telegram, CRM, viewings, PDF presentations, publishing to portals and unlimited properties. No card.</p></div>
-  <div class="ea hot" data-tilt=""><span class="tag">Only for the first</span><b>−30%</b><h3>Discount for life</h3><p>When we introduce subscriptions, early-access brokers pay 30% less, for life.</p></div>
-  <div class="ea" data-tilt=""><b>30 days</b><h3>We tell you in advance</h3><p>We will write to you at least 30 days before the first payment. Nothing is charged automatically.</p></div>
- </div>
- <div class="ctas" style="justify-content:center;margin-top:32px"><a class="btn pri" href="/login/?lang=en">Get early access</a><a class="btn sec" href="/app/?demo&amp;lang=en" data-demo="">See the demo</a></div>
- <p class="note center">Email only, no password and no card.</p>
- <div class="psoon" id="portal">
-  <div><span class="tag">Soon</span><h3>Ogledko portal: buyers from abroad will see your listings</h3><p>Buyers search in their own language, in plain words instead of filters. They see the total price with costs and the area right away. Requests and viewings land straight in your cabinet.</p></div>
-  <ul>
-   <li><b>Included in Ogledko</b>No separate fee for listings.</li>
-   <li><b>An edge for the first brokers</b>Higher in the search results.</li>
-   <li><b>Russian, English, Bulgarian</b>Then Polish and German.</li>
-  </ul>
- </div>
-</div></section>
-
-<div class="band" aria-hidden="true"></div>
-
-<section><div class="w">
- <div class="center"><span class="eyebrow">Questions</span><h2 style="margin-top:14px">FAQ</h2></div>
- <div class="faq">
-  <details><summary>How does a client reach the secretary?</summary><p>You get a personal link to the bot in Telegram. Put it in your listings, your profile and your portal replies. The client taps and writes, and the secretary knows it speaks on your behalf.</p></details>
-  <details><summary>What if the secretary doesn’t know the answer?</summary><p>It doesn’t make things up. For haggling, legal questions, complaints or when the client asks for a person, it hands the chat to you and messages you in Telegram. You reply from the dashboard and the client sees it in the same chat.</p></details>
-  <details><summary>Can I set how it talks?</summary><p>Yes. You choose the tone, languages, what to ask the client, when to hand over to you, and your own rules such as commission or areas you don’t cover.</p></details>
-  <details><summary>What about WhatsApp and Viber?</summary><p>We start with Telegram because it works right away with no approvals. WhatsApp is next, then Viber.</p></details>
-  <details><summary>Where is my clients’ data stored?</summary><p>In the EU (Frankfurt). Only you can see it. You can download it or delete your account at any time.</p></details>
-  <details><summary>How much does it cost?</summary><p>Nothing right now. During early access everything is free, with no card. Before we introduce subscriptions we will write to you at least 30 days ahead, and the first brokers keep a 30% discount for life. Future prices are on the page <a href="/en/ceni/">Pricing</a>.</p></details>
- </div>
-</div></section>
-
-<section class="final"><div class="w">
- <h2>The next 11 pm enquiry will get an answer</h2>
- <p>Set up the secretary in five minutes and see your first booked viewing this week.</p>
- <div class="ctas" style="justify-content:center"><a class="btn pri" href="/login/?lang=en">Get early access</a><a class="btn sec" href="/app/?demo&amp;lang=en" data-demo="" style="color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)">See the demo</a></div>
-</div></section>
-
-<footer><div class="w">
- <a class="logo" href="/en/" style="font-size:16px"><i style="width:26px;height:26px;border-radius:8px"><svg width="21" height="21" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"></path><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"></path></svg></i>Ogledko<em>Pro</em></a>
- <span>AI secretary and CRM for real estate brokers · Made in Bulgaria</span>
- <span><a href="/en/ceni/">Pricing</a> · <a href="/blog/">Guide</a> · <a href="/login/?lang=en">Sign in</a> · <a href="/app/?demo&amp;lang=en" data-demo="">Demo</a></span>
-</div></footer>
-
-
-<div class="mcta" aria-hidden="true"><a class="btn pri" href="/login/?lang=en" tabindex="-1">Start free</a><span>No card · 1 minute</span></div>
-<dialog id="demoDlg" class="dlg">
- <form method="dialog"><button class="x" aria-label="Close">×</button></form>
- <div class="dlg-ic" aria-hidden="true"><svg viewBox="0 0 64 64" width="34" height="34" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"></path><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"></path></svg></div>
- <h3>Try Ogledko with your own listings</h3>
- <p>Sign-up takes a minute. During early access everything is included, free and with no card, and you see how the secretary answers your clients.</p>
- <ul><li>Email only, no password</li><li>No card</li><li>30% discount for life for the first brokers</li></ul>
- <a class="btn pri" href="/login/?lang=en">Sign up free</a>
- <a class="dlg-alt" href="/app/?demo&amp;lang=en">Just browse the demo with sample data</a>
-</dialog>
-
-<script src="/assets/landing-fx.js?v=13" defer=""></script>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="/assets/slug.js?v=1"></script>
 <script>
-// Рада / Радо on the landing page: a consultant for brokers who are deciding whether to try Огледко (no account data).
-window.OGAPP={public:true,
- get prof(){let h=null;try{h=localStorage.getItem('og-helper-persona')}catch(_){}return {helper:h==='m'?'m':'f'}},
- async setHelper(k){try{localStorage.setItem('og-helper-persona',k)}catch(_){}},
- async ensureData(){},ctx(){return {}},toast(){},
- async fnCall(body){let v='';try{v=localStorage.getItem('og-hv')||'';if(!v){v=Math.random().toString(36).slice(2,14);localStorage.setItem('og-hv',v)}}catch(_){}
-  const r=await fetch('https://grjsklkpunjvkdkelkpl.supabase.co/functions/v1/telegram?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({act:'guide',msgs:body.msgs,lang:body.lang,persona:body.persona,v})});
-  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}};
+// Огледко: portal for buyers and tenants on the main page ogledko.app (/ru/, /en/ are the same page with a fixed language). Data: public listings brokers put on the portal (function telegram ?portal=1).
+// Rада turns a request in plain words into filters (act portal_ask). A property opens the live page /p/<token>/?src=portal,
+// so viewings and chats land in the broker's cabinet marked as coming from the portal.
+const FN='https://grjsklkpunjvkdkelkpl.supabase.co/functions/v1/telegram';
+const T={
+ bg:{brk:'Аз съм брокер',beta:'Порталът се отваря: брокери и собственици във Варна и Бургас добавят имоти.',own:'За собственици',pro:'За брокери',how:'Как работи',howS:[['Пишете с думи','Рада разбира търсенето на български, руски или английски и задава едно-две уточнения.'],['Цена с всички разходи','Към цената веднага са добавени данък, нотариус и превод. Виждате дали чужденец може да купи.'],['Запишете оглед','Изберете свободен час на брокера, може и по видео, ако сте в чужбина.']],soonC:'скоро',wB:'Брокер ли сте?',wBs:'ИИ секретар, CRM и огледи. Имотите ви влизат в този портал без такса за обява.',wBa:'Вижте Огледко Pro →',wO:'Продавате или отдавате сами?',wOs:'Публикувайте имота си и намерете купувач или наемател сами.',wOa:'За собственици →',rqT:'Порталът тепърва се отваря',rqS:c=>`Оставете запитване и Рада ще го предаде на брокерите${c?' във '+c:''}. Подходящи варианти ще дойдат в избрания месинджър.`,rqT2:'Не намерихте точно това?',rqS2:c=>`Оставете запитване и брокерите${c?' във '+c:''} ще ви изпратят още варианти.`,rqName:'Вашето име',rqPh:{whatsapp:'Номер в WhatsApp, напр. +359…',telegram:'Telegram: @име или номер',viber:'Номер във Viber',email:'Имейл'},rqGo:'Получи подборка',rqNote:'Контактът виждат само брокерите, които поемат запитването (до трима). Без спам.',rqErr:'Попълнете име и контакт.',rqErrC:'Проверете контакта.',rqBusy:'Опитайте отново след малко.',rqOk:'Готово! Запитването е изпратено. Брокерите ще ви пишат в избрания месинджър.',seeAll:'Всички градове',foot:'Огледко — имоти в България',tag:'Имоти в България за чужденци',h1:'Опишете какво жилище търсите. Ще подберем и покажем.',sub:'Имоти от брокери, на вашия език. Веднага виждате крайната цена с разходите, района и свободните часове за оглед.',buy:'Купувам',rent:'Наемам',ph:'Например: двустаен във Варна до €90 000, близо до морето',go:'Търси',sug:['Студио до морето до €60 000','Къща край Варна с двор','Апартамент в Бургас за отдаване през лятото','Апартамент в Банско'],cities:'Градове',n:n=>`${n} ${n===1?'имот':'имота'}`,why:[['€','Без изненади','Цена + данък, нотариус, превод: една сума.'],['◇','Районът на картата','Колко до морето, училище, магазин. Без точния адрес до огледа.'],['Я','На вашия език','Описание, чат и документи на руски, английски, български.'],['✓','Само актуални','Брокерът потвърждава имота поне веднъж на 30 дни.']],found:n=>`${n} ${n===1?'имот':'имота'}`,sort:'Подреди',s_fit:'най-подходящи',s_cheap:'по-евтини',s_new:'нови',filters:'Филтри',fit:p=>`${p}% съвпадение`,withc:'≈ {x} с разходите',none:'Няма имоти по тези условия. Махнете някое условие или опишете търсенето иначе.',noneAll:'Все още добавяме имоти.',think:'Мисля…',ask2:'Уточнете или опишете иначе…',all:'Всички',f_deal:'Сделка',f_city:'Град',f_rooms:'Стаи от',f_pmax:'Цена до, €',f_sea:'До морето, м',any:'без значение',photos:n=>`${n} снимки`,mapn:'Точките показват района, не точния адрес',rooms:n=>n===1?'Студио':n+'-стаен',sea:m=>`Море ${m<1000?m+' м':(m/1000).toFixed(1).replace('.',',')+' км'}`,m2:'м²',fl:'ет.',per:'/мес.',onreq:'Цена при запитване',home:'Начало',soonT:'Скоро: търсене на имоти в България на вашия език',soonS:'Подготвяме портала. Брокерите вече добавят имоти.',soonB:'Аз съм брокер',chipRooms:n=>`${n}+ стаи`,chipMax:x=>`до ${x}`,chipSea:m=>`до морето ≤ ${m} м`,furn:'обзаведен',start:'Започнете с описание на това, което търсите.'},
+ ru:{brk:'Я брокер',beta:'Портал открывается: брокеры и собственники Варны и Бургаса добавляют объекты.',own:'Собственникам',pro:'Для брокеров',how:'Как это работает',howS:[['Напишите своими словами','Рада поймёт запрос на русском, английском или болгарском и задаст пару уточнений.'],['Смотрите с полной ценой','К цене сразу добавлены налог, нотариус и перевод. Видно, можно ли купить иностранцу.'],['Запишитесь на показ','Выберите свободное время брокера, можно и по видео, если вы за границей.']],soonC:'скоро',wB:'Вы брокер?',wBs:'ИИ-секретарь, CRM и показы. Ваши объекты попадут на этот портал без платы за размещение.',wBa:'Узнать про Огледко Pro →',wO:'Продаёте или сдаёте сами?',wOs:'Разместите объект и найдите покупателя или жильца сами.',wOa:'Для собственников →',rqT:'Портал только открывается',rqS:c=>`Оставьте запрос, и Рада передаст его брокерам${c?' ('+c+')':''}. Подходящие варианты придут в выбранный мессенджер.`,rqT2:'Не нашли то, что нужно?',rqS2:c=>`Оставьте запрос, и брокеры${c?' ('+c+')':''} пришлют ещё варианты.`,rqName:'Ваше имя',rqPh:{whatsapp:'Номер WhatsApp, например +7… или +359…',telegram:'Telegram: @ник или номер',viber:'Номер Viber',email:'Email'},rqGo:'Получить подборку',rqNote:'Контакт видят только брокеры, которые возьмут запрос (не больше трёх). Без спама.',rqErr:'Укажите имя и контакт.',rqErrC:'Проверьте контакт.',rqBusy:'Попробуйте ещё раз чуть позже.',rqOk:'Готово! Запрос отправлен. Брокеры напишут вам в выбранный мессенджер.',seeAll:'Все города',foot:'Огледко — недвижимость в Болгарии',tag:'Недвижимость в Болгарии для иностранцев',h1:'Опишите, какое жильё ищете. Подберём и покажем.',sub:'Объекты от брокеров, на вашем языке. Сразу видно итоговую цену с расходами, район и свободное время для показа.',buy:'Купить',rent:'Снять',ph:'Например: двушка в Варне до €90 000, до моря пешком',go:'Найти',sug:['Студия у моря до €60 000','Дом у Варны с участком','Квартира в Бургасе для сдачи летом','Апартамент в Банско'],cities:'Города',n:n=>`${n} ${pl(n,'объект','объекта','объектов')}`,why:[['€','Итог без сюрпризов','Цена + налог, нотариус, перевод: одна сумма.'],['◇','Район на карте','Сколько до моря, школы, магазина. Без точного адреса до показа.'],['Я','На вашем языке','Описание, чат и документы на русском, английском, болгарском.'],['✓','Только актуальное','Брокер подтверждает объект минимум раз в 30 дней.']],found:n=>`${n} ${pl(n,'объект','объекта','объектов')}`,sort:'Сортировка',s_fit:'подходит лучше всего',s_cheap:'дешевле',s_new:'новые',filters:'Фильтры',fit:p=>`${p}% подходит`,withc:'≈ {x} с расходами',none:'По этим условиям ничего нет. Уберите одно из условий или опишите поиск иначе.',noneAll:'Объекты ещё добавляются.',think:'Думаю…',ask2:'Уточните или опишите иначе…',all:'Все',f_deal:'Сделка',f_city:'Город',f_rooms:'Комнат от',f_pmax:'Цена до, €',f_sea:'До моря, м',any:'не важно',photos:n=>`${n} фото`,mapn:'Точки — район, не точный адрес',rooms:n=>n===1?'Студия':n+'-комнатная',sea:m=>`Море ${m<1000?m+' м':(m/1000).toFixed(1).replace('.',',')+' км'}`,m2:'м²',fl:'эт.',per:'/мес.',onreq:'Цена по запросу',home:'Главная',soonT:'Скоро: поиск жилья в Болгарии на вашем языке',soonS:'Готовим портал. Брокеры уже добавляют объекты.',soonB:'Я брокер',chipRooms:n=>`от ${n} комн.`,chipMax:x=>`до ${x}`,chipSea:m=>`до моря ≤ ${m} м`,furn:'с мебелью',start:'Начните с описания того, что ищете.'},
+ en:{brk:'I am an agent',beta:'The portal is opening: agents and owners in Varna and Burgas are adding homes.',own:'For owners',pro:'For agents',how:'How it works',howS:[['Describe it in your words','Rada understands English, Russian or Bulgarian and asks one or two follow-up questions.'],['See the full price','Tax, notary and translation are added to the price. You see whether a foreigner can buy.'],['Book a viewing','Pick a free time of the agent, by video too if you are abroad.']],soonC:'soon',wB:'Are you an agent?',wBs:'AI secretary, CRM and viewings. Your listings go on this portal with no listing fee.',wBa:'About Ogledko Pro →',wO:'Selling or renting out yourself?',wOs:'List your home and find a buyer or tenant yourself.',wOa:'For owners →',rqT:'The portal is just opening',rqS:c=>`Leave a request and Rada will pass it to agents${c?' in '+c:''}. Matching homes will come to the messenger you choose.`,rqT2:'Not quite what you need?',rqS2:c=>`Leave a request and agents${c?' in '+c:''} will send you more options.`,rqName:'Your name',rqPh:{whatsapp:'WhatsApp number, e.g. +44… or +359…',telegram:'Telegram: @username or number',viber:'Viber number',email:'Email'},rqGo:'Get a selection',rqNote:'Only agents who take your request (up to three) see your contact. No spam.',rqErr:'Enter your name and contact.',rqErrC:'Please check the contact.',rqBusy:'Please try again in a moment.',rqOk:'Done! Your request is sent. Agents will message you in the messenger you chose.',seeAll:'All cities',foot:'Ogledko — homes in Bulgaria',tag:'Homes in Bulgaria for buyers from abroad',h1:'Describe the home you want. We will find and show it.',sub:'Listings from local agents, in your language. See the total price with buying costs, the area and free viewing times right away.',buy:'Buy',rent:'Rent',ph:'For example: 2-bedroom in Varna under €90,000, walk to the sea',go:'Search',sug:['Studio by the sea under €60,000','House near Varna with a garden','Flat in Burgas to rent out in summer','Apartment in Bansko'],cities:'Cities',n:n=>`${n} ${n===1?'home':'homes'}`,why:[['€','No surprises','Price + tax, notary, translation: one total.'],['◇','The area on a map','How far the sea, school, shop are. No exact address before the viewing.'],['A','In your language','Description, chat and documents in English, Russian, Bulgarian.'],['✓','Only current','Agents confirm each listing at least every 30 days.']],found:n=>`${n} ${n===1?'home':'homes'}`,sort:'Sort',s_fit:'best match',s_cheap:'cheapest',s_new:'newest',filters:'Filters',fit:p=>`${p}% match`,withc:'≈ {x} with costs',none:'Nothing matches. Remove a condition or describe it differently.',noneAll:'Listings are still being added.',think:'Thinking…',ask2:'Refine or describe differently…',all:'All',f_deal:'Deal',f_city:'City',f_rooms:'Rooms from',f_pmax:'Max price, €',f_sea:'To the sea, m',any:'any',photos:n=>`${n} photos`,mapn:'Pins show the area, not the exact address',rooms:n=>n===1?'Studio':n+'-room flat',sea:m=>`Sea ${m<1000?m+' m':(m/1000).toFixed(1)+' km'}`,m2:'m²',fl:'fl.',per:'/mo',onreq:'Price on request',home:'Home',soonT:'Coming soon: find a home in Bulgaria in your language',soonS:'We are preparing the portal. Agents are adding listings.',soonB:'I am an agent',chipRooms:n=>`${n}+ rooms`,chipMax:x=>`under ${x}`,chipSea:m=>`sea ≤ ${m} m`,furn:'furnished',start:'Start by describing what you are looking for.'}
+};
+function pl(n,a,b,c){const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c}
+const CITY={ 'Варна':{ru:'Варна',en:'Varna'},'Бургас':{ru:'Бургас',en:'Burgas'},'София':{ru:'София',en:'Sofia'},'Пловдив':{ru:'Пловдив',en:'Plovdiv'},'Созопол':{ru:'Созопол',en:'Sozopol'},'Несебър':{ru:'Несебр',en:'Nessebar'},'Банско':{ru:'Банско',en:'Bansko'},'Балчик':{ru:'Балчик',en:'Balchik'},'Поморие':{ru:'Поморие',en:'Pomorie'},'Слънчев бряг':{ru:'Солнечный Берег',en:'Sunny Beach'},'Свети Влас':{ru:'Святой Влас',en:'Sveti Vlas'},'Царево':{ru:'Царево',en:'Tsarevo'},'Приморско':{ru:'Приморско',en:'Primorsko'},'Обзор':{ru:'Обзор',en:'Obzor'},'Каварна':{ru:'Каварна',en:'Kavarna'}};
+const TYPE={ru:{'Апартамент':'Квартира','Къща':'Дом','Мезонет':'Мезонет','Студио':'Студия','Парцел':'Участок','Офис':'Офис','Магазин':'Магазин','Гараж':'Гараж'},en:{'Апартамент':'Apartment','Къща':'House','Мезонет':'Maisonette','Студио':'Studio','Парцел':'Plot','Офис':'Office','Магазин':'Shop','Гараж':'Garage'}};
+const LOC={bg:'bg-BG',ru:'ru-RU',en:'en-GB'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const qs=new URLSearchParams(location.search);
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(_){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}}};
+const ss={get:k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch(_){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
+const ck=(document.cookie.match(/(?:^|; )og_lang=([a-z]{2})/)||[])[1];
+// Language: fixed by the page (/ru/, /en/ via OG_FORCE_LANG), otherwise ?l=, the og_lang cookie, the browser (Sofia time zone stays Bulgarian)
+let lg=(window.OG_FORCE_LANG||qs.get('l')||'').toLowerCase();
+const LANG_URL={bg:'/',ru:'/ru/',en:'/en/'};
+// "/" is Bulgarian; ru/en browsers and the og_lang cookie are sent to /ru/ or /en/ by vercel.json (bots are not).
+// A browser with none of bg/ru/en outside Bulgaria goes to /en/ here, like the Pro landing.
+if(!T[lg]){lg='bg';try{const l=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];
+ if(!ck&&!l.some(x=>/^(bg|ru|en)/i.test(x))&&Intl.DateTimeFormat().resolvedOptions().timeZone!=='Europe/Sofia')location.replace('/en/'+location.search+location.hash)}catch(_){}}
+const t=k=>T[lg][k];
+let vis=ls.get('og-v');if(!vis){vis=Math.random().toString(36).slice(2,12);ls.set('og-v',vis)}
+const S=Object.assign({view:'home',deal:'Продажба',q:'',f:{},sort:'fit',ai:null,busy:false,fopen:false},ss.get('og-portal-s')||{});
+const RQ={ch:'whatsapp',name:'',contact:'',busy:false,done:false,err:''};
+let ALL=null,map=null,layer=null,hot=null;
+const save=()=>ss.set('og-portal-s',{view:S.view,deal:S.deal,q:S.q,f:S.f,sort:S.sort,ai:S.ai});
+const cityName=c=>lg==='bg'?c:(CITY[c]&&CITY[c][lg])||c;
+const eur=n=>'€'+Math.round(n).toLocaleString(LOC[lg]).replace(/ | /g,' ');
+const kEur=n=>n>=1000?'€'+(Math.round(n/100)/10).toLocaleString(LOC[lg])+'k':'€'+n;
+const total=p=>p.deal==='Продажба'&&p.price?p.price*1.025+Math.max(600,p.price*.01)+300:null;
+const ttl=p=>(p.type==='Апартамент'&&p.rooms?t('rooms')(p.rooms):lg==='bg'?p.type:(TYPE[lg][p.type]||p.type))+(p.district?', '+p.district:'');
+const priceTxt=p=>p.price!=null?eur(p.price)+(p.deal==='Наем'?t('per'):''):t('onreq');
+
+function hdr(){const L=lg==='bg'?'':lg+'/';return `<div class="hd"><a class="logo" href="${LANG_URL[lg]}" data-home><img src="/assets/icons/icon.svg" alt="">Огледко</a><nav><a href="${LANG_URL[lg]}#kak" data-how>${esc(t('how'))}</a></nav><div class="sp"></div><a class="br" href="/owner/${lg==='bg'?'':'?lang='+lg}">${esc(t('own'))}</a><a class="pro" href="/pro/${L}"><span>${esc(t('pro'))}</span><em>Pro</em></a><select class="lsel" id="lsel" aria-label="Language">${['bg','ru','en'].map(k=>`<option value="${k}" ${k===lg?'selected':''}>${k.toUpperCase()}</option>`).join('')}</select></div>`}
+
+
+function cities(){const m=new Map();for(const p of ALL||[]){if(p.deal!==S.deal||!p.city)continue;const c=m.get(p.city)||{n:0,ph:null};c.n++;if(!c.ph&&p.photo)c.ph=p.photo;m.set(p.city,c)}return [...m.entries()].sort((a,b)=>b[1].n-a[1].n)}
+
+function home(){
+ const heroPh=(ALL||[]).find(p=>p.photo)?.photo||'https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-2.jpg';
+ const cs=cities();
+ return hdr()+`<div class="beta">${esc(t('beta'))}</div><div class="hero" style="background-image:url('${esc(heroPh)}')">
+ <span class="tag">${esc(t('tag'))}</span><h1>${esc(t('h1'))}</h1><p>${esc(t('sub'))}</p>
+ <div class="seg">${[['Продажба','buy'],['Наем','rent']].map(([d,k])=>`<button data-deal="${d}" class="${S.deal===d?'on':''}">${esc(t(k))}</button>`).join('')}</div>
+ <form class="ask" id="askf"><div class="av">Р</div><input id="q" autocomplete="off" placeholder="${esc(t('ph'))}" value="${esc(S.q)}"><button ${S.busy?'disabled':''}>${esc(S.busy?t('think'):t('go'))}</button></form>
+ <div class="sug">${t('sug').map(x=>`<button data-sug="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>
+ <div class="wrap"><h2>${esc(t('cities'))}</h2><div class="cities">${(cs.length?cs:DEF_CITIES.map(c=>[c,{n:0,ph:null}])).map(([c,v],i)=>`<button class="city" data-city="${esc(c)}" style="background-image:url('${esc(v.ph||PH+((i%4)+1)+'.jpg')}')"><div><b>${esc(cityName(c))}</b><small class="${v.n?'':'s'}">${esc(v.n?t('n')(v.n):t('soonC'))}</small></div></button>`).join('')}</div>
+ <h2 id="kak">${esc(t('how'))}</h2><div class="how">${t('howS').map(([b,x],i)=>`<div><i>${i+1}</i><b>${esc(b)}</b><span>${esc(x)}</span></div>`).join('')}</div>
+ <div class="who"><div><span class="tag">Огледко Pro</span><b>${esc(t('wB'))}</b><p>${esc(t('wBs'))}</p><a href="/pro/${lg==='bg'?'':lg+'/'}">${esc(t('wBa'))}</a></div><div class="o"><span class="tag w">Owner</span><b>${esc(t('wO'))}</b><p>${esc(t('wOs'))}</p><a href="/owner/${lg==='bg'?'':'?lang='+lg}">${esc(t('wOa'))}</a></div></div></div>
+ ${foot()}`}
+const DEF_CITIES=['Варна','Бургас','Слънчев бряг','София'];
+function foot(){return `<div class="foot">${esc(t('foot'))} · <a href="/pro/${lg==='bg'?'':lg+'/'}">Огледко Pro</a><a href="/owner/">Огледко Owner</a><a href="/blog/">Наръчник</a></div>`}
+
+// how well a listing fits the filters: 100 minus penalties; listings that break a hard limit are dropped
+function score(p,f){let s=100;
+ if(f.deal&&p.deal!==f.deal)return -1;
+ if(f.city&&p.city!==f.city)return -1;
+ if(f.type&&p.type!==f.type&&!(f.type==='Студио'&&p.rooms===1))return -1;
+ if(f.price_max&&p.price!=null&&p.price>f.price_max*1.05)return -1;
+ if(f.price_max&&p.price>f.price_max)s-=10;
+ if(f.price_min&&p.price!=null&&p.price<f.price_min*.9)return -1;
+ if(f.rooms_min&&p.rooms!=null&&p.rooms<f.rooms_min)return -1;
+ if(f.rooms_max&&p.rooms!=null&&p.rooms>f.rooms_max)s-=15;
+ if(f.area_min&&p.area!=null&&p.area<f.area_min)s-=Math.min(30,(f.area_min-p.area)*2);
+ if(f.sea_max){if(p.sea==null)s-=20;else if(p.sea>f.sea_max*2)return -1;else if(p.sea>f.sea_max)s-=15}
+ if(f.district&&p.district&&!p.district.toLowerCase().includes(String(f.district).toLowerCase()))s-=20;
+ if(f.furnished&&p.furn!=='Обзаведен')s-=p.furn==='Частично обзаведен'?6:12;
+ for(const x of f.features||[])if(!(p.feat||[]).includes(x))s-=8;
+ if(!p.photo)s-=10;
+ return Math.max(40,s)}
+function results(){const f={deal:S.deal,...S.f};let r=(ALL||[]).map(p=>({p,s:score(p,f)})).filter(x=>x.s>=0);
+ if(S.sort==='cheap')r.sort((a,b)=>(a.p.price??1e12)-(b.p.price??1e12));else if(S.sort==='new')r.sort((a,b)=>Date.parse(b.p.at||0)-Date.parse(a.p.at||0));else r.sort((a,b)=>b.s-a.s||(b.p.up||0)-(a.p.up||0)||(a.p.price??0)-(b.p.price??0));
+ return r}
+function chips(){const f=S.f,c=[];
+ if(f.city)c.push(['city',cityName(f.city)]);if(f.district)c.push(['district',f.district]);
+ if(f.type)c.push(['type',lg==='bg'?f.type:(TYPE[lg][f.type]||f.type)]);
+ if(f.rooms_min)c.push(['rooms_min',t('chipRooms')(f.rooms_min)]);if(f.price_max)c.push(['price_max',t('chipMax')(eur(f.price_max))]);
+ if(f.sea_max)c.push(['sea_max',t('chipSea')(f.sea_max)]);if(f.furnished)c.push(['furnished',t('furn')]);
+ for(const x of f.features||[])c.push(['feat:'+x,x]);
+ return c}
+function list(){
+ const r=results(),cs=cities().map(x=>x[0]);
+ const f=S.f;
+ return hdr()+`<div class="beta">${esc(t('beta'))}</div><div class="res"><div class="list">
+ <div class="rada"><div class="av">Р</div><div style="flex:1">
+  <p>${S.ai&&S.ai.summary?esc(S.ai.summary):esc(t('start'))}${S.ai&&S.ai.question?' <b>'+esc(S.ai.question)+'</b>':''}</p>
+  <div class="chips">${chips().map(([k,v])=>`<button class="ch on" data-rm="${esc(k)}">${esc(v)} ×</button>`).join('')}</div>
+  <form id="askf"><input id="q" autocomplete="off" placeholder="${esc(t('ask2'))}" value="${S.busy?esc(S.q):''}"><button ${S.busy?'disabled':''}>${esc(S.busy?t('think'):t('go'))}</button></form></div></div>
+ <div class="tools"><span><b>${esc(t('found')(r.length))}</b>${f.city?' · '+esc(cityName(f.city)):''}</span><label>${esc(t('sort'))}: <select id="sort">${['fit','cheap','new'].map(k=>`<option value="${k}" ${S.sort===k?'selected':''}>${esc(t('s_'+k))}</option>`).join('')}</select></label><button class="flt" data-flt>${esc(t('filters'))}</button></div>
+ <div class="fpanel ${S.fopen?'on':''}">
+  <label>${esc(t('f_deal'))}<select data-f="deal_"><option value="Продажба" ${S.deal==='Продажба'?'selected':''}>${esc(t('buy'))}</option><option value="Наем" ${S.deal==='Наем'?'selected':''}>${esc(t('rent'))}</option></select></label>
+  <label>${esc(t('f_city'))}<select data-f="city"><option value="">${esc(t('all'))}</option>${cs.map(c=>`<option value="${esc(c)}" ${f.city===c?'selected':''}>${esc(cityName(c))}</option>`).join('')}</select></label>
+  <label>${esc(t('f_rooms'))}<select data-f="rooms_min"><option value="">${esc(t('any'))}</option>${[1,2,3,4].map(n=>`<option ${f.rooms_min==n?'selected':''}>${n}</option>`).join('')}</select></label>
+  <label>${esc(t('f_pmax'))}<input data-f="price_max" inputmode="numeric" value="${f.price_max||''}"></label>
+  <label>${esc(t('f_sea'))}<input data-f="sea_max" inputmode="numeric" value="${f.sea_max||''}"></label></div>
+ ${r.length?r.map(({p,s})=>card(p,s)).join(''):''}${r.length<3?reqForm(r.length):''}
+ </div><div class="mapbox"><div id="map"></div><span class="mapnote">${esc(t('mapn'))}</span></div></div>`}
+function reqForm(n){const c=S.f.city?cityName(S.f.city):'';
+ if(RQ.done)return `<div class="req done"><h4>${esc(t('rqOk'))}</h4></div>`;
+ return `<form class="req" id="reqf"><h4>${esc(n?t('rqT2'):t('rqT'))}</h4><p>${esc((n?t('rqS2'):t('rqS'))(c))}</p>
+ <input id="rqn" autocomplete="name" placeholder="${esc(t('rqName'))}" value="${esc(RQ.name)}">
+ <div class="chn">${[['whatsapp','WhatsApp'],['telegram','Telegram'],['viber','Viber'],['email','Email']].map(([k,v])=>`<button type="button" data-ch="${k}" class="${RQ.ch===k?'on':''}">${v}</button>`).join('')}</div>
+ <input id="rqc" ${RQ.ch==='email'?'type="email" autocomplete="email"':'inputmode="tel" autocomplete="tel"'} placeholder="${esc(t('rqPh')[RQ.ch])}" value="${esc(RQ.contact)}">
+ ${RQ.err?`<div class="err">${esc(RQ.err)}</div>`:''}<button class="go" ${RQ.busy?'disabled':''}>${esc(RQ.busy?t('think'):t('rqGo'))}</button><div class="small">${esc(t('rqNote'))}</div></form>`}
+async function sendReq(){RQ.name=(document.getElementById('rqn')||{}).value?.trim()||'';RQ.contact=(document.getElementById('rqc')||{}).value?.trim()||'';
+ if(!RQ.name||RQ.contact.length<3){RQ.err=t('rqErr');render();return}
+ RQ.busy=true;RQ.err='';render();
+ try{const r=await fetch(FN+'?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({act:'portal_request',name:RQ.name,channel:RQ.ch,contact:RQ.contact,deal:S.deal,f:S.f,q:S.q,summary:S.ai&&S.ai.summary||'',lang:lg,v:vis})});const j=await r.json();
+  if(j&&j.ok)RQ.done=true;else RQ.err=j&&j.error==='contact'?t('rqErrC'):j&&j.error==='fields'?t('rqErr'):t('rqBusy')}
+ catch(_){RQ.err=t('rqBusy')}
+ RQ.busy=false;render()}
+function card(p,s){const tot=total(p),b=p.b||{};
+ const fx=[p.area?p.area+' '+t('m2'):'',p.floor?p.floor+' '+t('fl'):'',p.sea!=null?t('sea')(p.sea):'',p.furn==='Обзаведен'?t('furn'):''].filter(Boolean);
+ const ini=(b.name||'?').split(/\s+/).map(x=>x[0]).slice(0,2).join('');
+ return `<a class="it ${hot===p.t?'hot':''}" data-t="${esc(p.t)}" href="${esc(OG_SLUG.prop(p,lg==='bg'?'':lg))}?${lg==='bg'?'l=bg&':''}src=portal"><div class="im" style="${p.photo?`background-image:url('${esc(p.photo)}')`:''}">${p.nph?`<span class="m">${esc(t('photos')(p.nph))}</span>`:''}</div><div class="tx">
+ <div class="pr">${esc(priceTxt(p))}${tot?`<small>${esc(t('withc').replace('{x}',eur(tot)))}</small>`:''}</div><div class="tt">${esc(ttl(p))}</div><div class="loc">${esc([cityName(p.city),p.district].filter(Boolean).join(' · '))}</div>
+ ${fx.length?`<div class="fx">${fx.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
+ <div class="ft"><span class="bk"><i style="${b.photo?`background-image:url('${esc(b.photo)}')`:''}">${b.photo?'':esc(ini)}</i><span>${esc(b.owner?b.name+' · '+({bg:'от собственика',ru:'от собственника',en:'direct from owner'}[lg]||'от собственика'):[b.name,b.agency].filter(Boolean).join(' · '))}</span></span>${Object.keys(S.f).length?`<span class="match">${esc(t('fit')(s))}</span>`:''}</div></div></a>`}
+
+function drawMap(){const el=document.getElementById('map');if(!el||!window.L)return;
+ if(map){map.remove();map=null}
+ map=L.map(el,{scrollWheelZoom:true,zoomControl:true});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
+ const pts=results().map(x=>x.p).filter(p=>p.loc);const ll=[];
+ for(const p of pts){const m=L.marker([p.loc.lat,p.loc.lng],{icon:L.divIcon({className:'',html:`<span class="pin ${hot===p.t?'on':''}" data-pin="${esc(p.t)}">${p.price?esc(kEur(p.price)):'•'}</span>`,iconSize:[0,0]})}).addTo(map);m.on('click',()=>{if(p.t!=='demo')location.href=OG_SLUG.prop(p,lg==='bg'?'':lg)+(lg==='bg'?'?l=bg&':'?')+'src=portal'});ll.push([p.loc.lat,p.loc.lng])}
+ if(ll.length)map.fitBounds(ll,{padding:[40,40],maxZoom:14});else map.setView([42.7,25.3],7)}
+
+function render(){document.documentElement.lang=lg;if(S.view==='list')document.title=t('found')(results().length)+' · Огледко';else if(window.OG_TITLE0)document.title=OG_TITLE0;
+ document.getElementById('app').innerHTML=S.view==='list'?list():home();
+ if(S.view==='list')drawMap();save()}
+
+async function ask(q){q=q.trim();if(!q||S.busy)return;S.busy=true;S.q=q;render();
+ const cs=cities().map(x=>x[0]);
+ try{const r=await fetch(FN+'?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({act:'portal_ask',q,lang:lg,v:vis,f:S.view==='list'?{deal:S.deal,...S.f}:{},cities:cs})});const j=await r.json();
+  if(j&&!j.error){if(j.deal)S.deal=j.deal;const f={};for(const k of ['city','district','type','rooms_min','rooms_max','price_min','price_max','area_min','sea_max','furnished'])if(j[k]!=null&&j[k]!==''&&j[k]!==false)f[k]=j[k];if((j.features||[]).length)f.features=j.features;S.f=f;S.ai={summary:j.summary,question:j.question}}
+  else{S.f=localParse(q);S.ai=null}}
+ catch(_){S.f=localParse(q);S.ai=null}
+ S.busy=false;S.view='list';render();scrollTo(0,0)}
+// fallback when the AI is busy: numbers, rooms and city names in any of the three languages
+function localParse(q){const s=q.toLowerCase(),f={};
+ for(const m of s.matchAll(/(\d[\d\s.,]*\d|\d)\s*(k|к|тыс|хил)?(?![a-zа-я])/g)){let n=+m[1].replace(/[\s.,]/g,'');if(m[2]&&n<5000)n*=1000;if(n>=5000&&(!f.price_max||n>f.price_max))f.price_max=n}
+ const r=s.match(/(\d)\s*-?\s*(комн|стаен|room|bed|спал)/);if(r)f.rooms_min=+r[1];
+ if(/двуш|двустаен|two.?room|1.?bed/.test(s))f.rooms_min=2;if(/треш|трёш|тристаен|three.?room|2.?bed/.test(s))f.rooms_min=3;if(/студи|studio/.test(s))f.type='Студио';
+ if(/мор|sea|beach|плаж/.test(s))f.sea_max=1000;
+ const al={'варн':'Варна',varna:'Варна','бургас':'Бургас',burgas:'Бургас','софи':'София',sofia:'София','созопол':'Созопол',sozopol:'Созопол','несеб':'Несебър',nesseb:'Несебър','банско':'Банско',bansko:'Банско','пловдив':'Пловдив',plovdiv:'Пловдив'};
+ for(const k in al)if(s.includes(k)){f.city=al[k];break}
+ return f}
+
+document.addEventListener('submit',e=>{if(e.target.id==='askf'){e.preventDefault();ask(document.getElementById('q').value)}if(e.target.id==='reqf'){e.preventDefault();sendReq()}});
+document.addEventListener('input',e=>{if(e.target.id==='rqn')RQ.name=e.target.value;if(e.target.id==='rqc')RQ.contact=e.target.value});
+document.addEventListener('click',e=>{const x=e.target.closest('[data-deal],[data-sug],[data-city],[data-rm],[data-flt],[data-home],[data-ch],[data-how]');if(!x)return;
+ if(x.dataset.ch){RQ.ch=x.dataset.ch;RQ.err='';render();const c=document.getElementById('rqc');c&&c.focus();return}
+ if(x.dataset.how!==undefined){if(S.view!=='home'){e.preventDefault();S.view='home';render();setTimeout(()=>document.getElementById('kak')?.scrollIntoView(),0)}return}
+ if(x.dataset.home!==undefined){e.preventDefault();S.view='home';S.f={};S.ai=null;S.q='';render();return}
+ if(x.dataset.deal){S.deal=x.dataset.deal;render();return}
+ if(x.dataset.sug){ask(x.dataset.sug);return}
+ if(x.dataset.city){S.f={city:x.dataset.city};S.ai=null;S.view='list';render();scrollTo(0,0);return}
+ if(x.dataset.rm){const k=x.dataset.rm;if(k.startsWith('feat:'))S.f.features=(S.f.features||[]).filter(v=>v!==k.slice(5));else delete S.f[k];render();return}
+ if(x.dataset.flt!==undefined){S.fopen=!S.fopen;render();return}});
+document.addEventListener('change',e=>{if(e.target.id==='lsel'){const l=e.target.value;document.cookie='og_lang='+l+';path=/;max-age=31536000;samesite=lax';try{localStorage.setItem('ogledko-lang',l)}catch(_){}S.ai=null;save();location.href=LANG_URL[l]+(qs.has('demo')?'?demo':'');return}
+ if(e.target.id==='sort'){S.sort=e.target.value;render();return}
+ const k=e.target.dataset.f;if(!k)return;const v=e.target.value.trim();
+ if(k==='deal_'){S.deal=v}else if(!v)delete S.f[k];else S.f[k]=k==='city'?v:+v.replace(/\D/g,'')||undefined;render()});
+document.addEventListener('mouseover',e=>{const a=e.target.closest('.it');const tk=a?a.dataset.t:null;if(tk===hot)return;hot=tk;document.querySelectorAll('.pin').forEach(p=>p.classList.toggle('on',p.dataset.pin===hot))});
+
+// ?demo shows sample listings (for previews and for showing brokers how it will look); nothing is real
+const PH='https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-';
+const DB={name:'Иван Петров',agency:'',photo:'',langs:['BG','RU','EN']},DM={name:'Мария Димитрова',agency:'Капитал Имоти',photo:'',langs:['BG','RU']};
+const DEMO=[
+ {t:'demo',deal:'Продажба',type:'Апартамент',rooms:2,area:68,floor:'4/6',district:'Бриз',city:'Варна',price:87000,photo:PH+'2.jpg',nph:12,loc:{lat:43.222,lng:27.958},sea:900,furn:'Обзаведен',feat:['Ново строителство'],at:'2026-12-03',b:DB},
+ {t:'demo',deal:'Продажба',type:'Апартамент',rooms:2,area:61,floor:'3/8',district:'Чайка',city:'Варна',price:79500,photo:PH+'1.jpg',nph:8,loc:{lat:43.214,lng:27.937},sea:600,furn:'Необзаведен',feat:['Паркинг'],at:'2026-12-01',b:DM},
+ {t:'demo',deal:'Продажба',type:'Апартамент',rooms:3,area:96,floor:'5/7',district:'Левски',city:'Варна',price:118000,photo:PH+'4.jpg',nph:15,loc:{lat:43.226,lng:27.905},sea:2100,furn:'Частично обзаведен',feat:['Асансьор'],at:'2026-11-28',b:DM},
+ {t:'demo',deal:'Продажба',type:'Студио',rooms:1,area:38,floor:'2/5',district:'Сарафово',city:'Бургас',price:52000,photo:PH+'3.jpg',nph:9,loc:{lat:42.561,lng:27.522},sea:300,furn:'Обзаведен',feat:['Морска гледка'],at:'2026-12-02',b:DB},
+ {t:'demo',deal:'Продажба',type:'Апартамент',rooms:2,area:74,floor:'6/9',district:'Лазур',city:'Бургас',price:92000,photo:PH+'2.jpg',nph:11,loc:{lat:42.497,lng:27.477},sea:700,furn:'Необзаведен',feat:['Асансьор','Паркинг'],at:'2026-11-30',b:DM},
+ {t:'demo',deal:'Продажба',type:'Къща',rooms:4,area:160,floor:'2',district:'Виница',city:'Варна',price:245000,photo:PH+'4.jpg',nph:20,loc:{lat:43.236,lng:28.007},sea:1500,furn:'Обзаведен',feat:['Паркинг','Морска гледка'],at:'2026-11-25',b:DB},
+ {t:'demo',deal:'Наем',type:'Апартамент',rooms:2,area:65,floor:'3/6',district:'Център',city:'Варна',price:650,photo:PH+'1.jpg',nph:7,loc:{lat:43.205,lng:27.915},sea:1200,furn:'Обзаведен',feat:[],at:'2026-12-03',b:DM},
+ {t:'demo',deal:'Продажба',type:'Апартамент',rooms:2,area:58,floor:'1/4',district:'',city:'Банско',price:64000,photo:PH+'3.jpg',nph:10,loc:{lat:41.836,lng:23.488},sea:null,furn:'Обзаведен',feat:[],at:'2026-11-29',b:DB},
+ {t:'demo',deal:'Продажба',type:'Апартамент',rooms:1,area:44,floor:'3/5',district:'',city:'Созопол',price:69000,photo:PH+'2.jpg',nph:6,loc:{lat:42.418,lng:27.696},sea:250,furn:'Обзаведен',feat:['Морска гледка'],at:'2026-12-01',b:DM},
+];
+if(qs.has('demo'))document.addEventListener('click',e=>{const a=e.target.closest('a.it');if(a&&a.dataset.t==='demo')e.preventDefault()},true);
+window.OG_TITLE0=document.title;
+if(qs.has('demo')){ALL=DEMO;render()}
+else{render();fetch(FN+'?portal=1').then(r=>r.json()).then(j=>{ALL=j.items||[];render()}).catch(()=>{ALL=[];render()})}
 </script>
-<link rel="stylesheet" href="/assets/og-stitch.css?v=1">
-<script src="/assets/og-icons.js?v=1"></script>
-<script src="/assets/helper.js?v=8"></script>
-<script>OGH.mount()</script>
-</body></html>
+</body>
+</html>

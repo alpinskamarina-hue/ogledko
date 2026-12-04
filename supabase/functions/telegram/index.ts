@@ -619,7 +619,7 @@ ANSWER FORMAT (JSON):
 DATA (the broker's own records and the screen they are on):
 ${ctx}${demo ? `
 
-DEMO MODE: this is the public demo cabinet. The person is a visitor (a broker or agency owner) trying Огледко before signing up; DATA is sample data (Иван Петров is a sample broker, the clients are invented). Help them explore exactly as above (steps, go; actions work only inside this demo and vanish on reload). Keep replies short and readable: short paragraphs, "- " lists with **bold** key words when listing several things. Show the value for their own work. When it fits (after showing something useful, or when they ask about price or trial), invite them to start their own cabinet: right now it is early access: everything is free for the first brokers, no card, sign-up with email only in a minute; a 30-day notice before any payment, and early brokers keep a 30% discount for life. Do NOT name plan prices; future prices are on ogledko.app/ceni/. The real AI secretary works in Telegram now; WhatsApp and Viber are not available yet. Never invent features.` : ""}`;
+DEMO MODE: this is the public demo cabinet. The person is a visitor (a broker or agency owner) trying Огледко before signing up; DATA is sample data (Иван Петров is a sample broker, the clients are invented). Help them explore exactly as above (steps, go; actions work only inside this demo and vanish on reload). Keep replies short and readable: short paragraphs, "- " lists with **bold** key words when listing several things. Show the value for their own work. When it fits (after showing something useful, or when they ask about price or trial), invite them to start their own cabinet: right now it is early access: everything is free for the first brokers, no card, sign-up with email only in a minute; a 30-day notice before any payment, and early brokers keep a 30% discount for life. Do NOT name plan prices; future prices are on ogledko.app/pro/ceni/. The real AI secretary works in Telegram now; WhatsApp and Viber are not available yet. Never invent features.` : ""}`;
   const HM = demo ? MODEL_LANDING : MODEL_HELPER;
   const res: any = await ai.beta.messages.create({
     model: HM, max_tokens: 1500, ...fb(HM),
@@ -652,7 +652,7 @@ async function ownerCall(owner: string, pid: string) {
   return { ok: true, sent: pick.length };
 }
 // Product names (2026-12-04): Огледко/Ogledko = umbrella brand and the future buyers' portal; Ogledko Pro = brokers; Ogledko Owner = private owners.
-const BRANDS = `NAMES: "Огледко" (Ogledko) is the umbrella brand and the future property portal for buyers (coming soon). "Огледко Pro" (Ogledko Pro) is the product for real estate brokers and agencies: AI secretary + CRM, site ogledko.app, cabinet ogledko.app/app/. "Огледко Owner" (Ogledko Owner) is the product for private owners who sell or rent out their own home: ogledko.app/owner/. Keep "Pro", "Owner" and "Owner Plus" in Latin letters in every language; never translate them (no "Собственик"/"Собственник"/"Про").`;
+const BRANDS = `NAMES: "Огледко" (Ogledko) is the umbrella brand and the property portal for buyers and tenants on the main page ogledko.app (just opening, few listings yet). "Огледко Pro" (Ogledko Pro) is the product for real estate brokers and agencies: AI secretary + CRM, site ogledko.app/pro/, cabinet ogledko.app/app/. "Огледко Owner" (Ogledko Owner) is the product for private owners who sell or rent out their own home: ogledko.app/owner/. Keep "Pro", "Owner" and "Owner Plus" in Latin letters in every language; never translate them (no "Собственик"/"Собственник"/"Про").`;
 const OWNER_GUIDE = `OGLEDKO OWNER (ogledko.app/owner/) is for private owners in the Varna and Burgas areas (incl. the coast from Shabla/Balchik to Tsarevo/Ahtopol) who sell or rent out their own home without an agency, or call a broker.
 Cabinet: "Моята обява" (the listing, its quality score, views of the live link), "Запитвания" (buyers' and tenants' messages), "Брокери" (offers from brokers: sell for you with commission, bring a buyer, free price evaluation; the owner accepts or declines; contacts are shared only after accepting), "Документи" (checklist), "План".
 The wizard has 7 steps: 1 address and type (sale or rent), 2 parameters, 3 photos room by room (Рада checks light, horizon, clutter), 4 description in Bulgarian, Russian and English written by AI, 5 price guide from listings in the same city (for rent: monthly rent, deposit, term, pets, free from), 6 documents, 7 how to sell: alone, alone + open to brokers, or call a broker (up to 3 brokers in the area get the request).
@@ -1071,7 +1071,7 @@ async function pubBroker(handle: string) {
   }));
   return json({ bpage: true, items, broker: brokerPub(pr, bot ? `https://t.me/${bot}?start=${sec.data!.slug}` : "") });
 }
-// ---- Portal for buyers from abroad (closed beta at /imoti/): only properties the broker put on the portal,
+// ---- Portal for buyers from abroad (on the main page ogledko.app): only properties the broker put on the portal,
 // active, and confirmed (checked, edited or published) within the last 30 days. Same safe fields as the live link.
 const PORTAL_FRESH_DAYS = 30;
 async function portalList(countOnly = false) {
@@ -1102,6 +1102,42 @@ async function portalList(countOnly = false) {
   return json({ items, n: items.length, goal: 300 }, 200);
 }
 // Рада turns a request in plain words into search filters. Cheap model, no account data, rate-limited like the landing chat.
+// Портал: «Получить подборку», когда объектов мало. Запрос видят брокеры города (на «Днес», без контакта),
+// контакт получает тот, кто его поеме (RPC take_portal_request, до 3 брокеров).
+async function portalRequest(b: any, req: Request) {
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
+  const v = String(b.v ?? "").slice(0, 40);
+  if (!guideAllowed("prq:" + ip, 6) || !guideAllowed("prqall", 300) || (v && !guideAllowed("prqv:" + v, 4))) return { error: "busy" };
+  const name = String(b.name ?? "").trim().slice(0, 80);
+  const channel = ["whatsapp", "telegram", "viber", "email", "phone"].includes(b.channel) ? b.channel : "";
+  const contact = String(b.contact ?? "").trim().slice(0, 120);
+  if (!name || !channel || contact.length < 3) return { error: "fields" };
+  if (channel === "email" ? !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact) : channel !== "telegram" && (contact.replace(/\D/g, "").length < 7)) return { error: "contact" };
+  const f0 = b.f && typeof b.f === "object" ? b.f : {};
+  const f: Record<string, unknown> = {};
+  for (const k of ["district", "type"]) if (typeof f0[k] === "string") f[k] = f0[k].slice(0, 60);
+  for (const k of ["rooms_min", "rooms_max", "price_min", "price_max", "area_min", "sea_max"]) if (Number.isFinite(+f0[k]) && f0[k] !== null && f0[k] !== "") f[k] = Math.round(+f0[k]);
+  if (f0.furnished === true) f.furnished = true;
+  if (Array.isArray(f0.features)) f.features = f0.features.map((x: any) => String(x).slice(0, 40)).slice(0, 6);
+  const city = typeof f0.city === "string" && f0.city.trim() ? f0.city.trim().slice(0, 60) : null;
+  const deal = ["Продажба", "Наем"].includes(b.deal) ? b.deal : null;
+  const lang = ["bg", "ru", "en"].includes(b.lang) ? b.lang : "en";
+  const summary = String(b.summary ?? "").trim().slice(0, 300) || null;
+  const q = String(b.q ?? "").trim().slice(0, 600) || null;
+  const ins = await db.from("portal_requests").insert({ deal, city, filters: f, q, summary, name, channel, contact, lang, visitor: v || null }).select("id").single();
+  if (ins.error) return { error: "db" };
+  // Тихо уведомить брокеров города (город в профиле или активные объекты); запрос без города — никого, он на «Днес» у всех
+  if (city) {
+    const ids = new Set<string>();
+    for (const r of (await db.from("profiles").select("id").eq("city", city).eq("kind", "broker").limit(50)).data ?? []) ids.add(r.id);
+    for (const r of (await db.from("properties").select("owner_id").eq("city", city).eq("status", "Активен").limit(300)).data ?? []) ids.add(r.owner_id);
+    const kinds = new Map(((await db.from("profiles").select("id,kind").in("id", [...ids].slice(0, 80))).data ?? []).map((r: any) => [r.id, r.kind]));
+    const what = summary || q || "";
+    const L = { bg: "български", ru: "руски", en: "английски" }[lang];
+    for (const id of [...ids].slice(0, 40)) if (kinds.get(id) !== "owner") await notify(id, `🔎 Нова заявка от портала (${city}, пише на ${L}): ${what.slice(0, 200)}\nПоемете я от «Днес» — контактът се отваря на първите трима брокери.`, "new_client");
+  }
+  return { ok: true };
+}
 async function portalAsk(b: any, req: Request) {
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
   const v = String(b.v ?? "").slice(0, 40);
@@ -1218,9 +1254,9 @@ WHAT IT DOES
 - Agencies: team, roles owner/manager/agent, shared properties, clients per agent, leader sees deals and analytics, invite by link or @nick.
 - Built-in helper Рада/Радо inside the app (that is you) explains the app and does routine tasks on request.
 - Data: servers in the EU (Frankfurt), only the broker sees them, export or delete the account any time.
-- COMING SOON (not open yet): the Огледко portal, a property search for buyers from abroad and in Bulgaria, in RU/EN/BG, where the buyer describes the home in plain words, sees the total price with buying costs and the area, and books a viewing. Brokers choose which listings to show (off by default); requests and viewings go straight into the broker's cabinet; no separate fee for listings; early brokers get priority in results. It opens publicly once there are enough listings (about 300 in Varna and Burgas). Present it as coming, never as available.
+- PORTAL (opening now, early stage): the Огледко portal for buyers and tenants from abroad and in Bulgaria is on the main page ogledko.app (RU/EN/BG). The buyer describes the home in plain words, sees the total price with buying costs and the area, and books a viewing. Brokers choose which listings to show (off by default); requests and viewings go straight into the broker's cabinet; no separate fee for listings; early brokers get priority in results. There are few listings yet: when nothing fits, the buyer leaves a request and brokers of that city see it on «Днес» and can take it (the contact opens to the first three). Do not claim many listings or traffic.
 EARLY ACCESS (now): Огледко has just launched. The first brokers get EVERYTHING free (AI secretary, portals, AI descriptions, unlimited properties, agency features), with no card and no end date while early access lasts. Nothing is charged automatically: before any payment starts, brokers get an email at least 30 days ahead. Brokers from early access keep a 30% discount on any plan for life (while the account is active). If later someone does not want to pay, they stay on a free plan (up to 10 properties, PDF presentation and viewing sheet, basic CRM) and keep their data.
-PRICES: do NOT name any amounts or plan prices, even if asked directly. Say that right now everything is free in early access, the future plans are on the Цени page (ogledko.app/ceni/), and early brokers keep a 30% discount for life (cta pricing if they insist on numbers).
+PRICES: do NOT name any amounts or plan prices, even if asked directly. Say that right now everything is free in early access, the future plans are on the Цени page (ogledko.app/pro/ceni/), and early brokers keep a 30% discount for life (cta pricing if they insist on numbers).
 START: sign up at ogledko.app/login/ with email only (no password, a link comes by email), about a minute; setup about 5 minutes. A demo with sample data: ogledko.app/demo/.`;
 async function landingGuide(b: any, req: Request) {
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
@@ -1337,6 +1373,7 @@ async function pubPost(req: Request) {
   if (b.act === "guide") return json(await landingGuide(b, req));
   if (b.act === "owner_guide") return json(await ownerLandingGuide(b, req));
   if (b.act === "portal_ask") return json(await portalAsk(b, req));
+  if (b.act === "portal_request") return json(await portalRequest(b, req));
   if (b.act === "demo_helper") { // Рада/Радо inside the public demo cabinet (sample data comes from the browser)
     const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
     const v = String(b.v ?? "").slice(0, 40);

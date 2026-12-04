@@ -226,7 +226,7 @@ function render(){
  const b=D.broker||{};
  document.getElementById('root').innerHTML=`
  <div class="gal">${ph.length?`<div class="strip" id="strip">${ph.map((u,i)=>`<img src="${esc(u)}" alt="" ${i?'loading="lazy"':'fetchpriority="high"'}>`).join('')}</div>`:`<div class="none">Огледко</div>`}
-  <div class="top">${SRC?`<a class="pill" href="/imoti/?l=${lg}" style="text-decoration:none">← ${esc(t('back'))}</a>`:D.code?`<span class="pill">${esc(D.code)}</span>`:'<span></span>'}<div class="langs" role="group" aria-label="Language">${['bg','ru','en'].map(k=>`<button data-l="${k}" class="${lg===k?'on':''}" aria-pressed="${lg===k}">${k.toUpperCase()}</button>`).join('')}</div></div>
+  <div class="top">${SRC?`<a class="pill" href="${{bg:'/',ru:'/ru/',en:'/en/'}[lg]||'/'}" style="text-decoration:none">← ${esc(t('back'))}</a>`:D.code?`<span class="pill">${esc(D.code)}</span>`:'<span></span>'}<div class="langs" role="group" aria-label="Language">${['bg','ru','en'].map(k=>`<button data-l="${k}" class="${lg===k?'on':''}" aria-pressed="${lg===k}">${k.toUpperCase()}</button>`).join('')}</div></div>
   ${ph.length>1?`<div class="dots">${ph.slice(0,10).map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}
  ${ph.length>1?`<button class="gnav pv" data-gal="-1" aria-label="‹">‹</button><button class="gnav nx" data-gal="1" aria-label="›">›</button><span class="pill gcnt" id="gcnt">1 / ${ph.length}</span>`:''}
  </div>

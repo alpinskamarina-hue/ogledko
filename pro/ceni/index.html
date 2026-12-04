@@ -7,14 +7,14 @@
 <meta property="og:title" content="Цени · Огледко Pro">
 <meta property="og:description" content="Отговаря на клиентите ви на български, руски и английски, записва огледи и води CRM. Ранен достъп безплатно.">
 <!--lang-->
-<link rel="canonical" href="https://ogledko.app/ceni/">
-<link rel="alternate" hreflang="bg" href="https://ogledko.app/ceni/">
-<link rel="alternate" hreflang="ru" href="https://ogledko.app/ru/ceni/">
-<link rel="alternate" hreflang="en" href="https://ogledko.app/en/ceni/">
-<link rel="alternate" hreflang="x-default" href="https://ogledko.app/ceni/">
-<meta property="og:url" content="https://ogledko.app/ceni/">
+<link rel="canonical" href="https://ogledko.app/pro/ceni/">
+<link rel="alternate" hreflang="bg" href="https://ogledko.app/pro/ceni/">
+<link rel="alternate" hreflang="ru" href="https://ogledko.app/pro/ru/ceni/">
+<link rel="alternate" hreflang="en" href="https://ogledko.app/pro/en/ceni/">
+<link rel="alternate" hreflang="x-default" href="https://ogledko.app/pro/ceni/">
+<meta property="og:url" content="https://ogledko.app/pro/ceni/">
 <meta property="og:locale" content="bg_BG">
-<script>window.OG_ALT={bg:'/ceni/',ru:'/ru/ceni/',en:'/en/ceni/'};
+<script>window.OG_ALT={bg:'/pro/ceni/',ru:'/pro/ru/ceni/',en:'/pro/en/ceni/'};
 // Браузер без bg/ru/en (например только de или nl): София → остаёмся на болгарском, иначе английская версия. Остальное решают правила в vercel.json.
 (function(){if(window.OG_FORCE_LANG)return;try{if(/(^|; )og_lang=/.test(document.cookie)||localStorage.getItem('ogledko-lang'))return;var l=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];for(var i=0;i<l.length;i++)if(/^(bg|ru|en)/i.test(l[i]))return;if(Intl.DateTimeFormat().resolvedOptions().timeZone==='Europe/Sofia')return;location.replace(OG_ALT.en+location.hash)}catch(e){}})()</script>
 <!--/lang-->
@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
-<script src="/assets/i18n.js?v=53"></script>
-<script src="/assets/i18n-landing.js?v=19"></script>
+<script src="/assets/i18n.js?v=54"></script>
+<script src="/assets/i18n-landing.js?v=20"></script>
 <style>
 :root{/* Landing aliases on top of tokens.css: one source of colour for site and app */
  --paper:var(--surface);--red:var(--brand);--redd:var(--brand-strong);--rose:var(--brand-soft);--g:var(--ok);
@@ -156,8 +156,8 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
 <link rel="stylesheet" href="/assets/landing-fx.css?v=13">
 
 <header><div class="w">
- <a class="logo" href="/"><i><svg width="25" height="25" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></i>Огледко<em>Pro</em></a>
- <nav class="hnav"><a class="lnk" href="/#kak">Как работи</a><a class="lnk" href="/#vazmozhnosti">Възможности</a><a class="lnk" href="/ceni/" aria-current="page">Цени</a><a class="lnk" href="/login/">Вход</a>
+ <a class="logo" href="/pro/"><i><svg width="25" height="25" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></i>Огледко<em>Pro</em></a>
+ <nav class="hnav"><a class="lnk" href="/pro/#kak">Как работи</a><a class="lnk" href="/pro/#vazmozhnosti">Възможности</a><a class="lnk" href="/pro/ceni/" aria-current="page">Цени</a><a class="lnk" href="/">Портал</a><a class="lnk" href="/login/">Вход</a>
   <span id="langs"></span><script>document.getElementById('langs').outerHTML=OG_FLAGS(false,true)</script>
   <a class="btn pri hcta" href="/login/" style="min-height:42px;padding:0 16px;font-size:14px"><span class="lg">Започни безплатно</span><span class="sm">Започни</span></a></nav>
 </div></header>
@@ -193,9 +193,9 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
 </div></section>
 
 <footer><div class="w">
- <a class="logo" href="/" style="font-size:16px"><i style="width:26px;height:26px;border-radius:8px"><svg width="21" height="21" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></i>Огледко<em>Pro</em></a>
+ <a class="logo" href="/pro/" style="font-size:16px"><i style="width:26px;height:26px;border-radius:8px"><svg width="21" height="21" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></i>Огледко<em>Pro</em></a>
  <span>ИИ секретар и CRM за брокери на имоти · Направено в България</span>
- <span><a href="/ceni/">Цени</a> · <a href="/blog/">Наръчник</a> · <a href="/login/">Вход</a> · <a href="/app/?demo" data-demo>Демо</a></span>
+ <span><a href="/pro/ceni/">Цени</a> · <a href="/blog/">Наръчник</a> · <a href="/login/">Вход</a> · <a href="/app/?demo" data-demo>Демо</a></span>
 </div></footer>
 
 
@@ -223,5 +223,5 @@ window.OGAPP={public:true,
 </script>
 <link rel="stylesheet" href="/assets/og-stitch.css?v=1">
 <script src="/assets/og-icons.js?v=1"></script>
-<script src="/assets/helper.js?v=8"></script>
+<script src="/assets/helper.js?v=9"></script>
 <script>OGH.mount()</script>

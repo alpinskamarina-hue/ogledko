@@ -14,6 +14,46 @@
       "permanent": true
     },
     {
+      "source": "/ceni",
+      "destination": "/pro/ceni/",
+      "permanent": true
+    },
+    {
+      "source": "/ceni/",
+      "destination": "/pro/ceni/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/ceni",
+      "destination": "/pro/ru/ceni/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/ceni/",
+      "destination": "/pro/ru/ceni/",
+      "permanent": true
+    },
+    {
+      "source": "/en/ceni",
+      "destination": "/pro/en/ceni/",
+      "permanent": true
+    },
+    {
+      "source": "/en/ceni/",
+      "destination": "/pro/en/ceni/",
+      "permanent": true
+    },
+    {
+      "source": "/imoti",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/imoti/:p(.*)",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/sobstvenik",
       "destination": "/owner/",
       "permanent": true
@@ -44,36 +84,6 @@
       "permanent": true
     },
     {
-      "source": "/pro",
-      "destination": "/",
-      "permanent": false
-    },
-    {
-      "source": "/pro/",
-      "destination": "/",
-      "permanent": false
-    },
-    {
-      "source": "/pro/:lang(ru|en)",
-      "destination": "/:lang/",
-      "permanent": false
-    },
-    {
-      "source": "/pro/:lang(ru|en)/",
-      "destination": "/:lang/",
-      "permanent": false
-    },
-    {
-      "source": "/pro/ceni",
-      "destination": "/ceni/",
-      "permanent": false
-    },
-    {
-      "source": "/pro/ceni/",
-      "destination": "/ceni/",
-      "permanent": false
-    },
-    {
       "source": "/bg",
       "destination": "/",
       "permanent": true
@@ -85,12 +95,12 @@
     },
     {
       "source": "/bg/ceni",
-      "destination": "/ceni/",
+      "destination": "/pro/ceni/",
       "permanent": true
     },
     {
       "source": "/bg/ceni/",
-      "destination": "/ceni/",
+      "destination": "/pro/ceni/",
       "permanent": true
     },
     {
@@ -224,7 +234,7 @@
       ]
     },
     {
-      "source": "/ceni/",
+      "source": "/pro/",
       "has": [
         {
           "type": "cookie",
@@ -232,7 +242,7 @@
           "value": "ru"
         }
       ],
-      "destination": "/ru/ceni/",
+      "destination": "/pro/ru/",
       "permanent": false,
       "missing": [
         {
@@ -243,7 +253,7 @@
       ]
     },
     {
-      "source": "/ceni/",
+      "source": "/pro/",
       "has": [
         {
           "type": "cookie",
@@ -251,7 +261,7 @@
           "value": "en"
         }
       ],
-      "destination": "/en/ceni/",
+      "destination": "/pro/en/",
       "permanent": false,
       "missing": [
         {
@@ -262,7 +272,7 @@
       ]
     },
     {
-      "source": "/ceni/",
+      "source": "/pro/",
       "has": [
         {
           "type": "header",
@@ -270,7 +280,7 @@
           "value": "^\\s*ru\\b.*"
         }
       ],
-      "destination": "/ru/ceni/",
+      "destination": "/pro/ru/",
       "permanent": false,
       "missing": [
         {
@@ -285,7 +295,7 @@
       ]
     },
     {
-      "source": "/ceni/",
+      "source": "/pro/",
       "has": [
         {
           "type": "header",
@@ -293,7 +303,7 @@
           "value": "^\\s*en\\b.*"
         }
       ],
-      "destination": "/en/ceni/",
+      "destination": "/pro/en/",
       "permanent": false,
       "missing": [
         {
@@ -308,7 +318,7 @@
       ]
     },
     {
-      "source": "/ceni/",
+      "source": "/pro/",
       "has": [
         {
           "type": "header",
@@ -316,7 +326,7 @@
           "value": "^(?!\\s*(bg|ru|en)\\b)(?!.*\\bbg\\b).*\\bru\\b.*"
         }
       ],
-      "destination": "/ru/ceni/",
+      "destination": "/pro/ru/",
       "permanent": false,
       "missing": [
         {
@@ -331,7 +341,7 @@
       ]
     },
     {
-      "source": "/ceni/",
+      "source": "/pro/",
       "has": [
         {
           "type": "header",
@@ -339,7 +349,137 @@
           "value": "^(?!\\s*(bg|ru|en)\\b)(?!.*\\b(bg|ru)\\b).*\\ben\\b.*"
         }
       ],
-      "destination": "/en/ceni/",
+      "destination": "/pro/en/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        },
+        {
+          "type": "cookie",
+          "key": "og_lang"
+        }
+      ]
+    },
+    {
+      "source": "/pro/ceni/",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "og_lang",
+          "value": "ru"
+        }
+      ],
+      "destination": "/pro/ru/ceni/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        }
+      ]
+    },
+    {
+      "source": "/pro/ceni/",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "og_lang",
+          "value": "en"
+        }
+      ],
+      "destination": "/pro/en/ceni/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        }
+      ]
+    },
+    {
+      "source": "/pro/ceni/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^\\s*ru\\b.*"
+        }
+      ],
+      "destination": "/pro/ru/ceni/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        },
+        {
+          "type": "cookie",
+          "key": "og_lang"
+        }
+      ]
+    },
+    {
+      "source": "/pro/ceni/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^\\s*en\\b.*"
+        }
+      ],
+      "destination": "/pro/en/ceni/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        },
+        {
+          "type": "cookie",
+          "key": "og_lang"
+        }
+      ]
+    },
+    {
+      "source": "/pro/ceni/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^(?!\\s*(bg|ru|en)\\b)(?!.*\\bbg\\b).*\\bru\\b.*"
+        }
+      ],
+      "destination": "/pro/ru/ceni/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        },
+        {
+          "type": "cookie",
+          "key": "og_lang"
+        }
+      ]
+    },
+    {
+      "source": "/pro/ceni/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^(?!\\s*(bg|ru|en)\\b)(?!.*\\b(bg|ru)\\b).*\\ben\\b.*"
+        }
+      ],
+      "destination": "/pro/en/ceni/",
       "permanent": false,
       "missing": [
         {
@@ -430,25 +570,5 @@
     "api/p.js": {
       "includeFiles": "live.html"
     }
-  },
-  "headers": [
-    {
-      "source": "/imoti/(.*)",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        }
-      ]
-    },
-    {
-      "source": "/imoti",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        }
-      ]
-    }
-  ]
+  }
 }

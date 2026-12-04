@@ -1,4 +1,5 @@
-// Сборка языковых версий лендинга: /ru/, /en/, /ru/ceni/, /en/ceni/ из болгарских index.html и ceni/index.html.
+// Сборка языковых версий лендинга брокеров (Огледко Pro): /pro/ru/, /pro/en/, /pro/ru/ceni/, /pro/en/ceni/ из болгарских pro/index.html и pro/ceni/index.html,
+// и языковых копий портала /ru/, /en/ из index.html (портал сам переводится в браузере, тут только язык, заголовок и canonical).
 // Текст переводится тем же словарём, что и в браузере (assets/i18n.js + assets/i18n-landing.js), и сохраняется
 // в HTML, чтобы поисковики и ИИ-ассистенты видели готовый русский/английский текст без JavaScript.
 // Запуск из корня репозитория: node tools/lang/build.mjs   (нужен Playwright с Chromium)
@@ -11,7 +12,7 @@ import { join, extname } from 'node:path';
 
 const ROOT = process.cwd();
 const SITE = 'https://ogledko.app';
-const PAGES = [{ src: 'index.html', path: '/' }, { src: 'ceni/index.html', path: '/ceni/' }];
+const PAGES = [{ src: 'pro/index.html', sub: '' }, { src: 'pro/ceni/index.html', sub: 'ceni/' }];
 const LOCALE = { bg: 'bg_BG', ru: 'ru_RU', en: 'en_GB' };
 
 const TYPES = { '.js': 'text/javascript; charset=utf-8', '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8' };
@@ -31,7 +32,8 @@ function relink(href, lang) {
   const h = hash ? '#' + hash : '';
   if (pathq === '' ) return href;
   if (pathq === '/') return `/${lang}/${h}`;
-  if (pathq === '/ceni/') return `/${lang}/ceni/${h}`;
+  if (pathq === '/pro/') return `/pro/${lang}/${h}`;
+  if (pathq === '/pro/ceni/') return `/pro/${lang}/ceni/${h}`;
   if (pathq.startsWith('/app/') || pathq.startsWith('/login/')) return pathq + (pathq.includes('?') ? '&' : '?') + 'lang=' + lang + h;
   return href;
 }
@@ -52,15 +54,15 @@ for (const lang of ['ru', 'en']) {
       window.OG_WALK(d.body);
       return '<!doctype html>\n' + d.documentElement.outerHTML;
     }, [src]);
-    const url = `/${lang}${pg.path}`;
+    const url = `/pro/${lang}/${pg.sub}`;
     html = html.replace(/<html lang="bg">/, `<html lang="${lang}">`)
       .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${SITE}${url}">`)
       .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${SITE}${url}">`)
       .replace(/<meta property="og:locale" content="[^"]*">/, `<meta property="og:locale" content="${LOCALE[lang]}">`)
       .replace('<!--lang-->', `<!--lang: собрано tools/lang/build.mjs из ${pg.src}, не править руками-->\n<script>window.OG_FORCE_LANG='${lang}';window.OG_PRE=1</script>`)
       .replace(/(<a\b[^>]*?\shref=")([^"]*)(")/g, (m, a, h, b) => a + relink(h.replace(/&amp;/g, '&'), lang).replace(/&/g, '&amp;') + b);
-    const out = join(ROOT, lang, pg.path, 'index.html');
-    mkdirSync(join(ROOT, lang, pg.path), { recursive: true });
+    const out = join(ROOT, url, 'index.html');
+    mkdirSync(join(ROOT, url), { recursive: true });
     writeFileSync(out, html);
     const left = (html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').match(/>[^<]*[А-Яа-яЁё][^<]*</g) || []).length;
     console.log(`${url} ← ${pg.src}${lang === 'en' ? ` (строк с кириллицей: ${left})` : ''}`);
@@ -68,3 +70,24 @@ for (const lang of ['ru', 'en']) {
   await page.close();
 }
 await browser.close(); srv.close();
+
+// Портал: /ru/ и /en/ — копии index.html с выбранным языком (текст переводит сам портал), свой title/description/canonical
+const PT = {
+  ru: ['Огледко — недвижимость в Болгарии: поиск жилья словами, цена с расходами', 'Опишите, какое жильё ищете в Болгарии: Рада подберёт объекты брокеров, покажет итоговую цену с налогом и нотариусом, район и время для показа. На русском, английском и болгарском.'],
+  en: ['Ogledko — property in Bulgaria: search in plain words, price with all costs', 'Describe the home you want in Bulgaria: Rada finds listings from local brokers and shows the total price with tax and notary, the area and free viewing times. In English, Russian and Bulgarian.'],
+};
+const portal = readFileSync(join(ROOT, 'index.html'), 'utf8');
+for (const lang of ['ru', 'en']) {
+  const html = portal.replace(/<html lang="bg">/, `<html lang="${lang}">`)
+    .replace(/<title>[^<]*<\/title>/, `<title>${PT[lang][0]}</title>`)
+    .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${PT[lang][1]}">`)
+    .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${PT[lang][0]}">`)
+    .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${PT[lang][1]}">`)
+    .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${SITE}/${lang}/">`)
+    .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${SITE}/${lang}/">`)
+    .replace(/<meta property="og:locale" content="[^"]*">/, `<meta property="og:locale" content="${LOCALE[lang]}">`)
+    .replace('<!--lang-->', `<!--lang: собрано tools/lang/build.mjs из index.html, не править руками-->\n<script>window.OG_FORCE_LANG='${lang}'</script>`);
+  mkdirSync(join(ROOT, lang), { recursive: true });
+  writeFileSync(join(ROOT, lang, 'index.html'), html);
+  console.log(`/${lang}/ ← index.html (портал)`);
+}

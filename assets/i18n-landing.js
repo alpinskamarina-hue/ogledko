@@ -1,5 +1,6 @@
 // Landing page translations (BG source → [RU, EN]); merged into assets/i18n.js before the page is translated.
 window.OG_ADD && window.OG_ADD({
+  'Портал': ['Портал', 'Portal'], 'Отваря се': ['Открывается', 'Opening'], 'Виж портала →': ['Посмотреть портал →', 'See the portal →'],
   'Портал Огледко: вашите имоти ще виждат купувачи от чужбина': ['Портал Огледко: ваши объекты увидят покупатели из-за рубежа', 'Ogledko portal: buyers from abroad will see your listings'],
   'Купувачите търсят на своя език, с думи, а не с филтри. Веднага виждат крайната цена с разходите и района. Заявките и огледите идват направо във вашия кабинет.': ['Покупатели ищут на своём языке, словами, а не фильтрами. Сразу видят итоговую цену с расходами и район. Заявки и показы приходят прямо в ваш кабинет.', 'Buyers search in their own language, in plain words instead of filters. They see the total price with costs and the area right away. Requests and viewings land straight in your cabinet.'],
   'Включено в Огледко': ['Входит в Огледко', 'Included in Ogledko'], 'Без отделно плащане за обяви.': ['Без отдельной платы за объявления.', 'No separate fee for listings.'],

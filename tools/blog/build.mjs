@@ -210,20 +210,20 @@ ${extra}`;
 }
 
 function header(lang, langLinks) {
-  const t = T[lang]; const home = lang === 'bg' ? '/' : `/?lang=${lang}`;
+  const t = T[lang]; const home = lang === 'bg' ? '/pro/' : `/pro/${lang}/`; // блог для брокеров: «домой» = лендинг Огледко Pro
   const sw = LANGS.map(l => langLinks[l] ? `<a href="${langLinks[l]}" hreflang="${l}"${l === lang ? ' class="on" aria-current="true"' : ''}>${FLAG[l]}</a>` : '').join('');
   return `<a class="skip" href="#main">${lang === 'en' ? 'Skip to content' : lang === 'ru' ? 'К содержанию' : 'Към съдържанието'}</a>
 <header class="bh"><div class="w">
  <a class="logo" href="${home}"><i>${LOGO}</i>Огледко</a>
  <a class="bh-blog" href="${BASE[lang]}">${esc(t.blog)}</a>
- <nav class="hnav" aria-label="Огледко"><a class="lnk" href="${home}#kak">${esc(t.how)}</a><a class="lnk" href="${home}#ceni">${esc(t.prices)}</a><a class="lnk" href="/login/">${esc(t.login)}</a>
+ <nav class="hnav" aria-label="Огледко"><a class="lnk" href="${home}#kak">${esc(t.how)}</a><a class="lnk" href="${home}ceni/">${esc(t.prices)}</a><a class="lnk" href="/login/">${esc(t.login)}</a>
   <span class="lang" role="group" aria-label="Language">${sw}</span>
   <a class="btn pri sm" href="/login/"><span class="lg">${esc(t.start)}</span><span class="sm">${esc(t.startS)}</span></a></nav>
 </div></header>`;
 }
 
 function footer(lang) {
-  const t = T[lang]; const home = lang === 'bg' ? '/' : `/?lang=${lang}`;
+  const t = T[lang]; const home = lang === 'bg' ? '/pro/' : `/pro/${lang}/`;
   return `<div class="band" aria-hidden="true"></div>
 <footer class="bf"><div class="w">
  <a class="logo" href="${home}"><i>${LOGO}</i>Огледко</a>
@@ -262,7 +262,7 @@ function listPage(lang, cat) {
   const langLinks = Object.fromEntries(LANGS.map(l => [l, byLang(l).length || l === lang ? (cat ? (byLang(l).some(p => p.category === cat) ? `${BASE[l]}tema/${cat}/` : BASE[l]) : BASE[l]) : null]));
   const alternates = LANGS.filter(l => byLang(l).length && (!cat || byLang(l).some(p => p.category === cat))).map(l => ({ lang: l, url: cat ? `${BASE[l]}tema/${cat}/` : BASE[l] }));
   if (alternates.length > 1) alternates.push({ lang: 'x-default', url: cat ? `${BASE.bg}tema/${cat}/` : BASE.bg });
-  const crumbs = [{ name: t.home, url: lang === 'bg' ? '/' : `/?lang=${lang}` }, { name: t.blog, url: BASE[lang] }].concat(cat ? [{ name: CATS[cat][lang], url }] : []);
+  const crumbs = [{ name: t.home, url: lang === 'bg' ? '/pro/' : `/pro/${lang}/` }, { name: t.blog, url: BASE[lang] }].concat(cat ? [{ name: CATS[cat][lang], url }] : []);
   const ld = [{ '@context': 'https://schema.org', '@type': cat ? 'CollectionPage' : 'Blog', name: cat ? CATS[cat][lang] : t.blogFull, description: desc, url: SITE + url, inLanguage: lang, publisher: ORG,
       ...(cat ? {} : { blogPost: list.filter(p => !p.draft).slice(0, 20).map(p => ({ '@type': 'BlogPosting', headline: p.title, url: SITE + p.url, datePublished: p.date, dateModified: p.updated })) }) },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE + c.url })) }];
@@ -300,7 +300,7 @@ function postPage(p) {
   const t = T[p.lang]; const tw = twins(p);
   const langLinks = Object.fromEntries(LANGS.map(l => [l, l === p.lang ? p.url : (tw.find(q => q.lang === l)?.url || (byLang(l).length ? BASE[l] : null))]));
   const alternates = tw.length ? [p, ...tw].map(q => ({ lang: q.lang, url: q.url })).concat([{ lang: 'x-default', url: ([p, ...tw].find(q => q.lang === 'bg') || p).url }]) : [];
-  const crumbs = [{ name: t.home, url: p.lang === 'bg' ? '/' : `/?lang=${p.lang}` }, { name: t.blog, url: BASE[p.lang] }, { name: CATS[p.category][p.lang], url: `${BASE[p.lang]}tema/${p.category}/` }];
+  const crumbs = [{ name: t.home, url: p.lang === 'bg' ? '/pro/' : `/pro/${p.lang}/` }, { name: t.blog, url: BASE[p.lang] }, { name: CATS[p.category][p.lang], url: `${BASE[p.lang]}tema/${p.category}/` }];
   const image = p.cover ? abs(p.cover) : abs(ogImg(p.category));
   const ld = [
     { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.description, image, datePublished: p.date, dateModified: p.updated,
@@ -378,9 +378,12 @@ ${list.map(p => `<item><title>${x(p.title)}</title><link>${SITE}${p.url}</link><
 for (const l of LANGS) fs.rmSync(path.join(ROOT, OUT[l]), { recursive: true, force: true });
 
 // Лендинг и цены на трёх языках (версии /ru/ и /en/ собирает tools/lang/build.mjs)
-const landAlt = p => ['bg', 'ru', 'en'].map(l => ({ lang: l, url: l === 'bg' ? p : `/${l}${p}` })).concat([{ lang: 'x-default', url: p }]);
+// Портал на главной (/, /ru/, /en/), Огледко Pro (/pro/, /pro/ru/, /pro/en/) и цены Pro
+const langUrl = (p, l) => l === 'bg' ? p : p === '/' ? `/${l}/` : p.replace('/pro/', `/pro/${l}/`);
+const landAlt = p => ['bg', 'ru', 'en'].map(l => ({ lang: l, url: langUrl(p, l) })).concat([{ lang: 'x-default', url: p }]);
 const urls = [];
-for (const [p, pri] of [['/', '1.0'], ['/ceni/', '0.6']]) for (const l of ['bg', 'ru', 'en']) urls.push({ loc: l === 'bg' ? p : `/${l}${p}`, pri: l === 'bg' ? pri : (pri === '1.0' ? '0.9' : '0.5'), alt: landAlt(p) });
+for (const [p, pri] of [['/', '1.0'], ['/pro/', '0.9'], ['/pro/ceni/', '0.6']]) for (const l of ['bg', 'ru', 'en']) urls.push({ loc: langUrl(p, l), pri: l === 'bg' ? pri : String(Math.max(0.5, +pri - 0.1).toFixed(1)), alt: landAlt(p) });
+urls.push({ loc: '/owner/', pri: '0.8' });
 for (const lang of LANGS) {
   const list = byLang(lang);
   if (!list.length && lang !== 'bg') continue; // пустой язык не создаём, кроме основного

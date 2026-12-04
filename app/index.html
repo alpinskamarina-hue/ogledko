@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Огледко Pro">
 <script src="/assets/demo.js?v=3"></script>
-<script src="/assets/i18n.js?v=53"></script>
+<script src="/assets/i18n.js?v=54"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
 <script src="/assets/slug.js?v=1"></script>
@@ -299,7 +299,7 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 <div id="load">Зареждане…</div>
 
 <div id="onb"><main>
-  <a class="logo" href="/"><i><svg width="25" height="25" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></i>Огледко<em>Pro</em></a>
+  <a class="logo" href="/pro/"><i><svg width="25" height="25" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></i>Огледко<em>Pro</em></a>
   <h1 style="font-size:30px;margin:28px 0 6px">Добре дошли!</h1>
   <p class="mute" style="margin:0 0 20px">Няколко данни за вас. Ще ги използваме в PDF презентациите и когато секретарят се представя на клиентите.</p>
   <form class="card" id="pf">
@@ -316,7 +316,7 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 
 <div id="shell" class="layout">
   <aside>
-    <a class="logo" href="/"><i><svg width="25" height="25" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></i>Огледко<em>Pro</em></a>
+    <a class="logo" href="/pro/"><i><svg width="25" height="25" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></i>Огледко<em>Pro</em></a>
     <nav id="nav"></nav>
     <div class="who" id="who"></div>
   </aside>
@@ -326,7 +326,7 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 <script src="/assets/supabase.js"></script>
 <script src="/assets/sb.js?v=3"></script>
 <script src="/assets/gmap.js?v=1"></script>
-<script src="/assets/helper.js?v=8"></script>
+<script src="/assets/helper.js?v=9"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1350,7 +1350,7 @@ async function homeRender(){const m=$('main');
  ${homeLeases()}
  ${homeTasks(open)}
  ${homeProps()}
- ${(P.list||[]).length?homePortal():''}
+ ${(P.list||[]).length?homePortal():homePortalReq()}
  ${C.list.length||(DL.list||[]).length?`<div class="card lead" data-t="stat" style="cursor:pointer;margin-top:18px"><div style="flex:1"><div class="t">Анализ</div><div class="s">Откъде идват клиентите, кои портали носят сделки, защо се провалят</div></div><span class="s">›</span></div>`:''}
  ${fresh.length?`<h3>Нови клиенти за денонощие</h3><div class="card">${fresh.slice(0,6).map(c=>`<div class="task" data-gocli="${c.id}" style="cursor:pointer"><span class="tx">${esc(c.name)}</span><span class="s">${esc(c.source||'')}</span></div>`).join('')}</div>`:''}
  ${notif?`<h3>Известия</h3>${notif}`:''}
@@ -1878,7 +1878,7 @@ function ogpChecks(p){const fresh=Math.max(Date.parse(p.checked_at||0)||0,Date.p
  return [[(p.photos||[]).length>0,'Снимки'],[!!(p.price&&p.area),'Цена и площ'],[p.lat!=null,'Точка на картата'],[p.status==='Активен','Статус „Активен“'],[fresh,'Потвърден като актуален']]}
 function ogPortalBox(p){const ch=ogpChecks(p),ok=ch.every(x=>x[0]);
  const st=!p.on_portal?'<span class="chip n">Изключен</span>':ok?'<span class="chip ok">Ще се показва на портала</span>':'<span class="chip w">Не е готов</span>';
- return `<div class="card"><div class="row"><b>Портал Огледко <span class="soon">скоро</span></b><button class="link" data-pog>${p.on_portal?'Махни от портала':'Покажи на портала'}</button></div>${st}
+ return `<div class="card"><div class="row"><b>Портал Огледко <span class="soon">отваря се</span></b><button class="link" data-pog>${p.on_portal?'Махни от портала':'Покажи на портала'}</button></div>${st}
  <div class="s" style="margin:6px 0 8px">Купувачи от чужбина и от България ще виждат имота на своя език. Заявките и огледите идват при вас. Без точния адрес и без данните на собственика.</div>
  ${ch.map(([y,t])=>`<div class="task"><span class="tx">${y?ICM('check'):'<b style="color:var(--danger)">×</b>'} ${t}</span></div>`).join('')}
  <div class="s" style="margin-top:8px">Порталът ще се отвори, когато наберем около 300 актуални имота във Варна и Бургас.</div></div>`}
@@ -1888,10 +1888,27 @@ let OGP_N=null;
 function homePortal(){const mine=(P.list||[]).filter(p=>p.owner_id===user.id||!p.owner_id),on=mine.filter(p=>p.on_portal),ready=on.filter(p=>ogpChecks(p).every(x=>x[0]));
  if(OGP_N===null){OGP_N=-1;fetch(window.SB_URL+'/functions/v1/telegram?portal=1&n=1').then(r=>r.json()).then(j=>{OGP_N=j.n??0;if(tab==='home')render()}).catch(()=>{})}
  const n=Math.max(0,OGP_N),pct=Math.min(100,Math.round(n/300*100));
- return `<div class="card" style="margin-top:18px"><div style="flex:1"><div class="t">Портал за купувачи от чужбина <span class="soon">скоро</span></div>
- <div class="s" style="margin:4px 0 8px">Ще го отворим, когато наберем 300 актуални имота във Варна и Бургас. Включете имотите си: „Имоти“ → имот → „Портали“.</div>
+ return `<div class="card" style="margin-top:18px"><div style="flex:1"><div class="t">Портал Огледко <span class="soon">отваря се</span></div>
+ <div class="s" style="margin:4px 0 8px">Порталът за купувачи е на главната страница ogledko.app, имотите тепърва се добавят. Включете своите: „Имоти“ → имот → „Портали“.</div>
  <div style="height:8px;background:var(--line);border-radius:99px;overflow:hidden"><i style="display:block;height:100%;width:${pct}%;background:var(--brand)"></i></div>
- <div class="s" style="display:flex;justify-content:space-between;margin-top:6px"><span>На портала: <b>${OGP_N<0?'…':n}</b> / 300</span><span>Ваши готови: <b>${ready.length}</b> / ${mine.length}</span></div></div></div>`}
+ <div class="s" style="display:flex;justify-content:space-between;margin-top:6px"><span>На портала: <b>${OGP_N<0?'…':n}</b> / 300</span><span>Ваши готови: <b>${ready.length}</b> / ${mine.length}</span></div></div></div>${homePortalReq()}`}
+// Заявки от портала (035_portal_requests.sql): купувач не намери имот и остави контакт. Виждат ги брокерите от града,
+// контактът се отваря на първите трима, които я поемат, и клиентът влиза в CRM с източник „Портал“.
+let PRQ=null;
+function prqLoad(){PRQ=[];sb.rpc('portal_requests_for_me').then(({data,error})=>{PRQ=error?false:(data||[]);if(tab==='home')render()})}
+const prqLink=(ch,c)=>{const d=String(c).replace(/[^\d+]/g,'').replace(/^\+/,'');return ch==='whatsapp'?'https://wa.me/'+d:ch==='viber'?'viber://chat?number=%2B'+d:ch==='telegram'?'https://t.me/'+(c.startsWith('@')?c.slice(1):'+'+d):ch==='email'?'mailto:'+c:'tel:+'+d};
+function homePortalReq(){if(PRQ===null)prqLoad();if(!PRQ||!PRQ.length)return '';
+ const LN={bg:'BG',ru:'RU',en:'EN'};
+ return `<h2 style="margin-top:22px">Заявки от портала</h2><div class="s" style="margin:-4px 0 8px">Купувачи, които не намериха подходящ имот. Контактът се отваря на първите трима брокери, които поемат заявката.</div>
+ ${PRQ.slice(0,6).map(r=>`<div class="card" style="margin-top:8px;display:block"><div class="row" style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="flex:1"><div class="t">${esc(r.summary||r.q||'—')}</div>
+ <div class="s">${esc([r.city,r.deal,r.name,LN[r.lang]||''].filter(Boolean).join(' · '))} · ${esc(new Date(r.created_at).toLocaleDateString())}</div></div>
+ ${r.mine?'':r.takes>=3?'<span class="s">Поета</span>':`<button class="sec" data-ptake="${r.id}">Поеми</button>`}</div>
+ ${r.mine?`<div class="s" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(r.contact)}</b> <span>(${esc(r.channel)})</span><a class="sec" style="text-decoration:none;padding:4px 10px;border-radius:9px;border:1px solid var(--line)" href="${esc(prqLink(r.channel,r.contact))}" target="_blank" rel="noopener">Пиши</a>${r.client_id?`<button class="sec" data-prqcli="${r.client_id}">Клиент</button>`:''}</div>`:''}</div>`).join('')}`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-ptake],[data-prqcli]');if(!b)return;
+ if(b.dataset.prqcli){C.list=null;C.open=b.dataset.prqcli;C.edit=null;tab='cli';render();scrollTo(0,0);return}
+ b.disabled=true;const {error}=await sb.rpc('take_portal_request',{rid:b.dataset.ptake});
+ if(error){b.disabled=false;toast(/taken/.test(error.message)?'Заявката вече е поета от трима брокери':'Грешка: '+error.message);PRQ=null;render();return}
+ toast('Заявката е ваша. Клиентът е добавен в CRM.');C.list=null;PRQ=null;render()});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pmark]');if(!b)return;const p=prop(P.open);if(!p)return;const k=b.dataset.pmark;const mk={...(p.portals||{})};if(mk[k])delete mk[k];else mk[k]=new Date().toISOString();await pUpdate(p.id,{portals:mk})});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pphotos]');if(!b)return;const p=prop(P.open);if(!p)return;b.disabled=true;let ok=0;
  for(let i=0;i<p.photos.length;i++){try{const r=await fetch(purl(p.photos[i]));const bl=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`${p.code||'imot'}-${i+1}.${(bl.type.split('/')[1]||'jpg').replace('jpeg','jpg')}`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);ok++;await new Promise(r=>setTimeout(r,250))}catch(_){}}
