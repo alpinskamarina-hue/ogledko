@@ -377,7 +377,10 @@ ${list.map(p => `<item><title>${x(p.title)}</title><link>${SITE}${p.url}</link><
 // старые страницы блога удаляем целиком (чтобы удалённая статья не осталась на сайте)
 for (const l of LANGS) fs.rmSync(path.join(ROOT, OUT[l]), { recursive: true, force: true });
 
-const urls = [{ loc: '/', pri: '1.0' }, { loc: '/ceni/', pri: '0.6' }];
+// Лендинг и цены на трёх языках (версии /ru/ и /en/ собирает tools/lang/build.mjs)
+const landAlt = p => ['bg', 'ru', 'en'].map(l => ({ lang: l, url: l === 'bg' ? p : `/${l}${p}` })).concat([{ lang: 'x-default', url: p }]);
+const urls = [];
+for (const [p, pri] of [['/', '1.0'], ['/ceni/', '0.6']]) for (const l of ['bg', 'ru', 'en']) urls.push({ loc: l === 'bg' ? p : `/${l}${p}`, pri: l === 'bg' ? pri : (pri === '1.0' ? '0.9' : '0.5'), alt: landAlt(p) });
 for (const lang of LANGS) {
   const list = byLang(lang);
   if (!list.length && lang !== 'bg') continue; // пустой язык не создаём, кроме основного

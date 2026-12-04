@@ -14,6 +14,342 @@
       "permanent": true
     },
     {
+      "source": "/bg",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/bg/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/bg/ceni",
+      "destination": "/ceni/",
+      "permanent": true
+    },
+    {
+      "source": "/bg/ceni/",
+      "destination": "/ceni/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "og_lang",
+          "value": "ru"
+        }
+      ],
+      "destination": "/ru/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "og_lang",
+          "value": "en"
+        }
+      ],
+      "destination": "/en/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^\\s*ru\\b.*"
+        }
+      ],
+      "destination": "/ru/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        },
+        {
+          "type": "cookie",
+          "key": "og_lang"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^\\s*en\\b.*"
+        }
+      ],
+      "destination": "/en/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        },
+        {
+          "type": "cookie",
+          "key": "og_lang"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^(?!\\s*(bg|ru|en)\\b)(?!.*\\bbg\\b).*\\bru\\b.*"
+        }
+      ],
+      "destination": "/ru/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        },
+        {
+          "type": "cookie",
+          "key": "og_lang"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^(?!\\s*(bg|ru|en)\\b)(?!.*\\b(bg|ru)\\b).*\\ben\\b.*"
+        }
+      ],
+      "destination": "/en/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        },
+        {
+          "type": "cookie",
+          "key": "og_lang"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^(?!.*\\b(bg|ru|en)\\b).+"
+        }
+      ],
+      "destination": "/en/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        },
+        {
+          "type": "cookie",
+          "key": "og_lang"
+        },
+        {
+          "type": "header",
+          "key": "x-vercel-ip-country",
+          "value": "BG"
+        }
+      ]
+    },
+    {
+      "source": "/ceni/",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "og_lang",
+          "value": "ru"
+        }
+      ],
+      "destination": "/ru/ceni/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        }
+      ]
+    },
+    {
+      "source": "/ceni/",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "og_lang",
+          "value": "en"
+        }
+      ],
+      "destination": "/en/ceni/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        }
+      ]
+    },
+    {
+      "source": "/ceni/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^\\s*ru\\b.*"
+        }
+      ],
+      "destination": "/ru/ceni/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        },
+        {
+          "type": "cookie",
+          "key": "og_lang"
+        }
+      ]
+    },
+    {
+      "source": "/ceni/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^\\s*en\\b.*"
+        }
+      ],
+      "destination": "/en/ceni/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        },
+        {
+          "type": "cookie",
+          "key": "og_lang"
+        }
+      ]
+    },
+    {
+      "source": "/ceni/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^(?!\\s*(bg|ru|en)\\b)(?!.*\\bbg\\b).*\\bru\\b.*"
+        }
+      ],
+      "destination": "/ru/ceni/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        },
+        {
+          "type": "cookie",
+          "key": "og_lang"
+        }
+      ]
+    },
+    {
+      "source": "/ceni/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^(?!\\s*(bg|ru|en)\\b)(?!.*\\b(bg|ru)\\b).*\\ben\\b.*"
+        }
+      ],
+      "destination": "/en/ceni/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        },
+        {
+          "type": "cookie",
+          "key": "og_lang"
+        }
+      ]
+    },
+    {
+      "source": "/ceni/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^(?!.*\\b(bg|ru|en)\\b).+"
+        }
+      ],
+      "destination": "/en/ceni/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        },
+        {
+          "type": "cookie",
+          "key": "og_lang"
+        },
+        {
+          "type": "header",
+          "key": "x-vercel-ip-country",
+          "value": "BG"
+        }
+      ]
+    },
+    {
       "source": "/demo",
       "destination": "/app/?demo",
       "permanent": false
@@ -30,16 +366,6 @@
     },
     {
       "source": "/demo/ru/",
-      "destination": "/app/?demo&lang=ru",
-      "permanent": false
-    },
-    {
-      "source": "/ru",
-      "destination": "/app/?demo&lang=ru",
-      "permanent": false
-    },
-    {
-      "source": "/ru/",
       "destination": "/app/?demo&lang=ru",
       "permanent": false
     }

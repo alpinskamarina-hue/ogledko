@@ -613,10 +613,19 @@
   // Иконки «Шев» заменили эмодзи в разметке: ключи вида «🌐 Текст» / «Текст ✓» работают и без значка
   { const EMO = /^(?:\p{Extended_Pictographic}|[\u2190-\u21FF\u2700-\u27BF\u2600-\u26FF])\uFE0F?\s+|\s+(?:\p{Extended_Pictographic}|[\u2700-\u27BF])\uFE0F?$/gu;
     for (const k of Object.keys(D)) { const k2 = k.replace(EMO, ''); if (k2 !== k && k2 && !D[k2]) D[k2] = D[k].map(v => String(v).replace(EMO, '')); } }
-  let L = 'bg';
-  try { L = localStorage.getItem('ogledko-lang') || (navigator.language || '').slice(0, 2); } catch (_) {}
-  try { const q = new URLSearchParams(location.search).get('lang'); if (['bg', 'ru', 'en'].includes(q)) { L = q; localStorage.setItem('ogledko-lang', q); } } catch (_) {}
-  if (!['bg', 'ru', 'en'].includes(L)) L = 'bg';
+  // Язык: адрес страницы (/ru/, /en/) → ?lang= → выбор человека → языки браузера → часовой пояс (София → bg, иначе en)
+  const LS = ['bg', 'ru', 'en'];
+  function guess() {
+    try { for (const x of (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''])) { const k = String(x).slice(0, 2).toLowerCase(); if (LS.includes(k)) return k; } } catch (_) {}
+    try { if (Intl.DateTimeFormat().resolvedOptions().timeZone === 'Europe/Sofia') return 'bg'; } catch (_) {}
+    return 'en';
+  }
+  let L = null;
+  try { L = localStorage.getItem('ogledko-lang'); } catch (_) {}
+  if (!LS.includes(L)) L = guess();
+  try { const q = new URLSearchParams(location.search).get('lang'); if (LS.includes(q)) { L = q; localStorage.setItem('ogledko-lang', q); } } catch (_) {}
+  if (LS.includes(window.OG_FORCE_LANG)) { L = window.OG_FORCE_LANG; try { localStorage.setItem('ogledko-lang', L); } catch (_) {} }
+  if (!LS.includes(L)) L = 'bg';
   const idx = () => (L === 'ru' ? 0 : 1);
   function tr(s) {
     if (L === 'bg' || !s) return null;
@@ -647,7 +656,14 @@
   window.OG_LANG = L;
   window.OG_LOC = { bg: 'bg-BG', ru: 'ru-RU', en: 'en-GB' }[L];
   window.OG_T = s => tr(s) ?? s;
-  window.setLang = l => { try { localStorage.setItem('ogledko-lang', l); } catch (_) {} location.reload(); };
+  window.OG_WALK = walk; // для сборки статических /ru/ и /en/ (tools/lang/build.mjs)
+  // Ручной выбор языка: запоминаем (localStorage + cookie og_lang для автоперехода на /), на страницах с версиями /ru/ /en/ переходим по адресу
+  window.setLang = l => {
+    try { localStorage.setItem('ogledko-lang', l); } catch (_) {}
+    try { document.cookie = 'og_lang=' + l + '; path=/; max-age=31536000; samesite=lax'; } catch (_) {}
+    const alt = window.OG_ALT && window.OG_ALT[l];
+    if (alt) location.href = alt + location.hash; else location.reload();
+  };
   // Animated flag switcher: BG, EN, RU
   const FL = {
     bg: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#00966e"/><rect y="13.33" width="30" height="6.67" fill="#d62612"/></svg>',
@@ -742,8 +758,7 @@
   document.documentElement.lang = L;
   function start() {
     if (L === 'bg') return;
-    const t = tr(document.title); if (t) document.title = t;
-    walk(document.body);
+    if (!window.OG_PRE) { const t = tr(document.title); if (t) document.title = t; walk(document.body); } // OG_PRE: страница уже переведена при сборке
     new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') walk(m.target); else m.addedNodes.forEach(walk); } })
       .observe(document.body, { childList: true, subtree: true, characterData: true });
   }

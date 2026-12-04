@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ogledko · AI secretary for brokers</title>
+<meta name="description" content="AI secretary in Telegram, CRM, viewings and listings for real estate brokers in Bulgaria. Answers your clients in three languages while you are at a viewing.">
+<meta property="og:title" content="Ogledko · AI secretary for real estate brokers">
+<meta property="og:description" content="Answers your clients in Bulgarian, Russian and English, books viewings and keeps your CRM. Early access is free.">
+<!--lang: собрано tools/lang/build.mjs из index.html, не править руками-->
+<script>window.OG_FORCE_LANG='en';window.OG_PRE=1</script>
+<link rel="canonical" href="https://ogledko.app/en/">
+<link rel="alternate" hreflang="bg" href="https://ogledko.app/">
+<link rel="alternate" hreflang="ru" href="https://ogledko.app/ru/">
+<link rel="alternate" hreflang="en" href="https://ogledko.app/en/">
+<link rel="alternate" hreflang="x-default" href="https://ogledko.app/">
+<meta property="og:url" content="https://ogledko.app/en/">
+<meta property="og:locale" content="en_GB">
+<script>window.OG_ALT={bg:'/',ru:'/ru/',en:'/en/'}</script>
+<!--/lang-->
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
+<meta name="theme-color" content="#c8102e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&amp;family=Manrope:wght@400;500;600;700&amp;family=Caveat:wght@600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<script src="/assets/i18n.js?v=48"></script>
+<script src="/assets/i18n-landing.js?v=17"></script>
+<style>
+:root{/* Landing aliases on top of tokens.css: one source of colour for site and app */
+ --paper:var(--surface);--red:var(--brand);--redd:var(--brand-strong);--rose:var(--brand-soft);--g:var(--ok);
+ --tg:light-dark(#e9eef3,#0f1a22);--bub:light-dark(#ffffff,#1f2b35);--mine:light-dark(#e3f7d0,#2b4a2a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs-16)/var(--lh-body) var(--font-text);overflow-x:clip}
+a{color:inherit}
+.w{max-width:1160px;margin:0 auto;padding:0 max(16px,4vw)}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;letter-spacing:-.01em;margin:0}
+h1{font-weight:700;font-size:clamp(30px,4.4vw,52px);line-height:1.1}
+h2{font-weight:700;font-size:clamp(26px,3.4vw,40px);line-height:1.15}
+h3{font-weight:500;font-size:var(--fs-18);line-height:var(--lh-snug)}
+.lead{font-size:var(--fs-18);color:var(--mute);max-width:56ch}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:700 13px Manrope;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+.eyebrow::before{content:"";width:22px;height:22px;background:var(--orn-star) center/contain no-repeat}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--ctl-lg);padding:0 var(--sp-6);border-radius:14px;font:var(--fw-bold) var(--fs-16) var(--font-text);text-decoration:none;border:0;cursor:pointer;transition:background var(--dur-1),box-shadow var(--dur-1),transform var(--dur-1)}
+.btn:active{transform:scale(.98)}.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn.pri{background:var(--brand-fill);color:var(--on-brand)}.btn.pri:hover{background:light-dark(var(--red-700),var(--red-600))}
+.btn.sec{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line-strong)}.btn.sec:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.band{height:44px;background:var(--orn-band) repeat-x center/auto 44px;opacity:.95}
+section{padding:clamp(56px,8vw,104px) 0}
+/* header */
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .w{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px}
+.logo{display:flex;align-items:center;gap:10px;font:700 20px Unbounded,sans-serif;text-decoration:none}
+.logo i{width:32px;height:32px;border-radius:10px;background:var(--brand-fill);display:grid;place-items:center}
+.hnav{display:flex;align-items:center;gap:22px;font-weight:600;font-size:var(--fs-14)}
+.hnav a{text-decoration:none;color:var(--mute)}.hnav a:hover{color:var(--ink)}
+.lang{display:flex;gap:2px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:3px}
+.lang button{border:0;background:none;color:var(--mute);font:700 12px Manrope;padding:6px 8px;border-radius:7px;cursor:pointer}
+.lang button.on{background:var(--ink);color:var(--bg)}
+@media(max-width:860px){.hnav .lnk{display:none}}
+
+/* hero */
+.hero{padding:clamp(40px,6vw,80px) 0 clamp(48px,7vw,96px);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-120px;top:-60px;width:520px;height:520px;background:var(--orn-star) center/contain no-repeat;opacity:.07;pointer-events:none}
+.hero .w{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(28px,5vw,64px);align-items:center}
+.hero h1 em{font-style:normal;color:var(--red)}
+.hero .lead{margin:20px 0 30px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.trust{display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:26px;font-size:var(--fs-14);color:var(--mute);font-weight:600}
+.trust span::before{content:"✓ ";color:var(--g)}
+@media(max-width:900px){.hero .w{grid-template-columns:1fr}}
+/* phone */
+.phone{width:min(360px,100%);margin:0 auto;background:var(--ink-950);border-radius:42px;padding:10px;box-shadow:0 30px 60px -20px rgba(60,20,10,.35);position:relative}
+.phone::before{content:"";position:absolute;inset:-18px;border-radius:56px;background:var(--orn-band) repeat-x top/auto 26px,var(--orn-band) repeat-x bottom/auto 26px;z-index:-1;opacity:.9}
+.scr{background:var(--tg);border-radius:33px;overflow:hidden;height:640px;display:flex;flex-direction:column}
+.tgh{display:flex;align-items:center;gap:10px;padding:16px 16px 12px;background:var(--paper);border-bottom:1px solid var(--line)}
+.tgh .av{width:38px;height:38px;border-radius:50%;background:var(--brand-fill);display:grid;place-items:center;color:#fff;font:700 14px Manrope}
+.tgh b{display:block;font-size:15px;line-height:1.2}.tgh small{color:var(--g);font-weight:600;font-size:12px}
+.chat{flex:1;padding:14px 12px;display:flex;flex-direction:column;gap:8px;overflow:hidden;font-size:14px;line-height:1.45}
+.m{max-width:84%;padding:8px 12px;border-radius:16px;background:var(--bub);box-shadow:0 1px 1px rgba(0,0,0,.06);opacity:0;transform:translateY(8px);animation:in .4s forwards}
+.m.me{align-self:flex-end;background:var(--mine);border-bottom-right-radius:5px}.m.ai{border-bottom-left-radius:5px}
+.m small{display:block;text-align:right;font-size:11px;color:var(--mute);margin-top:2px}
+.m.note{align-self:center;background:var(--rose);color:var(--red);font-weight:700;font-size:12px;border-radius:999px;padding:5px 12px}
+@keyframes in{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.m{animation:none;opacity:1;transform:none}}
+/* pains */
+.pains{background:var(--paper);border-block:1px solid var(--line)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+@media(max-width:900px){.grid3{grid-template-columns:1fr 1fr}}@media(max-width:600px){.grid3{grid-template-columns:1fr}}
+.pain{padding:var(--sp-6);border-radius:var(--r-lg);background:var(--bg);border:1px solid var(--line)}
+.pain .n{font:700 34px Unbounded;color:var(--red);line-height:1}
+.pain h3{margin:12px 0 8px}.pain p{margin:0;color:var(--mute);font-size:var(--fs-16)}
+/* how */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:44px;counter-reset:s}
+@media(max-width:800px){.steps{grid-template-columns:1fr}}
+.step{padding:28px 26px;position:relative;border-left:2px dashed var(--line)}
+.step:first-child{border-left:0}@media(max-width:800px){.step{border-left:0;border-top:2px dashed var(--line)}.step:first-child{border-top:0}}
+.step::before{counter-increment:s;content:"0" counter(s);display:flex;align-items:center;height:48px;padding-left:60px;background:var(--orn-star) left center/48px no-repeat;font:700 26px Unbounded;color:var(--red);margin-bottom:16px}
+.step h3{margin-bottom:8px}.step p{margin:0;color:var(--mute);font-size:var(--fs-16)}
+/* features */
+.feats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px}
+@media(max-width:1000px){.feats{grid-template-columns:1fr 1fr}}@media(max-width:560px){.feats{grid-template-columns:1fr}}
+.feat{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-5)}
+.feat .ic{width:44px;height:44px;border-radius:12px;background:var(--rose);color:var(--red);display:grid;place-items:center;margin-bottom:14px}
+.feat .ic svg{width:22px;height:22px}
+.feat h3{font-size:var(--fs-18);margin-bottom:6px}.feat p{margin:0;color:var(--mute);font-size:var(--fs-14)}
+.feat.big{grid-column:span 2;background:var(--ink);color:var(--bg);border:0;position:relative;overflow:hidden}
+.feat.big p{color:color-mix(in srgb,var(--bg) 75%,transparent)}
+.feat.big::after{content:"";position:absolute;right:-30px;bottom:-30px;width:170px;height:170px;background:url(/assets/orn/star-d.svg) center/contain no-repeat;opacity:.35}
+@media(max-width:560px){.feat.big{grid-column:auto}}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:8px}
+@media(max-width:800px){.stats{grid-template-columns:1fr 1fr}}
+.stat{text-align:center;padding:26px 12px}.stat b{display:block;font:700 clamp(24px,2.6vw,34px)/1.1 var(--font-display);color:var(--red);white-space:nowrap}.stat span{color:var(--mute);font-weight:600;font-size:var(--fs-14)}
+/* early access */
+.early{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
+@media(max-width:860px){.early{grid-template-columns:1fr}}
+.ea{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-xl);padding:var(--sp-6);position:relative}
+.ea.hot{border:2px solid var(--red)}
+.ea .tag{position:absolute;top:-13px;left:22px;background:var(--brand-fill);color:var(--on-brand);font:var(--fw-bold) var(--fs-12) var(--font-text);padding:4px 10px;border-radius:999px}
+.ea b{display:block;font:700 var(--fs-36) var(--font-display);color:var(--red);line-height:1.1;margin-bottom:12px}
+.ea p{margin:8px 0 0;color:var(--mute);font-size:var(--fs-14)}
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px;align-items:stretch}
+@media(max-width:1000px){.plans{grid-template-columns:1fr 1fr}}@media(max-width:560px){.plans{grid-template-columns:1fr}}
+.plan{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-xl);padding:var(--sp-6);display:flex;flex-direction:column}
+.plan.hot{border:2px solid var(--red);position:relative}
+.plan .tag{position:absolute;top:-13px;left:22px;background:var(--brand-fill);color:var(--on-brand);font:var(--fw-bold) var(--fs-12) var(--font-text);padding:4px 10px;border-radius:999px}
+.plan h3{font-size:var(--fs-18)}.plan .pr{font:700 var(--fs-36) var(--font-display);margin:10px 0 2px}.plan .pr small{font:600 14px Manrope;color:var(--mute)}
+.plan ul{list-style:none;padding:0;margin:16px 0 22px;display:grid;gap:8px;font-size:var(--fs-14);flex:1}
+.plan li{padding-left:24px;position:relative}.plan li::before{content:"";position:absolute;left:0;top:5px;width:14px;height:14px;background:var(--orn-star) center/contain no-repeat}
+.plan .btn{width:100%}
+.trialbar{display:flex;align-items:center;gap:14px;max-width:760px;margin:28px auto 0;padding:14px 20px;border:2px dashed var(--red);border-radius:var(--r-xl);background:var(--paper)}
+.trialbar b{font:700 var(--fs-36) var(--font-display);color:var(--red);line-height:1;flex:none}
+.trialbar div{font-size:var(--fs-14);color:var(--mute)}.trialbar strong{display:block;font-size:var(--fs-18);color:var(--ink);margin-bottom:2px}
+@media(max-width:560px){.trialbar{flex-direction:column;align-items:flex-start;gap:8px}}
+.note{color:var(--mute);font-size:14px;margin-top:18px}
+/* faq */
+.faq{max-width:820px;margin:36px auto 0}
+details{border-bottom:1px solid var(--line);padding:6px 0}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;padding:16px 0;font:600 var(--fs-18) var(--font-text)}
+summary::after{content:"+";font:500 26px Unbounded;color:var(--red);line-height:1}
+details[open] summary::after{content:"–"}
+details p{margin:0 0 18px;color:var(--mute)}
+/* final */
+.final{background:var(--brand-fill);color:var(--on-brand);text-align:center;position:relative;overflow:hidden}
+.final::before,.final::after{content:"";position:absolute;width:260px;height:260px;background:url(/assets/orn/star-d.svg) center/contain no-repeat;opacity:.25;top:50%;transform:translateY(-50%)}
+.final::before{left:-70px}.final::after{right:-70px}
+.final h2{max-width:20ch;margin:0 auto}.final p{max-width:54ch;margin:16px auto 28px;opacity:.9}
+.final .btn.pri{background:#fff;color:var(--red-600)}.final .btn.pri:hover{background:var(--red-100)}
+footer{padding:36px 0 48px;color:var(--mute);font-size:var(--fs-14)}
+footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
+.center{text-align:center}.center .lead{margin:16px auto 0}
+</style>
+<link rel="stylesheet" href="/assets/landing-fx.css?v=13">
+
+</head><body><header><div class="w">
+ <a class="logo" href="/en/"><i><svg width="25" height="25" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"></path><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"></path></svg></i>Ogledko</a>
+ <nav class="hnav"><a class="lnk" href="#kak">How it works</a><a class="lnk" href="#vazmozhnosti">Features</a><a class="lnk" href="/en/ceni/">Pricing</a><a class="lnk" href="/login/?lang=en">Sign in</a>
+  <span id="langs"></span><script>document.getElementById('langs').outerHTML=OG_FLAGS(false,true)</script>
+  <a class="btn pri hcta" href="/login/?lang=en" style="min-height:42px;padding:0 16px;font-size:14px"><span class="lg">Start free</span><span class="sm">Start</span></a></nav>
+</div></header>
+
+<section class="hero"><div class="w">
+ <div>
+  <span class="eyebrow">For real estate brokers in Bulgaria</span>
+  <h1 style="margin-top:16px">A secretary that answers your clients <em>while you are at a viewing</em></h1>
+  <p class="lead">Ogledko answers enquiries in Telegram in Bulgarian, Russian and English, books viewings into your free slots and fills in the CRM itself. You step in when the client is ready.</p>
+  <div class="ctas"><a class="btn pri" href="/login/?lang=en">Start free</a><a class="btn sec" href="/app/?demo&amp;lang=en" data-demo="">See the demo</a></div>
+  <div class="chn"><span class="ok"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="12" fill="#2aa3df"></circle><path d="M5.5 11.8l11-4.3c.5-.2 1 .1.8.9l-1.9 8.8c-.1.6-.5.8-1 .5l-2.8-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-2.9 5.2-4.7c.2-.2 0-.3-.3-.1l-6.4 4-2.8-.9c-.6-.2-.6-.6.1-.9z" fill="#fff"></path></svg>Telegram</span><span><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="12" fill="#25d366"></circle><path d="M12 5.5a6.5 6.5 0 00-5.6 9.8L5.5 18.5l3.3-.9A6.5 6.5 0 1012 5.5z" fill="none" stroke="#fff" stroke-width="1.5"></path><path d="M9.6 9.3c.2-.4.4-.4.6-.4h.4c.1 0 .3 0 .4.3l.6 1.3c0 .1.1.3 0 .4l-.4.5c-.1.1-.1.2 0 .4.4.7 1.1 1.4 1.9 1.8.1.1.3.1.4 0l.5-.6c.1-.2.3-.2.4-.1l1.3.6c.2.1.3.2.3.3 0 .5-.2 1-.6 1.2-.5.3-1.2.4-2.6-.2-1.5-.7-2.6-2.1-3-2.9-.4-.9-.3-1.6 0-2z" fill="#fff"></path></svg>WhatsApp <em>soon</em></span><span><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="12" fill="#7360f2"></circle><path d="M12 5.8c3.4 0 6 2 6 5.2s-2.6 5.2-6 5.2c-.6 0-1.1 0-1.6-.2L8 17.6v-2.4C6.8 14.3 6 12.8 6 11c0-3.2 2.6-5.2 6-5.2z" fill="none" stroke="#fff" stroke-width="1.5"></path><path d="M12.6 8.6a2.4 2.4 0 012.2 2.2M12.5 9.9c.5.1.8.4.9.9" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round"></path></svg>Viber <em>soon</em></span></div>
+  <div class="trust"><span>No card</span><span>Set up in 5 minutes</span><span>Data stays in the EU</span></div>
+ </div>
+ <div class="stage"><div class="fl f1" aria-hidden="true"><i style="background:#00a862"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.8 4.8L19.5 7"></path></svg></i><span>Viewing booked<small>Sat, 11:00</small></span></div><div class="fl f2" aria-hidden="true"><i style="background:#c8102e">+1</i><span>New client in CRM<small>1-bed, Briz</small></span></div><div class="fl f3" aria-hidden="true"><i style="background:#2aa3df"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3L5 13.5h6L10 21l9-11h-6z"></path></svg></i><span>Reply in 40 sec<small>at 21:47</small></span></div>
+ <div class="phone" data-tilt="" aria-label="Example conversation with the secretary"><div class="scr">
+  <div class="tgh"><div class="av">IP</div><div><b>Ivana Petrova · broker</b><small>AI secretary · online</small></div></div>
+  <div class="chat" data-noi18n="">
+   <div class="m me" style="animation-delay:.3s">Здравствуйте! Двушка в Бризе ещё актуальна? Можно посмотреть в субботу?<small>21:47</small></div>
+   <div class="m ai" style="animation-delay:1.3s">Добрый вечер! Да, 2-комнатная в Бризе, 68 м², 145 000 €, свободна. В субботу есть время в 11:00 или 15:30. Какое удобнее?<small>21:47</small></div>
+   <div class="m me" style="animation-delay:2.4s">В 11 отлично. Ипотека одобрена, если что 🙂<small>21:48</small></div>
+   <div class="m ai" style="animation-delay:3.4s">Записала вас на субботу, 11:00. Ивана подтвердит и пришлёт точный адрес. Как вас зовут?<small>21:48</small></div>
+   <div class="m me" style="animation-delay:4.4s">Андрей<small>21:48</small></div>
+   <div class="m note" style="animation-delay:5.2s">✓ Оглед записан · клиентът е в CRM</div>
+  </div>
+ </div></div></div>
+</div></section>
+
+<div class="band" aria-hidden="true"></div>
+
+<section class="pains"><div class="w">
+ <div class="center"><span class="eyebrow">Sound familiar?</span><h2 style="margin-top:14px">Clients write when you can’t answer</h2>
+ <p class="lead">Brokers lose deals not for lack of listings, but because they reply late, forget to call back and spend evenings retyping listings.</p></div>
+ <div class="grid3 swipe">
+  <div class="pain" data-tilt=""><div class="scene s1" aria-hidden="true">
+ <div class="ph"><div class="ps">
+  <div class="nt a"><i style="--c:#7360f2"></i><span><b>Viber</b>3 new messages</span></div>
+  <div class="nt b"><i style="--c:#e5484d"></i><span><b>Missed call</b>+359 88 412 …</span></div>
+  <div class="nt c"><i style="--c:#2aa3df"></i><span><b>Telegram</b>Still available?</span></div>
+ </div><em class="bdg">7</em></div>
+ <div class="tm">2 h</div>
+ <div class="away"><div class="arw"></div><span class="chipx">The client wrote to another broker</span></div>
+</div><div class="tx"><div class="n">01</div><h3>Missed enquiries</h3><p>You are at a viewing, the phone rings, three messages wait in Viber. By the time you reply, the client is writing to another broker.</p></div></div>
+  <div class="pain" data-tilt=""><div class="scene s2" aria-hidden="true">
+ <div class="col" data-noi18n=""><div class="rail"><div class="q">Актуално ли е?</div><div class="q">Какая цена?</div><div class="q">Има ли паркинг?</div><div class="q">Is it still available?</div><div class="q">Можно посмотреть?</div><div class="q">Каква е цената?</div><div class="q">What floor is it?</div><div class="q">Есть ли парковка?</div><div class="q">Актуално ли е?</div><div class="q">Какая цена?</div><div class="q">Има ли паркинг?</div><div class="q">Is it still available?</div><div class="q">Можно посмотреть?</div><div class="q">Каква е цената?</div><div class="q">What floor is it?</div><div class="q">Есть ли парковка?</div></div></div>
+ <div class="clk">23:00</div><span class="chipx cnt">×20 a day</span>
+</div><div class="tx"><div class="n">02</div><h3>The same questions</h3><p>“Is it still available? What’s the price? Is there parking?” Twenty times a day, in three languages, often at 11 pm.</p></div></div>
+  <div class="pain" data-tilt=""><div class="scene s3" aria-hidden="true">
+ <div class="nb"><div class="pg l"><svg viewBox="0 0 100 130" preserveAspectRatio="none"><path d="M4 12c8-3 14 2 22-1s12 2 20 0M4 28c10 2 18-3 30 0s10 1 16-1M4 44c6-2 12 3 20 0M4 60c12 1 20-2 34 1M4 92c9-3 15 2 24-1s8 2 14 0M30 70l20 18M50 70l-20 18" stroke="#3a5fa0" stroke-width="1.6" fill="none" stroke-linecap="round"></path></svg></div><div class="pg r"><svg viewBox="0 0 100 130" preserveAspectRatio="none"><path d="M4 12c10 2 16-2 26 0s14-2 22 1M4 28c8-2 14 2 24-1M4 44c12 1 18-3 30 0s8 1 12 0M4 76c6-2 12 2 18 0s10-2 16 1M60 40c10-14 24 4 8 14s-12-20 6-18" stroke="#3a5fa0" stroke-width="1.6" fill="none" stroke-linecap="round"></path><path d="M8 104h60" stroke="#c8102e" stroke-width="2"></path></svg></div></div>
+ <div class="st a">Maria · 1-bed in Briz?</div>
+ <div class="st b">Call on Friday!!</div>
+ <div class="st c">Who saw OG-102?</div>
+ <div class="qm">?</div>
+</div><div class="tx"><div class="n">03</div><h3>Clients in a notebook</h3><p>Who wants what, when to call back, who saw which property. It all lives in your head, your notes and your chats.</p></div></div>
+  <div class="pain" data-tilt=""><div class="scene s4" aria-hidden="true"><div class="pl">
+ <svg viewBox="0 0 320 230" preserveAspectRatio="xMidYMid meet">
+  <path class="ok" d="M70 160 L160 62 L250 160"></path>
+  <path id="badp" class="bad" d="M70 160 Q160 236 250 160"></path>
+  <g class="me"><g class="nd " transform="translate(160 56)"><ellipse cx="0" cy="34" rx="26" ry="6" fill="rgba(40,10,5,.18)"></ellipse><circle class="bg" r="26"></circle><circle class="pp" cy="-7" r="8" fill="#00a862" style="fill:#00a862"></circle><path d="M-14 16c2-9 8-13 14-13s12 4 14 13z" fill="#00a862"></path><text y="50">You</text></g></g>
+  <g class="nd " transform="translate(70 154)"><ellipse cx="0" cy="34" rx="26" ry="6" fill="rgba(40,10,5,.18)"></ellipse><circle class="bg" r="26"></circle><circle class="pp" cy="-7" r="8" fill="#2aa3df" style="fill:#2aa3df"></circle><path d="M-14 16c2-9 8-13 14-13s12 4 14 13z" fill="#2aa3df"></path><text y="50">Client</text></g>
+  <g class="nd " transform="translate(250 154)"><ellipse cx="0" cy="34" rx="26" ry="6" fill="rgba(40,10,5,.18)"></ellipse><circle class="bg" r="26"></circle><circle class="pp" cy="-7" r="8" fill="#8a6a3a" style="fill:#8a6a3a"></circle><path d="M-14 16c2-9 8-13 14-13s12 4 14 13z" fill="#8a6a3a"></path><text y="50">Owner</text></g>
+  <g class="coin"><circle r="11" fill="#f2b632" stroke="#b07d10" stroke-width="2"></circle><text y="4" text-anchor="middle" style="font:700 12px Manrope;fill:#6b4a00">€</text><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.42;.84;1" calcMode="linear"><mpath href="#badp"></mpath></animateMotion></g>
+ </svg></div>
+ <span class="chipx zero">Commission: €0</span>
+ <span class="chipx nosig">No signed sheet</span>
+</div><div class="tx"><div class="n">04</div><h3>Deals that bypass you</h3><p>You show the property, then the client deals with the owner directly. Without a signed viewing sheet you can’t prove it.</p></div></div>
+  <div class="pain" data-tilt=""><div class="scene s5" aria-hidden="true">
+ <div class="fan" data-noi18n=""><div class="cd" style="--i:0"><div class="ph" style="--ph:var(--p1)"></div><b>alo.bg</b><i></i><i></i></div><div class="cd" style="--i:1"><div class="ph" style="--ph:var(--p2)"></div><b>imot.bg</b><i></i><i></i></div><div class="cd" style="--i:2"><div class="ph" style="--ph:var(--p3)"></div><b>imoti.net</b><i></i><i></i></div><div class="cd" style="--i:3"><div class="ph" style="--ph:var(--p4)"></div><b>homes.bg</b><i></i><i></i></div><div class="cd" style="--i:4"><div class="ph" style="--ph:var(--p1)"></div><b>bazar.bg</b><i></i><i></i></div><div class="cd" style="--i:5"><div class="ph" style="--ph:var(--p2)"></div><b>olx.bg</b><i></i><i></i></div><div class="cd" style="--i:6"><div class="ph" style="--ph:var(--p3)"></div><b>imoteka.bg</b><i></i><i></i></div><div class="cd" style="--i:7"><div class="ph" style="--ph:var(--p4)"></div><b>domaza.bg</b><i></i><i></i></div></div>
+ <span class="chipx tmr" data-noi18n=""><span class="tv">0:00</span></span>
+ <span class="chipx cv" data-noi18n="">Ctrl+C · Ctrl+V</span>
+</div><div class="tx"><div class="n">05</div><h3>Listings on eight portals</h3><p>The same text and photos on alo.bg, imot.bg, olx.bg and the rest. Hours of manual work every week.</p></div></div>
+  <div class="pain" data-tilt=""><div class="scene s6" aria-hidden="true">
+ <div class="ring"></div><svg class="hs" viewBox="0 0 92 92"><path d="M10 44 46 14l36 30" fill="#c8102e"></path><path d="M18 40h56v40H18z" fill="#f7efe2" stroke="#c8102e" stroke-width="2"></path><path d="M18 52h56" stroke="#c8102e" stroke-width="1.5" stroke-dasharray="3 3"></path><rect x="40" y="58" width="13" height="22" fill="#6b4a2a"></rect><rect x="25" y="58" width="10" height="10" fill="#9fd3f0"></rect><rect x="58" y="58" width="10" height="10" fill="#9fd3f0"></rect><path d="M60 22v-8h8v15" fill="#8a6a3a"></path></svg><div data-noi18n=""><span class="ob" style="--c:#2a6fdb;--d:-0.0s">Здравствуйте!</span><span class="ob" style="--c:#c8102e;--d:-1.5s">Hello!</span><span class="ob" style="--c:#f2b632;--d:-3.0s">Hallo!</span><span class="ob" style="--c:#1e88e5;--d:-4.5s">Привіт!</span><span class="ob" style="--c:#e53935;--d:-6.0s">Dzień dobry!</span><span class="ob" style="--c:#00a862;--d:-7.5s">Merhaba!</span></div>
+ <span class="chipx bgo">Description only in Bulgarian</span>
+</div><div class="tx"><div class="n">06</div><h3>Foreign buyers</h3><p>Russians, Ukrainians, Brits and Germans look for homes in Varna and Burgas. A description in their language means more calls.</p></div></div>
+ </div>
+</div></section>
+
+<section id="kak"><div class="w">
+ <div class="center"><span class="eyebrow">How it works</span><h2 style="margin-top:14px">Three steps to your first booked viewing</h2></div>
+ <div class="steps">
+  <div class="step"><div class="scene k1" aria-hidden="true"><div class="card3"><div class="ph" style="--ph:var(--p2)"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="lg" data-noi18n=""><span>BG</span><span>RU</span><span>EN</span></div></div></div><h3>Add your properties</h3><p>Details, photos and price. AI writes the description in Bulgarian, Russian and English, and the PDF brochure is one tap away.</p></div>
+  <div class="step"><div class="scene k2" aria-hidden="true"><svg viewBox="0 0 300 170" preserveAspectRatio="none"><path class="ln2" d="M150 85 L52 32"></path><path class="ln2" d="M150 85 L250 34"></path><path class="ln2" d="M150 85 L60 140"></path><path class="ln2" d="M150 85 L244 138"></path></svg>
+ <span class="tg" style="left:6%;top:12%" data-noi18n="">alo.bg</span><span class="tg" style="right:6%;top:12%" data-noi18n="">imot.bg</span><span class="tg" style="left:8%;bottom:12%" data-noi18n="">Facebook</span><span class="tg" style="right:8%;bottom:12%" data-noi18n="">Instagram</span>
+ <span class="lk" data-noi18n="">t.me/OgledkoBot</span></div><h3>Share the link with clients</h3><p>Put your secretary’s personal link in your listings and profiles. Clients write in Telegram as they would to a person.</p></div>
+  <div class="step"><div class="scene k3" aria-hidden="true"><div class="cal"><i></i><i class="bz"></i><i></i><i></i><i></i><i class="bz"></i><i></i><i></i><i class="bz"></i><i></i><i></i><i></i><i class="nw"></i><i></i><i class="bz"></i><i></i><i></i><i class="bz"></i><i></i><i></i></div><span class="chipx bell">✓ Sat 11:00 · Andrey</span></div><h3>The secretary handles the chat</h3><p>It replies within a minute, finds out what the client wants, offers a free slot and books the viewing. You get a notification and step in when needed.</p></div>
+ </div>
+</div></section>
+
+<div class="band" aria-hidden="true"></div>
+
+<section id="vazmozhnosti"><div class="w">
+ <div class="center"><span class="eyebrow">Features</span><h2 style="margin-top:14px">Everything a broker needs in one place</h2></div>
+ <div class="feats swipe">
+  <div class="feat big" data-tilt=""><div class="scene f0" aria-hidden="true"><div class="pan" data-noi18n="">
+ <div class="b me" style="animation-delay:0s">Hello! Is the 2-bed in Briz still available?</div>
+ <div class="b" style="animation-delay:1.2s">Yes, it is! 68 m², €145,000. Viewing on Saturday at 11:00 or 15:30?</div>
+ <div class="b me" style="animation-delay:2.6s">Здравствуйте! А парковка есть?</div>
+ <div class="b" style="animation-delay:3.8s">Да, место в подземном паркинге входит в цену.</div>
+</div><span class="chipx mini hand">✓ Viewing booked</span></div><h3>AI secretary in Telegram</h3><div class="chn dk"><span class="ok"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="12" fill="#2aa3df"></circle><path d="M5.5 11.8l11-4.3c.5-.2 1 .1.8.9l-1.9 8.8c-.1.6-.5.8-1 .5l-2.8-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-2.9 5.2-4.7c.2-.2 0-.3-.3-.1l-6.4 4-2.8-.9c-.6-.2-.6-.6.1-.9z" fill="#fff"></path></svg>Telegram</span><span><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="12" fill="#25d366"></circle><path d="M12 5.5a6.5 6.5 0 00-5.6 9.8L5.5 18.5l3.3-.9A6.5 6.5 0 1012 5.5z" fill="none" stroke="#fff" stroke-width="1.5"></path><path d="M9.6 9.3c.2-.4.4-.4.6-.4h.4c.1 0 .3 0 .4.3l.6 1.3c0 .1.1.3 0 .4l-.4.5c-.1.1-.1.2 0 .4.4.7 1.1 1.4 1.9 1.8.1.1.3.1.4 0l.5-.6c.1-.2.3-.2.4-.1l1.3.6c.2.1.3.2.3.3 0 .5-.2 1-.6 1.2-.5.3-1.2.4-2.6-.2-1.5-.7-2.6-2.1-3-2.9-.4-.9-.3-1.6 0-2z" fill="#fff"></path></svg>WhatsApp <em>soon</em></span><span><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="12" fill="#7360f2"></circle><path d="M12 5.8c3.4 0 6 2 6 5.2s-2.6 5.2-6 5.2c-.6 0-1.1 0-1.6-.2L8 17.6v-2.4C6.8 14.3 6 12.8 6 11c0-3.2 2.6-5.2 6-5.2z" fill="none" stroke="#fff" stroke-width="1.5"></path><path d="M12.6 8.6a2.4 2.4 0 012.2 2.2M12.5 9.9c.5.1.8.4.9.9" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round"></path></svg>Viber <em>soon</em></span></div><p>Replies around the clock in the client’s language, knows your properties and prices, offers only your free slots and hands over to you for haggling, legal questions or when the client asks for a person.</p></div>
+  <div class="feat" data-tilt=""><div class="scene f1" aria-hidden="true"><div class="kb">
+ <div class="cl"><b>New</b><i class="kc"></i><i class="kc"></i></div>
+ <div class="cl"><b>Viewing</b><i class="kc"></i></div>
+ <div class="cl"><b>Deal</b><i class="kc"></i><i class="kc"></i><i class="kc"></i></div>
+ <span class="mv" data-noi18n="">Андрей</span></div></div><h3>A CRM that fills itself in</h3><p>Every client from the chat comes in with budget, area and timing. A funnel from “New” to “Deal” and call-back tasks.</p></div>
+  <div class="feat" data-tilt=""><div class="scene f2" aria-hidden="true"><div class="wk"><div class="dy"><i class="ev " style="top:20%;height:30%;animation-delay:0.0s"></i></div><div class="dy"><i class="ev g" style="top:50%;height:22%;animation-delay:0.45s"></i></div><div class="dy"><i class="ev " style="top:14%;height:26%;animation-delay:0.9s"></i></div><div class="dy"><i class="ev " style="top:60%;height:20%;animation-delay:1.35s"></i></div><div class="dy"><i class="ev g" style="top:30%;height:34%;animation-delay:1.8s"></i></div><div class="dy"><i class="ev " style="top:8%;height:20%;animation-delay:2.25s"></i></div><div class="dy"><i class="ev " style="top:44%;height:24%;animation-delay:2.7s"></i></div></div></div><h3>Viewings and calendar</h3><p>A weekly calendar with no double bookings. Viewings from the secretary appear on their own.</p></div>
+  <div class="feat" data-tilt=""><div class="scene f3" aria-hidden="true"><div class="sh"><b>Viewing sheet</b><i></i><i style="width:70%"></i><i style="width:85%"></i>
+ <svg viewBox="0 0 150 46"><path class="sig" d="M4 34c10-22 16-28 18-18s-6 22 2 14 12-26 18-20-4 22 4 18 10-14 16-12 0 10 8 8 14-12 22-10 6 8 16 4 18-8 34-6"></path></svg></div>
+ <span class="chipx mini stp">✓ Signed</span></div><h3>Signed viewing sheet</h3><p>The client signs with a finger on your phone that they saw the property through you. Keep it as a PDF.</p></div>
+  <div class="feat" data-tilt=""><div class="scene f4" aria-hidden="true"><div class="bk"><div class="pg" style="--ph:var(--p3)"><div class="im"></div><i></i><i style="width:70%"></i><i style="width:85%"></i></div><div class="pg t2" style="--ph:var(--p2)"><div class="im"></div><i></i><i style="width:70%"></i><i style="width:85%"></i></div><div class="pg t" style="--ph:var(--p1)"><div class="im"></div><i></i><i style="width:70%"></i><i style="width:85%"></i></div></div><span class="chipx mini pdf" data-noi18n="">PDF</span></div><h3>Properties and PDF brochures</h3><p>A good-looking brochure for the client, with or without the exact address, in three languages.</p></div>
+  <div class="feat" data-tilt=""><div class="scene f5" aria-hidden="true"><div class="dc"><div class="lc" data-noi18n=""><span>BG</span><span>RU</span><span>EN</span></div><i></i><i></i><i></i><i></i></div>
+ <span class="sp" style="left:16%;top:22%"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></span><span class="sp" style="right:14%;top:58%;animation-delay:.6s"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></span><span class="sp" style="left:24%;bottom:14%;animation-delay:1.1s;font-size:12px"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></div><h3>AI descriptions in 3 languages</h3><p>A lively description from the details in 10 seconds. No clichés, no invented facts.</p></div>
+  <div class="feat" data-tilt=""><div class="scene f6" aria-hidden="true"><div class="ls"><div class="im rot"><i style="--ph:var(--p1)"></i><i style="--ph:var(--p2)"></i><i style="--ph:var(--p3)"></i><i style="--ph:var(--p4)"></i></div><i></i><i style="width:70%"></i></div><span class="fly"></span><div class="rows" data-noi18n=""><div class="rw au" style="animation-delay:0.0s">alo.bg</div><div class="rw" style="animation-delay:0.35s">imot.bg</div><div class="rw" style="animation-delay:0.7s">olx.bg</div><div class="rw" style="animation-delay:1.0499999999999998s">homes.bg</div><div class="rw" style="animation-delay:1.4s">bazar.bg</div></div></div><h3>Portal listings</h3><p>alo.bg updates automatically. For imot.bg and the rest: ready text, photos in one tap and marks for where it’s posted.</p></div>
+  <div class="feat" data-tilt=""><div class="scene f7" aria-hidden="true"><div class="sun"></div><div class="nf"><b>08:00 · Daily summary</b><span>3 viewings today</span><span>2 clients waiting for a reply</span><span>4 new clients</span></div></div><h3>A summary every morning</h3><p>At 8:00 in Telegram: today’s viewings, who is waiting for a reply and new clients.</p></div>
+  <div class="feat" data-tilt=""><div class="scene f8" aria-hidden="true"><div class="pp"><div class="hs2"><i></i><i></i><i></i><i></i><i class="og"></i><i></i><i></i><i></i><i></i></div></div><span class="chipx mini tap">Add to home screen</span></div><h3>An app on your phone</h3><p>Installs from the browser on your phone and laptop. No app stores, no updates.</p></div>
+  <div class="feat" data-tilt=""><div class="scene f9" aria-hidden="true"><div class="eu"><div class="rg"><b style="--k:0">★</b><b style="--k:1">★</b><b style="--k:2">★</b><b style="--k:3">★</b><b style="--k:4">★</b><b style="--k:5">★</b><b style="--k:6">★</b><b style="--k:7">★</b><b style="--k:8">★</b><b style="--k:9">★</b><b style="--k:10">★</b><b style="--k:11">★</b></div></div>
+ <svg class="shd" viewBox="0 0 60 70"><path d="M30 3l25 10v20c0 16-11 27-25 33C16 60 5 49 5 33V13z" fill="#1f3a8a"></path><path d="M19 35l8 8 15-16" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+ <span class="chipx mini ff" data-noi18n="">EU · Frankfurt</span></div><h3>Your data is yours</h3><p>EU servers, access only for you, export and delete at any time.</p></div>
+ </div>
+</div></section>
+
+<section class="pains" style="padding-block:clamp(40px,5vw,64px)"><div class="w"><div class="stats">
+ <div class="stat"><b>&lt;1 min</b><span>reply to the client</span></div>
+ <div class="stat"><b>24/7</b><span>weekends included</span></div>
+ <div class="stat"><b>3 languages</b><span>Bulgarian, Russian, English</span></div>
+ <div class="stat"><b>€0</b><span>during early access</span></div>
+</div></div></section>
+
+<section id="ranen"><div class="w">
+ <div class="center"><span class="eyebrow">Early access</span><h2 style="margin-top:14px">Free for the first brokers</h2><p class="lead">Ogledko is just launching. The first brokers use everything for free and help us make it better.</p></div>
+ <div class="early">
+  <div class="ea" data-tilt=""><b>€0</b><h3>Everything included</h3><p>AI secretary in Telegram, CRM, viewings, PDF presentations, publishing to portals and unlimited properties. No card.</p></div>
+  <div class="ea hot" data-tilt=""><span class="tag">Only for the first</span><b>−30%</b><h3>Discount for life</h3><p>When we introduce subscriptions, early-access brokers pay 30% less, for life.</p></div>
+  <div class="ea" data-tilt=""><b>30 days</b><h3>We tell you in advance</h3><p>We will write to you at least 30 days before the first payment. Nothing is charged automatically.</p></div>
+ </div>
+ <div class="ctas" style="justify-content:center;margin-top:32px"><a class="btn pri" href="/login/?lang=en">Get early access</a><a class="btn sec" href="/app/?demo&amp;lang=en" data-demo="">See the demo</a></div>
+ <p class="note center">Email only, no password and no card.</p>
+</div></section>
+
+<div class="band" aria-hidden="true"></div>
+
+<section><div class="w">
+ <div class="center"><span class="eyebrow">Questions</span><h2 style="margin-top:14px">FAQ</h2></div>
+ <div class="faq">
+  <details><summary>How does a client reach the secretary?</summary><p>You get a personal link to the bot in Telegram. Put it in your listings, your profile and your portal replies. The client taps and writes, and the secretary knows it speaks on your behalf.</p></details>
+  <details><summary>What if the secretary doesn’t know the answer?</summary><p>It doesn’t make things up. For haggling, legal questions, complaints or when the client asks for a person, it hands the chat to you and messages you in Telegram. You reply from the dashboard and the client sees it in the same chat.</p></details>
+  <details><summary>Can I set how it talks?</summary><p>Yes. You choose the tone, languages, what to ask the client, when to hand over to you, and your own rules such as commission or areas you don’t cover.</p></details>
+  <details><summary>What about WhatsApp and Viber?</summary><p>We start with Telegram because it works right away with no approvals. WhatsApp is next, then Viber.</p></details>
+  <details><summary>Where is my clients’ data stored?</summary><p>In the EU (Frankfurt). Only you can see it. You can download it or delete your account at any time.</p></details>
+  <details><summary>How much does it cost?</summary><p>Nothing right now. During early access everything is free, with no card. Before we introduce subscriptions we will write to you at least 30 days ahead, and the first brokers keep a 30% discount for life. Future prices are on the page <a href="/en/ceni/">Pricing</a>.</p></details>
+ </div>
+</div></section>
+
+<section class="final"><div class="w">
+ <h2>The next 11 pm enquiry will get an answer</h2>
+ <p>Set up the secretary in five minutes and see your first booked viewing this week.</p>
+ <div class="ctas" style="justify-content:center"><a class="btn pri" href="/login/?lang=en">Get early access</a><a class="btn sec" href="/app/?demo&amp;lang=en" data-demo="" style="color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)">See the demo</a></div>
+</div></section>
+
+<footer><div class="w">
+ <a class="logo" href="/en/" style="font-size:16px"><i style="width:26px;height:26px;border-radius:8px"><svg width="21" height="21" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"></path><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"></path></svg></i>Ogledko</a>
+ <span>AI secretary and CRM for real estate brokers · Made in Bulgaria</span>
+ <span><a href="/en/ceni/">Pricing</a> · <a href="/blog/">Guide</a> · <a href="/login/?lang=en">Sign in</a> · <a href="/app/?demo&amp;lang=en" data-demo="">Demo</a></span>
+</div></footer>
+
+
+<div class="mcta" aria-hidden="true"><a class="btn pri" href="/login/?lang=en" tabindex="-1">Start free</a><span>No card · 1 minute</span></div>
+<dialog id="demoDlg" class="dlg">
+ <form method="dialog"><button class="x" aria-label="Close">×</button></form>
+ <div class="dlg-ic" aria-hidden="true"><svg viewBox="0 0 64 64" width="34" height="34" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"></path><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"></path></svg></div>
+ <h3>Try Ogledko with your own listings</h3>
+ <p>Sign-up takes a minute. During early access everything is included, free and with no card, and you see how the secretary answers your clients.</p>
+ <ul><li>Email only, no password</li><li>No card</li><li>30% discount for life for the first brokers</li></ul>
+ <a class="btn pri" href="/login/?lang=en">Sign up free</a>
+ <a class="dlg-alt" href="/app/?demo&amp;lang=en">Just browse the demo with sample data</a>
+</dialog>
+
+<script src="/assets/landing-fx.js?v=13" defer=""></script>
+<script>
+// Рада / Радо on the landing page: a consultant for brokers who are deciding whether to try Огледко (no account data).
+window.OGAPP={public:true,
+ get prof(){let h=null;try{h=localStorage.getItem('og-helper-persona')}catch(_){}return {helper:h==='m'?'m':'f'}},
+ async setHelper(k){try{localStorage.setItem('og-helper-persona',k)}catch(_){}},
+ async ensureData(){},ctx(){return {}},toast(){},
+ async fnCall(body){let v='';try{v=localStorage.getItem('og-hv')||'';if(!v){v=Math.random().toString(36).slice(2,14);localStorage.setItem('og-hv',v)}}catch(_){}
+  const r=await fetch('https://grjsklkpunjvkdkelkpl.supabase.co/functions/v1/telegram?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({act:'guide',msgs:body.msgs,lang:body.lang,persona:body.persona,v})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}};
+</script>
+<link rel="stylesheet" href="/assets/og-stitch.css?v=1">
+<script src="/assets/og-icons.js?v=1"></script>
+<script src="/assets/helper.js?v=7"></script>
+<script>OGH.mount()</script>
+</body></html>

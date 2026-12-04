@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Цены · Огледко</title>
+<meta name="description" content="Цены Огледко после раннего доступа: Бесплатный, Старт, ИИ-секретарь и Агентство. Сейчас всё бесплатно для первых брокеров.">
+<meta property="og:title" content="Цены · Огледко">
+<meta property="og:description" content="Отвечает вашим клиентам на болгарском, русском и английском, записывает на показы и ведёт CRM. Ранний доступ бесплатно.">
+<!--lang: собрано tools/lang/build.mjs из ceni/index.html, не править руками-->
+<script>window.OG_FORCE_LANG='ru';window.OG_PRE=1</script>
+<link rel="canonical" href="https://ogledko.app/ru/ceni/">
+<link rel="alternate" hreflang="bg" href="https://ogledko.app/ceni/">
+<link rel="alternate" hreflang="ru" href="https://ogledko.app/ru/ceni/">
+<link rel="alternate" hreflang="en" href="https://ogledko.app/en/ceni/">
+<link rel="alternate" hreflang="x-default" href="https://ogledko.app/ceni/">
+<meta property="og:url" content="https://ogledko.app/ru/ceni/">
+<meta property="og:locale" content="ru_RU">
+<script>window.OG_ALT={bg:'/ceni/',ru:'/ru/ceni/',en:'/en/ceni/'}</script>
+<!--/lang-->
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
+<meta name="theme-color" content="#c8102e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&amp;family=Manrope:wght@400;500;600;700&amp;family=Caveat:wght@600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<script src="/assets/i18n.js?v=48"></script>
+<script src="/assets/i18n-landing.js?v=17"></script>
+<style>
+:root{/* Landing aliases on top of tokens.css: one source of colour for site and app */
+ --paper:var(--surface);--red:var(--brand);--redd:var(--brand-strong);--rose:var(--brand-soft);--g:var(--ok);
+ --tg:light-dark(#e9eef3,#0f1a22);--bub:light-dark(#ffffff,#1f2b35);--mine:light-dark(#e3f7d0,#2b4a2a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs-16)/var(--lh-body) var(--font-text);overflow-x:clip}
+a{color:inherit}
+.w{max-width:1160px;margin:0 auto;padding:0 max(16px,4vw)}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;letter-spacing:-.01em;margin:0}
+h1{font-weight:700;font-size:clamp(30px,4.4vw,52px);line-height:1.1}
+h2{font-weight:700;font-size:clamp(26px,3.4vw,40px);line-height:1.15}
+h3{font-weight:500;font-size:var(--fs-18);line-height:var(--lh-snug)}
+.lead{font-size:var(--fs-18);color:var(--mute);max-width:56ch}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:700 13px Manrope;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+.eyebrow::before{content:"";width:22px;height:22px;background:var(--orn-star) center/contain no-repeat}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--ctl-lg);padding:0 var(--sp-6);border-radius:14px;font:var(--fw-bold) var(--fs-16) var(--font-text);text-decoration:none;border:0;cursor:pointer;transition:background var(--dur-1),box-shadow var(--dur-1),transform var(--dur-1)}
+.btn:active{transform:scale(.98)}.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn.pri{background:var(--brand-fill);color:var(--on-brand)}.btn.pri:hover{background:light-dark(var(--red-700),var(--red-600))}
+.btn.sec{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line-strong)}.btn.sec:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.band{height:44px;background:var(--orn-band) repeat-x center/auto 44px;opacity:.95}
+section{padding:clamp(56px,8vw,104px) 0}
+/* header */
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .w{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px}
+.logo{display:flex;align-items:center;gap:10px;font:700 20px Unbounded,sans-serif;text-decoration:none}
+.logo i{width:32px;height:32px;border-radius:10px;background:var(--brand-fill);display:grid;place-items:center}
+.hnav{display:flex;align-items:center;gap:22px;font-weight:600;font-size:var(--fs-14)}
+.hnav a{text-decoration:none;color:var(--mute)}.hnav a:hover{color:var(--ink)}
+.lang{display:flex;gap:2px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:3px}
+.lang button{border:0;background:none;color:var(--mute);font:700 12px Manrope;padding:6px 8px;border-radius:7px;cursor:pointer}
+.lang button.on{background:var(--ink);color:var(--bg)}
+@media(max-width:860px){.hnav .lnk{display:none}}
+
+/* hero */
+.hero{padding:clamp(40px,6vw,80px) 0 clamp(48px,7vw,96px);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-120px;top:-60px;width:520px;height:520px;background:var(--orn-star) center/contain no-repeat;opacity:.07;pointer-events:none}
+.hero .w{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(28px,5vw,64px);align-items:center}
+.hero h1 em{font-style:normal;color:var(--red)}
+.hero .lead{margin:20px 0 30px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.trust{display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:26px;font-size:var(--fs-14);color:var(--mute);font-weight:600}
+.trust span::before{content:"✓ ";color:var(--g)}
+@media(max-width:900px){.hero .w{grid-template-columns:1fr}}
+/* phone */
+.phone{width:min(360px,100%);margin:0 auto;background:var(--ink-950);border-radius:42px;padding:10px;box-shadow:0 30px 60px -20px rgba(60,20,10,.35);position:relative}
+.phone::before{content:"";position:absolute;inset:-18px;border-radius:56px;background:var(--orn-band) repeat-x top/auto 26px,var(--orn-band) repeat-x bottom/auto 26px;z-index:-1;opacity:.9}
+.scr{background:var(--tg);border-radius:33px;overflow:hidden;height:640px;display:flex;flex-direction:column}
+.tgh{display:flex;align-items:center;gap:10px;padding:16px 16px 12px;background:var(--paper);border-bottom:1px solid var(--line)}
+.tgh .av{width:38px;height:38px;border-radius:50%;background:var(--brand-fill);display:grid;place-items:center;color:#fff;font:700 14px Manrope}
+.tgh b{display:block;font-size:15px;line-height:1.2}.tgh small{color:var(--g);font-weight:600;font-size:12px}
+.chat{flex:1;padding:14px 12px;display:flex;flex-direction:column;gap:8px;overflow:hidden;font-size:14px;line-height:1.45}
+.m{max-width:84%;padding:8px 12px;border-radius:16px;background:var(--bub);box-shadow:0 1px 1px rgba(0,0,0,.06);opacity:0;transform:translateY(8px);animation:in .4s forwards}
+.m.me{align-self:flex-end;background:var(--mine);border-bottom-right-radius:5px}.m.ai{border-bottom-left-radius:5px}
+.m small{display:block;text-align:right;font-size:11px;color:var(--mute);margin-top:2px}
+.m.note{align-self:center;background:var(--rose);color:var(--red);font-weight:700;font-size:12px;border-radius:999px;padding:5px 12px}
+@keyframes in{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.m{animation:none;opacity:1;transform:none}}
+/* pains */
+.pains{background:var(--paper);border-block:1px solid var(--line)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+@media(max-width:900px){.grid3{grid-template-columns:1fr 1fr}}@media(max-width:600px){.grid3{grid-template-columns:1fr}}
+.pain{padding:var(--sp-6);border-radius:var(--r-lg);background:var(--bg);border:1px solid var(--line)}
+.pain .n{font:700 34px Unbounded;color:var(--red);line-height:1}
+.pain h3{margin:12px 0 8px}.pain p{margin:0;color:var(--mute);font-size:var(--fs-16)}
+/* how */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:44px;counter-reset:s}
+@media(max-width:800px){.steps{grid-template-columns:1fr}}
+.step{padding:28px 26px;position:relative;border-left:2px dashed var(--line)}
+.step:first-child{border-left:0}@media(max-width:800px){.step{border-left:0;border-top:2px dashed var(--line)}.step:first-child{border-top:0}}
+.step::before{counter-increment:s;content:"0" counter(s);display:flex;align-items:center;height:48px;padding-left:60px;background:var(--orn-star) left center/48px no-repeat;font:700 26px Unbounded;color:var(--red);margin-bottom:16px}
+.step h3{margin-bottom:8px}.step p{margin:0;color:var(--mute);font-size:var(--fs-16)}
+/* features */
+.feats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px}
+@media(max-width:1000px){.feats{grid-template-columns:1fr 1fr}}@media(max-width:560px){.feats{grid-template-columns:1fr}}
+.feat{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-5)}
+.feat .ic{width:44px;height:44px;border-radius:12px;background:var(--rose);color:var(--red);display:grid;place-items:center;margin-bottom:14px}
+.feat .ic svg{width:22px;height:22px}
+.feat h3{font-size:var(--fs-18);margin-bottom:6px}.feat p{margin:0;color:var(--mute);font-size:var(--fs-14)}
+.feat.big{grid-column:span 2;background:var(--ink);color:var(--bg);border:0;position:relative;overflow:hidden}
+.feat.big p{color:color-mix(in srgb,var(--bg) 75%,transparent)}
+.feat.big::after{content:"";position:absolute;right:-30px;bottom:-30px;width:170px;height:170px;background:url(/assets/orn/star-d.svg) center/contain no-repeat;opacity:.35}
+@media(max-width:560px){.feat.big{grid-column:auto}}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:8px}
+@media(max-width:800px){.stats{grid-template-columns:1fr 1fr}}
+.stat{text-align:center;padding:26px 12px}.stat b{display:block;font:700 clamp(24px,2.6vw,34px)/1.1 var(--font-display);color:var(--red);white-space:nowrap}.stat span{color:var(--mute);font-weight:600;font-size:var(--fs-14)}
+/* early access */
+.early{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
+@media(max-width:860px){.early{grid-template-columns:1fr}}
+.ea{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-xl);padding:var(--sp-6);position:relative}
+.ea.hot{border:2px solid var(--red)}
+.ea .tag{position:absolute;top:-13px;left:22px;background:var(--brand-fill);color:var(--on-brand);font:var(--fw-bold) var(--fs-12) var(--font-text);padding:4px 10px;border-radius:999px}
+.ea b{display:block;font:700 var(--fs-36) var(--font-display);color:var(--red);line-height:1.1;margin-bottom:12px}
+.ea p{margin:8px 0 0;color:var(--mute);font-size:var(--fs-14)}
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px;align-items:stretch}
+@media(max-width:1000px){.plans{grid-template-columns:1fr 1fr}}@media(max-width:560px){.plans{grid-template-columns:1fr}}
+.plan{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-xl);padding:var(--sp-6);display:flex;flex-direction:column}
+.plan.hot{border:2px solid var(--red);position:relative}
+.plan .tag{position:absolute;top:-13px;left:22px;background:var(--brand-fill);color:var(--on-brand);font:var(--fw-bold) var(--fs-12) var(--font-text);padding:4px 10px;border-radius:999px}
+.plan h3{font-size:var(--fs-18)}.plan .pr{font:700 var(--fs-36) var(--font-display);margin:10px 0 2px}.plan .pr small{font:600 14px Manrope;color:var(--mute)}
+.plan ul{list-style:none;padding:0;margin:16px 0 22px;display:grid;gap:8px;font-size:var(--fs-14);flex:1}
+.plan li{padding-left:24px;position:relative}.plan li::before{content:"";position:absolute;left:0;top:5px;width:14px;height:14px;background:var(--orn-star) center/contain no-repeat}
+.plan .btn{width:100%}
+.trialbar{display:flex;align-items:center;gap:14px;max-width:760px;margin:28px auto 0;padding:14px 20px;border:2px dashed var(--red);border-radius:var(--r-xl);background:var(--paper)}
+.trialbar b{font:700 var(--fs-36) var(--font-display);color:var(--red);line-height:1;flex:none}
+.trialbar div{font-size:var(--fs-14);color:var(--mute)}.trialbar strong{display:block;font-size:var(--fs-18);color:var(--ink);margin-bottom:2px}
+@media(max-width:560px){.trialbar{flex-direction:column;align-items:flex-start;gap:8px}}
+.note{color:var(--mute);font-size:14px;margin-top:18px}
+/* faq */
+.faq{max-width:820px;margin:36px auto 0}
+details{border-bottom:1px solid var(--line);padding:6px 0}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;padding:16px 0;font:600 var(--fs-18) var(--font-text)}
+summary::after{content:"+";font:500 26px Unbounded;color:var(--red);line-height:1}
+details[open] summary::after{content:"–"}
+details p{margin:0 0 18px;color:var(--mute)}
+/* final */
+.final{background:var(--brand-fill);color:var(--on-brand);text-align:center;position:relative;overflow:hidden}
+.final::before,.final::after{content:"";position:absolute;width:260px;height:260px;background:url(/assets/orn/star-d.svg) center/contain no-repeat;opacity:.25;top:50%;transform:translateY(-50%)}
+.final::before{left:-70px}.final::after{right:-70px}
+.final h2{max-width:20ch;margin:0 auto}.final p{max-width:54ch;margin:16px auto 28px;opacity:.9}
+.final .btn.pri{background:#fff;color:var(--red-600)}.final .btn.pri:hover{background:var(--red-100)}
+footer{padding:36px 0 48px;color:var(--mute);font-size:var(--fs-14)}
+footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
+.center{text-align:center}.center .lead{margin:16px auto 0}
+</style>
+<link rel="stylesheet" href="/assets/landing-fx.css?v=13">
+
+</head><body><header><div class="w">
+ <a class="logo" href="/ru/"><i><svg width="25" height="25" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"></path><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"></path></svg></i>Огледко</a>
+ <nav class="hnav"><a class="lnk" href="/ru/#kak">Как это работает</a><a class="lnk" href="/ru/#vazmozhnosti">Возможности</a><a class="lnk" href="/ru/ceni/" aria-current="page">Цены</a><a class="lnk" href="/login/?lang=ru">Вход</a>
+  <span id="langs"></span><script>document.getElementById('langs').outerHTML=OG_FLAGS(false,true)</script>
+  <a class="btn pri hcta" href="/login/?lang=ru" style="min-height:42px;padding:0 16px;font-size:14px"><span class="lg">Начать бесплатно</span><span class="sm">Начать</span></a></nav>
+</div></header>
+
+<section id="ceni" style="padding-top:clamp(40px,6vw,72px)"><div class="w">
+ <div class="center"><span class="eyebrow">Цены</span><h1 style="margin-top:14px;font-size:clamp(26px,3.4vw,40px)">Цены после раннего доступа</h1><p class="lead">Сейчас всё бесплатно для первых брокеров. Эти цены начнут действовать, когда ранний доступ закончится.</p></div>
+ <div class="trialbar"><b>€0</b><div><strong>Сейчас: ранний доступ, всё бесплатно</strong>Секретарь, порталы, ИИ-описания и объекты без лимита работят без карты. Мы напишем минимум за 30 дней до первого платежа, а первые брокеры сохранят скидку 30% навсегда.</div></div>
+ <div class="plans swipe">
+  <div class="plan" data-tilt=""><h3>Бесплатный</h3><div class="pr">€0</div><small class="note" style="margin:0">навсегда</small><ul><li>До 10 объектов</li><li>PDF-презентация и лист показа</li><li>Базовая CRM</li></ul><a class="btn sec" href="/login/?lang=ru">Начать бесплатно</a></div>
+  <div class="plan" data-tilt=""><h3>Старт</h3><div class="pr">€15 <small>в месяц</small></div><ul><li>Всё из бесплатного</li><li>Объекты без лимита</li><li>Публикация на порталах</li><li>ИИ пишет и переводит описания</li></ul><a class="btn sec" href="/login/?lang=ru">Начать бесплатно</a></div>
+  <div class="plan hot" data-tilt=""><span class="tag">Самый популярный</span><h3>ИИ-секретарь</h3><div class="pr">€39 <small>в месяц</small></div><ul><li>Всё из «Старт»</li><li>Telegram сейчас, WhatsApp и Viber скоро</li><li>Ответ клиенту за минуту, на его языке</li><li>Запись на показ, CRM заполняется сама</li><li>Сводка каждое утро</li></ul><a class="btn pri" href="/login/?lang=ru">Начать бесплатно</a></div>
+  <div class="plan" data-tilt=""><h3>Агентство</h3><div class="pr">от €29 <small>за брокера</small></div><ul><li>Секретарь для всей команды</li><li>Распределение клиентов</li><li>Отчёты для руководителя</li></ul><a class="btn sec" href="/login/?lang=ru" aria-disabled="true">Скоро</a></div>
+ </div>
+ <p class="note center">Цены без НДС. Счёт каждый месяц. Отказаться можно в любой момент.</p>
+</div></section>
+
+<div class="band" aria-hidden="true"></div>
+
+<section><div class="w">
+ <div class="center"><span class="eyebrow">Вопросы</span><h2 style="margin-top:14px">О ценах</h2></div>
+ <div class="faq">
+  <details><summary>До какого времени бесплатно?</summary><p>Пока идёт ранний доступ. Мы напишем минимум за 30 дней до первого платежа, так что у вас будет время решить. Ничего не списывается автоматически.</p></details>
+  <details><summary>Какая скидка у первых брокеров?</summary><p>30% от любого тарифа, навсегда, пока ваш аккаунт активен. Например, ИИ-секретарь будет стоить €27,30 вместо €39 в месяц.</p></details>
+  <details><summary>Нужно ли вводить карту?</summary><p>Нет. Регистрация только по email, без пароля и без карты.</p></details>
+  <details><summary>Что будет, если я не захочу платить?</summary><p>Вы остаётесь на Бесплатном плане: до 10 объектов, PDF-презентации, лист показа и базовая CRM. Данные сохраняются, их можно и выгрузить.</p></details>
+ </div>
+</div></section>
+
+<section class="final"><div class="w">
+ <h2>Следующий запрос в 23:00 получит ответ</h2>
+ <p>Настройте секретаря за пять минут и получите первый записанный показ уже на этой неделе.</p>
+ <div class="ctas" style="justify-content:center"><a class="btn pri" href="/login/?lang=ru">Получить ранний доступ</a><a class="btn sec" href="/app/?demo&amp;lang=ru" data-demo="" style="color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)">Посмотреть демо</a></div>
+</div></section>
+
+<footer><div class="w">
+ <a class="logo" href="/ru/" style="font-size:16px"><i style="width:26px;height:26px;border-radius:8px"><svg width="21" height="21" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"></path><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"></path></svg></i>Огледко</a>
+ <span>ИИ-секретарь и CRM для риелторов · Сделано в Болгарии</span>
+ <span><a href="/ru/ceni/">Цены</a> · <a href="/blog/">Справочник</a> · <a href="/login/?lang=ru">Вход</a> · <a href="/app/?demo&amp;lang=ru" data-demo="">Демо</a></span>
+</div></footer>
+
+
+<div class="mcta" aria-hidden="true"><a class="btn pri" href="/login/?lang=ru" tabindex="-1">Начать бесплатно</a><span>Без карты · 1 минута</span></div>
+<dialog id="demoDlg" class="dlg">
+ <form method="dialog"><button class="x" aria-label="Закрыть">×</button></form>
+ <div class="dlg-ic" aria-hidden="true"><svg viewBox="0 0 64 64" width="34" height="34" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"></path><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"></path></svg></div>
+ <h3>Попробуйте Огледко со своими объектами</h3>
+ <p>Регистрация занимает минуту. В раннем доступе всё включено, бесплатно и без карты, и вы видите, как секретарь отвечает вашим клиентам.</p>
+ <ul><li>Только email, без пароля</li><li>Без карты</li><li>Скидка навсегда для первых брокеров</li></ul>
+ <a class="btn pri" href="/login/?lang=ru">Зарегистрироваться бесплатно</a>
+ <a class="dlg-alt" href="/app/?demo&amp;lang=ru">Просто посмотреть демо с примерными данными</a>
+</dialog>
+
+<script src="/assets/landing-fx.js?v=13" defer=""></script>
+<script>
+// Рада / Радо on the landing page: a consultant for brokers who are deciding whether to try Огледко (no account data).
+window.OGAPP={public:true,
+ get prof(){let h=null;try{h=localStorage.getItem('og-helper-persona')}catch(_){}return {helper:h==='m'?'m':'f'}},
+ async setHelper(k){try{localStorage.setItem('og-helper-persona',k)}catch(_){}},
+ async ensureData(){},ctx(){return {}},toast(){},
+ async fnCall(body){let v='';try{v=localStorage.getItem('og-hv')||'';if(!v){v=Math.random().toString(36).slice(2,14);localStorage.setItem('og-hv',v)}}catch(_){}
+  const r=await fetch('https://grjsklkpunjvkdkelkpl.supabase.co/functions/v1/telegram?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({act:'guide',msgs:body.msgs,lang:body.lang,persona:body.persona,v})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}};
+</script>
+<link rel="stylesheet" href="/assets/og-stitch.css?v=1">
+<script src="/assets/og-icons.js?v=1"></script>
+<script src="/assets/helper.js?v=7"></script>
+<script>OGH.mount()</script>
+</body></html>
