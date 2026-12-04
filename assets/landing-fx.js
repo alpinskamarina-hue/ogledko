@@ -11,7 +11,7 @@
 
   // Reveal on scroll, staggered inside each group
   if (io && !still) {
-    const groups = ['.pains .center', '.pain', '#kak .center', '.step', '#vazmozhnosti .center', '.feat', '.stat', '#ceni .center', '.plan', 'details', '.final .w > *'];
+    const groups = ['.pains .center', '.pain', '#kak .center', '.step', '#vazmozhnosti .center', '.feat', '.stat', '#ceni .center', '#ranen .center', '.ea', '.plan', 'details', '.final .w > *'];
     const els = [];
     groups.forEach(g => document.querySelectorAll(g).forEach((el, i) => { el.classList.add('rv'); el.style.setProperty('--d', (i % 4) * 0.09 + 's'); els.push(el); }));
     const r = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); r.unobserve(e.target); } }), { threshold: .12, rootMargin: '0px 0px -40px 0px' });

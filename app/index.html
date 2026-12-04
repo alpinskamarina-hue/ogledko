@@ -13,8 +13,8 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Огледко">
-<script src="/assets/demo.js?v=1"></script>
-<script src="/assets/i18n.js?v=45"></script>
+<script src="/assets/demo.js?v=2"></script>
+<script src="/assets/i18n.js?v=46"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
@@ -324,7 +324,7 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 
 <script src="/assets/supabase.js"></script>
 <script src="/assets/sb.js?v=2"></script>
-<script src="/assets/helper.js?v=6"></script>
+<script src="/assets/helper.js?v=7"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1039,20 +1039,23 @@ document.addEventListener('change',async e=>{const k=e.target.dataset&&e.target.
 const PLANS=[
  {k:'free',n:'Безплатен',p:'€0',f:['До 10 имота','PDF презентация и лист за оглед','Базова CRM']},
  {k:'start',n:'Старт',p:'€15',f:['Всичко от безплатния','Имоти без лимит','Публикуване в порталите','ИИ пише и превежда описанията']},
- {k:'sec',n:'ИИ секретар',p:'€39',f:['Всичко от «Старт»','Telegram бот, по-късно WhatsApp','Отговор до клиента до минута, на неговия език','Записване за оглед, CRM се попълва сама'],tag:'7 дни безплатно'},
+ {k:'sec',n:'ИИ секретар',p:'€39',f:['Всичко от «Старт»','Telegram бот, по-късно WhatsApp','Отговор до клиента до минута, на неговия език','Записване за оглед, CRM се попълва сама'],tag:'Безплатно в ранния достъп'},
  {k:'ag',n:'Агенция',p:'от €29',per:'на брокер',f:['Секретар за всеки брокер в екипа','Общи имоти, клиентите по агенти','Ръководителят вижда сделките и анализа','Покана по връзка или по @ник'],team:1}];
 const ME={inv:null,ai:null,del:false};
+const EARLY_ALL='Вие сте в ранния достъп: всичко е включено безплатно, без карта. Ще ви пишем поне 30 дни преди първото плащане, а като ранен брокер запазвате отстъпка завинаги.';
 const TRIAL_ALL='Всичко е включено: ИИ секретар, порталите, ИИ описанията, имоти без лимит, агенция. После изберете тариф. Ако не изберете, оставате на Безплатния, а секретарят спира.';
 function trialCard(){const ps=planState();
+ if(ps.early)return '';
  if(ps.trial)return `<div class="card lead" data-goplan style="cursor:pointer;margin:0 0 14px"><div style="flex:1"><div class="t">Пробен период: още ${ps.d} ${ps.d===1?'ден':'дни'}</div><div class="s">Всичко е включено. После изберете тариф.</div></div><span class="chip">Тарифи</span></div>`;
  if(ps.ended)return `<div class="card lead" data-goplan style="cursor:pointer;margin:0 0 14px"><div style="flex:1"><div class="t">Пробният период приключи</div><div class="s">Изберете тариф. Дотогава работите като в Безплатния, а секретарят е на пауза.</div></div><span class="chip w">Избери</span></div>`;
  return ''}
 document.addEventListener('click',e=>{if(e.target.closest('[data-goplan]')){ME.t='plan';tab='me';render();scrollTo(0,0)}});
 const PAY=window.OGLEDKO_PAY||{};
 const dfull=d=>new Date(d).toLocaleDateString(OG_LOC,{day:'numeric',month:'long',year:'numeric'});
-const TRIAL={k:'trial',n:'Пробен период',p:'€0'};
+const TRIAL={k:'trial',n:'Пробен период',p:'€0'},EARLY={k:'trial',n:'Ранен достъп',p:'€0'};
 function planState(){const t=prof.trial_ends_at&&new Date(prof.trial_ends_at),pu=prof.paid_until&&new Date(prof.paid_until),now=new Date();
  if(pu&&pu>now)return {k:prof.plan,txt:pu.getFullYear()>2090?'Без срок'+(prof.is_admin?' · супер админ':''):`Платен до ${dfull(pu)}`};
+ if(prof.plan!=='free'&&t&&t.getFullYear()>2090)return {k:'trial',txt:'Всичко е безплатно, без срок',trial:1,early:1};
  if(prof.plan!=='free'&&t&&t>now){const d=Math.ceil((t-now)/864e5);return {k:'trial',txt:`Пробен период: още ${d} ${d===1?'ден':'дни'}, до ${dfull(t)}`,trial:1,d}}
  if(t&&t<=now&&!(pu&&pu>now))return {k:'free',txt:'Пробният период приключи. Секретарят е на пауза, докато не изберете план.',ended:prof.plan!=='free'};
  return {k:prof.plan||'free',txt:prof.plan==='free'?'Без срок, без карта':''}}
@@ -1195,10 +1198,10 @@ async function loadMe(){const ms=new Date();ms.setDate(1);ms.setHours(0,0,0,0);
  ME.inv=inv.error?[]:inv.data;ME.ai=ai.count||0}
 async function meRender(){const m=$('main');
  if(ME.inv===null||needData()||((ME.t==='work'||ME.t==='sec')&&SEC.set===null)||(ME.t==='sec'&&KN.list===null)){m.innerHTML='<h1>Профил</h1><p class="mute">Зареждане…</p>';await Promise.all([ensureData(),ME.inv===null?loadMe():null,(ME.t==='work'||ME.t==='sec')&&SEC.set===null?loadSec():null,ME.t==='sec'&&KN.list===null?loadKn():null]);if(tab!=='me')return}
- const ps=planState(),cur=ps.k==='trial'?TRIAL:PLANS.find(x=>x.k===ps.k)||PLANS[0];
+ const ps=planState(),cur=ps.k==='trial'?(ps.early?EARLY:TRIAL):PLANS.find(x=>x.k===ps.k)||PLANS[0];
  const btn=x=>{if(x.soon)return '<span class="soon">скоро</span>';if(x.team&&x.k!==ps.k)return AG.st?`<button class="sec" data-mt="work" style="width:100%">Вашата агенция · ${AG.st.members.length}</button>`:`<button class="pri" data-mt="work" data-agfocus style="width:100%">Създай агенция</button>`;if(x.k===ps.k)return '<span class="chip n">Текущ</span>';
   if(x.k==='free')return '';
-  if(x.k==='sec'&&!prof.trial_ends_at)return `<button class="pri" data-trial style="width:100%">Започни 7 дни безплатно</button>`;
+  if(x.k==='sec'&&!prof.trial_ends_at)return `<button class="pri" data-trial style="width:100%">Вземи ранен достъп</button>`;
   return PAY[x.k]?`<a class="btn pri" style="width:100%" href="${PAY[x.k]}?client_reference_id=${user.id}&prefilled_email=${encodeURIComponent(user.email)}" target="_blank" rel="noopener">Плати ${x.p} на месец</a>`:'<span class="soon">Плащане с карта: скоро</span>'};
  const T=ME.t||'card',tabs=[['card','Аз и визитка'],['work','Работа'],['sec','Моят секретар'],['plan','Тариф'],['portals','Портали'],['acc','Акаунт']];
  const head=`<h1>Профил</h1><p class="mute" style="margin:0 0 4px">${prof.handle?`<b data-noi18n>@${esc(prof.handle)}</b> · `:''}${esc(user.email)} · ${esc(cur.n)}</p>
@@ -1210,9 +1213,9 @@ async function meRender(){const m=$('main');
  else if(T==='plan')html=`
   <h3 style="margin-top:0">Вашият план</h3>
   <div class="card"><div class="row"><span class="t" style="font-size:19px">${esc(cur.n)}</span><b class="price">${cur.p}${cur.k==='free'||cur.k==='trial'?'':'/мес.'}</b></div>
-   <div class="s" style="margin-top:4px">${esc(ps.txt)}</div>${ps.trial?`<div class="s" style="margin-top:6px">${esc(TRIAL_ALL)}</div>`:''}
+   <div class="s" style="margin-top:4px">${esc(ps.txt)}</div>${ps.trial?`<div class="s" style="margin-top:6px">${esc(ps.early?EARLY_ALL:TRIAL_ALL)}</div>`:''}
    <div class="kv" style="margin-top:12px"><span>Отговори на секретаря този месец</span><b>${ME.ai}</b><span>Имоти</span><b>${P.list.length}${ps.k==='free'?' от 10':''}</b><span>Клиенти</span><b>${C.list.length}</b></div></div>
-  <h3>${ps.trial?'Изберете тариф след пробния период':'Планове'}</h3>
+  <h3>${ps.early?'Цени след ранния достъп':ps.trial?'Изберете тариф след пробния период':'Планове'}</h3>
   ${Object.keys(PAY).length?'':`<div class="card paysoon"><b>${IC('card',18)} Онлайн плащането идва скоро</b><div class="s" style="margin-top:4px">Дотогава всичко работи както сега, без карта. Ще ви пишем, когато плащането се включи.</div></div>`}
   <div class="plans">${PLANS.map(x=>`<div class="card plan ${x.k===ps.k?'on':''}"><b>${x.n}</b>${x.tag&&!prof.trial_ends_at?`<div><span class="chip">${x.tag}</span></div>`:''}<div class="price" style="margin:6px 0 8px">${x.p}<small style="font:500 13px Inter;color:var(--mute)"> ${x.per||'на месец'}</small></div><ul>${x.f.map(f=>`<li>${esc(f)}</li>`).join('')}</ul><div style="margin-top:12px">${btn(x)}</div></div>`).join('')}</div>
   <p class="s" style="margin-top:8px">Цените са без ДДС. ${Object.keys(PAY).length?'Плащане с карта през Stripe, фактура всеки месец. Можете да откажете по всяко време.':'Фактура всеки месец, отказ по всяко време.'}</p>
@@ -1254,7 +1257,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='pinv')return;e.pr
  if(error){$('i_msg').className='msg err';$('i_msg').textContent='Грешка: '+error.message;return}
  Object.assign(prof,upd);$('i_msg').className='msg';$('i_msg').textContent=upd.inv_firm?'Запазено. Следващата фактура ще е на '+upd.inv_firm+'.':'Запазено. Фактурите са на ваше име.'});
 document.addEventListener('click',async e=>{if(tab!=='me')return;const t=e.target;
- if(t.closest('[data-trial]')){t.disabled=true;const {data,error}=await sb.rpc('start_trial');if(error){t.disabled=false;toast(error.message);return}prof.plan='sec';prof.trial_ends_at=data;meRender();toast('Пробният период започна. 7 дни всичко е включено.');return}
+ if(t.closest('[data-trial]')){t.disabled=true;const {data,error}=await sb.rpc('start_trial');if(error){t.disabled=false;toast(error.message);return}prof.plan='sec';prof.trial_ends_at=data;meRender();toast(new Date(data).getFullYear()>2090?'Ранният достъп е включен. Всичко е безплатно.':'Пробният период започна. 7 дни всичко е включено.');return}
  if(t.closest('[data-install]')){INST.prompt();const r=await INST.userChoice;INST=null;meRender();return}
  if(t.closest('[data-paysoon]')){toast('Плащането с карта се включва в следващите дни. Дотогава всичко работи безплатно.');return}
  if(t.closest('[data-delacc]')){ME.del=true;meRender();setTimeout(()=>$('d_conf')?.focus(),50);return}
@@ -1760,7 +1763,7 @@ async function cliUpdate(id,patch){const c=C.list.find(x=>x.id===id);const old={
 const ADM={list:null,err:null,q:''};
 const PLN={free:'Безплатен',start:'Старт',sec:'ИИ секретар',ag:'Агенция'};
 function admState(r){const now=Date.now(),t=r.trial_ends_at&&+new Date(r.trial_ends_at),pu=r.paid_until&&+new Date(r.paid_until);
- if(r.plan==='free')return['Безплатен','n'];if(pu&&pu>now)return[pu>4e12?'Без срок':'Платен до '+dfull(pu),''];if(t&&t>now)return['Пробен до '+dfull(t),'w'];return['Изтекъл','x']}
+ if(r.plan==='free')return['Безплатен','n'];if(pu&&pu>now)return[pu>4e12?'Без срок':'Платен до '+dfull(pu),''];if(t&&t>4e12)return['Ранен достъп','w'];if(t&&t>now)return['Пробен до '+dfull(t),'w'];return['Изтекъл','x']}
 function admRows(){const q=ADM.q.toLowerCase();const rows=ADM.list.filter(r=>!q||[r.full_name,r.email,r.agency,r.city].some(x=>String(x||'').toLowerCase().includes(q)));
  return rows.map(r=>{const [st,cl]=admState(r);return `<div class="card"><div class="row"><span class="t">${esc(r.full_name)}${r.is_admin?' · супер админ':''}</span><span class="chip ${cl}">${esc(PLN[r.plan]||r.plan)}</span></div>
   <div class="s">${esc(r.email)}${r.agency?' · '+esc(r.agency):''}${r.city?' · '+esc(r.city):''}</div>
@@ -1849,7 +1852,7 @@ $('pf').onsubmit=async e=>{e.preventDefault();$('f_save').disabled=true;
  const row={id:user.id,full_name:val('f_name'),agency:val('f_agency'),city:val('f_city'),phone:val('f_phone')};
  const {data,error}=await sb.from('profiles').insert(row).select().single();$('f_save').disabled=false;
  if(error){$('f_msg').className='msg err';$('f_msg').textContent='Не успяхме да запазим: '+error.message;return}
- prof=data||{...row,plan:'free'};show('shell');render();window.OGH&&OGH.mount();if(planState().trial)toast('Добре дошли! 7 дни всичко е включено безплатно.')};
+ prof=data||{...row,plan:'free'};show('shell');render();window.OGH&&OGH.mount();{const ps0=planState();if(ps0.early)toast('Добре дошли! В ранния достъп всичко е безплатно.');else if(ps0.trial)toast('Добре дошли! 7 дни всичко е включено безплатно.')}};
 const peVals=()=>$('e_name')?{full_name:val('e_name'),handle:(val('e_handle')||'').replace(/^@/,'').toLowerCase()||null,agency:val('e_agency'),city:val('e_city'),phone:val('e_phone'),wa:val('e_wa'),viber:val('e_viber'),
  tg:(val('e_tg')||'').replace(/^https?:\/\/t\.me\//,'').replace(/^@/,'')||null,email_pub:val('e_email_pub'),about:val('e_about'),langs:[...document.querySelectorAll('[data-plang].on')].map(x=>x.dataset.plang)}:null;
 function peFill(v){if(!v||!$('e_name'))return;for(const k of ['name','handle','agency','city','phone','wa','viber','tg','email_pub','about'])if($('e_'+k))$('e_'+k).value=v[k==='name'?'full_name':k]??'';document.querySelectorAll('[data-plang]').forEach(b=>b.classList.toggle('on',v.langs.includes(b.dataset.plang)))}

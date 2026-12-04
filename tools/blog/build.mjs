@@ -28,7 +28,7 @@ const T = {
     all: 'Всички', read: 'мин. четене', updated: 'Обновено', published: 'Публикувано', author: 'Автор', reviewed: 'Проверено от', toc: 'Съдържание', faq: 'Често задавани въпроси',
     related: 'Още по темата', back: 'Всички статии', empty: 'Първите статии идват скоро.', emptySub: 'Подготвяме ясни ръководства за документи, такси, наем и покупка на имот.',
     share: 'Изпратете на клиент', shareSub: 'Брокер ли сте? Изпратете статията на клиента си в Viber, WhatsApp или Telegram.', copy: 'Копирай връзката', copied: 'Копирано',
-    ctaH: 'Брокер ли сте?', ctaP: 'Огледко отговаря на клиентите ви на три езика, записва огледи и води CRM, докато вие сте на оглед.', ctaB: 'Започни 7 дни безплатно', ctaD: 'Виж демото',
+    ctaH: 'Брокер ли сте?', ctaP: 'Огледко отговаря на клиентите ви на три езика, записва огледи и води CRM, докато вие сте на оглед.', ctaB: 'Вземи ранен достъп', ctaD: 'Виж демото',
     how: 'Как работи', prices: 'Цени', login: 'Вход', start: 'Започни безплатно', startS: 'Започни', footer: 'ИИ секретар и CRM за брокери на имоти · Направено в България',
     draft: 'Чернова: не се публикува и не се вижда от Google.', home: 'Начало', rss: 'RSS', topic: 'Тема', articles: 'статии', defaultAuthor: 'Екипът на Огледко',
     callout: { tip: 'Съвет', note: 'Важно', warning: 'Внимание', broker: 'Съвет на брокера', example: 'Пример' }, dateLocale: 'bg-BG' },
@@ -36,7 +36,7 @@ const T = {
     all: 'Все', read: 'мин. чтения', updated: 'Обновлено', published: 'Опубликовано', author: 'Автор', reviewed: 'Проверено', toc: 'Содержание', faq: 'Частые вопросы',
     related: 'Ещё по теме', back: 'Все статьи', empty: 'Первые статьи скоро.', emptySub: 'Готовим понятные инструкции про документы, сборы, аренду и покупку жилья.',
     share: 'Отправить клиенту', shareSub: 'Вы брокер? Отправьте статью клиенту в Viber, WhatsApp или Telegram.', copy: 'Скопировать ссылку', copied: 'Скопировано',
-    ctaH: 'Вы брокер?', ctaP: 'Огледко отвечает вашим клиентам на трёх языках, записывает на показы и ведёт CRM, пока вы на показе.', ctaB: 'Начать 7 дней бесплатно', ctaD: 'Смотреть демо',
+    ctaH: 'Вы брокер?', ctaP: 'Огледко отвечает вашим клиентам на трёх языках, записывает на показы и ведёт CRM, пока вы на показе.', ctaB: 'Получить ранний доступ', ctaD: 'Смотреть демо',
     how: 'Как работает', prices: 'Цены', login: 'Вход', start: 'Начать бесплатно', startS: 'Начать', footer: 'ИИ-секретарь и CRM для брокеров недвижимости · Сделано в Болгарии',
     draft: 'Черновик: не публикуется и не виден Google.', home: 'Главная', rss: 'RSS', topic: 'Тема', articles: 'статей', defaultAuthor: 'Команда Огледко',
     callout: { tip: 'Совет', note: 'Важно', warning: 'Внимание', broker: 'Совет брокера', example: 'Пример' }, dateLocale: 'ru-RU' },
@@ -44,7 +44,7 @@ const T = {
     all: 'All', read: 'min read', updated: 'Updated', published: 'Published', author: 'Author', reviewed: 'Reviewed by', toc: 'Contents', faq: 'Frequently asked questions',
     related: 'More on this topic', back: 'All articles', empty: 'The first articles are coming soon.', emptySub: 'We are preparing clear guides on documents, fees, renting and buying property.',
     share: 'Send to a client', shareSub: 'Are you a broker? Send this article to your client on Viber, WhatsApp or Telegram.', copy: 'Copy link', copied: 'Copied',
-    ctaH: 'Are you a broker?', ctaP: 'Ogledko answers your clients in three languages, books viewings and keeps your CRM while you are out on a viewing.', ctaB: 'Start 7 days free', ctaD: 'See the demo',
+    ctaH: 'Are you a broker?', ctaP: 'Ogledko answers your clients in three languages, books viewings and keeps your CRM while you are out on a viewing.', ctaB: 'Get early access', ctaD: 'See the demo',
     how: 'How it works', prices: 'Pricing', login: 'Log in', start: 'Start free', startS: 'Start', footer: 'AI secretary and CRM for real estate brokers · Made in Bulgaria',
     draft: 'Draft: not published and hidden from Google.', home: 'Home', rss: 'RSS', topic: 'Topic', articles: 'articles', defaultAuthor: 'The Ogledko team',
     callout: { tip: 'Tip', note: 'Important', warning: 'Warning', broker: 'Broker’s tip', example: 'Example' }, dateLocale: 'en-GB' },
@@ -377,7 +377,7 @@ ${list.map(p => `<item><title>${x(p.title)}</title><link>${SITE}${p.url}</link><
 // старые страницы блога удаляем целиком (чтобы удалённая статья не осталась на сайте)
 for (const l of LANGS) fs.rmSync(path.join(ROOT, OUT[l]), { recursive: true, force: true });
 
-const urls = [{ loc: '/', pri: '1.0' }];
+const urls = [{ loc: '/', pri: '1.0' }, { loc: '/ceni/', pri: '0.6' }];
 for (const lang of LANGS) {
   const list = byLang(lang);
   if (!list.length && lang !== 'bg') continue; // пустой язык не создаём, кроме основного

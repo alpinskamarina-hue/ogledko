@@ -195,7 +195,7 @@
     st.textContent = '#ogdemo{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;padding:8px 14px;background:var(--brand-fill,#c8102e);color:var(--on-brand,#fff);font:600 13.5px var(--font-text,system-ui)}#ogdemo a{color:inherit}#ogdemo .go{background:#fff;color:var(--brand-strong,#9e0c24);border-radius:999px;padding:6px 14px;text-decoration:none;font-weight:700;white-space:nowrap}#ogdemo .x{opacity:.85;font-weight:500;text-decoration:underline;white-space:nowrap}';
     document.head.appendChild(st);
     const b = document.createElement('div'); b.id = 'ogdemo';
-    b.innerHTML = '<span>' + T('Демо: примерни данни, нищо не се запазва.') + '</span><a class="go" href="/login/" data-demo-out>' + T('Започни 7 дни безплатно') + '</a><a class="x" href="/" data-demo-out>' + T('Към сайта') + '</a>';
+    b.innerHTML = '<span>' + T('Демо: примерни данни, нищо не се запазва.') + '</span><a class="go" href="/login/" data-demo-out>' + T('Вземи ранен достъп') + '</a><a class="x" href="/" data-demo-out>' + T('Към сайта') + '</a>';
     document.body.prepend(b);
     b.addEventListener('click', e => { if (e.target.closest('[data-demo-out]')) { try { sessionStorage.removeItem('og-demo'); sessionStorage.removeItem('og-demo-greet'); } catch (_) {} } });
   });

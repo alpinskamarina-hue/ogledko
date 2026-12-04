@@ -5,15 +5,15 @@
 <title>Огледко · ИИ секретар за брокери</title>
 <meta name="description" content="ИИ секретар в Telegram, CRM, огледи и обяви за брокери на имоти в България. Отговаря на клиентите ви на три езика, докато вие сте на оглед.">
 <meta property="og:title" content="Огледко · ИИ секретар за брокери на имоти">
-<meta property="og:description" content="Отговаря на клиентите ви на български, руски и английски, записва огледи и води CRM. 7 дни безплатно.">
+<meta property="og:description" content="Отговаря на клиентите ви на български, руски и английски, записва огледи и води CRM. Ранен достъп безплатно.">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="theme-color" content="#c8102e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
-<script src="/assets/i18n.js?v=45"></script>
-<script src="/assets/i18n-landing.js?v=14"></script>
+<script src="/assets/i18n.js?v=46"></script>
+<script src="/assets/i18n-landing.js?v=15"></script>
 <style>
 :root{/* Landing aliases on top of tokens.css: one source of colour for site and app */
  --paper:var(--surface);--red:var(--brand);--redd:var(--brand-strong);--rose:var(--brand-soft);--g:var(--ok);
@@ -100,6 +100,14 @@ header .w{display:flex;align-items:center;justify-content:space-between;gap:16px
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:8px}
 @media(max-width:800px){.stats{grid-template-columns:1fr 1fr}}
 .stat{text-align:center;padding:26px 12px}.stat b{display:block;font:700 clamp(24px,2.6vw,34px)/1.1 var(--font-display);color:var(--red);white-space:nowrap}.stat span{color:var(--mute);font-weight:600;font-size:var(--fs-14)}
+/* early access */
+.early{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
+@media(max-width:860px){.early{grid-template-columns:1fr}}
+.ea{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-xl);padding:var(--sp-6);position:relative}
+.ea.hot{border:2px solid var(--red)}
+.ea .tag{position:absolute;top:-13px;left:22px;background:var(--brand-fill);color:var(--on-brand);font:var(--fw-bold) var(--fs-12) var(--font-text);padding:4px 10px;border-radius:999px}
+.ea b{display:block;font:700 var(--fs-36) var(--font-display);color:var(--red);line-height:1.1;margin-bottom:12px}
+.ea p{margin:8px 0 0;color:var(--mute);font-size:var(--fs-14)}
 /* pricing */
 .plans{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px;align-items:stretch}
 @media(max-width:1000px){.plans{grid-template-columns:1fr 1fr}}@media(max-width:560px){.plans{grid-template-columns:1fr}}
@@ -132,11 +140,11 @@ footer{padding:36px 0 48px;color:var(--mute);font-size:var(--fs-14)}
 footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
 .center{text-align:center}.center .lead{margin:16px auto 0}
 </style>
-<link rel="stylesheet" href="/assets/landing-fx.css?v=12">
+<link rel="stylesheet" href="/assets/landing-fx.css?v=13">
 
 <header><div class="w">
  <a class="logo" href="/"><i><svg width="25" height="25" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></i>Огледко</a>
- <nav class="hnav"><a class="lnk" href="#kak">Как работи</a><a class="lnk" href="#vazmozhnosti">Възможности</a><a class="lnk" href="#ceni">Цени</a><a class="lnk" href="/login/">Вход</a>
+ <nav class="hnav"><a class="lnk" href="#kak">Как работи</a><a class="lnk" href="#vazmozhnosti">Възможности</a><a class="lnk" href="/ceni/">Цени</a><a class="lnk" href="/login/">Вход</a>
   <span id="langs"></span><script>document.getElementById('langs').outerHTML=OG_FLAGS(false,true)</script>
   <a class="btn pri hcta" href="/login/" style="min-height:42px;padding:0 16px;font-size:14px"><span class="lg">Започни безплатно</span><span class="sm">Започни</span></a></nav>
 </div></header>
@@ -146,7 +154,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
   <span class="eyebrow">За брокери на имоти в България</span>
   <h1 style="margin-top:16px">Секретар, който отговаря на клиентите ви, <em>докато вие сте на оглед</em></h1>
   <p class="lead">Огледко отговаря на запитванията в Telegram на български, руски и английски, записва огледи в свободните ви часове и сам попълва CRM. Вие поемате разговора, когато клиентът е готов.</p>
-  <div class="ctas"><a class="btn pri" href="/login/">Започни 7 дни безплатно</a><a class="btn sec" href="/app/?demo" data-demo>Виж демото</a></div>
+  <div class="ctas"><a class="btn pri" href="/login/">Започни безплатно</a><a class="btn sec" href="/app/?demo" data-demo>Виж демото</a></div>
   <div class="chn"><span class="ok"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="12" fill="#2aa3df"/><path d="M5.5 11.8l11-4.3c.5-.2 1 .1.8.9l-1.9 8.8c-.1.6-.5.8-1 .5l-2.8-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-2.9 5.2-4.7c.2-.2 0-.3-.3-.1l-6.4 4-2.8-.9c-.6-.2-.6-.6.1-.9z" fill="#fff"/></svg>Telegram</span><span><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="12" fill="#25d366"/><path d="M12 5.5a6.5 6.5 0 00-5.6 9.8L5.5 18.5l3.3-.9A6.5 6.5 0 1012 5.5z" fill="none" stroke="#fff" stroke-width="1.5"/><path d="M9.6 9.3c.2-.4.4-.4.6-.4h.4c.1 0 .3 0 .4.3l.6 1.3c0 .1.1.3 0 .4l-.4.5c-.1.1-.1.2 0 .4.4.7 1.1 1.4 1.9 1.8.1.1.3.1.4 0l.5-.6c.1-.2.3-.2.4-.1l1.3.6c.2.1.3.2.3.3 0 .5-.2 1-.6 1.2-.5.3-1.2.4-2.6-.2-1.5-.7-2.6-2.1-3-2.9-.4-.9-.3-1.6 0-2z" fill="#fff"/></svg>WhatsApp <em>скоро</em></span><span><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="12" fill="#7360f2"/><path d="M12 5.8c3.4 0 6 2 6 5.2s-2.6 5.2-6 5.2c-.6 0-1.1 0-1.6-.2L8 17.6v-2.4C6.8 14.3 6 12.8 6 11c0-3.2 2.6-5.2 6-5.2z" fill="none" stroke="#fff" stroke-width="1.5"/><path d="M12.6 8.6a2.4 2.4 0 012.2 2.2M12.5 9.9c.5.1.8.4.9.9" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>Viber <em>скоро</em></span></div>
   <div class="trust"><span>Без карта</span><span>Настройка за 5 минути</span><span>Данните са в ЕС</span></div>
  </div>
@@ -261,19 +269,18 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
  <div class="stat"><b>&lt;1 мин</b><span>отговор на клиента</span></div>
  <div class="stat"><b>24/7</b><span>и в почивните дни</span></div>
  <div class="stat"><b>3 езика</b><span>български, руски, английски</span></div>
- <div class="stat"><b>7 дни</b><span>безплатно, без карта</span></div>
+ <div class="stat"><b>€0</b><span>в ранния достъп</span></div>
 </div></div></section>
 
-<section id="ceni"><div class="w">
- <div class="center"><span class="eyebrow">Цени</span><h2 style="margin-top:14px">Започнете безплатно, плащайте, когато видите резултат</h2></div>
- <div class="trialbar"><b>7 дни</b><div><strong>Всичко е включено, безплатно и без карта</strong>Секретарят, порталите, ИИ описанията и имоти без лимит работят от първия ден. След 7 дни избирате тариф. Ако не изберете, оставате на Безплатния.</div></div>
- <div class="plans swipe">
-  <div class="plan" data-tilt><h3>Безплатен</h3><div class="pr">€0</div><small class="note" style="margin:0">завинаги</small><ul><li>До 10 имота</li><li>PDF презентация и лист за оглед</li><li>Базова CRM</li></ul><a class="btn sec" href="/login/">Започни</a></div>
-  <div class="plan" data-tilt><h3>Старт</h3><div class="pr">€15 <small>на месец</small></div><ul><li>Всичко от безплатния</li><li>Имоти без лимит</li><li>Публикуване в порталите</li><li>ИИ пише и превежда описанията</li></ul><a class="btn sec" href="/login/">Пробвай 7 дни</a></div>
-  <div class="plan hot" data-tilt><span class="tag">Най-избиран</span><h3>ИИ секретар</h3><div class="pr">€39 <small>на месец</small></div><ul><li>Всичко от «Старт»</li><li>Telegram сега, WhatsApp и Viber скоро</li><li>Отговор до клиента до минута, на неговия език</li><li>Записване за оглед, CRM се попълва сама</li><li>Сводка всяка сутрин</li></ul><a class="btn pri" href="/login/">Започни 7 дни безплатно</a></div>
-  <div class="plan" data-tilt><h3>Агенция</h3><div class="pr">от €29 <small>на брокер</small></div><ul><li>Секретар за целия екип</li><li>Разпределяне на клиенти</li><li>Отчети за ръководителя</li></ul><a class="btn sec" href="/login/">Скоро</a></div>
+<section id="ranen"><div class="w">
+ <div class="center"><span class="eyebrow">Ранен достъп</span><h2 style="margin-top:14px">Безплатно за първите брокери</h2><p class="lead">Огледко тепърва стартира. Първите брокери ползват всичко безплатно и ни помагат да го направим по-добро.</p></div>
+ <div class="early">
+  <div class="ea" data-tilt><b>€0</b><h3>Всичко е включено</h3><p>ИИ секретар в Telegram, CRM, огледи, PDF презентации, публикуване в порталите и имоти без лимит. Без карта.</p></div>
+  <div class="ea hot" data-tilt><span class="tag">Само за първите</span><b>∞</b><h3>Отстъпка завинаги</h3><p>Когато въведем абонамент, брокерите от ранния достъп запазват по-ниска цена завинаги.</p></div>
+  <div class="ea" data-tilt><b>30 дни</b><h3>Предупреждаваме предварително</h3><p>Ще ви пишем поне 30 дни преди първото плащане. Нищо не се таксува автоматично.</p></div>
  </div>
- <p class="note center">Цените са без ДДС. Фактура всеки месец. Можете да откажете по всяко време.</p>
+ <div class="ctas" style="justify-content:center;margin-top:32px"><a class="btn pri" href="/login/">Вземи ранен достъп</a><a class="btn sec" href="/app/?demo" data-demo>Виж демото</a></div>
+ <p class="note center">Само имейл, без парола и без карта.</p>
 </div></section>
 
 <div class="band" aria-hidden="true"></div>
@@ -286,35 +293,35 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
   <details><summary>Мога ли да настроя как говори?</summary><p>Да. Избирате тон, езици, какво да пита клиента, кога да ви предаде разговора и ваши правила, например комисионна или райони, в които не работите.</p></details>
   <details><summary>А WhatsApp и Viber?</summary><p>Започваме с Telegram, защото работи веднага и без одобрения. WhatsApp е следващият, Viber след него.</p></details>
   <details><summary>Къде се пазят данните на клиентите ми?</summary><p>В Европейския съюз (Франкфурт). Виждате ги само вие. Можете да ги изтеглите или да изтриете акаунта си по всяко време.</p></details>
-  <details><summary>Трябва ли да въвеждам карта?</summary><p>Не. Първите 7 дни всичко е включено, без карта. После избирате тариф, а Безплатният план остава безплатен.</p></details>
+  <details><summary>Колко струва?</summary><p>Сега нищо. В ранния достъп всичко е безплатно и без карта. Когато въведем абонамент, ще ви пишем поне 30 дни преди това, а първите брокери запазват отстъпка завинаги. Бъдещите цени са на страница <a href="/ceni/">Цени</a>.</p></details>
  </div>
 </div></section>
 
 <section class="final"><div class="w">
  <h2>Следващото запитване в 23:00 ще получи отговор</h2>
  <p>Настройте секретаря за пет минути и вижте първия записан оглед още тази седмица.</p>
- <div class="ctas" style="justify-content:center"><a class="btn pri" href="/login/">Започни 7 дни безплатно</a><a class="btn sec" href="/app/?demo" data-demo style="color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)">Виж демото</a></div>
+ <div class="ctas" style="justify-content:center"><a class="btn pri" href="/login/">Вземи ранен достъп</a><a class="btn sec" href="/app/?demo" data-demo style="color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)">Виж демото</a></div>
 </div></section>
 
 <footer><div class="w">
  <a class="logo" href="/" style="font-size:16px"><i style="width:26px;height:26px;border-radius:8px"><svg width="21" height="21" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></i>Огледко</a>
  <span>ИИ секретар и CRM за брокери на имоти · Направено в България</span>
- <span><a href="/blog/">Наръчник</a> · <a href="/login/">Вход</a> · <a href="/app/?demo" data-demo>Демо</a></span>
+ <span><a href="/ceni/">Цени</a> · <a href="/blog/">Наръчник</a> · <a href="/login/">Вход</a> · <a href="/app/?demo" data-demo>Демо</a></span>
 </div></footer>
 
 
-<div class="mcta" aria-hidden="true"><a class="btn pri" href="/login/" tabindex="-1">Започни 7 дни безплатно</a><span>Без карта · 1 минута</span></div>
+<div class="mcta" aria-hidden="true"><a class="btn pri" href="/login/" tabindex="-1">Започни безплатно</a><span>Без карта · 1 минута</span></div>
 <dialog id="demoDlg" class="dlg">
  <form method="dialog"><button class="x" aria-label="Затвори">×</button></form>
  <div class="dlg-ic" aria-hidden="true"><svg viewBox="0 0 64 64" width="34" height="34" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></div>
  <h3>Пробвайте Огледко с вашите имоти</h3>
- <p>Регистрацията отнема минута. Получавате 7 дни с всичко включено, безплатно и без карта, и виждате как секретарят отговаря на вашите клиенти. После избирате тариф.</p>
- <ul><li>Само имейл, без парола</li><li>Без карта</li><li>Безплатният план остава завинаги</li></ul>
+ <p>Регистрацията отнема минута. В ранния достъп всичко е включено, безплатно и без карта, и виждате как секретарят отговаря на вашите клиенти.</p>
+ <ul><li>Само имейл, без парола</li><li>Без карта</li><li>Отстъпка завинаги за първите брокери</li></ul>
  <a class="btn pri" href="/login/">Регистрирай се безплатно</a>
  <a class="dlg-alt" href="/app/?demo">Само разгледай демото с примерни данни</a>
 </dialog>
 
-<script src="/assets/landing-fx.js?v=12" defer></script>
+<script src="/assets/landing-fx.js?v=13" defer></script>
 <script>
 // Рада / Радо on the landing page: a consultant for brokers who are deciding whether to try Огледко (no account data).
 window.OGAPP={public:true,
@@ -327,5 +334,5 @@ window.OGAPP={public:true,
 </script>
 <link rel="stylesheet" href="/assets/og-stitch.css?v=1">
 <script src="/assets/og-icons.js?v=1"></script>
-<script src="/assets/helper.js?v=6"></script>
+<script src="/assets/helper.js?v=7"></script>
 <script>OGH.mount()</script>
