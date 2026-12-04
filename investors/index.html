@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="bg">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Огледко · За инвеститори и партньори</title>
+<meta name="description" content="Станете съсобственик на Огледко: CRM и ИИ секретар за брокерите в България. Брокерски рунд €125 000 за 25%, 1% = €5 000.">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
+<meta name="theme-color" content="#c8102e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<link rel="stylesheet" href="/assets/og-stitch.css?v=1">
+<script src="/assets/i18n.js?v=54"></script>
+<script src="/assets/i18n-investors.js?v=1"></script>
+<script src="/assets/og-icons.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-text,'Manrope',sans-serif);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.w{max-width:1120px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--font-display,'Unbounded',sans-serif);line-height:1.15;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(32px,5.4vw,58px)}
+h2{font-size:clamp(26px,3.6vw,40px)}
+h3{font-size:19px}
+h1 em,h2 em{font-style:normal;color:var(--brand)}
+.kick{display:inline-block;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+.lead{font-size:clamp(18px,2vw,21px);color:var(--mute);max-width:720px;margin:18px 0 0}
+.mute{color:var(--mute)}
+section{padding:72px 0}
+section.alt{background:var(--surface-2)}
+.sh{max-width:760px;margin-bottom:34px}.sh p{color:var(--mute);margin:12px 0 0}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .w{display:flex;align-items:center;gap:16px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--font-display,'Unbounded');font-weight:700;font-size:19px;text-decoration:none}
+.logo i{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--brand-fill,#c8102e)}
+.logo em{font-style:normal;font-family:var(--font-text);font-weight:700;font-size:13px;color:var(--mute);margin-left:4px}
+.hnav{margin-left:auto;display:flex;align-items:center;gap:18px;font-size:15px;font-weight:600}
+.hnav .lnk{text-decoration:none;color:var(--mute)}.hnav .lnk:hover{color:var(--ink)}
+@media(max-width:860px){.hnav .lnk{display:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border-radius:14px;font-weight:800;font-size:16px;text-decoration:none;border:0;cursor:pointer;font-family:inherit}
+.btn.pri{background:var(--brand-fill,#c8102e);color:var(--on-brand,#fff)}
+.btn.sec{background:var(--surface);color:var(--ink);border:1.5px solid var(--line-strong,var(--line))}
+.hero{padding:76px 0 64px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.band{height:44px;background:var(--orn-band) repeat-x center/auto 44px;opacity:.95}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:52px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px}
+.stat b{display:block;font-family:var(--font-display);font-size:clamp(26px,3vw,34px);color:var(--brand)}
+.stat span{display:block;color:var(--mute);font-size:15px;margin-top:6px}
+.src{font-size:13px;color:var(--mute);margin-top:14px}
+.src a{color:var(--mute)}
+@media(max-width:860px){.stats{grid-template-columns:1fr 1fr}}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.cards.c2{grid-template-columns:repeat(2,1fr)}
+.cards.c4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.cards,.cards.c4{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.cards,.cards.c2,.cards.c4{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px}
+.card p{color:var(--mute);margin:10px 0 0;font-size:16px}
+.card .ic{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--brand-soft,#fdecee);margin-bottom:14px}
+.card .ic svg{width:26px;height:26px}
+.card .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--brand);margin-bottom:8px}
+.price{font-family:var(--font-display);font-size:28px;margin-top:10px}.price small{font-family:var(--font-text);font-size:14px;color:var(--mute);font-weight:600}
+table{width:100%;border-collapse:collapse;background:var(--surface);border-radius:16px;overflow:hidden;border:1px solid var(--line);font-size:16px}
+th,td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:var(--surface-2);font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.hi td{background:var(--brand-soft,#fdecee);font-weight:700}
+.tw{overflow-x:auto}
+.round{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:start}
+@media(max-width:900px){.round{grid-template-columns:1fr}}
+.terms{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.term{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.term b{display:block;font-family:var(--font-display);font-size:26px}
+.term span{color:var(--mute);font-size:14px}
+.term.big{grid-column:1/-1;background:var(--brand-fill,#c8102e);color:var(--on-brand,#fff);border:0}
+.term.big span{color:inherit;opacity:.85}
+.calc{background:var(--surface);border:2px solid var(--brand);border-radius:22px;padding:26px}
+.calc label{font-weight:700;display:block;margin-bottom:10px}
+.calc input[type=range]{width:100%;accent-color:var(--brand)}
+.calc .amt{font-family:var(--font-display);font-size:40px;margin:6px 0 14px}
+.calc .row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.calc .row b{font-variant-numeric:tabular-nums}
+.calc .note{font-size:13px;color:var(--mute);margin-top:12px}
+ul.chk{list-style:none;padding:0;margin:16px 0 0}
+ul.chk li{position:relative;padding-left:28px;margin:8px 0}
+ul.chk li::before{content:'';position:absolute;left:4px;top:8px;width:10px;height:10px;transform:rotate(45deg);background:var(--brand)}
+.funds{display:grid;gap:10px}
+.fund{display:grid;grid-template-columns:200px 1fr 90px;gap:14px;align-items:center}
+.fund .bar{height:14px;border-radius:7px;background:var(--surface-2);overflow:hidden}
+.fund .bar i{display:block;height:100%;background:var(--brand)}
+.fund b{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.fund{grid-template-columns:1fr 70px}.fund .bar{grid-column:1/-1;grid-row:2}}
+.plan{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:900px){.plan{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.plan{grid-template-columns:1fr}}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;border-top:5px solid var(--brand)}
+.q b{font-family:var(--font-display);font-size:15px;color:var(--brand)}
+.q h3{margin:6px 0 8px;font-size:17px}
+.q p{margin:0;color:var(--mute);font-size:15px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:26px}
+form .full{grid-column:1/-1}
+@media(max-width:600px){form{grid-template-columns:1fr}}
+form label{font-weight:700;font-size:14px;display:grid;gap:6px}
+input,select,textarea{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line-strong,var(--line));background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:96px;resize:vertical}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{display:flex;align-items:center;gap:8px;font-weight:600;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer}
+.seg input{width:auto}
+.cons{display:flex;gap:10px;align-items:flex-start;font-weight:500 !important;font-size:14px}
+.cons input{width:auto;margin-top:3px}
+.ok{display:none;padding:18px;border-radius:14px;background:var(--brand-soft);font-weight:700}
+.legal{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding:30px 0 50px}
+.legal h3{font-size:15px;color:var(--ink);margin-bottom:8px}
+footer{padding:24px 0 40px;font-size:14px;color:var(--mute)}
+footer .w{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.hp{position:absolute;left:-9999px}
+</style>
+<body>
+
+<header><div class="w">
+ <a class="logo" href="/"><i><svg width="22" height="22" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></i>Огледко<em>Инвеститори</em></a>
+ <nav class="hnav"><a class="lnk" href="#produkt">Продуктът</a><a class="lnk" href="#runda">Рундът</a><a class="lnk" href="#zastroiteli">За строители</a><span id="lsel"></span><a class="btn pri" href="#zayavka" style="min-height:42px;padding:0 16px;font-size:14px">Заявка</a></nav>
+</div></header>
+
+<section class="hero"><div class="w">
+ <span class="kick">За брокери, инвеститори и строители</span>
+ <h1 style="margin-top:14px">Станете <em>съсобственик</em> на Огледко</h1>
+ <p class="lead">Огледко е CRM и ИИ секретар за брокерите в България: отговаря на клиентите денонощно на български, руски и английски, записва огледи и води сделката до комисионата. Продуктът вече работи. Сега каним първите съсобственици, най-вече самите брокери.</p>
+ <div class="ctas"><a class="btn pri" href="#zayavka">Искам да участвам</a><a class="btn sec" href="/app/?demo">Вижте продукта</a></div>
+ <div class="stats">
+  <div class="stat"><b data-noi18n>66 803</b><span>сделки с имоти за първото полугодие на 2025</span></div>
+  <div class="stat"><b data-noi18n>~7 000</b><span>фирми в посредничеството с имоти</span></div>
+  <div class="stat"><b data-noi18n>3</b><span>езика: български, руски, английски</span></div>
+  <div class="stat"><b data-noi18n>24/7</b><span>ИИ секретар отговаря на клиентите</span></div>
+ </div>
+ <p class="src">Източници: <a href="https://www.bta.bg/en/news/947543-property-transactions-hit-20-year-high-as-sofia-drives-real-estate-growth" target="_blank" rel="noopener">БТА / Агенция по вписванията</a>, <a href="https://www.ibisworld.com/bulgaria/industry/third-party-real-estate-activities/200282/" target="_blank" rel="noopener">IBISWorld 2026</a>.</p>
+</div></section>
+
+<div class="band" aria-hidden="true"></div>
+
+<section id="problem"><div class="w">
+ <div class="sh"><span class="kick">Проблемът</span><h2 style="margin-top:10px">Брокерът губи клиенти, докато спи</h2></div>
+ <div class="cards">
+  <div class="card"><div class="ic" data-i="chat"></div><h3>Клиентите пишат вечер</h3><p>Купувачи от чужбина пишат в 23:00 по тяхното време. Който отговори пръв, получава огледа.</p></div>
+  <div class="card"><div class="ic" data-i="doc"></div><h3>Всичко е във Viber и тетрадка</h3><p>Клиенти, имоти, огледи и комисиони се губят между чатове, таблици и бележки.</p></div>
+  <div class="card"><div class="ic" data-i="globe"></div><h3>Чужденците не разбират разходите</h3><p>Данъци, нотариус, преводач: никой не им обяснява крайната цена на техния език.</p></div>
+ </div>
+</div></section>
+
+<section class="alt" id="produkt"><div class="w">
+ <div class="sh"><span class="kick">Продуктът</span><h2 style="margin-top:10px">Вече работи, а не е просто идея</h2><p>Всичко е на ogledko.app и може да се пробва в демо кабинета без регистрация.</p></div>
+ <div class="cards c4">
+  <div class="card"><div class="ic" data-i="sec"></div><span class="tag">Огледко Pro</span><h3>CRM и ИИ секретар за брокери</h3><p>Клиенти, огледи, имоти, сделки, комисиони, агенции и роли. Секретарят отговаря и записва огледи.</p></div>
+  <div class="card"><div class="ic" data-i="key"></div><span class="tag">Огледко Owner</span><h3>Кабинет за собственици</h3><p>Собственикът публикува имота сам и може да повика до трима брокери наблизо.</p></div>
+  <div class="card"><div class="ic" data-i="search"></div><span class="tag">Портал</span><h3>Търсене за купувачи</h3><p>Купувачите от чужбина търсят на своя език и виждат цената с всички разходи. Заявките отиват при брокерите.</p></div>
+  <div class="card"><div class="ic" data-i="obj"></div><span class="tag">Скоро</span><h3>Огледко за строители</h3><p>Шахматка на проекта, мрежа от брокери и ИИ секретар за новото строителство.</p></div>
+ </div>
+</div></section>
+
+<section id="model"><div class="w">
+ <div class="sh"><span class="kick">Бизнес модел</span><h2 style="margin-top:10px">Абонамент за брокери и строители</h2><p>Основният приход е месечният абонамент. Порталът и собствениците носят на брокерите клиенти и имоти.</p></div>
+ <div class="cards c4">
+  <div class="card"><h3>Старт</h3><div class="price"><span data-noi18n>€15</span><small>/мес</small></div><p>Имоти без лимит, публикуване в порталите.</p></div>
+  <div class="card"><h3>ИИ секретар</h3><div class="price"><span data-noi18n>€39</span><small>/мес</small></div><p>Секретар 24/7 на три езика. Най-избиран.</p></div>
+  <div class="card"><h3>Агенция</h3><div class="price"><span data-noi18n>€29</span><small>/брокер</small></div><p>Секретар за целия екип, разпределяне на клиенти, отчети.</p></div>
+  <div class="card"><h3>Строител</h3><div class="price"><span data-noi18n>€290</span><small>/проект</small></div><p>Шахматка, брокерска мрежа, секретар на проекта. Цената се проверява с първите строители.</p></div>
+ </div>
+ <h3 style="margin:44px 0 14px">Прогноза в базовия сценарий</h3>
+ <div class="tw"><table>
+  <tr><th></th><th class="n">Година 1</th><th class="n">Година 2</th><th class="n">Година 3</th></tr>
+  <tr><td>Плащащи брокери в края на годината</td><td class="n" data-noi18n>70</td><td class="n" data-noi18n>300</td><td class="n" data-noi18n>700</td></tr>
+  <tr><td>Проекти на строители</td><td class="n" data-noi18n>0</td><td class="n" data-noi18n>10</td><td class="n" data-noi18n>30</td></tr>
+  <tr><td>Приходи</td><td class="n" data-noi18n>€13 600</td><td class="n" data-noi18n>€111 600</td><td class="n" data-noi18n>€357 000</td></tr>
+  <tr class="hi"><td>Резултат</td><td class="n" data-noi18n>−€74 600</td><td class="n" data-noi18n>−€34 500</td><td class="n" data-noi18n>+€92 500</td></tr>
+ </table></div>
+ <p class="src">Това е прогноза по допускания, а не обещание за доходност. Пълният финансов модел с песимистичен и оптимистичен сценарий изпращаме при заявка.</p>
+</div></section>
+
+<section class="alt" id="plan"><div class="w">
+ <div class="sh"><span class="kick">План</span><h2 style="margin-top:10px">Първите 12 месеца</h2></div>
+ <div class="plan">
+  <div class="q"><b data-noi18n>Q1</b><h3>Плащания и първите клиенти</h3><p>Онлайн плащане, първите 20 плащащи брокери във Варна и Бургас.</p></div>
+  <div class="q"><b data-noi18n>Q2</b><h3>WhatsApp и Viber</h3><p>Секретарят отговаря в мессенджърите, които клиентите ползват. 40 плащащи брокери.</p></div>
+  <div class="q"><b data-noi18n>Q3</b><h3>Пилот със строители</h3><p>Три пилотни проекта ново строителство, раздел «Ново строителство» в портала.</p></div>
+  <div class="q"><b data-noi18n>Q4</b><h3>Цялата страна</h3><p>София и Пловдив, 70 плащащи брокери, подготовка за следващ рунд.</p></div>
+ </div>
+</div></section>
+
+<section id="runda"><div class="w">
+ <div class="sh"><span class="kick">Брокерски рунд</span><h2 style="margin-top:10px">Огледко, <em>собственост на брокерите</em></h2><p>Продаваме 25% от компанията на брокери и частни инвеститори. Основателят запазва 75% и управлението.</p></div>
+ <div class="round">
+  <div>
+   <div class="terms">
+    <div class="term big"><b data-noi18n>1% = €5 000</b><span>проста сметка за всеки участник</span></div>
+    <div class="term"><b data-noi18n>€125 000</b><span>размер на рунда</span></div>
+    <div class="term"><b data-noi18n>25%</b><span>общо за инвеститорите</span></div>
+    <div class="term"><b data-noi18n>€375 000</b><span>оценка преди рунда</span></div>
+    <div class="term"><b data-noi18n>€500 000</b><span>оценка след рунда</span></div>
+    <div class="term"><b data-noi18n>€5 000</b><span>минимален билет (1%)</span></div>
+    <div class="term"><b data-noi18n>€25 000</b><span>максимум за един човек (5%)</span></div>
+   </div>
+   <ul class="chk">
+    <li>Всеки инвеститор получава Огледко Pro безплатно завинаги.</li>
+    <li>Тримесечен отчет: клиенти, приходи, разходи.</li>
+    <li>Делът не дава достъп до данните на други брокери и тяхните клиенти.</li>
+    <li>Участниците влизат при еднакви условия, оформлението се уточнява с юрист по българското право.</li>
+   </ul>
+  </div>
+  <div class="calc" id="calc">
+   <label for="amt">Колко искате да вложите?</label>
+   <input id="amt" type="range" min="5000" max="25000" step="5000" value="10000" aria-label="Сума">
+   <div class="amt" id="amtv" data-noi18n>€10 000</div>
+   <div class="row"><span>Вашият дял</span><b id="sh" data-noi18n>2%</b></div>
+   <div class="row"><span>Pro абонамент</span><b>безплатно завинаги</b></div>
+   <div class="row"><span>Стойност на дела при оценка €1 млн</span><b id="v1" data-noi18n>€20 000</b></div>
+   <div class="row"><span>Стойност на дела при оценка €2 млн</span><b id="v2" data-noi18n>€40 000</b></div>
+   <p class="note">Примерът е илюстрация, а не прогноза. При следващи рундове делът се разводнява: ако по-късно се продадат още 20%, 1% става 0,8%.</p>
+   <a class="btn pri" href="#zayavka" style="width:100%;margin-top:14px">Запазете дял</a>
+  </div>
+ </div>
+ <h3 style="margin:52px 0 16px">За какво отиват парите</h3>
+ <div class="funds">
+  <div class="fund"><span>Маркетинг и привличане на брокери</span><div class="bar"><i style="width:40%"></i></div><b data-noi18n>€50 000</b></div>
+  <div class="fund"><span>Екип: продажби и поддръжка</span><div class="bar"><i style="width:30%"></i></div><b data-noi18n>€37 500</b></div>
+  <div class="fund"><span>Разработка и ИИ</span><div class="bar"><i style="width:14%"></i></div><b data-noi18n>€17 500</b></div>
+  <div class="fund"><span>Сървъри, карти, мессенджъри</span><div class="bar"><i style="width:5%"></i></div><b data-noi18n>€6 250</b></div>
+  <div class="fund"><span>Юрист, счетоводство, марка</span><div class="bar"><i style="width:4%"></i></div><b data-noi18n>€5 000</b></div>
+  <div class="fund"><span>Резерв</span><div class="bar"><i style="width:7%"></i></div><b data-noi18n>€8 750</b></div>
+ </div>
+</div></section>
+
+<section class="alt" id="zastroiteli"><div class="w">
+ <div class="sh"><span class="kick">За строители</span><h2 style="margin-top:10px">Продавайте новото строителство с мрежа от брокери</h2><p>Строителят е клиент и партньор: брокерите продават апартаментите, а Огледко следи огледи, резервации и комисиони.</p></div>
+ <div class="cards">
+  <div class="card"><div class="ic" data-i="obj"></div><h3>Шахматка на живо</h3><p>Всички апартаменти с цени и статус: свободен, резервиран, продаден.</p></div>
+  <div class="card"><div class="ic" data-i="cli"></div><h3>Брокерска мрежа</h3><p>Брокерите в Огледко виждат свободните апартаменти, водят клиенти на оглед и правят резервации.</p></div>
+  <div class="card"><div class="ic" data-i="sec"></div><h3>ИИ секретар на проекта</h3><p>Отговаря на купувачите на три езика и ги записва на оглед.</p></div>
+ </div>
+ <ul class="chk" style="margin-top:26px">
+  <li>Пилот: първите три строители ползват модула три месеца безплатно.</li>
+  <li>Партньорство: строител може да влезе в капитала с малък дял, без изключителност и без достъп до данните на брокерите.</li>
+ </ul>
+</div></section>
+
+<section id="zayavka"><div class="w">
+ <div class="sh"><span class="kick">Заявка</span><h2 style="margin-top:10px">Поискайте презентацията</h2><p>Изпращаме финансовия модел и условията, след което основателят се свързва лично.</p></div>
+ <form id="f" novalidate>
+  <div class="full"><div class="seg" role="radiogroup">
+   <label><input type="radio" name="kind" value="broker" checked><span>Брокер или инвеститор</span></label>
+   <label><input type="radio" name="kind" value="developer"><span>Строител</span></label>
+   <label><input type="radio" name="kind" value="other"><span>Друго</span></label>
+  </div></div>
+  <label>Име<input name="name" required autocomplete="name"></label>
+  <label>Град<input name="city" autocomplete="address-level2"></label>
+  <label>Телефон или WhatsApp<input name="phone" type="tel" autocomplete="tel"></label>
+  <label>Имейл<input name="email" type="email" autocomplete="email"></label>
+  <label class="full">Сума, която обмисляте<select name="amount">
+   <option value="5000">€5 000 (1%)</option><option value="10000" selected>€10 000 (2%)</option><option value="15000">€15 000 (3%)</option><option value="20000">€20 000 (4%)</option><option value="25000">€25 000 (5%)</option><option value="pilot">Пилот за строител</option><option value="?">Още не знам</option>
+  </select></label>
+  <label class="full">Няколко думи за вас<textarea name="note"></textarea></label>
+  <input class="hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <label class="full cons"><input type="checkbox" name="consent"><span>Съгласен съм Огледко да се свърже с мен относно участието в проекта.</span></label>
+  <div class="full"><button class="btn pri" type="submit" style="width:100%">Изпрати</button><p id="err" class="mute" style="display:none;margin:10px 0 0"></p></div>
+  <div class="full ok" id="ok">Благодарим! Ще се свържем с вас до два работни дни.</div>
+ </form>
+</div></section>
+
+<div class="w legal">
+ <h3>Важно</h3>
+ <p>Тази страница не е публично предлагане на ценни книжа, оферта или инвестиционен съвет. Условията за участие се оформят по законодателството на Република България. Инвестицията в ранен проект е свързана с висок риск, включително пълна загуба на вложените средства. Цифрите са оценки и примери, а не прогноза за доходност.</p>
+</div>
+<footer><div class="w"><span data-noi18n>© 2026 Огледко</span><a href="/">ogledko.app</a><a href="/pro/">Огледко Pro</a><a href="/owner/">Огледко Owner</a><span id="thm"></span></div></footer>
+
+<script>
+document.querySelectorAll('[data-i]').forEach(e=>{try{e.innerHTML=OGI.svg(e.dataset.i)}catch(_){}});
+document.getElementById('lsel').outerHTML=OG_LANGSEL();
+document.getElementById('thm').innerHTML=OG_THEMEBAR();
+const L=window.OG_LOC||'bg-BG',eur=n=>'€'+n.toLocaleString(L).replace(/[  ,.]/g,' ');
+const amt=document.getElementById('amt');
+function calc(){const a=+amt.value,p=a/5000;document.getElementById('amtv').textContent=eur(a);document.getElementById('sh').textContent=p+'%';
+ document.getElementById('v1').textContent=eur(p*10000);document.getElementById('v2').textContent=eur(p*20000);
+ const s=document.querySelector('select[name=amount]');if(s)s.value=String(a)}
+amt.addEventListener('input',calc);calc();
+const f=document.getElementById('f');
+f.addEventListener('submit',async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f)),er=document.getElementById('err');
+ const sel=f.amount.options[f.amount.selectedIndex];
+ const body={act:'investor_lead',kind:d.kind,name:d.name,city:d.city,phone:d.phone,email:d.email,amount:sel?sel.textContent:'',note:d.note,hp:d.hp,consent:!!d.consent,lang:window.OG_LANG||'bg'};
+ er.style.display='none';
+ if(!body.name||!(body.phone||body.email)){er.textContent=OG_T('Моля, напишете име и телефон или имейл.');er.style.display='block';return}
+ if(!body.consent){er.textContent=OG_T('Моля, отбележете съгласието.');er.style.display='block';return}
+ const b=f.querySelector('button');b.disabled=true;
+ try{const r=await fetch('https://grjsklkpunjvkdkelkpl.supabase.co/functions/v1/telegram?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw 0;
+  [...f.children].forEach(c=>{if(c.id!=='ok')c.style.display='none'});document.getElementById('ok').style.display='block';
+ }catch(_){er.textContent=OG_T('Не успяхме да изпратим заявката. Опитайте пак след малко.');er.style.display='block';b.disabled=false}
+});
+</script>
+</body>
+</html>

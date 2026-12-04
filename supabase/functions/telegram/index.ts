@@ -1487,6 +1487,20 @@ async function pubPost(req: Request) {
   if (b.act === "portal_ask") return json(await portalAsk(b, req));
   if (b.act === "portal_chat") return json(await portalChat(b, req));
   if (b.act === "portal_request") return json(await portalRequest(b, req));
+  if (b.act === "investor_lead") { // /investors/ form: store the request (038_investor_leads.sql) and ping the admins in Telegram
+    const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
+    if (!guideAllowed("inv:" + ip, 5) || !guideAllowed("invall", 200)) return json({ error: "busy" });
+    const t = (x: unknown, n: number) => String(x ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
+    const lead = { kind: ["broker", "developer", "other"].includes(b.kind) ? b.kind : "broker", name: t(b.name, 80), email: t(b.email, 120) || null, phone: t(b.phone, 40) || null,
+      city: t(b.city, 60) || null, amount: t(b.amount, 40) || null, note: t(b.note, 1000) || null, lang: ["bg", "ru", "en"].includes(b.lang) ? b.lang : null, consent: b.consent === true };
+    if (!lead.name || (!lead.email && !lead.phone) || !lead.consent || t(b.hp, 10)) return json({ error: "bad" }, 400);
+    const ins = await db.from("investor_leads").insert(lead);
+    if (ins.error) return json({ error: "db" });
+    const admins: any[] = (await db.from("profiles").select("id").eq("is_admin", true)).data ?? [];
+    const kindTxt = lead.kind === "developer" ? "застройщик" : lead.kind === "other" ? "друго" : "брокер-инвеститор";
+    for (const a of admins) await notify(a.id, `💼 Заявка от страницата за инвеститори (${kindTxt})\n${lead.name}${lead.city ? ", " + lead.city : ""}\n${[lead.phone, lead.email].filter(Boolean).join(" · ")}${lead.amount ? "\nСума: " + lead.amount : ""}${lead.note ? "\n" + lead.note : ""}`).catch(() => {});
+    return json({ ok: true });
+  }
   if (b.act === "portal_sub") { // create a pending subscription; the visitor confirms it in Telegram (t.me/<bot>?start=s_<token>)
     const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
     const v = String(b.v ?? "").replace(/[^a-z0-9]/gi, "").slice(0, 20);
