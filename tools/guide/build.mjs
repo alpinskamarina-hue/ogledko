@@ -6,6 +6,9 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { G } from './content.mjs';
+import { cover, COVER_CSS } from './covers.mjs';
+const V = process.env.COVER || 'sea';
+const EXTRA = { bg: { brand: 'Огледко', year4: 'Издание 2026', sea: 'Черно море', cities: ['Варна', 'Бургас', 'Несебър', 'Созопол'] }, ru: { brand: 'Огледко', year4: 'Издание 2026', sea: 'Чёрное море', cities: ['Варна', 'Бургас', 'Несебр', 'Созополь'] }, en: { brand: 'Ogledko', year4: '2026 edition', sea: 'Black Sea', cities: ['Varna', 'Burgas', 'Nesebar', 'Sozopol'] } };
 
 const ROOT = process.cwd();
 const fonts = process.argv[2] ? readFileSync(process.argv[2], 'utf8') : '';
@@ -15,7 +18,7 @@ const ul = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
 const X = (cx, cy, s = 3) => `M${cx - s} ${cy - s}L${cx + s} ${cy + s}M${cx + s} ${cy - s}L${cx - s} ${cy + s}`;
 const stitch = Array.from({ length: 34 }, (_, i) => X(10 + i * 16, 8)).join('');
 
-function page(g) {
+function page(g, lang) {
   return `<!doctype html><html><head><meta charset="utf-8"><style>${fonts}
 @page{size:A4;margin:0}
 *{box-sizing:border-box}body{margin:0;font:400 10.5pt/1.5 Manrope,Inter,'DejaVu Sans',sans-serif;color:#1c1712}
@@ -23,11 +26,6 @@ function page(g) {
 .pg:last-child{page-break-after:auto}
 h1,h2{font-family:Unbounded,Inter,sans-serif;font-weight:700;margin:0}
 h2{font-size:15pt;margin:0 0 4mm;display:flex;align-items:center;gap:3mm}h2::before{content:"";width:3mm;height:3mm;background:#c8102e;transform:rotate(45deg);flex:none}
-.cover{background:#14110d;color:#fff;display:flex;flex-direction:column;justify-content:space-between}
-.cover .lg{display:flex;align-items:center;gap:4mm;font:700 15pt Unbounded,sans-serif}.cover .lg svg{width:13mm;height:13mm;border-radius:3mm}
-.cover h1{font-size:30pt;line-height:1.12;max-width:150mm}.cover .sub{color:#e9b9c0;font-weight:800;font-size:12pt;margin-top:6mm}
-.cover .intro{color:#d9cfbf;font-size:11.5pt;max-width:150mm;margin-top:10mm}
-.cover svg.st{width:100%;height:16px}
 .sec{margin-bottom:8mm}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
 .box{background:#fff;border:1px solid #e7dfd2;border-radius:4mm;padding:4mm 5mm}.box b{display:block;font-size:11pt;margin-bottom:1mm}
@@ -38,10 +36,9 @@ ul{margin:0;padding-left:5mm}li{margin:1.2mm 0}
 .chk li{list-style:none;margin-left:-5mm;padding-left:7mm;position:relative}.chk li::before{content:"";position:absolute;left:0;top:1.3mm;width:3.4mm;height:3.4mm;border:1.5px solid #c8102e;border-radius:1mm}
 .us{background:#c8102e;color:#fff;border-radius:5mm;padding:6mm 7mm}.us h2{color:#fff}.us h2::before{background:#fff}.us p{margin:0;font-size:11.5pt}
 .ft{position:absolute;left:16mm;right:16mm;bottom:8mm;font-size:8.5pt;color:#8a7f73;display:flex;justify-content:space-between}
+${COVER_CSS}
 </style></head><body>
-<div class="pg cover"><div class="lg">${logo.replace('<svg', '<svg')}Огледко</div>
- <div><h1>${esc(g.title)}</h1><div class="sub">${esc(g.sub)}</div><div class="intro">${esc(g.intro)}</div></div>
- <svg class="st" viewBox="0 0 560 16" preserveAspectRatio="none"><path d="${stitch}" stroke="#c8102e" stroke-width="2" stroke-linecap="round"/></svg></div>
+${cover({ ...g, ...EXTRA[lang] }, logo, V, esc)}
 <div class="pg">
  <div class="sec"><h2>${esc(g.who[0])}</h2><div class="grid" style="grid-template-columns:1fr 1fr 1fr">${g.who[1].map(([b, x]) => `<div class="box"><b>${esc(b)}</b>${esc(x)}</div>`).join('')}</div></div>
  <div class="sec"><h2>${esc(g.steps[0])}</h2><div class="steps">${g.steps[1].map(([b, x]) => `<div class="box"><b>${esc(b)}</b>${esc(x)}</div>`).join('')}</div></div>
@@ -59,12 +56,14 @@ ul{margin:0;padding-left:5mm}li{margin:1.2mm 0}
 }
 
 const browser = await chromium.launch();
-mkdirSync(join(ROOT, 'guide'), { recursive: true });
-for (const lang of ['bg', 'ru', 'en']) {
+
+const OUT = process.env.OUT || join(ROOT, 'guide');
+mkdirSync(OUT, { recursive: true });
+for (const lang of (process.env.LANGS || 'bg,ru,en').split(',')) {
   const p = await browser.newPage();
-  await p.setContent(page(G[lang]), { waitUntil: 'load' });
+  await p.setContent(page(G[lang], lang), { waitUntil: 'load' });
   await p.evaluate(() => document.fonts.ready);
-  await p.pdf({ path: join(ROOT, 'guide', G[lang].file), format: 'A4', printBackground: true, preferCSSPageSize: true });
+  await p.pdf({ path: join(OUT, G[lang].file), format: 'A4', printBackground: true, preferCSSPageSize: true });
   await p.close();
   console.log('guide/' + G[lang].file);
 }
