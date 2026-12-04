@@ -244,7 +244,7 @@ function render(){
   ${D.loc?`<h2>${esc(t('nbT'))}</h2>${areaMap(D.loc.lat,D.loc.lng)}<div class="mute" style="font-size:13px;margin:6px 0 10px">${esc(t('nbN'))}</div>${(D.nearby||[]).length?`<div class="card"><ul class="nb">${D.nearby.map(x=>`<li><i>${NBI[x.k]||IC('pin',20)}</i><span>${esc(t('k_'+x.k)||x.k)}${x.n?`<small>${esc(x.n)}</small>`:''}</span><b>${esc(fM(x.m))}${x.m<=2000?`<small>${Math.max(1,Math.round(x.m*1.25/80))} ${esc(t('walk'))}</small>`:''}</b></li>`).join('')}</ul><div class="mute" style="font-size:11px;margin-top:8px">${esc(t('nbS'))}</div></div>`:''}`:''}
   ${kv.length?`<h2>${esc(t('params'))}</h2><div class="card"><div class="kv">${kv.map(([k,v])=>`<span>${esc(k)}</span><b>${esc(v)}</b>`).join('')}</div></div>`:''}
   </div><aside class="sd">
-  <div class="card act"><div class="pr">${esc(price())}</div><div class="mute" style="font-size:14px;margin-bottom:12px">${esc(title())}</div>${D.active?`<button class="btn pri" data-book style="width:100%">${esc(t('book'))}</button>`:''}<button class="btn sec" data-chat style="width:100%;margin-top:8px">${IC('chat',18)} ${esc(t('ask'))}</button></div>
+  <div class="card act">${D.active?`<button class="btn pri" data-book style="width:100%">${esc(t('book'))}</button>`:''}<button class="btn sec" data-chat style="width:100%;margin-top:8px">${IC('chat',18)} ${esc(t('ask'))}</button></div>
   ${b.name?`<h2>${esc(b.owner?t('ownT'):t('your'))}</h2>${brokerCard(b)}`:''}
   </aside>
   <p class="foot"><a href="/" target="_blank" rel="noopener">${esc(t('by'))}</a></p>
