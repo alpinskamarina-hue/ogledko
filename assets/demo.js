@@ -102,7 +102,7 @@
   }
   const uid = () => 'n' + Math.random().toString(36).slice(2, 10);
   const J = (body, status = 200, headers = {}) => new Response(body === undefined ? null : JSON.stringify(body), { status, headers: Object.assign({ 'content-type': 'application/json' }, headers) });
-  // «Собственици»: sample listings from private owners (Огледко Собственик)
+  // «Собственици»: sample listings from private owners (Огледко Owner)
   const own = o => Object.assign({ deal: 'Продажба', type: 'Двустаен', rooms: 2, floor: '', district: '', city: 'Варна', construction: 'Тухла', furniture: 'Обзаведен', features: [], photos: [], share_token: 'demo', call_broker: false, owner_phone: null, my_offers: [], offers_n: 0, deposit: null, avail_from: null }, o);
   const OWNF = [
     own({ id: 'o1', district: 'Бриз', area: 68, floor: '4/6', price: 124000, photos: [PH(3)], created_at: ago(3), call_broker: true, owner_first: 'Петя', offers_n: 1 }),

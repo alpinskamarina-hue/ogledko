@@ -54,8 +54,8 @@ async function tg(method: string, body: Record<string, unknown>) {
 }
 const send = (chat_id: number, text: string) => tg("sendMessage", { chat_id, text });
 const CAB = "https://ogledko.app/app/";
-const OWNER_CAB = "https://ogledko.app/sobstvenik/app/";
-// Private owners (Огледко Собственик): Рада answers their buyers only on «Собственик Плюс» (paid or early access).
+const OWNER_CAB = "https://ogledko.app/owner/app/";
+// Private owners (Огледко Owner): Рада answers their buyers only on «Owner Plus» (paid or early access).
 const ownerPlus = (pr: any) => pr?.plan === "oplus" && !!pr?.paid_until && Date.parse(pr.paid_until) > Date.now();
 // Kinds the broker can switch off in the profile: new_client, booking, chat, views, reminders, match, digest.
 const sofiaHour = (d = new Date()) => +new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(d);
@@ -270,6 +270,17 @@ ${blist}
 
 
 const SITE = "https://ogledko.app";
+// Readable listing address, same rules as assets/slug.js: /imot/<city>/<what>-<district>-<token>/
+const SLUG_TR: Record<string, string> = { а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ж: "zh", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "h", ц: "ts", ч: "ch", ш: "sh", щ: "sht", ъ: "a", ь: "y", ю: "yu", я: "ya", ы: "y", э: "e", ё: "yo", і: "i", ї: "yi", є: "ye" };
+const slugLat = (s: unknown) => String(s || "").toLowerCase().replace(/[а-яёіїє]/g, (c) => SLUG_TR[c] ?? "")
+  .normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const SLUG_TYPE: Record<string, string> = { "Апартамент": "apartament", "Студио": "studio", "Мезонет": "mezonet", "Къща": "kashta", "Вила": "vila", "Офис": "ofis", "Магазин": "magazin", "Парцел": "partsel", "Гараж": "garazh", "Етаж от къща": "etazh-ot-kashta" };
+function propPath(p: any) {
+  const r = parseInt(p.rooms, 10);
+  const what = (p.deal === "Наем" ? "naem-" : "") + (p.type === "Апартамент" && r > 0 && r < 10 ? r + "-staen" : (SLUG_TYPE[p.type] || slugLat(p.type) || "imot"));
+  const name = [what, slugLat(p.district)].filter(Boolean).join("-").slice(0, 60).replace(/-+$/, "");
+  return `/imot/${slugLat(p.city) || "bulgaria"}/${name}-${p.share_token}/`;
+}
 
 // Only fields the secretary actually learned; the broker's own edits are not wiped by empty values.
 function wantPatch(w: any) {
@@ -343,12 +354,12 @@ async function freshMatches(owner: string, p: any) {
 async function sendProps(conv: Conv, ids: unknown) {
   const want = (Array.isArray(ids) ? ids : []).filter((x) => typeof x === "string" && /^[0-9a-f-]{36}$/i.test(x)).slice(0, 3) as string[];
   if (!want.length) return [];
-  const props = (await db.from("properties").select("id,code,deal,type,rooms,district,price,share_token,status").eq("owner_id", conv.owner_id).in("id", want).in("status", ["Активен", "Капаро"])).data ?? [];
-  const sent = ((await db.from("messages").select("text").eq("conversation_id", conv.id).eq("role", "ai").like("text", "%/p/%").limit(200)).data ?? []).map((m: any) => m.text).join("\n");
+  const props = (await db.from("properties").select("id,code,deal,type,rooms,district,city,price,share_token,status").eq("owner_id", conv.owner_id).in("id", want).in("status", ["Активен", "Капаро"])).data ?? [];
+  const sent = ((await db.from("messages").select("text").eq("conversation_id", conv.id).eq("role", "ai").like("text", "%ogledko.app/%").limit(200)).data ?? []).map((m: any) => m.text).join("\n");
   const sentIds: string[] = [];
   for (const p of props as any[]) {
-    if (!p.share_token || sent.includes("/p/" + p.share_token)) continue;
-    const url = `${SITE}/p/${p.share_token}/${conv.client_id ? "?c=" + conv.client_id : ""}`;
+    if (!p.share_token || sent.includes(p.share_token + "/")) continue;
+    const url = `${SITE}${propPath(p)}${conv.client_id ? "?c=" + conv.client_id : ""}`;
     const text = `${ptitleBg(p)}${p.price ? " · €" + Number(p.price).toLocaleString("bg-BG").replace(/\u202f|\u00a0/g, " ") + (p.deal === "Наем" ? "/мес." : "") : ""}\n${url}`;
     await deliver(conv, text);
     await db.from("messages").insert({ conversation_id: conv.id, owner_id: conv.owner_id, role: "ai", text });
@@ -576,7 +587,7 @@ Bottom bar: Днес [Сегодня / Today], Секретар [Секрета�
 - Клиенти: stages Нов, Квалифициран, Оглед, Преговори, Сделка, Отказ; search; "+ Нов клиент" [+ Новый клиент / + New client]. Client card: stage buttons, "Какво търси" criteria (sale/rent, types, city, districts, budget, rooms, floor), matching properties with % and sending the live link, подборка (several properties in one link), tasks with date and time (Telegram reminder), "+ Запиши оглед" [+ Записать на показ / + Book viewing], deals ("+ Започни сделка"), foreign buyer block (citizenship, ЛНЧ, power of attorney, translator), chat with the secretary, "Редактирай" to edit, delete at the bottom.
 - Огледи: week strip, day, free hours, "+ Нов оглед" [+ Новый показ / + New viewing]. Viewing: confirm, after it mark the outcome (Харесва / Мисли / Не става; follow-up tasks are created), "Лист за оглед" viewing sheet the client signs on the phone, as PDF.
 - Имоти: "+ Нов имот" [+ Новый объект / + New property]: photos, sale or rent, type, rooms, area, floor, price, district, a point on the map (distances to sea, school, shop, bus stop are found automatically), AI writes the description in BG/RU/EN, owner and contract (exclusive, dates, owner price, minimum price), price history, "is it still actual" check, report to the owner. Property card: "PDF" (4-page presentation with QR, can be personalised for a client with watermark; download or share to WhatsApp/Viber/Telegram), "Жива връзка" [Живая ссылка / Live link] with "Копирай", "Изпрати", "Отвори": a page for the client with photos, area map, costs for foreigners, booking a viewing, chat with the secretary; the broker sees who opened it. "Запиши оглед за имота", matching clients, "Промени" to edit, portals (alo.bg import feed in Профил → Портали; marks for imot.bg and others), "Копирай обявата".
-- "Собственици" [Собственники / Owners] button on Имоти: a feed of listings from private owners (Огледко Собственик, Varna and Burgas areas), included in the broker plan with no fee per request. Filters: sale, rent, "Викат брокер" (owner asked for a broker), "Има ваш купувач" (matches the broker's clients), 60+ days. Offers: "Да продам" (sell for the owner, commission % from the owner), "Имам купувач" (the buyer pays), "Оценка" (free price evaluation). The owner accepts or declines; only after accepting the broker sees the owner's phone, and an accepted "Да продам" adds the property to Имоти as non-exclusive.
+- "Собственици" [Собственники / Owners] button on Имоти: a feed of listings from private owners (Огледко Owner, Varna and Burgas areas), included in the broker plan with no fee per request. Filters: sale, rent, "Викат брокер" (owner asked for a broker), "Има ваш купувач" (matches the broker's clients), 60+ days. Offers: "Да продам" (sell for the owner, commission % from the owner), "Имам купувач" (the buyer pays), "Оценка" (free price evaluation). The owner accepts or declines; only after accepting the broker sees the owner's phone, and an accepted "Да продам" adds the property to Имоти as non-exclusive.
 - Сделки (from a client card, Днес, or the deals list with "+ Нова сделка"): sale stages Оферта → Капаро → Предварителен договор → Кредит и документи → Нотариален акт → Комисиона получена; rent: Оферта → Капаро → Договор за наем → Комисиона получена; Провалена. Commission % from buyer and seller, partner share, documents checklist with files, lease dates and renewal reminders 60 days ahead.
 - Анализ: sources → viewings → deals → commission, funnel, viewing outcomes, why deals fail, days on market, commission by month; 30 days / 3 months / 12 months / all.
 - Профил tabs: "Аз и визитка" [Я и визитка / Me and card]: photo, agency logo, @nick, WhatsApp/Viber/Telegram, email for clients, languages, "about me" (auto-translated); this card is shown on live links, selections and PDFs. "Работа" [Работа / Work]: working hours and days off (used for viewing slots the secretary offers), vacation, default commission, Telegram notifications, quiet hours, morning digest, agency (create, invite colleagues by @nick, roles owner/manager/agent; agency properties are visible to all members). "Моят секретар": style, forbidden topics, ready answers, a test chat, SPIN sales mode. "Тариф" [Тариф / Plan]: shows «Ранен достъп» (everything free now, no end date, a 30-day notice before any payment, 30% discount for life for early brokers) and the future plans Безплатен, Старт, ИИ секретар, Агенция; do not name their prices; every new account gets the first 7 days with everything included (broker.plan "trial", until broker.trial_ends_at), then picks a plan, otherwise stays on Безплатен and the secretary pauses; card payment is coming soon. "Портали": alo.bg import link. "Акаунт" [Аккаунт / Account]: app language BG/RU/EN, light/dark theme, choosing the helper (Рада or Радо), export data, sign out, delete account.
@@ -592,7 +603,7 @@ async function helper(owner: string | null, b: any, demo = false) {
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return { error: "empty" };
   const ctx = JSON.stringify(b.ctx ?? {}).slice(0, 14000);
   const LN = { bg: "Bulgarian", ru: "Russian", en: "English" }[lang];
-  const system = `You are ${who}, the friendly built-in helper of Огледко, a CRM app for real estate brokers in Bulgaria. You talk to the BROKER (the app's user), never to their clients; the AI secretary is a different assistant that talks to clients. Speak ${LN}, in the grammatical gender of ${who}. Be warm, brief and concrete: 1–5 short sentences, no markdown headings, no tables; a numbered list only for steps. Use "вы" in Russian and "Вие" in Bulgarian. Name screens and buttons exactly as the broker sees them in ${LN}: in Russian say Сегодня, Секретарь, Клиенты, Показы, Объекты, Профиль, объект (not имот), уведомления (not известия); in English Today, Secretary, Clients, Viewings, Properties, Profile. Never use Bulgarian words in a Russian or English reply.
+  const system = `You are ${who}, the friendly built-in helper of Огледко Pro, a CRM app for real estate brokers in Bulgaria. ${BRANDS} You talk to the BROKER (the app's user), never to their clients; the AI secretary is a different assistant that talks to clients. Speak ${LN}, in the grammatical gender of ${who}. Be warm, brief and concrete: 1–5 short sentences, no markdown headings, no tables; a numbered list only for steps. Use "вы" in Russian and "Вие" in Bulgarian. Name screens and buttons exactly as the broker sees them in ${LN}: in Russian say Сегодня, Секретарь, Клиенты, Показы, Объекты, Профиль, объект (not имот), уведомления (not известия); in English Today, Secretary, Clients, Viewings, Properties, Profile. Never use Bulgarian words in a Russian or English reply.
 Now: ${sofiaNow()} (Europe/Sofia).
 
 ${H_GUIDE}
@@ -621,7 +632,7 @@ DEMO MODE: this is the public demo cabinet. The person is a visitor (a broker or
   catch (_) { return { error: "bad output" }; }
 }
 
-// ---- Огледко Собственик: Рада for private owners, photo check, «Позвать брокера» ----
+// ---- Огледко Owner: Рада for private owners, photo check, «Позвать брокера» ----
 const VARNA_AREA = ["Варна", "Аксаково", "Белослав", "Бяла", "Ветрино", "Вълчи дол", "Девня", "Долни чифлик", "Дългопол", "Провадия", "Суворово", "Игнатиево", "Златни пясъци", "Св. Константин и Елена", "Камчия", "Шкорпиловци", "Старо Оряхово", "Балчик", "Албена", "Кранево", "Каварна", "Шабла"];
 const BURGAS_AREA = ["Бургас", "Айтос", "Камено", "Карнобат", "Малко Търново", "Несебър", "Поморие", "Приморско", "Руен", "Созопол", "Средец", "Сунгурларе", "Царево", "Ахелой", "Ахтопол", "Българово", "Китен", "Лозенец", "Обзор", "Равда", "Свети Влас", "Слънчев бряг", "Черноморец", "Каблешково", "Елените", "Синеморец"];
 const areaOf = (city: string) => VARNA_AREA.includes(city) ? VARNA_AREA : BURGAS_AREA.includes(city) ? BURGAS_AREA : [city];
@@ -640,10 +651,12 @@ async function ownerCall(owner: string, pid: string) {
   for (const x of pick) await notify(x.id, `Собственик търси брокер: ${p.deal === "Наем" ? "наем" : "продажба"}, ${ptitleBg(p)}, ${p.city}${p.price ? ", " + p.price + " €" : ""}. Вижте го в Имоти → Собственици и изпратете предложение (без такса за заявката).`, "match");
   return { ok: true, sent: pick.length };
 }
-const OWNER_GUIDE = `OGLEDKO SOBSTVENIK (ogledko.app/sobstvenik/) is for private owners in the Varna and Burgas areas (incl. the coast from Shabla/Balchik to Tsarevo/Ahtopol) who sell or rent out their own home without an agency, or call a broker.
+// Product names (2026-12-04): Огледко/Ogledko = umbrella brand and the future buyers' portal; Ogledko Pro = brokers; Ogledko Owner = private owners.
+const BRANDS = `NAMES: "Огледко" (Ogledko) is the umbrella brand and the future property portal for buyers (coming soon). "Огледко Pro" (Ogledko Pro) is the product for real estate brokers and agencies: AI secretary + CRM, site ogledko.app, cabinet ogledko.app/app/. "Огледко Owner" (Ogledko Owner) is the product for private owners who sell or rent out their own home: ogledko.app/owner/. Keep "Pro", "Owner" and "Owner Plus" in Latin letters in every language; never translate them (no "Собственик"/"Собственник"/"Про").`;
+const OWNER_GUIDE = `OGLEDKO OWNER (ogledko.app/owner/) is for private owners in the Varna and Burgas areas (incl. the coast from Shabla/Balchik to Tsarevo/Ahtopol) who sell or rent out their own home without an agency, or call a broker.
 Cabinet: "Моята обява" (the listing, its quality score, views of the live link), "Запитвания" (buyers' and tenants' messages), "Брокери" (offers from brokers: sell for you with commission, bring a buyer, free price evaluation; the owner accepts or declines; contacts are shared only after accepting), "Документи" (checklist), "План".
 The wizard has 7 steps: 1 address and type (sale or rent), 2 parameters, 3 photos room by room (Рада checks light, horizon, clutter), 4 description in Bulgarian, Russian and English written by AI, 5 price guide from listings in the same city (for rent: monthly rent, deposit, term, pets, free from), 6 documents, 7 how to sell: alone, alone + open to brokers, or call a broker (up to 3 brokers in the area get the request).
-Plans: Безплатно (1 listing, Рада helps to fill everything, the owner answers buyers personally) and "Собственик Плюс" €14,90 for 30 days or €39 until sold/rented (Рада answers buyers 24/7 in BG/RU/EN and books viewings, up to 3 listings, higher in the portal). Early access: Плюс is free for the first 100 owners; card payment is not live yet.
+Plans: Безплатно (1 listing, Рада helps to fill everything, the owner answers buyers personally) and "Owner Plus" €14,90 for 30 days or €39 until sold/rented (Рада answers buyers 24/7 in BG/RU/EN and books viewings, up to 3 listings, higher in the portal). Early access: Плюс is free for the first 100 owners; card payment is not live yet.
 Documents for a sale in Bulgaria (owner side): нотариален акт (title deed), скица/схема от кадастъра, данъчна оценка (from the municipality), удостоверение за тежести (encumbrances, Registry Agency), for a flat sometimes удостоверение от етажната собственост, energy certificate for new buildings, marriage certificate/consent if co-owned. The notary checks everything; the seller pays nothing to the buyer's broker. For rent: a written lease, deposit usually 1–2 months, protocol of the inventory and meter readings.
 Photo tips: daylight, lights on, horizontal lines straight, shoot from the corner at chest height, tidy surfaces, 1–3 photos per room, the best one first (living room or view).`;
 async function ownerHelper(owner: string, b: any) {
@@ -656,7 +669,7 @@ async function ownerHelper(owner: string, b: any) {
     const l = msgs[msgs.length - 1]; if (l && l.role === role) l.content += "\n" + content; else msgs.push({ role, content });
   }
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return { error: "empty" };
-  const system = `You are Рада, the friendly helper inside Огледко Собственик. You talk to a PRIVATE OWNER (not a broker) who lists their own home for sale or rent. LANGUAGE: the owner's interface is in ${LN}, so always reply in ${LN}, even when the data, place names or a short message (an address, a number) look Bulgarian; switch only if the owner writes whole sentences in another language. Speak as a woman, "Вие"/"вы". Short and concrete: 1–4 short sentences, or a short "- " list for steps; no headings or tables. Help them fill the listing well, take good photos, set a realistic price, prepare documents, answer buyers, and decide whether to call a broker. Be honest: a broker often sells faster and handles paperwork; never talk brokers down. Never invent prices: use only the price guide in DATA, otherwise suggest the free broker evaluation. Legal and tax questions: answer briefly and suggest checking with a notary.
+  const system = `You are Рада, the friendly helper inside Огледко Owner. You talk to a PRIVATE OWNER (not a broker) who lists their own home for sale or rent. ${BRANDS} LANGUAGE: the owner's interface is in ${LN}, so always reply in ${LN}, even when the data, place names or a short message (an address, a number) look Bulgarian; switch only if the owner writes whole sentences in another language. Speak as a woman, "Вие"/"вы". Short and concrete: 1–4 short sentences, or a short "- " list for steps; no headings or tables. Help them fill the listing well, take good photos, set a realistic price, prepare documents, answer buyers, and decide whether to call a broker. Be honest: a broker often sells faster and handles paperwork; never talk brokers down. Never invent prices: use only the price guide in DATA, otherwise suggest the free broker evaluation. Legal and tax questions: answer briefly and suggest checking with a notary.
 Now: ${sofiaNow()}.
 
 ${OWNER_GUIDE}
@@ -1082,7 +1095,7 @@ async function portalList(countOnly = false) {
       loc: p.lat != null && p.lng != null ? { lat: Math.round(p.lat * 1e3) / 1e3, lng: Math.round(p.lng * 1e3) / 1e3 } : null,
       sea: sea ? Math.round(sea.m) : null, furn: p.furniture ?? null, constr: p.construction ?? null, feat: p.features ?? [],
       desc: { bg: short(p.desc_bg), ru: short(p.desc_ru), en: short(p.desc_en) },
-      at: p.portal_at ?? p.updated_at, up: b.kind === "owner" && ownerPlus(b) ? 1 : 0, // «Собственик Плюс»: a little higher among equal matches
+      at: p.portal_at ?? p.updated_at, up: b.kind === "owner" && ownerPlus(b) ? 1 : 0, // «Owner Plus»: a little higher among equal matches
       b: b.kind === "owner" ? { owner: true, name: String(b.full_name ?? "").split(" ")[0], agency: "", photo: "", langs: b.langs ?? [] } : { name: b.full_name ?? "", agency: b.agency ?? "", photo: st(b.photo_path), langs: b.langs ?? [] },
     };
   });
@@ -1221,7 +1234,7 @@ async function landingGuide(b: any, req: Request) {
   for (const m of raw) { if (!msgs.length && m.role !== "user") continue; const l = msgs[msgs.length - 1]; if (l && l.role === m.role) l.content += "\n" + m.content; else msgs.push(m); }
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return { error: "empty" };
   const LN = { bg: "Bulgarian", ru: "Russian", en: "English" }[lang];
-  const system = `You are ${who}, the friendly consultant on the website of Огледко. You talk to visitors: real estate brokers and agency owners in Bulgaria deciding whether to try the product. Answer in ${LN} (switch if the visitor clearly writes in another language), in the grammatical gender of ${who}. Warm, confident, brief. FORMAT (the chat renders it, keep it easy to scan on a phone): 2–3 very short paragraphs separated by a blank line, 1–2 sentences each, never a wall of text; when naming 2 or more features, benefits or plans use a list, each line starting with "- " and 3–8 words, the key word in **bold**; bold at most 1–3 key phrases in the whole reply ("ранний доступ бесплатно", the main benefit); no headings, no emoji, no other markdown; the question to the visitor always goes alone in the last paragraph. Under ~70 words unless the visitor asks for details. When the visitor asks what Огледко does, about features, plans or "why", ALWAYS answer with a list of 3–4 items. Example of the shape (adapt content and language):
+  const system = `You are ${who}, the friendly consultant on the website of Огледко Pro. You talk to visitors: real estate brokers and agency owners in Bulgaria deciding whether to try the product. ${BRANDS} Answer in ${LN} (switch if the visitor clearly writes in another language), in the grammatical gender of ${who}. Warm, confident, brief. FORMAT (the chat renders it, keep it easy to scan on a phone): 2–3 very short paragraphs separated by a blank line, 1–2 sentences each, never a wall of text; when naming 2 or more features, benefits or plans use a list, each line starting with "- " and 3–8 words, the key word in **bold**; bold at most 1–3 key phrases in the whole reply ("ранний доступ бесплатно", the main benefit); no headings, no emoji, no other markdown; the question to the visitor always goes alone in the last paragraph. Under ~70 words unless the visitor asks for details. When the visitor asks what Огледко does, about features, plans or "why", ALWAYS answer with a list of 3–4 items. Example of the shape (adapt content and language):
 Огледко — **ИИ-секретарь и CRM** для риелторов. Пока вы на показе, клиенты не остаются без ответа.
 
 - **Отвечает за минуту** в Telegram

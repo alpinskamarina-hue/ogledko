@@ -103,6 +103,7 @@ h2{font:700 24px var(--font-display);margin:34px 0 14px}
 <body>
 <div id="app"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="/assets/slug.js?v=1"></script>
 <script>
 // Огледко portal for buyers (closed beta). Data: public listings brokers put on the portal (function telegram ?portal=1).
 // Rада turns a request in plain words into filters (act portal_ask). A property opens the live page /p/<token>/?src=portal,
@@ -203,7 +204,7 @@ function list(){
 function card(p,s){const tot=total(p),b=p.b||{};
  const fx=[p.area?p.area+' '+t('m2'):'',p.floor?p.floor+' '+t('fl'):'',p.sea!=null?t('sea')(p.sea):'',p.furn==='Обзаведен'?t('furn'):''].filter(Boolean);
  const ini=(b.name||'?').split(/\s+/).map(x=>x[0]).slice(0,2).join('');
- return `<a class="it ${hot===p.t?'hot':''}" data-t="${esc(p.t)}" href="/p/${esc(p.t)}/?l=${lg}&src=portal"><div class="im" style="${p.photo?`background-image:url('${esc(p.photo)}')`:''}">${p.nph?`<span class="m">${esc(t('photos')(p.nph))}</span>`:''}</div><div class="tx">
+ return `<a class="it ${hot===p.t?'hot':''}" data-t="${esc(p.t)}" href="${esc(OG_SLUG.prop(p,lg==='bg'?'':lg))}?${lg==='bg'?'l=bg&':''}src=portal"><div class="im" style="${p.photo?`background-image:url('${esc(p.photo)}')`:''}">${p.nph?`<span class="m">${esc(t('photos')(p.nph))}</span>`:''}</div><div class="tx">
  <div class="pr">${esc(priceTxt(p))}${tot?`<small>${esc(t('withc').replace('{x}',eur(tot)))}</small>`:''}</div><div class="tt">${esc(ttl(p))}</div><div class="loc">${esc([cityName(p.city),p.district].filter(Boolean).join(' · '))}</div>
  ${fx.length?`<div class="fx">${fx.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
  <div class="ft"><span class="bk"><i style="${b.photo?`background-image:url('${esc(b.photo)}')`:''}">${b.photo?'':esc(ini)}</i><span>${esc(b.owner?b.name+' · '+({bg:'от собственика',ru:'от собственника',en:'direct from owner'}[lg]||'от собственика'):[b.name,b.agency].filter(Boolean).join(' · '))}</span></span>${Object.keys(S.f).length?`<span class="match">${esc(t('fit')(s))}</span>`:''}</div></div></a>`}
@@ -212,7 +213,7 @@ function drawMap(){const el=document.getElementById('map');if(!el||!window.L)ret
  if(map){map.remove();map=null}
  map=L.map(el,{scrollWheelZoom:true,zoomControl:true});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
  const pts=results().map(x=>x.p).filter(p=>p.loc);const ll=[];
- for(const p of pts){const m=L.marker([p.loc.lat,p.loc.lng],{icon:L.divIcon({className:'',html:`<span class="pin ${hot===p.t?'on':''}" data-pin="${esc(p.t)}">${p.price?esc(kEur(p.price)):'•'}</span>`,iconSize:[0,0]})}).addTo(map);m.on('click',()=>{if(p.t!=='demo')location.href=`/p/${p.t}/?l=${lg}&src=portal`});ll.push([p.loc.lat,p.loc.lng])}
+ for(const p of pts){const m=L.marker([p.loc.lat,p.loc.lng],{icon:L.divIcon({className:'',html:`<span class="pin ${hot===p.t?'on':''}" data-pin="${esc(p.t)}">${p.price?esc(kEur(p.price)):'•'}</span>`,iconSize:[0,0]})}).addTo(map);m.on('click',()=>{if(p.t!=='demo')location.href=OG_SLUG.prop(p,lg==='bg'?'':lg)+(lg==='bg'?'?l=bg&':'?')+'src=portal'});ll.push([p.loc.lat,p.loc.lng])}
  if(ll.length)map.fitBounds(ll,{padding:[40,40],maxZoom:14});else map.setView([42.7,25.3],7)}
 
 function render(){document.documentElement.lang=lg;document.title=(S.view==='list'?t('found')(results().length)+' · ':'')+'Огледко · Имоти';

@@ -14,6 +14,66 @@
       "permanent": true
     },
     {
+      "source": "/sobstvenik",
+      "destination": "/owner/",
+      "permanent": true
+    },
+    {
+      "source": "/sobstvenik/vhod",
+      "destination": "/owner/login/",
+      "permanent": true
+    },
+    {
+      "source": "/sobstvenik/vhod/:rest(.*)",
+      "destination": "/owner/login/",
+      "permanent": true
+    },
+    {
+      "source": "/sobstvenik/:path(.*)",
+      "destination": "/owner/:path",
+      "permanent": true
+    },
+    {
+      "source": "/owner/vhod",
+      "destination": "/owner/login/",
+      "permanent": true
+    },
+    {
+      "source": "/owner/vhod/:rest(.*)",
+      "destination": "/owner/login/",
+      "permanent": true
+    },
+    {
+      "source": "/pro",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/pro/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/pro/:lang(ru|en)",
+      "destination": "/:lang/",
+      "permanent": false
+    },
+    {
+      "source": "/pro/:lang(ru|en)/",
+      "destination": "/:lang/",
+      "permanent": false
+    },
+    {
+      "source": "/pro/ceni",
+      "destination": "/ceni/",
+      "permanent": false
+    },
+    {
+      "source": "/pro/ceni/",
+      "destination": "/ceni/",
+      "permanent": false
+    },
+    {
       "source": "/bg",
       "destination": "/",
       "permanent": true
@@ -312,9 +372,43 @@
       "source": "/demo/ru/",
       "destination": "/app/?demo&lang=ru",
       "permanent": false
+    },
+    {
+      "source": "/s/:t",
+      "destination": "/podborka/:t/",
+      "permanent": true
+    },
+    {
+      "source": "/s/:t/",
+      "destination": "/podborka/:t/",
+      "permanent": true
     }
   ],
   "rewrites": [
+    {
+      "source": "/imot/:city/:k",
+      "destination": "/api/p?k=:k&city=:city"
+    },
+    {
+      "source": "/imot/:city/:k/",
+      "destination": "/api/p?k=:k&city=:city"
+    },
+    {
+      "source": "/:lp(ru|en)/imot/:city/:k",
+      "destination": "/api/p?k=:k&city=:city&lp=:lp"
+    },
+    {
+      "source": "/:lp(ru|en)/imot/:city/:k/",
+      "destination": "/api/p?k=:k&city=:city&lp=:lp"
+    },
+    {
+      "source": "/podborka/:t",
+      "destination": "/api/p?s=:t"
+    },
+    {
+      "source": "/podborka/:t/",
+      "destination": "/api/p?s=:t"
+    },
     {
       "source": "/p/:t",
       "destination": "/api/p?t=:t"
@@ -330,14 +424,6 @@
     {
       "source": "/b/:t/",
       "destination": "/api/p?b=:t"
-    },
-    {
-      "source": "/s/:t",
-      "destination": "/api/p?s=:t"
-    },
-    {
-      "source": "/s/:t/",
-      "destination": "/api/p?s=:t"
     }
   ],
   "functions": {

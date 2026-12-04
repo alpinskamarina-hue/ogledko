@@ -1,5 +1,5 @@
 // Ogledko service worker: app shell cached for fast start and offline notice; data always from the network.
-const V = 'ogledko-v22';
+const V = 'ogledko-v23';
 // Old address: retire this worker, clear its cache and move open tabs to ogledko.app.
 const OLD = location.hostname === 'ogledko.vercel.app';
 if (OLD) {
