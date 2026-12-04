@@ -240,3 +240,5 @@
 
 footer .w{flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){.bt i{width:var(--w)!important}.sl,.cx{opacity:1!important;transform:none!important}.coast .ct{opacity:1;transform:none}.o1 .sum,.o1 .vat,.o2 .cl,.o3 .rg,.o3 .stamp,.o5 .lose,.o5 .wait{opacity:1!important}}
+
+.cgr{display:grid;gap:14px;margin-top:22px}.cgr>div>b{display:block;font:800 12px Manrope;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-bottom:8px}.cgr .cities2{margin-top:0;gap:6px}.cgr .cities2 span{padding:5px 11px;font-size:13.5px}

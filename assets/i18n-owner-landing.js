@@ -5,7 +5,7 @@ window.OG_ADD && OG_ADD({
  // hero
  'За собственици · Варна, Бургас и морето': ['Для собственников · Варна, Бургас и море', 'For owners · Varna, Burgas and the coast'],
  'Продайте или отдайте имота си': ['Продайте или сдайте жильё', 'Sell or rent out your property'],
- 'без 3% комисиона': ['без комиссии 3%', 'without a 3% commission'],
+ 'без комисиона': ['без комиссии', 'without commission'],
  'И без агенции, които звънят цял ден. Рада, вашият ИИ помощник, прави обявата заедно с вас: снимки по стаи, описание на български, руски и английски, цена по пазара. После отговаря на купувачите денонощно и ги записва на оглед, когато на вас ви е удобно.': ['И без агентств, которые звонят весь день. Рада, ваш ИИ-помощник, делает объявление вместе с вами: фото по комнатам, описание на болгарском, русском и английском, цена по рынку. Потом отвечает покупателям круглосуточно и записывает их на просмотр, когда удобно вам.', 'And without agencies calling all day. Rada, your AI assistant, builds the listing with you: photos room by room, a description in Bulgarian, Russian and English, a market price. Then she answers buyers around the clock and books viewings when it suits you.'],
  'Колко струва имотът ми?': ['Сколько стоит моя квартира?', 'What is my property worth?'],
  'Телефонът ви е скрит': ['Ваш телефон скрыт', 'Your phone number stays hidden'], 'Без договор с агенция': ['Без договора с агентством', 'No agency contract'],
@@ -121,3 +121,5 @@ window.OG_ADD && OG_ADD({
  '© Огледко · Направено в България': ['© Огледко · Сделано в Болгарии', '© Ogledko · Made in Bulgaria'],
  'Без карта · 15 минути': ['Без карты · 15 минут', 'No card · 15 minutes'],
 });
+window.OG_ADD && window.OWN_CITY_TR && OG_ADD(window.OWN_CITY_TR);
+window.OG_ADD && OG_ADD({'От Шабла до Варна': ['От Шаблы до Варны', 'Shabla to Varna'], 'От Варна до Бургас': ['От Варны до Бургаса', 'Varna to Burgas'], 'На юг от Бургас': ['К югу от Бургаса', 'South of Burgas'], 'Навътре в сушата': ['Вглубь от моря', 'Inland']});
