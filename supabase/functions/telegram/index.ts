@@ -1497,7 +1497,7 @@ async function pubPost(req: Request) {
     const ins = await db.from("investor_leads").insert(lead);
     if (ins.error) return json({ error: "db" });
     const admins: any[] = (await db.from("profiles").select("id").eq("is_admin", true)).data ?? [];
-    const kindTxt = lead.kind === "developer" ? "застройщик" : lead.kind === "other" ? "друго" : "брокер-инвеститор";
+    const kindTxt = lead.kind === "developer" ? "строител" : lead.kind === "other" ? "друго" : "брокер-инвеститор";
     for (const a of admins) await notify(a.id, `💼 Заявка от страницата за инвеститори (${kindTxt})\n${lead.name}${lead.city ? ", " + lead.city : ""}\n${[lead.phone, lead.email].filter(Boolean).join(" · ")}${lead.amount ? "\nСума: " + lead.amount : ""}${lead.note ? "\n" + lead.note : ""}`).catch(() => {});
     return json({ ok: true });
   }
