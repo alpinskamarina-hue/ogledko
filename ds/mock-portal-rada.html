@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Макет: флаги и Рада на портале</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--font-text);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+.sec{max-width:1240px;margin:0 auto;padding:32px 16px}
+.lbl{font:800 11px var(--font-text);letter-spacing:.1em;text-transform:uppercase;color:var(--brand);margin:0 0 6px}
+.sec>h2{font:700 22px var(--font-display);margin:0 0 6px}.sec>p.d{color:var(--mute);margin:0 0 18px;max-width:760px}
+.frame{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--surface);box-shadow:var(--sh-2)}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+
+/* header */
+.hd{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:9px;font:700 18px var(--font-display)}
+.logo i{width:28px;height:28px;border-radius:8px;background:var(--brand);display:block}
+.hd>*{white-space:nowrap}.hd nav{font-weight:600;font-size:14px;color:var(--mute)}.sp{flex:1}
+.br{font-weight:700;font-size:14px;color:var(--brand)}
+.pro{display:flex;align-items:center;gap:6px;border:1.5px solid var(--ink);border-radius:999px;padding:5px 6px 5px 12px;font-weight:700;font-size:13px}
+.pro em{font-style:normal;background:var(--ink);color:var(--bg);border-radius:999px;padding:1px 7px;font-size:11px}
+
+/* animated flags: each flag = 10 vertical slices moving on a sine wave */
+.flags{display:flex;gap:2px;align-items:center;padding:4px;border-radius:999px;background:var(--surface-2,#f4efe6);border:1px solid var(--line)}
+.fl{position:relative;border:0;background:none;padding:5px 7px;border-radius:999px;display:flex;align-items:center;gap:6px;font:800 12px var(--font-text);color:var(--mute);transition:background .2s,color .2s}
+.fl.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh-1)}
+.flag{display:flex;width:26px;height:18px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
+.flag b{flex:1;height:100%;display:block;background-size:26px 18px;animation:wave 1.6s ease-in-out infinite;animation-play-state:paused}
+.flag b:first-child{border-radius:3px 0 0 3px}.flag b:last-child{border-radius:0 3px 3px 0}
+.fl.on .flag b,.fl:hover .flag b{animation-play-state:running}
+@keyframes wave{0%,100%{transform:translateY(-1.2px);filter:brightness(1.06)}50%{transform:translateY(1.2px);filter:brightness(.9)}}
+.pole{width:2px;height:24px;background:#8b7f70;border-radius:2px;margin-right:-4px;align-self:center}
+/* phone: one flag that opens a fan */
+.ph{width:390px;flex:none}
+.ph .hd{padding:12px 14px;gap:10px}
+.lsw{position:relative}
+.lsw .cur{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 8px;display:flex;align-items:center;gap:4px}
+.lsw .fan{position:absolute;right:-6px;top:44px;display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:var(--sh-3);z-index:3}
+.lsw .fan .fl{justify-content:flex-start;padding:7px 10px;animation:drop .45s var(--ease-pop,cubic-bezier(.3,1.4,.5,1)) both}
+.lsw .fan .fl:nth-child(2){animation-delay:.07s}.lsw .fan .fl:nth-child(3){animation-delay:.14s}
+@keyframes drop{from{opacity:0;transform:translateY(-8px) scale(.9)}to{opacity:1;transform:none}}
+
+/* hero with Rada */
+.hero{position:relative;padding:44px 40px 40px;color:#fff;background:linear-gradient(135deg,#3a2f25,#6b5642 60%,#8a7458)}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,17,13,.8),rgba(20,17,13,.25))}
+.hero>*{position:relative}
+.tag{display:inline-block;background:var(--brand);color:#fff;font:800 10px var(--font-text);letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:3px 8px}
+.hero h1{font:700 38px/1.1 var(--font-display);max-width:680px;margin:12px 0 18px}
+.modes{display:inline-flex;background:rgba(255,255,255,.14);border-radius:999px;padding:3px;margin-bottom:10px}
+.modes button{border:0;background:none;color:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px}
+.modes button.on{background:#fff;color:var(--ink)}
+.box{max-width:720px;background:#fff;color:var(--ink);border-radius:20px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.say{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.av{width:44px;height:44px;border-radius:50%;flex:none;position:relative}
+.av svg{width:100%;height:100%;display:block;border-radius:50%}
+.av .dot{position:absolute;right:0;bottom:1px;width:11px;height:11px;border-radius:50%;background:var(--ok);border:2px solid #fff}
+.bub{background:var(--brand-soft,#fbe9ea);border-radius:4px 16px 16px 16px;padding:9px 13px;font-size:14.5px;line-height:1.45}
+.bub b{font-weight:800}
+.typing{display:inline-flex;gap:3px;margin-left:4px;vertical-align:middle}.typing i{width:5px;height:5px;border-radius:50%;background:var(--brand);opacity:.4;animation:tp 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{50%{opacity:1;transform:translateY(-2px)}}
+.inp{display:flex;gap:8px;align-items:center;border:1.5px solid var(--line-strong,var(--line));border-radius:14px;padding:6px 6px 6px 14px}
+.inp span{flex:1;color:var(--mute)}
+.mic{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center}
+.go{border:0;background:var(--brand);color:#fff;border-radius:11px;padding:10px 18px;font-weight:800}
+.sug{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.sug span{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;color:var(--ink-700,var(--ink))}
+
+/* results with Rada */
+.res{display:grid;grid-template-columns:1.1fr 1fr;gap:0;min-height:430px}
+.list{padding:18px;border-right:1px solid var(--line)}
+.rada{display:flex;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:14px}
+.qr{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.qr button{border:1.5px solid var(--brand);color:var(--brand);background:#fff;border-radius:999px;padding:5px 11px;font-weight:700;font-size:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips span{background:var(--ink);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.card{display:flex;gap:12px;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;background:#fff}
+.ph1{width:118px;height:84px;border-radius:10px;flex:none;background:linear-gradient(135deg,#c9b79c,#8e7a60)}
+.card h4{margin:0 0 2px;font-size:15px}.card .pr{font:700 16px var(--font-display)}.card .m{font-size:12.5px;color:var(--mute)}
+.fit{display:inline-block;background:var(--ok-soft);color:var(--ok);font-weight:800;font-size:11px;border-radius:6px;padding:1px 6px}
+.why{font-size:12.5px;color:var(--brand);font-weight:700;margin-top:3px}
+.map{background:repeating-linear-gradient(45deg,#e8e1d4 0 12px,#efe9de 12px 24px);position:relative}
+.pin{position:absolute;width:30px;height:30px;border-radius:50%;background:var(--brand);border:3px solid #fff;box-shadow:var(--sh-2)}
+
+/* separate Rada: FAB + panel */
+.stage{position:relative;height:560px;background:linear-gradient(#f3eee6,#ece4d7);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.ghost{position:absolute;inset:0;padding:24px;opacity:.45}
+.ghost div{height:16px;border-radius:8px;background:#d8cfc0;margin:12px 0}
+.fab{position:absolute;left:26px;bottom:26px;display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:5px 16px 5px 5px;box-shadow:var(--sh-3);font-weight:800}
+.fab .av{width:52px;height:52px;animation:bob 3s ease-in-out infinite}
+.fab small{display:block;font-weight:600;color:var(--mute);font-size:12px}
+@keyframes bob{50%{transform:translateY(-3px) rotate(-3deg)}}
+.panel{position:absolute;right:0;top:0;bottom:0;width:430px;background:var(--surface);border-left:1px solid var(--line);display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(0,0,0,.12)}
+.panel .ph-h{display:flex;gap:10px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.panel .ph-h .n{font:700 16px var(--font-display)}.panel .ph-h .s{font-size:12px;color:var(--ok);font-weight:700}
+.tabs{display:flex;gap:6px;padding:10px 16px 0}.tabs span{font-size:12.5px;font-weight:700;border-radius:999px;padding:4px 10px;background:var(--surface-2,#f4efe6);color:var(--mute)}.tabs span.on{background:var(--ink);color:#fff}
+.msgs{flex:1;padding:14px 16px;overflow:hidden;display:flex;flex-direction:column;gap:10px}
+.me{align-self:flex-end;background:var(--ink);color:#fff;border-radius:16px 4px 16px 16px;padding:9px 13px;max-width:80%;font-size:14px}
+.ra{display:flex;gap:8px}.ra .av{width:30px;height:30px}
+.ra .bub{max-width:86%}
+.ra ul{margin:6px 0 0;padding-left:18px}.ra li{margin:2px 0}
+.mini{display:flex;gap:8px;overflow:hidden;margin-top:8px}
+.mini div{flex:none;width:130px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:12px;padding:6px}
+.mini i{display:block;height:58px;border-radius:8px;background:linear-gradient(135deg,#c9b79c,#8e7a60);margin-bottom:4px}
+.mini b{font:700 13px var(--font-display)}
+.panel .foot{border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:8px;align-items:center}
+.panel .foot span{flex:1;border:1px solid var(--line);border-radius:12px;padding:9px 12px;color:var(--mute);font-size:14px}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.notes div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:14px}
+.notes b{display:block;font:700 15px var(--font-display);margin-bottom:4px}
+</style></head><body>
+
+<div class="sec" id="s1">
+ <p class="lbl">1 · Язык</p><h2>Флаги вместо списка, с живой анимацией</h2>
+ <p class="d">Три флага в шапке. Флаг выбранного языка развевается, остальные начинают развеваться при наведении. На телефоне в шапке один флаг: нажали, и выпадают три флага с подписями.</p>
+ <div class="row">
+  <div class="frame" style="flex:1;min-width:760px">
+   <div class="hd"><div class="logo"><i></i>Огледко</div><nav>Как это работает</nav><div class="sp"></div><span class="br">Собственникам</span><span class="pro">Для брокеров <em>Pro</em></span>
+    <div class="flags" id="flagsD"></div></div>
+   <div style="height:120px;background:linear-gradient(90deg,#3a2f25,#8a7458)"></div>
+  </div>
+  <div class="frame ph">
+   <div class="hd"><div class="logo"><i></i>Огледко</div><div class="sp"></div><span class="pro"><em>Pro</em></span>
+    <div class="lsw"><button class="cur" id="curM"></button><div class="fan" id="fanM"></div></div></div>
+   <div style="height:156px;background:linear-gradient(90deg,#3a2f25,#8a7458)"></div>
+  </div>
+ </div>
+</div>
+
+<div class="sec" id="s2">
+ <p class="lbl">2 · Рада в поиске</p><h2>Строка поиска становится разговором с Радой</h2>
+ <p class="d">Рада здоровается прямо над строкой. Два режима: «Искать» (как сейчас, сразу список и карта) и «Спросить Раду» (вопрос о покупке, налогах, документах). Голосом тоже можно.</p>
+ <div class="frame"><div class="hero">
+  <span class="tag">Недвижимость в Болгарии для иностранцев</span>
+  <h1>Опишите, какое жильё ищете. Подберём и покажем.</h1>
+  <div class="modes"><button class="on">Искать жильё</button><button>Спросить Раду</button></div>
+  <div class="box">
+   <div class="say"><div class="av" data-av><span class="dot"></span></div><div class="bub">Здравствуйте, я <b>Рада</b>. Напишите своими словами, что ищете, а я подберу и посчитаю цену со всеми расходами<span class="typing"><i></i><i></i><i></i></span></div></div>
+   <div class="inp"><span>Например: двушка в Варне до €90 000, до моря пешком</span><button class="mic" title="Голосом">🎤</button><button class="go">Найти</button></div>
+   <div class="sug"><span>Студия у моря до €60 000</span><span>Дом у Варны с участком</span><span>Квартира в Бургасе для сдачи летом</span></div>
+  </div>
+ </div></div>
+</div>
+
+<div class="sec" id="s3">
+ <p class="lbl">3 · Рада в результатах</p><h2>Рада объясняет, что нашла, и задаёт одно уточнение</h2>
+ <p class="d">Над списком реплика Рады: что поняла из запроса, сколько нашла и кнопки-ответы на её вопрос. У каждого объекта строка «почему подходит».</p>
+ <div class="frame"><div class="res"><div class="list">
+  <div class="rada"><div class="av" data-av></div><div style="flex:1">
+   <div>Нашла <b>3 квартиры в Варне</b> до €90 000. Две из них в 10 минутах пешком от моря. <b>Важнее близость к морю или к школе?</b></div>
+   <div class="qr"><button>К морю</button><button>К школе</button><button>Неважно</button></div>
+   <div class="chips"><span>Варна ×</span><span>от 2 комн. ×</span><span>до €90 000 ×</span></div>
+  </div></div>
+  <div class="card"><div class="ph1"></div><div><span class="fit">94% подходит</span><h4>2-комнатная, Бриз</h4><div class="pr">€87 500 <span class="m">≈ €91 700 с расходами</span></div><div class="m">68 м² · 4 эт. · Море 650 м</div><div class="why">Рада: до моря 8 минут, есть мебель</div></div></div>
+  <div class="card"><div class="ph1"></div><div><span class="fit">88% подходит</span><h4>2-комнатная, Левски</h4><div class="pr">€79 000 <span class="m">≈ €82 900 с расходами</span></div><div class="m">61 м² · 2 эт. · Море 1,8 км</div><div class="why">Рада: дешевле, рядом школа и парк</div></div></div>
+ </div><div class="map"><span class="pin" style="left:30%;top:35%"></span><span class="pin" style="left:58%;top:52%"></span><span class="pin" style="left:44%;top:70%"></span></div></div></div>
+</div>
+
+<div class="sec" id="s4">
+ <p class="lbl">4 · Рада отдельно</p><h2>Кнопка Рады на всех страницах портала и свой чат</h2>
+ <p class="d">Аватар внизу слева (справа остаётся место для кнопки «Получить подборку»). Открывается панель-чат: Рада отвечает на вопросы о покупке в Болгарии и может сама показать объекты карточками прямо в чате. Если подходящего нет, предлагает оставить запрос брокерам.</p>
+ <div class="stage">
+  <div class="ghost"><div style="width:40%"></div><div style="width:70%"></div><div style="width:55%"></div><div style="width:62%;height:120px"></div></div>
+  <div class="fab"><div class="av" data-av><span class="dot"></span></div><div>Спросить Раду<small>отвечает за пару секунд</small></div></div>
+  <div class="panel">
+   <div class="ph-h"><div class="av" data-av></div><div style="flex:1"><div class="n">Рада</div><div class="s">● онлайн · RU / BG / EN</div></div><span style="font-size:20px;color:var(--mute)">×</span></div>
+   <div class="tabs"><span class="on">Подбор</span><span>Покупка и налоги</span><span>Документы</span><span>Аренда</span></div>
+   <div class="msgs">
+    <div class="me">Может ли гражданин России купить квартиру в Болгарии?</div>
+    <div class="ra"><div class="av" data-av></div><div class="bub">Да, квартиру можно купить напрямую на своё имя. Землю под домом иностранцу из-за пределов ЕС оформляют через болгарскую фирму.
+     <ul><li>нужен ЛНЧ (номер иностранца)</li><li>налог ~2,5% и нотариус ~1%</li><li>перевод документов ~€300</li></ul></div></div>
+    <div class="me">Покажи что-нибудь в Варне до 90 тысяч</div>
+    <div class="ra"><div class="av" data-av></div><div class="bub">Вот три варианта. Открыть все на карте?
+     <div class="mini"><div><i></i><b>€87 500</b><br>2-комн., Бриз</div><div><i></i><b>€79 000</b><br>2-комн., Левски</div><div><i></i><b>€84 900</b><br>студия, Чайка</div></div></div></div>
+   </div>
+   <div class="foot"><span>Спросите Раду…</span><button class="mic">🎤</button><button class="go">→</button></div>
+  </div>
+ </div>
+ <div class="notes">
+  <div><b>Одна Рада, два входа</b>Поиск и чат — один и тот же разговор: что вы сказали в поиске, Рада помнит в чате, и наоборот.</div>
+  <div><b>Лиды брокерам</b>Когда человек готов, Рада сама предлагает записаться на показ или оставить запрос, и он падает брокерам на «Днес».</div>
+  <div><b>Своя страница позже</b>Можно добавить ogledko.app/rada/ — полноэкранный чат для рекламы и соцсетей. Это следующий шаг, не сейчас.</div>
+ </div>
+</div>
+
+<script>
+// Rada avatar (same drawing as assets/helper.js, female)
+let uid=0;function avatar(){const id='a'+(++uid),skin='#efc8a6',skin2='#dcae8a',hair='#3b2620',red='#c8102e';const x=(cx,cy,s)=>`M${cx-s} ${cy-s}L${cx+s} ${cy+s}M${cx+s} ${cy-s}L${cx-s} ${cy+s}`;const st=[[38,79],[42,83],[46,87],[62,79],[58,83],[54,87],[50,91],[34,84],[66,84],[30,90],[70,90]].map(p=>x(p[0],p[1],1.6)).join('');
+return `<svg viewBox="0 0 100 100"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#${id})"><circle cx="50" cy="50" r="50" fill="#f5c6c4"/><path d="M27 46Q24 74 31 84L69 84Q76 74 73 46Q72 22 50 21Q28 22 27 46Z" fill="${hair}"/><rect x="43.5" y="58" width="13" height="16" rx="5" fill="${skin2}"/><path d="M14 104Q16 76 50 72Q84 76 86 104Z" fill="#fffdf8"/><path d="${st}" stroke="${red}" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="50" cy="46" rx="16.5" ry="19" fill="${skin}"/><circle cx="44" cy="47" r="1.9" fill="#1b1a17"/><circle cx="56" cy="47" r="1.9" fill="#1b1a17"/><path d="M41 42.5Q44 41 47 42.5M53 42.5Q56 41 59 42.5" stroke="${hair}" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="40" cy="53" r="3" fill="#f19a95" opacity=".55"/><circle cx="60" cy="53" r="3" fill="#f19a95" opacity=".55"/><path d="M45.5 55Q50 58.5 54.5 55" stroke="#7a091c" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="50" cy="20" r="8" fill="${hair}"/><path d="M33 47Q32 25 50 25Q68 25 67 47Q63 33 52 31Q44 36 33 47Z" fill="${hair}"/><circle cx="66" cy="39" r="2.2" fill="${red}"/><circle cx="68" cy="35" r="1.8" fill="#fff"/></g></svg>`}
+document.querySelectorAll('[data-av]').forEach(e=>e.insertAdjacentHTML('afterbegin',avatar()));
+// flags as SVG data-URIs, sliced into 10 waving strips
+const svg=s=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 18' preserveAspectRatio='none'>${s}</svg>`)}")`;
+const F={
+ bg:svg("<rect width='26' height='6' fill='#fff'/><rect y='6' width='26' height='6' fill='#00966e'/><rect y='12' width='26' height='6' fill='#d62612'/>"),
+ ru:svg("<rect width='26' height='6' fill='#fff'/><rect y='6' width='26' height='6' fill='#0039a6'/><rect y='12' width='26' height='6' fill='#d52b1e'/>"),
+ en:svg("<rect width='26' height='18' fill='#012169'/><path d='M0 0L26 18M26 0L0 18' stroke='#fff' stroke-width='3.6'/><path d='M0 0L26 18M26 0L0 18' stroke='#c8102e' stroke-width='1.4'/><path d='M13 0V18M0 9H26' stroke='#fff' stroke-width='6'/><path d='M13 0V18M0 9H26' stroke='#c8102e' stroke-width='3.4'/>")};
+const N={bg:'BG',ru:'RU',en:'EN'},NM={bg:'Български',ru:'Русский',en:'English'};
+const flag=k=>`<span class="flag" data-k="${k}">${Array.from({length:10},(_,i)=>`<b style="background-position:${-i*2.6}px 0;animation-delay:${-i*.12}s"></b>`).join('')}</span>`;
+const paint=()=>document.querySelectorAll('.flag').forEach(f=>f.querySelectorAll('b').forEach(b=>b.style.backgroundImage=F[f.dataset.k]));
+document.getElementById('flagsD').innerHTML=['bg','ru','en'].map(k=>`<button class="fl ${k==='ru'?'on':''}">${flag(k)}${N[k]}</button>`).join('');
+document.getElementById('curM').innerHTML=flag('ru')+'<span style="font-size:10px;color:var(--mute)">▾</span>';
+document.getElementById('fanM').innerHTML=['ru','bg','en'].map(k=>`<button class="fl ${k==='ru'?'on':''}">${flag(k)}${NM[k]}</button>`).join('');paint();
+</script>
+</body></html>
