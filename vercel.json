@@ -164,34 +164,6 @@
       ]
     },
     {
-      "source": "/",
-      "has": [
-        {
-          "type": "header",
-          "key": "accept-language",
-          "value": "^(?!.*\\b(bg|ru|en)\\b).+"
-        }
-      ],
-      "destination": "/en/",
-      "permanent": false,
-      "missing": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
-        },
-        {
-          "type": "cookie",
-          "key": "og_lang"
-        },
-        {
-          "type": "header",
-          "key": "x-vercel-ip-country",
-          "value": "BG"
-        }
-      ]
-    },
-    {
       "source": "/ceni/",
       "has": [
         {
@@ -318,34 +290,6 @@
         {
           "type": "cookie",
           "key": "og_lang"
-        }
-      ]
-    },
-    {
-      "source": "/ceni/",
-      "has": [
-        {
-          "type": "header",
-          "key": "accept-language",
-          "value": "^(?!.*\\b(bg|ru|en)\\b).+"
-        }
-      ],
-      "destination": "/en/ceni/",
-      "permanent": false,
-      "missing": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
-        },
-        {
-          "type": "cookie",
-          "key": "og_lang"
-        },
-        {
-          "type": "header",
-          "key": "x-vercel-ip-country",
-          "value": "BG"
         }
       ]
     },
