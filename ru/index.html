@@ -281,6 +281,39 @@ h2{font:700 24px var(--font-display);margin:34px 0 14px}
  .hero .rbox .sug button{white-space:nowrap;flex:none;font-size:12.5px;padding:5px 11px;background:rgba(20,17,13,.45);border-color:rgba(255,255,255,.35);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
  .hero .trust{font-size:12px;margin-top:10px}
 }
+.fdh::after{display:none}
+@media (max-width:860px){
+ body{font-size:14px}
+ .wrap{display:flex;flex-direction:column}.wrap>.duo{display:contents}
+ .wrap>*{order:9}.wrap>h2:first-child,.wrap>.cities{order:0}.wrap>.csrc{display:none}
+ .wrap>#kak{order:1}.wrap>.how3{order:2}.req.ro{order:3}.calc.ro{order:4}.wrap>.rem{order:5}.wrap>.gd{order:6}.wrap>.tsec{order:7}.wrap>.fsec{order:8}.wrap>.who{order:10}
+ .wrap h2{font-size:19px;margin:26px 0 10px}
+ .bens{display:flex;overflow-x:auto;gap:8px;padding:12px 16px 2px;margin:0;scrollbar-width:none;background:none;border:0;border-radius:0;box-shadow:none}
+ .bens::-webkit-scrollbar,.cities::-webkit-scrollbar{display:none}
+ .bens>div{flex:none;display:flex;align-items:center;gap:7px;padding:7px 12px 7px 8px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+ .bens>div i{width:24px;height:24px;margin:0;border-radius:50%}.bens>div i svg{width:14px;height:14px}
+ .bens>div b{font-size:13px;margin:0;white-space:nowrap}.bens>div span{display:none}
+ .cities{display:flex;overflow-x:auto;gap:10px;margin:0 -16px;padding:0 16px;scrollbar-width:none}
+ .city{flex:0 0 150px;height:112px;border-radius:14px}.city b{font-size:16px}.city small{font-size:11px}.city div{left:11px;bottom:9px;right:8px}.city div>*:nth-child(n+3){display:none}
+ .how3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0;perspective:none}
+ .how3 .scene,.how3 svg.path,.how3 .c>span{display:none}
+ .how3 .c{padding:10px;transform:none;box-shadow:none;border-radius:14px}.how3 .c>i{margin-top:0}.how3 .c>b{font-size:13px;line-height:1.25;margin:8px 0 0}
+ .ro{margin:0;border:1px solid var(--line);border-top:0;border-radius:0;background:var(--surface);box-shadow:none;padding:14px 16px}
+ .req.ro{margin-top:22px;border-top:1px solid var(--line);border-radius:16px 16px 0 0}.fsec.ro{border-radius:0 0 16px 16px}
+ .wrap>.gd{display:block;padding:0;margin:0;border:0;background:none;order:6}.gd .gc{display:none}.gf.ro{border-radius:0}
+ .rem.ro{color:var(--ink)}.rem.ro h2{color:var(--ink)}.rem.ro .rh2 p{color:var(--mute)}.rem.ro{grid-template-columns:1fr}
+ .tsec .trust2{margin:0}.tsec h2,.fsec h2{margin:0}.fsec .faq{margin-top:10px}
+ .fdh{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;margin:0;width:100%;align-self:stretch;justify-self:stretch}
+ .rem .rh2.fdh{display:grid;grid-template-columns:1fr auto;gap:6px 10px}.rem .rh2.fdh::after{grid-column:2;grid-row:1}.rem .rh2.fdh p{grid-column:1/-1;font:400 14px/1.45 var(--font-text)}
+ .rem.ro li{background:var(--surface-2)}.rem.ro li b{color:var(--ink)}.rem.ro li span{color:var(--mute)}
+ .fdh::after{display:block;content:"";width:9px;height:9px;border-right:2px solid var(--brand);border-bottom:2px solid var(--brand);transform:rotate(45deg) translateY(-3px);flex:none}
+ .fd.op>.fdh::after{transform:rotate(-135deg)}
+ .fd>.fdh,.fd>.fdh h2,.fd .rh2 h2{font:700 15.5px/1.3 var(--font-text);color:var(--ink);margin:0}
+ .fd:not(.op)>*:not(.fdh){display:none}.fd:not(.op) .rh2 p{display:none}
+ .fd.op>.fdh{margin-bottom:10px}
+ .trust2 .tr{gap:8px}.trust2 .tr>div{padding:12px}.faq details{padding:10px 14px}.faq summary{font-size:14px}
+ .who{gap:8px;margin:24px 0 30px}.who>div{padding:14px 16px;display:flex;flex-direction:column}.who>div p{display:none}.who .tag{align-self:flex-start}.who b{font-size:17px;margin:4px 0 8px}.who a{align-self:flex-start;padding:6px 12px;font-size:13px}
+}
 .faq{display:grid;gap:8px;max-width:860px}
 .faq details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
 .faq summary{font-weight:800;cursor:pointer;font-size:15.5px;list-style:none;display:flex;justify-content:space-between;gap:12px}.faq summary::-webkit-details-marker{display:none}
@@ -413,13 +446,15 @@ function home(){
  <div class="wrap"><h2>${esc(t('cities'))}</h2><div class="cities">${cs.concat(DEF_CITIES.filter(c=>!cs.some(x=>x[0]===c)).map(c=>[c,{n:0,ph:null}])).map(([c,v],i)=>`<button class="city" data-city="${esc(c)}" style="background-image:url('${esc(v.ph||PH+((i%4)+1)+'.jpg')}')"><div><b>${esc(cityName(c))}</b><small class="${v.n?'':'s'}">${esc(v.n?t('n')(v.n):t('cityReq'))}</small>${cityGuide(c)}</div></button>`).join('')}</div><p class="csrc">${esc(t('citySrc'))}</p>
  <div class="duo">${reqForm(0,1)}${calcBox()}</div>
  <h2 id="kak">${esc(t('how'))}</h2>${howBox()}
- ${trustBox()}
- <div class="rem"><div class="rh2"><h2>${esc(t('remT'))}</h2><p>${esc(t('remS'))}</p></div><ol>${t('remSt').map(([b,x])=>`<li><b>${esc(b)}</b><span>${esc(x)}</span></li>`).join('')}</ol><button class="rq" data-remask>${rav()}${esc(t('remA'))}</button></div>
+ <section class="tsec${fx('tr')}">${trustBox()}</section>
+ <div class="rem${fx('rem')}"><div class="rh2 fdh"><h2>${esc(t('remT'))}</h2><p>${esc(t('remS'))}</p></div><ol>${t('remSt').map(([b,x])=>`<li><b>${esc(b)}</b><span>${esc(x)}</span></li>`).join('')}</ol><button class="rq" data-remask>${rav()}${esc(t('remA'))}</button></div>
  ${guideBox()}
- <h2 id="faq">${esc(t('faqT'))}</h2><div class="faq">${(OG_PFAQ[lg]||[]).map(([q,a],i)=>`<details ${i?'':'open'}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
+ <section class="fsec${fx('faq')}"><h2 id="faq" class="fdh">${esc(t('faqT'))}</h2><div class="faq">${(OG_PFAQ[lg]||[]).map(([q,a],i)=>`<details ${i?'':'open'}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></section>
  <div class="who"><div><span class="tag">Огледко Pro</span><b>${esc(t('wB'))}</b><p>${esc(t('wBs'))}</p><a href="/pro/${lg==='bg'?'':lg+'/'}">${esc(t('wBa'))}</a></div><div class="o"><span class="tag w">Owner</span><b>${esc(t('wO'))}</b><p>${esc(t('wOs'))}</p><a href="/owner/${lg==='bg'?'':'?lang='+lg}">${esc(t('wOa'))}</a></div></div></div>
  ${foot()}`}
 const DEF_CITIES=['Варна','Бургас','Слънчев бряг','София'];
+// phone: long blocks fold into a list of rows (CSS .fx only acts at ≤860px)
+const FXO=new Set();const fx=k=>` fd ro${FXO.has(k)?' op':''}" data-fx="${k}`;
 // saved homes live in this browser (a small copy of each card, so they show even after the listing leaves the portal)
 const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg>';
 let FAV=(()=>{try{return JSON.parse(ls.get('og-fav')||'[]')}catch(_){return []}})();
@@ -441,13 +476,13 @@ function howBox(){const X=t('howX'),S=t('howS'),eur=n=>'€'+n.toLocaleString(lg
 function trustBox(){const L=(ALL||[]).filter(p=>p.t!=='demo'||qs.has('demo'));const bm=new Map();let own=0;
  for(const p of L){const b=p.b||{};if(b.owner){own++;continue}if(b.name&&!bm.has(b.name))bm.set(b.name,b)}
  const nums=L.length?t('trN')(L.length,bm.size,own).filter(([n])=>n>0):[];const bs=[...bm.values()].slice(0,6);
- return `<h2>${esc(t('trT'))}</h2><div class="trust2">${nums.length?`<div class="tn">${nums.map(([n,l])=>`<div><b>${n}</b><span>${esc(l)}</span></div>`).join('')}</div>`:''}
+ return `<h2 class="fdh">${esc(t('trT'))}</h2><div class="trust2">${nums.length?`<div class="tn">${nums.map(([n,l])=>`<div><b>${n}</b><span>${esc(l)}</span></div>`).join('')}</div>`:''}
  <div class="tr">${t('trRules').map(([b,x])=>`<div><i>${OK_SVG}</i><b>${esc(b)}</b><span>${esc(x)}</span></div>`).join('')}</div>
  ${bs.length?`<div class="tb"><small>${esc(t('trB'))}</small><div>${bs.map(b=>{const ini=(b.name||'?').split(/\s+/).map(x=>x[0]).slice(0,2).join('');return `<span class="bp"><i style="${b.photo?`background-image:url('${esc(b.photo)}')`:''}">${b.photo?'':esc(ini)}</i><span><b>${esc(b.name)}</b><small>${esc([b.agency,(b.langs||[]).join(' · ')].filter(Boolean).join(' · '))}</small></span></span>`}).join('')}</div></div>`:''}</div>`}
 // free PDF guide for a contact (the contact goes out as a portal request without criteria)
 const GD={busy:false,done:false,err:''};
 const GUIDE={bg:'/guide/ogledko-kak-da-kupite-imot-v-balgaria-2026.pdf',ru:'/guide/ogledko-kak-kupit-zhile-v-bolgarii-2026.pdf',en:'/guide/ogledko-how-to-buy-a-home-in-bulgaria-2026.pdf'};
-function guideBox(){return `<div class="gd"><div class="gc"><i></i><i></i><i></i><b>${esc({bg:'Как да купите жилище в България',ru:'Как купить жильё в Болгарии',en:'How to buy a home in Bulgaria'}[lg])}</b></div><div class="gf"><h3>${esc(t('gdT'))}</h3><p>${esc(t('gdS'))}</p>
+function guideBox(){return `<div class="gd"><div class="gc"><i></i><i></i><i></i><b>${esc({bg:'Как да купите жилище в България',ru:'Как купить жильё в Болгарии',en:'How to buy a home in Bulgaria'}[lg])}</b></div><div class="gf${fx('gd')}"><h3 class="fdh">${esc(t('gdT'))}</h3><p>${esc(t('gdS'))}</p>
  ${GD.done?`<p class="ok">${esc(t('gdOk'))}</p><a class="go" href="${GUIDE[lg]}" target="_blank" rel="noopener">${esc(t('gdOpen'))}</a>`:`<form id="gdf"><div class="row"><input id="gdn" autocomplete="name" placeholder="${esc(t('rqName'))}" value="${esc(RQ.name)}"><input id="gdc" ${RQ.ch==='email'?'type="email" autocomplete="email"':'inputmode="tel" autocomplete="tel"'} placeholder="${esc(t('rqPh')[RQ.ch])}" value="${esc(RQ.contact)}"></div>
  <div class="chn">${[['whatsapp','WhatsApp'],['telegram','Telegram'],['viber','Viber'],['email','Email']].map(([k,v])=>`<button type="button" data-ch="${k}" class="${RQ.ch===k?'on':''}">${v}</button>`).join('')}</div>
  ${GD.err?`<div class="err">${esc(GD.err)}</div>`:''}<button class="go" ${GD.busy?'disabled':''}>${esc(GD.busy?t('think'):t('gdGo'))}</button><div class="small">${esc(t('gdNote'))}</div></form>`}</div></div>`}
@@ -477,7 +512,7 @@ function cityGuide(c){const g=(window.OG_PCITY||{})[c];if(!g)return '';return `<
 const CALC={p:100000,com:false};
 function calcSum(){const p=CALC.p||0,tax=p*.025,not=p?Math.max(600,p*.01):0,tr=p?300:0,com=CALC.com?p*.03:0;return {tax,not,tr,com,tot:p+tax+not+tr+com}}
 function calcRows(){const c=calcSum();return [[t('calcTax'),c.tax],[t('calcNot'),c.not],[t('calcTr'),c.tr]].concat(CALC.com?[[t('calcCom'),c.com]]:[]).map(([l,v])=>`<div class="cr"><span>${esc(l)}</span><b>${eur(v)}</b></div>`).join('')+`<div class="cr tot"><span>${esc(t('calcTot'))}</span><b>${eur(c.tot)}</b></div>`}
-function calcBox(){return `<div class="calc" id="calc"><h4>${esc(t('calcT'))}</h4><p>${esc(t('calcS'))}</p>
+function calcBox(){return `<div class="calc${fx('calc')}" id="calc"><h4 class="fdh">${esc(t('calcT'))}</h4><p>${esc(t('calcS'))}</p>
  <label class="cp">${esc(t('calcP'))}<input id="cprice" inputmode="numeric" value="${CALC.p?Math.round(CALC.p).toLocaleString(LOC[lg]).replace(/ | /g,' '):''}"></label>
  <input type="range" id="crange" min="30000" max="400000" step="5000" value="${Math.min(400000,Math.max(30000,CALC.p||0))}" aria-label="${esc(t('calcP'))}">
  <label class="cc"><input type="checkbox" id="ccom" ${CALC.com?'checked':''}> ${esc(t('calcComL'))}</label>
@@ -537,7 +572,7 @@ function list(){
  </div><div class="mapbox"><div id="map"></div><button class="area" id="area" data-area hidden>${esc(t('arGo'))}</button><span class="mapnote">${esc(t('mapn'))}</span></div></div>`}
 function reqForm(n,home){const c=!home&&S.f.city?cityName(S.f.city):'';
  if(RQ.done)return `<div class="req done"><h4>${esc(t('rqOk'))}</h4></div>`;
- return `<form class="req${home?' home':''}" id="reqf" data-home-req="${home?1:''}"><h4>${esc(home?t('pickT'):n?t('rqT2'):t('rqT'))}</h4><p>${esc(home?t('pickS'):(n?t('rqS2'):t('rqS'))(c))}</p>
+ return `<form class="req${home?' home'+fx('req'):''}" id="reqf" data-home-req="${home?1:''}"><h4 class="fdh">${esc(home?t('pickT'):n?t('rqT2'):t('rqT'))}</h4><p>${esc(home?t('pickS'):(n?t('rqS2'):t('rqS'))(c))}</p>
  ${home?`<textarea id="rqq" rows="2" placeholder="${esc(t('pickQ'))}">${esc(RQ.q||'')}</textarea>`:''}
  <input id="rqn" autocomplete="name" placeholder="${esc(t('rqName'))}" value="${esc(RQ.name)}">
  <div class="chn">${[['whatsapp','WhatsApp'],['telegram','Telegram'],['viber','Viber'],['email','Email']].map(([k,v])=>`<button type="button" data-ch="${k}" class="${RQ.ch===k?'on':''}">${v}</button>`).join('')}</div>
@@ -673,6 +708,7 @@ const FEAT={bg:{},ru:{'Паркинг':'парковка','Асансьор':'л
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
 const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 function micBtn(target){return SR?`<button type="button" class="mic" data-mic="${target}" aria-label="${esc(t('mic'))}" title="${esc(t('mic'))}">${MIC}</button>`:''}
+document.addEventListener('click',e=>{const h=e.target.closest('.fd>.fdh');if(!h||innerWidth>860)return;const f=h.parentElement,k=f.dataset.fx;f.classList.toggle('op');f.classList.contains('op')?FXO.add(k):FXO.delete(k)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mic]');if(!b||!SR)return;e.preventDefault();
  if(rec){try{rec.stop()}catch(_){}return}
  const inp=document.getElementById(b.dataset.mic);rec=new SR();rec.lang=LOC[lg];rec.interimResults=true;b.classList.add('rec');
@@ -734,7 +770,7 @@ document.addEventListener('click',e=>{const x=e.target.closest('#rfab,[data-cx],
  if(x.dataset.copt){chSend(x.dataset.copt);return}
  if(x.dataset.cshow){chApply(x.dataset.cshow);return}
  if(x.dataset.creq){CH.fi=+x.dataset.creq;RQ.err='';tr('req_form');chRender();setTimeout(()=>{const n=document.getElementById('rcn');n&&n.scrollIntoView({block:'center'});n?.focus()},40)}});
-document.addEventListener('click',e=>{if(e.target.closest('[data-ccalc]')){if(innerWidth<=860)chClose();S.view='home';render();setTimeout(()=>document.getElementById('calc')?.scrollIntoView({behavior:'smooth',block:'center'}),40);return}
+document.addEventListener('click',e=>{if(e.target.closest('[data-ccalc]')){if(innerWidth<=860)chClose();FXO.add('calc');S.view='home';render();setTimeout(()=>document.getElementById('calc')?.scrollIntoView({behavior:'smooth',block:'center'}),40);return}
  const cs=e.target.closest('[data-csub]');if(cs){const m=CH.msgs[+cs.dataset.csub]||{};const f={...(m.f||{})},d=f.deal;delete f.deal;subGo(f,d);return}
  const hn=e.target.closest('[data-hint]');if(hn){const k=hn.dataset.hint;hintOff();chPush({role:'assistant',text:t(k==='leave'?'hLeaveA':'hNarrowA')});if(k==='leave')CH.fi=CH.msgs.length-1;chOpen();return}
  if(e.target.closest('[data-hx]')){hintOff();return}});
