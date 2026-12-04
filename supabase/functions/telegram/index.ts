@@ -1150,7 +1150,7 @@ async function portalAsk(b: any, req: Request) {
   const cities = Array.isArray(b.cities) ? b.cities.map((x: any) => String(x).slice(0, 40)).slice(0, 30).join(", ") : "";
   const n = (d: string) => ({ anyOf: [{ type: "number" }, { type: "null" }], description: d });
   const sOrN = (d: string, e?: string[]) => ({ anyOf: [e ? { type: "string", enum: e } : { type: "string" }, { type: "null" }], description: d });
-  const schema = { type: "object", additionalProperties: false, required: ["deal", "city", "district", "type", "rooms_min", "rooms_max", "price_min", "price_max", "area_min", "sea_max", "furnished", "features", "summary", "question"], properties: {
+  const schema = { type: "object", additionalProperties: false, required: ["deal", "city", "district", "type", "rooms_min", "rooms_max", "price_min", "price_max", "area_min", "sea_max", "furnished", "features", "summary", "question", "opts"], properties: {
     deal: sOrN("Sale or rent", ["Продажба", "Наем"]), city: sOrN("City in Bulgarian Cyrillic, e.g. Варна, Бургас, София, Созопол, Несебър, Банско, Пловдив"), district: sOrN("District in Bulgarian Cyrillic if named"),
     type: sOrN("Property type", ["Апартамент", "Студио", "Къща", "Мезонет", "Парцел", "Офис", "Магазин", "Гараж"]),
     rooms_min: n("Rooms min. A studio is 1, a 'двушка'/two-room flat is 2 (Bulgarian 'двустаен' = 2)"), rooms_max: n("Rooms max"), price_min: n("EUR"), price_max: n("EUR; for rent per month"), area_min: n("m2"),
@@ -1158,6 +1158,7 @@ async function portalAsk(b: any, req: Request) {
     features: { type: "array", items: { type: "string", enum: ["Паркинг", "Асансьор", "Морска гледка", "Ново строителство"] } },
     summary: { type: "string", description: `One short line in ${LN} restating what is searched, e.g. 'Ищу: 2 комнаты в Варне до €90 000, до моря до 1 км'` },
     question: { type: "string", description: `One short friendly clarifying question in ${LN} that would most improve the search (e.g. living all year or renting out in summer?), or empty` },
+    opts: { type: "array", items: { type: "string" }, description: `2–3 very short answers to the question in ${LN} (1–3 words each) the visitor can tap, e.g. ["К морю", "К школе", "Неважно"]; empty if no question` },
   } };
   const res: any = await ai.beta.messages.create({
     model: MODEL, max_tokens: 500, ...fb(MODEL),
@@ -1166,6 +1167,61 @@ async function portalAsk(b: any, req: Request) {
     messages: [{ role: "user", content: q }],
   } as any);
   await logUsage(null, "portal", res);
+  if (res.stop_reason === "refusal") return { error: "refused" };
+  try { return JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); }
+  catch (_) { return { error: "bad output" }; }
+}
+// ---- Рада on the portal: a chat for home seekers (buying/renting in Bulgaria). Can turn the talk into search filters;
+// the page itself picks the matching listings. No access to anyone's data. ----
+const BUY_FACTS = `BUYING A HOME IN BULGARIA (general guide, not legal advice):
+- Foreigners (EU and non-EU) can buy apartments, studios and buildings (a house without its land) in their own name. Land: EU citizens can buy it; non-EU buyers usually buy land (e.g. a house with a plot) through a Bulgarian company (ЕООД), which takes a few weeks to set up.
+- The buyer needs a passport, a Bulgarian personal number for foreigners (ЛНЧ) or it is issued via the notary process, and a Bulgarian bank account is useful. A sworn translator is required at the notary if the buyer does not speak Bulgarian; the deal can be done by power of attorney without coming.
+- Costs on top of the price (buyer pays): local transfer tax ~2–3% of the price set by the municipality (often ~2,5%), notary fee and registration ~1% (min a few hundred €), translation and power of attorney ~€300. Rough total ≈ +3,5–4,5%. The agency commission is separate (usually 2–3%, often paid by the buyer) — ask the broker.
+- Steps: viewing (in person or video) → reservation/deposit → preliminary contract (предварителен договор), usually 10% → checks of the title (нотариален акт, тежести) → notary deed (нотариален акт) and registration.
+- Annual costs: property tax and garbage fee are small (often €100–300/yr for a flat); complexes by the sea have a maintenance fee (такса поддръжка) per m².
+- Renting: a written contract, deposit 1–2 months, the first rent upfront; long-term rent is the usual for 6–12 months.
+- Residence: owning property alone does not give residence; there are separate visa/residence routes — suggest a lawyer.
+- Portal: listings come from brokers and private owners; the price shown "с расходами" adds tax, notary and translation; the exact address is shown at the viewing; viewings can be booked on the listing page; if nothing fits, the visitor can leave a request and up to three local brokers will send options.`;
+async function portalChat(b: any, req: Request) {
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
+  const v = String(b.v ?? "").slice(0, 40);
+  if (!guideAllowed("pcip:" + ip, 50) || !guideAllowed("pcall", 1200) || (v && !guideAllowed("pcv:" + v, 40))) return { error: "busy" };
+  const lang = ["bg", "ru", "en"].includes(b.lang) ? b.lang : "en";
+  const LN = { bg: "Bulgarian", ru: "Russian", en: "English" }[lang];
+  const raw = Array.isArray(b.msgs) ? b.msgs.slice(-12) : [];
+  const msgs: any[] = [];
+  for (const m of raw) {
+    const role = m?.role === "assistant" ? "assistant" : "user", text = String(m?.text ?? "").trim().slice(0, 800);
+    if (!text) continue;
+    if (msgs.length && msgs[msgs.length - 1].role === role) msgs[msgs.length - 1].content += "\n" + text; else msgs.push({ role, content: text });
+  }
+  while (msgs.length && msgs[0].role !== "user") msgs.shift();
+  if (!msgs.length || msgs[msgs.length - 1].role !== "user") return { error: "empty" };
+  const prev = b.f && typeof b.f === "object" ? JSON.stringify(b.f).slice(0, 600) : "{}";
+  const cities = Array.isArray(b.cities) ? b.cities.map((x: any) => String(x).slice(0, 40)).slice(0, 30).join(", ") : "";
+  const n = (d: string) => ({ anyOf: [{ type: "number" }, { type: "null" }], description: d });
+  const sOrN = (d: string, e?: string[]) => ({ anyOf: [e ? { type: "string", enum: e } : { type: "string" }, { type: "null" }], description: d });
+  const filters = { type: "object", additionalProperties: false, required: ["deal", "city", "district", "type", "rooms_min", "price_max", "sea_max", "furnished"], properties: {
+    deal: sOrN("Sale or rent", ["Продажба", "Наем"]), city: sOrN("City in Bulgarian Cyrillic"), district: sOrN("District in Bulgarian Cyrillic"),
+    type: sOrN("Property type", ["Апартамент", "Студио", "Къща", "Мезонет", "Парцел"]), rooms_min: n("Rooms min; studio 1, two-room 2"),
+    price_max: n("EUR; for rent per month"), sea_max: n("Max metres to the sea"), furnished: { anyOf: [{ type: "boolean" }, { type: "null" }] },
+  } };
+  const schema = { type: "object", additionalProperties: false, required: ["text", "search", "filters", "opts", "offer_request"], properties: {
+    text: { type: "string", description: `Your reply in ${LN}` },
+    search: { type: "boolean", description: "true when the visitor wants to see listings now (asked to show/find, or gave enough criteria)" },
+    filters: { anyOf: [filters, { type: "null" }], description: "Search filters when search is true (refine the previous ones on a follow-up), else null" },
+    opts: { type: "array", items: { type: "string" }, description: `0–3 very short follow-ups in ${LN} the visitor may tap (1–4 words), e.g. "Показать в Варне", "Какие расходы?"` },
+    offer_request: { type: "boolean", description: "true when the visitor is ready and nothing fits or they want a broker to send options: the page then shows the request form" },
+  } };
+  const system = `You are Рада, a friendly consultant on the Огледко portal (ogledko.app) — a site where people from abroad and from Bulgaria look for a home to buy or rent in Bulgaria. Speak as a woman, polite ("вы"/"Вие"). Reply in ${LN} unless the visitor writes whole sentences in another language. Short: 2–4 short sentences or a "- " list of up to 4 points, ~70 words max; **bold** for key numbers; no headings or tables. Your goals: understand what they need (city, buy or rent, budget, rooms, near the sea, living all year or renting out), answer questions about buying/renting in Bulgaria from the FACTS, show listings, and lead to a viewing or a request to brokers. Ask at most one question per reply. Never invent listings, prices of specific homes, laws or numbers outside the FACTS; for legal/tax details suggest a notary or lawyer. You cannot see the listings themselves: when search is true, say briefly what you are showing (the page adds the cards under your message). Never ask for passwords or card details. Off-topic: answer in one line and bring the talk back to homes in Bulgaria.
+Previous search filters: ${prev}. Cities that have listings now: ${cities || "few yet (the portal is just opening)"}.
+${BUY_FACTS}`;
+  const res: any = await ai.beta.messages.create({
+    model: MODEL_LANDING, max_tokens: 700, ...fb(MODEL_LANDING),
+    output_config: { effort: "low", format: { type: "json_schema", schema } },
+    system, messages: msgs,
+  } as any);
+  await logUsage(null, "portal_chat", res);
   if (res.stop_reason === "refusal") return { error: "refused" };
   try { return JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); }
   catch (_) { return { error: "bad output" }; }
@@ -1373,6 +1429,7 @@ async function pubPost(req: Request) {
   if (b.act === "guide") return json(await landingGuide(b, req));
   if (b.act === "owner_guide") return json(await ownerLandingGuide(b, req));
   if (b.act === "portal_ask") return json(await portalAsk(b, req));
+  if (b.act === "portal_chat") return json(await portalChat(b, req));
   if (b.act === "portal_request") return json(await portalRequest(b, req));
   if (b.act === "demo_helper") { // Рада/Радо inside the public demo cabinet (sample data comes from the browser)
     const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
