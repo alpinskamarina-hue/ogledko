@@ -3,3 +3,6 @@ window.SB_URL = 'https://grjsklkpunjvkdkelkpl.supabase.co';
 window.sb = supabase.createClient(window.SB_URL, 'sb_publishable_YDsfWsPIasDTPFGsI93vmQ_ItzxsO8v', window.OG_DEMO ? { auth: { storage: window.OG_DEMO_STORAGE, persistSession: true, autoRefreshToken: false, detectSessionInUrl: false } } : undefined);
 // Telegram bot username for the secretary link (set once the bot exists)
 window.OGLEDKO_BOT = 'OgledkoBot_bot';
+// Google Maps browser key (public by design): restricted in Google Cloud (project ogledko-maps) to ogledko.app + Vercel previews
+// and to Maps JavaScript API, Places API (New), Geocoding API. Empty = fall back to OpenStreetMap.
+window.OGLEDKO_GMAPS_KEY = 'AIzaSyBtt3IKjf76uqz1I6jAdjlyX67mevh9Doo';

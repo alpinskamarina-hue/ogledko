@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#c8102e">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
-<script src="/assets/i18n.js?v=52"></script>
+<script src="/assets/i18n.js?v=53"></script>
 <script src="/assets/i18n-owner.js?v=2"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
 <script src="/assets/slug.js?v=1"></script>
@@ -43,7 +43,8 @@
 <input type="file" id="docin" accept="image/*,application/pdf" hidden>
 
 <script src="/assets/supabase.js"></script>
-<script src="/assets/sb.js"></script>
+<script src="/assets/sb.js?v=3"></script>
+<script src="/assets/gmap.js?v=1"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -201,7 +202,7 @@ const osel=(id,v,list)=>`<select id="${id}"><option value="">—</option>${list.
 const w1=p=>`<h2 style="font-size:22px">Адрес и карта</h2><p class="mute" style="margin:4px 0 16px">Точният адрес не се показва в обявата: купувачите виждат района в кръг от ~100 м.</p>
  <div class="grid2"><label>Вид имот${sel('w_type',p.type,TYPES)}</label><label>Град или курорт<select id="w_city">${OWN_CITY_OPTS(p.city)}</select></label></div>
  <div class="grid2"><label>Квартал или район<input id="w_district" maxlength="80" value="${esc(p.district||'')}" placeholder="Левски"></label><label>Улица и номер <small>(само за вас)</small><input id="w_address" maxlength="160" value="${esc(p.address||'')}" placeholder="ул. Петко Каравелов 12"></label></div>
- <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><button type="button" class="btn s sm" data-geo>Намери по адреса</button><span class="s" id="maps">${p.lat!=null?'Точката е поставена.':'Докоснете картата, за да поставите точка.'}</span></div>
+ <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap"><button type="button" class="btn s sm" data-gps>Аз съм в имота</button><button type="button" class="btn s sm" data-geo>Намери по адреса</button><span class="s" id="maps">${p.lat!=null?'Точката е поставена.':'Започнете да пишете адреса и изберете от списъка, или докоснете картата.'}</span></div>
  <div id="wmap" style="height:300px;border-radius:14px;border:1px solid var(--line);background:var(--bg)"></div>`;
 const w2=p=>`<h2 style="font-size:22px">Параметри</h2><p class="mute" style="margin:4px 0 16px">Купувачите търсят по тези полета.</p>
  <div class="grid3"><label>Стаи<input id="w_rooms" inputmode="numeric" value="${esc(p.rooms??'')}" placeholder="2"></label><label>Площ, м²<input id="w_area" inputmode="decimal" value="${esc(p.area??'')}" placeholder="68"></label><label>Етаж<input id="w_floor" value="${esc(p.floor||'')}" placeholder="5/8"></label></div>
@@ -256,13 +257,25 @@ async function wizSave(){readStep();const p=W.p;
 // map + nearby (same sources as the broker app: OpenStreetMap, Nominatim, Overpass)
 let MAP=null;
 async function initMap(){const el=$('wmap');if(!el)return;
+ const p=W.p,has=p.lat!=null,ctr=String(p.city).includes('Бургас')?[42.5048,27.4626]:[43.2141,27.9147];
+ const save=(la,ln)=>{W.p.lat=+la.toFixed(6);W.p.lng=+ln.toFixed(6);W.p.nearby=null;const s=$('maps');if(s)s.textContent=T('Точката е поставена. Можете да я плъзнете или да докоснете друго място.')};
+ // Google Maps first (address suggestions, satellite, drag); OpenStreetMap if Google is unavailable
+ if(window.OGMAP&&OGMAP.ok()){try{const g=await OGMAP.picker(el,{lat:has?p.lat:null,lng:has?p.lng:null,center:ctr,zoom:12,onPut:save});
+  if(!$('wmap'))return;
+  MAP={g:1,_put:(la,ln)=>g.put(la,ln),setView:([la,ln],z)=>g.view(la,ln,z)};
+  OGMAP.autocomplete($('w_address'),{center:()=>g.center(),suffix:()=>{const c=$('w_city')&&$('w_city').value;return c?', '+c:''},onPick:r=>{g.put(r.lat,r.lng,r.precise?18:16);
+   if(r.district&&!$('w_district').value)$('w_district').value=r.district;
+   toast(r.precise?'Проверете точката и я преместете, ако трябва':'Намерихме улицата. Плъзнете точката до сградата.')}});
+  return}catch(_){}}
  try{if(!document.querySelector('link[href*="leaflet"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.append(l)}await loadScript('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js')}catch(_){el.innerHTML='<div class="s" style="padding:12px">Картата не се зареди.</div>';return}
- if(!$('wmap'))return;const p=W.p,has=p.lat!=null;
- MAP=L.map('wmap',{scrollWheelZoom:false}).setView(has?[p.lat,p.lng]:(String(p.city).includes('Бургас')?[42.5048,27.4626]:[43.2141,27.9147]),has?16:12);
+ if(!$('wmap'))return;el.innerHTML='';
+ MAP=L.map('wmap',{scrollWheelZoom:false}).setView(has?[p.lat,p.lng]:ctr,has?16:12);
  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(MAP);
- let mk=has?L.marker([p.lat,p.lng]).addTo(MAP):null;
- MAP._put=(la,ln)=>{W.p.lat=+la.toFixed(6);W.p.lng=+ln.toFixed(6);W.p.nearby=null;if(mk)mk.setLatLng([la,ln]);else mk=L.marker([la,ln]).addTo(MAP);const s=$('maps');if(s)s.textContent=T('Точката е поставена. Можете да я преместите с докосване.')};
+ let mk=null;const mkAt=(la,ln)=>{if(mk)mk.setLatLng([la,ln]);else{mk=L.marker([la,ln],{draggable:true}).addTo(MAP);mk.on('dragend',()=>{const q=mk.getLatLng();save(q.lat,q.lng)})}};
+ if(has)mkAt(p.lat,p.lng);
+ MAP._put=(la,ln)=>{save(la,ln);mkAt(la,ln)};
  MAP.on('click',e=>MAP._put(e.latlng.lat,e.latlng.lng))}
+addEventListener('ogmap-fail',()=>{if($('wmap')&&MAP&&MAP.g){MAP=null;initMap()}});
 const NB=[['sea','natural~"^(beach|coastline)$"',3000],['school','amenity~"^(school|kindergarten)$"',2000],['shop','shop~"^(supermarket|convenience)$"',1500],['bus','highway=bus_stop',1000],['park','leisure=park',1500],['med','amenity~"^(hospital|clinic|doctors)$"',3000]];
 function segMin(lat,lng,pts){const k=Math.PI/180,R=6371e3,cx=Math.cos(lat*k),P=pts.map(([a,b])=>[(b-lng)*k*cx*R,(a-lat)*k*R]);let m=Infinity;for(let i=0;i<P.length;i++){const [x1,y1]=P[i],[x2,y2]=P[i+1]||P[i];const dx=x2-x1,dy=y2-y1,L2=dx*dx+dy*dy;let t=L2?-(x1*dx+y1*dy)/L2:0;t=Math.max(0,Math.min(1,t));m=Math.min(m,Math.hypot(x1+t*dx,y1+t*dy))}return Math.round(m)}
 function distM(a,b,c,d){const R=6371e3,r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.round(Math.sqrt(x*x+y*y)*R)}
@@ -309,7 +322,10 @@ document.addEventListener('click',async e=>{const t=e.target;let b;
   if(t.closest('[data-wprev]')){readStep();if(W.p.id)await wizSave();W.step--;render();scrollTo(0,0);return}
   if(t.closest('[data-wpub]')){b=t.closest('[data-wpub]');b.disabled=true;await publish();if(b.isConnected)b.disabled=false;return}
   if(b=t.closest('[data-way]')){W.way=b.dataset.way;document.querySelectorAll('[data-way]').forEach(x=>x.classList.toggle('on',x===b));return}
+  if(t.closest('[data-gps]')&&MAP){b=t.closest('[data-gps]');b.disabled=true;const s=$('maps');if(s)s.textContent=T('Определям местоположението…');
+   try{const r=await OGMAP.locate();MAP.setView([r.lat,r.lng],18);MAP._put(r.lat,r.lng);toast(r.acc>60?'Точността е ниска. Проверете точката на картата.':'Точката е по GPS. Проверете я на картата.')}catch(m){toast(String(m));if(s)s.textContent=''}finally{b.disabled=false}return}
   if(t.closest('[data-geo]')&&MAP){const p=W.p;const q=[$('w_address').value,$('w_district').value,$('w_city').value,'България'].filter(Boolean).join(', ');
+   if(MAP.g){try{const r=await OGMAP.geocode(q);if(r){MAP.setView([r.lat,r.lng],r.precise?18:16);MAP._put(r.lat,r.lng);toast(r.precise?'Проверете точката и я преместете, ако трябва':'Намерихме улицата. Плъзнете точката до сградата.')}else toast('Не намерихме адреса. Докоснете картата.')}catch(_){toast('Търсенето не проработи. Докоснете картата.')}return}
    try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));const j=await r.json();if(j[0]){MAP.setView([+j[0].lat,+j[0].lon],17);MAP._put(+j[0].lat,+j[0].lon);toast('Проверете точката и я преместете, ако трябва')}
     else{const r2=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent([$('w_district').value,$('w_city').value,'България'].filter(Boolean).join(', ')));const j2=await r2.json();if(j2[0]){MAP.setView([+j2[0].lat,+j2[0].lon],15);toast('Намерихме квартала. Докоснете точното място.')}else toast('Не намерихме адреса. Докоснете картата.')}}catch(_){toast('Търсенето не проработи. Докоснете картата.')}return}
   if(t.closest('[data-phadd]')){if(!W.p.id&&!(await wizSave()))return;$('phin').click();return}
