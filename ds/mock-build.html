@@ -1,0 +1,420 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Макет: Огледко Build</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<link rel="stylesheet" href="/assets/og-stitch.css">
+<script src="/assets/og-icons.js"></script>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:#d9d2c5;font:15px/1.5 var(--font-text);color:var(--ink-900)}
+.wrap{display:flex;flex-direction:column;gap:46px;align-items:center;padding:30px}
+.h0{font:700 26px var(--font-display);color:#2a241d;text-align:center;margin:10px 0 0}
+.h0 small{display:block;font:500 15px var(--font-text);color:#5b5145;margin-top:6px}
+.cap{font:700 15px var(--font-text);color:#3a332b;text-align:center;max-width:960px;margin-top:12px}
+.cap small{display:block;font-weight:500;color:#5b5145}
+.col{display:flex;flex-direction:column;align-items:center}
+.dk{width:1280px;background:var(--linen-100);border-radius:14px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.4);border:1px solid #b8ad9b}
+.bar{height:34px;background:#ece5d8;display:flex;align-items:center;gap:7px;padding:0 14px;border-bottom:1px solid #d6ccb9}
+.bar i{width:11px;height:11px;border-radius:50%;background:#d0c5b1}.bar span{margin-left:16px;background:#fff;border-radius:7px;font-size:12px;padding:3px 12px;color:#6b6155}
+.ogi{width:18px;height:18px;flex:none}
+.logo{display:flex;align-items:center;gap:9px;font:700 17px var(--font-display)}
+.logo b{width:24px;height:24px;background:var(--red-600);transform:rotate(45deg);border-radius:6px;display:inline-block}
+.logo em{font:700 10.5px var(--font-text);font-style:normal;color:#fff;background:var(--ink-900);border-radius:999px;padding:2px 8px;letter-spacing:.06em;text-transform:uppercase}
+.logo em.pro{background:var(--red-100);color:var(--red-700)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:11px 18px;font-weight:800;font-size:14.5px;border:1.5px solid transparent;white-space:nowrap}
+.btn.p{background:var(--red-600);color:#fff}.btn.s{background:#fff;border-color:var(--linen-400);color:var(--ink-900)}.btn.d{background:var(--ink-900);color:#fff}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.tag{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px;font:700 11.5px var(--font-text);white-space:nowrap}
+.t-free{background:var(--green-50);color:var(--green-700)}.t-res{background:var(--amber-50);color:var(--amber-700)}
+.t-pre{background:var(--blue-50);color:var(--blue-600)}.t-sold{background:var(--linen-200);color:var(--ink-500)}
+.t-red{background:var(--red-100);color:var(--red-700)}.t-dk{background:var(--ink-900);color:#fff}
+.card{background:#fff;border:1px solid var(--linen-300);border-radius:16px;padding:16px}
+.mute{color:var(--ink-500)}.sm{font-size:13px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--red-600);color:#fff;font:700 13px var(--font-display);display:grid;place-items:center;flex:none;position:relative}
+.av::after{content:"";position:absolute;left:7px;right:7px;bottom:3px;height:4px;background:repeating-linear-gradient(90deg,#fff 0 3px,transparent 3px 6px);opacity:.8;border-radius:2px}
+.av.g{background:var(--linen-200);color:var(--ink-700)}.av.g::after{display:none}
+h3{font:700 22px var(--font-display);margin:0}
+h4{font:700 15px var(--font-display);margin:0}
+
+/* shell */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:820px}.app>main{min-width:0}.act,.sel,.btn{white-space:nowrap}
+.nav{border-right:1px solid var(--linen-300);padding:16px 12px;display:flex;flex-direction:column;gap:3px;background:var(--linen-50)}
+.nav .logo{padding:4px 8px 16px}
+.nav a{display:flex;gap:10px;align-items:center;padding:8px 11px;border-radius:10px;font-weight:700;font-size:14px;color:var(--ink-700);text-decoration:none}
+.nav a.on{background:var(--red-600);color:#fff}.nav a.on .ogi{--ogi-accent:#fff}
+.nav a em{margin-left:auto;font-style:normal;background:var(--red-600);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px}
+.nav a.on em{background:#fff;color:var(--red-700)}
+.nav .grp{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-400);padding:14px 11px 4px}
+.nav .proj{margin-top:auto;background:#fff;border:1px solid var(--linen-300);border-radius:14px;padding:11px;font-size:13px}
+.top{display:flex;align-items:center;gap:14px;padding:14px 24px;border-bottom:1px solid var(--linen-300);background:var(--linen-100)}
+.top .sp{flex:1}
+.sel{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--linen-400);border-radius:10px;padding:6px 12px;font-weight:700;font-size:14px}
+.body{padding:18px 24px}
+
+/* acts */
+.acts{display:flex;align-items:center;gap:0;margin:2px 0 0}
+.act{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--ink-500)}
+.act i{width:14px;height:14px;transform:rotate(45deg);border-radius:3px;border:2px solid var(--linen-400);background:#fff;flex:none}
+.act.d i{background:var(--green-600);border-color:var(--green-600)}.act.d{color:var(--ink-900)}
+.act.n i{border-color:var(--red-600);background:var(--red-100)}.act.n{color:var(--red-700)}
+.acts .ln{width:34px;height:2px;background:var(--linen-300);margin:0 8px}.acts .ln.d{background:var(--green-600)}
+
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0}
+.kpi{background:#fff;border:1px solid var(--linen-300);border-radius:14px;padding:10px 13px;position:relative}
+.kpi b{font:700 22px var(--font-display);display:block}.kpi span{font-size:12.5px;color:var(--ink-500);font-weight:600}
+.kpi::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--c)}
+.kpi .bar2{height:6px;border-radius:9px;background:var(--linen-200);overflow:hidden;margin-top:6px;display:flex}
+.kpi .bar2 i{display:block;height:100%}
+
+/* chess */
+.ch-wrap{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px}
+.tb{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.chip{border:1px solid var(--linen-400);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;background:#fff}
+.chip.on{background:var(--ink-900);color:#fff;border-color:var(--ink-900)}
+.seg{display:flex;background:var(--linen-200);border-radius:10px;padding:3px}.seg span{padding:4px 12px;border-radius:8px;font-size:13px;font-weight:800;color:var(--ink-500)}.seg .on{background:#fff;color:var(--ink-900);box-shadow:var(--sh-1)}
+.chess{background:#fff;border:1px solid var(--linen-300);border-radius:16px;padding:14px 14px 10px}
+.chess .ent{display:grid;grid-template-columns:38px repeat(2,1fr);gap:14px}
+.chess .eh{font-size:12px;font-weight:800;color:var(--ink-500);text-transform:uppercase;letter-spacing:.06em;padding:0 2px 6px}
+.fl{display:grid;grid-template-columns:38px 1fr 1fr;gap:14px;align-items:stretch;margin-bottom:6px}
+.fl .n{font:700 14px var(--font-display);color:var(--ink-400);display:grid;place-items:center}
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.u{border-radius:9px;padding:5px 7px;font-size:11.5px;line-height:1.25;border:1.5px solid transparent;position:relative;min-height:50px}
+.u{white-space:nowrap;overflow:hidden}.u b{display:block;font-size:12.5px}.u small{display:block;font-weight:700;font-size:11px}
+.u.f{background:var(--green-50);color:var(--green-700);border-color:#bfe6d2}
+.u.r{background:var(--amber-50);color:var(--amber-700);border-color:#f1d49a}
+.u.p{background:var(--blue-50);color:var(--blue-600);border-color:#c7d8f6}
+.u.s{background:var(--linen-100);color:var(--ink-400);border-color:var(--linen-200)}
+.u.h{background:repeating-linear-gradient(45deg,var(--linen-100) 0 6px,#fff 6px 12px);color:var(--ink-400);border-color:var(--linen-300)}
+.u.cur{outline:3px solid var(--red-600);outline-offset:1px;z-index:1}
+.u .tm{position:absolute;right:5px;top:4px;font-size:10px;font-weight:800}
+.u .sea{position:absolute;right:6px;top:7px;width:8px;height:8px;transform:rotate(45deg);background:var(--blue-500);border-radius:2px}
+.lg{display:flex;gap:14px;font-size:12.5px;font-weight:700;color:var(--ink-500);margin-top:8px;flex-wrap:wrap}
+.lg span{display:flex;align-items:center;gap:6px}.lg i{width:12px;height:12px;border-radius:4px;display:inline-block}
+
+/* side panel */
+.side{display:flex;flex-direction:column;gap:12px}
+.plan{height:150px;border-radius:12px;background:var(--linen-50);border:1px solid var(--linen-300);display:grid;place-items:center}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:13.5px}
+.kv span{color:var(--ink-500)}.kv b{text-align:right}
+.price{font:700 26px var(--font-display)}
+.hist{font-size:12.5px;color:var(--ink-500)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rada{display:flex;gap:10px;align-items:flex-start;background:var(--red-50);border:1px solid var(--red-200);border-radius:14px;padding:10px 12px;font-size:13.5px}
+.rada .av{width:30px;height:30px;font-size:11px}
+
+/* reserve screen */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.timer{display:flex;align-items:center;gap:16px}
+.ring{width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--amber-500) 0 66%,var(--linen-200) 66%);display:grid;place-items:center;flex:none}
+.ring b{width:76px;height:76px;border-radius:50%;background:#fff;display:grid;place-items:center;font:700 16px var(--font-display);text-align:center;line-height:1.1}
+.ring b small{display:block;font:600 11px var(--font-text);color:var(--ink-500)}
+.step{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--linen-200);font-size:14px}
+.step:last-child{border:0}
+.step i{width:16px;height:16px;transform:rotate(45deg);border-radius:4px;border:2px solid var(--linen-400);flex:none;margin-top:3px}
+.step.d i{background:var(--green-600);border-color:var(--green-600)}.step.n i{border-color:var(--red-600);background:var(--red-100)}
+.step b{display:block}.step small{color:var(--ink-500)}
+.warn{display:flex;gap:12px;background:var(--amber-50);border:1px solid #f1d49a;border-radius:14px;padding:12px 14px;font-size:14px}
+.warn b{display:block}
+.okb b{display:block}.okb{display:flex;gap:12px;background:var(--green-50);border:1px solid #bfe6d2;border-radius:14px;padding:12px 14px;font-size:14px}
+.q{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--linen-300);font-size:13.5px}
+.q:last-child{border:0}.q .n{font:700 13px var(--font-display);color:var(--ink-400);width:18px}
+
+/* broker */
+.pc{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;background:#fff;border:1px solid var(--linen-300);border-radius:16px;overflow:hidden}
+.pc .im{background:linear-gradient(160deg,#9fc3d8,#e9dcc1 70%);position:relative;min-height:200px}
+.pc .im .bld{position:absolute;left:34px;right:34px;bottom:0;height:150px;background:repeating-linear-gradient(0deg,#f8f3ea 0 22px,#d8cdb9 22px 24px),#f8f3ea;border-radius:8px 8px 0 0;box-shadow:inset 0 0 0 2px #cbbfa8}
+.pc .im .bld::after{content:"";position:absolute;inset:8px 10px;background:repeating-linear-gradient(90deg,transparent 0 14px,rgba(80,120,150,.45) 14px 26px);mask:repeating-linear-gradient(0deg,#000 0 12px,transparent 12px 24px)}
+.pc .im .tag{position:absolute;left:10px;top:10px}
+.pc .bd{padding:14px 16px 14px 0}
+.mini{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:10px 0}
+.mini i{height:16px;border-radius:4px;display:block}
+.mf{background:var(--green-500)}.mr{background:#f2c46b}.mp{background:#8fb1e8}.ms{background:var(--linen-300)}
+.com{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-500);padding:8px 10px;border-bottom:1px solid var(--linen-300)}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--linen-200)}
+.tbl tr:last-child td{border:0}
+.tbl .r{text-align:right}
+
+/* payments */
+.tl{display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative;margin:18px 0 6px}
+.tl::before{content:"";position:absolute;left:10%;right:10%;top:15px;height:3px;background:linear-gradient(90deg,var(--green-600) 0 52%,var(--linen-300) 52%)}
+.tl div{text-align:center;position:relative;font-size:13px}
+.tl i{width:22px;height:22px;transform:rotate(45deg);border-radius:5px;border:2.5px solid var(--linen-400);background:#fff;display:block;margin:5px auto 12px}
+.tl .d i{background:var(--green-600);border-color:var(--green-600)}.tl .n i{border-color:var(--red-600);background:var(--red-100)}
+.tl b{display:block;font-size:14px}.tl small{color:var(--ink-500);display:block}
+.tl .amt{font:700 15px var(--font-display);margin-top:2px}
+
+/* portal */
+.pt-hero{height:300px;background:linear-gradient(180deg,rgba(20,17,13,.05),rgba(20,17,13,.55)),url(/assets/hero/sea.jpg) center 60%/cover;position:relative;color:#fff;padding:24px 40px;display:flex;flex-direction:column;justify-content:flex-end}
+.pt-hero h1{font:700 38px/1.1 var(--font-display);margin:6px 0}
+.pt-hero p{margin:0;font-size:16px;opacity:.92}
+.pt-hd{display:flex;align-items:center;gap:20px;padding:12px 40px;background:var(--linen-100);border-bottom:1px solid var(--linen-300)}
+.pt-hd nav{display:flex;gap:18px;font-weight:700;font-size:14px;color:var(--ink-700)}
+.pt-body{display:grid;grid-template-columns:1fr 360px;gap:22px;padding:22px 40px 30px}
+.uc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.uc .card{padding:12px}
+.uc .pl{height:84px;border-radius:10px;background:var(--linen-50);border:1px solid var(--linen-300);display:grid;place-items:center;margin-bottom:8px}
+.uc b{font:700 17px var(--font-display)}
+.feed{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.feed div{height:88px;border-radius:10px;background:linear-gradient(160deg,#c9bfae,#8f877a);position:relative;overflow:hidden}
+.feed div::after{content:attr(data-d);position:absolute;left:6px;bottom:6px;background:rgba(20,17,13,.7);color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px}
+.feed div:nth-child(2){background:linear-gradient(160deg,#b9c8cf,#6f7f86)}.feed div:nth-child(3){background:linear-gradient(160deg,#d7c9ae,#a78b62)}
+.chat{display:flex;flex-direction:column;gap:8px}
+.msg{background:var(--linen-100);border-radius:14px 14px 14px 4px;padding:9px 12px;font-size:13.5px}
+.msg.me{background:var(--red-600);color:#fff;border-radius:14px 14px 4px 14px;align-self:flex-end;max-width:85%}
+.inp{border:1px solid var(--linen-400);border-radius:12px;padding:9px 12px;color:var(--ink-400);font-size:13.5px}
+.bar3{display:flex;height:10px;border-radius:9px;overflow:hidden;margin:8px 0}
+.bar3 i{display:block;height:100%}
+
+/* concept map */
+.mods{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:26px 30px}
+.mod{background:#fff;border:1px solid var(--linen-300);border-radius:16px;padding:16px;position:relative}
+.mod .n{font:700 30px var(--font-display);color:var(--red-200);position:absolute;right:14px;top:6px}
+.mod b{display:block;font-size:16px;margin:8px 0 4px}.mod p{margin:0;font-size:13.5px;color:var(--ink-500)}
+.mod.mvp{border-color:var(--red-600);box-shadow:inset 0 0 0 1px var(--red-600)}
+.mod .tag{margin-top:2px}
+</style>
+<body><div class="wrap">
+
+<div class="col"><div class="h0">Огледко Build — макет<small>Модуль для застройщиков новостроек · концепция и 5 ключевых экранов · данные примерные</small></div></div>
+
+<!-- 0. Концепция -->
+<div class="col"><div class="dk"><div class="bar"><i></i><i></i><i></i><span>Концепция: из чего состоит Огледко Build</span></div>
+<div class="mods">
+ <div class="mod mvp"><span class="n">1</span><span class="tag t-red">MVP</span><b>Шахматка проекта</b><p>Дома, секции, этажи, квартиры. Статус, цена, площадь, вид, планировка. Импорт из Excel за 10 минут.</p></div>
+ <div class="mod mvp"><span class="n">2</span><span class="tag t-red">MVP</span><b>Резерв с таймером</b><p>Бронь в один клик на 72 ч, автоснятие, очередь «следующий», двойная бронь невозможна.</p></div>
+ <div class="mod mvp"><span class="n">3</span><span class="tag t-red">MVP</span><b>Брокеры и фиксация клиента</b><p>Партнёры видят шахматку в Огледко Pro, закрепляют клиента на 30 дней, ставят показ и резерв.</p></div>
+ <div class="mod mvp"><span class="n">4</span><span class="tag t-red">MVP</span><b>Страница проекта на портале</b><p>«Новострой» на ogledko.app: живые статусы, BG/RU/EN, Рада отвечает и записывает на показ.</p></div>
+ <div class="mod"><span class="n">5</span><span class="tag t-pre">v2</span><b>Сделка и график платежей</b><p>Капаро → предв. договор → Акт 14 → Акт 16 → нотариус. Напоминания покупателю, просрочки.</p></div>
+ <div class="mod"><span class="n">6</span><span class="tag t-pre">v2</span><b>Комиссии партнёров</b><p>Ставка по агентству, расчёт с НДС, выплата по этапам оплаты клиента, акт для счёта.</p></div>
+ <div class="mod"><span class="n">7</span><span class="tag t-pre">v2</span><b>Цены и акции</b><p>Матрица цен по этажу и виду, массовое изменение, акции со сроком, история цен.</p></div>
+ <div class="mod"><span class="n">8</span><span class="tag t-pre">v2</span><b>Рада проекта</b><p>ИИ-секретарь в чате, Telegram, WhatsApp: наличие, рассрочка, «когда Акт 16?» — 24/7.</p></div>
+ <div class="mod"><span class="n">9</span><span class="tag t-sold">v3</span><b>Лента стройки</b><p>Фото и видео раз в месяц, статус актов. Покупатели «на зелено» видят, что стройка идёт.</p></div>
+ <div class="mod"><span class="n">10</span><span class="tag t-sold">v3</span><b>Кабинет покупателя</b><p>Его квартира, график, документы, лента. После Акт 16 — переход в Огледко Owner.</p></div>
+ <div class="mod"><span class="n">11</span><span class="tag t-sold">v3</span><b>Аналитика</b><p>Темп продаж, какие планировки уходят, лучшие агентства, деньги по графику вперёд.</p></div>
+ <div class="mod"><span class="n">12</span><span class="tag t-sold">v3</span><b>Команда и роли</b><p>Владелец, руководитель продаж, менеджер, бухгалтер. Кто что видит и меняет.</p></div>
+</div></div>
+<div class="cap">12 модулей: 4 для первого запуска (красная рамка), остальные по этапам<small>Шахматка — сердце продукта, но продаёт застройщику связка «шахматка + резерв + брокеры + портал»</small></div></div>
+
+<!-- 1. Шахматка -->
+<div class="col"><div class="dk"><div class="bar"><i></i><i></i><i></i><span>ogledko.app/build/ — Шахматка</span></div>
+<div class="app">
+ <aside class="nav">
+  <div class="logo"><b></b>Огледко <em>Build</em></div>
+  <a class="on" data-i="obj">Шахматка</a>
+  <a data-i="key">Резервы <em>6</em></a>
+  <a data-i="deal">Сделки</a>
+  <a data-i="coin">Платежи</a>
+  <div class="grp">Продажи</div>
+  <a data-i="cli">Брокеры <em>3</em></a>
+  <a data-i="card">Комиссии</a>
+  <a data-i="globe">Страница проекта</a>
+  <a data-i="sec">Рада проекта</a>
+  <a data-i="stat">Аналитика</a>
+  <div class="proj"><b>ЖК «Морска звезда»</b><div class="mute">Варна, Бриз · 2 блока · 96 квартир</div></div>
+ </aside>
+ <main>
+  <div class="top"><div class="sel"><span data-i2="obj"></span>ЖК «Морска звезда» ▾</div>
+   <div class="acts"><div class="act d"><i></i>Акт 14 · 06.2026</div><div class="ln"></div><div class="act n"><i></i>Акт 15 · 03.2027</div><div class="ln"></div><div class="act"><i></i>Акт 16 · 09.2027</div></div>
+   <div class="sp"></div><span class="btn s sm" data-i="doc">Excel</span><span class="btn p sm" data-i="plus">Квартира</span></div>
+  <div class="body">
+   <div class="kpis">
+    <div class="kpi" style="--c:var(--green-500)"><b>34</b><span>Свободно</span></div>
+    <div class="kpi" style="--c:var(--amber-500)"><b>6</b><span>Резерв · 2 истекают сегодня</span></div>
+    <div class="kpi" style="--c:var(--blue-500)"><b>12</b><span>Предварительный договор</span></div>
+    <div class="kpi" style="--c:var(--ink-400)"><b>44</b><span>Продано · нотариус</span></div>
+    <div class="kpi" style="--c:var(--red-600)"><b>€7,9 млн</b><span>из €14,6 млн плана · 54%</span><div class="bar2"><i style="width:54%;background:var(--red-600)"></i></div></div>
+   </div>
+   <div class="ch-wrap">
+    <div>
+     <div class="tb"><div class="seg"><span class="on">Блок А</span><span>Блок Б</span></div>
+      <span class="chip on">Все</span><span class="chip">Студии</span><span class="chip">2-стайни</span><span class="chip">3-стайни</span><span class="chip">Вид на море</span><span class="chip">до €150 000</span>
+      <div style="flex:1"></div><div class="seg"><span class="on">Шахматка</span><span>Список</span><span>План этажа</span></div></div>
+     <div class="chess">
+      <div class="ent"><div></div><div class="eh">Вход 1 · кв. 1–4</div><div class="eh">Вход 2 · кв. 5–8</div></div>
+      <div id="chess"></div>
+      <div class="lg"><span><i style="background:var(--green-50);border:1.5px solid #bfe6d2"></i>Свободна</span><span><i style="background:var(--amber-50);border:1.5px solid #f1d49a"></i>Резерв (часы до снятия)</span><span><i style="background:var(--blue-50);border:1.5px solid #c7d8f6"></i>Предв. договор</span><span><i style="background:var(--linen-100);border:1.5px solid var(--linen-200)"></i>Продана</span><span><i style="background:repeating-linear-gradient(45deg,var(--linen-100) 0 3px,#fff 3px 6px);border:1.5px solid var(--linen-300)"></i>Скрыта от брокеров</span><span><i style="background:var(--blue-500);transform:rotate(45deg);width:9px;height:9px;border-radius:2px"></i>Вид на море</span></div>
+     </div>
+    </div>
+    <div class="side">
+     <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center"><h3>А-6.3</h3><span class="tag t-free">Свободна</span></div>
+      <div class="mute sm">Блок А · вход 1 · 6 этаж · 2-стайни</div>
+      <div class="plan" style="margin-top:10px"><svg width="230" height="128" viewBox="0 0 230 128" fill="none" stroke="#6b6458" stroke-width="2"><rect x="4" y="4" width="222" height="120" rx="3"/><path d="M110 4v70M4 74h150M154 74v50M60 74v50M110 40h46M156 4v36"/><path d="M180 124v-6M200 124v-6" stroke="#2a6fdb" stroke-width="4"/><text x="40" y="44" font-size="11" fill="#6b6458" stroke="none" font-family="Manrope">Хол 28 м²</text><text x="116" y="26" font-size="11" fill="#6b6458" stroke="none" font-family="Manrope">Спалня</text><text x="178" y="26" font-size="11" fill="#6b6458" stroke="none" font-family="Manrope">Баня</text><text x="80" y="104" font-size="11" fill="#6b6458" stroke="none" font-family="Manrope">Кухня</text><text x="144" y="104" font-size="11" fill="#2a6fdb" stroke="none" font-family="Manrope">Тераса, море</text></svg></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px"><span class="price">€152 000</span><span class="mute sm">€1 949/м²</span></div>
+      <div class="hist">Цена до Акт 14 была €141 000 · +7,8%</div>
+      <div class="kv" style="margin-top:10px"><span>Площадь</span><b>78 м² (+ 9 м² общих)</b><span>Сторона</span><b>Юг, море</b><span>Терраса</span><b>11 м²</b><span>Рассрочка</span><b>30 / 40 / 30</b><span>Комиссия брокеру</span><b>3% + €500</b></div>
+      <div class="btns" style="margin-top:12px"><span class="btn p sm" data-i="key">Резерв на 72 ч</span><span class="btn s sm" data-i="share">Клиенту</span></div>
+     </div>
+     <div class="card sm"><b>Интерес</b><div class="mute">Смотрели 14 раз за неделю · 3 брокера отправили клиентам · 1 в листе ожидания</div></div>
+     <div class="rada"><span class="av">Р</span><div><b>Рада:</b> южные 2-стайни на 5–7 этаже уходят быстрее всех — осталось 3. Можно поднять цену на 3–4%.</div></div>
+    </div>
+   </div>
+  </div>
+ </main>
+</div></div>
+<div class="cap">1 · Шахматка застройщика — главный экран<small>Весь дом на одном экране: статус, цена, вид на море, таймер резерва. Справа карточка квартиры с планировкой, историей цены и подсказкой Рады</small></div></div>
+
+<!-- 2. Резерв и фиксация -->
+<div class="col"><div class="dk"><div class="bar"><i></i><i></i><i></i><span>ogledko.app/build/ — Резерв А-5.2</span></div>
+<div class="app">
+ <aside class="nav">
+  <div class="logo"><b></b>Огледко <em>Build</em></div>
+  <a data-i="obj">Шахматка</a><a class="on" data-i="key">Резервы <em>6</em></a><a data-i="deal">Сделки</a><a data-i="coin">Платежи</a>
+  <div class="grp">Продажи</div><a data-i="cli">Брокеры <em>3</em></a><a data-i="card">Комиссии</a><a data-i="globe">Страница проекта</a><a data-i="sec">Рада проекта</a><a data-i="stat">Аналитика</a>
+  <div class="proj"><b>ЖК «Морска звезда»</b><div class="mute">Варна, Бриз · 2 блока · 96 квартир</div></div>
+ </aside>
+ <main><div class="top"><h3>Резерв · А-5.2</h3><span class="tag t-res">Резерв</span><span class="mute">2-стайни, 74 м², юг · €146 000</span><div class="sp" style="flex:1"></div><span class="btn s sm">Продлить на 24 ч</span><span class="btn s sm">Снять</span><span class="btn p sm" data-i="doc">Предварительный договор</span></div>
+ <div class="body"><div class="two">
+  <div style="display:flex;flex-direction:column;gap:14px">
+   <div class="card"><div class="timer"><div class="ring"><b>47:12<small>часов</small></b></div><div><h4>Резерв до воскресенья, 23:59</h4><div class="mute sm" style="margin-top:4px">Поставил брокер <b>Мария Колева</b> (Варна Имоти) через Огледко Pro · 05.12, 00:47. Если капаро не придёт, квартира сама вернётся в «Свободна», а брокер и очередь получат уведомление.</div>
+    <div style="display:flex;gap:8px;margin-top:10px"><span class="tag t-res">Капаро €3 000 ждём</span><span class="tag t-free">Клиент закреплён</span></div></div></div></div>
+   <div class="card"><h4>Клиент</h4>
+    <div style="display:flex;gap:12px;align-items:center;margin-top:10px"><span class="av g">КШ</span><div><b>Клаус Шмидт</b><div class="mute sm">Германия · гражданин ЕС · EN/DE · через видеопоказ</div></div></div>
+    <div class="okb" style="margin-top:12px"><span data-i2="check"></span><div><b>Фиксация действует до 03.01.2027</b>Клиент закреплён за Марией 04.12 в 21:10. Никто другой не может поставить его в резерв, а если он придёт в офис напрямую, комиссия всё равно её.</div></div>
+   </div>
+   <div class="warn"><span data-i2="bell"></span><div><b>Попытка повторной фиксации отклонена</b>05.12 в 09:30 брокер Иван Петров пытался закрепить того же клиента (совпал телефон +49 …17). Иван видит: «клиент уже закреплён за другим партнёром». Спорить не о чем — есть время и дата.</div></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:14px">
+   <div class="card"><h4>Путь сделки</h4>
+    <div class="step d"><i></i><div><b>Показ (видеозвонок)</b><small>04.12 · Мария провела, клиент в Мюнхене</small></div></div>
+    <div class="step d"><i></i><div><b>Резерв на 72 ч</b><small>05.12 · один клик из Огледко Pro</small></div></div>
+    <div class="step n"><i></i><div><b>Капаро €3 000</b><small>до 07.12 · ссылка на реквизиты отправлена клиенту на EN</small></div></div>
+    <div class="step"><i></i><div><b>Предварительный договор + 30%</b><small>шаблон BG/EN · доверенность, если клиент не приедет</small></div></div>
+    <div class="step"><i></i><div><b>40% при Акт 15 · 30% при Акт 16</b><small>напоминания покупателю за 14 и 3 дня</small></div></div>
+    <div class="step"><i></i><div><b>Нотариальный акт</b><small>после Акт 14 возможен раньше — по договорённости</small></div></div>
+   </div>
+   <div class="card"><h4>Очередь на эту квартиру</h4>
+    <div class="q"><span class="n">1</span><span class="av g" style="width:28px;height:28px;font-size:11px">ИП</span><div style="flex:1"><b>Иван Петров</b> · Имоти Бургас<div class="mute sm">клиент из Польши, ждёт с 05.12</div></div><span class="tag t-dk">следующий</span></div>
+    <div class="q"><span class="n">2</span><span class="av g" style="width:28px;height:28px;font-size:11px">ОС</span><div style="flex:1"><b>Отдел продаж</b> · прямой клиент<div class="mute sm">семья из Софии</div></div></div>
+   </div>
+  </div>
+ </div></div></main>
+</div></div>
+<div class="cap">2 · Резерв с таймером и фиксация клиента<small>Решает две самые дорогие боли: двойная бронь и спор «чей клиент». Всё с датой и временем, очередь двигается сама</small></div></div>
+
+<!-- 3. Брокер в Pro -->
+<div class="col"><div class="dk"><div class="bar"><i></i><i></i><i></i><span>ogledko.app/app/#novostroy — Огледко Pro, кабинет брокера</span></div>
+<div class="app">
+ <aside class="nav">
+  <div class="logo"><b></b>Огледко <em class="pro">Pro</em></div>
+  <a data-i="home">Сегодня</a><a data-i="cli">Клиенты</a><a data-i="cal">Показы</a><a data-i="obj">Объекты</a><a class="on" data-i="key">Новострой <em>new</em></a><a data-i="deal">Сделки</a><a data-i="sec">Секретарь</a><a data-i="me">Профиль</a>
+  <div class="proj"><b>Мария Колева</b><div class="mute">Варна Имоти · партнёр 3 застройщиков</div></div>
+ </aside>
+ <main><div class="top"><h3>Новострой</h3><span class="mute">свободные квартиры партнёров в реальном времени</span><div class="sp" style="flex:1"></div><span class="chip on">Варна</span><span class="chip">Бургас</span><span class="chip">Курорты</span><span class="btn s sm" data-i="search">Подобрать для клиента</span></div>
+ <div class="body" style="display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px">
+  <div style="display:flex;flex-direction:column;gap:14px">
+   <div class="pc"><div class="im"><span class="tag t-free">34 свободно</span><div class="bld"></div></div><div class="bd">
+    <div style="display:flex;justify-content:space-between"><div><h4>ЖК «Морска звезда»</h4><div class="mute sm">Варна, Бриз · Акт 14 ✓ · Акт 16 — 09.2027 · Морска Строй ООД</div></div><div class="com"><span class="tag t-red">3% + €500 бонус</span></div></div>
+    <div class="mini" id="m1"></div>
+    <div class="sm mute">Студии от €89 000 · 2-стайни от €132 000 · 3-стайни от €198 000 · рассрочка 30/40/30</div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><span class="btn p sm" data-i="key">Открыть шахматку</span><span class="btn s sm" data-i="user">Закрепить клиента</span><span class="btn s sm" data-i="pdf">PDF для клиента</span></div>
+   </div></div>
+   <div class="pc"><div class="im" style="background:linear-gradient(160deg,#cfe0c9,#e9dcc1 70%)"><span class="tag t-free">9 свободно</span><div class="bld" style="height:110px"></div></div><div class="bd">
+    <div style="display:flex;justify-content:space-between"><div><h4>Резиденция «Галата Хилс»</h4><div class="mute sm">Варна, Галата · груб строеж · Акт 16 — 05.2028 · Галата Билд АД</div></div><div class="com" style="flex-direction:column;align-items:flex-end"><span class="tag t-red">2,5%</span><span class="tag t-res">акция −5% до 31.12</span></div></div>
+    <div class="mini" id="m2"></div>
+    <div class="sm mute">2-стайни от €118 000 · 3-стайни от €176 000 · капаро €5 000, остальное при Акт 16</div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><span class="btn p sm" data-i="key">Открыть шахматку</span><span class="btn s sm" data-i="user">Закрепить клиента</span><span class="btn s sm" data-i="pdf">PDF для клиента</span></div>
+   </div></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <div class="card"><h4>Мои клиенты в новострое</h4>
+    <table class="tbl" style="margin-top:6px"><tr><th>Клиент</th><th>Статус</th></tr>
+     <tr><td><b>Клаус Шмидт</b><div class="mute sm">А-5.2 · «Морска звезда»</div></td><td><span class="tag t-res">резерв 47 ч</span></td></tr>
+     <tr><td><b>Анна Новак</b><div class="mute sm">закреплена в 2 проектах</div></td><td><span class="tag t-free">до 28.12</span></td></tr>
+     <tr><td><b>Семья Ивановы</b><div class="mute sm">Б-3.1 · предв. договор</div></td><td><span class="tag t-pre">€4 380 ждёт</span></td></tr></table></div>
+   <div class="card"><h4>Моя комиссия</h4><div style="display:flex;justify-content:space-between;margin-top:8px;font-size:14px"><span class="mute">Начислено</span><b>€9 140</b></div><div style="display:flex;justify-content:space-between;font-size:14px"><span class="mute">Выплачено</span><b>€4 760</b></div><div style="display:flex;justify-content:space-between;font-size:14px"><span class="mute">Следующая выплата</span><b>при Акт 15</b></div></div>
+   <div class="rada"><span class="av">Р</span><div><b>Рада:</b> для Анны Новак (бюджет €140 000, море, ЕС) подходят 3 квартиры в «Морска звезда». Отправить ей подборку на польском?</div></div>
+  </div>
+ </div></main>
+</div></div>
+<div class="cap">3 · Брокер видит новострой прямо в Огледко Pro<small>Не нужен отдельный «кабинет агента»: проекты партнёров, свободные квартиры, комиссия и фиксация — в том же кабинете, где у брокера клиенты и CRM</small></div></div>
+
+<!-- 4. Платежи и комиссии -->
+<div class="col"><div class="dk"><div class="bar"><i></i><i></i><i></i><span>ogledko.app/build/ — Платежи и комиссии</span></div>
+<div class="app">
+ <aside class="nav">
+  <div class="logo"><b></b>Огледко <em>Build</em></div>
+  <a data-i="obj">Шахматка</a><a data-i="key">Резервы <em>6</em></a><a data-i="deal">Сделки</a><a class="on" data-i="coin">Платежи</a>
+  <div class="grp">Продажи</div><a data-i="cli">Брокеры <em>3</em></a><a data-i="card">Комиссии</a><a data-i="globe">Страница проекта</a><a data-i="sec">Рада проекта</a><a data-i="stat">Аналитика</a>
+  <div class="proj"><b>ЖК «Морска звезда»</b><div class="mute">Варна, Бриз · 2 блока · 96 квартир</div></div>
+ </aside>
+ <main><div class="top"><h3>Платежи</h3><div class="sp" style="flex:1"></div><span class="chip on">Все сделки</span><span class="chip">Просрочено · 2</span><span class="chip">К Акт 15 · 31</span><span class="btn s sm" data-i="doc">Выгрузить для бухгалтера</span></div>
+ <div class="body">
+  <div class="kpis" style="grid-template-columns:repeat(4,1fr)">
+   <div class="kpi" style="--c:var(--green-500)"><b>€7,9 млн</b><span>Получено</span></div>
+   <div class="kpi" style="--c:var(--blue-500)"><b>€2,3 млн</b><span>Придёт при Акт 15 · март 2027</span></div>
+   <div class="kpi" style="--c:var(--ink-400)"><b>€1,7 млн</b><span>Придёт при Акт 16 · сентябрь 2027</span></div>
+   <div class="kpi" style="--c:var(--red-600)"><b>€18 400</b><span>Просрочено · 2 покупателя</span></div>
+  </div>
+  <div class="two">
+   <div class="card"><div style="display:flex;justify-content:space-between"><div><h4>Б-3.1 · Семья Ивановы</h4><div class="mute sm">3-стайни, 96 м² · €182 500 · брокер Мария Колева</div></div><span class="tag t-pre">Предв. договор</span></div>
+    <div class="tl">
+     <div class="d"><i></i><b>Капаро</b><small>14.10.2026</small><div class="amt">€5 000</div></div>
+     <div class="d"><i></i><b>Договор</b><small>предв., 30% · 28.10</small><div class="amt">€49 750</div></div>
+     <div class="n"><i></i><b>Акт 15</b><small>40% · ~03.2027</small><div class="amt">€73 000</div></div>
+     <div><i></i><b>Акт 16</b><small>30% · ~09.2027</small><div class="amt">€54 750</div></div>
+     <div><i></i><b>Нотариус</b><small>ключи</small><div class="amt">—</div></div>
+    </div>
+    <div class="rada" style="margin-top:12px"><span class="av">Р</span><div>За 14 дней до Акт 15 Рада напомнит Ивановым на русском, пришлёт реквизиты и фото стройки. Ответит, если спросят «а когда ключи?».</div></div>
+   </div>
+   <div class="card"><h4>Комиссии партнёров</h4>
+    <table class="tbl" style="margin-top:6px"><tr><th>Агентство</th><th>Сделок</th><th class="r">Начислено</th><th class="r">К выплате</th></tr>
+     <tr><td><b>Варна Имоти</b><div class="mute sm">3% + €500</div></td><td>4</td><td class="r">€19 820</td><td class="r"><span class="tag t-res">€4 380 при Акт 15</span></td></tr>
+     <tr><td><b>Имоти Бургас</b><div class="mute sm">3%</div></td><td>2</td><td class="r">€8 940</td><td class="r"><span class="tag t-free">€4 470 сейчас</span></td></tr>
+     <tr><td><b>Sea Homes (DE)</b><div class="mute sm">2,5% · иностранное</div></td><td>1</td><td class="r">€3 650</td><td class="r"><span class="tag t-sold">выплачено</span></td></tr></table>
+    <div class="mute sm" style="margin-top:8px">Правило проекта: 50% комиссии после предварительного договора, 50% после Акт 16. НДС 20% добавляется, если партнёр зарегистрирован по ДДС. Акт для счёта формируется сам.</div>
+   </div>
+  </div>
+ </div></main>
+</div></div>
+<div class="cap">4 · Рассрочка по актам и комиссии партнёров<small>Застройщик видит деньги по графику вперёд (для банка и для себя), Рада сама напоминает покупателям, комиссии считаются по этапам оплаты</small></div></div>
+
+<!-- 5. Страница проекта на портале -->
+<div class="col"><div class="dk"><div class="bar"><i></i><i></i><i></i><span>ogledko.app/novostroy/varna/morska-zvezda/ — портал, для покупателей</span></div>
+ <div class="pt-hd"><div class="logo"><b></b>Огледко</div><nav><span>Купить</span><span>Снять</span><span style="color:var(--red-700)">Новострой</span><span>Гид для иностранцев</span></nav><div style="flex:1"></div><span class="chip">EN ▾</span></div>
+ <div class="pt-hero"><span class="tag t-free" style="align-self:flex-start">34 apartments available · updated 2 min ago</span><h1>Morska Zvezda, Varna</h1><p>400 m to Briz beach · 2 blocks · Act 14 done · completion (Act 16) September 2027</p></div>
+ <div class="pt-body">
+  <div style="display:flex;flex-direction:column;gap:16px">
+   <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h4>Construction progress</h4><div class="acts"><div class="act d"><i></i>Permit</div><div class="ln d"></div><div class="act d"><i></i>Act 14</div><div class="ln"></div><div class="act n"><i></i>Act 15</div><div class="ln"></div><div class="act"><i></i>Act 16</div></div></div>
+    <div class="feed"><div data-d="Nov 2026"></div><div data-d="Oct 2026"></div><div data-d="Sep 2026"></div></div></div>
+   <div><div class="tb"><h4 style="margin-right:8px">Available now</h4><span class="chip on">All</span><span class="chip">Studio</span><span class="chip">1 bedroom</span><span class="chip">2 bedrooms</span><span class="chip">Sea view</span></div>
+    <div class="uc">
+     <div class="card"><div class="pl"><svg width="110" height="60" viewBox="0 0 110 60" fill="none" stroke="#8f877a" stroke-width="1.5"><rect x="2" y="2" width="106" height="56" rx="2"/><path d="M50 2v34M2 36h70M72 36v22"/></svg></div><span class="tag t-free">Sea view</span><div style="margin-top:6px"><b>€152 000</b></div><div class="mute sm">1 bedroom · 78 m² · 6th floor</div><div class="sm">Total with costs ≈ <b>€157 300</b></div></div>
+     <div class="card"><div class="pl"><svg width="110" height="60" viewBox="0 0 110 60" fill="none" stroke="#8f877a" stroke-width="1.5"><rect x="2" y="2" width="106" height="56" rx="2"/><path d="M60 2v56M2 30h58"/></svg></div><span class="tag t-res">2 people viewing</span><div style="margin-top:6px"><b>€89 000</b></div><div class="mute sm">Studio · 41 m² · 3rd floor</div><div class="sm">Total with costs ≈ <b>€92 600</b></div></div>
+     <div class="card"><div class="pl"><svg width="110" height="60" viewBox="0 0 110 60" fill="none" stroke="#8f877a" stroke-width="1.5"><rect x="2" y="2" width="106" height="56" rx="2"/><path d="M40 2v56M80 2v30M40 32h68"/></svg></div><span class="tag t-free">Corner</span><div style="margin-top:6px"><b>€198 000</b></div><div class="mute sm">2 bedrooms · 104 m² · 7th floor</div><div class="sm">Total with costs ≈ <b>€204 900</b></div></div>
+    </div></div>
+   <div class="card sm"><b>Payment plan:</b> €3 000 deposit · 30% at preliminary contract · 40% at Act 15 · 30% at Act 16. <span class="mute">EU and non-EU citizens can buy an apartment directly.</span></div>
+  </div>
+  <div class="card chat"><div style="display:flex;gap:10px;align-items:center"><span class="av">R</span><div><b>Rada</b><div class="mute sm">answers for the developer · 24/7 · EN · DE · RU · BG</div></div></div>
+   <div class="msg me">Is there a 1-bedroom with sea view under €160k? I live in Munich.</div>
+   <div class="msg">Yes — apartment A-6.3: 78 m², south, sea view terrace, €152 000. You can pay 30% now and the rest at Act 15 and Act 16.<br><br>Want a video viewing with a German-speaking partner broker this week?</div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">Video viewing Thu 17:00</span><span class="chip">Send floor plan</span><span class="chip">Reserve 72 h</span></div>
+   <div class="inp">Ask about prices, payment plan, Act 16…</div></div>
+ </div>
+</div>
+<div class="cap">5 · Страница проекта в разделе «Новострой» портала<small>Иностранец видит живые статусы, «итого с расходами», ход стройки по актам и пишет Раде на своём языке. Заявка уходит застройщику или его брокеру-партнёру</small></div></div>
+
+</div>
+<script>
+// иконки
+document.querySelectorAll('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',OGI.svg(e.dataset.i)));
+document.querySelectorAll('[data-i2]').forEach(e=>e.insertAdjacentHTML('afterbegin',OGI.svg(e.dataset.i2)));
+// шахматка: детерминированные статусы
+const T=['Ст','2с','2с','3с'],A=[41,74,78,104],P=[89,146,152,198];
+const map={
+ 8:'ssss|sspp',7:'pfsf|fsff',6:'fsff|rffp',5:'sprf|fsfs',4:'ssfs|pfhf',3:'fsps|frsf',2:'sssp|spfs',1:'ssss|hsss'};
+let h='';
+for(let fl=8;fl>=1;fl--){const [a,b]=map[fl].split('|');h+=`<div class="fl"><div class="n">${fl}</div>`;
+ [a,b].forEach((s,e)=>{h+='<div class="row4">';[...s].forEach((c,i)=>{const k=e*4+i,t=k%4,sea=(k%4===1||k%4===2)&&fl>=4,cur=fl===6&&k===2;
+  const pr=cur?152:Math.round(P[t]*(1+(fl-4)*0.012));const tm=c==='r'?`<span class="tm">${fl===6?'18 ч':'47 ч'}</span>`:'';
+  const st=c==='f'?'€'+pr+' 000':c==='r'?'резерв':c==='p'?'договор':c==='h'?'скрыта':'продана';
+  h+=`<div class="u ${c}${cur?' cur':''}">${tm}<b>${e?'Б':'А'}-${fl}.${k+1}</b>${T[t]}·${A[t]} м²<small>${st}</small>${sea&&!tm?'<span class="sea"></span>':''}</div>`});h+='</div>'});h+='</div>'}
+document.getElementById('chess').innerHTML=h;
+const mini=(id,s)=>document.getElementById(id).innerHTML=[...s].map(c=>`<i class="m${c}"></i>`).join('');
+mini('m1','ssssssppfssffsfsffrffpspfrfsfsssfspfhffspsfrsfsssspfssssss'.slice(0,48));
+mini('m2','sssfsspssfffsrsppssfssfsssspsssfsfss'.padEnd(48,'s').slice(0,48));
+</script>
+</body></html>
