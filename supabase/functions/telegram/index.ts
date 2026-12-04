@@ -54,6 +54,9 @@ async function tg(method: string, body: Record<string, unknown>) {
 }
 const send = (chat_id: number, text: string) => tg("sendMessage", { chat_id, text });
 const CAB = "https://ogledko.app/app/";
+const OWNER_CAB = "https://ogledko.app/sobstvenik/app/";
+// Private owners (Огледко Собственик): Рада answers their buyers only on «Собственик Плюс» (paid or early access).
+const ownerPlus = (pr: any) => pr?.plan === "oplus" && !!pr?.paid_until && Date.parse(pr.paid_until) > Date.now();
 // Kinds the broker can switch off in the profile: new_client, booking, chat, views, reminders, match, digest.
 const sofiaHour = (d = new Date()) => +new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(d);
 function isQuiet(s: any, h = sofiaHour()) {
@@ -67,7 +70,8 @@ async function notify(owner: string, text: string, kind = "") {
   if (kind && s.notify_kinds && s.notify_kinds[kind] === false) return;
   // Quiet hours: keep it for later. A client who opened a link is not worth waking up for at all.
   if (isQuiet(s)) { if (kind !== "views") await db.from("notify_queue").insert({ owner_id: owner, text }); return; }
-  await send(s.notify_chat_id, text + "\n\n" + CAB);
+  const k = (await db.from("profiles").select("kind").eq("id", owner).maybeSingle()).data as any;
+  await send(s.notify_chat_id, text + "\n\n" + (k?.kind === "owner" ? OWNER_CAB : CAB));
 }
 // Sends what waited during quiet hours, one message per broker. Runs with the 5-minute reminder job.
 async function flushQueue() {
@@ -173,7 +177,7 @@ async function think(c: Conv, set: any, focus?: any, test?: { role: string; text
   const now = new Date();
   const until = new Date(now.getTime() + 14 * 864e5).toISOString();
   const [props, busy, hist, prof, cli, kn] = await Promise.all([
-    db.from("properties").select("id,code,deal,type,rooms,area,floor,district,city,price,extra,status,desc_bg").eq("owner_id", owner).in("status", ["Активен", "Капаро"]).order("updated_at", { ascending: false }).limit(40),
+    db.from("properties").select("id,code,deal,type,rooms,area,floor,district,city,price,extra,status,desc_bg,deposit,lease_term,pets,avail_from").eq("owner_id", owner).in("status", ["Активен", "Капаро"]).order("updated_at", { ascending: false }).limit(40),
     db.from("showings").select("starts_at,duration_min").eq("owner_id", owner).neq("status", "cancelled").gte("starts_at", now.toISOString()).lte("starts_at", until).order("starts_at"),
     test ? Promise.resolve({ data: test.slice(-30).reverse() }) : db.from("messages").select("role,text").eq("conversation_id", c.id).order("created_at", { ascending: false }).limit(30),
     db.from("profiles").select("*").eq("id", owner).maybeSingle(),
@@ -199,16 +203,20 @@ async function think(c: Conv, set: any, focus?: any, test?: { role: string; text
 - Ако клиентът е готов (иска оглед, пита за конкретен час или имот), не забавяй с въпроси: веднага предложи час или връзка. SPIN е за колебаещите се, не за готовите.
 - Не измисляй проблеми и не плаши. Не задавай въпрос, на който отговорът вече е известен от разговора.` : "";
   const on = (k: string) => (set?.[k] ?? []).filter((x: any) => x.on).map((x: any) => "- " + x.t).join("\n") || "- (няма)";
-  const plist = (props.data ?? []).map((p: any) => `id=${p.id} | ${p.deal} | ${p.type}${p.rooms != null ? ", " + p.rooms + " стаи" : ""}${p.area ? ", " + p.area + " м²" : ""}${p.floor ? ", ет. " + p.floor : ""} | ${[p.district, p.city].filter(Boolean).join(", ")} | ${p.price ? p.price + " €" : "цена по запитване"}${p.status === "Капаро" ? " | КАПАРО (не е свободен)" : ""}${p.extra ? " | " + p.extra : ""}${p.desc_bg ? " | " + p.desc_bg.slice(0, 300) : ""}`).join("\n") || "(брокерът още не е добавил имоти)";
+  const plist = (props.data ?? []).map((p: any) => `id=${p.id} | ${p.deal} | ${p.type}${p.rooms != null ? ", " + p.rooms + " стаи" : ""}${p.area ? ", " + p.area + " м²" : ""}${p.floor ? ", ет. " + p.floor : ""} | ${[p.district, p.city].filter(Boolean).join(", ")} | ${p.price ? p.price + " €" : "цена по запитване"}${p.status === "Капаро" ? " | КАПАРО (не е свободен)" : ""}${p.extra ? " | " + p.extra : ""}${p.deal === "Наем" ? [p.deposit ? `депозит ${p.deposit} €` : "", p.lease_term ? `срок ${p.lease_term}` : "", p.pets ? `домашни любимци: ${p.pets}` : "", p.avail_from ? `свободен от ${p.avail_from}` : ""].filter(Boolean).map((x) => " | " + x).join("") : ""}${p.desc_bg ? " | " + p.desc_bg.slice(0, 300) : ""}`).join("\n") || "(брокерът още не е добавил имоти)";
   const blist = (busy.data ?? []).map((s: any) => `${fmt(s.starts_at)} (${s.duration_min} мин)`).join("\n") || "(няма записани огледи)";
   const pr0: any = prof.data ?? {};
   const pname = pr0.full_name || pr0.name || "брокера";
+  const isOwner = pr0.kind === "owner";
   const away = pr0.away_from && pr0.away_to && pr0.away_to >= new Date().toISOString().slice(0, 10) ? `\n- Брокерът е в отпуск от ${pr0.away_from} до ${pr0.away_to}: в тези дни не записвай огледи.` : "";
   const pct = (x: any) => String(x).replace(".", ",") + "%";
-  const comm = pr0.com_tell && (pr0.com_buyer_pct != null || pr0.com_rent_pct != null)
+  const comm = isOwner ? "\n- Купувачът/наемателят не плаща комисиона: имотът е директно от собственика." : pr0.com_tell && (pr0.com_buyer_pct != null || pr0.com_rent_pct != null)
     ? `\n- Комисиона (кажи само ако клиентът пита): при покупка ${pr0.com_buyer_pct != null ? pct(pr0.com_buyer_pct) + " от цената" : "по договаряне"}${pr0.com_min_eur ? `, минимум ${pr0.com_min_eur} €` : ""}; при наем ${pr0.com_rent_pct != null ? pct(pr0.com_rent_pct) + " от един месечен наем" : "по договаряне"}.`
     : "\n- За комисионата не давай числа: кажи, че брокерът ще я уточни лично.";
-  const system = `Ти си AI секретар на брокер на недвижими имоти в България (${pname}). Отговаряш на клиенти ${isWeb(c) ? "в чата на сайта, до снимките и описанието на имот" : "в Telegram"} от името на брокера.
+  const ownerNote = isOwner ? `
+
+ВАЖНО: ${pname} не е брокер, а собственик (частно лице), който ${(props.data ?? []).some((p: any) => p.deal === "Наем") ? "отдава или продава" : "продава"} собствения си имот без посредник през Огледко. Ти си Рада, неговата помощничка. Думата „брокер“ по-долу означава собственика. Купувачът не плаща комисиона. Ако пише брокер или агенция, кажи учтиво, че собственикът приема предложения от брокери през Огледко (бутон „Предложение“ в кабинета на брокера), и не обещавай нищо от негово име. Говори за „собственика“, не за „брокера“.` : "";
+  const system = `Ти си AI секретар на ${isOwner ? "собственик, който продава или отдава имота си сам" : "брокер на недвижими имоти в България"} (${pname}). Отговаряш на клиенти ${isWeb(c) ? "в чата на сайта, до снимките и описанието на имот" : "в Telegram"} от името на ${isOwner ? "собственика" : "брокера"}.${ownerNote}
 Тон: ${set?.tone ?? "Приятелски"}. Пиши като човек в чат, без markdown.
 ${style}${spin}
 Езици, на които отговаряш: ${(set?.langs ?? ["BG"]).join(", ")}. Отговаряй на езика на клиента, ако е в списъка; иначе на български или английски.
@@ -408,8 +416,13 @@ async function onUpdate(u: any) {
 // One secretary turn: think, reply, update the client card, book a showing, escalate. Shared by Telegram and the web chat.
 async function respond(conv: Conv, set: any, name: string, text: string, focus?: any) {
   const where = isWeb(conv) ? "на сайта" : "в Telegram";
-  const pr = (await db.from("profiles").select("plan,trial_ends_at,paid_until").eq("id", conv.owner_id).maybeSingle()).data as any;
+  const pr = (await db.from("profiles").select("plan,trial_ends_at,paid_until,kind").eq("id", conv.owner_id).maybeSingle()).data as any;
   const now = Date.now(), paid = pr?.paid_until && Date.parse(pr.paid_until) > now, trialOver = pr?.trial_ends_at && Date.parse(pr.trial_ends_at) <= now;
+  if (pr?.kind === "owner" && !ownerPlus(pr)) { // free owner plan: the owner answers buyers personally
+    await db.from("conversations").update({ status: "wait", reason: "Купувач пише" }).eq("id", conv.id);
+    await notify(conv.owner_id, `💬 Купувач пише ${where}: „${text.slice(0, 200)}“. Отговорете от кабинета.`, "chat");
+    return;
+  }
   if (trialOver && !paid) { // plan expired: keep the message, hand over to the broker
     await db.from("conversations").update({ status: "wait", reason: "Планът изтече, секретарят е на пауза" }).eq("id", conv.id);
     if (isWeb(conv)) await notify(conv.owner_id, `💬 Клиент пише ${where}: „${text.slice(0, 200)}“. Секретарят е на пауза, отговорете от кабинета.`, "chat");
@@ -607,6 +620,89 @@ DEMO MODE: this is the public demo cabinet. The person is a visitor (a broker or
   catch (_) { return { error: "bad output" }; }
 }
 
+// ---- Огледко Собственик: Рада for private owners, photo check, «Позвать брокера» ----
+const VARNA_AREA = ["Варна", "Аксаково", "Белослав", "Бяла", "Ветрино", "Вълчи дол", "Девня", "Долни чифлик", "Дългопол", "Провадия", "Суворово", "Игнатиево", "Златни пясъци", "Св. Константин и Елена", "Камчия", "Шкорпиловци", "Старо Оряхово", "Балчик", "Албена", "Кранево", "Каварна", "Шабла"];
+const BURGAS_AREA = ["Бургас", "Айтос", "Камено", "Карнобат", "Малко Търново", "Несебър", "Поморие", "Приморско", "Руен", "Созопол", "Средец", "Сунгурларе", "Царево", "Ахелой", "Ахтопол", "Българово", "Китен", "Лозенец", "Обзор", "Равда", "Свети Влас", "Слънчев бряг", "Черноморец", "Каблешково", "Елените", "Синеморец"];
+const areaOf = (city: string) => VARNA_AREA.includes(city) ? VARNA_AREA : BURGAS_AREA.includes(city) ? BURGAS_AREA : [city];
+async function ownerCall(owner: string, pid: string) {
+  const p: any = (await db.from("properties").select("id,owner_id,by_owner,call_broker_at,type,rooms,district,city,deal,price").eq("id", pid).eq("owner_id", owner).maybeSingle()).data;
+  if (!p?.by_owner) return { error: "not found" };
+  if (p.call_broker_at && Date.now() - Date.parse(p.call_broker_at) < 864e5) return { ok: true, again: true };
+  await db.from("properties").update({ call_broker_at: new Date().toISOString(), open_brokers: true }).eq("id", p.id);
+  // up to 3 brokers in the area who switched on Telegram notifications; same city first, then the most recently active
+  const area = areaOf(p.city ?? "");
+  const brs = ((await db.from("profiles").select("id,city,updated_at").eq("kind", "broker").in("city", area).order("updated_at", { ascending: false }).limit(60)).data ?? []) as any[];
+  const sets = brs.length ? ((await db.from("secretary_settings").select("owner_id,notify_chat_id,notify_on").in("owner_id", brs.map((x) => x.id))).data ?? []) as any[] : [];
+  const ok = new Set(sets.filter((x) => x.notify_chat_id && x.notify_on).map((x) => x.owner_id));
+  const pick = brs.filter((x) => ok.has(x.id)).sort((a, b) => (b.city === p.city ? 1 : 0) - (a.city === p.city ? 1 : 0)).slice(0, 3);
+  for (const x of pick) await notify(x.id, `Собственик търси брокер: ${p.deal === "Наем" ? "наем" : "продажба"}, ${ptitleBg(p)}, ${p.city}${p.price ? ", " + p.price + " €" : ""}. Вижте го в Имоти → Собственици и изпратете предложение (без такса за заявката).`, "match");
+  return { ok: true, sent: pick.length };
+}
+const OWNER_GUIDE = `OGLEDKO SOBSTVENIK (ogledko.app/sobstvenik/) is for private owners in the Varna and Burgas areas (incl. the coast from Shabla/Balchik to Tsarevo/Ahtopol) who sell or rent out their own home without an agency, or call a broker.
+Cabinet: "Моята обява" (the listing, its quality score, views of the live link), "Запитвания" (buyers' and tenants' messages), "Брокери" (offers from brokers: sell for you with commission, bring a buyer, free price evaluation; the owner accepts or declines; contacts are shared only after accepting), "Документи" (checklist), "План".
+The wizard has 7 steps: 1 address and type (sale or rent), 2 parameters, 3 photos room by room (Рада checks light, horizon, clutter), 4 description in Bulgarian, Russian and English written by AI, 5 price guide from listings in the same city (for rent: monthly rent, deposit, term, pets, free from), 6 documents, 7 how to sell: alone, alone + open to brokers, or call a broker (up to 3 brokers in the area get the request).
+Plans: Безплатно (1 listing, Рада helps to fill everything, the owner answers buyers personally) and "Собственик Плюс" €14,90 for 30 days or €39 until sold/rented (Рада answers buyers 24/7 in BG/RU/EN and books viewings, up to 3 listings, higher in the portal). Early access: Плюс is free for the first 100 owners; card payment is not live yet.
+Documents for a sale in Bulgaria (owner side): нотариален акт (title deed), скица/схема от кадастъра, данъчна оценка (from the municipality), удостоверение за тежести (encumbrances, Registry Agency), for a flat sometimes удостоверение от етажната собственост, energy certificate for new buildings, marriage certificate/consent if co-owned. The notary checks everything; the seller pays nothing to the buyer's broker. For rent: a written lease, deposit usually 1–2 months, protocol of the inventory and meter readings.
+Photo tips: daylight, lights on, horizontal lines straight, shoot from the corner at chest height, tidy surfaces, 1–3 photos per room, the best one first (living room or view).`;
+async function ownerHelper(owner: string, b: any) {
+  const lang = ["bg", "ru", "en"].includes(b.lang) ? b.lang : "bg";
+  const LN = { bg: "Bulgarian", ru: "Russian", en: "English" }[lang];
+  const msgs: { role: string; content: string }[] = [];
+  for (const m of (Array.isArray(b.msgs) ? b.msgs : []).slice(-14)) {
+    const role = m.role === "ai" ? "assistant" : "user", content = String(m.text ?? "").slice(0, 1500);
+    if (!content || (!msgs.length && role !== "user")) continue;
+    const l = msgs[msgs.length - 1]; if (l && l.role === role) l.content += "\n" + content; else msgs.push({ role, content });
+  }
+  if (!msgs.length || msgs[msgs.length - 1].role !== "user") return { error: "empty" };
+  const system = `You are Рада, the friendly helper inside Огледко Собственик. You talk to a PRIVATE OWNER (not a broker) who lists their own home for sale or rent. Speak ${LN}, as a woman, "Вие"/"вы". Short and concrete: 1–4 short sentences, or a short "- " list for steps; no headings or tables. Help them fill the listing well, take good photos, set a realistic price, prepare documents, answer buyers, and decide whether to call a broker. Be honest: a broker often sells faster and handles paperwork; never talk brokers down. Never invent prices: use only the price guide in DATA, otherwise suggest the free broker evaluation. Legal and tax questions: answer briefly and suggest checking with a notary.
+Now: ${sofiaNow()}.
+
+${OWNER_GUIDE}
+
+DATA (the owner's listing draft and the screen they are on):
+${JSON.stringify(b.ctx ?? {}).slice(0, 8000)}`;
+  const res: any = await ai.beta.messages.create({
+    model: MODEL_HELPER, max_tokens: 1200, ...fb(MODEL_HELPER),
+    output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["reply"], properties: { reply: { type: "string" } } } } },
+    system, messages: msgs,
+  } as any);
+  await logUsage(owner, "owner_helper", res);
+  if (res.stop_reason === "refusal") return { error: "refused" };
+  try { return JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); }
+  catch (_) { return { error: "bad output" }; }
+}
+// Рада looks at the owner's photos: is it the room they say, is it bright, straight and tidy, what to fix.
+async function photoCheck(owner: string, b: any) {
+  const lang = ["bg", "ru", "en"].includes(b.lang) ? b.lang : "bg";
+  const LN = { bg: "Bulgarian", ru: "Russian", en: "English" }[lang];
+  const base = `${URL_}/storage/v1/object/public/property-photos/${owner}/`;
+  const items = (Array.isArray(b.photos) ? b.photos : []).slice(0, 8)
+    .map((x: any) => ({ path: String(x.path ?? ""), room: String(x.room ?? "").slice(0, 40) }))
+    .filter((x: any) => x.path.startsWith(owner + "/") && !x.path.includes(".."));
+  if (!items.length) return { items: [] };
+  const content: any[] = [];
+  items.forEach((x: any, i: number) => {
+    content.push({ type: "text", text: `Photo ${i + 1}, the owner says the room is: ${x.room || "not set"}` });
+    content.push({ type: "image", source: { type: "url", url: base + x.path.slice(owner.length + 1) } });
+  });
+  content.push({ type: "text", text: "Check each photo for a property listing." });
+  const res: any = await ai.beta.messages.create({
+    model: MODEL_HELPER, max_tokens: 1500, ...fb(MODEL_HELPER),
+    output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["items", "score"], properties: {
+      score: { type: "number", description: "0-100 overall quality of the photo set for a listing" },
+      items: { type: "array", items: { type: "object", additionalProperties: false, required: ["n", "ok", "room", "tip"], properties: {
+        n: { type: "number" }, ok: { type: "boolean", description: "good enough to publish" },
+        room: { type: "string", description: `room seen in the photo, in ${LN}, 1-2 words` },
+        tip: { type: "string", description: `one short concrete fix in ${LN} (light, horizon, clutter, angle, personal items, faces or car plates) or a short praise; ≤ 90 characters` } } } } } } } },
+    system: `You review photos that a private owner took of their home for a sale or rent listing in Bulgaria. Be kind and practical. Flag: dark or blurry, tilted verticals, clutter, personal items, people's faces, documents or car plates visible, the room label not matching. Answer in ${LN}.`,
+    messages: [{ role: "user", content }],
+  } as any);
+  await logUsage(owner, "photo_check", res);
+  if (res.stop_reason === "refusal") return { error: "refused" };
+  try { const o = JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); o.items = (o.items ?? []).map((it: any) => ({ ...it, path: items[it.n - 1]?.path ?? "" })); return o; }
+  catch (_) { return { error: "bad output" }; }
+}
+
 async function brokerSend(req: Request) {
   const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   const { data: u } = await db.auth.getUser(jwt);
@@ -674,6 +770,25 @@ async function brokerSend(req: Request) {
     return json({ reply: out.reply ?? "", escalate: !!out.escalate, reason: out.reason ?? "", props, book: out.showing?.book ? out.showing.starts_at : "" });
   }
   if (b.action === "helper") return json(await helper(u.user.id, b));
+  if (b.action === "owner_helper") return json(await ownerHelper(u.user.id, b));
+  if (b.action === "photo_check") return json(await photoCheck(u.user.id, b));
+  if (b.action === "owner_call") return json(await ownerCall(u.user.id, String(b.property_id ?? "")));
+  if (b.action === "offer_notify") { // after broker_offer / owner_answer_offer: tell the other side in Telegram
+    const x: any = (await db.from("broker_offers").select("*").eq("id", String(b.offer_id ?? "")).maybeSingle()).data;
+    if (!x || ![x.owner_id, x.broker_id].includes(u.user.id)) return json({ error: "not found" }, 404);
+    const p: any = (await db.from("properties").select("type,rooms,district,city,deal").eq("id", x.property_id).maybeSingle()).data ?? {};
+    const KIND: Record<string, string> = { sell: "да продаде имота ви", buyer: "има купувач за имота ви", eval: "безплатна оценка на цената" };
+    if (u.user.id === x.broker_id && x.status === "new") {
+      const br: any = (await db.from("profiles").select("full_name,agency").eq("id", x.broker_id).maybeSingle()).data ?? {};
+      await notify(x.owner_id, `Брокер ${br.full_name ?? ""}${br.agency ? " (" + br.agency + ")" : ""} предлага: ${KIND[x.kind]} („${ptitleBg(p)}“). Вижте предложението и решете в кабинета.`);
+    } else if (u.user.id === x.owner_id && ["accepted", "declined"].includes(x.status)) {
+      const ow: any = (await db.from("profiles").select("full_name,phone").eq("id", x.owner_id).maybeSingle()).data ?? {};
+      await notify(x.broker_id, x.status === "accepted"
+        ? `Собственикът прие предложението ви за „${ptitleBg(p)}“, ${p.city ?? ""}. ${ow.full_name ?? ""}${ow.phone ? ", тел. " + ow.phone : ""}.${x.kind === "sell" ? " Имотът е добавен в Имоти (неексклузивен)." : ""}`
+        : `Собственикът отказа предложението ви за „${ptitleBg(p)}“.`, "match");
+    }
+    return json({ ok: true });
+  }
   if (b.action === "delete_account") {
     const uid = u.user.id;
     const files = (await db.storage.from("property-photos").list(uid, { limit: 1000 })).data ?? [];
@@ -874,6 +989,7 @@ const brokerPub = (pr: any, tgBot = "") => {
     langs: pr.langs ?? [], about: pr.about ?? "", about_tr: pr.about_tr?.src === pr.about ? { bg: pr.about_tr.bg ?? "", ru: pr.about_tr.ru ?? "", en: pr.about_tr.en ?? "" } : null, hours: hoursText(pr.work_hours), wh: pr.work_hours ?? null, handle: pr.handle ?? "",
   };
 };
+const ownerPub = (pr: any) => ({ owner: true, name: String(pr.full_name ?? "").split(" ")[0], agency: "", phone: "", city: pr.city ?? "", tg: "", photo: "", logo: "", wa: "", viber: "", tgu: "", email: "", langs: pr.langs ?? [], about: "", about_tr: null, hours: hoursText(pr.work_hours), wh: pr.work_hours ?? null, handle: "", ai: ownerPlus(pr) });
 const PUB_STATUS = ["Активен", "Капаро"];
 async function pubProperty(token: string) {
   if (!/^[a-z0-9]{8,32}$/i.test(token)) return null;
@@ -883,11 +999,12 @@ async function pubGet(token: string) {
   const p: any = await pubProperty(token);
   if (!p) return json({ error: "not_found" }, 404);
   const [prof, sec] = await Promise.all([
-    db.from("profiles").select(BROKER_COLS).eq("id", p.owner_id).maybeSingle(),
+    db.from("profiles").select(BROKER_COLS + ",kind,plan,paid_until").eq("id", p.owner_id).maybeSingle(),
     db.from("secretary_settings").select("slug,enabled").eq("owner_id", p.owner_id).maybeSingle(),
   ]);
   const pr: any = prof.data ?? {};
-  const bot = sec.data?.slug ? await botName() : "";
+  const isOwner = pr.kind === "owner";
+  const bot = sec.data?.slug && !isOwner ? await botName() : "";
   const active = PUB_STATUS.includes(p.status);
   const photo = (x: string) => `${URL_}/storage/v1/object/public/property-photos/${x}`;
   return json({
@@ -897,7 +1014,9 @@ async function pubGet(token: string) {
     // area only: rounded to ~100 m so the exact address stays private
     loc: p.lat != null && p.lng != null ? { lat: Math.round(p.lat * 1e3) / 1e3, lng: Math.round(p.lng * 1e3) / 1e3 } : null,
     nearby: Array.isArray(p.nearby?.items) ? p.nearby.items.slice(0, 8) : [],
-    broker: brokerPub(pr, bot && sec.data?.slug ? `https://t.me/${bot}?start=${sec.data.slug}` : ""),
+    // a private owner: first name only, no phone or messengers; buyers write in the page chat
+    broker: isOwner ? ownerPub(pr) : brokerPub(pr, bot && sec.data?.slug ? `https://t.me/${bot}?start=${sec.data.slug}` : ""),
+    by_owner: isOwner, rent: p.deal === "Наем" ? { deposit: p.deposit ?? null, term: p.lease_term ?? null, pets: p.pets ?? null, from: p.avail_from ?? null } : null,
     slots: active ? await freeSlots(p.owner_id, pr) : [],
   });
 }
@@ -945,7 +1064,7 @@ async function portalList(countOnly = false) {
   const fresh = rows.filter((p) => Math.max(Date.parse(p.checked_at ?? 0) || 0, Date.parse(p.updated_at ?? 0) || 0, Date.parse(p.portal_at ?? 0) || 0) >= since);
   if (countOnly) return json({ n: fresh.length, goal: 300 }, 200);
   const ids = [...new Set(fresh.map((p) => p.owner_id))];
-  const profs = ids.length ? ((await db.from("profiles").select("id,full_name,agency,photo_path,langs").in("id", ids)).data ?? []) as any[] : [];
+  const profs = ids.length ? ((await db.from("profiles").select("id,full_name,agency,photo_path,langs,kind").in("id", ids)).data ?? []) as any[] : [];
   const pm = new Map(profs.map((x) => [x.id, x]));
   const st = (x: string | null) => x ? `${URL_}/storage/v1/object/public/brokers/${x}` : "";
   const items = fresh.map((p) => {
@@ -960,7 +1079,7 @@ async function portalList(countOnly = false) {
       sea: sea ? Math.round(sea.m) : null, furn: p.furniture ?? null, constr: p.construction ?? null, feat: p.features ?? [],
       desc: { bg: short(p.desc_bg), ru: short(p.desc_ru), en: short(p.desc_en) },
       at: p.portal_at ?? p.updated_at,
-      b: { name: b.full_name ?? "", agency: b.agency ?? "", photo: st(b.photo_path), langs: b.langs ?? [] },
+      b: b.kind === "owner" ? { owner: true, name: String(b.full_name ?? "").split(" ")[0], agency: "", photo: "", langs: b.langs ?? [] } : { name: b.full_name ?? "", agency: b.agency ?? "", photo: st(b.photo_path), langs: b.langs ?? [] },
     };
   });
   return json({ items, n: items.length, goal: 300 }, 200);
@@ -1027,14 +1146,18 @@ async function webChat(p: any, b: any) {
   const text = String(b.text ?? "").trim().slice(0, 1000);
   if (!text) return json({ error: "empty" }, 400);
   const hourAgo = new Date(Date.now() - 36e5).toISOString();
-  const set: any = (await db.from("secretary_settings").select("*").eq("owner_id", p.owner_id).maybeSingle()).data;
-  const aiOn = !!set?.enabled;
+  const [setR, ownR] = await Promise.all([
+    db.from("secretary_settings").select("*").eq("owner_id", p.owner_id).maybeSingle(),
+    db.from("profiles").select("kind,plan,paid_until").eq("id", p.owner_id).maybeSingle(),
+  ]);
+  const set: any = setR.data, own: any = ownR.data;
+  const aiOn = !!set?.enabled && (own?.kind !== "owner" || ownerPlus(own));
   let isNew = false;
   if (!conv) {
     const { count } = await db.from("conversations").select("id", { count: "exact", head: true }).eq("owner_id", p.owner_id).eq("channel", "web").gte("created_at", hourAgo);
     if ((count ?? 0) >= 30) return json({ error: "busy" }, 429);
     const cl = await pubClient(p, b.c);
-    const ins = await db.from("conversations").insert({ owner_id: p.owner_id, channel: "web", chat_id: chatId, title: cl?.name ?? (b.src === "portal" ? "Клиент от портала" : "Клиент от сайта"), client_id: cl?.id ?? null, status: aiOn ? "ai" : "wait", reason: aiOn ? null : "Клиент пише на сайта", last_at: new Date().toISOString() }).select("*").single();
+    const ins = await db.from("conversations").insert({ owner_id: p.owner_id, channel: "web", chat_id: chatId, title: cl?.name ?? (b.src === "portal" ? "Клиент от портала" : own?.kind === "owner" ? "Купувач от сайта" : "Клиент от сайта"), client_id: cl?.id ?? null, status: aiOn ? "ai" : "wait", reason: aiOn ? null : (own?.kind === "owner" ? "Купувач пише" : "Клиент пише на сайта"), last_at: new Date().toISOString() }).select("*").single();
     if (ins.error) return json({ error: ins.error.message }, 500);
     conv = ins.data; isNew = true;
   } else {
@@ -1052,7 +1175,7 @@ async function webChat(p: any, b: any) {
     if (isNew) await notify(p.owner_id, `💬 Нов клиент пише на сайта за „${ref}“. Секретарят вече отговаря.`, "new_client");
     await respond(conv, set, "", text, { ...p, _lang: lang });
   } else if (isNew || conv.status !== "me") {
-    await notify(p.owner_id, `💬 Клиент пише на сайта за „${ref}“: „${text.slice(0, 200)}“. Отговорете от кабинета: ${CAB}`, "chat");
+    await notify(p.owner_id, `💬 Клиент пише на сайта за „${ref}“: „${text.slice(0, 200)}“. Отговорете от кабинета.`, "chat");
   } else {
     await notify(p.owner_id, `💬 ${conv.title || "Клиентът"} писа на сайта: „${text.slice(0, 200)}“`, "chat");
   }
