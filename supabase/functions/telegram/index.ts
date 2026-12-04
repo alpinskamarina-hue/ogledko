@@ -270,6 +270,17 @@ ${blist}
 
 
 const SITE = "https://ogledko.app";
+// Readable listing address, same rules as assets/slug.js: /imot/<city>/<what>-<district>-<token>/
+const SLUG_TR: Record<string, string> = { а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ж: "zh", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "h", ц: "ts", ч: "ch", ш: "sh", щ: "sht", ъ: "a", ь: "y", ю: "yu", я: "ya", ы: "y", э: "e", ё: "yo", і: "i", ї: "yi", є: "ye" };
+const slugLat = (s: unknown) => String(s || "").toLowerCase().replace(/[а-яёіїє]/g, (c) => SLUG_TR[c] ?? "")
+  .normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const SLUG_TYPE: Record<string, string> = { "Апартамент": "apartament", "Студио": "studio", "Мезонет": "mezonet", "Къща": "kashta", "Вила": "vila", "Офис": "ofis", "Магазин": "magazin", "Парцел": "partsel", "Гараж": "garazh", "Етаж от къща": "etazh-ot-kashta" };
+function propPath(p: any) {
+  const r = parseInt(p.rooms, 10);
+  const what = (p.deal === "Наем" ? "naem-" : "") + (p.type === "Апартамент" && r > 0 && r < 10 ? r + "-staen" : (SLUG_TYPE[p.type] || slugLat(p.type) || "imot"));
+  const name = [what, slugLat(p.district)].filter(Boolean).join("-").slice(0, 60).replace(/-+$/, "");
+  return `/imot/${slugLat(p.city) || "bulgaria"}/${name}-${p.share_token}/`;
+}
 
 // Only fields the secretary actually learned; the broker's own edits are not wiped by empty values.
 function wantPatch(w: any) {
@@ -343,12 +354,12 @@ async function freshMatches(owner: string, p: any) {
 async function sendProps(conv: Conv, ids: unknown) {
   const want = (Array.isArray(ids) ? ids : []).filter((x) => typeof x === "string" && /^[0-9a-f-]{36}$/i.test(x)).slice(0, 3) as string[];
   if (!want.length) return [];
-  const props = (await db.from("properties").select("id,code,deal,type,rooms,district,price,share_token,status").eq("owner_id", conv.owner_id).in("id", want).in("status", ["Активен", "Капаро"])).data ?? [];
-  const sent = ((await db.from("messages").select("text").eq("conversation_id", conv.id).eq("role", "ai").like("text", "%/p/%").limit(200)).data ?? []).map((m: any) => m.text).join("\n");
+  const props = (await db.from("properties").select("id,code,deal,type,rooms,district,city,price,share_token,status").eq("owner_id", conv.owner_id).in("id", want).in("status", ["Активен", "Капаро"])).data ?? [];
+  const sent = ((await db.from("messages").select("text").eq("conversation_id", conv.id).eq("role", "ai").like("text", "%ogledko.app/%").limit(200)).data ?? []).map((m: any) => m.text).join("\n");
   const sentIds: string[] = [];
   for (const p of props as any[]) {
-    if (!p.share_token || sent.includes("/p/" + p.share_token)) continue;
-    const url = `${SITE}/p/${p.share_token}/${conv.client_id ? "?c=" + conv.client_id : ""}`;
+    if (!p.share_token || sent.includes(p.share_token + "/")) continue;
+    const url = `${SITE}${propPath(p)}${conv.client_id ? "?c=" + conv.client_id : ""}`;
     const text = `${ptitleBg(p)}${p.price ? " · €" + Number(p.price).toLocaleString("bg-BG").replace(/\u202f|\u00a0/g, " ") + (p.deal === "Наем" ? "/мес." : "") : ""}\n${url}`;
     await deliver(conv, text);
     await db.from("messages").insert({ conversation_id: conv.id, owner_id: conv.owner_id, role: "ai", text });

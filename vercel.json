@@ -372,9 +372,43 @@
       "source": "/demo/ru/",
       "destination": "/app/?demo&lang=ru",
       "permanent": false
+    },
+    {
+      "source": "/s/:t",
+      "destination": "/podborka/:t/",
+      "permanent": true
+    },
+    {
+      "source": "/s/:t/",
+      "destination": "/podborka/:t/",
+      "permanent": true
     }
   ],
   "rewrites": [
+    {
+      "source": "/imot/:city/:k",
+      "destination": "/api/p?k=:k&city=:city"
+    },
+    {
+      "source": "/imot/:city/:k/",
+      "destination": "/api/p?k=:k&city=:city"
+    },
+    {
+      "source": "/:lp(ru|en)/imot/:city/:k",
+      "destination": "/api/p?k=:k&city=:city&lp=:lp"
+    },
+    {
+      "source": "/:lp(ru|en)/imot/:city/:k/",
+      "destination": "/api/p?k=:k&city=:city&lp=:lp"
+    },
+    {
+      "source": "/podborka/:t",
+      "destination": "/api/p?s=:t"
+    },
+    {
+      "source": "/podborka/:t/",
+      "destination": "/api/p?s=:t"
+    },
     {
       "source": "/p/:t",
       "destination": "/api/p?t=:t"
@@ -390,14 +424,6 @@
     {
       "source": "/b/:t/",
       "destination": "/api/p?b=:t"
-    },
-    {
-      "source": "/s/:t",
-      "destination": "/api/p?s=:t"
-    },
-    {
-      "source": "/s/:t/",
-      "destination": "/api/p?s=:t"
     }
   ],
   "functions": {
