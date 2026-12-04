@@ -190,7 +190,9 @@ h2{font:700 24px var(--font-display);margin:34px 0 14px}
 <div id="app"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="/assets/slug.js?v=1"></script>
-<script src="/assets/og-flags.js?v=1"></script>
+<script src="/assets/og-flags.js?v=2"></script>
+<script>window.OGLEDKO_GMAPS_KEY='AIzaSyBtt3IKjf76uqz1I6jAdjlyX67mevh9Doo';</script>
+<script src="/assets/gmap.js?v=1"></script>
 <script>
 // Огледко: portal for buyers and tenants on the main page ogledko.app (/ru/, /en/ are the same page with a fixed language). Data: public listings brokers put on the portal (function telegram ?portal=1).
 // Rада turns a request in plain words into filters (act portal_ask). A property opens the live page /p/<token>/?src=portal,
@@ -330,8 +332,28 @@ function card(p,s){const tot=total(p),b=p.b||{};
  ${fx.length?`<div class="fx">${fx.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
  <div class="ft"><span class="bk"><i style="${b.photo?`background-image:url('${esc(b.photo)}')`:''}">${b.photo?'':esc(ini)}</i><span>${esc(b.owner?b.name+' · '+({bg:'от собственика',ru:'от собственника',en:'direct from owner'}[lg]||'от собственика'):[b.name,b.agency].filter(Boolean).join(' · '))}</span></span>${Object.keys(S.f).length?`<span class="match">${esc(t('fit')(s))}</span>`:''}</div></div></a>`}
 
-function drawMap(){const el=document.getElementById('map');if(!el||!window.L)return;
- if(map){map.remove();map=null}
+// Google Maps with price pins (the key is restricted to ogledko.app and Vercel previews); OpenStreetMap if Google fails
+let gSeq=0;
+const openProp=p=>{if(p.t!=='demo')location.href=OG_SLUG.prop(p,lg==='bg'?'':lg)+(lg==='bg'?'?l=bg&':'?')+'src=portal'};
+async function drawGMap(el,pts){const my=++gSeq;await OGMAP.load();if(window.OGMAP_FAILED)throw new Error('auth');
+ const {Map}=await google.maps.importLibrary('maps');if(my!==gSeq||!el.isConnected)return;
+ el.innerHTML='';
+ const m=new Map(el,{center:{lat:42.7,lng:25.3},zoom:7,gestureHandling:'greedy',streetViewControl:false,clickableIcons:false,fullscreenControl:true,
+  mapTypeControl:true,mapTypeControlOptions:{mapTypeIds:['roadmap','hybrid'],position:google.maps.ControlPosition.TOP_LEFT}});
+ class Pin extends google.maps.OverlayView{constructor(p){super();this.p=p}
+  onAdd(){const d=document.createElement('span');d.className='pin'+(hot===this.p.t?' on':'');d.dataset.pin=this.p.t;d.textContent=this.p.price?kEur(this.p.price):'•';d.style.position='absolute';d.style.cursor='pointer';
+   d.addEventListener('click',e=>{e.stopPropagation();openProp(this.p)});this.d=d;this.getPanes().overlayMouseTarget.appendChild(d)}
+  draw(){const q=this.getProjection().fromLatLngToDivPixel(new google.maps.LatLng(this.p.loc.lat,this.p.loc.lng));if(q){this.d.style.left=q.x+'px';this.d.style.top=q.y+'px'}}
+  onRemove(){this.d&&this.d.remove()}}
+ const b=new google.maps.LatLngBounds();for(const p of pts){new Pin(p).setMap(m);b.extend(p.loc)}
+ if(pts.length){m.fitBounds(b,48);google.maps.event.addListenerOnce(m,'idle',()=>{if(m.getZoom()>14)m.setZoom(14)})}
+ await new Promise(r=>setTimeout(r,400));if(window.OGMAP_FAILED)throw new Error('auth')}
+function drawMap(){const el=document.getElementById('map');if(!el)return;
+ const pts=results().map(x=>x.p).filter(p=>p.loc);
+ if(window.OGMAP&&OGMAP.ok()){drawGMap(el,pts).catch(()=>{if(el.isConnected)drawLMap(el)});return}
+ drawLMap(el)}
+function drawLMap(el){if(!window.L)return;
+ if(map){map.remove();map=null}el.innerHTML='';
  map=L.map(el,{scrollWheelZoom:true,zoomControl:true});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
  const pts=results().map(x=>x.p).filter(p=>p.loc);const ll=[];
  for(const p of pts){const m=L.marker([p.loc.lat,p.loc.lng],{icon:L.divIcon({className:'',html:`<span class="pin ${hot===p.t?'on':''}" data-pin="${esc(p.t)}">${p.price?esc(kEur(p.price)):'•'}</span>`,iconSize:[0,0]})}).addTo(map);m.on('click',()=>{if(p.t!=='demo')location.href=OG_SLUG.prop(p,lg==='bg'?'':lg)+(lg==='bg'?'?l=bg&':'?')+'src=portal'});ll.push([p.loc.lat,p.loc.lng])}
