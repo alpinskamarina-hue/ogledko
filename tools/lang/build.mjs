@@ -76,9 +76,15 @@ const PT = {
   ru: ['Огледко — недвижимость в Болгарии: поиск жилья словами, цена с расходами', 'Опишите, какое жильё ищете в Болгарии: Рада подберёт объекты брокеров, покажет итоговую цену с налогом и нотариусом, район и время для показа. На русском, английском и болгарском.'],
   en: ['Ogledko — property in Bulgaria: search in plain words, price with all costs', 'Describe the home you want in Bulgaria: Rada finds listings from local brokers and shows the total price with tax and notary, the area and free viewing times. In English, Russian and Bulgarian.'],
 };
-const portal = readFileSync(join(ROOT, 'index.html'), 'utf8');
+// FAQ портала (assets/portal-faq.js) → FAQPage JSON-LD в <head>: болгарский пишется в сам index.html, ru/en — в копии
+await import(new URL('../../assets/portal-faq.js', import.meta.url));
+const FAQ_RE = /<script type="application\/ld\+json" id="faqld">[\s\S]*?<\/script>/;
+const faqLd = lang => `<script type="application/ld+json" id="faqld">${globalThis.OG_FAQ_LD(lang)}</script>`;
+let portal = readFileSync(join(ROOT, 'index.html'), 'utf8');
+portal = FAQ_RE.test(portal) ? portal.replace(FAQ_RE, faqLd('bg')) : portal.replace('<!--lang-->', faqLd('bg') + '\n<!--lang-->');
+writeFileSync(join(ROOT, 'index.html'), portal);
 for (const lang of ['ru', 'en']) {
-  const html = portal.replace(/<html lang="bg">/, `<html lang="${lang}">`)
+  const html = portal.replace(FAQ_RE, faqLd(lang)).replace(/<html lang="bg">/, `<html lang="${lang}">`)
     .replace(/<title>[^<]*<\/title>/, `<title>${PT[lang][0]}</title>`)
     .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${PT[lang][1]}">`)
     .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${PT[lang][0]}">`)

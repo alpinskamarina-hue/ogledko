@@ -18,6 +18,7 @@
 <meta property="og:locale" content="en_GB">
 <meta property="og:image" content="https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-2.jpg">
 <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
+<script type="application/ld+json" id="faqld">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Can a foreigner buy property in Bulgaria?","acceptedAnswer":{"@type":"Answer","text":"Yes. Any foreigner can buy an apartment or a house in a building. EU citizens can also buy land. If you are not from the EU and want a house with a garden, you usually buy through a Bulgarian company (EOOD), which takes a few days to set up."}},{"@type":"Question","name":"How much does buying cost on top of the price?","acceptedAnswer":{"@type":"Answer","text":"Usually 3–4% of the price: local tax of 2–3% (depends on the municipality), notary fee up to about 1%, registration 0.1% and translation around €300. If the agent charges the buyer a commission, it is usually 2–3%. Ogledko shows the total price next to every home."}},{"@type":"Question","name":"Do I need to come to Bulgaria?","acceptedAnswer":{"@type":"Answer","text":"Not necessarily. The viewing can be by video, and a representative can sign for you with a notarised power of attorney (with an apostille if signed abroad)."}},{"@type":"Question","name":"What does the portal cost me?","acceptedAnswer":{"@type":"Answer","text":"Nothing. Search, Rada and requests are free for buyers and tenants. Agents who use Ogledko Pro pay for it."}},{"@type":"Question","name":"What are the yearly costs of a home?","acceptedAnswer":{"@type":"Answer","text":"Building tax and waste fee, together usually a few hundred euros a year. Resort complexes add a maintenance fee, often €8–15 per m² a year. Rada can work it out for a specific home."}},{"@type":"Question","name":"Does buying give me residence?","acceptedAnswer":{"@type":"Answer","text":"Buying a home alone does not give residence. The grounds are work, business, a pension or study. EU citizens only need to register."}}]}</script>
 <!--lang: собрано tools/lang/build.mjs из index.html, не править руками-->
 <script>window.OG_FORCE_LANG='en'</script>
 <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
@@ -183,6 +184,38 @@ h2{font:700 24px var(--font-display);margin:34px 0 14px}
 #rpan form .go{border:0;background:var(--brand);color:#fff;border-radius:12px;width:42px;height:42px;font-weight:800;flex:none}
 #rpan .rdots{display:inline-flex;gap:3px}#rpan .rdots i{width:6px;height:6px;border-radius:50%;background:var(--brand);opacity:.4;animation:rtp 1s infinite}#rpan .rdots i:nth-child(2){animation-delay:.15s}#rpan .rdots i:nth-child(3){animation-delay:.3s}
 @keyframes rtp{50%{opacity:1;transform:translateY(-2px)}}
+/* wave 1 */
+.trust{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:13.5px;font-weight:700;color:#efe7da}.trust span{display:inline-flex;align-items:center;gap:6px}.trust svg{width:16px;height:16px;color:#7fd6a0}
+.bens{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:-26px max(16px,calc((100vw - 1240px)/2)) 0;position:relative;z-index:2;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh-2,0 10px 30px -12px rgba(0,0,0,.25))}
+.bens>div{padding:16px 18px;border-left:1px solid var(--line)}.bens>div:first-child{border-left:0}
+.bens i{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--brand-soft,#fbe7ea);color:var(--brand-strong,var(--brand));font:800 15px var(--font-text);font-style:normal;margin-bottom:6px}
+.bens i svg{width:19px;height:19px}.bens b{display:block;font-size:15px}.bens span{font-size:13px;color:var(--mute)}
+.city small.g{display:block;margin-top:4px;font-size:12px;opacity:.92;font-weight:600}
+.csrc{font-size:12px;color:var(--mute);margin:8px 0 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:34px;align-items:start}
+.req.home{margin:0}.req textarea{width:100%;border:1.5px solid var(--line-strong,var(--line));border-radius:12px;padding:11px 14px;font:500 15px var(--font-text);margin-bottom:8px;background:var(--surface-2,var(--surface));color:var(--ink);resize:vertical}
+.calc{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px}
+.calc h4{font:700 19px var(--font-display);margin:0 0 6px}.calc>p{margin:0 0 12px;color:var(--mute);font-size:14.5px}
+.calc .cp{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--mute)}
+.calc .cp input{border:1.5px solid var(--line-strong,var(--line));border-radius:12px;padding:11px 14px;font:700 18px var(--font-text);background:var(--surface-2,var(--surface));color:var(--ink)}
+.calc input[type=range]{width:100%;margin:12px 0 6px;accent-color:var(--brand)}
+.calc .cc{display:flex;gap:8px;align-items:center;font-size:13.5px;margin-bottom:10px}
+.calc .cr{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14.5px}.calc .cr span{color:var(--mute)}
+.calc .cr.tot{border:0;font-size:17px}.calc .cr.tot span{color:var(--ink);font-weight:800}.calc .cr.tot b{font:700 20px var(--font-display);color:var(--brand-strong,var(--brand))}
+.calc .go{width:100%;border:0;background:var(--brand);color:#fff;border-radius:12px;padding:13px;font-weight:800;font-size:15px;margin-top:10px}
+.calc .small{font-size:12.5px;color:var(--mute);margin-top:8px}
+.faq{display:grid;gap:8px;max-width:860px}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.faq summary{font-weight:800;cursor:pointer;font-size:15.5px;list-style:none;display:flex;justify-content:space-between;gap:12px}.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--brand);font-size:20px;line-height:1}.faq details[open] summary::after{content:"–"}
+.faq p{margin:8px 0 2px;color:var(--ink-700,var(--ink));font-size:14.5px}
+#rpan form.rcf{display:block;margin-top:10px;border-top:1px solid rgba(0,0,0,.08);padding:10px 0 0}.rcf p{font-weight:700}
+.rcf input{display:block;width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;font:500 14px var(--font-text);margin-bottom:6px;background:var(--surface);color:var(--ink)}
+.rcf .chn{margin-bottom:6px}.rcf .chn button{padding:5px 9px;font-size:12.5px}
+#rpan form.rcf .go{width:100%;height:auto;border:0;background:var(--brand);color:#fff;border-radius:10px;padding:10px;font-weight:800}.rcf .go:disabled{opacity:.6}
+.rcf .small{font-size:11.5px;color:var(--mute);margin-top:6px}.rcf .err{color:var(--brand-strong,var(--brand));font-size:12.5px;font-weight:700;margin-bottom:6px}
+.rqd{margin-top:8px;background:var(--ok-soft);color:var(--ok);border-radius:10px;padding:8px 10px;font-weight:700}
+@media (max-width:860px){.bens{grid-template-columns:1fr 1fr;margin:-18px 12px 0}.bens>div:nth-child(3){border-left:0}.bens>div:nth-child(n+3){border-top:1px solid var(--line)}.duo{grid-template-columns:1fr}.trust{gap:8px 14px;font-size:12.5px}}
 @media (max-width:860px){#rpan{width:100%;border-left:0}#rfab{right:12px;bottom:12px;padding:4px}#rfab>span:not(.rav){display:none}#rfab .rav{width:54px;height:54px}}
 </style>
 </head>
@@ -191,6 +224,8 @@ h2{font:700 24px var(--font-display);margin:34px 0 14px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="/assets/slug.js?v=1"></script>
 <script src="/assets/og-flags.js?v=2"></script>
+<script src="/assets/portal-faq.js?v=1"></script>
+<script src="/assets/og-icons.js?v=1"></script>
 <script>window.OGLEDKO_GMAPS_KEY='AIzaSyBtt3IKjf76uqz1I6jAdjlyX67mevh9Doo';</script>
 <script src="/assets/gmap.js?v=1"></script>
 <script>
@@ -213,6 +248,19 @@ Object.assign(T.ru,{mSearch:'Искать жильё',mAsk:'Спросить Р�
 Object.assign(T.en,{mSearch:'Find a home',mAsk:'Ask Rada',hi:'Hi, I am **Rada**. Describe in your own words what you are looking for, and I will pick homes and add up the price with all costs.',hiAsk:'Ask me anything about buying or renting in Bulgaria: costs, documents, whether a foreigner can buy.',phAsk:'For example: what are the costs when buying?',askGo:'Ask',sugAsk:['Can a foreigner buy?','What are the costs?','How does a purchase work?'],mic:'Speak',
  radaSays:'Rada: ',wSea:n=>`${n} min walk to the sea`,wCheap:x=>`${x} under budget`,wRooms:'more rooms',
  cFab:'Ask Rada',cFabS:'answers in seconds',cOn:'online · EN / RU / BG',cHi:'Hi! I am Rada. I help you find a home in Bulgaria and answer questions about buying, renting and documents. What are you looking for?',cPh:'Ask Rada…',cTopics:['Show me homes','Can a foreigner buy?','What are the costs?'],cShow:n=>`Show all (${n}) on the map`,cReq:'Ask agents to send options',cErr:'I could not answer. Please try again in a moment.'});
+// wave 1: benefits, request on the home page, city guide, cost calculator, FAQ, chat contact form
+Object.assign(T.bg,{bens:[['Цена с всички разходи','данък, нотариус и превод вече са сметнати'],['Имоти от брокери и собственици','със снимки, квартал и часове за оглед'],['Оглед по видео','ако още сте в чужбина'],['Безплатно за вас','без регистрация и скрити такси']],trust:'Безплатно · Без регистрация · Отговаряме на български, руски и английски',
+ pickT:'Ще подберем за вас',pickS:'Опишете какво търсите. Рада ще изпрати запитването до трима брокери и те ще ви пратят варианти в удобен месинджър.',pickQ:'Например: двустаен във Варна до €100 000, до 15 мин от морето',
+ cityM2:x=>`≈ ${x}/м²`,cityAir:(a,k)=>`летище ${a} ${k} км`,citySea:'море в града',cityReq:'подбор по запитване',citySrc:'Цените на м² са пазарен ориентир (imotitrend.com, apartamenti.bg, 2026), а не цена на конкретен имот.',
+ calcT:'Колко струва покупката',calcS:'Въведете цената и ще сметнем разходите над нея.',calcP:'Цена на имота, €',calcTax:'Местен данък ~2,5%',calcNot:'Нотариус и вписване ~1%',calcTr:'Превод и документи',calcCom:'Комисиона на брокера 3%',calcComL:'брокерът взима комисиона от купувача',calcTot:'Общо',calcGo:x=>`Подбери имоти до ${x}`,calcNote:'Ориентир. Точната сума казва нотариусът.',faqT:'Често задавани въпроси',cForm:'Оставете контакт и брокерите ще ви пратят варианти.'});
+Object.assign(T.ru,{bens:[['Цена со всеми расходами','налог, нотариус и перевод уже посчитаны'],['Объекты от брокеров и собственников','с фото, районом и временем показа'],['Показ по видео','если вы ещё за границей'],['Бесплатно для вас','без регистрации и скрытых платежей']],trust:'Бесплатно · Без регистрации · Отвечаем на русском, болгарском и английском',
+ pickT:'Подберём под вас',pickS:'Опишите, что ищете. Рада передаст запрос трём брокерам, и они пришлют варианты в удобный мессенджер.',pickQ:'Например: двушка в Варне до €100 000, до моря 15 минут',
+ cityM2:x=>`≈ ${x}/м²`,cityAir:(a,k)=>`аэропорт ${a} ${k} км`,citySea:'море в городе',cityReq:'подбор по запросу',citySrc:'Цены за м² — ориентир по рынку (imotitrend.com, apartamenti.bg, 2026), а не цена конкретного объекта.',
+ calcT:'Сколько стоит купить',calcS:'Введите цену, и мы посчитаем расходы сверх неё.',calcP:'Цена объекта, €',calcTax:'Местный налог ~2,5%',calcNot:'Нотариус и регистрация ~1%',calcTr:'Перевод и документы',calcCom:'Комиссия брокера 3%',calcComL:'брокер берёт комиссию с покупателя',calcTot:'Итого',calcGo:x=>`Подобрать объекты до ${x}`,calcNote:'Ориентир. Точную сумму назовёт нотариус.',faqT:'Частые вопросы',cForm:'Оставьте контакт, и брокеры пришлют варианты.'});
+Object.assign(T.en,{bens:[['Price with all costs','tax, notary and translation already added'],['Homes from agents and owners','with photos, area and viewing times'],['Video viewings','if you are still abroad'],['Free for you','no sign-up, no hidden fees']],trust:'Free · No sign-up · We answer in English, Russian and Bulgarian',
+ pickT:'We will find it for you',pickS:'Describe what you are looking for. Rada will pass your request to three agents and they will send options to your messenger.',pickQ:'For example: 2-bed in Varna up to €100,000, 15 min to the sea',
+ cityM2:x=>`≈ ${x}/m²`,cityAir:(a,k)=>`${a} airport ${k} km`,citySea:'sea in town',cityReq:'search on request',citySrc:'Prices per m² are a market guide (imotitrend.com, apartamenti.bg, 2026), not the price of a specific home.',
+ calcT:'What buying costs',calcS:'Enter the price and we will add up the costs on top.',calcP:'Property price, €',calcTax:'Local tax ~2.5%',calcNot:'Notary and registration ~1%',calcTr:'Translation and documents',calcCom:'Agent commission 3%',calcComL:'the agent charges the buyer a commission',calcTot:'Total',calcGo:x=>`Find homes up to ${x}`,calcNote:'A guide. The notary gives the exact amount.',faqT:'Frequently asked questions',cForm:'Leave a contact and agents will send you options.'});
 function pl(n,a,b,c){const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c}
 const CITY={ 'Варна':{ru:'Варна',en:'Varna'},'Бургас':{ru:'Бургас',en:'Burgas'},'София':{ru:'София',en:'Sofia'},'Пловдив':{ru:'Пловдив',en:'Plovdiv'},'Созопол':{ru:'Созопол',en:'Sozopol'},'Несебър':{ru:'Несебр',en:'Nessebar'},'Банско':{ru:'Банско',en:'Bansko'},'Балчик':{ru:'Балчик',en:'Balchik'},'Поморие':{ru:'Поморие',en:'Pomorie'},'Слънчев бряг':{ru:'Солнечный Берег',en:'Sunny Beach'},'Свети Влас':{ru:'Святой Влас',en:'Sveti Vlas'},'Царево':{ru:'Царево',en:'Tsarevo'},'Приморско':{ru:'Приморско',en:'Primorsko'},'Обзор':{ru:'Обзор',en:'Obzor'},'Каварна':{ru:'Каварна',en:'Kavarna'}};
 const TYPE={ru:{'Апартамент':'Квартира','Къща':'Дом','Мезонет':'Мезонет','Студио':'Студия','Парцел':'Участок','Офис':'Офис','Магазин':'Магазин','Гараж':'Гараж'},en:{'Апартамент':'Apartment','Къща':'House','Мезонет':'Maisonette','Студио':'Studio','Парцел':'Plot','Офис':'Office','Магазин':'Shop','Гараж':'Garage'}};
@@ -232,7 +280,7 @@ if(!T[lg]){lg='bg';try{const l=navigator.languages&&navigator.languages.length?n
 const t=k=>T[lg][k];
 let vis=ls.get('og-v');if(!vis){vis=Math.random().toString(36).slice(2,12);ls.set('og-v',vis)}
 const S=Object.assign({view:'home',mode:'search',deal:'Продажба',q:'',f:{},sort:'fit',ai:null,busy:false,fopen:false},ss.get('og-portal-s')||{});
-const RQ={ch:'whatsapp',name:'',contact:'',busy:false,done:false,err:''};
+const RQ={ch:'whatsapp',name:'',contact:'',q:'',busy:false,done:false,err:''};
 let ALL=null,map=null,layer=null,hot=null;
 const save=()=>ss.set('og-portal-s',{view:S.view,mode:S.mode,deal:S.deal,q:S.q,f:S.f,sort:S.sort,ai:S.ai});
 const cityName=c=>lg==='bg'?c:(CITY[c]&&CITY[c][lg])||c;
@@ -251,18 +299,38 @@ function cities(){const m=new Map();for(const p of ALL||[]){if(p.deal!==S.deal||
 function home(){
  const heroPh='https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-2.jpg';
  const cs=cities();
- return hdr()+`<div class="beta">${esc(t('beta'))}</div><div class="hero" style="background-image:url('${esc(heroPh)}')">
+ return hdr()+`<div class="hero" style="background-image:url('${esc(heroPh)}')">
  <span class="tag">${esc(t('tag'))}</span><h1>${esc(t('h1'))}</h1><p>${esc(t('sub'))}</p>
  <div class="seg">${[['Продажба','buy'],['Наем','rent']].map(([d,k])=>`<button data-deal="${d}" class="${S.deal===d?'on':''}">${esc(t(k))}</button>`).join('')}</div>
  <div class="rbox"><div class="rtabs">${[['search','mSearch'],['ask','mAsk']].map(([m,k])=>`<button type="button" data-mode="${m}" class="${S.mode===m?'on':''}">${esc(t(k))}</button>`).join('')}</div>
  <div class="rsay">${rav(1)}<div class="rbub">${rich(S.mode==='ask'?t('hiAsk'):t('hi'))}</div></div>
  <form class="ask" id="askf"><input id="q" autocomplete="off" placeholder="${esc(S.mode==='ask'?t('phAsk'):t('ph'))}" value="${S.mode==='ask'?'':esc(S.q)}">${micBtn('q')}<button ${S.busy?'disabled':''}>${esc(S.busy?t('think'):S.mode==='ask'?t('askGo'):t('go'))}</button></form>
- <div class="sug">${(S.mode==='ask'?t('sugAsk'):t('sug')).map(x=>`<button data-sug="${esc(x)}">${esc(x)}</button>`).join('')}</div></div></div>
- <div class="wrap"><h2>${esc(t('cities'))}</h2><div class="cities">${cs.concat(DEF_CITIES.filter(c=>!cs.some(x=>x[0]===c)).map(c=>[c,{n:0,ph:null}])).map(([c,v],i)=>`<button class="city" data-city="${esc(c)}" style="background-image:url('${esc(v.ph||PH+((i%4)+1)+'.jpg')}')"><div><b>${esc(cityName(c))}</b><small class="${v.n?'':'s'}">${esc(v.n?t('n')(v.n):t('soonC'))}</small></div></button>`).join('')}</div>
+ <div class="sug">${(S.mode==='ask'?t('sugAsk'):t('sug')).map(x=>`<button data-sug="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>
+ <div class="trust">${t('trust').split(' · ').map(x=>`<span>${OK_SVG}${esc(x)}</span>`).join('')}</div></div>
+ <div class="bens">${t('bens').map(([b,x],i)=>`<div><i>${BEN_ICO[i]}</i><b>${esc(b)}</b><span>${esc(x)}</span></div>`).join('')}</div>
+ <div class="wrap"><h2>${esc(t('cities'))}</h2><div class="cities">${cs.concat(DEF_CITIES.filter(c=>!cs.some(x=>x[0]===c)).map(c=>[c,{n:0,ph:null}])).map(([c,v],i)=>`<button class="city" data-city="${esc(c)}" style="background-image:url('${esc(v.ph||PH+((i%4)+1)+'.jpg')}')"><div><b>${esc(cityName(c))}</b><small class="${v.n?'':'s'}">${esc(v.n?t('n')(v.n):t('cityReq'))}</small>${cityGuide(c)}</div></button>`).join('')}</div><p class="csrc">${esc(t('citySrc'))}</p>
+ <div class="duo">${reqForm(0,1)}${calcBox()}</div>
  <h2 id="kak">${esc(t('how'))}</h2><div class="how">${t('howS').map(([b,x],i)=>`<div><i>${i+1}</i><b>${esc(b)}</b><span>${esc(x)}</span></div>`).join('')}</div>
+ <h2 id="faq">${esc(t('faqT'))}</h2><div class="faq">${(OG_PFAQ[lg]||[]).map(([q,a],i)=>`<details ${i?'':'open'}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
  <div class="who"><div><span class="tag">Огледко Pro</span><b>${esc(t('wB'))}</b><p>${esc(t('wBs'))}</p><a href="/pro/${lg==='bg'?'':lg+'/'}">${esc(t('wBa'))}</a></div><div class="o"><span class="tag w">Owner</span><b>${esc(t('wO'))}</b><p>${esc(t('wOs'))}</p><a href="/owner/${lg==='bg'?'':'?lang='+lg}">${esc(t('wOa'))}</a></div></div></div>
  ${foot()}`}
 const DEF_CITIES=['Варна','Бургас','Слънчев бряг','София'];
+const OK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+const BEN_ICO=['coin','obj','camera','check'].map(k=>window.OGI?OGI.svg(k):'');
+function cityGuide(c){const g=(window.OG_PCITY||{})[c];if(!g)return '';return `<small class="g">${esc(t('cityM2')(eur(g.m2)))} · ${esc(g.sea?t('citySea'):t('cityAir')(cityName(g.air[0]),g.air[1]))}${g.sea?' · '+esc(t('cityAir')(cityName(g.air[0]),g.air[1])):''}</small>`}
+// cost calculator: same rule as total() on the cards, plus an optional buyer commission
+const CALC={p:100000,com:false};
+function calcSum(){const p=CALC.p||0,tax=p*.025,not=p?Math.max(600,p*.01):0,tr=p?300:0,com=CALC.com?p*.03:0;return {tax,not,tr,com,tot:p+tax+not+tr+com}}
+function calcRows(){const c=calcSum();return [[t('calcTax'),c.tax],[t('calcNot'),c.not],[t('calcTr'),c.tr]].concat(CALC.com?[[t('calcCom'),c.com]]:[]).map(([l,v])=>`<div class="cr"><span>${esc(l)}</span><b>${eur(v)}</b></div>`).join('')+`<div class="cr tot"><span>${esc(t('calcTot'))}</span><b>${eur(c.tot)}</b></div>`}
+function calcBox(){return `<div class="calc" id="calc"><h4>${esc(t('calcT'))}</h4><p>${esc(t('calcS'))}</p>
+ <label class="cp">${esc(t('calcP'))}<input id="cprice" inputmode="numeric" value="${CALC.p?Math.round(CALC.p).toLocaleString(LOC[lg]).replace(/ | /g,' '):''}"></label>
+ <input type="range" id="crange" min="30000" max="400000" step="5000" value="${Math.min(400000,Math.max(30000,CALC.p||0))}" aria-label="${esc(t('calcP'))}">
+ <label class="cc"><input type="checkbox" id="ccom" ${CALC.com?'checked':''}> ${esc(t('calcComL'))}</label>
+ <div id="crows">${calcRows()}</div><button class="go" data-cgo>${esc(t('calcGo')(eur(CALC.p||0)))}</button><div class="small">${esc(t('calcNote'))}</div></div>`}
+function calcUpd(){const r=document.getElementById('crows');if(r)r.innerHTML=calcRows();const g=document.querySelector('[data-cgo]');if(g)g.textContent=t('calcGo')(eur(CALC.p||0));tr('calc')}
+// visitor steps for the funnel in the admin panel (036_portal_events.sql): once per tab per step, random visitor id only, not in the demo
+function tr(ev,city){if(qs.has('demo'))return;try{const k='og-ev-'+ev;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(_){}
+ try{fetch(FN+'?pub=1',{method:'POST',keepalive:true,headers:{'content-type':'text/plain'},body:JSON.stringify({act:'portal_ev',ev,v:vis,lang:lg,city:city||S.f.city||null})}).catch(()=>{})}catch(_){}}
 function foot(){return `<div class="foot">${esc(t('foot'))} · <a href="/pro/${lg==='bg'?'':lg+'/'}">Огледко Pro</a><a href="/owner/">Огледко Owner</a><a href="/blog/">${esc(t('guide'))}</a></div>`}
 
 // how well a listing fits the filters: 100 minus penalties; listings that break a hard limit are dropped
@@ -310,20 +378,25 @@ function list(){
   <label>${esc(t('f_sea'))}<input data-f="sea_max" inputmode="numeric" value="${f.sea_max||''}"></label></div>
  ${r.length?r.map(({p,s})=>card(p,s)).join(''):''}${r.length<3?reqForm(r.length):''}
  </div><div class="mapbox"><div id="map"></div><span class="mapnote">${esc(t('mapn'))}</span></div></div>`}
-function reqForm(n){const c=S.f.city?cityName(S.f.city):'';
+function reqForm(n,home){const c=!home&&S.f.city?cityName(S.f.city):'';
  if(RQ.done)return `<div class="req done"><h4>${esc(t('rqOk'))}</h4></div>`;
- return `<form class="req" id="reqf"><h4>${esc(n?t('rqT2'):t('rqT'))}</h4><p>${esc((n?t('rqS2'):t('rqS'))(c))}</p>
+ return `<form class="req${home?' home':''}" id="reqf" data-home-req="${home?1:''}"><h4>${esc(home?t('pickT'):n?t('rqT2'):t('rqT'))}</h4><p>${esc(home?t('pickS'):(n?t('rqS2'):t('rqS'))(c))}</p>
+ ${home?`<textarea id="rqq" rows="2" placeholder="${esc(t('pickQ'))}">${esc(RQ.q||'')}</textarea>`:''}
  <input id="rqn" autocomplete="name" placeholder="${esc(t('rqName'))}" value="${esc(RQ.name)}">
  <div class="chn">${[['whatsapp','WhatsApp'],['telegram','Telegram'],['viber','Viber'],['email','Email']].map(([k,v])=>`<button type="button" data-ch="${k}" class="${RQ.ch===k?'on':''}">${v}</button>`).join('')}</div>
  <input id="rqc" ${RQ.ch==='email'?'type="email" autocomplete="email"':'inputmode="tel" autocomplete="tel"'} placeholder="${esc(t('rqPh')[RQ.ch])}" value="${esc(RQ.contact)}">
  ${RQ.err?`<div class="err">${esc(RQ.err)}</div>`:''}<button class="go" ${RQ.busy?'disabled':''}>${esc(RQ.busy?t('think'):t('rqGo'))}</button><div class="small">${esc(t('rqNote'))}</div></form>`}
-async function sendReq(){RQ.name=(document.getElementById('rqn')||{}).value?.trim()||'';RQ.contact=(document.getElementById('rqc')||{}).value?.trim()||'';
- if(!RQ.name||RQ.contact.length<3){RQ.err=t('rqErr');render();return}
- RQ.busy=true;RQ.err='';render();
- try{const r=await fetch(FN+'?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({act:'portal_request',name:RQ.name,channel:RQ.ch,contact:RQ.contact,deal:S.deal,f:S.f,q:S.q,summary:S.ai&&S.ai.summary||'',lang:lg,v:vis})});const j=await r.json();
-  if(j&&j.ok)RQ.done=true;else RQ.err=j&&j.error==='contact'?t('rqErrC'):j&&j.error==='fields'?t('rqErr'):t('rqBusy')}
+async function sendReq(src){const chat=src&&src.chat,home=!chat&&!!document.querySelector('#reqf[data-home-req="1"]');const re=()=>{render();chRender()};
+ const v=id=>(document.getElementById(id)||{}).value?.trim();
+ RQ.name=v(chat?'rcn':'rqn')||RQ.name.trim();RQ.contact=v(chat?'rcc':'rqc')||RQ.contact.trim();if(home)RQ.q=v('rqq')||'';
+ if(!RQ.name||RQ.contact.length<3){RQ.err=t('rqErr');re();return}
+ RQ.busy=true;RQ.err='';re();
+ const body=chat?{f:src.f||{},q:src.q||'',summary:src.summary||''}:home?{f:{},q:RQ.q,summary:''}:{f:S.f,q:S.q,summary:S.ai&&S.ai.summary||''};
+ if(body.f.deal){body.deal=body.f.deal;body.f={...body.f};delete body.f.deal}
+ try{const r=await fetch(FN+'?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({act:'portal_request',name:RQ.name,channel:RQ.ch,contact:RQ.contact,deal:body.deal||S.deal,f:body.f,q:body.q,summary:body.summary,lang:lg,v:vis})});const j=await r.json();
+  if(j&&j.ok){RQ.done=true;tr('req',body.f.city)}else RQ.err=j&&j.error==='contact'?t('rqErrC'):j&&j.error==='fields'?t('rqErr'):t('rqBusy')}
  catch(_){RQ.err=t('rqBusy')}
- RQ.busy=false;render()}
+ RQ.busy=false;re()}
 function card(p,s){const tot=total(p),b=p.b||{};
  const fx=[p.area?p.area+' '+t('m2'):'',p.floor?p.floor+' '+t('fl'):'',p.sea!=null?t('sea')(p.sea):'',p.furn==='Обзаведен'?t('furn'):''].filter(Boolean);
  const ini=(b.name||'?').split(/\s+/).map(x=>x[0]).slice(0,2).join('');
@@ -361,9 +434,9 @@ function drawLMap(el){if(!window.L)return;
 
 function render(){document.documentElement.lang=lg;if(S.view==='list')document.title=t('found')(results().length)+' · Огледко';else if(window.OG_TITLE0)document.title=OG_TITLE0;
  document.getElementById('app').innerHTML=S.view==='list'?list():home();
- if(S.view==='list')drawMap();save()}
+ if(S.view==='list'){drawMap();tr('list')}else tr('home');if(S.view==='list'&&document.getElementById('reqf'))tr('req_form');save()}
 
-async function ask(q){q=q.trim();if(!q||S.busy)return;S.busy=true;S.q=q;render();
+async function ask(q){q=q.trim();if(!q||S.busy)return;S.busy=true;S.q=q;tr('search');render();
  const cs=cities().map(x=>x[0]);
  try{const r=await fetch(FN+'?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({act:'portal_ask',q,lang:lg,v:vis,f:S.view==='list'?{deal:S.deal,...S.f}:{},cities:cs})});const j=await r.json();
   if(j&&!j.error){if(j.deal)S.deal=j.deal;const f={};for(const k of ['city','district','type','rooms_min','rooms_max','price_min','price_max','area_min','sea_max','furnished'])if(j[k]!=null&&j[k]!==''&&j[k]!==false)f[k]=j[k];if((j.features||[]).length)f.features=j.features;S.f=f;S.ai={summary:j.summary,question:j.question,opts:j.opts||[]};chPush({role:'user',text:q},{role:'assistant',text:[j.summary,j.question].filter(Boolean).join(' '),f:{deal:S.deal,...f}})}
@@ -381,6 +454,14 @@ function localParse(q){const s=q.toLowerCase(),f={};
  return f}
 
 document.addEventListener('submit',e=>{if(e.target.id==='askf'){e.preventDefault();const v=document.getElementById('q').value;if(S.view==='home'&&S.mode==='ask'){if(v.trim()){chOpen();chSend(v)}}else ask(v)}if(e.target.id==='reqf'){e.preventDefault();sendReq()}});
+document.addEventListener('input',e=>{const id=e.target.id;
+ if(id==='cprice'){CALC.p=+e.target.value.replace(/\D/g,'')||0;const r=document.getElementById('crange');if(r)r.value=Math.min(400000,Math.max(30000,CALC.p));calcUpd()}
+ if(id==='crange'){CALC.p=+e.target.value;const i=document.getElementById('cprice');if(i)i.value=CALC.p.toLocaleString(LOC[lg]).replace(/ | /g,' ');calcUpd()}
+ if(id==='ccom'){CALC.com=e.target.checked;calcUpd()}
+ if(id==='rqq')RQ.q=e.target.value;if(id==='rcn')RQ.name=e.target.value;if(id==='rcc')RQ.contact=e.target.value});
+document.addEventListener('change',e=>{if(e.target.id==='ccom'){CALC.com=e.target.checked;calcUpd()}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-cgo]')){S.deal='Продажба';S.f=CALC.p?{price_max:Math.round(CALC.p)}:{};S.ai=null;tr('search');S.view='list';render();scrollTo(0,0);return}
+ const a=e.target.closest('a.it,.rmini a');if(a&&a.dataset.t!=='demo')tr('open')});
 document.addEventListener('input',e=>{if(e.target.id==='rqn')RQ.name=e.target.value;if(e.target.id==='rqc')RQ.contact=e.target.value});
 document.addEventListener('click',e=>{const x=e.target.closest('[data-deal],[data-sug],[data-city],[data-rm],[data-flt],[data-home],[data-ch],[data-how],[data-mode],[data-opt]');if(!x)return;
  if(x.dataset.mode){S.mode=x.dataset.mode;render();document.getElementById('q')?.focus();return}
@@ -390,7 +471,7 @@ document.addEventListener('click',e=>{const x=e.target.closest('[data-deal],[dat
  if(x.dataset.home!==undefined){e.preventDefault();S.view='home';S.f={};S.ai=null;S.q='';render();return}
  if(x.dataset.deal){S.deal=x.dataset.deal;render();return}
  if(x.dataset.sug){if(S.view==='home'&&S.mode==='ask'){chOpen();chSend(x.dataset.sug)}else ask(x.dataset.sug);return}
- if(x.dataset.city){S.f={city:x.dataset.city};S.ai=null;S.view='list';render();scrollTo(0,0);return}
+ if(x.dataset.city){S.f={city:x.dataset.city};tr('search',x.dataset.city);S.ai=null;S.view='list';render();scrollTo(0,0);return}
  if(x.dataset.rm){const k=x.dataset.rm;if(k.startsWith('feat:'))S.f.features=(S.f.features||[]).filter(v=>v!==k.slice(5));else delete S.f[k];render();return}
  if(x.dataset.flt!==undefined){S.fopen=!S.fopen;render();return}});
 document.addEventListener('change',e=>{if(e.target.id==='lsel'){const l=e.target.value;document.cookie='og_lang='+l+';path=/;max-age=31536000;samesite=lax';try{localStorage.setItem('ogledko-lang',l)}catch(_){}S.ai=null;save();location.href=LANG_URL[l]+(qs.has('demo')?'?demo':'');return}
@@ -429,35 +510,41 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mic]');if(
  rec.onerror=()=>{b.classList.remove('rec');rec=null};try{rec.start()}catch(_){rec=null;b.classList.remove('rec')}});
 
 // chat state lives in the tab (sessionStorage); search turns are added to it, so Рада remembers both
-const CH=Object.assign({open:false,busy:false,msgs:[]},ss.get('og-portal-chat')||{});CH.busy=false;
+const CH=Object.assign({open:false,busy:false,msgs:[],fi:null},ss.get('og-portal-chat')||{});CH.busy=false;CH.fi=null;
 const chSave=()=>ss.set('og-portal-chat',{open:CH.open,msgs:CH.msgs.slice(-30)});
 function chPush(...m){CH.msgs.push(...m);chSave();chRender()}
 function chOpen(){CH.open=true;chSave();chRender();setTimeout(()=>document.getElementById('rin')?.focus(),50)}
 function chClose(){CH.open=false;chSave();chRender()}
 function chMatches(f){if(!f)return [];const ff={...f};const deal=ff.deal||S.deal;return (ALL||[]).map(p=>({p,s:score(p,{...ff,deal})})).filter(x=>x.s>=0).sort((a,b)=>b.s-a.s)}
+function chForm(){if(RQ.done)return `<div class="rqd">${esc(t('rqOk'))}</div>`;
+ return `<form class="rcf" id="rchreq"><p>${esc(t('cForm'))}</p><input id="rcn" autocomplete="name" placeholder="${esc(t('rqName'))}" value="${esc(RQ.name)}">
+ <div class="chn">${[['whatsapp','WhatsApp'],['telegram','Telegram'],['viber','Viber'],['email','Email']].map(([k,v])=>`<button type="button" data-cch="${k}" class="${RQ.ch===k?'on':''}">${v}</button>`).join('')}</div>
+ <input id="rcc" ${RQ.ch==='email'?'type="email" autocomplete="email"':'inputmode="tel" autocomplete="tel"'} placeholder="${esc(t('rqPh')[RQ.ch])}" value="${esc(RQ.contact)}">
+ ${RQ.err?`<div class="err">${esc(RQ.err)}</div>`:''}<button class="go" ${RQ.busy?'disabled':''}>${esc(RQ.busy?t('think'):t('rqGo'))}</button><div class="small">${esc(t('rqNote'))}</div></form>`}
 function chMsg(m,i){if(m.role==='user')return `<div class="me">${esc(m.text)}</div>`;
  let x='';
  if(m.f){const r=chMatches(m.f);
   if(r.length)x+=`<div class="rmini">${r.slice(0,4).map(({p})=>`<a href="${esc(OG_SLUG.prop(p,lg==='bg'?'':lg))}?${lg==='bg'?'l=bg&':''}src=portal" data-t="${esc(p.t)}"><i style="${p.photo?`background-image:url('${esc(p.photo)}')`:''}"></i><b>${esc(priceTxt(p))}</b><br>${esc(ttl(p))}</a>`).join('')}</div>`;
-  x+=`<div class="racts">${r.length?`<button data-cshow="${i}">${esc(t('cShow')(r.length))}</button>`:''}${r.length<3?`<button class="${r.length?'o':''}" data-creq="${i}">${esc(t('cReq'))}</button>`:''}</div>`}
- else if(m.req)x+=`<div class="racts"><button data-creq="${i}">${esc(t('cReq'))}</button></div>`;
+  x+=`<div class="racts">${r.length?`<button data-cshow="${i}">${esc(t('cShow')(r.length))}</button>`:''}${r.length<3&&CH.fi!==i?`<button class="${r.length?'o':''}" data-creq="${i}">${esc(t('cReq'))}</button>`:''}</div>`}
+ else if(m.req&&CH.fi!==i)x+=`<div class="racts"><button data-creq="${i}">${esc(t('cReq'))}</button></div>`;
+ if(CH.fi===i)x+=chForm();
  return `<div class="ra">${rav()}<div class="rbub">${rich(m.text)}${x}</div></div>`}
 function chRender(){let fab=document.getElementById('rfab'),pan=document.getElementById('rpan');
  if(!fab){document.body.insertAdjacentHTML('beforeend','<button id="rfab" type="button"></button><div id="rpan" role="dialog" aria-label="Рада"></div>');fab=document.getElementById('rfab');pan=document.getElementById('rpan')}
  fab.innerHTML=`${rav(1)}<span>${esc(t('cFab'))}<small>${esc(t('cFabS'))}</small></span>`;fab.style.display=CH.open?'none':'';
  pan.classList.toggle('on',CH.open);if(!CH.open){pan.innerHTML='';return}
  const last=CH.msgs[CH.msgs.length-1],opts=last&&last.role==='assistant'&&!CH.busy?(last.opts||[]):[];
- const keep=document.getElementById('rin')?.value||'';
+ const keep=document.getElementById('rin')?.value||'';const fsel=document.activeElement&&['rcn','rcc'].includes(document.activeElement.id)?document.activeElement.id:null;
  pan.innerHTML=`<div class="rh">${rav()}<div><b>Рада</b><small>● ${esc(t('cOn'))}</small></div><button class="rx" data-cx aria-label="×">×</button></div>
  <div class="rms" id="rms"><div class="ra">${rav()}<div class="rbub">${rich(t('cHi'))}</div></div>${CH.msgs.map(chMsg).join('')}
  ${CH.busy?`<div class="ra">${rav()}<div class="rbub"><span class="rdots"><i></i><i></i><i></i></span></div></div>`:''}
  ${!CH.msgs.length?`<div class="ropts">${t('cTopics').map(o=>`<button data-copt="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:opts.length?`<div class="ropts">${opts.slice(0,3).map(o=>`<button data-copt="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:''}</div>
  <form id="rchat"><input id="rin" autocomplete="off" placeholder="${esc(t('cPh'))}" value="${esc(keep)}">${micBtn('rin')}<button class="go" ${CH.busy?'disabled':''} aria-label="→">→</button></form>`;
- const ms=document.getElementById('rms');ms.scrollTop=ms.scrollHeight}
-async function chSend(q){q=String(q||'').trim();if(!q||CH.busy)return;CH.busy=true;CH.open=true;const inp=document.getElementById('rin');if(inp)inp.value='';chPush({role:'user',text:q});
+ const ms=document.getElementById('rms');if(fsel)document.getElementById(fsel)?.focus();else ms.scrollTop=ms.scrollHeight}
+async function chSend(q){q=String(q||'').trim();if(!q||CH.busy)return;CH.busy=true;tr('chat');CH.open=true;const inp=document.getElementById('rin');if(inp)inp.value='';chPush({role:'user',text:q});
  try{const r=await fetch(FN+'?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({act:'portal_chat',msgs:CH.msgs.slice(-12).map(m=>({role:m.role,text:m.text})),lang:lg,v:vis,f:{deal:S.deal,...S.f},cities:cities().map(x=>x[0])})});const j=await r.json();
   if(j&&!j.error){let f=null;if(j.search&&j.filters){f={};for(const k in j.filters)if(j.filters[k]!=null&&j.filters[k]!==''&&j.filters[k]!==false)f[k]=j.filters[k]}
-   CH.busy=false;chPush({role:'assistant',text:j.text||'',f,opts:j.opts||[],req:!!j.offer_request})}
+   CH.busy=false;if(j.offer_request)CH.fi=CH.msgs.length;chPush({role:'assistant',text:j.text||'',f,opts:j.opts||[],req:!!j.offer_request})}
   else{CH.busy=false;chPush({role:'assistant',text:t('cErr')})}}
  catch(_){CH.busy=false;chPush({role:'assistant',text:t('cErr')})}}
 function chApply(i){const m=CH.msgs[+i];if(!m)return null;const f={...(m.f||{})};if(f.deal){S.deal=f.deal;delete f.deal}S.f=f;S.ai={summary:m.text.split('\n')[0].slice(0,200),question:'',opts:[]};S.view='list';
@@ -467,8 +554,10 @@ document.addEventListener('click',e=>{const x=e.target.closest('#rfab,[data-cx],
  if(x.dataset.cx!==undefined){chClose();return}
  if(x.dataset.copt){chSend(x.dataset.copt);return}
  if(x.dataset.cshow){chApply(x.dataset.cshow);return}
- if(x.dataset.creq){const m=CH.msgs[+x.dataset.creq];if(m&&m.f)chApply(x.dataset.creq);else{S.view='list';if(innerWidth<=860)CH.open=false;chSave();render();chRender()}setTimeout(()=>{const r=document.getElementById('reqf');r&&r.scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('rqn')?.focus()},60)}});
-document.addEventListener('submit',e=>{if(e.target.id==='rchat'){e.preventDefault();chSend(document.getElementById('rin').value)}});
+ if(x.dataset.creq){CH.fi=+x.dataset.creq;RQ.err='';tr('req_form');chRender();setTimeout(()=>{const n=document.getElementById('rcn');n&&n.scrollIntoView({block:'center'});n?.focus()},40)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cch]');if(!b)return;RQ.ch=b.dataset.cch;RQ.err='';chRender();document.getElementById('rcc')?.focus()});
+document.addEventListener('submit',e=>{if(e.target.id==='rchat'){e.preventDefault();chSend(document.getElementById('rin').value)}
+ if(e.target.id==='rchreq'){e.preventDefault();const m=CH.msgs[CH.fi]||{};const u=CH.msgs.slice(0,CH.fi).reverse().find(x=>x.role==='user');sendReq({chat:1,f:m.f||{},q:u?u.text:'',summary:''})}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&CH.open)chClose()});
 
 // ?demo shows sample listings (for previews and for showing brokers how it will look); nothing is real

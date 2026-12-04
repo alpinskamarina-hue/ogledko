@@ -1842,9 +1842,16 @@ async function admRender(){const m=$('main');
  m.innerHTML=`<button class="back" data-t="me">${IC('back')}Профил</button><div class="bar"><h1 style="margin:6px 0 0">Админ панел</h1><button class="sec" data-admre>Обнови</button></div>
  ${ADM.err?`<div class="msg err">Грешка: ${esc(ADM.err)}</div>`:''}
  <div class="grid2" style="margin:14px 0">${[['Брокери',L.length],['Плащащи',pay],['На пробен период',trial],['Отговори на секретаря този месец',rep],['Разходи за ИИ този месец','$'+cost.toFixed(2)],['Средно на отговор',rep?'$'+(cost/rep).toFixed(4):'—']].map(([l,v])=>`<div class="card" style="margin:0"><div class="s">${l}</div><b style="font:700 22px 'Space Grotesk'">${v}</b></div>`).join('')}</div>
+ <div class="card" id="adm_fun"><div class="s">Портал за 30 дни: зареждане…</div></div>
  <input id="adm_q" placeholder="Търсене по име, имейл, агенция или град" value="${esc(ADM.q)}" style="margin-bottom:12px">
  <div id="adm_rows">${admRows()}</div>`;
- $('adm_q').oninput=e=>{ADM.q=e.target.value;$('adm_rows').innerHTML=admRows()}}
+ $('adm_q').oninput=e=>{ADM.q=e.target.value;$('adm_rows').innerHTML=admRows()};admFunnel()}
+// Портал: воронка посетителей (036_portal_events.sql) — разные посетители на каждом шаге
+async function admFunnel(){const el=$('adm_fun');if(!el)return;const {data,error}=await sb.rpc('admin_portal_funnel',{days:30});if(!$('adm_fun'))return;
+ if(error){el.innerHTML=`<div class="s">Портал: няма данни (${esc(error.message)})</div>`;return}
+ const m=Object.fromEntries((data||[]).map(r=>[r.ev,Number(r.visitors)]));const top=m.home||0;
+ const st=[['home','Отвориха портала'],['search','Търсиха'],['chat','Писаха на Рада'],['calc','Смятаха разходи'],['list','Видяха резултати'],['open','Отвориха имот'],['req_form','Видяха формата'],['req','Оставиха заявка']];
+ el.innerHTML=`<div class="row"><span class="t">Портал: стъпки на посетителите за 30 дни</span></div>`+st.map(([k,l])=>{const n=m[k]||0,pc=top?Math.round(n*100/top):0;return `<div class="s" style="display:flex;gap:10px;align-items:center;margin-top:6px"><span style="width:150px">${l}</span><span style="flex:1;height:8px;border-radius:4px;background:var(--line)"><i style="display:block;height:8px;border-radius:4px;background:var(--brand);width:${Math.min(100,pc)}%"></i></span><b style="width:70px;text-align:right">${n}${top&&k!=='home'?' · '+pc+'%':''}</b></div>`}).join('')}
 document.addEventListener('click',async e=>{const t=e.target;let b;
  if(t.closest('[data-admre]')){ADM.list=null;admRender();return}
  if(b=t.closest('[data-admsave]')){const id=b.dataset.admsave,plan=document.querySelector(`[data-admplan="${id}"]`).value,d=document.querySelector(`[data-admuntil="${id}"]`).value;

@@ -1294,6 +1294,7 @@ async function webChat(p: any, b: any) {
 
 // ---- Рада / Радо on the landing page: answers future customers (brokers) about Огледко. No access to any account data. ----
 const G_LIMIT = new Map<string, number[]>();
+const PORTAL_EV = ["home", "search", "chat", "calc", "list", "open", "req_form", "req"];
 function guideAllowed(key: string, perHour: number) {
   const now = Date.now(), arr = (G_LIMIT.get(key) ?? []).filter((t) => now - t < 36e5);
   if (arr.length >= perHour) { G_LIMIT.set(key, arr); return false; }
@@ -1431,6 +1432,14 @@ async function pubPost(req: Request) {
   if (b.act === "portal_ask") return json(await portalAsk(b, req));
   if (b.act === "portal_chat") return json(await portalChat(b, req));
   if (b.act === "portal_request") return json(await portalRequest(b, req));
+  if (b.act === "portal_ev") { // portal funnel: one row per visitor step (036_portal_events.sql); no personal data, only the random visitor id
+    const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
+    const v = String(b.v ?? "").replace(/[^a-z0-9]/gi, "").slice(0, 20);
+    const ev = String(b.ev ?? "");
+    if (!v || !PORTAL_EV.includes(ev) || !guideAllowed("pev:" + ip, 300) || !guideAllowed("pevv:" + v, 60) || !guideAllowed("pevall", 20000)) return json({ ok: false });
+    await db.from("portal_events").insert({ v, ev, lang: ["bg", "ru", "en"].includes(b.lang) ? b.lang : null, city: typeof b.city === "string" ? b.city.slice(0, 60) : null });
+    return json({ ok: true });
+  }
   if (b.act === "demo_helper") { // Рада/Радо inside the public demo cabinet (sample data comes from the browser)
     const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
     const v = String(b.v ?? "").slice(0, 40);
