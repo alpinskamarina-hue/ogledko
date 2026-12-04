@@ -8,11 +8,12 @@ import { join } from 'node:path';
 import { G } from './content.mjs';
 import { cover, COVER_CSS } from './covers.mjs';
 const V = process.env.COVER || 'sea';
-// COVER_IMG — фото обложки (jpg); встраивается в PDF как data URI.
-const IMG = process.env.COVER_IMG ? 'data:image/jpeg;base64,' + readFileSync(process.env.COVER_IMG).toString('base64') : '';
 const EXTRA = { bg: { brand: 'Огледко', year4: 'Издание 2026', sea: 'Черно море', cities: ['Варна', 'Бургас', 'Несебър', 'Созопол'] }, ru: { brand: 'Огледко', year4: 'Издание 2026', sea: 'Чёрное море', cities: ['Варна', 'Бургас', 'Несебр', 'Созополь'] }, en: { brand: 'Ogledko', year4: '2026 edition', sea: 'Black Sea', cities: ['Varna', 'Burgas', 'Nesebar', 'Sozopol'] } };
 
 const ROOT = process.cwd();
+// Обложка: фото tools/guide/cover-beach.jpg (пляж и флаг, сгенерировано ИИ). COVER_IMG= (пусто) — рисованная сцена COVER=sea|flag|map.
+const IMG_FILE = process.env.COVER_IMG ?? join(ROOT, 'tools/guide/cover-beach.jpg');
+const IMG = IMG_FILE ? 'data:image/jpeg;base64,' + readFileSync(IMG_FILE).toString('base64') : '';
 const fonts = process.argv[2] ? readFileSync(process.argv[2], 'utf8') : '';
 const logo = readFileSync(join(ROOT, 'assets/icons/icon.svg'), 'utf8');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

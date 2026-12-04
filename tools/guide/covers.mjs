@@ -73,7 +73,8 @@ export const COVER_CSS = `
 .cover .site{position:absolute;left:16mm;bottom:10mm;font:700 10pt Manrope,sans-serif;color:#fff;background:rgba(20,17,13,.55);border-radius:2mm;padding:1.5mm 3.5mm}
 .cover.map .site{background:#1c1712}
 .cover img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cover .shade{position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.88) 0,rgba(255,255,255,.72) 30%,rgba(255,255,255,0) 52%)}
+.cover .shade{position:absolute;left:0;right:0;top:0;height:52%;background:linear-gradient(to right,rgba(255,249,242,.78) 0,rgba(255,249,242,.55) 50%,rgba(255,249,242,0) 66%);-webkit-mask-image:linear-gradient(#000 65%,transparent)}
+.cover.photo h1{max-width:128mm}.cover.photo .intro{max-width:118mm}
 .cover.photo .intro{color:#2b241e}`;
 
 export function cover(g, logo, v, esc, img) {
