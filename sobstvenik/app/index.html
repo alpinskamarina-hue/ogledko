@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
-<link rel="stylesheet" href="/assets/owner.css?v=1">
+<link rel="stylesheet" href="/assets/owner.css?v=2">
 <meta name="theme-color" content="#c8102e">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
@@ -36,8 +36,8 @@
  <aside class="onav" id="nav"></aside>
  <main class="ocontent" id="main"></main>
 </div>
-<div class="rada" id="rada" style="display:none"><button class="av" id="rbtn" aria-label="Рада">Р</button></div>
-<div class="rpanel" id="rpanel"><div class="rh"><span class="av">Р</span><div style="flex:1"><b>Рада</b><div class="s">Помощничка за обявата</div></div><button class="btn g sm" id="rclose" aria-label="Затвори">✕</button></div><div class="rb" id="rbody"></div><form id="rform"><input id="rin" maxlength="1000" placeholder="Попитайте Рада…" autocomplete="off"><button class="btn p sm">Изпрати</button></form></div>
+<div class="rada" id="rada" style="display:none"><button class="rfab" id="rbtn" aria-label="Рада"><span class="rav" id="rfav"></span><span class="rnm">Рада</span></button></div>
+<div class="rpanel" id="rpanel"><div class="rh"><span class="rav" id="rhav"></span><div style="flex:1"><b>Рада</b><div class="s">Помощничка за обявата</div></div><button class="btn g sm" id="rclose" aria-label="Затвори">✕</button></div><div class="rb" id="rbody"></div><form id="rform"><input id="rin" maxlength="1000" placeholder="Попитайте Рада…" autocomplete="off"><button class="btn p sm">Изпрати</button></form></div>
 <input type="file" id="phin" accept="image/*" multiple hidden>
 <input type="file" id="docin" accept="image/*,application/pdf" hidden>
 
@@ -368,8 +368,13 @@ const RADA={msgs:[],
  async ask(q){this.msgs.push({role:'me',text:q});this.busy=true;this.draw();
   try{const j=await fn({action:'owner_helper',msgs:this.msgs.filter(m=>!m.hint||m.role!=='ai').map(m=>({role:m.role==='ai'?'ai':'user',text:m.text})),ctx:this.ctx()});this.msgs.push({role:'ai',text:j.reply||'…'})}
   catch(_){this.msgs.push({role:'ai',text:T('Нещо се обърка. Опитайте пак след малко.')})}this.busy=false;this.draw()}};
-$('rbtn').onclick=()=>{$('rpanel').classList.toggle('open');RADA.draw();if($('rpanel').classList.contains('open'))$('rin').focus()};
-$('rclose').onclick=()=>$('rpanel').classList.remove('open');
+// Рада's face (same flat portrait as in the broker cabinet: white shirt, red cross-stitch collar)
+function radaFace(id){const x=(cx,cy,q)=>`M${cx-q} ${cy-q}L${cx+q} ${cy+q}M${cx+q} ${cy-q}L${cx-q} ${cy+q}`,st=[[38,79],[42,83],[46,87],[62,79],[58,83],[54,87],[50,91],[34,84],[66,84],[30,90],[70,90]].map(p=>x(p[0],p[1],1.6)).join(''),h='#3b2620',r='#c8102e';
+ return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#${id})"><circle cx="50" cy="50" r="50" fill="#f5c6c4"/><path d="M27 46Q24 74 31 84L69 84Q76 74 73 46Q72 22 50 21Q28 22 27 46Z" fill="${h}"/><rect x="43.5" y="58" width="13" height="16" rx="5" fill="#dcae8a"/><path d="M14 104Q16 76 50 72Q84 76 86 104Z" fill="#fffdf8"/><path d="${st}" stroke="${r}" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="50" cy="46" rx="16.5" ry="19" fill="#efc8a6"/><circle cx="44" cy="47" r="1.9" fill="#1b1a17"/><circle cx="56" cy="47" r="1.9" fill="#1b1a17"/><path d="M41 42.5Q44 41 47 42.5M53 42.5Q56 41 59 42.5" stroke="${h}" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="40" cy="53" r="3" fill="#f19a95" opacity=".55"/><circle cx="60" cy="53" r="3" fill="#f19a95" opacity=".55"/><path d="M45.5 55Q50 58.5 54.5 55" stroke="#7a091c" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="50" cy="20" r="8" fill="${h}"/><path d="M33 47Q32 25 50 25Q68 25 67 47Q63 33 52 31Q44 36 33 47Z" fill="${h}"/><circle cx="66" cy="39" r="2.2" fill="${r}"/><circle cx="68" cy="35" r="1.8" fill="#fff"/></g></svg>`}
+$('rfav').innerHTML=radaFace('rfa');$('rhav').innerHTML=radaFace('rha');
+function radaOpen(on){$('rpanel').classList.toggle('open',on);document.body.classList.toggle('ropen',on);if(on){RADA.draw();$('rin').focus()}}
+$('rbtn').onclick=()=>radaOpen(!$('rpanel').classList.contains('open'));
+$('rclose').onclick=()=>radaOpen(false);
 $('rform').onsubmit=e=>{e.preventDefault();const q=$('rin').value.trim();if(!q||RADA.busy)return;$('rin').value='';RADA.ask(q)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rq]');if(b)RADA.ask(T(b.dataset.rq))});
 
