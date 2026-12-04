@@ -14,6 +14,66 @@
       "permanent": true
     },
     {
+      "source": "/sobstvenik",
+      "destination": "/owner/",
+      "permanent": true
+    },
+    {
+      "source": "/sobstvenik/vhod",
+      "destination": "/owner/login/",
+      "permanent": true
+    },
+    {
+      "source": "/sobstvenik/vhod/:rest*",
+      "destination": "/owner/login/",
+      "permanent": true
+    },
+    {
+      "source": "/sobstvenik/:path*",
+      "destination": "/owner/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/owner/vhod",
+      "destination": "/owner/login/",
+      "permanent": true
+    },
+    {
+      "source": "/owner/vhod/:rest*",
+      "destination": "/owner/login/",
+      "permanent": true
+    },
+    {
+      "source": "/pro",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/pro/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/pro/:lang(ru|en)",
+      "destination": "/:lang/",
+      "permanent": false
+    },
+    {
+      "source": "/pro/:lang(ru|en)/",
+      "destination": "/:lang/",
+      "permanent": false
+    },
+    {
+      "source": "/pro/ceni",
+      "destination": "/ceni/",
+      "permanent": false
+    },
+    {
+      "source": "/pro/ceni/",
+      "destination": "/ceni/",
+      "permanent": false
+    },
+    {
       "source": "/bg",
       "destination": "/",
       "permanent": true

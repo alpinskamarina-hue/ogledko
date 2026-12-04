@@ -1,4 +1,4 @@
-/* Огледко Собственик: landing, sign-in and the owner cabinet. Built on tokens.css (light and dark). */
+/* Огледко Owner: landing, sign-in and the owner cabinet. Built on tokens.css (light and dark). */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font-text)}

@@ -1,4 +1,4 @@
-// Огледко Собственик: where owners can list for now (Varna and Burgas areas and the coast from Shabla to Ahtopol).
+// Огледко Owner: where owners can list for now (Varna and Burgas areas and the coast from Shabla to Ahtopol).
 // Bulgarian names are stored in the database; RU/EN names are shown in the UI.
 window.OWN_AREAS = [
  ['Варна и областта', ['Варна', 'Аксаково', 'Белослав', 'Бяла', 'Ветрино', 'Вълчи дол', 'Девня', 'Долни чифлик', 'Дългопол', 'Провадия', 'Суворово', 'Игнатиево', 'Златни пясъци', 'Св. Константин и Елена', 'Камчия', 'Шкорпиловци', 'Старо Оряхово']],

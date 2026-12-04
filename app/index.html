@@ -2,19 +2,19 @@
 <html lang="bg">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Кабинет · Огледко</title>
+<title>Кабинет · Огледко Pro</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/app.css?v=2">
+<link rel="stylesheet" href="/assets/app.css?v=3">
 <link rel="stylesheet" href="/assets/og-stitch.css?v=1">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#c8102e">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Огледко">
+<meta name="apple-mobile-web-app-title" content="Огледко Pro">
 <script src="/assets/demo.js?v=3"></script>
-<script src="/assets/i18n.js?v=51"></script>
+<script src="/assets/i18n.js?v=52"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
@@ -298,7 +298,7 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 <div id="load">Зареждане…</div>
 
 <div id="onb"><main>
-  <a class="logo" href="/"><i><svg width="25" height="25" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></i>Огледко</a>
+  <a class="logo" href="/"><i><svg width="25" height="25" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></i>Огледко<em>Pro</em></a>
   <h1 style="font-size:30px;margin:28px 0 6px">Добре дошли!</h1>
   <p class="mute" style="margin:0 0 20px">Няколко данни за вас. Ще ги използваме в PDF презентациите и когато секретарят се представя на клиентите.</p>
   <form class="card" id="pf">
@@ -315,7 +315,7 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 
 <div id="shell" class="layout">
   <aside>
-    <a class="logo" href="/"><i><svg width="25" height="25" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></i>Огледко</a>
+    <a class="logo" href="/"><i><svg width="25" height="25" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></i>Огледко<em>Pro</em></a>
     <nav id="nav"></nav>
     <div class="who" id="who"></div>
   </aside>
@@ -671,7 +671,7 @@ document.addEventListener('click',async e=>{const t=e.target;let b;
   if(k==='wa'){window.open((p&&p.own_phone?waHref(p.own_phone):'https://wa.me/')+'?text='+en,'_blank','noopener');return}
   if(k==='vb'){location.href='viber://forward?text='+en;return}
   try{await navigator.clipboard.writeText(tx);toast('Отчетът е копиран')}catch(_){prompt('Копирайте отчета',tx)}return}});
-// ---- «Собственици»: listings from private owners (Огледко Собственик), included in the broker plan, no fee per request ----
+// ---- «Собственици»: listings from private owners (Огледко Owner), included in the broker plan, no fee per request ----
 const OWN={list:null,f:'all',form:null,err:''};
 const OKND={sell:'Да продам',buyer:'Имам купувач',eval:'Оценка'};
 async function ownLoad(){const {data,error}=await sb.rpc('owner_feed');OWN.list=error?[]:data||[];OWN.err=error?error.message:''}
@@ -684,7 +684,7 @@ async function ownFeedRender(){const m=$('main');
  const R=L.filter(F[OWN.f][1]);const mine=p=>(p.my_offers||[]);const st=(p,k)=>(mine(p).find(o=>o.kind===k)||{}).status;
  const ST={new:'изпратено',accepted:'прието',declined:'отказано',withdrawn:'оттеглено'};
  m.innerHTML=`<button class="back" data-ownback>${IC('back')}Имоти</button><div class="bar" style="margin-top:6px"><h1 style="margin:0">Собственици</h1><button class="sec" data-ownref>Обнови</button></div>
- <p class="mute" style="margin:4px 0 0">Частни собственици от Огледко Собственик. Влиза в тарифа ви, без такса за заявка. Телефонът на собственика се вижда, след като приеме ваше предложение.</p>
+ <p class="mute" style="margin:4px 0 0">Частни собственици от Огледко Owner. Влиза в тарифа ви, без такса за заявка. Телефонът на собственика се вижда, след като приеме ваше предложение.</p>
  <div class="filt">${Object.entries(F).map(([k,[l,f]])=>`<button class="${OWN.f===k?'on':''}" data-ownf="${k}">${l} ${L.filter(f).length}</button>`).join('')}</div>
  ${OWN.err?`<div class="card s">${OG_T('Лентата още не е включена:')} ${esc(OWN.err)}</div>`:''}
  ${R.length?R.map(({p,b,d})=>{const cov=(p.photos||[])[0];const fm=OWN.form&&OWN.form.id===p.id?OWN.form:null;
@@ -1972,7 +1972,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-t]')
  const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
  if(error){$('load').textContent='Грешка при зареждане: '+error.message;return}
  if(!p){show('onb');$('f_name').focus();return}
- if(p.kind==='owner'){location.replace('/sobstvenik/app/');return}
+ if(p.kind==='owner'){location.replace('/owner/app/');return}
  prof=p;await loadAg();const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h)||h==='deal'||h==='stat'||(h==='adm'&&p.is_admin))tab=h;show('shell');render();window.OGH&&OGH.mount();if(window.OG_DEMO_OPEN&&window.OGH)setTimeout(()=>OGH.open(),700)})();
 }
 </script>

@@ -2,7 +2,7 @@
 <html lang="bg">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Вход · Огледко Собственик</title>
+<title>Вход · Огледко Owner</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -10,12 +10,12 @@
 <link rel="stylesheet" href="/assets/owner.css?v=2">
 <meta name="theme-color" content="#c8102e">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
-<script src="/assets/i18n.js?v=51"></script>
-<script src="/assets/i18n-owner.js?v=1"></script>
+<script src="/assets/i18n.js?v=52"></script>
+<script src="/assets/i18n-owner.js?v=2"></script>
 <style>main{max-width:440px;margin:0 auto;padding:32px 16px 60px}h1{font-size:26px;margin:26px 0 8px}#step2{display:none}</style>
 <body>
 <main>
- <a class="logo" href="/sobstvenik/"><i><svg width="22" height="22" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></i>Огледко <em>Собственик</em></a>
+ <a class="logo" href="/owner/"><i><svg width="22" height="22" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></i>Огледко <em>Owner</em></a>
  <div id="lb" style="margin-top:14px"></div>
  <h1>Вход за собственици</h1>
  <p class="mute" style="margin:0 0 20px">Без парола: изпращаме ви линк или код по имейл. Профилът се създава при първия вход.</p>
@@ -42,7 +42,7 @@ const $=id=>document.getElementById(id);
 $('lb').innerHTML=OG_LANGSEL({names:true,left:true});
 // where to go after sign-in: the wizard (default), straight to the price step, or «call a broker»
 try{const g=new URLSearchParams(location.search).get('go');if(g)sessionStorage.setItem('og-owner-go',g)}catch(_){}
-const APP='/sobstvenik/app/';
+const APP='/owner/app/';
 sb.auth.getSession().then(({data})=>{if(data.session)location.replace(APP)});
 sb.auth.onAuthStateChange((ev,s)=>{if(s)location.replace(APP)});
 $('step1').onsubmit=async e=>{e.preventDefault();const email=$('email').value.trim();$('send').disabled=true;$('m1').textContent='';
