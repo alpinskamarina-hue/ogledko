@@ -690,10 +690,55 @@
 @media (max-width:640px){.ogf.cmp button{transition:max-width .35s ease,padding .35s ease,opacity .25s;max-width:90px;white-space:nowrap;overflow:hidden}
 .ogf.cmp:not(.open) button:not(.on){max-width:0;padding-left:0;padding-right:0;opacity:0}
 .ogf.cmp:not(.open) button.on::after{content:"▾";font-size:10px;margin-left:-2px;opacity:.6}}
+.ogd{position:relative;display:inline-block}
+.ogd .fw{display:block;position:relative;width:24px;height:17px;border-radius:4px;overflow:hidden;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.22),inset 0 0 0 1px rgba(0,0,0,.08)}
+.ogd .fw svg{display:block;width:100%;height:100%}
+.ogd-b{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 10px 0 9px;border-radius:12px;border:1px solid var(--line,#e7dcc8);background:var(--paper,var(--surface,#fff));color:var(--ink,#1b1a17);font:700 13px Manrope,system-ui,sans-serif;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.ogd-b:hover,.ogd.open .ogd-b{border-color:var(--red,var(--brand,#c8102e))}
+.ogd-b:focus-visible{outline:2px solid var(--focus,var(--brand,#c8102e));outline-offset:2px}
+.ogd-b .ogd-ch{width:12px;height:12px;opacity:.55;transition:transform .2s}
+.ogd.open .ogd-b .ogd-ch{transform:rotate(180deg)}
+.ogd-m{position:absolute;right:0;top:calc(100% + 8px);z-index:50;min-width:200px;margin:0;padding:6px;list-style:none;border-radius:14px;background:var(--paper,var(--surface,#fff));border:1px solid var(--line,#e7dcc8);box-shadow:0 12px 32px rgba(27,26,23,.16);opacity:0;visibility:hidden;transform:translateY(-6px) scale(.98);transform-origin:top right;transition:opacity .16s,transform .16s,visibility 0s .16s}
+.ogd.open .ogd-m{opacity:1;visibility:visible;transform:none;transition:opacity .16s,transform .16s}
+.ogd.up .ogd-m{top:auto;bottom:calc(100% + 8px);transform-origin:bottom right}
+.ogd.left .ogd-m{right:auto;left:0;transform-origin:top left}
+.ogd-m button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 10px;border:0;border-radius:10px;background:none;color:var(--ink,#1b1a17);font:600 14px Manrope,system-ui,sans-serif;text-align:left;cursor:pointer}
+.ogd-m button:hover,.ogd-m button:focus-visible{background:color-mix(in srgb,var(--red,var(--brand,#c8102e)) 8%,transparent);outline:0}
+.ogd-m button .ogd-nm{flex:1}
+.ogd-m button .ogd-cd{font:700 11px Manrope,system-ui,sans-serif;color:var(--mute,#6b6458);letter-spacing:.04em}
+.ogd-m button.on{color:var(--red,var(--brand,#c8102e))}
+.ogd-m button.on .ogd-cd{display:none}
+.ogd-m button .ogd-ok{display:none;width:16px;height:16px}
+.ogd-m button.on .ogd-ok{display:block}
+@media (prefers-reduced-motion:reduce){.ogd-m,.ogd-b .ogd-ch{transition:none}}
 @media (prefers-reduced-motion:reduce){.ogf button.on .fw,.ogf button.on .fw i{animation:none}}`;
     document.head.appendChild(st);
   }
+  // Выпадающий список языков (шапка лендинга, цены, вход): флаг + код, по нажатию список с названиями
+  const CHEV = '<svg class="ogd-ch" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>';
+  const OK = '<svg class="ogd-ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg>';
+  window.OG_LANGSEL = (opt = {}) => {
+    flagCss();
+    const cls = 'ogd' + (opt.up ? ' up' : '') + (opt.left ? ' left' : '');
+    return `<div class="${cls}" data-noi18n><button type="button" class="ogd-b" aria-haspopup="listbox" aria-expanded="false" aria-label="Language: ${NM[L]}"><span class="fw">${FL[L]}</span>${opt.names ? NM[L] : L.toUpperCase()}${CHEV}</button>` +
+      `<div class="ogd-m" role="listbox" aria-label="Language">` + ['bg', 'en', 'ru'].map(k =>
+        `<button type="button" role="option" class="${k === L ? 'on' : ''}" aria-selected="${k === L}" data-ogsel="${k}" lang="${k}"><span class="fw">${FL[k]}</span><span class="ogd-nm">${NM[k]}</span><span class="ogd-cd">${k.toUpperCase()}</span>${OK}</button>`).join('') + '</div></div>';
+  };
+  function ogdClose(except) { document.querySelectorAll('.ogd.open').forEach(d => { if (d !== except) { d.classList.remove('open'); d.querySelector('.ogd-b').setAttribute('aria-expanded', 'false'); } }); }
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('.ogd-b, .ogd-m [data-ogsel]');
+    if (!t) return ogdClose();
+    const d = t.closest('.ogd');
+    if (t.classList.contains('ogd-b')) { ogdClose(d); const o = d.classList.toggle('open'); t.setAttribute('aria-expanded', o); if (o && e.detail === 0) (d.querySelector('.ogd-m .on') || d.querySelector('.ogd-m button')).focus(); return; }
+    ogdClose(); if (t.dataset.ogsel !== L) setLang(t.dataset.ogsel);
+  });
+  document.addEventListener('keydown', e => {
+    const d = document.querySelector('.ogd.open'); if (!d) return;
+    if (e.key === 'Escape') { ogdClose(); d.querySelector('.ogd-b').focus(); return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const it = [...d.querySelectorAll('.ogd-m button')]; const i = it.indexOf(document.activeElement); it[(i + (e.key === 'ArrowDown' ? 1 : it.length - 1)) % it.length].focus(); }
+  });
   window.OG_FLAGS = (names, compact) => {
+    if (compact) return window.OG_LANGSEL({ names });
     flagCss();
     return '<div class="ogf' + (compact ? ' cmp' : '') + '" data-noi18n role="group" aria-label="Language"><span class="pill"></span>' + ['bg', 'en', 'ru'].map(k =>
       `<button type="button" class="${k === L ? 'on' : ''}" data-ogl="${k}" title="${NM[k]}" aria-pressed="${k === L}"><span class="fw">${FL[k]}<i></i></span>${names ? NM[k] : k.toUpperCase()}</button>`).join('') + '</div>';
