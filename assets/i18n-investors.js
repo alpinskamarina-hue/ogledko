@@ -1,5 +1,20 @@
 // Огледко: страница за инвеститори (/investors/). Source text is Bulgarian; [RU, EN].
 window.OG_ADD && OG_ADD({
+ 'Дигитална екосистема за недвижими имоти': ['Цифровая экосистема для недвижимости', 'A digital ecosystem for real estate'],
+ 'Огледко е дигитална екосистема за недвижими имоти в България: портал за купувачи, система за брокери, кабинет за собственици и модул за строители. Всичко работи на български, руски и английски, а ИИ секретарят отговаря на клиентите денонощно. Платформата вече работи. Сега каним първите съсобственици, най-вече самите брокери.': ['Огледко — цифровая экосистема для недвижимости в Болгарии: портал для покупателей, система для брокеров, кабинет для собственников и модуль для застройщиков. Всё работает на болгарском, русском и английском, а ИИ-секретарь отвечает клиентам круглосуточно. Платформа уже работает. Сейчас мы приглашаем первых совладельцев, прежде всего самих брокеров.', 'Ogledko is a digital real estate ecosystem in Bulgaria: a portal for buyers, a system for brokers, a cabinet for owners and a module for developers. Everything works in Bulgarian, Russian and English, and the AI secretary answers clients around the clock. The platform is already live. We are now inviting the first co-owners, above all brokers themselves.'],
+ 'Екосистемата': ['Экосистема', 'The ecosystem'], 'Една платформа, четири услуги': ['Одна платформа, четыре сервиса', 'One platform, four services'],
+ 'Всички участници в сделката работят на едно място. Портал, брокери и собственици вече работят на ogledko.app, модулът за строители е в разработка.': ['Все участники сделки работают в одном месте. Портал, брокеры и собственники уже работают на ogledko.app, модуль для застройщиков в разработке.', 'Everyone in a property deal works in one place. The portal, brokers and owners are live on ogledko.app; the developer module is in development.'],
+ 'Портал · ogledko.app': ['Портал · ogledko.app', 'Portal · ogledko.app'],
+ 'Платформа с имоти за купувачи': ['Платформа объектов для покупателей', 'A property platform for buyers'],
+ 'Купувачи от България и чужбина търсят на своя език и виждат цената с всички разходи. Заявките и огледите отиват при брокерите.': ['Покупатели из Болгарии и из-за рубежа ищут на своём языке и видят цену со всеми расходами. Заявки и показы уходят брокерам.', 'Buyers in Bulgaria and abroad search in their language and see the price with all costs. Requests and viewings go to brokers.'],
+ 'Система за брокери и агенции': ['Система для брокеров и агентств', 'A system for brokers and agencies'],
+ 'CRM и ИИ секретар: клиенти, огледи, имоти, сделки, комисиони, агенции и роли. Секретарят отговаря и записва огледи.': ['CRM и ИИ-секретарь: клиенты, показы, объекты, сделки, комиссии, агентства и роли. Секретарь отвечает и записывает на показы.', 'CRM and AI secretary: clients, viewings, listings, deals, commissions, agencies and roles. The secretary answers and books viewings.'],
+ 'В разработка': ['В разработке', 'In development'],
+ 'Как се свързват услугите': ['Как связаны сервисы', 'How the services connect'],
+ 'Собственици и строители': ['Собственники и застройщики', 'Owners and developers'], 'дават имоти': ['дают объекты', 'supply listings'],
+ 'носи купувачи': ['приводит покупателей', 'brings buyers'], 'Брокери': ['Брокеры', 'Brokers'], 'водят огледи и сделки': ['ведут показы и сделки', 'run viewings and deals'],
+ 'абонаменти от всички страни': ['подписки от всех сторон', 'subscriptions from every side'],
+
  'Инвеститори': ['Инвесторам', 'Investors'], 'Продуктът': ['Продукт', 'Product'], 'Рундът': ['Раунд', 'The round'], 'За строители': ['Застройщикам', 'For developers'], 'Заявка': ['Заявка', 'Apply'],
  'За брокери, инвеститори и строители': ['Для брокеров, инвесторов и застройщиков', 'For brokers, investors and developers'],
  'Станете': ['Станьте', 'Become a'], 'съсобственик': ['совладельцем', 'co-owner'], 'на Огледко': ['Огледко', 'of Ogledko'],
