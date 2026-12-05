@@ -6,7 +6,18 @@
 <meta name="description" content="Шахматка, резервации с таймер, брокери, разсрочване по Акт 14/15/16 и ИИ консултант за купувачи. Първият месец е безплатно.">
 <meta property="og:title" content="Огледко Build · Продажби на ново строителство без хаос">
 <meta property="og:description" content="Шахматка, резервации с таймер, брокери, разсрочване по актове и ИИ консултант за купувачи.">
+<!--lang-->
 <link rel="canonical" href="https://ogledko.app/build/">
+<link rel="alternate" hreflang="bg" href="https://ogledko.app/build/">
+<link rel="alternate" hreflang="ru" href="https://ogledko.app/build/ru/">
+<link rel="alternate" hreflang="en" href="https://ogledko.app/build/en/">
+<link rel="alternate" hreflang="x-default" href="https://ogledko.app/build/">
+<meta property="og:url" content="https://ogledko.app/build/">
+<meta property="og:locale" content="bg_BG">
+<script>window.OG_ALT={bg:'/build/',ru:'/build/ru/',en:'/build/en/'};
+// Браузер без bg/ru/en (например только de или nl): София → остаёмся на болгарском, иначе английская версия. Остальное решают правила в vercel.json.
+(function(){if(window.OG_FORCE_LANG)return;try{if(/(^|; )og_lang=/.test(document.cookie)||localStorage.getItem('ogledko-lang'))return;var l=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];for(var i=0;i<l.length;i++)if(/^(bg|ru|en)/i.test(l[i]))return;if(Intl.DateTimeFormat().resolvedOptions().timeZone==='Europe/Sofia')return;location.replace(OG_ALT.en+location.search+location.hash)}catch(e){}})()</script>
+<!--/lang-->
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="theme-color" content="#c8102e">

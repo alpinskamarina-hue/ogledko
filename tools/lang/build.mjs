@@ -1,4 +1,4 @@
-// Сборка языковых версий лендинга брокеров (Огледко Pro): /pro/ru/, /pro/en/, /pro/ru/ceni/, /pro/en/ceni/ из болгарских pro/index.html и pro/ceni/index.html,
+// Сборка языковых версий: Огледко Owner /owner/ru|en/ и Build /build/ru|en/ (см. конец файла); лендинг брокеров (Огледко Pro): /pro/ru/, /pro/en/, /pro/ru/ceni/, /pro/en/ceni/ из болгарских pro/index.html и pro/ceni/index.html,
 // и языковых копий портала /ru/, /en/ из index.html (портал сам переводится в браузере, тут только язык, заголовок и canonical).
 // Текст переводится тем же словарём, что и в браузере (assets/i18n.js + assets/i18n-landing.js), и сохраняется
 // в HTML, чтобы поисковики и ИИ-ассистенты видели готовый русский/английский текст без JavaScript.
@@ -96,4 +96,38 @@ for (const lang of ['ru', 'en']) {
   mkdirSync(join(ROOT, lang), { recursive: true });
   writeFileSync(join(ROOT, lang, 'index.html'), html);
   console.log(`/${lang}/ ← index.html (портал)`);
+}
+
+// Огледко Owner (/owner/) и Огледко Build (/build/): /ru/ и /en/ — копии болгарской страницы с выбранным языком
+// (текст переводит сама страница в браузере), свой title/description, canonical, ссылки внутри ведут на ту же языковую версию.
+const SUB = {
+  owner: {
+    ru: ['Огледко Owner · Продайте или сдайте сами', 'Продайте или сдайте жильё в Болгарии без комиссии агентства. Рада сделает объявление вместе с вами: фото, описание на 3 языках, реальная цена, документы. Отвечает покупателям 24/7. Варна, Бургас и побережье.', 'Без 3% комиссии и без звонков агентств. Объявление бесплатно, описание на BG/RU/EN, Рада отвечает покупателям 24/7.'],
+    en: ['Ogledko Owner · Sell or rent out yourself', 'Sell or rent out your property in Bulgaria without an agency commission. Rada builds the listing with you: photos, a description in 3 languages, a realistic price, documents. She answers buyers 24/7. Varna, Burgas and the coast.', 'No 3% commission and no agencies calling. Free listing, description in BG/RU/EN, Rada answers buyers 24/7.'],
+  },
+  build: {
+    ru: ['Огледко Build · Продажи новостроек без хаоса', 'Шахматка, брони с таймером, брокеры, рассрочка по Акту 14/15/16 и ИИ-консультант для покупателей. Первый месяц бесплатно.', 'Шахматка, брони с таймером, брокеры, рассрочка по актам и ИИ-консультант для покупателей.'],
+    en: ['Ogledko Build · New development sales without chaos', 'Unit board, timed reservations, brokers, payment plans by Act 14/15/16 and an AI consultant for buyers. The first month is free.', 'Unit board, timed reservations, brokers, payment plans by acts and an AI consultant for buyers.'],
+  },
+};
+const attr = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+for (const [name, T] of Object.entries(SUB)) {
+  const base = `/${name}/`;
+  const src = readFileSync(join(ROOT, name, 'index.html'), 'utf8');
+  for (const lang of ['ru', 'en']) {
+    const url = `${base}${lang}/`, [title, desc, ogd] = T[lang];
+    const html = src.replace(/<html lang="bg">/, `<html lang="${lang}">`)
+      .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
+      .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${attr(desc)}">`)
+      .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${attr(title)}">`)
+      .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${attr(ogd)}">`)
+      .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${SITE}${url}">`)
+      .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${SITE}${url}">`)
+      .replace(/<meta property="og:locale" content="[^"]*">/, `<meta property="og:locale" content="${LOCALE[lang]}">`)
+      .replace('<!--lang-->', `<!--lang: собрано tools/lang/build.mjs из ${name}/index.html, не править руками-->\n<script>window.OG_FORCE_LANG='${lang}'</script>`)
+      .replace(/(<a\b[^>]*?\shref=")([^"]*)(")/g, (m, a, h, b) => a + (h === base ? url : h === '/' ? `/${lang}/` : h === '/pro/' ? `/pro/${lang}/` : h) + b);
+    mkdirSync(join(ROOT, url), { recursive: true });
+    writeFileSync(join(ROOT, url, 'index.html'), html);
+    console.log(`${url} ← ${name}/index.html`);
+  }
 }

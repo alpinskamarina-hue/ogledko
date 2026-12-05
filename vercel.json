@@ -494,6 +494,266 @@
       ]
     },
     {
+      "source": "/owner/",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "og_lang",
+          "value": "ru"
+        }
+      ],
+      "destination": "/owner/ru/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        }
+      ]
+    },
+    {
+      "source": "/owner/",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "og_lang",
+          "value": "en"
+        }
+      ],
+      "destination": "/owner/en/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        }
+      ]
+    },
+    {
+      "source": "/owner/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^\\s*ru\\b.*"
+        }
+      ],
+      "destination": "/owner/ru/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        },
+        {
+          "type": "cookie",
+          "key": "og_lang"
+        }
+      ]
+    },
+    {
+      "source": "/owner/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^\\s*en\\b.*"
+        }
+      ],
+      "destination": "/owner/en/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        },
+        {
+          "type": "cookie",
+          "key": "og_lang"
+        }
+      ]
+    },
+    {
+      "source": "/owner/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^(?!\\s*(bg|ru|en)\\b)(?!.*\\bbg\\b).*\\bru\\b.*"
+        }
+      ],
+      "destination": "/owner/ru/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        },
+        {
+          "type": "cookie",
+          "key": "og_lang"
+        }
+      ]
+    },
+    {
+      "source": "/owner/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^(?!\\s*(bg|ru|en)\\b)(?!.*\\b(bg|ru)\\b).*\\ben\\b.*"
+        }
+      ],
+      "destination": "/owner/en/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        },
+        {
+          "type": "cookie",
+          "key": "og_lang"
+        }
+      ]
+    },
+    {
+      "source": "/build/",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "og_lang",
+          "value": "ru"
+        }
+      ],
+      "destination": "/build/ru/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        }
+      ]
+    },
+    {
+      "source": "/build/",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "og_lang",
+          "value": "en"
+        }
+      ],
+      "destination": "/build/en/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        }
+      ]
+    },
+    {
+      "source": "/build/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^\\s*ru\\b.*"
+        }
+      ],
+      "destination": "/build/ru/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        },
+        {
+          "type": "cookie",
+          "key": "og_lang"
+        }
+      ]
+    },
+    {
+      "source": "/build/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^\\s*en\\b.*"
+        }
+      ],
+      "destination": "/build/en/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        },
+        {
+          "type": "cookie",
+          "key": "og_lang"
+        }
+      ]
+    },
+    {
+      "source": "/build/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^(?!\\s*(bg|ru|en)\\b)(?!.*\\bbg\\b).*\\bru\\b.*"
+        }
+      ],
+      "destination": "/build/ru/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        },
+        {
+          "type": "cookie",
+          "key": "og_lang"
+        }
+      ]
+    },
+    {
+      "source": "/build/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^(?!\\s*(bg|ru|en)\\b)(?!.*\\b(bg|ru)\\b).*\\ben\\b.*"
+        }
+      ],
+      "destination": "/build/en/",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|Crawl|spider|Spider|Slurp|Preview|facebookexternalhit|Lighthouse|Headless|WhatsApp|TelegramBot|Viber).*"
+        },
+        {
+          "type": "cookie",
+          "key": "og_lang"
+        }
+      ]
+    },
+    {
       "source": "/demo",
       "destination": "/app/?demo",
       "permanent": false

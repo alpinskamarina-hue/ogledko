@@ -378,12 +378,11 @@ ${list.map(p => `<item><title>${x(p.title)}</title><link>${SITE}${p.url}</link><
 for (const l of LANGS) fs.rmSync(path.join(ROOT, OUT[l]), { recursive: true, force: true });
 
 // Лендинг и цены на трёх языках (версии /ru/ и /en/ собирает tools/lang/build.mjs)
-// Портал на главной (/, /ru/, /en/), Огледко Pro (/pro/, /pro/ru/, /pro/en/) и цены Pro
-const langUrl = (p, l) => l === 'bg' ? p : p === '/' ? `/${l}/` : p.replace('/pro/', `/pro/${l}/`);
+// Портал на главной (/, /ru/, /en/), Огледко Pro (/pro/, /pro/ru/, /pro/en/), цены Pro, Owner (/owner/…) и Build (/build/…)
+const langUrl = (p, l) => l === 'bg' ? p : p === '/' ? `/${l}/` : p.replace(/^\/(pro|owner|build)\//, `/$1/${l}/`);
 const landAlt = p => ['bg', 'ru', 'en'].map(l => ({ lang: l, url: langUrl(p, l) })).concat([{ lang: 'x-default', url: p }]);
 const urls = [];
-for (const [p, pri] of [['/', '1.0'], ['/pro/', '0.9'], ['/pro/ceni/', '0.6']]) for (const l of ['bg', 'ru', 'en']) urls.push({ loc: langUrl(p, l), pri: l === 'bg' ? pri : String(Math.max(0.5, +pri - 0.1).toFixed(1)), alt: landAlt(p) });
-urls.push({ loc: '/owner/', pri: '0.8' });
+for (const [p, pri] of [['/', '1.0'], ['/pro/', '0.9'], ['/owner/', '0.8'], ['/build/', '0.8'], ['/pro/ceni/', '0.6']]) for (const l of ['bg', 'ru', 'en']) urls.push({ loc: langUrl(p, l), pri: l === 'bg' ? pri : String(Math.max(0.5, +pri - 0.1).toFixed(1)), alt: landAlt(p) });
 for (const lang of LANGS) {
   const list = byLang(lang);
   if (!list.length && lang !== 'bg') continue; // пустой язык не создаём, кроме основного
