@@ -245,7 +245,7 @@ dialog.bd.wd{max-width:860px}
 .bdoc{display:flex;align-items:center;gap:4px;padding:6px 6px 6px 8px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:var(--bg)}
 .bdoc .bdl{flex:1;min-width:0;display:flex;gap:8px;align-items:center;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .bdoc .bdl svg{flex:none;width:18px;height:18px;color:var(--brand)}.bdoc .bdl span{min-width:0}.bdoc .bdl b{display:block;font-size:13.5px;overflow-wrap:anywhere}.bdoc .bdl small{font-size:12px;color:var(--mute)}
-.bup{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}.bup select{width:auto;margin:0;min-height:34px;font-size:13px}.bup .chk{margin:0;font-size:13px;font-weight:600}
+.bup{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.bup label.chk{display:inline-flex;flex-direction:row;align-items:center;gap:6px;width:auto}.bup select{width:auto;margin:0;min-height:34px;font-size:13px}.bup .chk{margin:0;font-size:13px;font-weight:600}
 .bchat{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow:auto;margin-bottom:8px}
 .bchat .m{max-width:88%;padding:7px 10px;border-radius:12px;font-size:13.5px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
 .bchat .m small{display:block;font-size:11px;opacity:.7;margin-top:2px}

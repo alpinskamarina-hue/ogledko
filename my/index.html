@@ -87,11 +87,11 @@ let C=null,fdAll=false,sending=false;
 async function demoCabinet(){const x=await API.project('morska-zvezda');const P={...x.project};const B=x.buildings.map(b=>({...b}));
  const U=x.units.find(u=>u.building_id===B[0].id&&u.floor===5&&u.kind==='2')||x.units.find(u=>u.kind==='2');
  const ups=OGF.demo(B).filter(u=>u.audience!=='brokers');const price=148500,ago=n=>addD(today(),-n);
- if(READY){P.stage='a16';P.act15_on=ago(150);P.act16_on=ago(20);for(const b of B){b.progress=100;b.progress_at=ago(20)}
+ if(READY){P.stage='a16';P.act15_on=ago(150);P.act16_on=ago(20);for(const u of ups)if(u.happened_on>ago(40))u.happened_on=addD(u.happened_on,-170);for(const b of B){b.progress=100;b.progress_at=ago(20)}
   ups.unshift({id:'r1',building_id:B[0].id,kind:'act',act:'a16',progress:100,happened_on:ago(20),audience:'public',photos:['/assets/hero/sea.jpg'],title:'Блок А получи Акт 16',title_ru:'Блок А получил Акт 16',title_en:'Block A received Act 16',body:'Сградата е въведена в експлоатация. Започваме предаването на ключовете.',body_ru:'Дом введён в эксплуатацию. Начинаем передачу ключей.',body_en:'The building is officially completed. Key handover starts now.'})}
  const pre='2026-07-10';
  const pays=[{label:'Депозит',due_kind:'deposit',amount:5000,paid_on:'2026-07-02',paid_amount:5000},{label:'При договор',due_kind:'contract',pct:30,amount:39550,paid_on:'2026-07-12',paid_amount:39550},
-  {label:'При Акт 14',due_kind:'a14',pct:40,amount:59400,due_on:addD(today(),9),paid_on:READY?ago(200):null,paid_amount:READY?59400:null},{label:'При Акт 16',due_kind:'a16',pct:30,amount:44550,paid_on:READY?ago(12):null,paid_amount:READY?44550:null}];
+  {label:'При Акт 14',due_kind:'a14',pct:40,amount:59400,due_on:READY?null:addD(today(),9),paid_on:READY?ago(200):null,paid_amount:READY?59400:null},{label:'При Акт 16',due_kind:'a16',pct:30,amount:44550,paid_on:READY?ago(12):null,paid_amount:READY?44550:null}];
  const docs=[{id:'d1',kind:'contract',name:'Предварителен договор А-5.2.pdf',size:842000,created_at:pre},{id:'d2',kind:'annex',name:'Анекс 1 — график на плащанията.pdf',size:212000,created_at:pre},{id:'d3',kind:'plan',name:'Схема на апартамента А-5.2.pdf',size:1310000,created_at:pre},{id:'d4',kind:'act',name:'Протокол Акт 14, Блок А.pdf',size:560000,created_at:P.act14_on}];
  if(READY)docs.push({id:'d5',kind:'act',name:'Удостоверение Акт 16.pdf',size:480000,created_at:ago(18)});
  const L={bg:['Здравейте, Елена! Тук виждате плащанията, документите и как върви строежът. Пишете ни по всеки въпрос.','Кога можем да дойдем да видим апартамента?','В събота от 11:00. Обадете се, когато сте пред офиса на обекта.'],
@@ -100,7 +100,7 @@ async function demoCabinet(){const x=await API.project('morska-zvezda');const P=
  return {demo:true,deal:{buyer_name:'Елена Смирнова',price,list_price:152000,prelim_on:pre,notary_on:READY?ago(10):null,stage:READY?'notary':'prelim',claimed:false},
   project:{...P,contact_phone:'+359 88 123 4567',cover:(P.photos||[])[0],address:'ул. «Морска звезда» 12'},
   unit:{num:U.num,kind:U.kind,floor:U.floor,entrance:U.entrance,area:U.area,terrace:U.terrace,exposure:U.exposure,sea_view:U.sea_view,building:B[0].name,building_id:B[0].id,progress:B[0].progress,progress_at:B[0].progress_at},
-  payments:pays,docs,buildings:B,updates:ups,
+  payments:pays,docs,buildings:B,updates:ups.sort((a,b)=>String(b.happened_on).localeCompare(String(a.happened_on))),
   msgs:[{id:'m1',sender:'dev',body:L[0],created_at:pre+'T10:00:00Z'},{id:'m2',sender:'buyer',body:L[1],created_at:ago(8)+'T09:12:00Z'},{id:'m3',sender:'dev',body:L[2],created_at:ago(8)+'T11:40:00Z'}]}}
 
 // ---------- data ----------
