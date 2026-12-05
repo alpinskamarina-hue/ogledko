@@ -170,3 +170,9 @@ dialog.bd.wd{max-width:860px}
  .dgrid{grid-template-columns:minmax(0,1fr)}}
 .bnav a .cnt.late{background:var(--danger)}.bnav a.on .cnt.late{background:#fff;color:var(--danger)}
 .dbox .rt b{font-size:18px;white-space:nowrap}.dbox .rt span{min-width:0}
+/* step 6: commissions */
+.cset{display:grid;grid-template-columns:minmax(0,1.6fr) 120px 120px minmax(0,1.4fr) auto;gap:12px;align-items:end;margin-bottom:4px}
+.cset label{margin:0}.cset input,.cset select{margin-top:4px}
+.comline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px dashed var(--line-strong);border-radius:12px;font-size:14px}
+.comline>span:first-of-type{flex:1;min-width:200px}
+@media (max-width:900px){.cset{grid-template-columns:1fr 1fr}.cset>div{grid-column:1/-1}}

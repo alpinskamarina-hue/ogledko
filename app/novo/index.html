@@ -9,11 +9,11 @@
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
 <link rel="stylesheet" href="/assets/owner.css?v=3">
 <link rel="stylesheet" href="/assets/og-stitch.css">
-<link rel="stylesheet" href="/assets/build.css?v=9">
+<link rel="stylesheet" href="/assets/build.css?v=10">
 <meta name="theme-color" content="#c8102e">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <script src="/assets/i18n.js?v=55"></script>
-<script src="/assets/i18n-build.js?v=6"></script>
+<script src="/assets/i18n-build.js?v=7"></script>
 <script src="/assets/og-icons.js"></script>
 <style>
 .nv{max-width:1320px;margin:0 auto;padding:0 20px 60px}
@@ -72,7 +72,8 @@ const SBAPI={
  async board(pid){const {data,error}=await sb.rpc('dev_broker_board',{p_project:pid});if(error)throw error;return data},
  async fix(pid,a){const {data,error}=await sb.rpc('dev_broker_fix',{p_project:pid,p_name:a.name,p_phone:a.phone,p_email:a.email,p_note:a.note});if(error)throw error;return data},
  async reserve(uid,lid){const {data,error}=await sb.rpc('dev_broker_reserve',{p_unit:uid,p_lead:lid});if(error)throw error;return data},
- async release(id){const {error}=await sb.rpc('dev_broker_release',{p_id:id});if(error)throw error}
+ async release(id){const {error}=await sb.rpc('dev_broker_release',{p_id:id});if(error)throw error},
+ async coms(){const {data,error}=await sb.rpc('dev_broker_commissions');if(error)throw error;return data||[]}
 };
 // Demo: two projects in memory
 const D={P:[],U:{},B:{},L:[],R:[],PT:{}};
@@ -98,22 +99,32 @@ const DMAPI={
   const r={id:Math.random().toString(36).slice(2),project_id:pid,unit_id:uid,client_name:l.client_name,lead_id:lid,expires_at:new Date(Date.now()+48*36e5).toISOString(),status:'active',created_at:new Date().toISOString()};D.R.unshift(r);u.status='reserved';return r},
  async release(id){const r=D.R.find(x=>x.id===id);r.status='released';r.closed_at=new Date().toISOString();for(const k in D.U){const u=D.U[k].find(x=>x.id===r.unit_id);if(u&&u.status==='reserved')u.status='free'}}
 };
+DMAPI.coms=async()=>[{id:'c1',project:'ЖК «Морска звезда»',company:'Морска Строй ООД',unit:'А-3.3',kind:'2',buyer:'Thomas Weber',price:150000,pct:3,bonus:500,amount:5000,status:'accrued',due:true,paid_pct:50,rule:'first',deal_on:'2026-06-28'},
+ {id:'c2',project:'ЖК «Морска звезда»',company:'Морска Строй ООД',unit:'А-7.1',kind:'st',buyer:'James Miller',price:92000,pct:3,bonus:500,amount:3260,status:'accrued',due:false,paid_pct:0,rule:'first',deal_on:'2026-12-01'},
+ {id:'c3',project:'ЖК «Морска звезда»',company:'Морска Строй ООД',unit:'Б-4.3',kind:'2',buyer:'Jan de Vries',price:152000,pct:3,bonus:500,amount:5060,status:'paid',due:false,paid_pct:70,paid_on:'2026-10-20',rule:'first',deal_on:'2026-05-06'}];
 const API=DEMO?DMAPI:SBAPI;
 
 // ---------- state ----------
-let LIST=[],cur=null,BD=null,bsel=null,sel=null;const F={kinds:new Set(),sea:false,max:'',onlyFree:false};
+let LIST=[],COMS=[],cur=null,BD=null,bsel=null,sel=null;const F={kinds:new Set(),sea:false,max:'',onlyFree:false};
 const unit=id=>BD&&BD.units.find(u=>u.id===id);
 const myRes=uid=>BD&&BD.reservations.find(r=>r.unit_id===uid&&r.status==='active');
 const fixed=()=>BD?BD.leads.filter(l=>l.status==='fixed'&&new Date(l.fixed_until)>Date.now()):[];
 const match=u=>(!F.kinds.size||F.kinds.has(u.kind))&&(!F.sea||u.sea_view)&&(!F.max||(u.price!=null&&u.price<=+F.max))&&(!F.onlyFree||u.status==='free');
 
-async function openList(){cur=null;BD=null;LIST=await API.projects();render();history.replaceState(null,'',location.pathname+(DEMO?'?demo':''))}
+async function openList(){cur=null;BD=null;LIST=await API.projects();try{COMS=await API.coms()}catch(_){COMS=[]}render();history.replaceState(null,'',location.pathname+(DEMO?'?demo':''))}
 async function openProject(id){cur=id;sel=null;BD=await API.board(id);if(!BD.buildings.find(b=>b.id===bsel))bsel=BD.buildings[0]?.id;render();scrollTo(0,0);history.replaceState(null,'',location.pathname+'?p='+id+(DEMO?'&demo':''))}
 async function reload(){BD=await API.board(cur);render()}
 
 function render(){$('demo').innerHTML=DEMO?`<div class="demo" style="margin:0 -20px;border-radius:0">${esc(T('Демо: примерни данни, нищо не се записва.'))}</div>`:'';
  $('view').innerHTML=cur&&BD?boardView():listView()}
 
+const CST={due:['За изплащане','reserved'],wait:['Чака условието','hidden'],paid:['Изплатена','free'],cancelled:['Отменена','hidden']};
+const CRULE={first:'след първото плащане на купувача',half:'когато купувачът е платил 50%',full:'след пълното плащане',notary:'при нотариалния акт'};
+function comsHtml(){if(!COMS.length)return '';const st=c=>c.status==='accrued'?(c.due?'due':'wait'):c.status;const sm=k=>COMS.filter(c=>st(c)===k).reduce((a,c)=>a+ +c.amount,0);
+ return `<h3 class="hh">${esc(T('Моите комисиони'))}</h3><div class="terms"><div>${esc(T('За изплащане сега'))}<b style="color:var(--warn)">${eur(sm('due'))}</b></div><div>${esc(T('Чака условието'))}<b>${eur(sm('wait'))}</b></div><div>${esc(T('Изплатени'))}<b style="color:var(--ok)">${eur(sm('paid'))}</b></div></div>
+ <div class="card" style="padding:0;overflow:hidden"><div style="overflow-x:auto"><table class="tbl"><tr><th>${esc(T('Проект'))}</th><th>${esc(T('Клиент'))}</th><th class="n">${esc(T('Цена'))}</th><th class="n">${esc(T('Комисиона'))}</th><th>${esc(T('Статус'))}</th></tr>
+ ${COMS.map(c=>{const s=st(c);return `<tr><td><b>${esc(c.project)}</b><div class="s">${esc(c.unit)} · ${esc(T(KN[c.kind]||''))}</div></td><td>${esc(c.buyer)}<div class="s">${esc(T('платено'))} ${c.paid_pct}%</div></td><td class="n">${eur(c.price)}</td><td class="n"><b>${eur(c.amount)}</b><div class="s">${c.pct!=null?String(+c.pct).replace('.',',')+'%':''}${c.bonus?' + '+eur(c.bonus):''}</div></td>
+  <td><span class="st ${CST[s][1]}">${esc(T(CST[s][0]))}</span><div class="s">${s==='paid'?new Date(c.paid_on).toLocaleDateString(LOC):s==='wait'?esc(T(CRULE[c.rule]||'')):''}</div></td></tr>`}).join('')}</table></div></div>`}
 function listView(){const mine=LIST.filter(p=>p.part),cat=LIST.filter(p=>!p.part);
  const card=p=>`<button class="card pc" data-open="${p.id}" data-part="${p.part||''}"><div class="row"><h3>${esc(p.name)}</h3>${p.part==='pending'?`<span class="st reserved">${esc(T('Чака одобрение'))}</span>`:p.part==='approved'?`<span class="st free">${esc(T('Партньор'))}</span>`:''}</div>
   <div class="s">${esc([p.city,p.district].filter(Boolean).join(', '))} · ${esc(p.company||'')}</div>
@@ -122,6 +133,7 @@ function listView(){const mine=LIST.filter(p=>p.part),cat=LIST.filter(p=>!p.part
   ${p.part?'':`<span class="btn p sm" style="align-self:flex-start;margin-top:6px">${esc(T('Стани партньор'))}</span>`}</button>`;
  return `<h1 style="font-size:26px;margin:0 0 6px">${esc(T('Новострой'))}</h1><p class="mute" style="margin:0 0 18px;max-width:720px">${esc(T('Проекти на строители с комисиона. Фиксирайте клиента си, за да е ваш, и резервирайте апартамент направо от шахматката.'))}</p>
  ${mine.length?`<h3 class="hh">${esc(T('Моите проекти'))}</h3><div class="pgrid">${mine.map(card).join('')}</div>`:''}
+ ${comsHtml()}
  <h3 class="hh">${esc(T('Каталог'))}</h3>${cat.length?`<div class="pgrid">${cat.map(card).join('')}</div>`:`<div class="card s">${esc(T('Засега няма отворени проекти. Строителят може да ви изпрати връзка-покана.'))}</div>`}`}
 
 function boardView(){const p=BD.project,us=BD.units;const b=BD.buildings.find(x=>x.id===bsel)||BD.buildings[0];
@@ -198,7 +210,7 @@ setInterval(async()=>{let gone=false;document.querySelectorAll('[data-exp]').for
  if(me.kind!=='broker'){$('msgH').textContent=T('Новострой е за брокери');$('msgP').textContent=T('Влезте с профила си в Огледко Pro, за да видите проектите на строителите.');$('msgA').textContent=T('Към моя кабинет');$('msgA').href=me.kind==='developer'?'/build/app/':me.kind==='owner'?'/owner/app/':'/login/';show('msg');return}
  show('shell');
  const code=Q.get('j');if(code){try{const r=await API.join(null,code);if(r.status==='approved'){await openProject(r.id);toast(T('Вие сте партньор на проекта')+' '+r.name);return}toast('Заявката е изпратена. Строителят ще я одобри.')}catch(err){toast(errMsg(err))}}
- const pid=Q.get('p');LIST=await API.projects();
+ const pid=Q.get('p');LIST=await API.projects();try{COMS=await API.coms()}catch(_){COMS=[]}
  if(pid&&LIST.some(p=>p.id===pid&&p.part==='approved')){await openProject(pid);return}
  if(DEMO&&!pid){render();return}
  render()}catch(err){$('load').textContent=T('Грешка при зареждане:')+' '+(err.message||err)}})();

@@ -9,11 +9,11 @@
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
 <link rel="stylesheet" href="/assets/owner.css?v=3">
 <link rel="stylesheet" href="/assets/og-stitch.css">
-<link rel="stylesheet" href="/assets/build.css?v=9">
+<link rel="stylesheet" href="/assets/build.css?v=10">
 <meta name="theme-color" content="#c8102e">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <script src="/assets/i18n.js?v=55"></script>
-<script src="/assets/i18n-build.js?v=6"></script>
+<script src="/assets/i18n-build.js?v=7"></script>
 <script src="/assets/og-icons.js"></script>
 <body>
 <div id="load" style="display:grid;place-items:center;min-height:100vh;color:var(--mute)">Зареждане…</div>
@@ -104,10 +104,13 @@ const SBAPI={
  async dealStage(id,st,reason,date){const {data,error}=await sb.rpc('dev_deal_stage',{p_deal:id,p_stage:st,p_reason:reason||null,p_date:date||null});if(error)throw error;return data},
  async dealSet(id,row){const {error}=await sb.from('dev_deals').update({...row,updated_at:new Date().toISOString()}).eq('id',id);if(error)throw error},
  async paySet(id,row){const {error}=await sb.from('dev_payments').update(row).eq('id',id);if(error)throw error},
+ async coms(pid){const {data,error}=await sb.from('dev_commissions').select('*').eq('project_id',pid).order('created_at',{ascending:false}).limit(1000);if(error)throw error;return data},
+ async comSet(deal,broker,pct,bonus){const {data,error}=await sb.rpc('dev_com_set',{p_deal:deal,p_broker:broker,p_pct:pct,p_bonus:bonus});if(error)throw error;return data},
+ async comPay(id,paid,date,ref){const {data,error}=await sb.rpc('dev_com_pay',{p_id:id,p_paid:paid,p_date:date||null,p_ref:ref||null});if(error)throw error;return data},
  async prices(id){const {data,error}=await sb.from('dev_unit_prices').select('*').eq('unit_id',id).order('changed_at',{ascending:false}).limit(8);if(error)throw error;return data}
 };
 // Demo: a sample project kept in memory (nothing is saved)
-const DM={prof:{id:'demo',full_name:'Иван Петров',company:'Морска Строй ООД',kind:'developer',plan:'bpilot'},P:[],B:[],U:[],H:[],R:[],PT:[],LD:[],IQ:[],DL:[],PY:[]};
+const DM={prof:{id:'demo',full_name:'Иван Петров',company:'Морска Строй ООД',kind:'developer',plan:'bpilot'},P:[],B:[],U:[],H:[],R:[],PT:[],LD:[],IQ:[],DL:[],PY:[],CM:[]};
 (function seed(){if(!DEMO)return;const pid=uid();const ago=d=>new Date(Date.now()-d*864e5).toISOString();
  DM.P.push({id:pid,res_hours:72,is_public:true,slug:'morska-zvezda',published_at:ago(20),sea_m:450,contact_phone:'+359 52 600 700',features:['pool','parking','security','lift','sea'],photos:['/assets/hero/sea.jpg','/assets/hero/sea-m.jpg','/guide/cover.jpg'],about:'Нов жилищен комплекс в квартал Бриз, на 450 м от плажа. Две сгради с 8 и 6 етажа, басейн, подземен паркинг и охрана 24/7. Апартаменти от студиа до тристайни, много с гледка към морето.',about_ru:'Новый жилой комплекс в районе Бриз, в 450 м от пляжа. Два дома на 8 и 6 этажей, бассейн, подземный паркинг и охрана 24/7. Квартиры от студий до трёхкомнатных, многие с видом на море.',about_en:'A new residential complex in the Briz district, 450 m from the beach. Two buildings of 8 and 6 floors, a pool, underground parking and 24/7 security. Studios to 2-bedroom apartments, many with sea views.',broker_open:true,broker_auto:true,fix_days:60,broker_res_hours:48,join_code:'demo7k2q',name:'ЖК «Морска звезда»',city:'Варна',district:'Бриз',address:'ул. Примерна 12',company:'Морска Строй ООД',stage:'a14',act14_on:'2026-06-20',act15_on:'2027-03-15',act16_on:'2027-09-30',pay_plan:'30 / 40 / 30',broker_pct:3,broker_bonus:500,created_at:ago(90)});
  const T4=['st','2','2','3'],A4=[41,74,78,104],P4=[89000,146000,152000,198000];
@@ -135,11 +138,12 @@ const DM={prof:{id:'demo',full_name:'Иван Петров',company:'Морск�
    const pc=[30,40,30],kd=[['При договор','contract'],['При Акт 14','a14'],['При Акт 16','a16']];let am=pc.map(x=>Math.round(price*x/100));am[2]=price-am[0]-am[1];const rows=[];
    if(opt.dep){rows.push({label:'Депозит',due_kind:'deposit',amount:opt.dep,paid_on:iso(daysAgo+3),paid_amount:opt.dep});am[0]-=opt.dep}
    kd.forEach((k,i)=>rows.push({label:k[0],due_kind:k[1],pct:pc[i],amount:am[i]}));
-   rows.forEach((r,i)=>{const paid=stage==='notary'||(r.due_kind==='contract')||(r.due_kind==='a14'&&!opt.late)||r.paid_on;const part=opt.part&&r.due_kind==='a14';
+   rows.forEach((r,i)=>{const paid=!opt.fresh&&(stage==='notary'||(r.due_kind==='contract')||(r.due_kind==='a14'&&!opt.late)||r.paid_on);const part=opt.part&&r.due_kind==='a14';
     DM.PY.push({id:uid(),deal_id:id,project_id:p.id,sort:i,label:r.label,due_kind:r.due_kind,pct:r.pct??null,amount:r.amount,due_on:null,paid_on:r.paid_on||(part?'2026-07-01':paid?(r.due_kind==='contract'?iso(daysAgo):r.due_kind==='a14'?(iso(daysAgo)>'2026-06-28'?iso(daysAgo):'2026-06-28'):iso(daysAgo-130)):null),paid_amount:r.paid_amount||(part?Math.round(r.amount/2):paid?r.amount:null)})})};
   const conv=DM.R.find(r=>r.status==='converted');const cs=DM.U.filter(x=>x.status==='contract');
-  cs.forEach((u,i)=>{if(i===0&&conv)return mk(u,'prelim',9,{res:conv,dep:2000,disc:3000,note:'Отстъпка за плащане 30% в брой'});if(i===1)return mk(u,'prelim',190,{late:true});if(i===2)return mk(u,'prelim',160,{part:true,broker:'b1'});if(i===3)return mk(u,'prelim',140,{late:true,broker:'b2'});if(i===4)return mk(u,'prelim',4,{});mk(u,'prelim',60+i*17,{broker:i%3===0?'b1':null})});
-  DM.U.filter(x=>x.status==='sold').slice(0,5).forEach((u,i)=>mk(u,'notary',260+i*20,{}))}
+  cs.forEach((u,i)=>{if(i===0&&conv)return mk(u,'prelim',9,{res:conv,dep:2000,disc:3000,note:'Отстъпка за плащане 30% в брой'});if(i===1)return mk(u,'prelim',190,{late:true});if(i===2)return mk(u,'prelim',160,{part:true,broker:'b1'});if(i===3)return mk(u,'prelim',140,{late:true,broker:'b2'});if(i===4)return mk(u,'prelim',4,{fresh:true,broker:'b4'});mk(u,'prelim',60+i*17,{broker:i%3===0?'b1':null})});
+  DM.U.filter(x=>x.status==='sold').slice(0,5).forEach((u,i)=>mk(u,'notary',260+i*20,{broker:i===1?'b2':i===3?'b4':null}))
+  p.com_when='first';let ci2=0;for(const d of DM.DL)if(d.broker_id){const c={id:uid(),project_id:p.id,deal_id:d.id,broker_id:d.broker_id,base:d.price,pct:p.broker_pct,bonus:p.broker_bonus||0,amount:Math.round(d.price*p.broker_pct/100)+(p.broker_bonus||0),status:'accrued',created_at:d.created_at};ci2++;if(d.stage==='notary'||ci2===2){c.status='paid';c.paid_on=iso(30+ci2*9);c.paid_ref='№ '+(1040+ci2)}DM.CM.push(c)}}
 })();
 const DMAPI={
  async me(){return {user:{id:'demo',email:'demo@ogledko.app'},prof:DM.prof}},
@@ -176,17 +180,20 @@ const DMAPI={
   const r=a.res?DM.R.find(x=>x.id===a.res):DM.R.find(x=>x.unit_id===u.id&&x.status==='active');const id=uid();
   DM.DL.push({id,project_id:u.project_id,unit_id:u.id,reservation_id:r?.id||null,lead_id:r?.lead_id||null,broker_id:r?.broker_id||null,buyer_name:a.buyer.name,buyer_phone:a.buyer.phone||null,buyer_email:a.buyer.email||null,buyer_country:a.buyer.country||null,list_price:u.price,price:a.price,prelim_on:a.prelim||new Date().toISOString().slice(0,10),stage:'prelim',note:a.note||null,created_at:new Date().toISOString()});
   a.schedule.forEach((p,i)=>DM.PY.push({id:uid(),deal_id:id,project_id:u.project_id,sort:i,label:p.label,due_kind:p.due_kind,pct:p.pct??null,amount:+p.amount,due_on:p.due_on||null,paid_on:p.paid_on||null,paid_amount:p.paid_amount??null}));
-  if(r&&r.status==='active'){r.status='converted';r.closed_at=new Date().toISOString();r.close_reason='Сделка'}u.status='contract';return id},
- async dealStage(id,st,reason,date){const d=DM.DL.find(x=>x.id===id);const u=DM.U.find(x=>x.id===d.unit_id);if(st==='notary'){d.stage='notary';d.notary_on=date||new Date().toISOString().slice(0,10);u.status='sold'}else{d.stage='cancelled';d.cancel_reason=reason||null;if(['contract','sold'].includes(u.status))u.status='free'}return {...d}},
+  if(r&&r.status==='active'){r.status='converted';r.closed_at=new Date().toISOString();r.close_reason='Сделка'}u.status='contract';const dd=DM.DL[DM.DL.length-1];if(dd.broker_id){const pp=DM.P.find(x=>x.id===u.project_id);DM.CM.push({id:uid(),project_id:u.project_id,deal_id:id,broker_id:dd.broker_id,base:a.price,pct:pp.broker_pct,bonus:pp.broker_bonus||0,amount:Math.round(a.price*(pp.broker_pct||0)/100)+(pp.broker_bonus||0),status:'accrued',created_at:new Date().toISOString()})}return id},
+ async dealStage(id,st,reason,date){const d=DM.DL.find(x=>x.id===id);const u=DM.U.find(x=>x.id===d.unit_id);if(st==='notary'){d.stage='notary';d.notary_on=date||new Date().toISOString().slice(0,10);u.status='sold'}else{d.stage='cancelled';d.cancel_reason=reason||null;for(const c of DM.CM)if(c.deal_id===id&&c.status==='accrued')c.status='cancelled';if(['contract','sold'].includes(u.status))u.status='free'}return {...d}},
  async dealSet(id,row){Object.assign(DM.DL.find(x=>x.id===id),row)},
  async paySet(id,row){Object.assign(DM.PY.find(x=>x.id===id),row)},
+ async coms(pid){return DM.CM.filter(c=>c.project_id===pid).map(c=>({...c}))},
+ async comSet(deal,broker,pct,bonus){const d=DM.DL.find(x=>x.id===deal);let c=DM.CM.find(x=>x.deal_id===deal);if(c&&c.status==='paid'&&c.broker_id!==broker)throw new Error('Комисионната вече е изплатена');d.broker_id=broker;const row={broker_id:broker,base:d.price,pct,bonus:bonus||0,amount:Math.round(d.price*(pct||0)/100)+(bonus||0)};if(c)Object.assign(c,row);else DM.CM.push({id:uid(),project_id:d.project_id,deal_id:deal,status:'accrued',created_at:new Date().toISOString(),...row})},
+ async comPay(id,paid,date,ref){const c=DM.CM.find(x=>x.id===id);Object.assign(c,paid?{status:'paid',paid_on:date||new Date().toISOString().slice(0,10),paid_ref:ref||null}:{status:'accrued',paid_on:null,paid_ref:null})},
  async prices(id){return DM.H.filter(h=>h.unit_id===id).sort((a,b)=>b.changed_at.localeCompare(a.changed_at)).slice(0,8)}
 };
 const API=DEMO?DMAPI:SBAPI;
 function errMsg(e){const m=String(e&&e.message||e);if(/dev_reservations_one_active/.test(m))return T('Обектът вече не е свободен');if(/duplicate key|unique/i.test(m))return T('Обект с този номер вече има в блока.');if(/[А-Яа-я]/.test(m))return T(m);return T('Грешка:')+' '+m}
 
 // ---------- state ----------
-let user=null,prof=null,P=[],cur=null,B=[],U=[],R=[],IQ=[],DL=[],PY=[],PS={partners:[],leads:[]},bsel=null,page='chess';
+let user=null,prof=null,P=[],cur=null,B=[],U=[],R=[],IQ=[],DL=[],PY=[],CM=[],PS={partners:[],leads:[]},bsel=null,page='chess';
 const F={kinds:new Set(),sea:false,max:'',status:''};
 let view='chess',sel=null,priceHist=[];
 const proj=()=>P.find(p=>p.id===cur);
@@ -201,19 +208,20 @@ const fdt=d=>new Date(d).toLocaleString(LOC,{day:'2-digit',month:'2-digit',hour:
 const match=u=>(!F.kinds.size||F.kinds.has(u.kind))&&(!F.sea||u.sea_view)&&(!F.max||(u.price!=null&&u.price<=+F.max))&&(!F.status||u.status===F.status);
 
 async function loadProjects(){P=await API.projects();if(!P.find(p=>p.id===cur))cur=(P.find(p=>p.id===localStorage.getItem('og-build-p'))||P[0]||{}).id||null}
-async function loadProject(){B=[];U=[];R=[];PS={partners:[],leads:[]};IQ=[];DL=[];PY=[];if(!cur)return;R=await API.reservations(cur);try{const x=await API.deals(cur);DL=x.deals||[];PY=x.pays||[]}catch(_){}try{IQ=await API.inquiries(cur)}catch(_){}try{PS=await API.partners(cur)||PS}catch(_){}[B,U]=await Promise.all([API.buildings(cur),API.units(cur)]);if(!B.find(b=>b.id===bsel))bsel=B[0]?.id||null;if(sel&&!unitById(sel))sel=null;try{localStorage.setItem('og-build-p',cur)}catch(_){}}
+async function loadProject(){B=[];U=[];R=[];PS={partners:[],leads:[]};IQ=[];DL=[];PY=[];if(!cur)return;R=await API.reservations(cur);try{const x=await API.deals(cur);DL=x.deals||[];PY=x.pays||[]}catch(_){}try{CM=await API.coms(cur)||[]}catch(_){}try{IQ=await API.inquiries(cur)}catch(_){}try{PS=await API.partners(cur)||PS}catch(_){}[B,U]=await Promise.all([API.buildings(cur),API.units(cur)]);if(!B.find(b=>b.id===bsel))bsel=B[0]?.id||null;if(sel&&!unitById(sel))sel=null;try{localStorage.setItem('og-build-p',cur)}catch(_){}}
 
 // ---------- render ----------
 function render(){renderNav();renderTop();renderMain();
  $('demo').innerHTML=DEMO?`<div class="demo">${esc(T('Демо: примерни данни, нищо не се записва.'))} <a href="/build/login/">${esc(T('Създайте свой кабинет'))}</a></div>`:''}
 
 function renderNav(){const p=proj();
- const soon=[['card','Комисионни',6],['coin','Цени и промоции',7],['sec','Рада на проекта',8],['camera','Ход на строежа',9],['user','Купувачи',10],['stat','Анализи',11],['me','Екип',12]];
+ const soon=[['coin','Цени и промоции',7],['sec','Рада на проекта',8],['camera','Ход на строежа',9],['user','Купувачи',10],['stat','Анализи',11],['me','Екип',12]];
  $('nav').innerHTML=`<a class="logo" href="/build/app/${DEMO?'?demo':''}"><i><svg width="20" height="20" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/></svg></i>Огледко <em class="k">Build</em></a>
  <a class="${page==='chess'?'on':''}" href="#" data-page="chess">${IC('obj')}Шахматка</a>
  <a class="${page==='brk'?'on':''}" href="#" data-page="brk">${IC('cli')}Брокери${(n=>n?`<small class="cnt">${n}</small>`:'')(PS.partners.filter(x=>x.status==='pending').length)}</a>
  <a class="${page==='pub'?'on':''}" href="#" data-page="pub">${IC('globe')}Страница в портала${(n=>n?`<small class="cnt">${n}</small>`:'')(IQ.filter(x=>x.status==='new').length)}</a>
  <a class="${page==='deal'?'on':''}" href="#" data-page="deal">${IC('deal')}Сделки и плащания${(n=>n?`<small class="cnt late">${n}</small>`:'')(DL.filter(d=>d.stage!=='cancelled'&&dealSum(d).late>0).length)}</a>
+ <a class="${page==='com'?'on':''}" href="#" data-page="com">${IC('card')}Комисионни${(n=>n?`<small class="cnt">${n}</small>`:'')(CM.filter(c=>comState(c)==='due').length)}</a>
  <a class="${page==='res'?'on':''}" href="#" data-page="res">${IC('key')}Резервации${(n=>n?`<small class="cnt">${n}</small>`:'')(R.filter(r=>r.status==='active').length)}</a>
  <button class="ln" data-act="newproj">${IC('plus')}Нов проект</button>
  <div class="grp">Скоро</div>
@@ -304,7 +312,7 @@ function histBox(u){const h=R.filter(r=>r.unit_id===u.id&&r.status!=='active').s
 const bname=id=>T((PS.partners.find(x=>x.broker_id===id)||{}).name||'брокер');
 const RST={active:['Активна','reserved'],expired:['Изтекла','hidden'],released:['Освободена','free'],converted:['Договор','contract']};
 
-function renderMain(){const p=proj();if(p&&page==='res')return renderRes();if(p&&page==='brk')return renderBrk();if(p&&page==='pub')return renderPub();if(p&&page==='deal')return renderDeal();
+function renderMain(){const p=proj();if(p&&page==='res')return renderRes();if(p&&page==='brk')return renderBrk();if(p&&page==='pub')return renderPub();if(p&&page==='deal')return renderDeal();if(p&&page==='com')return renderCom();
  if(!p){$('main').innerHTML=`<div class="hero-empty"><span class="tag l">Огледко Build</span><h2>${esc(T('Шахматката на вашия проект на един екран'))}</h2>
   <p class="mute">${esc(T('Създайте проект, добавете блоковете и обектите (ръчно или от Excel) и виждайте свободните, резервираните и продадените обекти в реално време.'))}</p>
   <div class="steps3"><div><b>1</b>${esc(T('Проект: име, град, етап на строежа, разсрочване'))}</div><div><b>2</b>${esc(T('Блокове: етажи и входове, обектите се създават сами'))}</div><div><b>3</b>${esc(T('Цени и статуси: ръчно или импорт от Excel'))}</div></div>
@@ -481,6 +489,7 @@ function dealView(id){const d=DL.find(x=>x.id===id);if(!d)return;const u=unitByI
   <div style="overflow-x:auto;margin-top:12px"><table class="tbl"><tr><th>${esc(T('Плащане'))}</th><th>${esc(T('Срок'))}</th><th class="n">${esc(T('Сума'))}</th><th>${esc(T('Статус'))}</th><th></th></tr>
   ${ps.map(p=>{const st=payState(p,d);return `<tr><td><b>${esc(T(p.label))}</b>${p.pct?`<div class="s">${num(p.pct,2)}%</div>`:''}</td><td style="white-space:nowrap">${esc(dueText(p,d))}</td><td class="n"><b>${eur(p.amount)}</b>${p.paid_on&&paidOf(p)<p.amount?`<div class="s">${esc(T('платено'))} ${eur(paidOf(p))}</div>`:''}</td>
    <td><span class="st ${PYS[st][1]}">${esc(T(PYS[st][0]))}</span>${p.paid_on?`<div class="s">${fd(p.paid_on)}</div>`:''}</td><td class="n" style="white-space:nowrap">${!open?'':st==='paid'?`<button type="button" class="btn g sm" data-unpay="${p.id}">${esc(T('Отмени'))}</button>`:`<button type="button" class="btn ${st==='plan'?'s':'p'} sm" data-pay="${p.id}">${IC('check')}${esc(T('Получено'))}</button>`}</td></tr>`}).join('')}</table></div>
+  ${(c=>c?`<div class="comline">${IC('card')}<span>${esc(T('Комисиона за брокер'))}: <b>${esc(bname(c.broker_id))}</b> · ${esc(terms(c))} = <b>${eur(c.amount)}</b></span><span class="st ${CST[comState(c)][1]}">${esc(T(CST[comState(c)][0]))}</span>${open&&c.status!=='paid'?`<button type="button" class="btn g sm" data-cedit="${d.id}">${esc(T('Промени'))}</button>`:''}</div>`:open&&PS.partners.some(x=>x.status==='approved')?`<div class="comline">${IC('card')}<span class="s">${esc(T('Сделката е без брокер.'))}</span><button type="button" class="btn g sm" data-cedit="${d.id}">${esc(T('Добави брокер'))}</button></div>`:'')(comOf(d.id))}
   ${d.cancel_reason?`<div class="note">${esc(T('Прекратена'))}: ${esc(T(d.cancel_reason))}</div>`:''}
   <div class="ft">${open?`<button type="button" class="btn g" data-dcancel="${d.id}">${esc(T('Прекрати сделката'))}</button>`:''}<div class="sp"></div>${d.stage==='prelim'?`<button type="button" class="btn s" data-dnotary="${d.id}">${IC('doc')}${esc(T('Нотариален акт'))}</button>`:''}<button type="button" class="btn p" data-close>OK</button></div></form>`,async()=>true)}
 
@@ -490,7 +499,7 @@ function payDlg(pid){const back=$('dlg').open;const p=PY.find(x=>x.id===pid);con
   <p class="s" style="margin:0 0 6px">${esc(T('Ако е платена част, въведете получената сума: остатъкът ще се вижда като дълг.'))}</p>
   <div class="ft"><button type="button" class="btn s" data-close>Отказ</button><button class="btn p" type="submit">${IC('check')}${esc(T('Запази'))}</button></div></form>`,
  async f=>{const a=nv(f,'amount');if(!(a>0))return false;await API.paySet(p.id,{paid_amount:Math.min(p.amount,paidOf(p)+a),paid_on:v(f,'date')});await reloadDeals();toast('Плащането е отбелязано');if(back)setTimeout(()=>dealView(d.id),50)})}
-async function reloadDeals(){const x=await API.deals(cur);DL=x.deals||[];PY=x.pays||[];render()}
+async function reloadDeals(){const x=await API.deals(cur);DL=x.deals||[];PY=x.pays||[];try{CM=await API.coms(cur)||[]}catch(_){}render()}
 async function dealAction(k,id){try{
  if(k==='unpay'){if(!confirm(T('Да отменим ли отметката за плащането?')))return;await API.paySet(id,{paid_on:null,paid_amount:null});const p=PY.find(x=>x.id===id);await reloadDeals();dealView(p.deal_id);return}
  if(k==='notary'){const d=DL.find(x=>x.id===id);const s=dealSum(d);dlg(`<form><h3>${esc(T('Нотариален акт'))}</h3><p class="s" style="margin:0 0 12px">${esc(T('Обектът минава в «Продаден».'))}${s.left?' '+esc(T('Остава неплатено:'))+' '+eur(s.left)+'.':''}</p><label>${esc(T('Дата'))}<input name="date" type="date" required value="${today()}"></label><div class="ft"><button type="button" class="btn s" data-close>Отказ</button><button class="btn p" type="submit">${esc(T('Запази'))}</button></div></form>`,
@@ -498,6 +507,45 @@ async function dealAction(k,id){try{
  if(k==='cancel'){dlg(`<form><h3>${esc(T('Прекрати сделката'))}</h3><p class="s" style="margin:0 0 12px">${esc(T('Обектът става свободен. Плащанията остават в историята.'))}</p><label>${esc(T('Причина'))}<input name="reason" maxlength="300" placeholder="${esc(T('Купувачът се отказа'))}"></label><div class="ft"><button type="button" class="btn s" data-close>Отказ</button><button class="btn p" type="submit" style="background:var(--danger)">${esc(T('Прекрати'))}</button></div></form>`,
   async f=>{await API.dealStage(id,'cancelled',v(f,'reason'));await loadProject();render();toast('Сделката е прекратена')});return}
 }catch(e){toast(errMsg(e))}}
+// ---------- commissions (step 6) ----------
+const CWHEN=[['first','След първото плащане на купувача'],['half','Когато купувачът е платил 50%'],['full','След пълното плащане'],['notary','При нотариалния акт']];
+const comOf=dealId=>CM.find(c=>c.deal_id===dealId);
+function comState(c){if(c.status!=='accrued')return c.status;const d=DL.find(x=>x.id===c.deal_id);if(!d||d.stage==='cancelled')return 'cancelled';const w=(proj()||{}).com_when||'first';const s=dealSum(d);
+ const ok=w==='notary'?d.stage==='notary':w==='full'?s.paid>=d.price:w==='half'?s.paid*2>=d.price:paysOf(d.id).some(p=>p.due_kind!=='deposit'&&p.paid_on&&+p.paid_amount>0);return ok?'due':'wait'}
+const CST={due:['За изплащане','reserved'],wait:['Чака условието','hidden'],paid:['Изплатена','free'],cancelled:['Отменена','hidden']};
+const terms=c=>`${c.pct!=null?String(+c.pct).replace('.',',')+'%':''}${c.bonus?(c.pct!=null?' + ':'')+eur(c.bonus):''}`||'—';
+function renderCom(){const p=proj();const cs=CM.map(c=>({c,s:comState(c),d:DL.find(x=>x.id===c.deal_id)})).filter(x=>x.d);
+ const sum=k=>cs.filter(x=>x.s===k).reduce((a,x)=>a+ +x.c.amount,0);
+ const by={};for(const x of cs){const b=by[x.c.broker_id]=by[x.c.broker_id]||{id:x.c.broker_id,n:0,due:0,wait:0,paid:0};if(x.s!=='cancelled')b.n++;if(x.s in b)b[x.s]+= +x.c.amount}
+ const order={due:0,wait:1,paid:2,cancelled:3};cs.sort((a,b)=>order[a.s]-order[b.s]||(b.d.prelim_on||'').localeCompare(a.d.prelim_on||''));
+ const noBr=DL.filter(d=>d.stage!=='cancelled'&&!comOf(d.id)).length;
+ $('main').innerHTML=`<div class="kpis"><div class="kpi m" style="--c:var(--warn);cursor:default"><b>${eur(sum('due'))}</b><span>${esc(T('За изплащане сега'))}</span></div><div class="kpi m" style="--c:var(--faint);cursor:default"><b>${eur(sum('wait'))}</b><span>${esc(T('Чака условието'))}</span></div><div class="kpi m" style="--c:var(--ok);cursor:default"><b>${eur(sum('paid'))}</b><span>${esc(T('Изплатени'))}</span></div><div class="kpi" style="--c:var(--info);cursor:default"><b>${cs.filter(x=>x.s!=='cancelled').length}</b><span>${esc(T('Сделки с брокер'))}</span></div><div class="kpi" style="--c:var(--brand);cursor:default"><b>${Object.values(by).filter(b=>b.n).length}</b><span>${esc(T('Брокери с комисиона'))}</span></div></div>
+ <form class="card cset" id="comf"><div><b>${esc(T('Условия за брокерите'))}</b><p class="s" style="margin:2px 0 0">${esc(T('Важат за новите сделки. За конкретна сделка условията се сменят с «Промени».'))}</p></div>
+  <label>${esc(T('Комисиона, %'))}<input name="broker_pct" inputmode="decimal" value="${p.broker_pct??''}" placeholder="3"></label><label>${esc(T('Бонус, €'))}<input name="broker_bonus" inputmode="numeric" value="${p.broker_bonus??''}" placeholder="500"></label>
+  <label>${esc(T('Кога се изплаща'))}<select name="com_when">${CWHEN.map(w=>`<option value="${w[0]}"${(p.com_when||'first')===w[0]?' selected':''}>${esc(T(w[1]))}</option>`).join('')}</select></label><button class="btn s" type="submit">${esc(T('Запази'))}</button></form>
+ ${Object.keys(by).length?`<h3 class="hh">${esc(T('По брокери'))}</h3><div class="card" style="padding:0;overflow:hidden"><div style="overflow-x:auto"><table class="tbl"><tr><th>${esc(T('Брокер'))}</th><th class="n">${esc(T('Сделки'))}</th><th class="n">${esc(T('За изплащане'))}</th><th class="n">${esc(T('Чака условието'))}</th><th class="n">${esc(T('Изплатени'))}</th></tr>
+  ${Object.values(by).sort((a,b)=>b.due-a.due||b.n-a.n).map(b=>{const pt=PS.partners.find(x=>x.broker_id===b.id)||{};return `<tr><td><b>${esc(bname(b.id))}</b>${pt.agency?`<div class="s">${esc(T(pt.agency))}</div>`:''}${pt.phone?`<div class="s">${esc(pt.phone)}</div>`:''}</td><td class="n">${b.n}</td><td class="n"><b style="${b.due?'color:var(--warn)':''}">${eur(b.due)}</b></td><td class="n">${eur(b.wait)}</td><td class="n">${eur(b.paid)}</td></tr>`}).join('')}</table></div></div>`:''}
+ <h3 class="hh">${esc(T('Всички комисиони'))}</h3>
+ <div class="card" style="padding:0;overflow:hidden">${cs.length?`<div style="overflow-x:auto"><table class="tbl"><tr><th>${esc(T('Брокер'))}</th><th>${esc(T('Сделка'))}</th><th class="n">${esc(T('Цена'))}</th><th>${esc(T('Условия'))}</th><th class="n">${esc(T('Комисиона'))}</th><th style="min-width:130px">${esc(T('Платено от купувача'))}</th><th>${esc(T('Статус'))}</th><th></th></tr>
+  ${cs.map(({c,s,d})=>{const u=unitById(d.unit_id)||{};const ds=dealSum(d);return `<tr><td><b>${esc(bname(c.broker_id))}</b></td><td><a href="#" data-deal="${d.id}"><b>${esc(u.num||'—')}</b></a><div class="s">${esc(d.buyer_name)}</div></td><td class="n">${eur(c.base)}</td><td style="white-space:nowrap">${esc(terms(c))}</td><td class="n"><b>${eur(c.amount)}</b></td>
+   <td><div class="pbar"><i style="width:${ds.pct}%"></i></div><div class="s">${ds.pct}%${d.stage==='notary'?' · '+esc(T('нот. акт')):''}</div></td><td><span class="st ${CST[s][1]}">${esc(T(CST[s][0]))}</span>${c.paid_on?`<div class="s">${fd(c.paid_on)}${c.paid_ref?' · '+esc(c.paid_ref):''}</div>`:''}</td>
+   <td class="n" style="white-space:nowrap">${s==='cancelled'?'':s==='paid'?`<button class="btn g sm" data-cunpay="${c.id}">${esc(T('Отмени'))}</button>`:`<button class="btn ${s==='due'?'p':'s'} sm" data-cpay="${c.id}">${IC('check')}${esc(T('Изплатена'))}</button> <button class="btn g sm" data-cedit="${d.id}">${esc(T('Промени'))}</button>`}</td></tr>`}).join('')}</table></div>`
+ :`<div class="hero-empty" style="padding:30px"><h2>${esc(T('Още няма комисиони'))}</h2><p class="mute">${esc(T('Комисионата се създава сама, когато сделката идва от брокер-партньор: от неговата резервация или фиксиран клиент. Брокер може да се добави и ръчно в сделката.'))}</p></div>`}</div>
+ ${noBr?`<p class="s" style="margin-top:12px">${esc(T('Сделки без брокер'))}: ${noBr}. ${esc(T('Брокер се добавя от картата на сделката.'))}</p>`:''}`}
+function comDlg(dealId){const d=DL.find(x=>x.id===dealId);const c=comOf(dealId);const p=proj();const ap=PS.partners.filter(x=>x.status==='approved');
+ if(!ap.length){toast('Още няма одобрени брокери-партньори');return}
+ dlg(`<form><h3>${esc(T('Комисиона за брокер'))}</h3><p class="s" style="margin:0 0 12px">${esc((unitById(d.unit_id)||{}).num||'')} · ${esc(d.buyer_name)} · ${eur(d.price)}</p>
+  <label>${esc(T('Брокер'))}<select name="broker">${ap.map(x=>`<option value="${x.broker_id}"${(c?c.broker_id:d.broker_id)===x.broker_id?' selected':''}>${esc(T(x.name||''))}${x.agency?' · '+esc(T(x.agency)):''}</option>`).join('')}</select></label>
+  <div class="grid2"><label>${esc(T('Комисиона, %'))}<input name="pct" inputmode="decimal" value="${c?c.pct??'':p.broker_pct??''}"></label><label>${esc(T('Бонус, €'))}<input name="bonus" inputmode="numeric" value="${c?c.bonus||'':p.broker_bonus??''}"></label></div>
+  <div class="s" id="camt"></div>
+  <div class="ft"><button type="button" class="btn s" data-close>Отказ</button><button class="btn p" type="submit">${esc(T('Запази'))}</button></div></form>`,
+ async f=>{await API.comSet(d.id,v(f,'broker'),nv(f,'pct'),nv(f,'bonus')||0);await reloadDeals();toast('Запазено')});
+ const fm=$('dlg').querySelector('form');const upd=()=>{$('camt').innerHTML=`${esc(T('Комисиона'))}: <b>${eur(Math.round(d.price*(nv(fm,'pct')||0)/100)+(nv(fm,'bonus')||0))}</b>`};upd();fm.addEventListener('input',upd)}
+function comPayDlg(id){const c=CM.find(x=>x.id===id);
+ dlg(`<form><h3>${esc(T('Комисионата е изплатена'))}</h3><p class="s" style="margin:0 0 12px">${esc(bname(c.broker_id))} · ${eur(c.amount)}</p>
+  <div class="grid2"><label>${esc(T('Дата'))}<input name="date" type="date" required value="${today()}"></label><label>${esc(T('Фактура или превод №'))} <small>(${esc(T('по желание'))})</small><input name="ref" maxlength="80"></label></div>
+  <div class="ft"><button type="button" class="btn s" data-close>Отказ</button><button class="btn p" type="submit">${IC('check')}${esc(T('Запази'))}</button></div></form>`,
+ async f=>{await API.comPay(id,true,v(f,'date'),v(f,'ref'));await reloadDeals();toast('Запазено')})}
 // ---------- dialogs ----------
 function dlg(html,onSubmit){const d=$('dlg');d.innerHTML=html;const f=d.querySelector('form');
  f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector('[type=submit]');if(btn)btn.disabled=true;try{const ok=await onSubmit(f,e.submitter);if(ok!==false)d.close()}catch(err){toast(errMsg(err))}finally{if(btn)btn.disabled=false}};
@@ -631,7 +679,10 @@ document.addEventListener('click',async e=>{const t=e.target;
  if(t.closest('[data-newcode]')){e.preventDefault();if(!confirm(T('Да направим ли нова връзка? Старата спира да работи, вече поканените брокери остават.')))return;try{const c=await API.newCode(cur);proj().join_code=c;renderMain();toast('Готово')}catch(err){toast(errMsg(err))}return}
  const ps=t.closest('[data-pset]');if(ps){try{await API.partnerSet(cur,ps.dataset.pset,ps.dataset.v);PS=await API.partners(cur);render()}catch(err){toast(errMsg(err))}return}
  const ls=t.closest('[data-lset]');if(ls){if(ls.dataset.v==='reject'&&!confirm(T('Да откажем ли фиксацията? Клиентът става свободен за други брокери.')))return;try{await API.leadSet(ls.dataset.lset,ls.dataset.v,ls.dataset.v==='extend'?30:null);PS=await API.partners(cur);renderMain();toast('Запазено')}catch(err){toast(errMsg(err))}return}
- const dl=t.closest('[data-deal]');if(dl&&!t.closest('[data-pay]')){dealView(dl.dataset.deal);return}
+ const ce=t.closest('[data-cedit]');if(ce){e.preventDefault();comDlg(ce.dataset.cedit);return}
+ const cp=t.closest('[data-cpay]');if(cp){comPayDlg(cp.dataset.cpay);return}
+ const cu2=t.closest('[data-cunpay]');if(cu2){if(!confirm(T('Да отменим ли отметката за изплащане?')))return;try{await API.comPay(cu2.dataset.cunpay,false);await reloadDeals()}catch(err){toast(errMsg(err))}return}
+ const dl=t.closest('[data-deal]');if(dl&&!t.closest('[data-pay]')){e.preventDefault();dealView(dl.dataset.deal);return}
  const py=t.closest('[data-pay]');if(py){payDlg(py.dataset.pay);return}
  for(const k of ['unpay','dnotary','dcancel']){const b=t.closest(`[data-${k}]`);if(b){dealAction(k.replace(/^d/,''),b.getAttribute(`data-${k}`));return}}
  for(const k of ['ext','rel','conv']){const b=t.closest(`[data-r${k}]`);if(b){resAction(k,b.getAttribute(`data-r${k}`));return}}
@@ -645,6 +696,7 @@ document.addEventListener('click',async e=>{const t=e.target;
  if(t.closest('[data-sea]')){F.sea=!F.sea;renderMain();return}
  const kp=t.closest('[data-kpi]');if(kp){F.status=F.status===kp.dataset.kpi?'':kp.dataset.kpi;renderMain();return}
  const vw=t.closest('[data-view]');if(vw){view=vw.dataset.view;renderMain();return}});
+ document.addEventListener('submit',async e=>{if(e.target.id!=='comf')return;e.preventDefault();const f=e.target;const p=proj();const row={id:p.id,broker_pct:nv(f,'broker_pct'),broker_bonus:nv(f,'broker_bonus'),com_when:v(f,'com_when')};try{await API.saveProject(row);Object.assign(p,row);renderMain();toast('Запазено')}catch(err){toast(errMsg(err))}});
  document.addEventListener('submit',async e=>{if(e.target.id!=='pubf')return;e.preventDefault();const f=e.target;const p=proj();
   const row={id:p.id,about:v(f,'about'),about_ru:v(f,'about_ru'),about_en:v(f,'about_en'),sea_m:nv(f,'sea_m'),contact_phone:v(f,'contact_phone'),features:FEATS.filter(x=>f.elements['f_'+x[0]].checked).map(x=>x[0])};
   try{await API.saveProject(row);Object.assign(p,row);toast('Запазено')}catch(err){toast(errMsg(err))}});
