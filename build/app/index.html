@@ -314,7 +314,8 @@ const GUARD={manage:'[data-act=editproj],[data-act=import],[data-act=newunit],[d
  money:'[data-pay],[data-unpay],[data-cpay],[data-cunpay],[data-cedit]',
  docs:'[data-docup],[data-docvis],[data-docdel],.bsend',
  site:'[data-updnew],[data-updedit],[data-upddel],[data-updtr]',
- own:'.rdt'};
+ own:'.rdt',
+ read:'.kpis .kpi.m'};
 const DIM={manage:'[data-st],#pubf input,#pubf textarea,#radaf input,#radaf textarea,#comf input,#comf select,#comf textarea'};
 const FORMS={pubf:'manage',radaf:'manage',comf:'manage',bkf:'price'};
 function roleCss(){let st=$('rolecss');if(!st){st=document.createElement('style');st.id='rolecss';document.head.appendChild(st)}
@@ -1172,7 +1173,7 @@ function renderTeam(){if(TEAM===null){TEAM=[];API.team().then(x=>{TEAM=x||[];if(
   <div class="s" style="padding:12px 18px;border-top:1px solid var(--line)">${IC('lock')} ${esc(T('Правата се проверяват в базата, не само на екрана: служител не може да промени цена, плащане или обект извън ролята си дори с пряк достъп.'))}</div></div>`}
 function teamDlg(x){const ed=!!x;x=x||{role:'manager',projects:null};const sel=new Set(x.projects||[]);const all=!x.projects||!x.projects.length;
  dlg(`<form><h3>${esc(T(ed?'Права на колегата':'Покани колега'))}</h3>${ed?`<p class="s" style="margin:-4px 0 14px">${esc(x.full_name||x.name)}${x.email?' · '+esc(x.email):''}</p>`:''}
-  ${ed?'':`<div class="grid2"><label>${esc(T('Име'))}<input name="name" required maxlength="120" placeholder="${esc(T('Мария Георгиева'))}"></label><label>${esc(T('Телефон или имейл'))} <small>(${esc(T('по желание'))})</small><input name="contact" maxlength="120" placeholder="+359 88 123 4567"></label></div>`}
+  ${ed?'':`<div class="grid2"><label>${esc(T('Име и фамилия'))}<input name="name" required maxlength="120" placeholder="${esc(T('Мария Георгиева'))}"></label><label>${esc(T('Телефон или имейл'))} <small>(${esc(T('по желание'))})</small><input name="contact" maxlength="120" placeholder="+359 88 123 4567"></label></div>`}
   <label>${esc(T('Роля'))}</label><div class="rpick">${ROLES.map(r=>`<label class="rp"><input type="radio" name="role" value="${r[0]}"${x.role===r[0]?' checked':''}><span class="rtag r-${r[0]}">${esc(T(r[1]))}</span><small>${esc(T(r[2]))}</small></label>`).join('')}</div>
   <label style="margin-top:12px">${esc(T('Проекти'))}</label><div class="seg tps"><button type="button" data-tpall="1" class="${all?'on':''}">${esc(T('Всички, и бъдещите'))}</button><button type="button" data-tpall="0" class="${all?'':'on'}"${P.length?'':' disabled'}>${esc(T('Избрани'))}</button></div>
   <div class="tpl"${all?' hidden':''}>${P.filter(p=>p.owner_id===user.id||DEMO).map(p=>`<label class="ck"><input type="checkbox" name="tp" value="${p.id}"${sel.has(p.id)?' checked':''}> ${esc(p.name)}</label>`).join('')}</div>
