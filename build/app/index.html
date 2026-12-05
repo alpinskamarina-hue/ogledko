@@ -9,11 +9,11 @@
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
 <link rel="stylesheet" href="/assets/owner.css?v=3">
 <link rel="stylesheet" href="/assets/og-stitch.css">
-<link rel="stylesheet" href="/assets/build.css?v=15">
+<link rel="stylesheet" href="/assets/build.css?v=16">
 <meta name="theme-color" content="#c8102e">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <script src="/assets/i18n.js?v=55"></script>
-<script src="/assets/i18n-build.js?v=12"></script>
+<script src="/assets/i18n-build.js?v=13"></script>
 <script src="/assets/promo.js?v=1"></script>
 <script src="/assets/rada-build.js?v=1"></script>
 <script src="/assets/feed-build.js?v=2"></script>
@@ -25,6 +25,7 @@
  <a class="logo" href="/build/"><i><svg width="22" height="22" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/></svg></i>Огледко <em class="k">Build</em></a>
  <h1 style="font-size:26px;margin:24px 0 8px">Добре дошли!</h1>
  <p class="mute" style="margin:0 0 18px">Кабинет за строители: шахматка, резервации и брокери-партньори на едно място.</p>
+ <div id="o_team"></div>
  <form class="card" id="onbf">
   <label>Име и фамилия<input id="o_name" required maxlength="80" autocomplete="name" placeholder="Иван Петров"></label>
   <label>Фирма<input id="o_company" required maxlength="120" autocomplete="organization" placeholder="Морска Строй ООД"></label>
@@ -59,6 +60,7 @@ const T=s=>OG_T(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IC=n=>OGI.svg(n);
 const DEMO=new URLSearchParams(location.search).has('demo');
+{const tc=new URLSearchParams(location.search).get('team');if(tc&&!DEMO){try{localStorage.setItem('og-team',tc)}catch(_){}history.replaceState(null,'',location.pathname)}}
 const LOC=window.OG_LOC||'bg-BG';
 const M2=window.OG_LANG==='en'?'m²':'м²';
 const eur=n=>n==null||n===''?'—':'€'+Math.round(n).toLocaleString(LOC).replace(/[  ,]/g,' ');
@@ -132,8 +134,21 @@ const SBAPI={
  async promos(pid){const {data,error}=await sb.from('dev_promos').select('*').eq('project_id',pid).order('created_at');if(error)throw error;return data},
  async savePromo(x){const q=x.id?sb.from('dev_promos').update({...x,updated_at:new Date().toISOString()}).eq('id',x.id):sb.from('dev_promos').insert(x);const {data,error}=await q.select().single();if(error)throw error;return data},
  async delPromo(id){const {error}=await sb.from('dev_promos').delete().eq('id',id);if(error)throw error},
+ // team and roles (049_build_team.sql)
+ async role(pid){const {data,error}=await sb.rpc('dev_role',{pid});if(error)throw error;return data||'owner'},
+ async team(){const {data,error}=await sb.rpc('dev_team_list');if(error)throw error;return data||[]},
+ async teamInvite(a){const {data,error}=await sb.rpc('dev_team_invite',{p_name:a.name,p_contact:a.contact||null,p_role:a.role,p_projects:a.projects});if(error)throw error;return data},
+ async teamSet(id,a){const {data,error}=await sb.rpc('dev_team_set',{p_id:id,p_role:a.role||null,p_projects:a.projects||null,p_status:a.status||null,p_new_code:!!a.newCode});if(error)throw error;return data},
+ async teamJoin(code){const {data,error}=await sb.rpc('dev_team_join',{p_code:code});if(error)throw error;return data},
+ async teamInfo(code){const {data,error}=await sb.rpc('dev_team_invite_info',{p_code:code});if(error)throw error;return data},
  async bulkPrice(pid,ids,mode,val,rnd,reason){const {data,error}=await sb.rpc('dev_bulk_price',{p_project:pid,p_units:ids,p_mode:mode,p_value:val,p_round:rnd,p_reason:reason||null});if(error)throw error;return data}
 };
+// Demo team: three colleagues have joined, one invitation is waiting
+function demoTeam(){if(DM.TEAM)return DM.TEAM;const pid=DM.P[0]&&DM.P[0].id;const ago=d=>new Date(Date.now()-d*864e5).toISOString();
+ DM.TEAM=[{id:uid(),role:'head',name:'Мария Георгиева',contact:'+359 88 412 3301',projects:null,code:'demo1',status:'active',created_at:ago(96),joined_at:ago(95),full_name:'Мария Георгиева',email:'maria@morska-stroy.bg'},
+  {id:uid(),role:'manager',name:'Николай Стоянов',contact:'+359 87 220 1188',projects:null,code:'demo2',status:'active',created_at:ago(60),joined_at:ago(59),full_name:'Николай Стоянов',email:'nikolay@morska-stroy.bg'},
+  {id:uid(),role:'site',name:'инж. Петър Колев',contact:'+359 89 734 5520',projects:pid?[pid]:null,code:'demo3',status:'active',created_at:ago(40),joined_at:ago(38),full_name:'Петър Колев',email:'p.kolev@morska-stroy.bg'},
+  {id:uid(),role:'accountant',name:'Елена Димова',contact:'elena@acc-varna.bg',projects:null,code:'demo4',status:'invited',created_at:ago(1)}];return DM.TEAM}
 // Demo: a sample project kept in memory (nothing is saved)
 const DM={prof:{id:'demo',full_name:'Иван Петров',company:'Морска Строй ООД',kind:'developer',plan:'bpilot'},P:[],B:[],U:[],H:[],R:[],PT:[],LD:[],IQ:[],DL:[],PY:[],CM:[],PR:[],RC:[],UP:[],DOC:[],BM:[]};
 // Same formula as dev_bulk_price (045_build_promos.sql)
@@ -268,6 +283,10 @@ const DMAPI={
  async promos(pid){return DM.PR.filter(x=>x.project_id===pid).map(x=>({...x}))},
  async savePromo(x){if(x.id){const o=DM.PR.find(y=>y.id===x.id);Object.assign(o,x);return {...o}}const n={active:true,on_portal:true,for_brokers:true,buildings:[],kinds:[],units:[],...x,id:uid(),created_at:new Date().toISOString()};DM.PR.push(n);return {...n}},
  async delPromo(id){DM.PR=DM.PR.filter(x=>x.id!==id)},
+ async role(){return DM.role||'owner'},
+ async team(){return demoTeam().filter(x=>x.status!=='removed').map(x=>({...x}))},
+ async teamInvite(a){if(demoTeam().filter(x=>x.status!=='removed').length>=30)throw new Error('Най-много 30 души в екипа');const x={id:uid(),role:a.role,name:a.name,contact:a.contact||null,projects:a.projects&&a.projects.length?a.projects:null,code:uid().replace(/-/g,''),status:'invited',created_at:new Date().toISOString()};DM.TEAM.push(x);return {...x}},
+ async teamSet(id,a){const x=DM.TEAM.find(y=>y.id===id);if(a.role)x.role=a.role;if(a.projects)x.projects=a.projects.length?a.projects:null;if(a.status==='removed')x.status='removed';if(a.newCode)x.code=uid().replace(/-/g,'');return {...x}},
  async bulkPrice(pid,ids,mode,val,rnd,reason){const at=new Date().toISOString();let n=0;for(const u of DM.U){if(u.project_id!==pid||!ids.includes(u.id)||!['free','reserved','hidden'].includes(u.status))continue;const np=newPrice(u,mode,val,rnd);if(np==null)continue;if(np!==u.price)DM.H.push({unit_id:u.id,price:np,old_price:u.price,reason:reason||'Масова промяна',changed_at:at});u.price=np;n++}return n}
 };
 const API=DEMO?DMAPI:SBAPI;
@@ -278,6 +297,31 @@ let RA=null,STP='12m',user=null,prof=null,P=[],cur=null,B=[],U=[],R=[],IQ=[],DL=
 const F={kinds:new Set(),sea:false,max:'',status:''};
 let view='chess',sel=null,priceHist=[];
 const proj=()=>P.find(p=>p.id===cur);
+
+// ---------- team roles (049_build_team.sql). The database enforces the same matrix; the screen only hides what a role cannot do ----------
+let ROLE='owner',TEAM=null,TSEL=null;
+const RAREA={manage:['owner','head'],price:['owner','head'],sales:['owner','head','manager'],money:['owner','head','accountant'],docs:['owner','head','manager','accountant'],read:['owner','head','manager','accountant'],site:['owner','head','site'],own:['owner']};
+const CAN=a=>(RAREA[a]||[]).includes(ROLE);
+const ROLES=[['head','Ръководител продажби','Всичко по проекта без екипа: цени и промоции, обекти, брокери, сделки и плащания.'],
+ ['manager','Мениджър продажби','Резервации, сделки, клиенти на брокери, запитвания и купувачи. Вижда цените, но не ги променя, без плащания.'],
+ ['accountant','Счетоводител','Плащания, комисионни на брокерите, документи по сделките. Вижда продажбите, без резервации и цени.'],
+ ['site','Технически ръководител','Ход на строежа: снимки, актове, готовност на блоковете. Вижда шахматката, без клиенти и пари.']];
+const RN=Object.fromEntries([['owner','Собственик'],...ROLES.map(r=>[r[0],r[1]])]);
+// what each area hides when the role lacks it (buttons, forms); DIM keeps a control visible but not clickable
+const GUARD={manage:'[data-act=editproj],[data-act=import],[data-act=newunit],[data-act=editunit],[data-act=delunit],[data-act=addbld],[data-act=editbld],[data-pset],[data-newcode],div:has(>[data-newcode]),[data-pubon],[data-phcov],[data-phdel],label:has(#phin),[data-faqadd],[data-faqdel],#radaf .ft,#pubf .ft,#comf .ft,#pubf [type=submit],#comf [type=submit]',
+ price:'[data-pmnew],[data-pmedit],[data-pmtog],[data-pmdel],#bkf',
+ sales:'[data-act=reserve],[data-act=newdeal],[data-rext],[data-rrel],[data-rconv],[data-dnotary],[data-dcancel],[data-lset],[data-iq],[data-iqres],[data-bnew],label:has([data-bon])',
+ money:'[data-pay],[data-unpay],[data-cpay],[data-cunpay],[data-cedit]',
+ docs:'[data-docup],[data-docvis],[data-docdel],.bsend',
+ site:'[data-updnew],[data-updedit],[data-upddel],[data-updtr]',
+ own:'.rdt'};
+const DIM={manage:'[data-st],#pubf input,#pubf textarea,#radaf input,#radaf textarea,#comf input,#comf select,#comf textarea'};
+const FORMS={pubf:'manage',radaf:'manage',comf:'manage',bkf:'price'};
+function roleCss(){let st=$('rolecss');if(!st){st=document.createElement('style');st.id='rolecss';document.head.appendChild(st)}
+ st.textContent=Object.entries(GUARD).filter(([a])=>!CAN(a)).map(([,q])=>q+'{display:none!important}').join('\n')+'\n'+Object.entries(DIM).filter(([a])=>!CAN(a)).map(([,q])=>q+'{pointer-events:none!important;opacity:.6}').join('\n')}
+const pageOk=pg=>pg==='team'?ROLE==='owner':ROLE==='site'?['chess','upd'].includes(pg):true;
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;for(const [a,q] of Object.entries(GUARD))if(!CAN(a)&&t.closest(q)){e.preventDefault();e.stopImmediatePropagation();toast('Нямате права за това действие');return}},true);
+document.addEventListener('submit',e=>{const a=FORMS[e.target.id];if(a&&!CAN(a)){e.preventDefault();e.stopImmediatePropagation();toast('Нямате права за това действие')}},true);
 const unitsOf=bid=>U.filter(u=>u.building_id===bid);
 const unitById=id=>U.find(u=>u.id===id);
 const resOf=uid=>R.find(r=>r.unit_id===uid&&r.status==='active');
@@ -289,30 +333,29 @@ const fdt=d=>new Date(d).toLocaleString(LOC,{day:'2-digit',month:'2-digit',hour:
 const match=u=>(!F.kinds.size||F.kinds.has(u.kind))&&(!F.sea||u.sea_view)&&(!F.max||(u.price!=null&&u.price<=+F.max))&&(!F.status||u.status===F.status);
 
 async function loadProjects(){P=await API.projects();if(!P.find(p=>p.id===cur))cur=(P.find(p=>p.id===localStorage.getItem('og-build-p'))||P[0]||{}).id||null}
-async function loadProject(){B=[];U=[];R=[];PS={partners:[],leads:[]};IQ=[];DL=[];PY=[];DOC=[];BM=[];PR=[];RA=null;PL=null;RC=null;UP=null;if(!cur)return;R=await API.reservations(cur);try{const x=await API.deals(cur);DL=x.deals||[];PY=x.pays||[];DOC=x.docs||[];BM=x.msgs||[]}catch(_){}try{CM=await API.coms(cur)||[]}catch(_){}try{PR=await API.promos(cur)||[]}catch(_){PR=[]}try{IQ=await API.inquiries(cur)}catch(_){}try{PS=await API.partners(cur)||PS}catch(_){}[B,U]=await Promise.all([API.buildings(cur),API.units(cur)]);if(!B.find(b=>b.id===bsel))bsel=B[0]?.id||null;if(sel&&!unitById(sel))sel=null;try{localStorage.setItem('og-build-p',cur)}catch(_){}}
+async function loadProject(){B=[];U=[];R=[];PS={partners:[],leads:[]};IQ=[];DL=[];PY=[];DOC=[];BM=[];PR=[];RA=null;PL=null;RC=null;UP=null;ROLE='owner';if(cur){try{ROLE=await API.role(cur)||'owner'}catch(_){ROLE='owner'}}roleCss();if(!pageOk(page))page='chess';if(!cur)return;R=await API.reservations(cur);try{const x=await API.deals(cur);DL=x.deals||[];PY=x.pays||[];DOC=x.docs||[];BM=x.msgs||[]}catch(_){}try{CM=await API.coms(cur)||[]}catch(_){}try{PR=await API.promos(cur)||[]}catch(_){PR=[]}try{IQ=await API.inquiries(cur)}catch(_){}try{PS=await API.partners(cur)||PS}catch(_){}[B,U]=await Promise.all([API.buildings(cur),API.units(cur)]);if(!B.find(b=>b.id===bsel))bsel=B[0]?.id||null;if(sel&&!unitById(sel))sel=null;try{localStorage.setItem('og-build-p',cur)}catch(_){}}
 
 // ---------- render ----------
 function render(){renderNav();renderTop();renderMain();
- $('demo').innerHTML=DEMO?`<div class="demo">${esc(T('Демо: примерни данни, нищо не се записва.'))} <a href="/build/login/">${esc(T('Създайте свой кабинет'))}</a></div>`:''}
+ $('demo').innerHTML=DEMO?`<div class="demo">${esc(T('Демо: примерни данни, нищо не се записва.'))} <a href="/build/login/">${esc(T('Създайте свой кабинет'))}</a>
+ <span class="drs"><span>${esc(T('Вижте като:'))}</span>${['owner',...ROLES.map(r=>r[0])].map(r=>`<button class="${ROLE===r?'on':''}" data-drole="${r}">${esc(T(RN[r]))}</button>`).join('')}</span></div>`:''}
 
 function renderNav(){const p=proj();
- const soon=[['me','Екип',12]];
  $('nav').innerHTML=`<a class="logo" href="/build/app/${DEMO?'?demo':''}"><i><svg width="20" height="20" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/></svg></i>Огледко <em class="k">Build</em></a>
- <a class="${page==='chess'?'on':''}" href="#" data-page="chess">${IC('obj')}Шахматка</a>
- <a class="${page==='price'?'on':''}" href="#" data-page="price">${IC('coin')}Цени и промоции${(n=>n?`<small class="cnt">${n}</small>`:'')(PR.filter(x=>OGP.state(x)==='live').length)}</a>
- <a class="${page==='brk'?'on':''}" href="#" data-page="brk">${IC('cli')}Брокери${(n=>n?`<small class="cnt">${n}</small>`:'')(PS.partners.filter(x=>x.status==='pending').length)}</a>
- <a class="${page==='pub'?'on':''}" href="#" data-page="pub">${IC('globe')}Страница в портала${(n=>n?`<small class="cnt">${n}</small>`:'')(IQ.filter(x=>x.status==='new').length)}</a>
- <a class="${page==='deal'?'on':''}" href="#" data-page="deal">${IC('deal')}Сделки и плащания${(n=>n?`<small class="cnt late">${n}</small>`:'')(DL.filter(d=>d.stage!=='cancelled'&&dealSum(d).late>0).length)}${(n=>n?`<small class="cnt" title="${esc(T('Нови съобщения от купувачи'))}">${n}</small>`:'')(BM.filter(m=>m.sender==='buyer'&&!m.read_at).length)}</a>
- <a class="${page==='com'?'on':''}" href="#" data-page="com">${IC('card')}Комисионни${(n=>n?`<small class="cnt">${n}</small>`:'')(CM.filter(c=>comState(c)==='due').length)}</a>
- <a class="${page==='upd'?'on':''}" href="#" data-page="upd">${IC('camera')}Ход на строежа</a>
- <a class="${page==='rada'?'on':''}" href="#" data-page="rada">${IC('sec')}Рада на проекта${(n=>n?`<small class="cnt">${n}</small>`:'')(IQ.filter(x=>x.status==='new'&&x.source==='rada').length)}</a>
- <a class="${page==='stat'?'on':''}" href="#" data-page="stat">${IC('stat')}Анализи</a>
- <a class="${page==='res'?'on':''}" href="#" data-page="res">${IC('key')}Резервации${(n=>n?`<small class="cnt">${n}</small>`:'')(R.filter(r=>r.status==='active').length)}</a>
- <button class="ln" data-act="newproj">${IC('plus')}Нов проект</button>
- <div class="grp">Скоро</div>
- ${soon.map(s=>`<a class="soon" title="${esc(T('Стъпка'))} ${s[2]}">${IC(s[0])}<span>${esc(s[1])}</span><small>${s[2]}</small></a>`).join('')}
+ ${pageOk('chess')?`<a class="${page==='chess'?'on':''}" href="#" data-page="chess">${IC('obj')}Шахматка</a>`:''}
+ ${pageOk('price')?`<a class="${page==='price'?'on':''}" href="#" data-page="price">${IC('coin')}Цени и промоции${(n=>n?`<small class="cnt">${n}</small>`:'')(PR.filter(x=>OGP.state(x)==='live').length)}</a>`:''}
+ ${pageOk('brk')?`<a class="${page==='brk'?'on':''}" href="#" data-page="brk">${IC('cli')}Брокери${(n=>n?`<small class="cnt">${n}</small>`:'')(PS.partners.filter(x=>x.status==='pending').length)}</a>`:''}
+ ${pageOk('pub')?`<a class="${page==='pub'?'on':''}" href="#" data-page="pub">${IC('globe')}Страница в портала${(n=>n?`<small class="cnt">${n}</small>`:'')(IQ.filter(x=>x.status==='new').length)}</a>`:''}
+ ${pageOk('deal')?`<a class="${page==='deal'?'on':''}" href="#" data-page="deal">${IC('deal')}Сделки и плащания${(n=>n?`<small class="cnt late">${n}</small>`:'')(DL.filter(d=>d.stage!=='cancelled'&&dealSum(d).late>0).length)}${(n=>n?`<small class="cnt" title="${esc(T('Нови съобщения от купувачи'))}">${n}</small>`:'')(BM.filter(m=>m.sender==='buyer'&&!m.read_at).length)}</a>`:''}
+ ${pageOk('com')?`<a class="${page==='com'?'on':''}" href="#" data-page="com">${IC('card')}Комисионни${(n=>n?`<small class="cnt">${n}</small>`:'')(CM.filter(c=>comState(c)==='due').length)}</a>`:''}
+ ${pageOk('upd')?`<a class="${page==='upd'?'on':''}" href="#" data-page="upd">${IC('camera')}Ход на строежа</a>`:''}
+ ${pageOk('rada')?`<a class="${page==='rada'?'on':''}" href="#" data-page="rada">${IC('sec')}Рада на проекта${(n=>n?`<small class="cnt">${n}</small>`:'')(IQ.filter(x=>x.status==='new'&&x.source==='rada').length)}</a>`:''}
+ ${pageOk('stat')?`<a class="${page==='stat'?'on':''}" href="#" data-page="stat">${IC('stat')}Анализи</a>`:''}
+ ${pageOk('res')?`<a class="${page==='res'?'on':''}" href="#" data-page="res">${IC('key')}Резервации${(n=>n?`<small class="cnt">${n}</small>`:'')(R.filter(r=>r.status==='active').length)}</a>`:''}
+ ${pageOk('team')?`<a class="${page==='team'?'on':''}" href="#" data-page="team">${IC('user')}Екип${(n=>n?`<small class="cnt" title="${esc(T('Поканени, още не са влезли'))}">${n}</small>`:'')((TEAM||[]).filter(x=>x.status==='invited').length)}</a>`:''}
+ ${ROLE==='owner'||!P.length?`<button class="ln" data-act="newproj">${IC('plus')}Нов проект</button>`:''}
  <button class="ln" data-act="profile" style="margin-top:10px">${IC('me')}Профил</button>
- ${p?`<div class="proj"><b>${esc(p.name)}</b><div class="mute">${esc([p.city,p.district].filter(Boolean).join(', '))} · ${B.length} ${esc(T(B.length===1?'блок':'блока'))} · ${U.length} ${esc(T('обекта'))}</div></div>`:''}`}
+ ${p?`<div class="proj">${ROLE!=='owner'?`<span class="rchip">${IC('user')}${esc(T(RN[ROLE]))}</span>`:''}<b>${esc(p.name)}</b><div class="mute">${esc([p.city,p.district].filter(Boolean).join(', '))} · ${B.length} ${esc(T(B.length===1?'блок':'блока'))} · ${U.length} ${esc(T('обекта'))}</div></div>`:''}`}
 
 function actsHtml(p){const i=STAGES.findIndex(s=>s[0]===p.stage);const dt={a14:p.act14_on,a15:p.act15_on,a16:p.act16_on};
  return `<div class="acts">${STAGES.map((s,k)=>`${k?`<div class="l${k<=i?' d':''}"></div>`:''}<div class="act${k<=i?' d':k===i+1?' n':''}"><i></i>${esc(T(s[1]))}${dt[s[0]]?' · '+fdate(dt[s[0]]):''}</div>`).join('')}</div>`}
@@ -320,7 +363,7 @@ function actsHtml(p){const i=STAGES.findIndex(s=>s[0]===p.stage);const dt={a14:p
 function renderTop(){const p=proj();
  if(!p){$('top').innerHTML=`<h3 style="font-size:20px">Шахматка</h3>`;return}
  $('top').innerHTML=`${P.length>1?`<select id="psel" aria-label="Проект">${P.map(x=>`<option value="${x.id}"${x.id===cur?' selected':''}>${esc(x.name)}</option>`).join('')}</select>`:`<h3 style="font-size:19px">${esc(p.name)}</h3>`}
- ${actsHtml(p)}<div class="sp"></div>
+ ${actsHtml(p)}${ROLE!=='owner'?`<span class="rchip m">${IC('user')}${esc(T(RN[ROLE]))}</span>`:''}<div class="sp"></div>
  <div class="bts"><button class="btn s sm" data-act="editproj">${IC('edit')}Проект</button>
  <button class="btn s sm" data-act="import">${IC('doc')}Импорт от Excel</button>
  <button class="btn p sm" data-act="newunit"${B.length?'':' disabled'}>${IC('plus')}Обект</button></div>`}
@@ -401,7 +444,7 @@ function histBox(u){const h=R.filter(r=>r.unit_id===u.id&&r.status!=='active').s
 const bname=id=>T((PS.partners.find(x=>x.broker_id===id)||{}).name||'брокер');
 const RST={active:['Активна','reserved'],expired:['Изтекла','hidden'],released:['Освободена','free'],converted:['Договор','contract']};
 
-function renderMain(){const p=proj();if(p&&page==='res')return renderRes();if(p&&page==='brk')return renderBrk();if(p&&page==='pub')return renderPub();if(p&&page==='deal')return renderDeal();if(p&&page==='com')return renderCom();if(p&&page==='price')return renderPrice();if(p&&page==='rada')return renderRada();if(p&&page==='upd')return renderUpd();if(p&&page==='stat')return renderStat();
+function renderMain(){const p=proj();if(page==='team'&&pageOk('team'))return renderTeam();if(p&&page==='res')return renderRes();if(p&&page==='brk')return renderBrk();if(p&&page==='pub')return renderPub();if(p&&page==='deal')return renderDeal();if(p&&page==='com')return renderCom();if(p&&page==='price')return renderPrice();if(p&&page==='rada')return renderRada();if(p&&page==='upd')return renderUpd();if(p&&page==='stat')return renderStat();
  if(!p){$('main').innerHTML=`<div class="hero-empty"><span class="tag l">Огледко Build</span><h2>${esc(T('Шахматката на вашия проект на един екран'))}</h2>
   <p class="mute">${esc(T('Създайте проект, добавете блоковете и обектите (ръчно или от Excel) и виждайте свободните, резервираните и продадените обекти в реално време.'))}</p>
   <div class="steps3"><div><b>1</b>${esc(T('Проект: име, град, етап на строежа, разсрочване'))}</div><div><b>2</b>${esc(T('Блокове: етажи и входове, обектите се създават сами'))}</div><div><b>3</b>${esc(T('Цени и статуси: ръчно или импорт от Excel'))}</div></div>
@@ -1023,6 +1066,7 @@ function profileDlg(){dlg(`<form><h3>${esc(T('Профил'))}</h3><p class="s" 
 
 // ---------- events ----------
 document.addEventListener('click',async e=>{const t=e.target;
+ if(t.closest('[data-tmnew],[data-tmedit],[data-tmlink],[data-tcopy],[data-tmcode],[data-tmdel],[data-drole]')){e.preventDefault();await teamClick(t);return}
  const a=t.closest('[data-act]');
  if(t.closest('[data-out]')){if(DEMO){location.href='/build/login/';return}await sb.auth.signOut();location.replace('/build/login/');return}
  if(a){const k=a.dataset.act;e.preventDefault();
@@ -1101,13 +1145,69 @@ document.addEventListener('input',e=>{if(e.target.id==='fmax'){F.max=e.target.va
 setInterval(async()=>{let gone=false;document.querySelectorAll('[data-exp]').forEach(el=>{const iso=el.dataset.exp;const svg=el.querySelector('svg');el.textContent=left(iso);if(svg)el.prepend(svg);if(el.classList.contains('t'))el.className='t '+urg(iso);if(new Date(iso)<=Date.now())gone=true});
  if(gone&&cur&&!$('dlg').open){try{await loadProject();render()}catch(_){}}},30000);
 
+// ---------- team (step 12) ----------
+const fdd=d=>d?new Date(d).toLocaleDateString(LOC,{day:'numeric',month:'short',year:'numeric'}):'';
+const TMX=[['Шахматка и обектите','y','y','r','r','r'],['Блокове, обекти, настройки на проекта','y','y','n','n','n'],['Цени и промоции','y','y','r','r','n'],
+ ['Резервации и сделки','y','y','y','r','n'],['Брокери: клиенти и фиксации','y','y','y','r','n'],['Запитвания от портала и Рада','y','y','y','r','n'],
+ ['Плащания и комисионни','y','y','r','y','n'],['Документи и кабинет на купувача','y','y','y','y','n'],['Ход на строежа','y','y','r','r','y'],['Анализи','y','y','y','y','n'],['Екип и роли','y','n','n','n','n']];
+const tmIni=n=>String(n||'?').replace(/^(инж|арх)\.\s*/i,'').split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const tmProj=ids=>!ids||!ids.length?T('Всички проекти'):ids.map(id=>(P.find(p=>p.id===id)||{}).name).filter(Boolean).join(', ')||'—';
+const tmLink=x=>location.origin+'/build/login/?team='+x.code;
+function renderTeam(){if(TEAM===null){TEAM=[];API.team().then(x=>{TEAM=x||[];if(page==='team'){renderNav();renderMain()}}).catch(err=>toast(errMsg(err)))}
+ const act=TEAM.filter(x=>x.status==='active'),inv=TEAM.filter(x=>x.status==='invited');
+ const cell=v=>v==='y'?`<td class="cy">${IC('check')}</td>`:v==='r'?`<td class="cr">${esc(T('вижда'))}</td>`:`<td class="cn">—</td>`;
+ const row=x=>`<div class="tmr"><i class="tav r-${x.role}" data-noi18n>${esc(tmIni(x.full_name||x.name))}</i>
+  <div class="tmn"><b>${esc(x.full_name||x.name)}</b><div class="s">${esc([...new Set([x.email,x.contact].filter(Boolean))].join(' · '))||'&nbsp;'}</div></div>
+  <div class="tmo"><span class="rtag r-${x.role}">${esc(T(RN[x.role]))}</span><div class="s">${esc(tmProj(x.projects))}</div></div>
+  <div class="tms">${x.status==='active'?`<span class="st free">${esc(T('Активен'))}</span><div class="s">${esc(T('от'))} ${fdd(x.joined_at)}</div>`:`<span class="st reserved">${esc(T('Поканен'))}</span><div class="s">${fdd(x.created_at)}</div>`}</div>
+  <div class="ra">${x.status==='invited'?`<button class="btn p sm" data-tmlink="${x.id}">${IC('link')}${esc(T('Връзка'))}</button>`:''}<button class="btn s sm" data-tmedit="${x.id}">${IC('edit')}${esc(T('Права'))}</button></div></div>`;
+ $('main').innerHTML=`<div class="kpis"><div class="kpi" style="--c:var(--ok);cursor:default"><b>${act.length}</b><span>${esc(T('В екипа'))}</span></div><div class="kpi" style="--c:var(--warn);cursor:default"><b>${inv.length}</b><span>${esc(T('Поканени'))}</span></div></div>
+ <div class="tmh"><div><h3 class="hh" style="margin:0">${esc(T('Екип'))}</h3><div class="s">${esc(T('Колегите влизат със свой имейл и виждат само това, което позволява ролята.'))}</div></div><button class="btn p" data-tmnew>${IC('plus')}${esc(T('Покани колега'))}</button></div>
+ <div class="card tml" style="padding:0;overflow:hidden"><div class="tmr own"><i class="tav" data-noi18n>${esc(tmIni(prof.full_name))}</i><div class="tmn"><b>${esc(prof.full_name)}</b><div class="s">${esc(user.email||'')}</div></div><div class="tmo"><span class="rtag">${esc(T('Собственик'))}</span><div class="s">${esc(prof.company||'')}</div></div><div class="tms"><span class="st free">${esc(T('Вие'))}</span></div><div class="ra"></div></div>
+  ${TEAM.map(row).join('')}
+  ${TEAM.length?'':`<div class="s" style="padding:16px 18px">${esc(T('Още няма колеги. Поканете ръководителя продажби, мениджърите, счетоводителя и техническия ръководител.'))}</div>`}</div>
+ <h3 class="hh">${esc(T('Кой какво може'))}</h3>
+ <div class="card" style="padding:0;overflow:hidden"><div style="overflow-x:auto"><table class="tbl tmx"><tr><th></th><th>${esc(T('Собственик'))}</th>${ROLES.map(r=>`<th><span class="rtag r-${r[0]}">${esc(T(r[1]))}</span></th>`).join('')}</tr>
+  ${TMX.map(r=>`<tr><td>${esc(T(r[0]))}</td>${r.slice(1).map(cell).join('')}</tr>`).join('')}</table></div>
+  <div class="s" style="padding:12px 18px;border-top:1px solid var(--line)">${IC('lock')} ${esc(T('Правата се проверяват в базата, не само на екрана: служител не може да промени цена, плащане или обект извън ролята си дори с пряк достъп.'))}</div></div>`}
+function teamDlg(x){const ed=!!x;x=x||{role:'manager',projects:null};const sel=new Set(x.projects||[]);const all=!x.projects||!x.projects.length;
+ dlg(`<form><h3>${esc(T(ed?'Права на колегата':'Покани колега'))}</h3>${ed?`<p class="s" style="margin:-4px 0 14px">${esc(x.full_name||x.name)}${x.email?' · '+esc(x.email):''}</p>`:''}
+  ${ed?'':`<div class="grid2"><label>${esc(T('Име'))}<input name="name" required maxlength="120" placeholder="${esc(T('Мария Георгиева'))}"></label><label>${esc(T('Телефон или имейл'))} <small>(${esc(T('по желание'))})</small><input name="contact" maxlength="120" placeholder="+359 88 123 4567"></label></div>`}
+  <label>${esc(T('Роля'))}</label><div class="rpick">${ROLES.map(r=>`<label class="rp"><input type="radio" name="role" value="${r[0]}"${x.role===r[0]?' checked':''}><span class="rtag r-${r[0]}">${esc(T(r[1]))}</span><small>${esc(T(r[2]))}</small></label>`).join('')}</div>
+  <label style="margin-top:12px">${esc(T('Проекти'))}</label><div class="seg tps"><button type="button" data-tpall="1" class="${all?'on':''}">${esc(T('Всички, и бъдещите'))}</button><button type="button" data-tpall="0" class="${all?'':'on'}"${P.length?'':' disabled'}>${esc(T('Избрани'))}</button></div>
+  <div class="tpl"${all?' hidden':''}>${P.filter(p=>p.owner_id===user.id||DEMO).map(p=>`<label class="ck"><input type="checkbox" name="tp" value="${p.id}"${sel.has(p.id)?' checked':''}> ${esc(p.name)}</label>`).join('')}</div>
+  <div class="ft">${ed?`<button type="button" class="btn g" data-tmdel="${x.id}" style="margin-right:auto;color:var(--danger)">${IC('trash')}${esc(T('Премахни от екипа'))}</button>`:''}<button type="button" class="btn g" data-close>${esc(T('Отказ'))}</button><button class="btn p" type="submit">${esc(T(ed?'Запази':'Създай покана'))}</button></div></form>`,
+ async f=>{const role=(f.querySelector('[name=role]:checked')||{}).value;if(!role){toast('Изберете роля');return false}
+  const allOn=f.querySelector('[data-tpall="1"]').classList.contains('on');const ps=allOn?[]:[...f.querySelectorAll('[name=tp]:checked')].map(i=>i.value);if(!allOn&&!ps.length){toast('Изберете поне един проект');return false}
+  if(ed){await API.teamSet(x.id,{role,projects:ps});TEAM=await API.team();render();toast('Запазено');return}
+  const n=await API.teamInvite({name:v(f,'name'),contact:v(f,'contact'),role,projects:ps});TEAM=await API.team();render();setTimeout(()=>tmLinkDlg(TEAM.find(y=>y.id===n.id)||n),50)});
+ const d=$('dlg');d.querySelectorAll('[data-tpall]').forEach(b=>b.onclick=()=>{d.querySelectorAll('[data-tpall]').forEach(y=>y.classList.toggle('on',y===b));d.querySelector('.tpl').hidden=b.dataset.tpall==='1'})}
+function tmLinkDlg(x){const link=tmLink(x);const msg=T('Здравейте! Каня ви в екипа на')+' '+(prof.company||'')+' '+T('в Огледко Build')+' ('+T(RN[x.role])+'). '+T('Влезте с имейла си оттук:')+' '+link;
+ const ph=String(x.contact||'').replace(/[^\d+]/g,'');const wa='https://wa.me/'+(ph.length>=8?ph.replace(/^\+/,'').replace(/^0/,'359'):'')+'?text='+encodeURIComponent(msg);
+ dlg(`<form><h3>${esc(T('Връзка за'))} ${esc(x.name)}</h3><p class="s" style="margin:-4px 0 12px">${esc(T('Изпратете я на колегата. Връзката е лична и работи веднъж: след входа той е в екипа с ролята'))} «${esc(T(RN[x.role]))}».</p>
+  <div class="lnk"><input readonly value="${esc(link)}" id="tlink"><button type="button" class="btn p sm" data-tcopy>${IC('link')}${esc(T('Копирай'))}</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a class="btn s sm" target="_blank" rel="noopener" href="${esc(wa)}">${IC('chat')}WhatsApp</a>${/@/.test(x.contact||'')?`<a class="btn s sm" href="mailto:${esc(x.contact)}?subject=${encodeURIComponent('Огледко Build')}&body=${encodeURIComponent(msg)}">${IC('mail')}${esc(T('Имейл'))}</a>`:''}</div>
+  <div class="ft"><button type="button" class="btn g" data-tmcode="${x.id}" style="margin-right:auto">${esc(T('Нова връзка'))}</button><button class="btn p" type="submit">${esc(T('Готово'))}</button></div></form>`,async()=>true)}
+async function joinTeam(){if(DEMO)return;let c=null;try{c=localStorage.getItem('og-team');localStorage.removeItem('og-team')}catch(_){}if(!c)return;
+ try{const r=await API.teamJoin(c);try{localStorage.removeItem('og-build-p')}catch(_){}setTimeout(()=>toast(T('Добре дошли в екипа на')+' '+(r.company||'')+' · '+T(RN[r.role]||'')),300)}catch(err){setTimeout(()=>toast(errMsg(err)),300)}}
+async function teamClick(t){
+ if(t.closest('[data-tmnew]')){teamDlg();return true}
+ const ed=t.closest('[data-tmedit]');if(ed){teamDlg(TEAM.find(x=>x.id===ed.dataset.tmedit));return true}
+ const lk=t.closest('[data-tmlink]');if(lk){tmLinkDlg(TEAM.find(x=>x.id===lk.dataset.tmlink));return true}
+ if(t.closest('[data-tcopy]')){const i=$('tlink');try{await navigator.clipboard.writeText(i.value)}catch(_){i.select();document.execCommand('copy')}toast('Връзката е копирана');return true}
+ const nc=t.closest('[data-tmcode]');if(nc){if(!confirm(T('Да направим ли нова връзка? Старата спира да работи.')))return true;try{await API.teamSet(nc.dataset.tmcode,{newCode:true});TEAM=await API.team();render();tmLinkDlg(TEAM.find(x=>x.id===nc.dataset.tmcode))}catch(err){toast(errMsg(err))}return true}
+ const dl=t.closest('[data-tmdel]');if(dl){const x=TEAM.find(y=>y.id===dl.dataset.tmdel);if(!confirm(T('Да премахнем ли')+' '+(x.full_name||x.name)+' '+T('от екипа? Достъпът спира веднага.')))return true;try{await API.teamSet(x.id,{status:'removed'});$('dlg').close();TEAM=await API.team();render();toast('Премахнат от екипа')}catch(err){toast(errMsg(err))}return true}
+ const dr=t.closest('[data-drole]');if(dr){DM.role=dr.dataset.drole;await loadProject();render();return true}
+ return false}
+
 // ---------- start ----------
 $('onbf').onsubmit=async e=>{e.preventDefault();$('o_save').disabled=true;
  try{prof=await API.saveProfile({id:user.id,full_name:$('o_name').value.trim(),company:$('o_company').value.trim(),phone:$('o_phone').value.trim()||null,city:$('o_city').value.trim()||null,lang:OG_LANG,kind:'developer'});await start()}
  catch(err){$('o_msg').className='msg err';$('o_msg').textContent=err.message}finally{$('o_save').disabled=false}};
-async function start(){await loadProjects();await loadProject();show('shell');render()}
+async function start(){await joinTeam();await loadProjects();await loadProject();try{TEAM=await API.team()}catch(_){TEAM=null}show('shell');render()}
 (async()=>{try{const me=await API.me();if(!me){location.replace('/build/login/');return}user=me.user;
- if(!me.prof){show('onb');$('o_name').focus();return}
+ if(!me.prof){show('onb');$('o_name').focus();let c=null;try{c=localStorage.getItem('og-team')}catch(_){}
+  if(c)API.teamInfo(c).then(i=>{if(!i)return;$('o_team').innerHTML=`<div class="card tinv"><b>${esc(i.company||i.owner||'')}</b><span>${esc(T('Поканени сте в екипа като'))} «${esc(T(RN[i.role]||i.role))}»</span></div>`;if(!$('o_company').value)$('o_company').value=i.company||'';if(!$('o_name').value&&i.name)$('o_name').value=String(i.name).replace(/^(инж|арх)\.\s*/i,'')}).catch(()=>{});return}
  if(me.prof.kind!=='developer'){$('otherGo').href=me.prof.kind==='owner'?'/owner/app/':'/app/';show('other');return}
  prof=me.prof;if(DEMO){cur=DM.P[0].id;sel=DM.U.find(u=>u.num==='А-6.3')?.id||null}await start();if(sel)pickUnit(sel,true)}
  catch(err){$('load').textContent=T('Грешка при зареждане:')+' '+(err.message||err)}})();
