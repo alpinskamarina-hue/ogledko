@@ -151,3 +151,22 @@ tr[data-goto]{cursor:pointer}
 .ph.add:hover{border-color:var(--brand);color:var(--brand)}
 .fts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.fts .chip{user-select:none}
 .lsg{margin:0 0 8px;display:inline-flex}.lsg button{flex:none;min-height:32px;padding:5px 14px;font-size:13px}
+/* step 5: deals and payments */
+.st.danger{background:var(--danger-soft,color-mix(in srgb,var(--danger) 12%,transparent));color:var(--danger)}
+dialog.bd.wd{max-width:860px}
+.pbar{height:7px;border-radius:9px;background:var(--line);overflow:hidden;margin:2px 0 4px}.pbar i{display:block;height:100%;background:var(--ok)}
+.dbox{margin-top:14px;border:1.5px solid var(--info);border-radius:14px;padding:12px;background:color-mix(in srgb,var(--info) 6%,var(--surface-2))}
+.dbox .rt{display:flex;justify-content:space-between;align-items:center;gap:8px}.dbox .rt span{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--info);font-size:13px}.dbox .rt b{font:700 20px var(--font-display)}
+.dbox .rc{display:flex;flex-direction:column;gap:2px;margin-top:8px;font-size:14px}.dbox .rc a{color:var(--brand);font-weight:700;text-decoration:none}
+.sch{border:1px solid var(--line);border-radius:12px;padding:6px 8px;margin-top:6px;background:var(--bg)}
+.schr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) 132px 74px 104px 40px;gap:6px;align-items:center;padding:3px 0}
+.schr input,.schr select{margin:0;min-height:36px;padding:6px 8px;font-size:14px}
+.schr .pc{display:flex;align-items:center;gap:3px;font-size:13px;color:var(--mute)}
+.schr.h{font-size:11px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;padding:2px 0 4px}
+.schr .st{font-size:11px;padding:2px 6px}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.dgrid .card{padding:14px;font-size:14px;display:flex;flex-direction:column;gap:2px}.dgrid a{color:var(--brand);font-weight:700;text-decoration:none}
+@media (max-width:700px){.schr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px;grid-template-areas:"lb lb rm" "dk dd dd" "pc am am"}.schr.h{display:none}
+ .schr{border-bottom:1px dashed var(--line);padding:8px 0}.schr [name=lb]{grid-area:lb}.schr [name=dk]{grid-area:dk}.schr [name=dd]{grid-area:dd}.schr .pc{grid-area:pc}.schr [name=am]{grid-area:am}.schr>button,.schr>.st{grid-area:rm}
+ .dgrid{grid-template-columns:minmax(0,1fr)}}
+.bnav a .cnt.late{background:var(--danger)}.bnav a.on .cnt.late{background:#fff;color:var(--danger)}
+.dbox .rt b{font-size:18px;white-space:nowrap}.dbox .rt span{min-width:0}
