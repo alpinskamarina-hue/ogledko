@@ -564,6 +564,14 @@
     {
       "source": "/b/:t/",
       "destination": "/api/p?b=:t"
+    },
+    {
+      "source": "/novo/:slug",
+      "destination": "/novo/p/"
+    },
+    {
+      "source": "/novo/:slug/",
+      "destination": "/novo/p/"
     }
   ],
   "functions": {

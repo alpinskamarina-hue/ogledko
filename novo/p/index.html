@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="bg">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Новостройка · Огледко</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Новостройки в България направо от строителя: свободни апартаменти с цени, етапи на строежа, разсрочване. На български, руски и английски.">
+<meta property="og:site_name" content="Огледко"><meta property="og:image" content="https://ogledko.app/assets/hero/sea-og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<link rel="stylesheet" href="/assets/owner.css?v=3">
+<link rel="stylesheet" href="/assets/og-stitch.css">
+<link rel="stylesheet" href="/assets/build.css?v=8">
+<link rel="stylesheet" href="/assets/novo-pub.css?v=1">
+<meta name="theme-color" content="#c8102e">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+<script src="/assets/i18n.js?v=55"></script>
+<script src="/assets/i18n-build.js?v=5"></script>
+<script src="/assets/og-icons.js"></script>
+<body>
+<div id="bn"></div>
+<header class="nhd"><a class="logo" id="home" href="/"><img src="/assets/icons/icon.svg" alt="">Огледко</a><nav><a href="/novo/" id="navnb">Новостройки</a></nav><div class="sp"></div><span id="langs"></span></header>
+<main class="nw" id="view"><div class="s" style="padding:40px 0">Зареждане…</div></main>
+<div class="mbar" id="mbar" hidden></div>
+<div id="toast" hidden></div>
+<script src="/assets/supabase.js"></script>
+<script src="/assets/sb.js"></script>
+<script src="/assets/novo-pub.js?v=1"></script>
+<script>
+// Огледко: public page of one new-build project (/novo/<slug>/ → rewrite to /novo/p/).
+const {Q,DEMO,T,LANG,LOC,esc,eur,num,M2,KINDS,KN,FEATS,place,photo,about,API}=NOVO;const $=id=>document.getElementById(id);const IC=n=>OGI.svg(n);
+const HOME={bg:'/',ru:'/ru/',en:'/en/'}[LANG]||'/';$('home').href=HOME;
+const slug=(location.pathname.split('/').filter(Boolean)[1]||'').toLowerCase();
+const FROM={bg:'от',ru:'от',en:'from'}[LANG]||'от';
+const bn=n=>LANG==='en'?String(n||'').replace(/^Блок\s*/,'Block ').replace(/А/g,'A').replace(/Б/g,'B').replace(/В/g,'V'):String(n||'');
+const fdm=d=>d?new Date(d).toLocaleDateString(LOC,{month:'2-digit',year:'numeric'}):'';
+function toast(m){const t=$('toast');t.textContent=T(m);t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3600)}
+const FICON={pool:'sea',parking:'park',garage:'park',security:'lock',lift:'obj',gym:'bolt',spa:'star',kids:'school',garden:'pin',sea:'sea',seaview:'eye',shop:'shop',act16:'key',mortgage:'coin'};
+let X=null,P=null,bsel=null,sel=null,kind='',ph=0,form={unit:null,sent:false};
+const unit=id=>X.units.find(u=>u.id===id);
+const cost=p=>{const tax=p*0.025,nt=Math.max(600,p*0.01),tr=300;return {tax,nt,tr,tot:p+tax+nt+tr}};
+
+function stagesHtml(){const ST=[['permit','Разрешение',null,''],['a14','Акт 14',P.act14_on,'груб строеж'],['a15','Акт 15',P.act15_on,'завършена сграда'],['a16','Акт 16',P.act16_on,'въвеждане в експлоатация']];const i=ST.findIndex(s=>s[0]===P.stage);
+ return `<div class="stg">${ST.map((s,k)=>`<div class="${k<=i?'d':k===i+1?'n':''}"><i></i><b>${esc(T(s[1]))}</b>${s[3]?esc(T(s[3])):''}${s[2]?`<br>${fdm(s[2])}`:''}</div>`).join('')}</div>
+ <p class="s" style="margin:0">${esc(T('Акт 14 — грубият строеж е готов. Акт 15 — сградата е завършена. Акт 16 — разрешение за ползване, може да се живее.'))}</p>`}
+function payHtml(){const n=String(P.pay_plan||'').split(/[\/+,;|\s]+/).map(x=>parseFloat(x.replace(',','.'))).filter(x=>x>0);if(!n.length)return '';
+ const LB={1:['при договор'],2:['при договор','при Акт 16'],3:['при договор','при Акт 14','при Акт 16'],4:['при договор','при Акт 14','при Акт 15','при Акт 16']}[n.length];
+ return `<div class="sec"><h2>${esc(T('Разсрочване'))}</h2><div class="pay">${n.map((x,k)=>`<div style="flex:${x}"><b>${num(x)}%</b><span>${LB?esc(T(LB[k])):k+1}</span></div>`).join('')}</div><p class="s" style="margin:0">${esc(T('Плащате на части според етапа на строежа.'))}</p></div>`}
+function availHtml(){const fr=X.units.filter(u=>u.status==='free');if(!fr.length)return '';
+ const by={};for(const u of fr)(by[u.kind]=by[u.kind]||[]).push(u);
+ const rows=KINDS.filter(k=>by[k[0]]).map(k=>{const us=by[k[0]],a=us.map(u=>u.area).filter(x=>x!=null),pr=us.map(u=>u.price).filter(x=>x!=null);
+  return `<tr class="r${kind===k[0]?' on':''}" data-kind="${k[0]}"><td><b>${esc(T(k[1]))}</b></td><td class="hm">${a.length?num(Math.min(...a))+(Math.max(...a)!==Math.min(...a)?'–'+num(Math.max(...a)):'')+' '+M2:'—'}</td><td class="n">${pr.length?esc(FROM)+' '+eur(Math.min(...pr)):esc(T('Цената е по запитване'))}</td><td class="n"><b>${us.length}</b></td></tr>`}).join('');
+ return `<div class="sec"><h2>${esc(T('Свободни апартаменти'))}</h2><table class="avt"><tr><th>${esc(T('Тип'))}</th><th class="hm">${esc(T('Площ'))}</th><th class="n">${esc(T('Цена'))}</th><th class="n">${esc(T('свободни'))}</th></tr>${rows}</table><p class="s" style="margin:8px 0 0">${esc(T('Цените са от строителя и се обновяват веднага.'))}</p></div>`}
+function chessHtml(){const b=X.buildings.find(x=>x.id===bsel)||X.buildings[0];if(!b)return '';const us=X.units.filter(u=>u.building_id===b.id);if(!us.length)return '';
+ const E=Math.max(b.entrances||1,...us.map(u=>u.entrance||1));const floors=new Set(us.map(u=>u.floor));const FL=[...floors].sort((a,c)=>c-a);
+ const per={};for(let e=1;e<=E;e++)per[e]=Math.max(1,...FL.map(f=>us.filter(u=>(u.entrance||1)===e&&u.floor===f).length));
+ let h=`<div class="chg" style="grid-template-columns:34px ${Object.values(per).map(n=>`minmax(${n*80}px,${n}fr)`).join(' ')}"><div></div>`;
+ for(let e=1;e<=E;e++)h+=`<div class="eh">${esc(T('Вход'))} ${e}</div>`;
+ for(const f of FL){h+=`<div class="fn">${f}</div>`;for(let e=1;e<=E;e++){const row=us.filter(u=>(u.entrance||1)===e&&u.floor===f).sort((a,c)=>a.sort-c.sort);
+  h+=`<div class="row" style="grid-template-columns:repeat(${per[e]},minmax(74px,1fr))">${row.map(cell).join('')}${row.length?'':`<div class="u empty"></div>`}</div>`}}
+ return `<div class="sec" id="board"><h2>${esc(T('Шахматка'))}</h2><div class="tb">${X.buildings.length>1?`<div class="seg">${X.buildings.map(x=>`<button data-b="${x.id}" class="${x.id===b.id?'on':''}">${esc(bn(x.name))}</button>`).join('')}</div>`:''}
+  <button class="chip${kind?'':' on'}" data-kind="">${esc(T('Всички'))}</button>${KINDS.filter(k=>us.some(u=>u.kind===k[0])).map(k=>`<button class="chip${kind===k[0]?' on':''}" data-kind="${k[0]}">${esc(T(k[1]))}</button>`).join('')}</div>
+  <div class="chess">${h}</div></div><div class="lg"><span><i style="background:var(--ok-soft);border:1.5px solid var(--ok)"></i>${esc(T('свободен'))}</span><span><i style="background:var(--line)"></i>${esc(T('зает'))}</span>${us.some(u=>u.sea_view)?`<span><i style="background:var(--info);transform:rotate(45deg);width:9px;height:9px;border-radius:2px"></i>${esc(T('гледка към морето'))}</span>`:''}</div>
+  <p class="s" style="margin:8px 0 0">${esc(T('Изберете свободен апартамент, за да видите цената и разходите.'))}</p></div>`}
+function cell(u){const fr=u.status==='free';const dim=kind&&u.kind!==kind;
+ return `<button class="u ${fr?'free':'taken'}${u.id===sel?' cur':''}${dim?' dim':''}"${fr?` data-u="${u.id}"`:' disabled'}><b>${esc(u.num)}</b>${esc(T(KN[u.kind]||''))}${u.area!=null?' · '+num(u.area)+' '+M2:''}<small>${fr?(u.price?eur(u.price):'—'):esc(T('зает'))}</small>${u.sea_view?'<span class="sea"></span>':''}</button>`}
+function unitCard(){const u=sel&&unit(sel);if(!u)return '';const b=X.buildings.find(x=>x.id===u.building_id);const c=u.price?cost(u.price):null;
+ return `<div class="card ucard"><div class="uh" style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">${esc(u.num)}</h3><span class="st free">${esc(T('свободен'))}</span></div>
+ <div class="s">${esc(b?bn(b.name):'')} · ${esc(T('вход'))} ${u.entrance||1} · ${esc(T('етаж'))} ${u.floor} · ${esc(T(KN[u.kind]||''))}</div>
+ <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;gap:8px"><span class="price">${u.price?eur(u.price):esc(T('Цената е по запитване'))}</span><span class="s">${u.price&&u.area?eur(u.price/u.area)+'/'+M2:''}</span></div>
+ <div class="kv"><span>${esc(T('Площ'))}</span><b>${num(u.area,2)} ${M2}</b>${u.terrace?`<span>${esc(T('тераса'))}</span><b>${num(u.terrace,2)} ${M2}</b>`:''}${u.exposure||u.sea_view?`<span>${esc(T('Изложение'))}</span><b>${esc(T(u.exposure||''))}${u.sea_view?(u.exposure?', ':'')+esc(T('гледка към морето')):''}</b>`:''}</div>
+ ${c?`<div class="cost"><b style="font-size:14.5px">${esc(T('Колко ще струва покупката'))}</b><div><span>${esc(T('Цена на апартамента'))}</span><b>${eur(u.price)}</b></div><div><span>${esc(T('Данък прехвърляне ~2,5%'))}</span><b>${eur(c.tax)}</b></div><div><span>${esc(T('Нотариус ~1%'))}</span><b>${eur(c.nt)}</b></div><div><span>${esc(T('Превод и документи'))}</span><b>${eur(c.tr)}</b></div><div class="tot"><span>${esc(T('Общо'))}</span><b>${eur(c.tot)}</b></div><p class="s" style="margin:6px 0 0">${esc(T('Ориентировъчно. Точната сума зависи от общината и нотариуса.'))}</p></div>`:''}
+ <button class="btn p w" style="margin-top:12px" data-askunit="${u.id}">${IC('chat')}${esc(T('Питай за този апартамент'))}</button></div>`}
+function formHtml(){const u=form.unit&&unit(form.unit);
+ if(form.sent)return `<div class="card iform" id="inq"><h3>${esc(T('Попитайте строителя'))}</h3><div class="ok">${esc(T('Запитването е изпратено. Строителят ще се свърже с вас.'))}</div></div>`;
+ return `<form class="card iform" id="inq"><h3>${esc(T('Попитайте строителя'))}</h3><p class="s" style="margin:0 0 12px">${esc(T('Отговарят на български, руски или английски. Без посредници.'))}</p>
+ ${u?`<div class="iunit"><span>${esc(T('Питам за апартамент'))} ${esc(u.num)}${u.price?' · '+eur(u.price):''}</span><button type="button" data-unask aria-label="×">×</button></div>`:''}
+ <label>${esc(T('Вашето име'))}<input name="name" required maxlength="120" autocomplete="name"></label>
+ <label>${esc(T('Телефон, WhatsApp или Telegram'))}<input name="contact" required maxlength="120" autocomplete="tel" inputmode="tel" placeholder="+49 170 555 1234"></label>
+ <div class="s" style="font-weight:700;color:var(--ink);font-size:14px">${esc(T('Как да се свържем'))}</div>
+ <div class="chn">${[['whatsapp','WhatsApp'],['viber','Viber'],['telegram','Telegram'],['phone',T('Обаждане')],['email','Email']].map((c,i)=>`<label><input type="radio" name="channel" value="${c[0]}"${i?'':' checked'}><span>${esc(c[1])}</span></label>`).join('')}</div>
+ <label>${esc(T('Въпрос (по желание)'))}<textarea name="message" rows="3" maxlength="2000"></textarea></label>
+ <button class="btn p w" type="submit">${IC('send')}${esc(T('Изпрати запитване'))}</button></form>`}
+function render(){const ps=(P.photos||[]).map(photo).filter(Boolean);const fr=X.units.filter(u=>u.status==='free');const from=fr.map(u=>u.price).filter(x=>x!=null);
+ document.title=P.name+' · '+T('Новостройки')+' · Огледко';
+ $('bn').innerHTML=X.preview?`<div class="nbanner">${esc(T('Преглед: страницата още не е публикувана. Купувачите не я виждат.'))}</div>`:DEMO?`<div class="nbanner">${esc(T('Демо: примерен проект.'))}</div>`:'';
+ $('view').innerHTML=`<div class="phero" style="background-image:url('${esc(ps[ph]||ps[0]||'/assets/hero/sea.jpg')}')">${ps.length>1?`<button class="cnt" data-lb="${ph}">${IC('camera')}${ph+1}/${ps.length}</button>`:''}
+  <div class="in"><h1>${esc(P.name)}</h1><div class="loc">${esc([place(P.city),place(P.district)].filter(Boolean).join(', '))}${P.company?' · '+esc(P.company):''}</div>
+  <div class="pills">${from.length?`<span>${esc(T('цени от'))} <b>${eur(Math.min(...from))}</b></span>`:''}<span><b>${fr.length}</b> ${esc(T('свободни апартамента'))}</span>${P.sea_m!=null?`<span><b>${num(P.sea_m)}</b> ${esc(T('м до морето'))}</span>`:''}${P.act16_on?`<span>${esc(T('Акт 16'))} · <b>${fdm(P.act16_on)}</b></span>`:''}</div></div></div>
+  ${ps.length>1?`<div class="thumbs">${ps.map((x,i)=>`<button class="${i===ph?'on':''}" data-ph="${i}" style="background-image:url('${esc(x)}')" aria-label="${i+1}"></button>`).join('')}</div>`:''}
+  <div class="pgrid2"><div>
+   ${about(P)||(P.features||[]).length?`<div class="sec">${about(P)?`<p class="about">${esc(about(P))}</p>`:''}${(P.features||[]).length?`<div class="fts2">${P.features.filter(f=>FEATS[f]).map(f=>`<span>${IC(FICON[f]||'check')}${esc(T(FEATS[f]))}</span>`).join('')}</div>`:''}</div>`:''}
+   ${availHtml()}${chessHtml()}
+   <div class="sec"><h2>${esc(T('Етапи на строежа'))}</h2>${stagesHtml()}</div>
+   ${payHtml()}
+  </div><aside class="pside">${unitCard()}${formHtml()}<div class="card fnote">${IC('globe')}<div><b>${esc(T('Можете да купите като чужденец'))}</b>${esc(T('Граждани на ЕС и извън ЕС могат да купят апартамент на свое име.'))}</div></div></aside></div>`;
+ $('mbar').hidden=false;$('mbar').innerHTML=`<button class="btn p" data-goform>${IC('chat')}${esc(T('Попитайте строителя'))}</button>`}
+function notFound(){$('view').innerHTML=`<div style="max-width:520px;margin:60px auto;text-align:center"><h1 style="font-size:26px">${esc(T('Страницата не е намерена'))}</h1><p class="mute">${esc(T('Проектът е скрит или адресът е грешен.'))}</p><a class="btn p" href="/novo/${DEMO?'?demo':''}">${esc(T('Към всички новостройки'))}</a></div>`}
+function lightbox(i){const ps=(P.photos||[]).map(photo).filter(Boolean);if(!ps.length)return;let k=i;const d=document.createElement('div');d.className='lb';
+ const draw=()=>{d.innerHTML=`<img src="${esc(ps[k])}" alt=""><button class="x" aria-label="×">×</button>${ps.length>1?'<button class="pv" aria-label="‹">‹</button><button class="nx" aria-label="›">›</button>':''}`};draw();
+ d.onclick=e=>{if(e.target.closest('.pv')){k=(k+ps.length-1)%ps.length;draw()}else if(e.target.closest('.nx')){k=(k+1)%ps.length;draw()}else if(e.target.closest('.x')||e.target===d)d.remove()};document.body.appendChild(d)}
+const keepForm=()=>{const f=$('inq');if(!f||f.tagName!=='FORM')return null;return Object.fromEntries(new FormData(f))};
+const restoreForm=v=>{const f=$('inq');if(!v||!f||f.tagName!=='FORM')return;for(const [k,x] of Object.entries(v)){const el=f.elements[k];if(!el)continue;if(el instanceof RadioNodeList)el.value=x;else el.value=x}};
+const rerender=()=>{const v=keepForm();const y=scrollY;render();restoreForm(v);scrollTo(0,y)};
+document.addEventListener('click',e=>{const t=e.target;
+ const u=t.closest('[data-u]');if(u){sel=sel===u.dataset.u?null:u.dataset.u;rerender();if(sel&&innerWidth<=980)document.querySelector('.ucard')?.scrollIntoView({behavior:'smooth',block:'start'});return}
+ const b=t.closest('[data-b]');if(b){bsel=b.dataset.b;rerender();return}
+ const k=t.closest('[data-kind]');if(k){kind=kind===k.dataset.kind?'':k.dataset.kind;if(kind&&!X.units.some(x=>x.building_id===bsel&&x.kind===kind)){const z=X.units.find(x=>x.kind===kind);if(z)bsel=z.building_id}rerender();if(k.tagName==='TR')$('board')?.scrollIntoView({behavior:'smooth',block:'start'});return}
+ const p=t.closest('[data-ph]');if(p){ph=+p.dataset.ph;rerender();return}
+ const l=t.closest('[data-lb]');if(l){lightbox(+l.dataset.lb);return}
+ const a=t.closest('[data-askunit]');if(a){form.unit=a.dataset.askunit;rerender();$('inq')?.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('inq')?.querySelector('input[name=name]')?.focus(),400);return}
+ if(t.closest('[data-unask]')){form.unit=null;rerender();return}
+ if(t.closest('[data-goform]')){$('inq')?.scrollIntoView({behavior:'smooth',block:'center'});return}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='inq')return;e.preventDefault();const f=e.target,btn=f.querySelector('[type=submit]');const v=Object.fromEntries(new FormData(f));
+ if(String(v.contact||'').replace(/[^0-9A-Za-z@_]/g,'').length<4){toast('Телефонът не е верен');return}
+ btn.disabled=true;try{await API.inquiry({project:P.id,name:v.name.trim(),contact:v.contact.trim(),channel:v.channel,message:v.message,unit:form.unit,preview:X.preview});form.sent=true;rerender()}
+ catch(err){console.error(err);toast(/rate/i.test(err.message||'')?'Твърде много запитвания. Опитайте по-късно.':'Не успяхме да изпратим. Опитайте отново.');btn.disabled=false}});
+(async()=>{$('navnb').textContent=T('Новостройки');$('langs').innerHTML=window.OG_LANGSEL?OG_LANGSEL({names:false}):'';
+ try{X=await API.project(slug)}catch(err){console.error(err);X=null}
+ if(!X||!X.project){notFound();return}P=X.project;bsel=X.buildings[0]?.id;render()})();
+</script>
