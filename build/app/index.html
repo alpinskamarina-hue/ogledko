@@ -9,12 +9,13 @@
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
 <link rel="stylesheet" href="/assets/owner.css?v=3">
 <link rel="stylesheet" href="/assets/og-stitch.css">
-<link rel="stylesheet" href="/assets/build.css?v=11">
+<link rel="stylesheet" href="/assets/build.css?v=12">
 <meta name="theme-color" content="#c8102e">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <script src="/assets/i18n.js?v=55"></script>
-<script src="/assets/i18n-build.js?v=8"></script>
+<script src="/assets/i18n-build.js?v=9"></script>
 <script src="/assets/promo.js?v=1"></script>
+<script src="/assets/rada-build.js?v=1"></script>
 <script src="/assets/og-icons.js"></script>
 <body>
 <div id="load" style="display:grid;place-items:center;min-height:100vh;color:var(--mute)">Зареждане…</div>
@@ -97,6 +98,8 @@ const SBAPI={
  async newCode(pid){const {data,error}=await sb.rpc('dev_new_join_code',{p_project:pid});if(error)throw error;return data},
  async inquiries(pid){const {data,error}=await sb.from('dev_inquiries').select('*').eq('project_id',pid).order('created_at',{ascending:false}).limit(300);if(error)throw error;return data},
  async inqSet(id,st){const {error}=await sb.from('dev_inquiries').update({status:st}).eq('id',id);if(error)throw error},
+ async radaChats(pid){const {data,error}=await sb.from('dev_rada_chats').select('*').eq('project_id',pid).order('updated_at',{ascending:false}).limit(200);if(error)throw error;return data},
+ async radaTest(pid,msgs,unit,rada){const {data:s}=await sb.auth.getSession();return await RADA.call({act:'test',project:pid,lang:window.OG_LANG||'bg',unit,msgs,rada},s.session&&s.session.access_token)},
  async publish(pid,slug,on){const {data,error}=await sb.rpc('dev_publish',{p_project:pid,p_slug:slug,p_on:on});if(error)throw error;return data},
  async uploadPhoto(pid,blob){const path=`${user.id}/${pid}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;const {error}=await sb.storage.from('build').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;return path},
  async delPhoto(path){if(!/^https?:|^\//.test(path))await sb.storage.from('build').remove([path])},
@@ -116,7 +119,7 @@ const SBAPI={
  async bulkPrice(pid,ids,mode,val,rnd,reason){const {data,error}=await sb.rpc('dev_bulk_price',{p_project:pid,p_units:ids,p_mode:mode,p_value:val,p_round:rnd,p_reason:reason||null});if(error)throw error;return data}
 };
 // Demo: a sample project kept in memory (nothing is saved)
-const DM={prof:{id:'demo',full_name:'Иван Петров',company:'Морска Строй ООД',kind:'developer',plan:'bpilot'},P:[],B:[],U:[],H:[],R:[],PT:[],LD:[],IQ:[],DL:[],PY:[],CM:[],PR:[]};
+const DM={prof:{id:'demo',full_name:'Иван Петров',company:'Морска Строй ООД',kind:'developer',plan:'bpilot'},P:[],B:[],U:[],H:[],R:[],PT:[],LD:[],IQ:[],DL:[],PY:[],CM:[],PR:[],RC:[]};
 // Same formula as dev_bulk_price (045_build_promos.sql)
 function newPrice(u,mode,val,rnd){rnd=[1,10,50,100,500,1000].includes(+rnd)?+rnd:100;if(mode==='set_m2'||mode==='m2'){if(u.area==null)return null}if(mode!=='set_m2'&&u.price==null)return null;
  const x=mode==='pct'?u.price*(1+val/100):mode==='eur'?u.price+val:mode==='m2'?u.price+val*u.area:val*u.area;return Math.max(0,Math.round(x/rnd)*rnd)}
@@ -146,6 +149,20 @@ function newPrice(u,mode,val,rnd){rnd=[1,10,50,100,500,1000].includes(+rnd)?+rnd
  const br=DM.R.find(r=>r.status==='active'&&r.client_name==='Олег Смирнов');if(br){br.source='broker';br.broker_id='b2'}DM.PT.find(x=>x.broker_id==='b2').res=br?1:0;
  {const fr2=DM.U.filter(x=>x.status==='free');const IQ=[['Michael Braun','+49 170 555 1234','whatsapp','Interested in a 1-bedroom with sea view. Is there a payment plan?','en',fr2[5],2],['Анна Соколова','+7 925 111 2233','telegram','Можно ли посмотреть по видео? Интересует студия.','ru',fr2[1],20],['Петя Илиева','+359 88 765 1234','phone','','bg',null,50],['Jan Kowalski','+48 600 700 800','whatsapp','Price for the whole floor?','en',null,120]];
   for(const q of IQ)DM.IQ.push({id:uid(),project_id:pid,name:q[0],contact:q[1],channel:q[2],message:q[3]||null,lang:q[4],unit_id:q[5]?q[5].id:null,status:q[6]>100?'done':q[6]>40?'work':'new',created_at:new Date(Date.now()-q[6]*36e5).toISOString()})}
+ {const p=DM.P[0];const fr3=DM.U.filter(x=>x.status==='free');const sv=fr3.filter(x=>x.sea_view&&x.kind==='2');const st=fr3.filter(x=>x.kind==='st');const at=h2=>new Date(Date.now()-h2*36e5).toISOString();
+  Object.assign(p,{rada_on:true,rada_greeting:'',rada_notes:'Паркомясто в подземния гараж: €12 000, гараж €18 000. Такса поддръжка: €12 на м² годишно (басейн, охрана, градина). Предаване с ключ до врата: шпакловка, замазка, PVC дограма, входна врата, без подови настилки. Отстъпка 3% при плащане 100% в брой. Банков кредит: ДСК и UniCredit Bulbank за граждани на ЕС. Офис продажби: Варна, бул. Приморски 120, всеки ден 10–18 ч, видео-оглед в WhatsApp.',
+   rada_faq:[{q:'Може ли да се плати по банков път от чужбина?',a:'Да, по сметка на фирмата в евро. Банката на купувача трябва да посочи номера на договора.'},{q:'Кога ще има ключове?',a:'Блок А след Акт 16 — септември 2027. Блок Б — до края на 2027.'}]});
+  const c1=uid(),q1=uid(),u1=sv[0],u2=sv[1]||sv[0];
+  DM.RC.push({id:c1,project_id:pid,visitor:'v1',lang:'ru',n:3,units:[u1.id,u2.id],inquiry_id:q1,created_at:at(3),updated_at:at(2.6),msgs:[
+   {r:'u',t:'Здравствуйте! Есть двушка с видом на море до 160 тысяч?'},{r:'a',t:`Да, есть **${u1.num}** — ${u1.area} м², ${u1.floor} этаж, вид на море, **${eur(u1.price)}**. И похожая **${u2.num}** на ${u2.floor} этаже. Для жизни или как инвестиция?`},
+   {r:'u',t:'Для жизни, летом. А паркинг сколько стоит?'},{r:'a',t:'Место в подземном паркинге — **€12 000**, гараж — **€18 000**. Хотите посмотреть квартиру по видео в WhatsApp?'},
+   {r:'u',t:'Да, давайте видео в выходные'},{r:'a',t:'Отлично! Оставьте контакт — отдел продаж договорится о времени видео-показа.'}]});
+  DM.IQ.unshift({id:q1,project_id:pid,name:'Игорь Лебедев',contact:'+7 921 400 1122',channel:'whatsapp',lang:'ru',unit_id:u1.id,source:'rada',chat_id:c1,status:'new',created_at:at(2.6),message:'Разговор с Рада:\n— Здравствуйте! Есть двушка с видом на море до 160 тысяч?\n— Для жизни, летом. А паркинг сколько стоит?\n— Да, давайте видео в выходные'});
+  DM.RC.push({id:uid(),project_id:pid,visitor:'v2',lang:'en',n:2,units:[],inquiry_id:null,created_at:at(26),updated_at:at(25.5),msgs:[
+   {r:'u',t:'Can I buy here as a non-EU citizen?'},{r:'a',t:'Yes — apartments can be bought in your own name by EU and non-EU citizens. On top of the price expect about **3,5–4,5%** for tax, notary and translation. Are you looking for a studio or a bigger flat?'},
+   {r:'u',t:'What is the yearly maintenance fee?'},{r:'a',t:'It is **€12 per m² a year** and covers the pool, security and the garden. For a 41 m² studio that is about **€490 a year**.'}]});
+  DM.RC.push({id:uid(),project_id:pid,visitor:'v3',lang:'bg',n:1,units:st.slice(0,2).map(x=>x.id),inquiry_id:null,created_at:at(70),updated_at:at(70),msgs:[
+   {r:'u',t:'Има ли студио на нисък етаж?'},{r:'a',t:`Да: **${st[0].num}** (${st[0].floor} етаж, ${st[0].area} м²) и **${(st[1]||st[0]).num}**. Сега има **есенна промоция −5%** за студиата. Искате ли да ви изпратя цената с разходите?`}]})}
  const fr=DM.U.filter(x=>x.status==='free');DM.R.push({id:uid(),project_id:pid,unit_id:fr[0].id,client_name:'Петър Георгиев',client_phone:'+359 89 123 4567',source:'team',expires_at:ago(3),status:'expired',closed_at:ago(3),close_reason:'Изтекъл срок',created_at:ago(6)},{id:uid(),project_id:pid,unit_id:DM.U.filter(x=>x.status==='contract')[0].id,client_name:'Анна Козлова',client_phone:'+359 88 999 0001',source:'team',expires_at:ago(8),status:'converted',closed_at:ago(9),created_at:ago(11)})
  {const iso=d=>new Date(Date.now()-d*864e5).toISOString().slice(0,10);const p=DM.P[0];
   const BY=[['Анна Козлова','+359 88 999 0001','България'],['Дмитрий Волков','+7 916 220 3344','Русия'],['Thomas Weber','+49 160 555 7788','Германия'],['Мила Стоянова','+359 87 123 9876','България'],['Andrzej Nowak','+48 601 444 555','Полша'],['Ирина Сорокина','+380 67 111 2233','Украйна'],['James Miller','+44 7700 900123','Великобритания'],['Николай Петков','+359 89 765 4321','България'],['Елена Морозова','+7 925 333 4455','Русия'],['Jan de Vries','+31 6 1234 5678','Нидерландия'],['Светла Ангелова','+359 88 222 3344','България'],['Peter Svensson','+46 70 123 4567','Швеция'],['Оксана Лисенко','+380 50 777 8899','Украйна'],['Георги Христов','+359 87 555 1212','България'],['Maria Rossi','+39 333 123 4567','Италия'],['Виктор Ким','+7 903 888 1122','Русия']];
@@ -187,6 +204,9 @@ const DMAPI={
  async newCode(pid){const p=DM.P.find(x=>x.id===pid);p.join_code=Math.random().toString(36).slice(2,12);return p.join_code},
  async inquiries(pid){return DM.IQ.filter(x=>x.project_id===pid).map(x=>({...x}))},
  async inqSet(id,st){DM.IQ.find(x=>x.id===id).status=st},
+ async radaChats(pid){return DM.RC.filter(x=>x.project_id===pid).map(x=>({...x}))},
+ async radaTest(pid,msgs,unit,rada){const p=DM.P.find(x=>x.id===pid);const units=DM.U.filter(u=>u.project_id===pid&&u.status==='free').map(u=>({...u,promo:OGP.best(DM.PR.filter(x=>x.project_id===pid),u,'portal')}));
+  return await RADA.call({act:'demo',lang:window.OG_LANG||'bg',v:'cabinet-demo',unit,msgs,ctx:{project:{...p,company:DM.prof.company},promos:DM.PR.filter(x=>x.project_id===pid&&OGP.live(x)&&x.on_portal),buildings:DM.B.filter(b=>b.project_id===pid),units,rada}})},
  async publish(pid,slug,on){const p=DM.P.find(x=>x.id===pid);if(on&&!/^[a-z0-9][a-z0-9-]{1,58}[a-z0-9]$/.test(slug||''))throw new Error('Адресът е от латински букви, цифри и тире (3–60 знака)');if(on){p.slug=slug;p.is_public=true;p.published_at=p.published_at||new Date().toISOString()}else p.is_public=false;return slug},
  async uploadPhoto(pid,blob){return URL.createObjectURL(blob)},
  async delPhoto(path){},
@@ -214,7 +234,7 @@ const API=DEMO?DMAPI:SBAPI;
 function errMsg(e){const m=String(e&&e.message||e);if(/dev_reservations_one_active/.test(m))return T('Обектът вече не е свободен');if(/duplicate key|unique/i.test(m))return T('Обект с този номер вече има в блока.');if(/[А-Яа-я]/.test(m))return T(m);return T('Грешка:')+' '+m}
 
 // ---------- state ----------
-let user=null,prof=null,P=[],cur=null,B=[],U=[],R=[],IQ=[],DL=[],PY=[],CM=[],PR=[],PL=[],PS={partners:[],leads:[]},bsel=null,page='chess';
+let user=null,prof=null,P=[],cur=null,B=[],U=[],R=[],IQ=[],DL=[],PY=[],CM=[],PR=[],PL=[],RC=null,PS={partners:[],leads:[]},bsel=null,page='chess';
 const F={kinds:new Set(),sea:false,max:'',status:''};
 let view='chess',sel=null,priceHist=[];
 const proj=()=>P.find(p=>p.id===cur);
@@ -229,14 +249,14 @@ const fdt=d=>new Date(d).toLocaleString(LOC,{day:'2-digit',month:'2-digit',hour:
 const match=u=>(!F.kinds.size||F.kinds.has(u.kind))&&(!F.sea||u.sea_view)&&(!F.max||(u.price!=null&&u.price<=+F.max))&&(!F.status||u.status===F.status);
 
 async function loadProjects(){P=await API.projects();if(!P.find(p=>p.id===cur))cur=(P.find(p=>p.id===localStorage.getItem('og-build-p'))||P[0]||{}).id||null}
-async function loadProject(){B=[];U=[];R=[];PS={partners:[],leads:[]};IQ=[];DL=[];PY=[];PR=[];PL=null;if(!cur)return;R=await API.reservations(cur);try{const x=await API.deals(cur);DL=x.deals||[];PY=x.pays||[]}catch(_){}try{CM=await API.coms(cur)||[]}catch(_){}try{PR=await API.promos(cur)||[]}catch(_){PR=[]}try{IQ=await API.inquiries(cur)}catch(_){}try{PS=await API.partners(cur)||PS}catch(_){}[B,U]=await Promise.all([API.buildings(cur),API.units(cur)]);if(!B.find(b=>b.id===bsel))bsel=B[0]?.id||null;if(sel&&!unitById(sel))sel=null;try{localStorage.setItem('og-build-p',cur)}catch(_){}}
+async function loadProject(){B=[];U=[];R=[];PS={partners:[],leads:[]};IQ=[];DL=[];PY=[];PR=[];PL=null;RC=null;if(!cur)return;R=await API.reservations(cur);try{const x=await API.deals(cur);DL=x.deals||[];PY=x.pays||[]}catch(_){}try{CM=await API.coms(cur)||[]}catch(_){}try{PR=await API.promos(cur)||[]}catch(_){PR=[]}try{IQ=await API.inquiries(cur)}catch(_){}try{PS=await API.partners(cur)||PS}catch(_){}[B,U]=await Promise.all([API.buildings(cur),API.units(cur)]);if(!B.find(b=>b.id===bsel))bsel=B[0]?.id||null;if(sel&&!unitById(sel))sel=null;try{localStorage.setItem('og-build-p',cur)}catch(_){}}
 
 // ---------- render ----------
 function render(){renderNav();renderTop();renderMain();
  $('demo').innerHTML=DEMO?`<div class="demo">${esc(T('Демо: примерни данни, нищо не се записва.'))} <a href="/build/login/">${esc(T('Създайте свой кабинет'))}</a></div>`:''}
 
 function renderNav(){const p=proj();
- const soon=[['sec','Рада на проекта',8],['camera','Ход на строежа',9],['user','Купувачи',10],['stat','Анализи',11],['me','Екип',12]];
+ const soon=[['camera','Ход на строежа',9],['user','Купувачи',10],['stat','Анализи',11],['me','Екип',12]];
  $('nav').innerHTML=`<a class="logo" href="/build/app/${DEMO?'?demo':''}"><i><svg width="20" height="20" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/></svg></i>Огледко <em class="k">Build</em></a>
  <a class="${page==='chess'?'on':''}" href="#" data-page="chess">${IC('obj')}Шахматка</a>
  <a class="${page==='price'?'on':''}" href="#" data-page="price">${IC('coin')}Цени и промоции${(n=>n?`<small class="cnt">${n}</small>`:'')(PR.filter(x=>OGP.state(x)==='live').length)}</a>
@@ -244,6 +264,7 @@ function renderNav(){const p=proj();
  <a class="${page==='pub'?'on':''}" href="#" data-page="pub">${IC('globe')}Страница в портала${(n=>n?`<small class="cnt">${n}</small>`:'')(IQ.filter(x=>x.status==='new').length)}</a>
  <a class="${page==='deal'?'on':''}" href="#" data-page="deal">${IC('deal')}Сделки и плащания${(n=>n?`<small class="cnt late">${n}</small>`:'')(DL.filter(d=>d.stage!=='cancelled'&&dealSum(d).late>0).length)}</a>
  <a class="${page==='com'?'on':''}" href="#" data-page="com">${IC('card')}Комисионни${(n=>n?`<small class="cnt">${n}</small>`:'')(CM.filter(c=>comState(c)==='due').length)}</a>
+ <a class="${page==='rada'?'on':''}" href="#" data-page="rada">${IC('sec')}Рада на проекта${(n=>n?`<small class="cnt">${n}</small>`:'')(IQ.filter(x=>x.status==='new'&&x.source==='rada').length)}</a>
  <a class="${page==='res'?'on':''}" href="#" data-page="res">${IC('key')}Резервации${(n=>n?`<small class="cnt">${n}</small>`:'')(R.filter(r=>r.status==='active').length)}</a>
  <button class="ln" data-act="newproj">${IC('plus')}Нов проект</button>
  <div class="grp">Скоро</div>
@@ -338,7 +359,7 @@ function histBox(u){const h=R.filter(r=>r.unit_id===u.id&&r.status!=='active').s
 const bname=id=>T((PS.partners.find(x=>x.broker_id===id)||{}).name||'брокер');
 const RST={active:['Активна','reserved'],expired:['Изтекла','hidden'],released:['Освободена','free'],converted:['Договор','contract']};
 
-function renderMain(){const p=proj();if(p&&page==='res')return renderRes();if(p&&page==='brk')return renderBrk();if(p&&page==='pub')return renderPub();if(p&&page==='deal')return renderDeal();if(p&&page==='com')return renderCom();if(p&&page==='price')return renderPrice();
+function renderMain(){const p=proj();if(p&&page==='res')return renderRes();if(p&&page==='brk')return renderBrk();if(p&&page==='pub')return renderPub();if(p&&page==='deal')return renderDeal();if(p&&page==='com')return renderCom();if(p&&page==='price')return renderPrice();if(p&&page==='rada')return renderRada();
  if(!p){$('main').innerHTML=`<div class="hero-empty"><span class="tag l">Огледко Build</span><h2>${esc(T('Шахматката на вашия проект на един екран'))}</h2>
   <p class="mute">${esc(T('Създайте проект, добавете блоковете и обектите (ръчно или от Excel) и виждайте свободните, резервираните и продадените обекти в реално време.'))}</p>
   <div class="steps3"><div><b>1</b>${esc(T('Проект: име, град, етап на строежа, разсрочване'))}</div><div><b>2</b>${esc(T('Блокове: етажи и входове, обектите се създават сами'))}</div><div><b>3</b>${esc(T('Цени и статуси: ръчно или импорт от Excel'))}</div></div>
@@ -406,10 +427,53 @@ function renderPub(){const p=proj();const url=location.origin+'/novo/'+(p.slug||
   <div class="ft"><button class="btn p" type="submit">Запази</button></div></form>
  <h3 class="hh">${esc(T('Запитвания от портала'))}${nw?` <span class="st reserved">${nw} ${esc(T('нови'))}</span>`:''}</h3>
  <div class="card" style="padding:0;overflow:hidden">${IQ.length?`<div style="overflow-x:auto"><table class="tbl"><tr><th>${esc(T('Купувач'))}</th><th>${esc(T('Обект'))}</th><th>${esc(T('Съобщение'))}</th><th>${esc(T('Дата'))}</th><th>${esc(T('Статус'))}</th><th></th></tr>
- ${IQ.map(q=>{const u=q.unit_id&&unitById(q.unit_id);return `<tr><td><b>${esc(q.name)}</b><div class="s">${esc(q.contact)}${q.channel&&q.channel!=='phone'?' · '+esc(q.channel==='whatsapp'?'WhatsApp':q.channel==='telegram'?'Telegram':q.channel==='viber'?'Viber':'Email'):''}${q.email?' · '+esc(q.email):''}</div><div class="s">${esc((q.lang||'').toUpperCase())}</div></td>
-  <td>${u?`<a href="#" data-goto="${u.id}"><b>${esc(u.num)}</b></a><div class="s">${esc(T(SN[u.status]))}</div>`:'—'}</td><td style="max-width:320px">${esc(q.message||'')}</td><td style="white-space:nowrap">${fdt(q.created_at)}</td>
+ ${IQ.map(q=>{const u=q.unit_id&&unitById(q.unit_id);return `<tr><td><b>${esc(q.name)}</b><div class="s">${esc(q.contact)}${q.channel&&q.channel!=='phone'?' · '+esc(q.channel==='whatsapp'?'WhatsApp':q.channel==='telegram'?'Telegram':q.channel==='viber'?'Viber':'Email'):''}${q.email?' · '+esc(q.email):''}</div><div class="s">${esc((q.lang||'').toUpperCase())}${q.source==='rada'?` · <a href="#" data-page="rada" class="rtag">${esc(T('от Рада'))}</a>`:''}</div></td>
+  <td>${u?`<a href="#" data-goto="${u.id}"><b>${esc(u.num)}</b></a><div class="s">${esc(T(SN[u.status]))}</div>`:'—'}</td><td style="max-width:320px;white-space:pre-line">${esc(q.message||'')}</td><td style="white-space:nowrap">${fdt(q.created_at)}</td>
   <td><span class="st ${ISTAT[q.status][1]}">${esc(T(ISTAT[q.status][0]))}</span></td><td class="n" style="white-space:nowrap">${q.status==='new'?`<button class="btn s sm" data-iq="${q.id}" data-v="work">${esc(T('Поемам'))}</button>`:q.status==='work'?`<button class="btn s sm" data-iq="${q.id}" data-v="done">${esc(T('Готово'))}</button>`:''} ${u&&u.status==='free'?`<button class="btn p sm" data-iqres="${q.id}">${IC('key')}${esc(T('Резервирай'))}</button>`:''}</td></tr>`}).join('')}</table></div>`
  :`<div class="s" style="padding:16px">${esc(T('Още няма запитвания. Когато купувач попита за проекта или за апартамент, ще го видите тук.'))}</div>`}</div>`}
+
+// ---------- Рада на проекта (046_build_rada.sql, function build-rada) ----------
+let RF=null,RW=null;
+function radaDraft(){const f=$('radaf');if(!f)return null;return {on:f.elements.rada_on.checked,greeting:f.elements.rada_greeting.value,notes:f.elements.rada_notes.value,
+ faq:[...f.querySelectorAll('.faqr')].map(r=>({q:r.querySelector('[name=fq]').value,a:r.querySelector('[name=fa]').value}))}}
+const radaClean=d=>({notes:(d.notes||'').trim().slice(0,4000),faq:d.faq.map(x=>({q:x.q.trim().slice(0,300),a:x.a.trim().slice(0,800)})).filter(x=>x.q&&x.a).slice(0,30)});
+const faqRow=(x,i)=>`<div class="faqr"><input name="fq" maxlength="300" placeholder="${esc(T('Въпрос'))}" value="${esc(x.q||'')}"><textarea name="fa" rows="2" maxlength="800" placeholder="${esc(T('Отговор'))}">${esc(x.a||'')}</textarea><button type="button" class="btn g sm" data-faqdel="${i}" aria-label="${esc(T('Изтрий'))}">${IC('trash')}</button></div>`;
+const radaUnit=id=>{const u=unitById(id);if(!u||u.status!=='free')return null;const pm=OGP.best(PR,u,'portal');const pp=pm&&pm.off?pm.price:u.price;
+ return {num:u.num,line:[T(KN[u.kind]||''),u.area!=null?num(u.area)+' '+M2:'',T('етаж')+' '+u.floor,u.sea_view?T('море'):''].filter(Boolean).join(' · '),price:pp?eur(pp):'—',old:pm&&pm.off&&u.price?eur(u.price):''}};
+function renderRada(){const p=proj();if(RC===null){RC=[];API.radaChats(cur).then(x=>{RC=x||[];if(page==='rada')renderMain()}).catch(()=>{})}
+ const prev=RF&&RF.pid===p.id?radaDraft():null;
+ if(!RF||RF.pid!==p.id)RF={pid:p.id};
+ const d=prev||{on:p.rada_on!==false,greeting:p.rada_greeting||'',notes:p.rada_notes||'',faq:(p.rada_faq||[]).map(x=>({...x}))};
+ if(RF.faq)d.faq=RF.faq;RF.faq=null;
+ const ago30=RC.filter(c=>Date.now()-new Date(c.created_at)<30*864e5).length,leads=RC.filter(c=>c.inquiry_id).length;
+ $('main').innerHTML=`<div class="rdg"><form class="card" id="radaf">
+  <div class="uh"><h3 style="margin:0">${esc(T('Рада на проекта'))}</h3><label class="swt"><input type="checkbox" name="rada_on"${d.on?' checked':''}><i></i><span>${esc(T(d.on?'Включена':'Изключена'))}</span></label></div>
+  <p class="s">${esc(T('Рада отговаря на купувачите на страницата на проекта на техния език: свободни апартаменти, цени с промоции, етапи на строежа, разсрочване и разходи по покупката. Предлага конкретни апартаменти и взима контакт. Не измисля: ако не знае отговора, предава въпроса на вас.'))}</p>
+  ${!p.is_public?`<div class="note">${esc(T('Страницата още не е публикувана. Рада ще отговаря на купувачите след публикуване. Пробвайте я вдясно.'))}</div>`:''}
+  <label>${esc(T('Поздрав'))} <small>(${esc(T('по желание'))})</small><input name="rada_greeting" maxlength="300" value="${esc(d.greeting)}" placeholder="${esc(T('Здравейте! Аз съм Рада, консултант на проекта. Какво търсите?'))}"></label>
+  <label>${esc(T('Какво да знае Рада'))}<textarea name="rada_notes" rows="7" maxlength="4000" placeholder="${esc(T('Цена на паркомясто и гараж, такса поддръжка, степен на завършеност, банки за кредит, отстъпки, работно време на офиса, как се прави оглед.'))}">${esc(d.notes)}</textarea></label>
+  <div class="s" style="margin:-4px 0 12px">${esc(T('Само вашите факти. Свободните апартаменти, цените и промоциите Рада взима от шахматката сама.'))}</div>
+  <b style="font-size:14px">${esc(T('Чести въпроси'))}</b> <span class="s">${d.faq.length}/30</span>
+  <div class="faqs">${d.faq.map(faqRow).join('')}</div>
+  ${d.faq.length<30?`<button type="button" class="btn s sm" data-faqadd>${IC('plus')}${esc(T('Добави въпрос'))}</button>`:''}
+  <div class="ft"><button class="btn p" type="submit">${esc(T('Запази'))}</button></div></form>
+ <div class="rdt"><div class="s" style="margin:0 0 8px">${IC('eye')} ${esc(T('Проба: питайте като купувач. Рада използва текста вляво, дори да не е запазен.'))}</div><div id="radatest"></div></div></div>
+ <h3 class="hh">${esc(T('Разговори с купувачи'))} <span class="s">${esc(T('за 30 дни'))}: ${ago30} · ${esc(T('заявки'))}: ${leads}</span></h3>
+ <div class="card" style="padding:0;overflow:hidden">${RC.length?`<div style="overflow-x:auto"><table class="tbl"><tr><th>${esc(T('Дата'))}</th><th>${esc(T('Език'))}</th><th>${esc(T('Купувачът пита'))}</th><th>${esc(T('Апартаменти'))}</th><th>${esc(T('Заявка'))}</th></tr>
+  ${RC.map(c=>{const fu=(c.msgs||[]).find(m=>m.r==='u');const q=c.inquiry_id&&IQ.find(x=>x.id===c.inquiry_id);return `<tr class="r" data-rchat="${c.id}"><td style="white-space:nowrap">${fdt(c.updated_at||c.created_at)}</td><td>${esc((c.lang||'').toUpperCase())}</td><td style="max-width:380px"><b>${esc(fu?fu.t:'')}</b><div class="s">${c.n||0} ${esc(T(c.n===1?'въпрос':'въпроса'))}</div></td>
+   <td>${(c.units||[]).map(id=>unitById(id)).filter(Boolean).slice(0,3).map(u=>`<span class="rchip">${esc(u.num)}</span>`).join(' ')||'—'}</td><td>${q?`<span class="st ${ISTAT[q.status][1]}">${esc(q.name)}</span>`:c.inquiry_id?`<span class="st free">${esc(T('да'))}</span>`:'—'}</td></tr>`}).join('')}</table></div>`
+  :`<div class="s" style="padding:16px">${esc(T('Още няма разговори. Когато купувач пише на Рада на страницата на проекта, разговорът ще се появи тук.'))}</div>`}</div>`;
+ if(!RW||RW.pid!==p.id){RW={pid:p.id,w:RADA.create({key:'og-rada-test:'+p.id,sub:T('проба · купувачите не виждат този чат'),note:T('В пробата заявката не се изпраща.'),
+  starters:[T('Какви апартаменти има?'),T('Има ли промоция?'),T('Колко струва паркомясто?'),T('Може ли да купя като чужденец?')],
+  send:(msgs,u)=>{const dd=radaDraft()||d;return API.radaTest(cur,msgs,u,radaClean(dd))},lead:async()=>{await new Promise(r=>setTimeout(r,300));return {ok:true}},
+  unit:radaUnit,onUnit:id=>{const u=unitById(id);if(!u)return;page='chess';bsel=u.building_id;sel=id;render();scrollTo(0,0)}})}}
+ $('radatest').replaceWith(RW.w.el)}
+function radaChatDlg(c){const q=c.inquiry_id&&IQ.find(x=>x.id===c.inquiry_id);
+ dlg(`<form class="wide"><h3>${esc(T('Разговор с Рада'))} <span class="s">${fdt(c.created_at)} · ${esc((c.lang||'').toUpperCase())}</span></h3>
+ <div class="rchv">${(c.msgs||[]).map(m=>`<div class="m ${m.r==='u'?'u':'a'}">${m.r==='u'?esc(m.t):RADA.rich(m.t)}</div>`).join('')}</div>
+ ${(c.units||[]).length?`<div class="s" style="margin-top:10px">${esc(T('Рада предложи'))}: ${(c.units||[]).map(id=>unitById(id)).filter(Boolean).map(u=>`<a href="#" data-goto="${u.id}" data-close><b>${esc(u.num)}</b></a>`).join(', ')}</div>`:''}
+ ${q?`<div class="note">${esc(T('Заявка'))}: <b>${esc(q.name)}</b> · ${esc(q.contact)}${q.channel?' · '+esc(q.channel):''}</div>`:`<div class="s" style="margin-top:8px">${esc(T('Купувачът не е оставил контакт.'))}</div>`}
+ <div class="ft"><button type="button" class="btn s" data-close>${esc(T('Затвори'))}</button></div></form>`,()=>true)}
 
 function reserveDlg(u,pre){pre=pre||{};const p=proj();const hrs=p.res_hours||72;
  dlg(`<form><h3>${esc(T('Резервация'))} ${esc(u.num)}</h3><p class="s" style="margin:0 0 14px">${esc(T(KN[u.kind]))} · ${num(u.area,2)} ${M2} · ${eur(u.price)}. ${esc(T('Докато тече таймерът, никой друг не може да резервира обекта.'))}</p>
@@ -791,6 +855,9 @@ document.addEventListener('click',async e=>{const t=e.target;
   if(k==='newunit')return unitDlg();if(k==='editunit')return unitDlg(unitById(sel));if(k==='import')return importDlg();if(k==='profile')return profileDlg();
   if(k==='delunit'){const u=unitById(sel);if(!u||!confirm(T('Да изтрием ли обект')+' '+u.num+'?'))return;try{await API.delUnit(u.id);sel=null;await loadProject();render();toast('Обектът е изтрит')}catch(err){toast(errMsg(err))}return}}
  const pg=t.closest('[data-page]');if(pg){e.preventDefault();page=pg.dataset.page;render();scrollTo(0,0);return}
+ if(t.closest('[data-faqadd]')){const d=radaDraft();d.faq.push({q:'',a:''});RF.faq=d.faq;renderMain();const r=[...document.querySelectorAll('.faqr')].pop();r?.querySelector('input')?.focus();return}
+ const fd=t.closest('[data-faqdel]');if(fd){const d=radaDraft();d.faq.splice(+fd.dataset.faqdel,1);RF.faq=d.faq;renderMain();return}
+ const rc=t.closest('[data-rchat]');if(rc){const c=(RC||[]).find(x=>x.id===rc.dataset.rchat);if(c)radaChatDlg(c);return}
  const go=t.closest('[data-goto]');if(go&&!t.closest('button')){page='chess';const x=unitById(go.dataset.goto);if(x){bsel=x.building_id}render();pickUnit(go.dataset.goto,false,true);return}
  const lt=t.closest('[data-lt]');if(lt){const f=$('pubf');f.querySelectorAll('[data-lt]').forEach(b=>b.classList.toggle('on',b===lt));f.querySelectorAll('textarea').forEach(x=>x.style.display=x.name===lt.dataset.lt?'':'none');return}
  const ftc=t.closest('.fts label');if(ftc){setTimeout(()=>ftc.classList.toggle('on',ftc.querySelector('input').checked));return}
@@ -830,6 +897,10 @@ document.addEventListener('click',async e=>{const t=e.target;
  document.addEventListener('submit',async e=>{if(e.target.id!=='bkf')return;e.preventDefault();const {ch,val}=bkCalc();if(val==null){toast('Въведете стойност');return}if(!ch.length){toast('Цените не се променят.');return}
   if(!confirm(T('Да сменим ли цените на')+' '+ch.length+' '+T('обекта?')))return;const btn=e.target.querySelector('[type=submit]');btn.disabled=true;
   try{const n=await API.bulkPrice(cur,ch.map(x=>x.u.id),BK.mode,val,BK.rnd,BK.reason||null);U=await API.units(cur);PL=null;BK.val='';BK.reason='';render();toast(T('Цените са сменени:')+' '+n)}catch(err){toast(errMsg(err))}finally{btn.disabled=false}});
+ document.addEventListener('submit',async e=>{if(e.target.id!=='radaf')return;e.preventDefault();const p=proj();const d=radaDraft();const c=radaClean(d);
+  const row={id:p.id,rada_on:d.on,rada_greeting:d.greeting.trim().slice(0,300)||null,rada_notes:c.notes||null,rada_faq:c.faq};const b=e.target.querySelector('[type=submit]');b.disabled=true;
+  try{await API.saveProject(row);Object.assign(p,row);RF={pid:p.id,faq:c.faq.map(x=>({...x}))};$('radaf').remove();renderMain();toast('Запазено')}catch(err){toast(errMsg(err))}finally{b.disabled=false}});
+ document.addEventListener('change',e=>{if(e.target.name==='rada_on'&&e.target.closest('#radaf')){const sp=e.target.parentElement.querySelector('span');sp.textContent=T(e.target.checked?'Включена':'Изключена')}});
  document.addEventListener('submit',async e=>{if(e.target.id!=='comf')return;e.preventDefault();const f=e.target;const p=proj();const row={id:p.id,broker_pct:nv(f,'broker_pct'),broker_bonus:nv(f,'broker_bonus'),com_when:v(f,'com_when')};try{await API.saveProject(row);Object.assign(p,row);renderMain();toast('Запазено')}catch(err){toast(errMsg(err))}});
  document.addEventListener('submit',async e=>{if(e.target.id!=='pubf')return;e.preventDefault();const f=e.target;const p=proj();
   const row={id:p.id,about:v(f,'about'),about_ru:v(f,'about_ru'),about_en:v(f,'about_en'),sea_m:nv(f,'sea_m'),contact_phone:v(f,'contact_phone'),features:FEATS.filter(x=>f.elements['f_'+x[0]].checked).map(x=>x[0])};

@@ -45,7 +45,7 @@
           U.push({ id: id(), building_id: bid, entrance: k < 4 ? 1 : 2, floor: f, num: `${L}-${f}.${k + 1}`, kind: T4[t], area: A4[t], terrace: [6, 9, 11, 14][t], exposure: (t === 1 || t === 2) ? 'юг' : 'север', sea_view: (t === 1 || t === 2) && f >= 4, sort: k, status: free ? 'free' : 'taken', price: free ? Math.round(P4[t] * (1 + (f - 4) * 0.012) / 500) * 500 : null });
         }
       });
-      const p = { id: pid, slug, name, city, district, company, stage, act14_on: a14, act15_on: a15, act16_on: a16, pay_plan: pay, sea_m: sea, features: feats, photos, about: ab[0], about_ru: ab[1], about_en: ab[2] };
+      const p = { id: pid, rada: true, slug, name, city, district, company, stage, act14_on: a14, act15_on: a15, act16_on: a16, pay_plan: pay, sea_m: sea, features: feats, photos, about: ab[0], about_ru: ab[1], about_en: ab[2] };
       const pr = PROMOS[slug] || [];
       for (const u of U) if (u.status === 'free') u.promo = window.OGP ? OGP.best(pr, u, 'portal') : null;
       const promos = pr.filter(x => OGP.live(x)).map(x => ({ ...x, units: U.filter(u => u.status === 'free' && OGP.match(x, u)).length }));
@@ -65,6 +65,11 @@
       ['Тих комплекс в Виница с голям зелен двор и детска площадка. Старт на продажбите, най-ниските цени.', 'Тихий комплекс в Винице с большим зелёным двором и детской площадкой. Старт продаж, самые низкие цены.', 'A quiet complex in Vinitsa with a large green courtyard and a playground. Sales just started, the lowest prices.'],
       [4], 'ffffsfff', [64000, 99000, 104000, 139000]);
   }
+  // Sample notes the developer would write in the cabinet (Рада на проекта)
+  const DEMO_RADA = {
+    notes: 'Паркомясто в подземния гараж: €12 000, гараж €18 000. Такса поддръжка: €12 на м² годишно (басейн, охрана, градина). Предаване с ключ до врата: шпакловка, замазка, PVC дограма, входна врата, без подови настилки. Отстъпка 3% при плащане 100% в брой. Банков кредит: работим с ДСК и UniCredit Bulbank за граждани на ЕС. Офис продажби: Варна, бул. Приморски 120, всеки ден 10–18 ч, оглед на обекта по уговорка, видео-оглед в WhatsApp.',
+    faq: [{ q: 'Може ли да се плати по банков път от чужбина?', a: 'Да, по сметка на фирмата в евро. Банката на купувача трябва да посочи номера на договора.' }, { q: 'Кога ще има ключове?', a: 'Блок А след Акт 16 — септември 2027. Блок Б — до края на 2027.' }]
+  };
   if (DEMO) seed();
 
   // ---------- data ----------
@@ -74,7 +79,7 @@
     const { data: p } = await sb.from('dev_projects').select('*').eq('id', pid).maybeSingle(); if (!p) return null;
     const [{ data: B }, { data: U }, { data: PR }] = await Promise.all([sb.from('dev_buildings').select('id,name,floors,entrances,sort').eq('project_id', pid).order('sort'), sb.from('dev_units').select('*').eq('project_id', pid).neq('status', 'hidden').limit(2000), sb.from('dev_promos').select('*').eq('project_id', pid)]);
     const pr = PR || [];
-    return { preview: true, project: { ...p, photos: (p.photos || []).map(photo) }, buildings: B || [],
+    return { preview: true, project: { ...p, rada: p.rada_on === true, photos: (p.photos || []).map(photo) }, buildings: B || [],
       promos: pr.filter(x => OGP.live(x) && x.on_portal).map(x => ({ ...x, units: (U || []).filter(u => u.status === 'free' && OGP.match(x, u)).length })),
       units: (U || []).map(u => ({ ...u, status: u.status === 'free' ? 'free' : 'taken', price: u.status === 'free' ? u.price : null, promo: u.status === 'free' ? OGP.best(pr, u, 'portal') : null })) };
   }
@@ -87,6 +92,23 @@
       if (x) return x;
       if (pv && /^[0-9a-f-]{36}$/i.test(pv)) return await previewProject(pv);
       return null;
+    },
+    // Рада проекта (046_build_rada.sql, function build-rada). Demo sends the sample project; preview = owner's test chat.
+    async rada(x, msgs, unit, chat) {
+      const v = visitor(), lang = LANG;
+      if (DEMO) {
+        const c = x || {}; const p = c.project || {};
+        return await RADA.call({ act: 'demo', lang, v, unit, msgs, ctx: { project: p, promos: c.promos, buildings: c.buildings, units: (c.units || []).filter(u => u.status === 'free'), rada: DEMO_RADA } });
+      }
+      if (x && x.preview) {
+        const { data: s } = await sb.auth.getSession();
+        return await RADA.call({ act: 'test', project: x.project.id, lang, unit, msgs }, s.session && s.session.access_token);
+      }
+      return await RADA.call({ act: 'ask', slug: x.project.slug, lang, v, chat, unit, msgs });
+    },
+    async radaLead(x, a) {
+      if (DEMO || (x && x.preview)) { await new Promise(r => setTimeout(r, 400)); return { ok: true }; }
+      return await RADA.call({ act: 'lead', slug: x.project.slug, lang: LANG, v: visitor(), chat: a.chat, name: a.name, contact: a.contact, channel: a.channel });
     },
     async inquiry(a) {
       if (DEMO || a.preview) { await new Promise(r => setTimeout(r, 400)); return true; }

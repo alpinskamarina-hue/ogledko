@@ -81,6 +81,7 @@ body{background:var(--bg)}
  .avt .hm{display:none}
  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);gap:10px;align-items:center}
  .mbar .btn{flex:1}
+ .mbar .radafab{flex:0 0 auto;padding-left:10px;padding-right:14px}
 }
 /* step 7: promotions */
 .phero .pills span.pmpill{background:var(--brand-fill);border-color:transparent}

@@ -210,3 +210,25 @@ dialog.bd.wd{max-width:860px}
 .pmban>div{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--brand-soft);border:1px solid color-mix(in srgb,var(--brand) 25%,transparent);font-size:13.5px}
 .pmban .pmt{font-size:13px;padding:2px 7px}
 @media (max-width:700px){.scr{grid-template-columns:1fr 1fr}.pmt{max-width:60%}}
+/* step 8: Рада на проекта */
+.rdg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
+
+.rdg #radaf .uh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.swt{display:inline-flex!important;align-items:center;gap:8px;cursor:pointer;font-weight:700;font-size:14px;margin:0!important}
+.swt input{position:absolute;opacity:0;width:0;height:0}
+.swt i{width:40px;height:23px;border-radius:999px;background:var(--line);position:relative;transition:background .15s;flex:none}
+.swt i::after{content:'';position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+.swt input:checked+i{background:var(--ok)}.swt input:checked+i::after{transform:translateX(17px)}
+.swt input:focus-visible+i{outline:2px solid var(--brand);outline-offset:2px}
+.faqs{display:flex;flex-direction:column;gap:8px;margin:8px 0 10px}
+.faqr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:10px;border:1px solid var(--line);border-radius:12px}
+.faqr input,.faqr textarea{margin:0;grid-column:1}.faqr textarea{min-height:52px}
+.faqr button{grid-column:2;grid-row:1/3;align-self:start}
+.rchip{display:inline-block;padding:2px 8px;border-radius:8px;background:var(--ok-soft);color:var(--ink);font-weight:700;font-size:12.5px}
+.rtag{color:var(--brand);font-weight:700}
+.rchv{display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow-y:auto;padding:4px 2px}
+.rchv .m{max-width:86%;padding:8px 12px;border-radius:14px;font-size:14px;line-height:1.45}
+.rchv .m p{margin:0 0 6px}.rchv .m p:last-child{margin:0}.rchv .m ul{margin:4px 0;padding-left:18px}
+.rchv .m.a{background:var(--bg);align-self:flex-start;border-top-left-radius:4px}
+.rchv .m.u{background:var(--brand-fill);color:#fff;align-self:flex-end;border-top-right-radius:4px;white-space:pre-wrap}
+@media (max-width:980px){.rdg{grid-template-columns:minmax(0,1fr)}}
