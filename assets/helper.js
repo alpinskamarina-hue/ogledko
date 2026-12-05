@@ -115,7 +115,19 @@
 .ogh-pub #ogh-tip{right:94px;bottom:calc(30px + env(safe-area-inset-bottom))}
 @media(min-width:761px){.ogh-pub #ogh-fab{right:24px;bottom:24px}.ogh-pub #ogh-tip{right:100px;bottom:34px}
  .ogh-pub #ogh{left:auto;right:24px;bottom:100px;width:400px;height:min(620px,calc(100vh - 124px))}}
-@media(prefers-reduced-motion:reduce){#ogh,#ogh-tip,#ogh-coach{animation:none}#ogh-ring{transition:none}}`;
+@media(prefers-reduced-motion:reduce){#ogh,#ogh-tip,#ogh-coach{animation:none}#ogh-ring{transition:none}}
+#ogh-tip.nd{cursor:default;padding:12px 32px 12px 14px;max-width:min(290px,calc(100vw - 104px))}
+#ogh-tip.nd .tx{cursor:pointer}#ogh-tip .chs{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+#ogh-tip .chs button{border:1px solid var(--brand-line,var(--line));background:var(--brand-soft);color:var(--brand-strong);border-radius:999px;padding:6px 11px;font:600 13px/1.2 var(--font-text);cursor:pointer}
+#ogh-tip .chs button:hover{background:var(--brand-fill);color:var(--on-brand)}
+#ogh-tip .typ{display:inline-flex;gap:4px;padding:6px 0 2px}#ogh-tip .typ i{width:7px;height:7px;border-radius:50%;background:var(--faint);animation:oghDot 1s infinite}
+#ogh-tip .typ i:nth-child(2){animation-delay:.15s}#ogh-tip .typ i:nth-child(3){animation-delay:.3s}
+@keyframes oghDot{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+#ogh-fab.nudge:before{content:'1';position:absolute;left:-2px;top:-2px;min-width:20px;height:20px;border-radius:10px;background:var(--brand-fill);color:var(--on-brand);font:700 12px/20px var(--font-text);text-align:center;border:2px solid var(--surface);z-index:1}
+#ogh-fab.nudge{animation:oghWave 2.4s var(--ease) infinite}
+@keyframes oghWave{0%,100%{box-shadow:0 10px 24px -8px rgba(122,9,28,.6),0 0 0 0 rgba(200,16,46,.45)}50%{box-shadow:0 10px 24px -8px rgba(122,9,28,.6),0 0 0 12px rgba(200,16,46,0)}}
+@media(prefers-reduced-motion:reduce){#ogh-fab.nudge,#ogh-tip .typ i{animation:none}}
+`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   // ---- State: the chat lives in this browser (last 40 messages), nothing is stored on the server ----
@@ -139,7 +151,7 @@
   }
 
   // ---- Panel ----
-  function open() { hideTip(); endTour(); S.open = true; S.pick = !persona() && !PUB(); load(); paint(); fab(); setTimeout(() => { const t = document.querySelector('#ogh textarea'); if (t && matchMedia('(min-width:761px)').matches) t.focus(); }, 50); }
+  function open() { hideTip(); endTour(); const fb = document.getElementById('ogh-fab'); if (fb) fb.classList.remove('nudge'); S.open = true; S.pick = !persona() && !PUB(); load(); paint(); fab(); setTimeout(() => { const t = document.querySelector('#ogh textarea'); if (t && matchMedia('(min-width:761px)').matches) t.focus(); }, 50); }
   function close() { S.open = false; const p = document.getElementById('ogh'); if (p) p.remove(); stopRec(false); fab(); }
 
   function pickHtml(sm) {
@@ -391,7 +403,41 @@ ${SR ? `<button type="button" class="rb mic" data-hmic aria-label="${T('Глас
   });
   document.addEventListener('input', e => { if (e.target.matches && e.target.matches('#ogh textarea')) { e.target.style.height = 'auto'; e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px'; } });
 
+  // ---- Public pages: Рада writes first (window.OGAPP.pubNudge). Max 3 per session, each once; X stops them for the session. ----
+  function nudges(cfg) {
+    const SK = 'og-nudge-' + (A().pubKey || 'pub');
+    let st = {}; try { st = JSON.parse(sessionStorage.getItem(SK) || '{}'); } catch (_) {}
+    const keep = () => { try { sessionStorage.setItem(SK, JSON.stringify(st)); } catch (_) {} };
+    let last = 0;
+    const can = id => !st.off && !st[id] && (st.n || 0) < (cfg.max || 3) && !S.open && !document.getElementById('ogh-tip') && Date.now() - last > 20000;
+    function show(id, n) {
+      if (!can(id)) return false;
+      st[id] = 1; st.n = (st.n || 0) + 1; keep(); last = Date.now();
+      const fb = document.getElementById('ogh-fab'); if (fb) fb.classList.add('nudge');
+      const t = document.createElement('div'); t.id = 'ogh-tip'; t.className = 'nd'; t.setAttribute('data-noi18n', ''); t.setAttribute('role', 'status');
+      const x = `<button class="x" type="button" aria-label="${T('Затвори')}">${HI('close',16,1)}</button>`;
+      t.innerHTML = `<b>${esc(nm(pk()))}</b><span class="typ"><i></i><i></i><i></i></span>${x}`;
+      t.onclick = e => {
+        if (e.target.closest('.x')) { hideTip(); st.off = 1; keep(); const f = document.getElementById('ogh-fab'); if (f) f.classList.remove('nudge'); return; }
+        const c = e.target.closest('[data-nch]'); if (c) { open(); ask(c.textContent); return; }
+        open();
+      };
+      document.body.appendChild(t);
+      setTimeout(() => { if (!document.body.contains(t)) return; const txt = typeof n.text === 'function' ? n.text(pk()) : n.text;
+        t.innerHTML = `<b>${esc(nm(pk()))}</b><div class="tx">${esc(txt)}</div>${(n.chips || []).length ? `<div class="chs">${n.chips.map(c => `<button type="button" data-nch>${esc(c)}</button>`).join('')}</div>` : ''}${x}`; }, 1300);
+      return true;
+    }
+    if (cfg.first) setTimeout(() => show('first', cfg.first), cfg.first.delay || 6000);
+    (cfg.sections || []).forEach((n, i) => {
+      const el = document.querySelector(n.sel); if (!el || !('IntersectionObserver' in window)) return;
+      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && Date.now() > (cfg.first ? (cfg.first.delay || 6000) + 2000 : 0) + T0) { if (show('s' + i, n)) io.disconnect(); } }, { threshold: .35 });
+      io.observe(el);
+    });
+    if (cfg.exit && matchMedia('(pointer:fine)').matches) document.addEventListener('mouseout', e => { if (!e.relatedTarget && e.clientY <= 0) show('exit', cfg.exit); });
+  }
+  const T0 = Date.now();
   function pubTip() {
+    if (A().pubNudge) { nudges(A().pubNudge); return; }
     try { if (sessionStorage.getItem('og-helper-pubtip')) return; sessionStorage.setItem('og-helper-pubtip', '1'); } catch (_) { return; }
     setTimeout(() => {
       if (S.open || document.getElementById('ogh-tip')) return;

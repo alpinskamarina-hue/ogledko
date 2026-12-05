@@ -151,9 +151,18 @@ window.OGAPP={public:true,pubKey:'og-helper-build',
  get prof(){let h=null;try{h=localStorage.getItem('og-helper-persona')}catch(_){}return {helper:h==='m'?'m':'f'}},
  async setHelper(k){try{localStorage.setItem('og-helper-persona',k)}catch(_){}},
  async ensureData(){},ctx(){return {}},toast(){},
- pubGreet:k=>P({bg:(k==='f'?'Здравейте, аз съм Рада':'Здравейте, аз съм Радо')+' от Огледко Build! Ще ви покажа как Build помага да продадете проекта по-бързо: шахматка, брокери, плащания по актове. Разкажете за вашия проект.',
-  ru:(k==='f'?'Здравствуйте, я Рада':'Здравствуйте, я Радо')+' из Огледко Build! Покажу, как Build помогает продать проект быстрее: шахматка, брокеры, платежи по актам. Расскажите о вашем проекте.',
-  en:(k==='f'?'Hi, I am Rada':'Hi, I am Rado')+' from Ogledko Build! I will show you how Build helps sell your project faster: unit board, brokers, payments by Act 14/15/16. Tell me about your project.'}),
+ pubGreet:k=>P({bg:(k==='f'?'Здравейте! Аз съм Рада':'Здравейте! Аз съм Радо')+' от Огледко Build. Как сте днес? С удоволствие ще ви помогна да разберете програмата: шахматка, резервации, брокери, плащания по актове. Питайте каквото искате или ми разкажете за проекта си.',
+  ru:(k==='f'?'Здравствуйте! Я Рада':'Здравствуйте! Я Радо')+' из Огледко Build. Как ваши дела? С радостью помогу разобраться в программе: шахматка, брони, брокеры, платежи по актам. Спрашивайте что угодно или расскажите о вашем проекте.',
+  en:(k==='f'?'Hi! I am Rada':'Hi! I am Rado')+' from Ogledko Build. How are you today? I am happy to walk you through the program: unit board, reservations, brokers, payments by acts. Ask me anything or tell me about your project.'}),
+ pubNudge:{max:3,
+  first:{delay:6000,text:()=>P({bg:'Здравейте! Как сте? Ще ви помогна да разберете Build за 2 минути.',ru:'Здравствуйте! Как ваши дела? Помогу разобраться в Build за 2 минуты.',en:'Hi! How are you? I can walk you through Build in 2 minutes.'}),
+   chips:P({bg:['Какво прави Build?','Колко струва?','Покажи демото'],ru:['Что умеет Build?','Сколько стоит?','Покажи демо'],en:['What does Build do?','How much is it?','Show me the demo']})},
+  sections:[{sel:'#pain',text:()=>P({bg:'Познато ли ви е? Кажете какво пречи най-много, ще ви покажа решението.',ru:'Узнаёте свои продажи? Скажите, что мешает больше всего, покажу решение.',en:'Sound familiar? Tell me what hurts most and I will show you the fix.'}),
+    chips:P({bg:['Двойни резервации','Спорове с брокери','Плащания по актове'],ru:['Двойные брони','Споры с брокерами','Платежи по актам'],en:['Double reservations','Broker disputes','Payments by acts']})},
+   {sel:'#price',text:()=>P({bg:'Да ви подскажа кой план е за вашия проект?',ru:'Подсказать, какой тариф подойдёт вашему проекту?',en:'Want help choosing the right plan?'}),
+    chips:P({bg:['Имам 1 проект','2–3 проекта','Колко души в екипа?'],ru:['У меня 1 проект','2–3 проекта','Сколько человек в команде?'],en:['I have 1 project','2–3 projects','How big can the team be?']})}],
+  exit:{text:()=>P({bg:'Вече тръгвате? Първият месец е безплатен, апартаментите качваме ние.',ru:'Уже уходите? Первый месяц бесплатно, квартиры загрузим за вас.',en:'Leaving already? The first month is free and we load your units for you.'}),
+   chips:P({bg:['Искам безплатен месец'],ru:['Хочу месяц бесплатно'],en:['I want the free month']})}},
  pubSug:P({bg:['Какво прави Build?','Колко струва?','Как работят брокерите?','Мога ли да опитам безплатно?'],
   ru:['Что делает Build?','Сколько стоит?','Как работают брокеры?','Можно попробовать бесплатно?'],
   en:['What does Build do?','How much is it?','How do brokers work?','Can I try it for free?']}),
@@ -167,7 +176,7 @@ window.OGAPP={public:true,pubKey:'og-helper-build',
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}};})();
 </script>
 <link rel="stylesheet" href="/assets/og-stitch.css?v=1">
-<script src="/assets/helper.js?v=9"></script>
+<script src="/assets/helper.js?v=10"></script>
 <script>OGH.mount()</script>
 </body>
 </html>
