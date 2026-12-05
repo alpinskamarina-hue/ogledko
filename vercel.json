@@ -572,6 +572,14 @@
     {
       "source": "/novo/:slug/",
       "destination": "/novo/p/"
+    },
+    {
+      "source": "/my/:t",
+      "destination": "/my/"
+    },
+    {
+      "source": "/my/:t/",
+      "destination": "/my/"
     }
   ],
   "functions": {

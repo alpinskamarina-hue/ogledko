@@ -95,6 +95,9 @@
       { id: 'up4', building_id: a, kind: 'act', act: 'a14', progress: 60, happened_on: ago(160), audience: 'public', photos: ['/assets/hero/sea-m.jpg', '/guide/cover.jpg'],
         title: 'Блок А получи Акт 14', title_ru: 'Блок А получил Акт 14', title_en: 'Block A received Act 14',
         body: 'Грубият строеж е приет от общината. Следващото плащане по разсрочването е при Акт 14.', body_ru: 'Каркас принят муниципалитетом. Следующий платёж по рассрочке — при Акте 14.', body_en: 'The rough structure has been accepted by the municipality. The next instalment is due at Act 14.' },
+      { id: 'up6', building_id: a, kind: 'news', happened_on: ago(9), audience: 'buyers', photos: [],
+        title: 'Избор на плочки и врати за купувачите', title_ru: 'Выбор плитки и дверей для покупателей', title_en: 'Choosing tiles and doors for buyers',
+        body: 'До края на месеца изберете плочки за банята и интериорни врати в нашия шоурум или ни пишете тук. Без доплащане от стандартната колекция.', body_ru: 'До конца месяца выберите плитку для ванной и межкомнатные двери в нашем шоуруме или напишите нам здесь. Стандартная коллекция без доплаты.', body_en: 'By the end of the month, choose bathroom tiles and interior doors in our showroom or message us here. The standard range is included at no extra cost.' },
       { id: 'up5', building_id: null, kind: 'progress', happened_on: ago(300), audience: 'public', photos: [],
         title: 'Начало на строежа', title_ru: 'Начало стройки', title_en: 'Construction started',
         body: 'Изкопът и фундаментите са готови. Издадено е разрешение за строеж.', body_ru: 'Котлован и фундаменты готовы. Получено разрешение на строительство.', body_en: 'Excavation and foundations are done. The building permit has been issued.' }

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="bg">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Моят апартамент · Огледко</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<link rel="stylesheet" href="/assets/owner.css?v=3">
+<link rel="stylesheet" href="/assets/og-stitch.css">
+<link rel="stylesheet" href="/assets/build.css?v=14">
+<link rel="stylesheet" href="/assets/novo-pub.css?v=3">
+<meta name="theme-color" content="#c8102e">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+<script src="/assets/i18n.js?v=55"></script>
+<script src="/assets/i18n-build.js?v=11"></script>
+<script src="/assets/og-icons.js"></script>
+<style>
+.my-hd{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);font-weight:700}
+.my-hd b{color:var(--ink)}
+.mysum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.mysum>div{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface-2)}
+.mysum b{display:block;font:700 20px var(--font-display);color:var(--ink)}.mysum span{font-size:12.5px;color:var(--mute)}
+.mynext{display:flex;gap:14px;align-items:center;border-radius:16px;padding:14px 16px;margin:0 0 14px;background:var(--brand-soft);border:1px solid color-mix(in srgb,var(--brand) 25%,transparent)}
+.mynext.late{background:color-mix(in srgb,var(--danger) 10%,var(--surface-2));border-color:color-mix(in srgb,var(--danger) 35%,transparent)}
+.mynext.ok{background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.mynext .ic{flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:var(--surface-2);color:var(--brand)}
+.mynext.ok .ic{color:var(--ok)}.mynext.late .ic{color:var(--danger)}
+.mynext .ic svg{width:22px;height:22px}
+.mynext .t{flex:1;min-width:0}.mynext .t b{display:block;font-size:15.5px}.mynext .t span{font-size:13px;color:var(--mute)}
+.mynext .a{font:700 20px var(--font-display);white-space:nowrap}
+.mypays{width:100%;border-collapse:collapse;font-size:14px}
+.mypays td{padding:10px 6px;border-top:1px solid var(--line);vertical-align:top}.mypays tr:first-child td{border-top:0}
+.mypays td.n{text-align:right;white-space:nowrap}.mypays .s{font-size:12.5px}
+.myblk{display:flex;align-items:center;gap:12px;margin:4px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
+.myblk .bar{flex:1;height:9px;border-radius:99px;background:var(--line);overflow:hidden}.myblk .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),#e0485f)}
+.myblk b{font:700 19px var(--font-display)}
+.mydocs{display:flex;flex-direction:column;gap:8px}
+.mydoc{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
+.mydoc:hover{border-color:var(--brand)}
+.mydoc .ic{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:var(--brand-soft);color:var(--brand)}.mydoc .ic svg{width:18px;height:18px}
+.mydoc .t{flex:1;min-width:0}.mydoc .t b{display:block;font-size:14px;overflow-wrap:anywhere}.mydoc .t span{font-size:12px;color:var(--mute)}
+.mychat{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow:auto;margin:0 0 10px;padding:2px}
+.mychat .m{max-width:86%;padding:8px 11px;border-radius:14px;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.mychat .m small{display:block;font-size:11px;opacity:.7;margin-top:3px}
+.mychat .m.dev{align-self:flex-start;background:var(--surface-3,var(--line));border-bottom-left-radius:4px}
+.mychat .m.me{align-self:flex-end;background:var(--brand-fill);color:#fff;border-bottom-right-radius:4px}
+.myform{display:flex;gap:8px;align-items:flex-end}.myform textarea{flex:1;min-height:42px;resize:vertical}
+.myown{border-radius:18px;padding:16px;background:linear-gradient(135deg,var(--brand-soft),var(--surface-2));border:1px solid color-mix(in srgb,var(--brand) 25%,transparent)}
+.myown h3{margin:0 0 6px;font:700 17px var(--font-display)}.myown p{margin:0 0 12px;font-size:14px;color:var(--mute)}
+.myown .row{display:flex;gap:8px;flex-wrap:wrap}.myown .row .btn{flex:1}
+.myown.off{background:var(--surface-2);border-color:var(--line)}
+.myown ul{margin:0 0 12px;padding-left:18px;font-size:13.5px;color:var(--mute)}
+@media (max-width:640px){.mysum{grid-template-columns:1fr 1fr}.mysum>div:first-child{grid-column:1/-1}.mynext{flex-wrap:wrap}.mynext .a{width:100%}}
+</style>
+<body>
+<div id="bn"></div>
+<header class="nhd"><a class="logo" id="home" href="/"><img src="/assets/icons/icon.svg" alt="">Огледко</a><span class="my-hd" id="hdl"></span><div class="sp"></div><span id="langs"></span></header>
+<main class="nw" id="view"><div class="s" style="padding:40px 0">Зареждане…</div></main>
+<div id="toast" hidden></div>
+<script src="/assets/supabase.js"></script>
+<script src="/assets/sb.js"></script>
+<script src="/assets/promo.js?v=1"></script>
+<script src="/assets/rada-build.js?v=1"></script>
+<script src="/assets/feed-build.js?v=2"></script>
+<script src="/assets/novo-pub.js?v=4"></script>
+<script>
+// Огледко Build: buyer cabinet (/my/<token>/ → rewrite to /my/). Data: anon RPC dev_buyer_cabinet / dev_buyer_send
+// (048_build_buyer.sql); documents are downloaded through build-rada act bdoc (signed link). ?demo shows a sample deal,
+// ?demo&ready shows it after Акт 16 (the move to Огледко Owner).
+const {Q,DEMO,T,LANG,LOC,esc,eur,num,M2,KN,place,photo,API}=NOVO;const $=id=>document.getElementById(id);const IC=n=>OGI.svg(n);
+const HOME={bg:'/',ru:'/ru/',en:'/en/'}[LANG]||'/';$('home').href=HOME;
+const TOKEN=(location.pathname.split('/').filter(Boolean)[1]||'').replace(/[^0-9a-f]/gi,'');
+const READY=DEMO&&Q.has('ready');
+const bn=n=>LANG==='en'?String(n||'').replace(/^Блок\s*/,'Block ').replace(/А/g,'A').replace(/Б/g,'B').replace(/В/g,'V'):String(n||'');
+const fd=d=>d?new Date(d+(String(d).length===10?'T12:00:00':'')).toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'}):'';
+const fdm=d=>d?new Date(d).toLocaleDateString(LOC,{month:'2-digit',year:'numeric'}):'';
+const today=()=>new Date().toISOString().slice(0,10);
+const addD=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const days=d=>Math.round((new Date(d+'T00:00:00Z')-new Date(today()+'T00:00:00Z'))/864e5);
+function toast(m){const t=$('toast');t.textContent=T(m);t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3600)}
+let C=null,fdAll=false,sending=false;
+
+// ---------- demo ----------
+async function demoCabinet(){const x=await API.project('morska-zvezda');const P={...x.project};const B=x.buildings.map(b=>({...b}));
+ const U=x.units.find(u=>u.building_id===B[0].id&&u.floor===5&&u.kind==='2')||x.units.find(u=>u.kind==='2');
+ const ups=OGF.demo(B).filter(u=>u.audience!=='brokers');const price=148500,ago=n=>addD(today(),-n);
+ if(READY){P.stage='a16';P.act15_on=ago(150);P.act16_on=ago(20);for(const b of B){b.progress=100;b.progress_at=ago(20)}
+  ups.unshift({id:'r1',building_id:B[0].id,kind:'act',act:'a16',progress:100,happened_on:ago(20),audience:'public',photos:['/assets/hero/sea.jpg'],title:'Блок А получи Акт 16',title_ru:'Блок А получил Акт 16',title_en:'Block A received Act 16',body:'Сградата е въведена в експлоатация. Започваме предаването на ключовете.',body_ru:'Дом введён в эксплуатацию. Начинаем передачу ключей.',body_en:'The building is officially completed. Key handover starts now.'})}
+ const pre='2026-07-10';
+ const pays=[{label:'Депозит',due_kind:'deposit',amount:5000,paid_on:'2026-07-02',paid_amount:5000},{label:'При договор',due_kind:'contract',pct:30,amount:39550,paid_on:'2026-07-12',paid_amount:39550},
+  {label:'При Акт 14',due_kind:'a14',pct:40,amount:59400,due_on:addD(today(),9),paid_on:READY?ago(200):null,paid_amount:READY?59400:null},{label:'При Акт 16',due_kind:'a16',pct:30,amount:44550,paid_on:READY?ago(12):null,paid_amount:READY?44550:null}];
+ const docs=[{id:'d1',kind:'contract',name:'Предварителен договор А-5.2.pdf',size:842000,created_at:pre},{id:'d2',kind:'annex',name:'Анекс 1 — график на плащанията.pdf',size:212000,created_at:pre},{id:'d3',kind:'plan',name:'Схема на апартамента А-5.2.pdf',size:1310000,created_at:pre},{id:'d4',kind:'act',name:'Протокол Акт 14, Блок А.pdf',size:560000,created_at:P.act14_on}];
+ if(READY)docs.push({id:'d5',kind:'act',name:'Удостоверение Акт 16.pdf',size:480000,created_at:ago(18)});
+ const L={bg:['Здравейте, Елена! Тук виждате плащанията, документите и как върви строежът. Пишете ни по всеки въпрос.','Кога можем да дойдем да видим апартамента?','В събота от 11:00. Обадете се, когато сте пред офиса на обекта.'],
+  ru:['Здравствуйте, Елена! Здесь вы видите платежи, документы и ход стройки. Пишите нам по любому вопросу.','Когда можно приехать посмотреть квартиру?','В субботу с 11:00. Позвоните, когда будете у офиса на объекте.'],
+  en:['Hello Elena! Here you can see your payments, documents and how construction is going. Message us any time.','When can we come and see the apartment?','On Saturday from 11:00. Give us a call when you are at the site office.']}[LANG]||[];
+ return {demo:true,deal:{buyer_name:'Елена Смирнова',price,list_price:152000,prelim_on:pre,notary_on:READY?ago(10):null,stage:READY?'notary':'prelim',claimed:false},
+  project:{...P,contact_phone:'+359 88 123 4567',cover:(P.photos||[])[0],address:'ул. «Морска звезда» 12'},
+  unit:{num:U.num,kind:U.kind,floor:U.floor,entrance:U.entrance,area:U.area,terrace:U.terrace,exposure:U.exposure,sea_view:U.sea_view,building:B[0].name,building_id:B[0].id,progress:B[0].progress,progress_at:B[0].progress_at},
+  payments:pays,docs,buildings:B,updates:ups,
+  msgs:[{id:'m1',sender:'dev',body:L[0],created_at:pre+'T10:00:00Z'},{id:'m2',sender:'buyer',body:L[1],created_at:ago(8)+'T09:12:00Z'},{id:'m3',sender:'dev',body:L[2],created_at:ago(8)+'T11:40:00Z'}]}}
+
+// ---------- data ----------
+async function load(){if(DEMO)return await demoCabinet();if(TOKEN.length<32)return null;
+ const {data,error}=await sb.rpc('dev_buyer_cabinet',{p_token:TOKEN});if(error)throw error;return data}
+async function send(body){if(C.demo)return {id:'x'+Date.now(),sender:'buyer',body,created_at:new Date().toISOString()};
+ const {data,error}=await sb.rpc('dev_buyer_send',{p_token:TOKEN,p_body:body});if(error)throw error;return data}
+async function docUrl(id){const r=await RADA.call({act:'bdoc',token:TOKEN,doc:id});if(!r||!r.url)throw new Error(r&&r.error||'error');return r.url}
+
+// ---------- payments ----------
+const STI={permit:0,a14:1,a15:2,a16:3},AKI={a14:1,a15:2,a16:3};
+const paidOf=p=>p.paid_on?(+p.paid_amount||0):0;
+function payDue(p){const P=C.project,d=C.deal;if(p.due_on)return p.due_on;if(p.due_kind==='contract'||p.due_kind==='deposit')return d.prelim_on;const a=P[{a14:'act14_on',a15:'act15_on',a16:'act16_on'}[p.due_kind]]||null;return a&&d.prelim_on&&a<d.prelim_on?d.prelim_on:a}
+function payState(p){if(paidOf(p)>=p.amount&&p.amount>0||+p.amount===0)return 'paid';const due=payDue(p),t=today();const ak=AKI[p.due_kind];
+ if(ak&&STI[C.project.stage]<ak)return 'plan';if(!due)return ak?'due':'plan';if(addD(due,7)<t)return 'late';if(due<=addD(t,30))return 'due';return 'plan'}
+const PYS={paid:['Платено','free'],late:['Просрочено','danger'],due:['За плащане','reserved'],plan:['Предстои','hidden']};
+const ACTN={a14:'Акт 14',a15:'Акт 15',a16:'Акт 16'};
+function dueText(p){const ak=AKI[p.due_kind];const due=payDue(p);if(ak&&STI[C.project.stage]<ak)return T('при')+' '+T(ACTN[p.due_kind])+(due?' · '+T('план')+' '+fdm(due):'');return due?fd(due):''}
+function inDays(d){const n=days(d),a=Math.abs(n);if(n===0)return T('днес');const w=LANG==='en'?(a===1?'day':'days'):LANG==='ru'?(a%10===1&&a%100!==11?'день':a%10>=2&&a%10<=4&&(a%100<10||a%100>=20)?'дня':'дней'):(a===1?'ден':'дни');
+ return n>0?(LANG==='en'?'in ':LANG==='ru'?'через ':'след ')+a+' '+w:(LANG==='bg'?'преди '+a+' '+w:a+' '+w+(LANG==='en'?' ago':' назад'))}
+
+// ---------- render ----------
+function nextBox(){const ps=C.payments;const st=ps.map(p=>({p,s:payState(p)}));const rest=st.filter(x=>x.s!=='paid');
+ if(!rest.length)return `<div class="mynext ok"><span class="ic">${IC('check')}</span><div class="t"><b>${esc(T('Всичко е платено'))}</b><span>${esc(T('Благодарим! Няма предстоящи плащания.'))}</span></div></div>`;
+ const late=rest.find(x=>x.s==='late'),n=late||rest.find(x=>x.s==='due')||rest[0];const due=payDue(n.p),left=n.p.amount-paidOf(n.p);const ak=AKI[n.p.due_kind]&&STI[C.project.stage]<AKI[n.p.due_kind];
+ const sub=n.s==='late'?T('Срокът изтече')+' '+fd(due)+'. '+T('Моля, свържете се със строителя.'):ak?T('Плаща се, когато сградата получи')+' '+T(ACTN[n.p.due_kind])+(due?' ('+T('план')+' '+fdm(due)+')':''):due?fd(due)+' · '+inDays(due):'';
+ return `<div class="mynext ${n.s==='late'?'late':''}"><span class="ic">${IC(n.s==='late'?'bell':'cal')}</span><div class="t"><b>${esc(T(n.s==='late'?'Просрочено плащане':'Следващо плащане'))}: ${esc(T(n.p.label))}</b><span>${esc(sub)}</span></div><div class="a">${eur(left)}</div></div>`}
+function paysHtml(){const ps=C.payments,d=C.deal;const paid=ps.reduce((x,p)=>x+Math.min(paidOf(p),p.amount),0);const pct=d.price?Math.round(paid/d.price*100):0;
+ return `<div class="sec"><h2>${esc(T('Плащания'))}</h2>
+ <div class="mysum"><div><b>${eur(d.price)}</b><span>${esc(T('Цена по договор'))}</span></div><div><b style="color:var(--ok)">${eur(paid)}</b><span>${esc(T('Платено'))} · ${pct}%</span></div><div><b>${eur(Math.max(0,d.price-paid))}</b><span>${esc(T('Остава'))}</span></div></div>
+ <div class="pbar" style="height:9px;margin:-4px 0 14px"><i style="width:${pct}%"></i></div>
+ ${nextBox()}
+ <div class="card" style="padding:4px 12px"><table class="mypays">${ps.map(p=>{const s=payState(p);return `<tr><td><b>${esc(T(p.label))}</b>${p.pct?` <span class="s">${num(p.pct,2)}%</span>`:''}<div class="s">${esc(dueText(p))}</div></td><td class="n"><b>${eur(p.amount)}</b>${p.paid_on&&paidOf(p)<p.amount?`<div class="s">${esc(T('платено'))} ${eur(paidOf(p))}</div>`:''}</td><td class="n"><span class="st ${PYS[s][1]}">${esc(T(PYS[s][0]))}</span>${p.paid_on?`<div class="s">${fd(p.paid_on)}</div>`:''}</td></tr>`}).join('')}</table></div>
+ <p class="s" style="margin:8px 0 0">${esc(T('Плащанията се отбелязват от строителя, когато парите пристигнат по сметката.'))}</p></div>`}
+function stagesHtml(){const P=C.project,d=C.deal;const ST=[['permit','Разрешение',null,''],['a14','Акт 14',P.act14_on,'груб строеж'],['a15','Акт 15',P.act15_on,'завършена сграда'],['a16','Акт 16',P.act16_on,'въвеждане в експлоатация']];const i=ST.findIndex(s=>s[0]===P.stage);
+ const u=C.unit;return `<div class="sec"><h2>${esc(T('Етапи на строежа'))}</h2><div class="stg">${ST.map((s,k)=>`<div class="${k<=i?'d':k===i+1?'n':''}"><i></i><b>${esc(T(s[1]))}</b>${s[3]?esc(T(s[3])):''}${s[2]?`<br>${fdm(s[2])}`:''}</div>`).join('')}</div>
+ ${u.progress!=null?`<div class="myblk"><span style="font-weight:700">${esc(bn(u.building))}</span><span class="bar"><i style="width:${u.progress}%"></i></span><b>${u.progress}%</b></div><p class="s" style="margin:6px 0 0">${esc(T('Готовност на вашата сграда'))}${u.progress_at?' · '+fd(String(u.progress_at).slice(0,10)):''}</p>`:''}
+ ${d.notary_on?`<p class="s" style="margin:10px 0 0"><b>${esc(T('Нотариален акт'))}</b> · ${fd(d.notary_on)}</p>`:''}</div>`}
+const DKI={contract:'doc',annex:'doc',act:'key',invoice:'coin',plan:'obj',other:'doc'};
+const DKT={contract:'Договор',annex:'Анекс',act:'Акт',invoice:'Фактура',plan:'Схема',other:'Документ'};
+const kb=n=>n==null?'':n>=1048576?num(n/1048576,1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+function docsHtml(){const ds=C.docs||[];return `<div class="card"><h3 style="margin:0 0 10px">${esc(T('Документи'))}</h3>${ds.length?`<div class="mydocs">${ds.map(x=>`<button class="mydoc" data-doc="${esc(x.id)}"><span class="ic">${IC(DKI[x.kind]||'doc')}</span><span class="t"><b>${esc(x.name)}</b><span>${esc(T(DKT[x.kind]||'Документ'))}${x.size?' · '+kb(x.size):''} · ${fd(String(x.created_at).slice(0,10))}</span></span>${IC('down')}</button>`).join('')}</div>`:`<p class="s" style="margin:0">${esc(T('Строителят ще качи тук договора, анексите и протоколите.'))}</p>`}</div>`}
+function chatHtml(){const ms=C.msgs||[];const tm=x=>new Date(x).toLocaleString(LOC,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ return `<div class="card" id="chatc"><h3 style="margin:0 0 4px">${esc(T('Писма до строителя'))}</h3><p class="s" style="margin:0 0 10px">${esc(C.project.company||'')}</p>
+ <div class="mychat" id="chat">${ms.map(m=>`<div class="m ${m.sender==='buyer'?'me':'dev'}">${esc(m.body)}<small>${tm(m.created_at)}</small></div>`).join('')||`<p class="s" style="margin:0">${esc(T('Попитайте за плащане, документи или оглед на апартамента.'))}</p>`}</div>
+ <form class="myform" id="msgf"><textarea name="b" rows="2" maxlength="2000" required placeholder="${esc(T('Вашето съобщение'))}"></textarea><button class="btn p" type="submit" aria-label="${esc(T('Изпрати'))}">${IC('send')}</button></form>
+ ${C.project.contact_phone?`<p class="s" style="margin:10px 0 0">${IC('phone')} <a href="tel:${esc(C.project.contact_phone.replace(/\s/g,''))}">${esc(C.project.contact_phone)}</a></p>`:''}</div>`}
+const ready=()=>C.deal.stage==='notary'||C.project.stage==='a16';
+function ownerHtml(){if(!ready())return `<div class="myown off"><h3>${esc(T('След Акт 16: Огледко Owner'))}</h3><p>${esc(T('Когато сградата е готова, ще прехвърлите апартамента в Огледко Owner с едно натискане: да го дадете под наем или да го продадете без комисиона.'))}</p></div>`;
+ return `<div class="myown"><h3>${esc(T('Апартаментът е готов. Какво следва?'))}</h3><p>${esc(T('Прехвърлете го в Огледко Owner: данните вече са попълнени, Рада пише обявата и отговаря на наематели или купувачи 24/7.'))}</p>
+ <ul><li>${esc(T('отдаване под наем: дългосрочно или през сезона'))}</li><li>${esc(T('продажба без комисиона, с брокер по желание'))}</li></ul>
+ <div class="row"><button class="btn p" data-own="Наем">${IC('key')}${esc(T('Отдай под наем'))}</button><button class="btn s" data-own="Продажба">${IC('coin')}${esc(T('Продай'))}</button></div>
+ ${C.deal.claimed?`<p class="s" style="margin:10px 0 0">${esc(T('Вече е свързан с профил в Огледко Owner.'))}</p>`:''}</div>`}
+function render(){const P=C.project,u=C.unit,d=C.deal;
+ document.title=u.num+' · '+P.name+' · Огледко';$('hdl').innerHTML=`· <b>${esc(T('Моят апартамент'))}</b>`;
+ $('bn').innerHTML=C.demo?`<div class="nbanner">${esc(T(READY?'Демо: кабинет на купувача след Акт 16.':'Демо: така купувачът вижда своя апартамент.'))} ${READY?`<a href="?demo">${esc(T('По време на строежа'))}</a>`:`<a href="?demo&ready">${esc(T('След Акт 16'))}</a>`}</div>`:'';
+ const ups=C.updates||[];
+ $('view').innerHTML=`<div class="phero" style="background-image:url('${esc(photo(P.cover)||'/assets/hero/sea.jpg')}')"><div class="in">
+  <div class="loc" style="margin-bottom:4px">${esc(T('Здравейте'))}, ${esc(String(d.buyer_name||'').split(' ')[0])}</div>
+  <h1>${esc(T('Апартамент'))} ${esc(u.num)}</h1><div class="loc">${esc(P.name)} · ${esc([place(P.city),place(P.district)].filter(Boolean).join(', '))}${P.company?' · '+esc(P.company):''}</div>
+  <div class="pills"><span>${esc(bn(u.building))} · ${esc(T('вход'))} ${u.entrance||1} · ${esc(T('етаж'))} <b>${u.floor}</b></span><span>${esc(T(KN[u.kind]||''))}${u.area!=null?' · <b>'+num(u.area,2)+' '+M2+'</b>':''}</span>${u.sea_view?`<span>${esc(T('гледка към морето'))}</span>`:''}${P.act16_on?`<span>${esc(T('Акт 16'))} · <b>${fdm(P.act16_on)}</b></span>`:''}</div></div></div>
+  <div class="pgrid2"><div>${paysHtml()}${stagesHtml()}
+   ${ups.length?`<div class="sec" id="feed"><h2>${esc(T('Ход на строежа'))}</h2>${OGF.html({buildings:C.buildings,updates:ups,limit:4,all:fdAll,audience:true})}</div>`:''}
+  </div><aside class="pside">${ownerHtml()}${docsHtml()}${chatHtml()}
+   ${P.slug?`<a class="btn s w" href="/novo/${esc(P.slug)}/">${IC('obj')}${esc(T('Страницата на проекта'))}</a>`:''}</aside></div>`;
+ const ch=$('chat');if(ch)ch.scrollTop=ch.scrollHeight}
+function notFound(){$('view').innerHTML=`<div style="max-width:520px;margin:60px auto;text-align:center"><h1 style="font-size:26px">${esc(T('Връзката не работи'))}</h1><p class="mute">${esc(T('Връзката е сменена или изключена. Поискайте нова от строителя.'))}</p><a class="btn s" href="/my/?demo">${esc(T('Вижте демо'))}</a></div>`}
+
+document.addEventListener('click',async e=>{const t=e.target;
+ if(t.closest('[data-obfmore]')){fdAll=true;const y=scrollY;render();scrollTo(0,y);return}
+ const dc=t.closest('[data-doc]');if(dc){if(C.demo){toast('В демото файловете не се свалят.');return}dc.disabled=true;
+  try{const url=await docUrl(dc.dataset.doc);location.href=url}catch(err){console.error(err);toast('Не успяхме да отворим файла. Опитайте отново.')}dc.disabled=false;return}
+ const ow=t.closest('[data-own]');if(ow){if(C.demo){location.href='/owner/';return}
+  try{localStorage.setItem('og-build-claim',TOKEN);localStorage.setItem('og-build-claim-deal',ow.dataset.own)}catch(_){}
+  location.href='/owner/app/?claim='+encodeURIComponent(TOKEN)+'&deal='+encodeURIComponent(ow.dataset.own);return}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='msgf')return;e.preventDefault();if(sending)return;const f=e.target;const b=f.elements.b.value.trim();if(!b)return;
+ sending=true;f.querySelector('button').disabled=true;try{const m=await send(b);C.msgs=[...(C.msgs||[]),m];const y=scrollY;render();scrollTo(0,y);$('chat').scrollTop=1e6;toast('Съобщението е изпратено')}
+ catch(err){console.error(err);toast(/много/i.test(err.message||'')?'Твърде много съобщения за днес.':'Не успяхме да изпратим. Опитайте отново.');f.querySelector('button').disabled=false}sending=false});
+(async()=>{$('langs').innerHTML=window.OG_LANGSEL?OG_LANGSEL({names:false}):'';
+ try{C=await load()}catch(err){console.error(err);C=null}
+ if(!C||!C.deal){notFound();return}render();OGF.bind(()=>C.updates||[])})();
+</script>

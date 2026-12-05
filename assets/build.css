@@ -233,3 +233,22 @@ dialog.bd.wd{max-width:860px}
 .rchv .m.u{background:var(--brand-fill);color:#fff;align-self:flex-end;border-top-right-radius:4px;white-space:pre-wrap}
 @media (max-width:980px){.rdg{grid-template-columns:minmax(0,1fr)}}
 #updf input[type=range]{accent-color:var(--brand);width:100%}#updf .chk{display:flex;gap:8px;align-items:center;font-weight:600}
+/* step 10: buyer cabinet block in the deal (048_build_buyer.sql) */
+.bnav a .cnt+.cnt{margin-left:4px;background:var(--info)}.bnav a.on .cnt+.cnt{background:#fff;color:var(--info)}
+.bcab{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface-2)}
+.bch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.bch>b{display:flex;align-items:center;gap:6px;font-size:15px}.bch>b svg{width:18px;height:18px;color:var(--brand)}
+.bcab .sw{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin:0}.bcab .sw input{width:auto;min-height:0;margin:0;accent-color:var(--brand)}
+.blink{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.blink input{flex:1 1 220px;min-width:0;margin:0;font-size:13px}
+.bcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.bsub{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:0 0 8px;display:flex;gap:6px;align-items:center}
+.bsub .cnt{background:var(--info);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;letter-spacing:0}
+.bdoc{display:flex;align-items:center;gap:4px;padding:6px 6px 6px 8px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:var(--bg)}
+.bdoc .bdl{flex:1;min-width:0;display:flex;gap:8px;align-items:center;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.bdoc .bdl svg{flex:none;width:18px;height:18px;color:var(--brand)}.bdoc .bdl span{min-width:0}.bdoc .bdl b{display:block;font-size:13.5px;overflow-wrap:anywhere}.bdoc .bdl small{font-size:12px;color:var(--mute)}
+.bup{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}.bup select{width:auto;margin:0;min-height:34px;font-size:13px}.bup .chk{margin:0;font-size:13px;font-weight:600}
+.bchat{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow:auto;margin-bottom:8px}
+.bchat .m{max-width:88%;padding:7px 10px;border-radius:12px;font-size:13.5px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.bchat .m small{display:block;font-size:11px;opacity:.7;margin-top:2px}
+.bchat .m.by{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}.bchat .m.me{align-self:flex-end;background:var(--brand-fill);color:#fff}
+.bsend{display:flex;gap:6px;align-items:flex-end}.bsend textarea{flex:1;margin:0;min-height:40px}
+@media (max-width:760px){.bcols{grid-template-columns:1fr}}

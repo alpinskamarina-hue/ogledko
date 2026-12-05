@@ -136,3 +136,10 @@ window.OG_ADD && OG_ADD({
  'Комисиона от вас:': ['Комиссия с вас:', 'Commission from you:'], 'Комисионата плаща купувачът': ['Комиссию платит покупатель', 'The buyer pays the commission'], 'Сделки в Огледко:': ['Сделок в Огледко:', 'Deals in Ogledko:'],
  'Варна и областта': ['Варна и область', 'Varna and region'], 'Северно крайбрежие': ['Северное побережье', 'Northern coast'], 'Бургас и областта': ['Бургас и область', 'Burgas and region']
 });
+// Огледко Build → Owner: the buyer moves the apartment from the developer (048_build_buyer.sql)
+window.OG_ADD && OG_ADD({
+ 'Данните за апартамента от строителя са попълнени': ['Данные о квартире от застройщика заполнены', 'The apartment details from the developer are filled in'],
+ 'Още не е готово: след Акт 16 или нотариалния акт': ['Ещё не готово: после Акта 16 или нотариального акта', 'Not ready yet: after Act 16 or the notary deed'],
+ 'Апартаментът вече е свързан с друг профил': ['Квартира уже связана с другим профилем', 'The apartment is already linked to another profile'],
+ 'Само за профил на собственик': ['Только для профиля собственника', 'Only for an owner profile']
+});

@@ -8,6 +8,7 @@
 //   test {project, msgs, lang, rada?}             — the owner tries Рада in the cabinet (Authorization: Bearer <user JWT>)
 //   demo {ctx, msgs, lang, v, unit}               — the ?demo pages send sample data; nothing is saved
 //   tr   {title, body}                            — the owner translates a construction update BG → RU/EN (Bearer JWT)
+//   bdoc {token, doc}                             — buyer cabinet /my/<token>/: signed download link (10 min) for a deal document
 import { createClient } from "npm:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk";
 
@@ -207,6 +208,19 @@ Deno.serve(async (req) => {
       try { const o = JSON.parse(res.content.filter((c: any) => c.type === "text").map((c: any) => c.text).join(""));
         return json({ title_ru: s(o.title_ru, 140), body_ru: s(o.body_ru, 3000), title_en: s(o.title_en, 140), body_en: s(o.body_en, 3000) }); }
       catch (_) { return json({ error: "bad output" }); }
+    }
+    if (b.act === "bdoc") {
+      // buyer cabinet (048_build_buyer.sql): a short-lived download link for a document of the buyer's own deal
+      const tok = s(b.token, 80);
+      if (tok.length < 32 || !isId(b.doc)) return json({ error: "not found" }, 404);
+      if (!allowed("bd:" + ip, 60)) return json({ error: "busy" });
+      const { data: d } = await db.from("dev_deals").select("id").eq("buyer_token", tok).eq("buyer_on", true).neq("stage", "cancelled").maybeSingle();
+      if (!d) return json({ error: "not found" }, 404);
+      const { data: f } = await db.from("dev_deal_docs").select("path,name").eq("id", b.doc).eq("deal_id", d.id).eq("to_buyer", true).maybeSingle();
+      if (!f) return json({ error: "not found" }, 404);
+      const { data: u, error } = await db.storage.from("build-docs").createSignedUrl(f.path, 600, { download: f.name });
+      if (error || !u) return json({ error: "server" }, 500);
+      return json({ url: u.signedUrl });
     }
     if (b.act === "demo") {
       if (!allowed("d:" + ip, 30) || (v && !allowed("dv:" + v, 30)) || !allowed("demo", 400)) return json({ error: "busy" });
