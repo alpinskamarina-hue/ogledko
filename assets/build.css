@@ -113,3 +113,19 @@ dialog.bd .ft .sp{flex:1}
  .btop{position:static;padding:10px 14px}.bbody{padding:12px 14px 40px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi.m{grid-column:1/-1}
  .grid4{grid-template-columns:1fr 1fr}.steps3{grid-template-columns:1fr}
 }
+/* step 2: reservations */
+.bnav a .cnt{margin-left:auto;background:var(--warn);color:#fff;border-radius:99px;font-size:11px;font-weight:800;padding:1px 7px;line-height:16px}
+.bnav a.on .cnt{background:#fff;color:var(--brand)}
+.u small.t{display:flex;align-items:center;gap:3px}.u small.t .ogi,.u small.t svg{width:11px;height:11px;flex:none}
+.u small.t.warn{color:var(--warn)}.u small.t.hot,.u small.t.x{color:var(--danger)}
+span.t{font-weight:800;white-space:nowrap}span.t.hot,span.t.x{color:var(--danger)}span.t.warn{color:var(--warn)}
+.rbox{margin-top:14px;border:1.5px solid var(--warn);border-radius:14px;padding:12px;background:color-mix(in srgb,var(--warn) 7%,var(--surface-2))}
+.rbox.hot,.rbox.x{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 6%,var(--surface-2))}
+.rbox .rt{display:flex;justify-content:space-between;align-items:center;gap:8px}.rbox .rt span{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--mute);font-size:13px}
+.rbox .rt b{font:700 20px var(--font-display);white-space:nowrap}.rbox.hot .rt b,.rbox.x .rt b{color:var(--danger)}
+.rbox .bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0 6px}.rbox .bar i{display:block;height:100%;background:var(--warn)}.rbox.hot .bar i{background:var(--danger)}
+.rbox .rc{display:flex;flex-direction:column;gap:2px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:14px}.rbox .rc a{color:var(--brand);font-weight:700;text-decoration:none}
+.rbox .ra{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.rbox .ra .btn{flex:1;padding-left:8px;padding-right:8px}
+.hrow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;margin-top:8px;font-size:13px}
+.rsg{margin:6px 0 14px;display:flex}.rsg button{flex:1}
+tr[data-goto]{cursor:pointer}
