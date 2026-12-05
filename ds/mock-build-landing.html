@@ -1,0 +1,249 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Макет: лендинг Огледко Build</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--linen-100);font:16px/1.55 var(--font-text);color:var(--ink-900)}
+a{color:inherit;text-decoration:none}
+.w{max-width:1180px;margin:0 auto;padding:0 28px}
+h1,h2,h3{font-family:var(--font-display);margin:0}
+.eb{display:inline-block;font:800 12px var(--font-text);letter-spacing:.12em;text-transform:uppercase;color:var(--red-700);background:var(--red-100);border-radius:999px;padding:4px 12px}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:13px;padding:14px 22px;font-weight:800;font-size:16px;border:1.5px solid transparent;white-space:nowrap;cursor:pointer}
+.btn.p{background:var(--red-600);color:#fff;box-shadow:0 10px 24px -10px rgba(200,16,46,.6)}.btn.s{background:#fff;border-color:var(--linen-400)}
+.band{height:14px;background:var(--orn-band) repeat-x center/auto 14px;opacity:.85}
+/* header */
+.hd{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--linen-100) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--linen-300)}
+.hd .w{display:flex;align-items:center;gap:26px;height:66px}
+.logo{display:flex;align-items:center;gap:10px;font:700 18px var(--font-display)}
+.logo i{width:32px;height:32px;border-radius:9px;background:var(--red-600);display:grid;place-items:center}
+.logo em{font:800 11px var(--font-text);font-style:normal;color:#fff;background:var(--ink-900);border-radius:999px;padding:3px 9px;letter-spacing:.06em;text-transform:uppercase}
+.hd nav{display:flex;gap:22px;font-weight:700;font-size:14.5px;color:var(--ink-700)}.sp{flex:1}
+.lang{border:1px solid var(--linen-400);border-radius:10px;padding:6px 11px;font-weight:800;font-size:13px;background:#fff}
+/* hero */
+.hero{padding:64px 0 54px}.hero .w{display:grid;grid-template-columns:1fr 1.02fr;gap:48px;align-items:center}
+.hero h1{font-size:48px;line-height:1.06;margin:16px 0 18px;letter-spacing:-.01em}.hero h1 span{color:var(--red-600)}
+.hero p.l{font-size:19px;color:var(--ink-700);margin:0 0 26px;max-width:540px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.trust{display:flex;gap:22px;margin-top:26px;font-size:14px;color:var(--ink-500);font-weight:600;flex-wrap:wrap}.trust b{color:var(--ink-900);font:700 20px var(--font-display);display:block}
+/* hero board */
+.board{background:#fff;border:1px solid var(--linen-300);border-radius:22px;box-shadow:0 40px 80px -30px rgba(60,30,10,.35);padding:18px;position:relative}
+.bh{display:flex;align-items:center;gap:10px;margin-bottom:12px}.bh b{font:700 15px var(--font-display)}.bh .acts{display:flex;gap:6px;margin-left:auto}
+.bh .acts span{font-size:11px;font-weight:800;border-radius:999px;padding:3px 8px;background:var(--green-50);color:var(--green-700)}.bh .acts span.n{background:var(--red-50);color:var(--red-700)}.bh .acts span.f{background:var(--linen-200);color:var(--ink-500)}
+.grid{display:grid;grid-template-columns:22px repeat(8,minmax(0,1fr));gap:5px;font-size:10.5px}
+.grid .fl{display:grid;place-items:center;color:var(--ink-400);font-weight:800}
+.u{overflow:hidden;white-space:nowrap;border-radius:7px;padding:5px 6px;line-height:1.25;border:1.5px solid transparent;min-height:40px}
+.u b{display:block;font-size:11px}.u.f{background:var(--green-50);color:var(--green-700);border-color:color-mix(in srgb,var(--green-500) 35%,transparent)}
+.u.r{background:var(--amber-50);color:var(--amber-700);border-color:color-mix(in srgb,var(--amber-500) 40%,transparent)}
+.u.c{background:var(--blue-50);color:var(--blue-600);border-color:color-mix(in srgb,var(--blue-500) 30%,transparent)}.u.s{background:var(--linen-200);color:var(--ink-400)}
+.u.hl{outline:3px solid var(--red-600);outline-offset:1px;animation:pulse 2.4s infinite}
+@keyframes pulse{50%{outline-color:transparent}}
+.lg{display:flex;gap:14px;margin-top:10px;font-size:12px;color:var(--ink-500);font-weight:600}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.float{position:absolute;background:#fff;border:1px solid var(--linen-300);border-radius:14px;box-shadow:0 20px 40px -18px rgba(0,0,0,.35);padding:11px 14px;font-size:13px;max-width:240px}
+.float b{display:block;font-size:13.5px}.float small{color:var(--ink-500)}
+.f1{left:-34px;bottom:-58px}.f2{left:-30px;top:-64px}.f3{right:-40px;bottom:-70px}.board{margin:60px 0 70px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green-500);margin-right:6px}
+/* sections */
+section{padding:76px 0}.alt{background:#fff;border-top:1px solid var(--linen-300);border-bottom:1px solid var(--linen-300)}
+.sh{max-width:760px;margin-bottom:38px}.sh h2{font-size:36px;line-height:1.12;margin:14px 0 12px}.sh p{font-size:18px;color:var(--ink-700);margin:0}
+.center{text-align:center;margin-left:auto;margin-right:auto}
+/* pains */
+.pains{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.pn{background:var(--linen-50,#fffdf9);border:1px solid var(--linen-300);border-radius:18px;padding:20px;position:relative}
+.alt .pn{background:var(--linen-100)}
+.pn .ic{width:42px;height:42px;border-radius:12px;background:var(--red-100);display:grid;place-items:center;font-size:20px;margin-bottom:12px}
+.pn h3{font-size:16px;line-height:1.25;margin-bottom:8px}.pn p{margin:0;font-size:14.5px;color:var(--ink-700)}
+.pn q{display:block;margin-top:12px;font:600 13.5px var(--font-text);color:var(--red-700);quotes:"«" "»"}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+.stat div{background:var(--ink-900);color:#fff;border-radius:18px;padding:20px 22px}.stat b{font:700 32px var(--font-display);display:block;color:#ffb3bf}.stat span{font-size:14.5px;opacity:.85}
+/* before after */
+.ba{display:grid;grid-template-columns:1fr 70px 1fr;align-items:stretch;gap:0}
+.ba .col{border-radius:20px;padding:24px}.ba .bad{background:#fff;border:1px dashed var(--linen-400)}.ba .good{background:var(--ink-900);color:#fff}
+.ba h3{font-size:18px;margin-bottom:14px}.ba ul{margin:0;padding:0;list-style:none;display:grid;gap:11px}
+.ba li{display:flex;gap:10px;font-size:15px}.ba .bad li::before{content:"✕";color:var(--red-600);font-weight:900}.ba .good li::before{content:"✓";color:#7be0a0;font-weight:900}
+.ba .arr{display:grid;place-items:center;font:700 34px var(--font-display);color:var(--red-600)}
+/* modules */
+.mods{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.mg{background:#fff;border:1px solid var(--linen-300);border-radius:20px;padding:20px}
+.mg h3{font-size:16px;display:flex;align-items:center;gap:8px;margin-bottom:4px}.mg>p{margin:0 0 12px;font-size:13.5px;color:var(--ink-500)}
+.mg .it{border-top:1px solid var(--linen-200);padding:10px 0 8px}.mg .it b{display:block;font-size:14.5px}.mg .it span{font-size:13.5px;color:var(--ink-700)}
+.mg .n{font:700 11px var(--font-text);color:#fff;border-radius:999px;padding:2px 8px}
+.c1 .n{background:var(--red-600)}.c2 .n{background:var(--blue-600)}.c3 .n{background:var(--green-700)}.c4 .n{background:var(--amber-700)}
+/* unique */
+.uq{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.uc{border-radius:20px;padding:24px;background:#fff;border:1px solid var(--linen-300);position:relative;overflow:hidden}
+.uc.big{grid-column:span 2;background:var(--red-600);color:#fff;border:0}.uc.big p{color:#ffe4e8}
+.uc .k{font:700 44px var(--font-display);line-height:1;color:var(--red-600);margin-bottom:10px}.uc.big .k{color:#fff}
+.uc h3{font-size:19px;margin-bottom:8px}.uc p{margin:0;color:var(--ink-700);font-size:15px}
+.eco{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.eco span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:8px 12px;font-weight:800;font-size:14px}
+.eco span small{display:block;font-weight:500;font-size:12px;opacity:.85}
+/* compare */
+.cmp{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--linen-300);border-radius:18px;overflow:hidden;font-size:15px}
+.cmp th,.cmp td{padding:13px 16px;border-bottom:1px solid var(--linen-200);text-align:center}.cmp th{font-size:13px;color:var(--ink-500);font-weight:800;background:var(--linen-100)}
+.cmp td:first-child,.cmp th:first-child{text-align:left;font-weight:700}.cmp .us{background:var(--red-50);color:var(--red-800,#7a0a1d);font-weight:800}
+.cmp th.us{background:var(--red-600);color:#fff}.y{color:var(--green-700);font-weight:900}.no{color:var(--ink-300)}.pt{color:var(--amber-700);font-weight:700;font-size:13px}
+.cmp tr:last-child td{border-bottom:0}
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
+.st{background:#fff;border:1px solid var(--linen-300);border-radius:18px;padding:20px;position:relative}
+.st::before{counter-increment:s;content:counter(s);font:700 15px var(--font-display);color:#fff;background:var(--red-600);width:34px;height:34px;border-radius:10px;display:grid;place-items:center;transform:rotate(45deg);margin:4px 0 16px 4px}
+.st h3{font-size:16px;margin-bottom:6px}.st p{margin:0;font-size:14.5px;color:var(--ink-700)}.st small{display:block;margin-top:10px;font-weight:800;color:var(--red-700);font-size:13px}
+/* price */
+.pr{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
+.pc{background:#fff;border:1px solid var(--linen-300);border-radius:22px;padding:26px;display:flex;flex-direction:column}
+.pc.hot{border:2px solid var(--red-600);box-shadow:0 30px 60px -30px rgba(200,16,46,.45);position:relative}
+.pc.hot::after{content:"Для первых трёх";position:absolute;top:-13px;left:24px;background:var(--red-600);color:#fff;font-weight:800;font-size:12px;border-radius:999px;padding:4px 12px}
+.pc h3{font-size:18px}.pc .pp{font:700 38px var(--font-display);margin:12px 0 2px}.pc .pp small{font:600 15px var(--font-text);color:var(--ink-500)}
+.pc ul{margin:16px 0 22px;padding:0;list-style:none;display:grid;gap:8px;font-size:14.5px;flex:1}.pc li::before{content:"✓ ";color:var(--green-700);font-weight:900}
+.note{font-size:13.5px;color:var(--ink-500);margin-top:14px;text-align:center}
+/* faq + final */
+.faq{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fq{background:#fff;border:1px solid var(--linen-300);border-radius:16px;padding:18px 20px}.fq b{display:block;margin-bottom:6px}.fq p{margin:0;font-size:14.5px;color:var(--ink-700)}
+.final{background:var(--ink-900);color:#fff;border-radius:28px;padding:44px;display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
+.final h2{font-size:34px;line-height:1.12;margin:12px 0}.final p{color:#d9d2c5;margin:0;font-size:17px}
+.form{background:#fff;color:var(--ink-900);border-radius:20px;padding:22px;display:grid;gap:10px}
+.form label{font-weight:700;font-size:13.5px;display:grid;gap:5px}.form input,.form select{font:inherit;border:1.5px solid var(--linen-300);border-radius:11px;padding:11px 12px}
+.ft{padding:30px 0 50px;color:var(--ink-500);font-size:14px}
+.mark{position:fixed;right:16px;bottom:16px;background:#fff7d6;border:1px solid #e9cf75;color:#6b5200;border-radius:12px;padding:8px 12px;font-size:12.5px;font-weight:700;z-index:9}
+@media (max-width:900px){.hero .w,.final{grid-template-columns:1fr}.hero h1{font-size:34px}.pains,.mods,.flow,.pr,.uq,.faq,.stat{grid-template-columns:1fr}.uc.big{grid-column:auto}.ba{grid-template-columns:1fr}.ba .arr{transform:rotate(90deg);height:50px}.hd nav{display:none}.f1,.f2,.f3{display:none}.sh h2{font-size:27px}.cmp{font-size:13px}.cmp th,.cmp td{padding:9px 7px}section{padding:52px 0}.grid{font-size:9px;gap:3px}.u{padding:3px;min-height:32px}.u b{font-size:9px}.board{margin:20px 0;padding:12px}.cmp{min-width:620px}.hd .btn.s,.lang{display:none}.hd .btn.p{padding:7px 10px!important;font-size:12.5px!important}.logo{font-size:15px}.hd .w{gap:10px;padding:0 16px}}
+</style>
+<body>
+<div class="mark">Макет · тексты на русском для согласования, на сайте будет BG / RU / EN</div>
+<header class="hd"><div class="w">
+ <a class="logo" href="#"><i><svg width="18" height="18" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/></svg></i>Огледко <em>Build</em></a>
+ <nav><a href="#pain">Проблемы</a><a href="#sol">Решение</a><a href="#why">Почему мы</a><a href="#price">Цены</a><a href="#faq">Вопросы</a></nav><span class="sp"></span>
+ <span class="lang">BG ▾</span><a class="btn s" style="padding:9px 14px;font-size:14px" href="#">Вход</a><a class="btn p" style="padding:9px 14px;font-size:14px" href="#form">Пилот бесплатно</a>
+</div></header>
+
+<section class="hero"><div class="w">
+ <div>
+  <span class="eb">Для застройщиков новостроек</span>
+  <h1>Продавайте новостройку <span>без хаоса в продажах</span></h1>
+  <p class="l">Без Excel, двойных броней и споров с брокерами. Шахматка, брони с таймером, брокеры и покупатели из-за рубежа в одном кабинете, а рассрочка по Акт 14, 15 и 16 считается сама.</p>
+  <div class="cta"><a class="btn p" href="#form">Пилот 3 месяца бесплатно</a><a class="btn s" href="#">Смотреть демо-кабинет</a></div>
+  <div class="trust"><span><b>BG · RU · EN</b>интерфейс и Рада</span><span><b>за вечер</b>импорт из Excel</span><span><b>0 €</b>за брокеров и покупателей</span></div>
+ </div>
+ <div class="board">
+  <div class="bh"><b>Блок А</b><div class="acts"><span>Акт 14 ✓</span><span class="n">Акт 15 · 03.2027</span><span class="f">Акт 16</span></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="lg"><span><i style="background:var(--green-500)"></i>Свободна</span><span><i style="background:var(--amber-500)"></i>Бронь</span><span><i style="background:var(--blue-500)"></i>Договор</span><span><i style="background:var(--linen-400)"></i>Продана</span></div>
+  <div class="float f2"><b><span class="dot"></span>Брокер Ирина Волкова забронировала А-4.3</b><small>до 07.12, 14:20 · клиент закреплён</small></div>
+  <div class="float f3"><b>Рада, 02:14</b><small>«Да, иностранец может купить. Рассрочка 30/40/30 по актам. Показ по видео в пятницу?»</small></div>
+  <div class="float f1"><b>Платёж к Акт 15 · €57 000</b><small>напоминание покупателю отправлено</small></div>
+ </div>
+</div></section>
+<div class="band"></div>
+
+<section class="alt" id="pain"><div class="w">
+ <div class="sh"><span class="eb">Знакомо?</span><h2>Стройка идёт по плану. Продажи — нет.</h2><p>Свободные квартиры, брони, брокеры и платежи живут в Excel, Viber и в голове одного менеджера. И всё это расходится.</p></div>
+ <div class="pains">
+  <div class="pn"><div class="ic">🧩</div><h3>Шахматка у каждого своя</h3><p>В Excel отдела продаж одно, на сайте другое, у брокеров PDF-прайс месячной давности.</p><q>Что у вас ещё свободно на море?</q></div>
+  <div class="pn"><div class="ic">⏳</div><h3>Двойные брони</h3><p>Одну квартиру держат два менеджера или два брокера. Просроченные брони никто не снимает.</p><q>Как продана? Мой клиент завтра с капаро!</q></div>
+  <div class="pn"><div class="ic">⚔️</div><h3>Споры «чей клиент»</h3><p>Брокер привёл покупателя, тот пришёл в офис напрямую. Комиссия и отношения с агентством рушатся.</p><q>Я показывал ему этот блок ещё в мае</q></div>
+  <div class="pn"><div class="ic">📣</div><h3>Брокеров много, толку мало</h3><p>Десятки агентств, рассылки прайсов, а кто реально продаёт — непонятно.</p><q>Пришлите актуальный прайс, пожалуйста</q></div>
+  <div class="pn"><div class="ic">🧾</div><h3>Комиссии вручную</h3><p>Разные проценты, бонусы, выплата после платежа клиента. Бухгалтер считает в таблице.</p><q>Когда мне выплатят за А-4.2?</q></div>
+  <div class="pn"><div class="ic">🏗️</div><h3>Рассрочка по актам</h3><p>Кто сколько заплатил, кому напомнить к Акт 14, кто просрочил — в голове и в банковской выписке.</p><q>А когда Акт 15? Мне надо готовить перевод</q></div>
+  <div class="pn"><div class="ic">🌍</div><h3>Иностранцы пишут ночью</h3><p>На русском, английском, польском. Не могут приехать, не понимают акты и расходы. Утром они уже у конкурента.</p><q>Can a foreigner buy? What are total costs?</q></div>
+  <div class="pn"><div class="ic">🤝</div><h3>Покупатель «на зелено» нервничает</h3><p>До нотариального акта у него только договор. Он хочет видеть, что стройка идёт, и звонит каждую неделю.</p><q>Пришлите фото, как там мой этаж</q></div>
+ </div>
+ <div class="stat"><div><b>~20%</b><span>покупателей ушли с рынка осенью 2026: сделок меньше, хотя цены растут</span></div><div><b>+15–18%</b><span>подорожала стройка за 2025 год, каждая непроданная квартира стоит дороже</span></div><div><b>2–3%</b><span>комиссия брокеру: одна ошибка в споре — минус тысячи евро и минус агентство</span></div></div>
+</div></section>
+
+<section><div class="w">
+ <div class="sh center" style="text-align:center"><span class="eb">До и после</span><h2>Один экран вместо пяти таблиц и трёх чатов</h2></div>
+ <div class="ba">
+  <div class="col bad"><h3>Сейчас</h3><ul><li>Excel-шахматка, которую обновляет один человек</li><li>Брони в Viber, снимаются «когда вспомнят»</li><li>PDF-прайсы брокерам по почте</li><li>Споры о клиентах решаются по памяти</li><li>Платежи по актам сверяются с выпиской</li><li>Иностранцам отвечают утром, если отвечают</li></ul></div>
+  <div class="arr">→</div>
+  <div class="col good"><h3>С Огледко Build</h3><ul><li>Живая шахматка: отдел продаж, брокеры, сайт видят одно и то же</li><li>Бронь с таймером, двойную бронь поставить невозможно</li><li>Брокеры видят наличие и цены в своём кабинете Огледко Pro</li><li>Клиент закрепляется за брокером с датой и временем</li><li>График по Акт 14/15/16, напоминания, просрочки, комиссии</li><li>Рада отвечает покупателям 24/7 на трёх языках и записывает на показ</li></ul></div>
+ </div>
+</div></section>
+
+<section class="alt" id="sol"><div class="w">
+ <div class="sh"><span class="eb">Решение</span><h2>Всё для продажи проекта: 12 модулей, уже работают</h2><p>Включаете то, что нужно сейчас. Остальное ждёт, пока вырастете.</p></div>
+ <div class="mods">
+  <div class="mg c1"><h3><span class="n">Продажи</span></h3><p>Отдел продаж в одном окне</p>
+   <div class="it"><b>Шахматка</b><span>Блоки, входы, этажи, статусы, вид на море, импорт из Excel</span></div>
+   <div class="it"><b>Бронь с таймером</b><span>48–72 ч, автоснятие, продление, переход в договор</span></div>
+   <div class="it"><b>Сделка и график</b><span>Капаро, договор, Акт 14/15/16, просрочки</span></div>
+   <div class="it"><b>Цены и акции</b><span>Массовое изменение, акции со сроком, история цен, прайс в PDF</span></div></div>
+  <div class="mg c2"><h3><span class="n">Брокеры</span></h3><p>Сеть агентств без рассылок</p>
+   <div class="it"><b>Кабинет брокера</b><span>Наличие и цены в Огледко Pro, приглашение по ссылке</span></div>
+   <div class="it"><b>Фиксация клиента</b><span>По телефону, кто первый — того клиент, срок защиты</span></div>
+   <div class="it"><b>Комиссии</b><span>% + бонус, «к выплате» после оплаты клиента, отметка выплаты</span></div></div>
+  <div class="mg c3"><h3><span class="n">Покупатели</span></h3><p>Продажи 24/7, в том числе за рубеж</p>
+   <div class="it"><b>Страница на портале</b><span>BG/RU/EN, живое наличие, заявки в кабинет</span></div>
+   <div class="it"><b>Рада проекта</b><span>ИИ-консультант: цены, рассрочка, «может ли иностранец», запись</span></div>
+   <div class="it"><b>Ход стройки</b><span>Фото, акты, готовность блоков, перевод на 3 языка</span></div>
+   <div class="it"><b>Кабинет покупателя</b><span>График платежей, документы, переписка, без регистрации</span></div></div>
+  <div class="mg c4"><h3><span class="n">Управление</span></h3><p>Владельцу и команде</p>
+   <div class="it"><b>Аналитика</b><span>Темп продаж, деньги по графику вперёд, что уходит быстрее, лучшие брокеры</span></div>
+   <div class="it"><b>Команда и роли</b><span>Руководитель, менеджеры, бухгалтер, прораб: каждый видит своё</span></div></div>
+ </div>
+</div></section>
+
+<section id="why"><div class="w">
+ <div class="sh"><span class="eb">В чём уникальность</span><h2>Мы даём не программу, а продажи</h2><p>CRM — это таблица, которую надо наполнять. Агентство с эксклюзивом забирает проект. Огледко Build подключает вас к рынку, который уже работает в Огледко.</p></div>
+ <div class="uq">
+  <div class="uc big"><div class="k">1 экосистема</div><h3>Брокеры и покупатели уже здесь</h3><p>Брокеры Варны и Бургаса работают в Огледко Pro, покупатели из-за рубежа ищут жильё на портале Огледко. Ваш проект появляется у них сразу, без рекламы и рассылок.</p>
+   <div class="eco"><span>Build<small>застройщик</small></span><span>Pro<small>брокеры</small></span><span>Портал<small>покупатели BG/RU/EN</small></span><span>Owner<small>собственник после Акт 16</small></span></div></div>
+  <div class="uc"><div class="k">Акт 14·15·16</div><h3>Сделано под Болгарию</h3><p>Рассрочка по актам, капаро, предварительный договор, нотариус, вопросы иностранцев о покупке — всё по местной практике, а не перевод чужой CRM.</p></div>
+  <div class="uc"><div class="k">24/7</div><h3>Рада продаёт ночью</h3><p>ИИ-консультант знает ваши цены, акции и график. Отвечает на трёх языках, записывает на показ и передаёт заявку отделу продаж.</p></div>
+  <div class="uc"><div class="k">0 споров</div><h3>Честные правила для брокеров</h3><p>Фиксация клиента с датой и временем, видимые всем сроки и комиссии. Агентства охотнее продают тех, кто платит по правилам.</p></div>
+  <div class="uc"><div class="k">×4 дешевле</div><h3>Цена, понятная застройщику на 1–3 дома</h3><p>Похожие системы в Дубае стоят от $1 350 за проект в месяц. У нас — от €290, и брокеры с покупателями бесплатно.</p></div>
+ </div>
+ <h3 style="font-size:20px;margin:40px 0 14px">Чем мы отличаемся</h3>
+ <div style="overflow-x:auto"><table class="cmp"><tr><th></th><th>Excel + Viber</th><th>CRM (Bitrix и т. п.)</th><th>Агентство с эксклюзивом</th><th class="us">Огледко Build</th></tr>
+  <tr><td>Живая шахматка для брокеров</td><td class="no">—</td><td class="pt">настраивать</td><td class="pt">у агентства</td><td class="us">✓</td></tr>
+  <tr><td>Бронь без дублей, с таймером</td><td class="no">—</td><td class="pt">настраивать</td><td class="no">—</td><td class="us">✓</td></tr>
+  <tr><td>Фиксация клиента брокера</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="us">✓</td></tr>
+  <tr><td>Рассрочка по актам</td><td class="pt">вручную</td><td class="pt">настраивать</td><td class="no">—</td><td class="us">✓</td></tr>
+  <tr><td>Готовая сеть брокеров и покупателей</td><td class="no">—</td><td class="no">—</td><td class="y">✓</td><td class="us">✓</td></tr>
+  <tr><td>ИИ-консультант на 3 языках</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="us">✓</td></tr>
+  <tr><td>Проект остаётся вашим</td><td class="y">✓</td><td class="y">✓</td><td class="no">эксклюзив</td><td class="us">✓</td></tr>
+ </table></div>
+</div></section>
+
+<section class="alt"><div class="w">
+ <div class="sh"><span class="eb">Как начать</span><h2>Первые брони — в ту же неделю</h2></div>
+ <div class="flow">
+  <div class="st"><h3>Загрузите проект</h3><p>Блоки и этажи — квартиры создадутся сами. Или импорт из вашего Excel.</p><small>вечер</small></div>
+  <div class="st"><h3>Позовите брокеров</h3><p>Одна ссылка для агентств. Брокер входит в Огледко Pro и видит шахматку.</p><small>10 минут</small></div>
+  <div class="st"><h3>Опубликуйте страницу</h3><p>Фото, описание, Рада. Проект попадает на портал для иностранцев.</p><small>30 минут</small></div>
+  <div class="st"><h3>Ведите сделки</h3><p>Брони, договоры, график по актам, комиссии, кабинет покупателя.</p><small>каждый день</small></div>
+ </div>
+</div></section>
+
+<section id="price"><div class="w">
+ <div class="sh center" style="text-align:center"><span class="eb">Цены</span><h2>Платите за проект, а не за людей</h2><p>Брокеры, покупатели и ваша команда — бесплатно.</p></div>
+ <div class="pr">
+  <div class="pc hot"><h3>Пилот</h3><div class="pp">0 € <small>3 месяца</small></div><span class="mute">Все 12 модулей, помощь с запуском</span><ul><li>1 проект</li><li>Импорт квартир делаем мы</li><li>Знакомим с брокерами Огледко Pro</li><li>Взамен — честный отзыв</li></ul><a class="btn p" href="#form">Подать заявку</a></div>
+  <div class="pc"><h3>Проект</h3><div class="pp">€290 <small>/ мес</small></div><span class="mute">Один жилой комплекс</span><ul><li>Все модули</li><li>Без лимита брокеров</li><li>Рада на 3 языках</li><li>Команда до 30 человек</li></ul><a class="btn s" href="#form">Начать</a></div>
+  <div class="pc"><h3>Застройщик</h3><div class="pp">€590 <small>/ мес</small></div><span class="mute">До 3 проектов одновременно</span><ul><li>Всё из «Проекта»</li><li>Общая аналитика по проектам</li><li>Роли по проектам</li><li>Приоритетная поддержка</li></ul><a class="btn s" href="#form">Начать</a></div>
+ </div>
+ <div class="note">Цены без НДС. Больше 3 проектов — индивидуально.</div>
+</div></section>
+
+<section class="alt" id="faq"><div class="w">
+ <div class="sh"><span class="eb">Вопросы</span><h2>Частые вопросы застройщиков</h2></div>
+ <div class="faq">
+  <div class="fq"><b>Брокеры увидят мои внутренние заметки?</b><p>Нет. Брокер видит только наличие, цены, акции и свои брони. Заметки, клиенты других брокеров и платежи закрыты на уровне базы.</p></div>
+  <div class="fq"><b>Можно продавать только через свой отдел?</b><p>Да. Брокерский канал включается отдельно, проект можно не показывать в каталоге Pro.</p></div>
+  <div class="fq"><b>У меня всё в Excel. Долго переносить?</b><p>Нет. Импорт шахматки из Excel, для пилота перенос делаем сами.</p></div>
+  <div class="fq"><b>Что видит покупатель?</b><p>Личную ссылку без регистрации: график платежей, документы, ход стройки, чат с отделом продаж.</p></div>
+  <div class="fq"><b>Рада не наобещает лишнего?</b><p>Рада отвечает только по вашим данным: цены и наличие из шахматки, остальное из ваших заметок. Всё, чего не знает, передаёт отделу продаж.</p></div>
+  <div class="fq"><b>Где хранятся данные?</b><p>На серверах в ЕС (Франкфурт). Каждый сотрудник видит только то, что разрешает его роль.</p></div>
+ </div>
+</div></section>
+
+<section id="form"><div class="w">
+ <div class="final">
+  <div><span class="eb" style="background:rgba(255,255,255,.12);color:#ffb3bf">Пилот для трёх застройщиков</span><h2>Покажем ваш проект в Огледко Build за 20 минут</h2><p>Оставьте контакт — созвонимся, загрузим одну секцию вашего проекта и покажем, как это выглядит для брокеров и покупателей.</p></div>
+  <div class="form"><label>Имя<input placeholder="Иван Петров"></label><label>Компания и проект<input placeholder="Морска Строй, ЖК «Морска звезда»"></label><label>Телефон или Viber<input placeholder="+359 88 123 4567"></label><label>Квартир в продаже<select><option>до 50</option><option>50–150</option><option>150+</option></select></label><a class="btn p" href="#" style="justify-content:center">Хочу пилот</a></div>
+ </div>
+</div></section>
+<div class="band"></div>
+<footer class="ft"><div class="w">Огледко — цифровая экосистема для недвижимости: портал, Pro для брокеров, Owner для собственников, Build для застройщиков.</div></footer>
+<script>
+const g=document.getElementById('grid');const st=['s','s','c','s','f','s','r','f','s','c','f','f','s','s','r','c','f','s','s','f','c','f','s','r','s','s','f','s','s','c','f','s','s','f','s','c','s','s','f','f'];let h='';
+for(let f=5;f>=1;f--){h+=`<div class="fl">${f}</div>`;for(let k=0;k<8;k++){const s=st[(5-f)*8+k];const p=[86,152,150,203,87,145,154,198][k];h+=`<div class="u ${s}${f===4&&k===2?' hl':''}"><b>А-${f}.${k+1}</b>${s==='f'?'€'+p+'k':s==='r'?'бронь':s==='c'?'договор':'продана'}</div>`}}g.innerHTML=h;
+</script>
+</body></html>
