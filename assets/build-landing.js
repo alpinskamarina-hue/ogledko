@@ -196,8 +196,10 @@ en: {
   <div class="float f3"><b>${e(t.fl[1][0])}</b><small>${e(t.fl[1][1])}</small></div>
   <div class="float f1"><b>${e(t.fl[2][0])}</b><small>${e(t.fl[2][1])}</small></div>`;
  const sh = (eb, h, l, c) => `<div class="sh${c ? ' center' : ''}"><span class="eb">${e(eb)}</span><h2>${e(h)}</h2>${l ? `<p>${e(l)}</p>` : ''}</div>`;
- $('pain').innerHTML = `<div class="w">${sh(t.p_eb, t.p_h, t.p_l)}<div class="pains">${t.pains.map(p => `<div class="pn"><div class="ic">${p[0]}</div><h3>${e(p[1])}</h3><p>${e(p[2])}</p><q>${e(p[3])}</q></div>`).join('')}</div>
+ const SC = window.BPS ? BPS.html(L) : null;
+ $('pain').innerHTML = `<div class="w">${sh(t.p_eb, t.p_h, t.p_l)}<div class="pains">${t.pains.map((p, i) => `<div class="pn${SC ? ' hs' : ''}">${SC ? SC[i] : `<div class="ic">${p[0]}</div>`}<h3>${e(p[1])}</h3><p>${e(p[2])}</p><q>${e(p[3])}</q></div>`).join('')}</div>
   <div class="stat">${t.stats.map(s => `<div><b>${e(s[0])}</b><span>${e(s[1])}</span></div>`).join('')}</div></div>`;
+ if (SC) BPS.start($('pain'));
  $('ba').innerHTML = `<div class="w">${sh(t.ba_eb, t.ba_h, '', 1)}<div class="ba"><div class="col bad"><h3>${e(t.ba_now)}</h3><ul>${t.bad.map(x => `<li>${e(x)}</li>`).join('')}</ul></div><div class="arr">→</div>
   <div class="col good"><h3>${e(t.ba_us)}</h3><ul>${t.good.map(x => `<li>${e(x)}</li>`).join('')}</ul></div></div></div>`;
  $('sol').innerHTML = `<div class="w">${sh(t.s_eb, t.s_h, t.s_l)}<div class="mods">${t.mods.map((m, i) => `<div class="mg c${i + 1}"><h3><span class="n">${e(m[0])}</span></h3><p>${e(m[1])}</p>${m[2].map(x => `<div class="it"><b>${e(x[0])}</b><span>${e(x[1])}</span></div>`).join('')}</div>`).join('')}</div></div>`;
