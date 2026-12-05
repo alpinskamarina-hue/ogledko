@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Огледко Pro">
 <script src="/assets/demo.js?v=3"></script>
-<script src="/assets/i18n.js?v=54"></script>
+<script src="/assets/i18n.js?v=55"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
 <script src="/assets/slug.js?v=1"></script>
@@ -1333,6 +1333,7 @@ document.addEventListener('click',async e=>{if(tab!=='me')return;const t=e.targe
   out.deal_documents=(out.deals||[]).flatMap(d=>Object.values(d.docs||{}).flatMap(x=>x.files||[]));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));a.download='ogledko-danni-'+new Date().toISOString().slice(0,10)+'.json';a.click();toast('Файлът е изтеглен')}finally{t.disabled=false}}});
 
+function novoCard(){return `<a class="card" href="/app/novo/${window.OG_DEMO?'?demo':''}" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;margin-bottom:14px">${IC('obj',26)}<div style="flex:1;min-width:0"><b>Новострой</b><div class="s">Проекти на строители: шахматка, фиксация на клиент и резервация с комисиона.</div></div><span class="s">›</span></a>`}
 async function homeRender(){const m=$('main');
  if(needData()||SEC.set===null){m.innerHTML=`<h1>Здравейте, ${esc(prof.full_name.split(' ')[0])}</h1><p class="mute">Зареждане…</p>`;await Promise.all([ensureData(),SEC.set===null?loadSec():null]);if(tab!=='home')return}
  const now=new Date(),today=V.list.filter(v=>sameDay(v.starts_at,now)&&v.status!=='cancelled');
@@ -1346,6 +1347,7 @@ async function homeRender(){const m=$('main');
  ${trialCard()}${joinCard()}${isLead()?scopeBar():''}
  ${wait.length?`<h3 style="margin-top:0">Чакат вас</h3>${wait.map(c=>`<div class="card shc" data-gocv="${c.id}" style="cursor:pointer"><div style="flex:1;min-width:0"><div class="t">${esc(c.title||'Клиент')}</div><div class="s">${esc(c.reason||'Секретарят предаде разговора на вас')}</div></div><span class="chip w">Чака вас</span></div>`).join('')}`:''}
  <h3${wait.length?'':' style="margin-top:0"'}>Огледи днес</h3>${today.length?today.map(shCard).join(''):'<div class="card s">Днес няма огледи. <a href="#" data-t="cal">Запишете оглед</a></div>'}
+ ${novoCard()}
  ${homeDeals()}
  ${homeLeases()}
  ${homeTasks(open)}
@@ -2018,6 +2020,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-t]')
  if(!p){show('onb');$('f_name').focus();return}
  if(p.kind==='owner'){location.replace('/owner/app/');return}
  if(p.kind==='developer'){location.replace('/build/app/');return}
+ try{const nx=localStorage.getItem('og-next');if(nx&&/^\/app\/novo\//.test(nx)){localStorage.removeItem('og-next');location.replace(nx);return}}catch(_){}
  prof=p;await loadAg();const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h)||h==='deal'||h==='stat'||(h==='adm'&&p.is_admin))tab=h;show('shell');render();window.OGH&&OGH.mount();if(window.OG_DEMO_OPEN&&window.OGH)setTimeout(()=>OGH.open(),700)})();
 }
 </script>
