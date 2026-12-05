@@ -9,11 +9,11 @@
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
 <link rel="stylesheet" href="/assets/owner.css?v=3">
 <link rel="stylesheet" href="/assets/og-stitch.css">
-<link rel="stylesheet" href="/assets/build.css?v=14">
+<link rel="stylesheet" href="/assets/build.css?v=15">
 <meta name="theme-color" content="#c8102e">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <script src="/assets/i18n.js?v=55"></script>
-<script src="/assets/i18n-build.js?v=11"></script>
+<script src="/assets/i18n-build.js?v=12"></script>
 <script src="/assets/promo.js?v=1"></script>
 <script src="/assets/rada-build.js?v=1"></script>
 <script src="/assets/feed-build.js?v=2"></script>
@@ -97,6 +97,7 @@ const SBAPI={
  async partnerSet(pid,bid,st){const {error}=await sb.rpc('dev_partner_set',{p_project:pid,p_broker:bid,p_status:st});if(error)throw error},
  async leadSet(id,act,days){const {data,error}=await sb.rpc('dev_lead_set',{p_id:id,p_action:act,p_days:days||null});if(error)throw error;return data},
  async newCode(pid){const {data,error}=await sb.rpc('dev_new_join_code',{p_project:pid});if(error)throw error;return data},
+ async resAll(pid){const {data,error}=await sb.from('dev_reservations').select('id,unit_id,status,source,broker_id,created_at,closed_at').eq('project_id',pid).order('created_at',{ascending:false}).limit(5000);if(error)throw error;return data},
  async inquiries(pid){const {data,error}=await sb.from('dev_inquiries').select('*').eq('project_id',pid).order('created_at',{ascending:false}).limit(300);if(error)throw error;return data},
  async inqSet(id,st){const {error}=await sb.from('dev_inquiries').update({status:st}).eq('id',id);if(error)throw error},
  async updates(pid){const {data,error}=await sb.from('dev_updates').select('*').eq('project_id',pid).order('happened_on',{ascending:false}).order('created_at',{ascending:false}).limit(300);if(error)throw error;return data},
@@ -191,6 +192,7 @@ function newPrice(u,mode,val,rnd){rnd=[1,10,50,100,500,1000].includes(+rnd)?+rnd
     DM.PY.push({id:uid(),deal_id:id,project_id:p.id,sort:i,label:r.label,due_kind:r.due_kind,pct:r.pct??null,amount:r.amount,due_on:null,paid_on:r.paid_on||(part?'2026-07-01':paid?(r.due_kind==='contract'?iso(daysAgo):r.due_kind==='a14'?(iso(daysAgo)>'2026-06-28'?iso(daysAgo):'2026-06-28'):iso(daysAgo-130)):null),paid_amount:r.paid_amount||(part?Math.round(r.amount/2):paid?r.amount:null)})})};
   const conv=DM.R.find(r=>r.status==='converted');const cs=DM.U.filter(x=>x.status==='contract');
   cs.forEach((u,i)=>{if(i===0&&conv)return mk(u,'prelim',9,{res:conv,dep:2000,disc:3000,note:'Отстъпка за плащане 30% в брой'});if(i===1)return mk(u,'prelim',190,{late:true});if(i===2)return mk(u,'prelim',160,{part:true,broker:'b1'});if(i===3)return mk(u,'prelim',140,{late:true,broker:'b2'});if(i===4)return mk(u,'prelim',4,{fresh:true,broker:'b4'});mk(u,'prelim',60+i*17,{broker:i%3===0?'b1':null})});
+  DM.U.filter(x=>x.status==='sold').slice(5,40).forEach((u,i)=>mk(u,'notary',25+(i*29)%330,{broker:['b1',null,'b2',null,'b4',null,null][i%7]}));
   DM.U.filter(x=>x.status==='sold').slice(0,5).forEach((u,i)=>mk(u,'notary',260+i*20,{broker:i===1?'b2':i===3?'b4':null}))
   {const at=(d,h)=>new Date(Date.now()-d*864e5-(h||0)*36e5).toISOString();const open=DM.DL.filter(d=>d.stage==='prelim');
    for(const d of DM.DL){d.buyer_token='demo';d.buyer_on=true;d.buyer_seen_at=d.stage==='prelim'?at(1,3):null}
@@ -228,6 +230,7 @@ const DMAPI={
  async leadSet(id,act,days){const l=DM.LD.find(x=>x.id===id);if(act==='reject'){l.status='rejected';l.reason='Отказана от строителя'}else if(act==='extend'){l.fixed_until=new Date(Math.max(Date.now(),new Date(l.fixed_until))+(days||30)*864e5).toISOString()}else if(act==='fix'){if(DM.LD.some(x=>x!==l&&x.status==='fixed'&&x.client_phone.replace(/\D/g,'').slice(-9)===l.client_phone.replace(/\D/g,'').slice(-9)))throw new Error('Клиентът вече е фиксиран от друг брокер');l.status='fixed';l.reason=null;l.fixed_until=new Date(Date.now()+(days||60)*864e5).toISOString()}return {...l}},
  async newCode(pid){const p=DM.P.find(x=>x.id===pid);p.join_code=Math.random().toString(36).slice(2,12);return p.join_code},
  async inquiries(pid){return DM.IQ.filter(x=>x.project_id===pid).map(x=>({...x}))},
+ async resAll(pid){return DM.R.filter(r=>r.project_id===pid).map(r=>({...r}))},
  async inqSet(id,st){DM.IQ.find(x=>x.id===id).status=st},
  async updates(pid){return DM.UP.filter(x=>x.project_id===pid).sort((a,b)=>b.happened_on.localeCompare(a.happened_on)).map(x=>({...x,photos:[...(x.photos||[])]}))},
  async saveUpdate(u){let o;if(u.id){o=DM.UP.find(x=>x.id===u.id);Object.assign(o,u)}else{o={id:uid(),created_at:new Date().toISOString(),...u};DM.UP.push(o)}
@@ -271,7 +274,7 @@ const API=DEMO?DMAPI:SBAPI;
 function errMsg(e){const m=String(e&&e.message||e);if(/dev_reservations_one_active/.test(m))return T('Обектът вече не е свободен');if(/duplicate key|unique/i.test(m))return T('Обект с този номер вече има в блока.');if(/[А-Яа-я]/.test(m))return T(m);return T('Грешка:')+' '+m}
 
 // ---------- state ----------
-let user=null,prof=null,P=[],cur=null,B=[],U=[],R=[],IQ=[],DL=[],PY=[],DOC=[],BM=[],CM=[],PR=[],PL=[],RC=null,UP=null,PS={partners:[],leads:[]},bsel=null,page='chess';
+let RA=null,STP='12m',user=null,prof=null,P=[],cur=null,B=[],U=[],R=[],IQ=[],DL=[],PY=[],DOC=[],BM=[],CM=[],PR=[],PL=[],RC=null,UP=null,PS={partners:[],leads:[]},bsel=null,page='chess';
 const F={kinds:new Set(),sea:false,max:'',status:''};
 let view='chess',sel=null,priceHist=[];
 const proj=()=>P.find(p=>p.id===cur);
@@ -286,14 +289,14 @@ const fdt=d=>new Date(d).toLocaleString(LOC,{day:'2-digit',month:'2-digit',hour:
 const match=u=>(!F.kinds.size||F.kinds.has(u.kind))&&(!F.sea||u.sea_view)&&(!F.max||(u.price!=null&&u.price<=+F.max))&&(!F.status||u.status===F.status);
 
 async function loadProjects(){P=await API.projects();if(!P.find(p=>p.id===cur))cur=(P.find(p=>p.id===localStorage.getItem('og-build-p'))||P[0]||{}).id||null}
-async function loadProject(){B=[];U=[];R=[];PS={partners:[],leads:[]};IQ=[];DL=[];PY=[];DOC=[];BM=[];PR=[];PL=null;RC=null;UP=null;if(!cur)return;R=await API.reservations(cur);try{const x=await API.deals(cur);DL=x.deals||[];PY=x.pays||[];DOC=x.docs||[];BM=x.msgs||[]}catch(_){}try{CM=await API.coms(cur)||[]}catch(_){}try{PR=await API.promos(cur)||[]}catch(_){PR=[]}try{IQ=await API.inquiries(cur)}catch(_){}try{PS=await API.partners(cur)||PS}catch(_){}[B,U]=await Promise.all([API.buildings(cur),API.units(cur)]);if(!B.find(b=>b.id===bsel))bsel=B[0]?.id||null;if(sel&&!unitById(sel))sel=null;try{localStorage.setItem('og-build-p',cur)}catch(_){}}
+async function loadProject(){B=[];U=[];R=[];PS={partners:[],leads:[]};IQ=[];DL=[];PY=[];DOC=[];BM=[];PR=[];RA=null;PL=null;RC=null;UP=null;if(!cur)return;R=await API.reservations(cur);try{const x=await API.deals(cur);DL=x.deals||[];PY=x.pays||[];DOC=x.docs||[];BM=x.msgs||[]}catch(_){}try{CM=await API.coms(cur)||[]}catch(_){}try{PR=await API.promos(cur)||[]}catch(_){PR=[]}try{IQ=await API.inquiries(cur)}catch(_){}try{PS=await API.partners(cur)||PS}catch(_){}[B,U]=await Promise.all([API.buildings(cur),API.units(cur)]);if(!B.find(b=>b.id===bsel))bsel=B[0]?.id||null;if(sel&&!unitById(sel))sel=null;try{localStorage.setItem('og-build-p',cur)}catch(_){}}
 
 // ---------- render ----------
 function render(){renderNav();renderTop();renderMain();
  $('demo').innerHTML=DEMO?`<div class="demo">${esc(T('Демо: примерни данни, нищо не се записва.'))} <a href="/build/login/">${esc(T('Създайте свой кабинет'))}</a></div>`:''}
 
 function renderNav(){const p=proj();
- const soon=[['user','Купувачи',10],['stat','Анализи',11],['me','Екип',12]];
+ const soon=[['me','Екип',12]];
  $('nav').innerHTML=`<a class="logo" href="/build/app/${DEMO?'?demo':''}"><i><svg width="20" height="20" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/></svg></i>Огледко <em class="k">Build</em></a>
  <a class="${page==='chess'?'on':''}" href="#" data-page="chess">${IC('obj')}Шахматка</a>
  <a class="${page==='price'?'on':''}" href="#" data-page="price">${IC('coin')}Цени и промоции${(n=>n?`<small class="cnt">${n}</small>`:'')(PR.filter(x=>OGP.state(x)==='live').length)}</a>
@@ -303,6 +306,7 @@ function renderNav(){const p=proj();
  <a class="${page==='com'?'on':''}" href="#" data-page="com">${IC('card')}Комисионни${(n=>n?`<small class="cnt">${n}</small>`:'')(CM.filter(c=>comState(c)==='due').length)}</a>
  <a class="${page==='upd'?'on':''}" href="#" data-page="upd">${IC('camera')}Ход на строежа</a>
  <a class="${page==='rada'?'on':''}" href="#" data-page="rada">${IC('sec')}Рада на проекта${(n=>n?`<small class="cnt">${n}</small>`:'')(IQ.filter(x=>x.status==='new'&&x.source==='rada').length)}</a>
+ <a class="${page==='stat'?'on':''}" href="#" data-page="stat">${IC('stat')}Анализи</a>
  <a class="${page==='res'?'on':''}" href="#" data-page="res">${IC('key')}Резервации${(n=>n?`<small class="cnt">${n}</small>`:'')(R.filter(r=>r.status==='active').length)}</a>
  <button class="ln" data-act="newproj">${IC('plus')}Нов проект</button>
  <div class="grp">Скоро</div>
@@ -397,7 +401,7 @@ function histBox(u){const h=R.filter(r=>r.unit_id===u.id&&r.status!=='active').s
 const bname=id=>T((PS.partners.find(x=>x.broker_id===id)||{}).name||'брокер');
 const RST={active:['Активна','reserved'],expired:['Изтекла','hidden'],released:['Освободена','free'],converted:['Договор','contract']};
 
-function renderMain(){const p=proj();if(p&&page==='res')return renderRes();if(p&&page==='brk')return renderBrk();if(p&&page==='pub')return renderPub();if(p&&page==='deal')return renderDeal();if(p&&page==='com')return renderCom();if(p&&page==='price')return renderPrice();if(p&&page==='rada')return renderRada();if(p&&page==='upd')return renderUpd();
+function renderMain(){const p=proj();if(p&&page==='res')return renderRes();if(p&&page==='brk')return renderBrk();if(p&&page==='pub')return renderPub();if(p&&page==='deal')return renderDeal();if(p&&page==='com')return renderCom();if(p&&page==='price')return renderPrice();if(p&&page==='rada')return renderRada();if(p&&page==='upd')return renderUpd();if(p&&page==='stat')return renderStat();
  if(!p){$('main').innerHTML=`<div class="hero-empty"><span class="tag l">Огледко Build</span><h2>${esc(T('Шахматката на вашия проект на един екран'))}</h2>
   <p class="mute">${esc(T('Създайте проект, добавете блоковете и обектите (ръчно или от Excel) и виждайте свободните, резервираните и продадените обекти в реално време.'))}</p>
   <div class="steps3"><div><b>1</b>${esc(T('Проект: име, град, етап на строежа, разсрочване'))}</div><div><b>2</b>${esc(T('Блокове: етажи и входове, обектите се създават сами'))}</div><div><b>3</b>${esc(T('Цени и статуси: ръчно или импорт от Excel'))}</div></div>
@@ -472,6 +476,67 @@ function renderPub(){const p=proj();const url=location.origin+'/novo/'+(p.slug||
 
 // ---------- Ход на строежа (047_build_updates.sql) ----------
 let UPH=[];OGF.bind(()=>UP||[]);
+// ---------- analytics (step 11): frontend only, from data already in the cabinet ----------
+const mkey=d=>String(d).slice(0,7);
+const mlabel=k=>new Date(k+'-15T12:00:00').toLocaleDateString(LOC,{month:'short'});
+const mlong=k=>new Date(k+'-15T12:00:00').toLocaleDateString(LOC,{month:'long',year:'numeric'});
+function months(from,n){const out=[];const d=new Date(from+'T12:00:00');d.setDate(1);for(let i=0;i<n;i++){out.push(d.toISOString().slice(0,7));d.setMonth(d.getMonth()+1)}return out}
+const STPER={'3m':[3,'3 месеца'],'6m':[6,'6 месеца'],'12m':[12,'12 месеца'],all:[0,'Всичко']};
+function bars(rows,o){const mx=Math.max(1,...rows.map(r=>r.v));const top=rows.reduce((a,r,i)=>r.v>rows[a].v?i:a,0);
+ return `<div class="stch${o.cls?' '+o.cls:''}" role="img" aria-label="${esc(o.aria||'')}">${rows.map((r,i)=>`<div class="c${r.cls?' '+r.cls:''}" tabindex="0" data-tip="${esc(r.tip)}"><span class="v">${r.v&&(i===top||r.show)?esc(o.fmt(r.v)):''}</span><i style="height:${r.v?Math.max(3,Math.round(r.v/mx*100)):0}%"></i><span class="l">${esc(r.l)}</span></div>`).join('')}</div>`}
+function renderStat(){const p=proj();if(RA===null){RA=R.slice();API.resAll(cur).then(x=>{RA=x||[];if(page==='stat')renderMain()}).catch(()=>{})}
+ const t=today(),per=STPER[STP][0];const from=per?addD(t,-Math.round(per*30.44)):'0000-01-01';
+ const ds=DL.filter(d=>d.stage!=='cancelled');const dsP=ds.filter(d=>(d.prelim_on||'')>=from);
+ const area=d=>+(unitById(d.unit_id)||{}).area||0;const aP=dsP.reduce((a,d)=>a+area(d),0),sP=dsP.reduce((a,d)=>a+ +d.price,0);
+ const paidP=PY.filter(x=>x.paid_on&&x.paid_on>=from&&ds.some(d=>d.id===x.deal_id)).reduce((a,x)=>a+paidOf(x),0);
+ const sell=U.filter(u=>u.status!=='hidden');const left=sell.filter(u=>u.status==='free'||u.status==='reserved');const leftV=left.reduce((a,u)=>a+(+u.price||0),0);
+ const first=ds.reduce((a,d)=>d.prelim_on&&d.prelim_on<a?d.prelim_on:a,t);const span=per||Math.max(1,(new Date(t)-new Date(first))/(30.44*864e5));
+ const pace=dsP.length/span;const eta=pace>0?Math.ceil(left.length/pace):null;
+ // 1. pace by month (last 12 or the period)
+ const nM=per?Math.max(per,6):Math.min(36,Math.max(6,Math.ceil(span)+1));const ML=months(addD(t,-Math.round((nM-1)*30.44)),nM);
+ const byM=Object.fromEntries(ML.map(k=>[k,{n:0,s:0}]));for(const d of ds){const k=mkey(d.prelim_on||'');if(byM[k]){byM[k].n++;byM[k].s+= +d.price}}
+ const paceH=bars(ML.map(k=>({v:byM[k].n,l:mlabel(k),tip:`${mlong(k)} · ${byM[k].n} ${T(byM[k].n===1?'сделка':'сделки')} · ${eur(byM[k].s)}`})),{fmt:v=>String(v),aria:T('Сделки по месеци')});
+ // 2. money ahead
+ const FM=months(t,12);const ahead=Object.fromEntries(FM.map(k=>[k,{v:0,n:0}]));let late={v:0,n:0},later={v:0,n:0},nodate={v:0,n:0};
+ for(const d of ds)for(const x of paysOf(d.id)){const st=payState(x,d);if(st==='paid')continue;const rest=x.amount-paidOf(x);if(rest<=0)continue;
+  if(st==='late'){late.v+=rest;late.n++;continue}const due=payDue(x,d);if(!due){nodate.v+=rest;nodate.n++;continue}const k=mkey(due<t?t:due);if(ahead[k]){ahead[k].v+=rest;ahead[k].n++}else{later.v+=rest;later.n++}}
+ const aheadRows=[...(late.v?[{v:late.v,l:'!',cls:'late',show:true,tip:`${T('Просрочено')} · ${late.n} ${T('плащания')} · ${eur(late.v)}`}]:[]),...FM.map(k=>({v:ahead[k].v,l:mlabel(k),tip:`${mlong(k)} · ${ahead[k].n} ${T('плащания')} · ${eur(ahead[k].v)}`}))];
+ const a12=FM.reduce((a,k)=>a+ahead[k].v,0);const a3=FM.slice(0,3).reduce((a,k)=>a+ahead[k].v,0);
+ // 3. what sells: by kind and by segment
+ const rowK=KINDS.map(k=>{const us=sell.filter(u=>u.kind===k[0]);if(!us.length)return null;const so=us.filter(u=>u.status==='contract'||u.status==='sold');const fr=us.filter(u=>u.status==='free');
+  const dk=ds.filter(d=>(unitById(d.unit_id)||{}).kind===k[0]);const ar=dk.reduce((a,d)=>a+area(d),0),pr=dk.reduce((a,d)=>a+ +d.price,0);
+  return {k,n:us.length,so:so.length,re:us.filter(u=>u.status==='reserved').length,fr:fr.length,pct:Math.round(so.length/us.length*100),m2:ar?pr/ar:null,from:fr.length?Math.min(...fr.map(u=>+u.price||Infinity)):null}}).filter(Boolean);
+ const seg=(name,f)=>{const us=sell.filter(f);if(!us.length)return null;const so=us.filter(u=>u.status==='contract'||u.status==='sold').length;return {name,n:us.length,so,pct:Math.round(so/us.length*100)}};
+ const maxF=Math.max(1,...sell.map(u=>u.floor||1));
+ const SG=[seg('С гледка към морето',u=>u.sea_view),seg('Без гледка към морето',u=>!u.sea_view),seg('Етаж 1–2',u=>u.floor<=2),seg('Етаж 3–5',u=>u.floor>=3&&u.floor<=5),maxF>5?seg('Етаж 6 и нагоре',u=>u.floor>=6):null,...B.length>1?B.map(b=>seg(b.name,u=>u.building_id===b.id)):[]].filter(Boolean);
+ // 4. brokers
+ const brs={};const add=(id)=>brs[id]=brs[id]||{id,leads:0,res:0,deals:0,sum:0,com:0};
+ for(const l of PS.leads||[])if((l.created_at||'').slice(0,10)>=from&&l.status!=='rejected')add(l.broker_id).leads++;
+ for(const r of RA||[])if(r.broker_id&&(r.created_at||'').slice(0,10)>=from)add(r.broker_id).res++;
+ for(const d of dsP){const b=add(d.broker_id||'team');b.deals++;b.sum+= +d.price}
+ for(const c of CM)if(c.status!=='cancelled'&&dsP.some(d=>d.id===c.deal_id))add(c.broker_id).com+= +c.amount;
+ const BRS=Object.values(brs).sort((a,b)=>b.sum-a.sum||b.leads-a.leads);const brSum=BRS.reduce((a,b)=>a+b.sum,0)||1;
+ // 5. funnel
+ const iqP=IQ.filter(x=>(x.created_at||'').slice(0,10)>=from).length;const ldP=(PS.leads||[]).filter(l=>(l.created_at||'').slice(0,10)>=from&&l.status!=='rejected').length;
+ const raP=(RA||[]).filter(r=>(r.created_at||'').slice(0,10)>=from);const rc=k=>raP.filter(r=>r.status===k).length;
+ const FN=[['Запитвания от портала и Рада',iqP],['Клиенти от брокери',ldP],['Резервации',raP.length],['Сделки',dsP.length]];const fMax=Math.max(1,...FN.map(f=>f[1]));
+ const closed=rc('converted')+rc('expired')+rc('released');
+ $('main').innerHTML=`<div class="sttb"><h2 class="hh" style="margin:0">${esc(T('Анализи'))}</h2><div class="seg">${Object.entries(STPER).map(([k,v])=>`<button data-stp="${k}" class="${STP===k?'on':''}">${esc(T(v[1]))}</button>`).join('')}</div></div>
+ <div class="kpis"><div class="kpi m" style="--c:var(--info);cursor:default"><b>${dsP.length}</b><span>${esc(T('Продадени за периода'))} · ${eur(sP)}</span></div>
+  <div class="kpi m" style="--c:var(--ink);cursor:default"><b>${aP?eur(sP/aP):'—'}</b><span>${esc(T('Средна цена на'))} ${M2}</span></div>
+  <div class="kpi m" style="--c:var(--ok);cursor:default"><b>${eur(paidP)}</b><span>${esc(T('Получени плащания'))}</span></div>
+  <div class="kpi m" style="--c:var(--warn);cursor:default"><b>${left.length}</b><span>${esc(T('Остават за продажба'))} · ${eur(leftV)}</span></div>
+  <div class="kpi m" style="--c:var(--brand);cursor:default"><b>${num(pace,1)}</b><span>${esc(T('сделки на месец'))}${eta!=null?' · '+esc(T('всичко за'))+' ~'+eta+' '+esc(T('мес.')):''}</span></div></div>
+ <div class="stg2"><div class="card stc"><h3>${esc(T('Темп на продажбите'))}</h3><p class="s">${esc(T('Сделки по месеци, по датата на предварителния договор'))}</p>${paceH}</div>
+  <div class="card stc"><h3>${esc(T('Пари по график напред'))}</h3><p class="s">${esc(T('Неплатени вноски по месеци, по датите на актовете и договорите'))}</p>${bars(aheadRows,{fmt:v=>eur(v),aria:T('Пари по график напред'),cls:'money'})}
+   <div class="stsum"><span>${esc(T('Следващите 3 месеца'))} <b>${eur(a3)}</b></span><span>${esc(T('12 месеца'))} <b>${eur(a12)}</b></span>${later.v?`<span>${esc(T('по-късно'))} <b>${eur(later.v)}</b></span>`:''}${nodate.v?`<span>${esc(T('без дата'))} <b>${eur(nodate.v)}</b></span>`:''}${late.v?`<span class="lt">${esc(T('просрочено'))} <b>${eur(late.v)}</b></span>`:''}</div></div></div>
+ <div class="stg2"><div class="wide"><div class="card stc" style="padding:0;overflow:hidden"><h3 style="padding:16px 16px 0">${esc(T('Какво се продава'))}</h3><div style="overflow-x:auto"><table class="tbl"><tr><th>${esc(T('Тип'))}</th><th class="n">${esc(T('Общо'))}</th><th style="min-width:140px">${esc(T('Продадени'))}</th><th class="n">${esc(T('Резерв.'))}</th><th class="n">${esc(T('Свободни'))}</th><th class="n">${esc(T('Сделки, €/'))}${M2}</th></tr>
+  ${rowK.map(x=>`<tr><td><b>${esc(T(x.k[1]))}</b></td><td class="n">${x.n}</td><td><div class="pbar"><i style="width:${x.pct}%"></i></div><div class="s">${x.so} · ${x.pct}%</div></td><td class="n">${x.re||'—'}</td><td class="n">${x.fr||'—'}${x.from&&isFinite(x.from)?`<div class="s">${esc(T('от'))} ${eur(x.from)}</div>`:''}</td><td class="n">${x.m2?eur(x.m2):'—'}</td></tr>`).join('')}</table></div></div></div>
+  <div class="card stc"><h3>${esc(T('Кое върви по-бързо'))}</h3><p class="s">${esc(T('Дял на продадените и обектите с договор'))}</p><div class="sgl">${SG.map(x=>`<div><span>${esc(T(x.name))}</span><div class="pbar"><i style="width:${x.pct}%"></i></div><b>${x.pct}%</b><small>${x.so}/${x.n}</small></div>`).join('')}</div></div>
+  <div class="card stc"><h3>${esc(T('От запитване до сделка'))}</h3><p class="s">${esc(T('За избрания период'))}</p><div class="fnl">${FN.map(f=>`<div><span>${esc(T(f[0]))}</span><i style="width:${Math.max(2,Math.round(f[1]/fMax*100))}%"></i><b>${f[1]}</b></div>`).join('')}</div>
+   ${closed?`<div class="stsum" style="margin-top:12px"><span>${esc(T('Резервации → сделка'))} <b>${Math.round(rc('converted')/closed*100)}%</b></span><span>${esc(T('изтекли'))} <b>${Math.round(rc('expired')/closed*100)}%</b></span><span>${esc(T('освободени'))} <b>${Math.round(rc('released')/closed*100)}%</b></span></div>`:''}</div>
+ <div class="wide"><div class="card stc" style="padding:0;overflow:hidden"><h3 style="padding:16px 16px 0">${esc(T('Брокери и собствени продажби'))}</h3><p class="s" style="padding:0 16px">${esc(T('За избрания период'))}</p>${BRS.length?`<div style="overflow-x:auto"><table class="tbl"><tr><th>${esc(T('Брокер'))}</th><th class="n">${esc(T('Клиенти'))}</th><th class="n">${esc(T('Резерв.'))}</th><th class="n">${esc(T('Сделки'))}</th><th style="min-width:140px">${esc(T('Сума'))}</th><th class="n">${esc(T('Комисиона'))}</th></tr>
+  ${BRS.map(b=>{const pt=PS.partners.find(x=>x.broker_id===b.id)||{};return `<tr><td><b>${esc(b.id==='team'?T('Собствен отдел продажби'):bname(b.id))}</b>${pt.agency?`<div class="s">${esc(pt.agency)}</div>`:''}</td><td class="n">${b.id==='team'?'—':b.leads}</td><td class="n">${b.id==='team'?'—':b.res}</td><td class="n"><b>${b.deals}</b>${b.leads&&b.id!=='team'&&b.deals<=b.leads?`<div class="s">${Math.round(b.deals/b.leads*100)}% ${esc(T('от клиентите'))}</div>`:''}</td><td><div class="pbar"><i style="width:${Math.round(b.sum/brSum*100)}%;background:var(--info)"></i></div><div class="s">${eur(b.sum)} · ${Math.round(b.sum/brSum*100)}%</div></td><td class="n">${b.com?eur(b.com):'—'}</td></tr>`}).join('')}</table></div>`:`<p class="s" style="padding:0 16px 16px">${esc(T('Няма сделки за периода.'))}</p>`}</div></div></div>`}
 function renderUpd(){const p=proj();if(UP===null){UP=[];API.updates(cur).then(x=>{UP=x||[];if(page==='upd')renderMain()}).catch(err=>toast(errMsg(err)))}
  const last=UP[0];const days=last?Math.floor((Date.now()-new Date(last.happened_on))/864e5):null;
  $('main').innerHTML=`<div class="hhr"><h3 class="hh" style="margin-top:0">${esc(T('Ход на строежа'))}</h3><button class="btn p sm" data-updnew>${IC('plus')}${esc(T('Нова публикация'))}</button></div>
@@ -967,6 +1032,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   if(k==='pricecsv')return priceCSV();if(k==='priceprint')return pricePrint();
   if(k==='newunit')return unitDlg();if(k==='editunit')return unitDlg(unitById(sel));if(k==='import')return importDlg();if(k==='profile')return profileDlg();
   if(k==='delunit'){const u=unitById(sel);if(!u||!confirm(T('Да изтрием ли обект')+' '+u.num+'?'))return;try{await API.delUnit(u.id);sel=null;await loadProject();render();toast('Обектът е изтрит')}catch(err){toast(errMsg(err))}return}}
+ const sp=t.closest('[data-stp]');if(sp){STP=sp.dataset.stp;renderMain();return}
  const pg=t.closest('[data-page]');if(pg){e.preventDefault();page=pg.dataset.page;render();scrollTo(0,0);return}
  if(t.closest('[data-updnew]')){updDlg();return}
  const ue=t.closest('[data-updedit]');if(ue){const u=(UP||[]).find(x=>x.id===ue.dataset.updedit);if(u)updDlg({...u,photos:[...(u.photos||[])]});return}
