@@ -9,12 +9,13 @@
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
 <link rel="stylesheet" href="/assets/owner.css?v=3">
 <link rel="stylesheet" href="/assets/og-stitch.css">
-<link rel="stylesheet" href="/assets/build.css?v=11">
+<link rel="stylesheet" href="/assets/build.css?v=13">
 <meta name="theme-color" content="#c8102e">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <script src="/assets/i18n.js?v=55"></script>
-<script src="/assets/i18n-build.js?v=8"></script>
+<script src="/assets/i18n-build.js?v=10"></script>
 <script src="/assets/promo.js?v=1"></script>
+<script src="/assets/feed-build.js?v=1"></script>
 <script src="/assets/og-icons.js"></script>
 <style>
 .nv{max-width:1320px;margin:0 auto;padding:0 20px 60px}
@@ -71,6 +72,7 @@ const SBAPI={
  async projects(){const {data,error}=await sb.rpc('dev_broker_projects');if(error)throw error;return data||[]},
  async join(pid,code){const {data,error}=await sb.rpc('dev_broker_join',{p_project:pid||null,p_code:code||null});if(error)throw error;return data},
  async board(pid){const {data,error}=await sb.rpc('dev_broker_board',{p_project:pid});if(error)throw error;return data},
+ async updates(pid){const {data,error}=await sb.rpc('dev_broker_updates',{p_project:pid});if(error)throw error;return data},
  async fix(pid,a){const {data,error}=await sb.rpc('dev_broker_fix',{p_project:pid,p_name:a.name,p_phone:a.phone,p_email:a.email,p_note:a.note});if(error)throw error;return data},
  async reserve(uid,lid){const {data,error}=await sb.rpc('dev_broker_reserve',{p_unit:uid,p_lead:lid});if(error)throw error;return data},
  async release(id){const {error}=await sb.rpc('dev_broker_release',{p_id:id});if(error)throw error},
@@ -106,6 +108,7 @@ const DMAPI={
 DMAPI.coms=async()=>[{id:'c1',project:'ЖК «Морска звезда»',company:'Морска Строй ООД',unit:'А-3.3',kind:'2',buyer:'Thomas Weber',price:150000,pct:3,bonus:500,amount:5000,status:'accrued',due:true,paid_pct:50,rule:'first',deal_on:'2026-06-28'},
  {id:'c2',project:'ЖК «Морска звезда»',company:'Морска Строй ООД',unit:'А-7.1',kind:'st',buyer:'James Miller',price:92000,pct:3,bonus:500,amount:3260,status:'accrued',due:false,paid_pct:0,rule:'first',deal_on:'2026-12-01'},
  {id:'c3',project:'ЖК «Морска звезда»',company:'Морска Строй ООД',unit:'Б-4.3',kind:'2',buyer:'Jan de Vries',price:152000,pct:3,bonus:500,amount:5060,status:'paid',due:false,paid_pct:70,paid_on:'2026-10-20',rule:'first',deal_on:'2026-05-06'}];
+DMAPI.updates=async pid=>{const B=D.B[pid].map(b=>({...b}));return {buildings:B,updates:OGF.demo(B).filter(u=>u.audience!=='buyers')}};
 const API=DEMO?DMAPI:SBAPI;
 
 // ---------- state ----------
@@ -116,8 +119,9 @@ const fixed=()=>BD?BD.leads.filter(l=>l.status==='fixed'&&new Date(l.fixed_until
 const match=u=>(!F.kinds.size||F.kinds.has(u.kind))&&(!F.sea||u.sea_view)&&(!F.max||(u.price!=null&&u.price<=+F.max))&&(!F.onlyFree||u.status==='free');
 
 async function openList(){cur=null;BD=null;LIST=await API.projects();try{COMS=await API.coms()}catch(_){COMS=[]}render();history.replaceState(null,'',location.pathname+(DEMO?'?demo':''))}
-async function openProject(id){cur=id;sel=null;BD=await API.board(id);if(!BD.buildings.find(b=>b.id===bsel))bsel=BD.buildings[0]?.id;render();scrollTo(0,0);history.replaceState(null,'',location.pathname+'?p='+id+(DEMO?'&demo':''))}
-async function reload(){BD=await API.board(cur);render()}
+let fdAll=false;OGF.bind(()=>BD&&BD.feed&&BD.feed.updates||[]);
+async function openProject(id){cur=id;sel=null;fdAll=false;BD=await API.board(id);if(!BD.buildings.find(b=>b.id===bsel))bsel=BD.buildings[0]?.id;render();API.updates(id).then(r=>{if(BD&&cur===id){BD.feed=r;if((r.updates||[]).length)render()}}).catch(err=>console.error(err));scrollTo(0,0);history.replaceState(null,'',location.pathname+'?p='+id+(DEMO?'&demo':''))}
+async function reload(){const fd=BD&&BD.feed;BD=await API.board(cur);BD.feed=fd;render()}
 
 function render(){$('demo').innerHTML=DEMO?`<div class="demo" style="margin:0 -20px;border-radius:0">${esc(T('Демо: примерни данни, нищо не се записва.'))}</div>`:'';
  $('view').innerHTML=cur&&BD?boardView():listView()}
@@ -151,7 +155,8 @@ function boardView(){const p=BD.project,us=BD.units;const b=BD.buildings.find(x=
   <button class="chip${!F.kinds.size?' on':''}" data-k="">${esc(T('Всички'))}</button>${KINDS.filter(k=>kindsHere.includes(k[0])).map(k=>`<button class="chip${F.kinds.has(k[0])?' on':''}" data-k="${k[0]}">${esc(T(k[1]))}</button>`).join('')}
   ${us.some(u=>u.sea_view)?`<button class="chip${F.sea?' on':''}" data-sea>${esc(T('Изглед към морето'))}</button>`:''}<button class="chip${F.onlyFree?' on':''}" data-free>${esc(T('Само свободни'))}</button>
   <input class="mx" id="fmax" inputmode="numeric" placeholder="${esc(T('до €'))}" value="${esc(F.max)}"><div style="flex:1"></div><button class="btn p sm" data-fixnew>${IC('plus')}${esc(T('Фиксирай клиент'))}</button></div>
- <div class="chwrap"><div>${b?chessHtml(b):''}</div>${side()}</div>`}
+ <div class="chwrap"><div>${b?chessHtml(b):''}</div>${side()}</div>
+ ${BD.feed&&(BD.feed.updates||[]).length?`<h3 class="hh">${esc(T('Ход на строежа'))}</h3><div class="card">${OGF.html({buildings:BD.feed.buildings,updates:BD.feed.updates,limit:3,all:fdAll,audience:true})}</div>`:''}`}
 
 function chessHtml(b){const us=BD.units.filter(u=>u.building_id===b.id);const E=Math.max(b.entrances,...us.map(u=>u.entrance));
  const floors=new Set(us.map(u=>u.floor));for(let f=1;f<=b.floors;f++)floors.add(f);const FL=[...floors].sort((a,b)=>b-a);
@@ -198,6 +203,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   if(part==='pending'){toast('Строителят още не е одобрил заявката');return}
   try{if(!part){const r=await API.join(id);if(r.status!=='approved'){toast('Заявката е изпратена. Строителят ще я одобри.');LIST=await API.projects();render();return}}await openProject(id)}catch(err){toast(errMsg(err))}return}
  if(t.closest('[data-list]')){openList();return}
+ if(t.closest('[data-obfmore]')){fdAll=true;render();return}
  if(t.closest('[data-fixnew]')){e.preventDefault();fixDlg();return}
  const rl=t.closest('[data-rel]');if(rl){if(!confirm(T('Да освободим ли апартамента?')))return;try{await API.release(rl.dataset.rel);await reload();toast('Обектът е свободен')}catch(err){toast(errMsg(err))}return}
  const u=t.closest('[data-u]');if(u&&!u.classList.contains('empty')){sel=u.dataset.u;render();if(innerWidth<=1100)document.querySelector('.side')?.scrollIntoView({behavior:'smooth'});return}

@@ -7,6 +7,7 @@
 //   lead {slug, v, chat, name, contact, channel, lang} — the visitor leaves a contact from the chat
 //   test {project, msgs, lang, rada?}             — the owner tries Рада in the cabinet (Authorization: Bearer <user JWT>)
 //   demo {ctx, msgs, lang, v, unit}               — the ?demo pages send sample data; nothing is saved
+//   tr   {title, body}                            — the owner translates a construction update BG → RU/EN (Bearer JWT)
 import { createClient } from "npm:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk";
 
@@ -49,7 +50,7 @@ const FEAT: Record<string, string> = { pool: "pool", parking: "parking", garage:
 const eur = (n: unknown) => n == null || n === "" ? "on request" : "€" + Math.round(Number(n)).toLocaleString("en-US").replace(/,/g, " ");
 const COSTS = `PURCHASE COSTS AND RULES IN BULGARIA (general guide, not legal advice): foreigners (EU and non-EU) can buy apartments in their own name. On top of the price the buyer pays local transfer tax ~2–3% (often ~2,5%), notary and registration ~1% (min a few hundred €), translation/power of attorney ~€300 — roughly +3,5–4,5%. A sworn translator is needed at the notary if the buyer does not speak Bulgarian; the deal can be done by power of attorney without coming. New builds: preliminary contract, then payments by construction stage (Act 14 / 15 / 16), the notary deed usually after Act 16. Complexes usually have a yearly maintenance fee per m². Owning property alone does not give residence — suggest a lawyer.`;
 
-type Ctx = { project: any; promos: any[]; buildings: any[]; units: any[] };
+type Ctx = { project: any; promos: any[]; buildings: any[]; units: any[]; updates?: any[] };
 type Rada = { notes?: string | null; faq?: any[]; greeting?: string | null };
 
 function promoText(p: any) {
@@ -73,7 +74,7 @@ Construction: ${STAGE[p.stage] ?? p.stage}. Dates (done or planned): Act 14 ${p.
 Payment plan: ${p.pay_plan ? `${p.pay_plan} (% of the price paid at contract / at the next acts)` : "ask the developer"}.
 Features: ${(p.features ?? []).map((f: string) => FEAT[f] ?? f).join(", ") || "—"}.
 About: ${s(about, 1500)}
-PROMOTIONS NOW: ${(x.promos ?? []).length ? (x.promos ?? []).map(promoText).join("; ") : "none"}. Promotions do not stack; the unit list already shows the price after the promotion.
+${(x.buildings ?? []).some((b: any) => b.progress) ? `Block readiness: ${(x.buildings ?? []).map((b: any) => `${s(b.name, 40)} ${Number(b.progress) || 0}%`).join(", ")}.\n` : ""}${(x.updates ?? []).length ? `LATEST CONSTRUCTION UPDATES (newest first):\n${(x.updates ?? []).slice(0, 3).map((u: any) => `${s(u.on, 10)}${u.building_id && bn[u.building_id] ? ` ${bn[u.building_id]}` : ""}: ${s(u.title, 140)}${u.progress != null ? ` (${u.progress}% ready)` : ""}${u.body ? ` — ${s(u.body, 300)}` : ""}`).join("\n")}\n` : ""}PROMOTIONS NOW: ${(x.promos ?? []).length ? (x.promos ?? []).map(promoText).join("; ") : "none"}. Promotions do not stack; the unit list already shows the price after the promotion.
 AVAILABLE UNITS (${free.length}${(x.units ?? []).length > free.length ? ` of ${(x.units ?? []).length}` : ""}; number | type | area | floor, block | orientation | price in EUR incl. VAT):
 ${lines.join("\n") || "none available now"}
 ${r.notes ? `DEVELOPER NOTES (trust these):\n${s(r.notes, 4000)}\n` : ""}${faq ? `DEVELOPER FAQ:\n${faq}\n` : ""}${unit ? `The visitor is now looking at unit ${unit.num}.\n` : ""}${COSTS}`;
@@ -187,6 +188,26 @@ Deno.serve(async (req) => {
       const r = b.rada && typeof b.rada === "object" ? { notes: s(b.rada.notes, 4000), faq: Array.isArray(b.rada.faq) ? b.rada.faq.slice(0, 30) : [] } : { notes: p.rada_notes, faq: p.rada_faq };
       return json(await answer(x, r, b.msgs, lang, b.unit, p.owner_id, "build_rada_test"));
     }
+    if (b.act === "tr") {
+      // owner translates a construction update (BG → RU/EN); Haiku, owner JWT
+      const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+      const { data: u } = await db.auth.getUser(jwt);
+      if (!u?.user) return json({ error: "auth" }, 401);
+      if (!allowed("tr:" + u.user.id, 60)) return json({ error: "busy" });
+      const title = s(b.title, 140), body = s(b.body, 3000);
+      if (!title && !body) return json({ error: "empty" });
+      const schema = { type: "object", additionalProperties: false, required: ["title_ru", "body_ru", "title_en", "body_en"], properties: {
+        title_ru: { type: "string" }, body_ru: { type: "string" }, title_en: { type: "string" }, body_en: { type: "string" } } };
+      const model = Deno.env.get("ANTHROPIC_MODEL_TRANSLATE") ?? "claude-haiku-5-5";
+      const res: any = await ai.beta.messages.create({ model, max_tokens: 3000, ...fb(model),
+        output_config: { format: { type: "json_schema", schema } },
+        system: "Translate a construction progress update of a new-build project in Bulgaria into Russian and English for foreign buyers. Keep numbers, dates, names, «Акт 14/15/16» as Act 14/15/16 in English and «Акт 14/15/16» in Russian. Natural, short, no additions. Empty input field → empty output field.",
+        messages: [{ role: "user", content: JSON.stringify({ title, body }) }] } as any);
+      await logUsage(u.user.id, "build_tr", res);
+      try { const o = JSON.parse(res.content.filter((c: any) => c.type === "text").map((c: any) => c.text).join(""));
+        return json({ title_ru: s(o.title_ru, 140), body_ru: s(o.body_ru, 3000), title_en: s(o.title_en, 140), body_en: s(o.body_en, 3000) }); }
+      catch (_) { return json({ error: "bad output" }); }
+    }
     if (b.act === "demo") {
       if (!allowed("d:" + ip, 30) || (v && !allowed("dv:" + v, 30)) || !allowed("demo", 400)) return json({ error: "busy" });
       const c = b.ctx && typeof b.ctx === "object" ? b.ctx : {};
@@ -200,7 +221,8 @@ Deno.serve(async (req) => {
           act14_on: s(pr.act14_on, 10) || null, act15_on: s(pr.act15_on, 10) || null, act16_on: s(pr.act16_on, 10) || null, pay_plan: s(pr.pay_plan, 60), features: (Array.isArray(pr.features) ? pr.features : []).slice(0, 20).map((f: any) => s(f, 20)),
           about: s(pr.about, 1500), about_en: s(pr.about_en, 1500), about_ru: s(pr.about_ru, 1500) },
         promos: (Array.isArray(c.promos) ? c.promos : []).slice(0, 6).map((p: any) => ({ name: s(p.name, 80), name_en: s(p.name_en, 80), kind: s(p.kind, 8), value: Number(p.value) || 0, gift: s(p.gift, 120), ends_on: s(p.ends_on, 10) || null })),
-        buildings: (Array.isArray(c.buildings) ? c.buildings : []).slice(0, 20).map((x: any) => ({ id: s(x.id, 40), name: s(x.name, 40) })),
+        buildings: (Array.isArray(c.buildings) ? c.buildings : []).slice(0, 20).map((x: any) => ({ id: s(x.id, 40), name: s(x.name, 40), progress: Math.max(0, Math.min(100, Number(x.progress) || 0)) })),
+        updates: (Array.isArray(c.updates) ? c.updates : []).slice(0, 3).map((u: any) => ({ on: s(u.on ?? u.happened_on, 10), building_id: s(u.building_id, 40) || null, title: s(u.title, 140), body: s(u.body, 300), progress: u.progress == null ? null : Number(u.progress) })),
         units,
       };
       const r = c.rada && typeof c.rada === "object" ? { notes: s(c.rada.notes, 2000), faq: Array.isArray(c.rada.faq) ? c.rada.faq.slice(0, 10) : [] } : {};

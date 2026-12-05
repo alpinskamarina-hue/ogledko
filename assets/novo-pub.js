@@ -98,7 +98,7 @@
       const v = visitor(), lang = LANG;
       if (DEMO) {
         const c = x || {}; const p = c.project || {};
-        return await RADA.call({ act: 'demo', lang, v, unit, msgs, ctx: { project: p, promos: c.promos, buildings: c.buildings, units: (c.units || []).filter(u => u.status === 'free'), rada: DEMO_RADA } });
+        return await RADA.call({ act: 'demo', lang, v, unit, msgs, ctx: { project: p, promos: c.promos, buildings: (c.feed && c.feed.buildings) || c.buildings, updates: ((c.feed && c.feed.updates) || []).slice(0, 3), units: (c.units || []).filter(u => u.status === 'free'), rada: DEMO_RADA } });
       }
       if (x && x.preview) {
         const { data: s } = await sb.auth.getSession();
@@ -109,6 +109,16 @@
     async radaLead(x, a) {
       if (DEMO || (x && x.preview)) { await new Promise(r => setTimeout(r, 400)); return { ok: true }; }
       return await RADA.call({ act: 'lead', slug: x.project.slug, lang: LANG, v: visitor(), chat: a.chat, name: a.name, contact: a.contact, channel: a.channel });
+    },
+    // Ход на строежа (047_build_updates.sql)
+    async updates(x) {
+      if (DEMO) { const B = x.buildings.map(b => ({ ...b })); return { buildings: B, updates: OGF.demo(B).filter(u => u.audience === 'public') }; }
+      if (x.preview) {
+        const pid = x.project.id;
+        const [{ data: B }, { data: U }] = await Promise.all([sb.from('dev_buildings').select('id,name,progress,progress_at,sort').eq('project_id', pid).order('sort'), sb.from('dev_updates').select('*').eq('project_id', pid).eq('audience', 'public').order('happened_on', { ascending: false }).limit(30)]);
+        return { buildings: B || [], updates: U || [] };
+      }
+      return await rpc('dev_public_updates', { p_slug: x.project.slug, p_limit: 30 });
     },
     async inquiry(a) {
       if (DEMO || a.preview) { await new Promise(r => setTimeout(r, 400)); return true; }
