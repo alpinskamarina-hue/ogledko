@@ -292,7 +292,9 @@ window.OGAPP={public:true,pubKey:'og-helper-owner',
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}};
 </script>
 <link rel="stylesheet" href="/assets/og-stitch.css?v=1">
-<script src="/assets/helper.js?v=9"></script>
+<script src="/assets/rada-pub.js?v=1"></script>
+<script>OG_RADA_PUB('owner')</script>
+<script src="/assets/helper.js?v=10"></script>
 <script>OGH.mount()</script>
 <script>
 document.getElementById('lsel').outerHTML=OG_LANGSEL();
