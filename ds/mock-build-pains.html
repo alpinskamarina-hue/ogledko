@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Макет · Build · 8 болей в анимированных схемах</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<style>
+:root{color-scheme:light;--ok:#1f8a4c;--okb:#e3f4ea;--wa:#b7791f;--wab:#fdf1dc;--bl:#2a5bd7;--blb:#e6edfc}
+*{box-sizing:border-box}body{margin:0;background:var(--linen-100);font:16px/1.55 var(--font-text);color:var(--ink-900)}
+.w{max-width:1180px;margin:0 auto;padding:56px 28px}
+h2,h3{font-family:var(--font-display);margin:0}
+.eb{display:inline-block;font:800 12px var(--font-text);letter-spacing:.12em;text-transform:uppercase;color:var(--red-700);background:var(--red-100);border-radius:999px;padding:4px 12px}
+.sh h2{font-size:36px;line-height:1.15;margin:14px 0 10px;max-width:760px}.sh p{max-width:680px;color:var(--ink-700);margin:0 0 30px}
+.note{background:#fff;border:1px dashed var(--linen-400);border-radius:14px;padding:12px 16px;font-size:14px;color:var(--ink-700);margin-bottom:26px}
+.pains{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.pn{background:var(--linen-50,#fffdf9);border:1px solid var(--linen-300);border-radius:18px;padding:12px 12px 18px;position:relative;overflow:hidden}
+.pn h3{font-size:16px;line-height:1.25;margin:14px 8px 8px}.pn p{margin:0 8px;font-size:14.5px;color:var(--ink-700)}
+.pn q{display:block;margin:12px 8px 0;font:600 13.5px var(--font-text);color:var(--red-700);quotes:"«" "»"}
+/* scene frame */
+.sc{position:relative;height:164px;border-radius:13px;background:#fff;border:1px solid var(--linen-300);overflow:hidden;font-size:11px;line-height:1.25}
+.sc .ph{position:absolute;left:8px;top:8px;z-index:9;font:800 10px var(--font-text);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 8px;background:var(--red-100);color:var(--red-700);transition:.3s}
+.sc .ph:after{content:'Сейчас'}.sc.fx .ph{background:var(--okb);color:var(--ok)}.sc.fx .ph:after{content:'С Огледко Build'}
+.sc .stitch{position:absolute;left:0;right:0;top:50%;height:0;border-top:3px dashed var(--red-600);z-index:8;transform:scaleX(0);transform-origin:left;opacity:0}
+.sc.cut .stitch{animation:cut .55s ease-out forwards}
+@keyframes cut{0%{opacity:1;transform:scaleX(0)}70%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1)}}
+.pb,.fxv{position:absolute;inset:0;transition:opacity .45s,transform .45s}
+.fxv{opacity:0;transform:translateY(8px);pointer-events:none}.sc.fx .pb{opacity:0;transform:translateY(-6px)}.sc.fx .fxv{opacity:1;transform:none}
+.cap{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:700 11.5px var(--font-text);color:var(--ink-700)}
+.sc.fx .cap.g{color:var(--ok)}
+.tag{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 8px;font-weight:800;font-size:10.5px;white-space:nowrap}
+.t-r{background:var(--red-100);color:var(--red-700)}.t-g{background:var(--okb);color:var(--ok)}.t-y{background:var(--wab);color:var(--wa)}.t-b{background:var(--blb);color:var(--bl)}
+.av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 10px var(--font-text);color:#fff}
+/* 1 chess */
+.g3{display:grid;grid-template-columns:repeat(3,13px);gap:3px}.g3 i{width:13px;height:11px;border-radius:3px;background:var(--linen-300)}
+.g3 i.f{background:#cfe9da}.g3 i.r{background:#f6e0b8}.g3 i.s{background:#e3dccf}.g3 i.c{background:#d5e1fa}
+.s1 .mini{position:absolute;top:36px;display:flex;flex-direction:column;align-items:center;gap:5px;font-weight:700;color:var(--ink-700)}
+.s1 .m1{left:14px}.s1 .m2{left:50%;transform:translateX(-50%)}.s1 .m3{right:14px}
+.s1 .hot{animation:blink 1.2s infinite}.s1 .m1 .hot{background:#cfe9da}.s1 .m2 .hot{background:#e3dccf}.s1 .m3 .hot{background:#f6e0b8}
+.s1 .ne{position:absolute;top:58px;font:800 18px var(--font-display);color:var(--red-600);animation:pulse 1.2s infinite}.s1 .n1{left:31%}.s1 .n2{right:31%}
+.s1 .one{position:absolute;top:30px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
+.s1 .one .g3{grid-template-columns:repeat(5,15px)}.s1 .one .g3 i{width:15px;height:12px}
+.s1 .who{display:flex;gap:5px}
+@keyframes blink{50%{outline:2px solid var(--red-600);outline-offset:1px}}
+@keyframes pulse{50%{transform:scale(1.25)}}
+/* 2 double booking */
+.s2 .apt{position:absolute;left:50%;top:38px;transform:translateX(-50%);width:84px;height:62px;border-radius:12px;background:#cfe9da;border:2px solid #a8d5bb;display:grid;place-items:center;font:700 14px var(--font-display);color:#145c33}
+.s2 .pb .apt{animation:shake 3.6s infinite}
+.s2 .ta{position:absolute;top:58px;animation:inL 3.6s infinite}.s2 .tb{position:absolute;top:84px;animation:inR 3.6s infinite}
+.s2 .x2{position:absolute;left:50%;top:30px;transform:translateX(-50%);font:800 13px var(--font-display);color:#fff;background:var(--red-600);border-radius:8px;padding:2px 7px;opacity:0;animation:x2 3.6s infinite}
+@keyframes inL{0%{left:-90px}35%,100%{left:calc(50% - 92px)}}@keyframes inR{0%{right:-100px}45%,100%{right:calc(50% - 98px)}}
+@keyframes shake{0%,48%,62%,100%{transform:translateX(-50%)}52%{transform:translateX(calc(-50% - 4px))}56%{transform:translateX(calc(-50% + 4px))}}
+@keyframes x2{0%,48%{opacity:0;transform:translateX(-50%) scale(.6)}55%,100%{opacity:1;transform:translateX(-50%) scale(1)}}
+.s2 .fxv .apt{background:#f6e0b8;border-color:#e8c88f;color:#7a5512}
+.s2 .tm{position:absolute;left:50%;top:106px;transform:translateX(-50%)}
+.s2 .bnc{position:absolute;right:10px;top:40px;opacity:.85}
+/* 3 whose client */
+.s3 .av.b{background:var(--bl)}.s3 .av.o{background:var(--ink-700)}.s3 .av.c{background:var(--red-600);width:32px;height:32px}
+.s3 .p{position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:700;color:var(--ink-700)}
+.s3 .pl{left:16px;top:62px}.s3 .pr{right:16px;top:62px}.s3 .pc{left:50%;top:52px;transform:translateX(-50%)}
+.s3 svg{position:absolute;inset:0;width:100%;height:100%}
+.s3 .ln{stroke:var(--red-600);stroke-width:2;stroke-dasharray:5 5;fill:none;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-20}}
+.s3 .bub{position:absolute;top:32px;background:var(--red-600);color:#fff;font-weight:800;border-radius:9px;padding:2px 7px;opacity:0}
+.s3 .b1{left:12px;animation:say 2.4s infinite}.s3 .b2{right:12px;animation:say 2.4s 1.2s infinite}
+@keyframes say{0%,8%{opacity:0;transform:translateY(4px)}15%,45%{opacity:1;transform:none}55%,100%{opacity:0}}
+.s3 .fxv .ln{stroke:var(--ok);stroke-dasharray:none;animation:none;stroke-width:2.5}
+.s3 .fxv .ln.off{stroke:var(--linen-400);stroke-dasharray:3 4;stroke-width:1.5}
+.s3 .fix{position:absolute;left:50%;top:108px;transform:translateX(-50%)}
+/* 4 many brokers */
+.s4 .dots{position:absolute;left:14px;top:36px;display:grid;grid-template-columns:repeat(6,16px);gap:7px}
+.s4 .dots i{width:16px;height:16px;border-radius:5px;background:var(--linen-300)}
+.s4 .pb .dots i.win{animation:win 3.6s infinite}
+@keyframes win{0%,70%{background:var(--linen-300)}80%,100%{background:var(--ok)}}
+.s4 .env{position:absolute;right:30px;top:52px;width:26px;height:18px;border-radius:3px;background:#fff;border:1.5px solid var(--red-600);animation:fly 1.2s infinite}
+.s4 .env:before{content:'';position:absolute;left:3px;right:3px;top:2px;height:8px;border-bottom:1.5px solid var(--red-600);border-left:1.5px solid var(--red-600);transform:skewY(-20deg) rotate(-45deg) scale(.7)}
+.s4 .e2{animation-delay:.4s}.s4 .e3{animation-delay:.8s}
+@keyframes fly{0%{transform:translate(0,0);opacity:1}100%{transform:translate(-110px,-6px) scale(.5);opacity:0}}
+.s4 .cnt{position:absolute;right:10px;top:84px;text-align:right;font-weight:800;color:var(--red-700)}
+.s4 .rank{position:absolute;left:12px;right:12px;top:34px;display:flex;flex-direction:column;gap:5px}
+.s4 .row{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--ink-700)}.s4 .row span{width:78px;flex:none;white-space:nowrap;font-size:10.5px}
+.s4 .bar{height:9px;flex:none;border-radius:5px;background:var(--ok);transform-origin:left;transform:scaleX(0);transition:transform .8s .3s}
+.s4.fx .bar{transform:scaleX(1)}
+/* 5 commissions */
+.s5 .tb{position:absolute;left:10px;right:10px;top:32px;display:flex;flex-direction:column;gap:4px}
+.s5 .r{display:grid;grid-template-columns:36px 1fr auto;gap:6px;align-items:center;background:var(--linen-100);border-radius:6px;padding:3px 6px;font-weight:700}
+.s5 .r b{font-weight:800;text-align:right}
+.s5 .pb .err{animation:err 1.4s infinite;color:var(--red-600)}
+@keyframes err{50%{background:var(--red-100)}}
+.s5 .typ{overflow:hidden;white-space:nowrap;display:inline-block;max-width:0;animation:typ 3.6s steps(14) infinite;vertical-align:bottom}
+@keyframes typ{0%{max-width:0}60%,100%{max-width:120px}}
+.s5 .ask{position:absolute;right:10px;bottom:10px;background:var(--bl);color:#fff;font-weight:700;border-radius:10px 10px 2px 10px;padding:3px 8px;animation:say 3s .6s infinite;opacity:0}
+/* 6 acts */
+.s6 .tl{position:absolute;left:18px;right:18px;top:70px;height:3px;background:var(--linen-300);border-radius:2px}
+.s6 .nd{position:absolute;top:-8px;width:18px;height:18px;border-radius:50%;background:#fff;border:2.5px solid var(--linen-400)}
+.s6 .nd b{position:absolute;top:22px;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:800;color:var(--ink-700)}
+.s6 .n1{left:0}.s6 .n2{left:calc(50% - 9px)}.s6 .n3{right:0}
+.s6 .coin{position:absolute;top:-30px;width:16px;height:16px;border-radius:50%;background:#f2c14e;border:2px solid #d79d1c;font:800 9px/12px var(--font-text);text-align:center;color:#7a5512}
+.s6 .pb .c1{left:2px;animation:drop 3.6s infinite}.s6 .pb .c2{left:calc(50% - 6px);animation:fall 3.6s infinite}
+@keyframes drop{0%,15%{transform:translateY(-12px);opacity:0}30%,100%{transform:translateY(19px);opacity:1}}
+@keyframes fall{0%,40%{transform:translateY(-12px);opacity:0}55%{transform:translateY(19px);opacity:1}75%{transform:translateY(19px) rotate(0)}100%{transform:translateY(80px) rotate(80deg);opacity:0}}
+.s6 .bell{position:absolute;right:12px;top:36px;animation:ring 1s infinite}.s6 .q{position:absolute;left:calc(50% - 30px);top:34px}
+@keyframes ring{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}}
+.s6 .fxv .n1,.s6 .fxv .n2{border-color:var(--ok);background:var(--ok)}.s6 .fxv .prog{position:absolute;left:0;top:0;height:3px;width:50%;background:var(--ok);border-radius:2px}
+.s6 .fxv .rem{position:absolute;left:50%;top:26px;transform:translateX(-50%)}
+/* 7 night */
+.s7{background:#1b1d2e;border-color:#1b1d2e}.s7 .ph{background:#3a1f2a;color:#ffb3c0}
+.s7 .moon{position:absolute;right:14px;top:10px;width:22px;height:22px;border-radius:50%;box-shadow:-6px 4px 0 0 #f3e7b3}
+.s7 .clk{position:absolute;right:44px;top:13px;font:700 13px var(--font-display);color:#f3e7b3}
+.s7 .msg{position:absolute;left:12px;background:#2f3350;color:#e8e9f5;border-radius:10px 10px 10px 2px;padding:3px 8px;font-weight:600;opacity:0}
+.s7 .pb .m1{top:40px;animation:pop 3.6s infinite}.s7 .pb .m2{top:66px;animation:pop 3.6s .5s infinite}.s7 .pb .m3{top:92px;animation:pop 3.6s 1s infinite}
+@keyframes pop{0%{opacity:0;transform:translateY(6px)}12%,60%{opacity:1;transform:none}85%,100%{opacity:0;transform:translateX(150px)}}
+.s7 .unr{position:absolute;right:14px;top:58px;background:var(--red-600);color:#fff;font:800 12px var(--font-text);border-radius:999px;padding:2px 8px}
+.s7 .comp{position:absolute;right:10px;bottom:10px;color:#9aa0c2;font-weight:700}
+.s7 .fxv .msg{opacity:1}.s7 .fxv .m1{top:40px}.s7 .fxv .ans{position:absolute;right:12px;top:70px;max-width:72%;background:var(--red-600);color:#fff;border-radius:10px 10px 2px 10px;padding:4px 8px;font-weight:600}
+.s7 .cap{color:#c9cbe0}.s7.fx .cap.g{color:#8fe0b1}
+/* 8 off-plan */
+.s8 .bld{position:absolute;left:24px;bottom:16px;width:62px;display:flex;flex-direction:column-reverse;gap:3px}
+.s8 .bld i{height:14px;border-radius:2px;background:var(--linen-300);transform-origin:bottom}
+.s8 .pb .bld i:nth-child(n+4){animation:grow 3.6s infinite}.s8 .pb .bld i:nth-child(5){animation-delay:.3s}
+@keyframes grow{0%,20%{transform:scaleY(0)}45%,100%{transform:scaleY(1)}}
+.s8 .ph2{position:absolute;right:20px;top:66px;width:40px;height:62px;border-radius:9px;border:2.5px solid var(--ink-700);display:grid;place-items:center;animation:ring .7s infinite}
+.s8 .ph2:after{content:'';width:10px;height:10px;border-radius:50%;background:var(--red-600)}
+.s8 .calls{position:absolute;left:100px;top:110px;font-weight:800;color:var(--red-700)}
+.s8 .q8{position:absolute;left:96px;top:36px;background:var(--blb);color:var(--bl);border-radius:10px 10px 10px 2px;padding:3px 8px;font-weight:700;animation:say 2.4s infinite;opacity:0}
+.s8 .fxv .bld i{background:#cfd9c7}.s8 .fxv .bld i:nth-child(5){background:var(--ok)}
+.s8 .feed{position:absolute;left:98px;right:10px;top:38px;background:var(--linen-100);border-radius:10px;padding:6px 8px}
+.s8 .feed b{display:block;font-size:11.5px}.s8 .feed .ph3{display:flex;gap:4px;margin-top:5px}.s8 .feed .ph3 i{flex:1;height:22px;border-radius:4px;background:linear-gradient(135deg,#d8cfbf,#b9ad97)}
+@media (max-width:1000px){.pains{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:620px){.pains{grid-template-columns:1fr}.w{padding:36px 16px}.sh h2{font-size:27px}.sc{height:170px}}
+@media (prefers-reduced-motion:reduce){.sc *{animation:none!important}}
+</style>
+<body>
+<div class="w">
+ <div class="note"><b>Макет для согласования.</b> Каждая карточка сама проигрывает мини-сцену: сначала проблема «Сейчас» (≈5 с), потом красный стежок «перечёркивает» её и показывается, как это решает Огледко Build (≈4 с), и по кругу. Сцены оживают только когда карточка на экране; при «уменьшить движение» в системе показывается статичный кадр.</div>
+ <div class="sh"><span class="eb">Знакомо?</span><h2>Стройка идёт по плану. Продажи — нет.</h2><p>Свободные квартиры, брони, брокеры и платежи живут в Excel, Viber и в голове одного менеджера. И всё это расходится.</p></div>
+ <div class="pains">
+
+ <div class="pn"><div class="sc s1"><span class="ph"></span><span class="stitch"></span>
+  <div class="pb">
+   <div class="mini m1"><div class="g3"><i class="f"></i><i class="s"></i><i class="r"></i><i class="s"></i><i class="hot"></i><i class="f"></i><i class="c"></i><i class="f"></i><i class="s"></i></div>Excel</div>
+   <span class="ne n1">≠</span>
+   <div class="mini m2"><div class="g3"><i class="s"></i><i class="s"></i><i class="f"></i><i class="r"></i><i class="hot"></i><i class="s"></i><i class="c"></i><i class="f"></i><i class="f"></i></div>Сайт</div>
+   <span class="ne n2">≠</span>
+   <div class="mini m3"><div class="g3"><i class="f"></i><i class="f"></i><i class="f"></i><i class="s"></i><i class="hot"></i><i class="f"></i><i class="f"></i><i class="r"></i><i class="s"></i></div>PDF брокерам</div>
+   <div class="cap">А-4.3: свободна? продана? в брони?</div>
+  </div>
+  <div class="fxv">
+   <div class="one"><div class="g3"><i class="s"></i><i class="f"></i><i class="r"></i><i class="s"></i><i class="f"></i><i class="c"></i><i class="f"></i><i class="s"></i><i class="f"></i><i class="r"></i><i class="f"></i><i class="s"></i><i class="c"></i><i class="f"></i><i class="f"></i></div>
+    <div class="who"><span class="tag t-b">Отдел</span><span class="tag t-b">Брокеры</span><span class="tag t-b">Сайт</span></div></div>
+   <div class="cap g">Одна живая шахматка для всех</div>
+  </div></div>
+  <h3>Шахматка у каждого своя</h3><p>В Excel отдела продаж одно, на сайте другое, у брокеров PDF-прайс месячной давности.</p><q>Что у вас ещё свободно с видом на море?</q></div>
+
+ <div class="pn"><div class="sc s2"><span class="ph"></span><span class="stitch"></span>
+  <div class="pb"><div class="apt">А-4.3</div><span class="x2">×2</span>
+   <span class="tag t-y ta">Бронь · менеджер</span><span class="tag t-y tb">Бронь · брокер</span>
+   <div class="cap">Две брони на одну квартиру</div></div>
+  <div class="fxv"><div class="apt">А-4.3</div><span class="tag t-y tm" data-timer>Бронь · 47:59:30</span><span class="tag t-r bnc">занято</span>
+   <div class="cap g">Бронь с таймером, без дублей</div></div></div>
+  <h3>Двойные брони</h3><p>Одну квартиру держат два менеджера или два брокера. Просроченные брони никто не снимает.</p><q>Как продана? Мой клиент завтра с капаро!</q></div>
+
+ <div class="pn"><div class="sc s3"><span class="ph"></span><span class="stitch"></span>
+  <div class="pb"><svg viewBox="0 0 240 164" preserveAspectRatio="none"><path class="ln" d="M38 76 Q80 40 120 68"/><path class="ln" d="M202 76 Q160 40 120 68"/></svg>
+   <span class="bub b1">Мой!</span><span class="bub b2">Мой!</span>
+   <div class="p pl"><div class="av b">ИВ</div>Брокер</div><div class="p pc"><div class="av c">ПК</div>Покупатель</div><div class="p pr"><div class="av o">ОП</div>Офис</div>
+   <div class="cap">Кто привёл клиента?</div></div>
+  <div class="fxv"><svg viewBox="0 0 240 164" preserveAspectRatio="none"><path class="ln" d="M38 76 Q80 40 120 68"/><path class="ln off" d="M202 76 Q160 40 120 68"/></svg>
+   <div class="p pl"><div class="av b">ИВ</div>Брокер</div><div class="p pc"><div class="av c">ПК</div>Покупатель</div><div class="p pr"><div class="av o">ОП</div>Офис</div>
+   <span class="tag t-g fix">Закреплён 12.05 · 14:20</span>
+   <div class="cap g">Фиксация по телефону: кто первый</div></div></div>
+  <h3>Споры «чей клиент»</h3><p>Брокер привёл покупателя, тот пришёл в офис напрямую. Комиссия и отношения с агентством рушатся.</p><q>Я показывал ему этот блок ещё в мае</q></div>
+
+ <div class="pn"><div class="sc s4"><span class="ph"></span><span class="stitch"></span>
+  <div class="pb"><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="win"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+   <span class="env"></span><span class="env e2"></span><span class="env e3"></span>
+   <div class="cnt" data-count>34 рассылки<br>→ 1 продажа</div>
+   <div class="cap">Прайсы уходят всем, а кто продаёт?</div></div>
+  <div class="fxv"><div class="rank">
+   <div class="row"><span>Агентство А</span><div class="bar" style="width:55%"></div>7</div>
+   <div class="row"><span>Агентство Б</span><div class="bar" style="width:35%"></div>4</div>
+   <div class="row"><span>Брокер Иван</span><div class="bar" style="width:18%"></div>2</div>
+   <div class="row"><span>Свой отдел</span><div class="bar" style="width:42%;background:var(--bl)"></div>5</div></div>
+   <div class="cap g">Видно, кто реально продаёт</div></div></div>
+  <h3>Брокеров много, толку мало</h3><p>Десятки агентств, рассылки прайсов, а кто реально продаёт — непонятно.</p><q>Пришлите актуальный прайс, пожалуйста</q></div>
+
+ <div class="pn"><div class="sc s5"><span class="ph"></span><span class="stitch"></span>
+  <div class="pb"><div class="tb">
+   <div class="r"><span>А-4.2</span><span class="typ">2% + €500 + бонус</span><b>?</b></div>
+   <div class="r err"><span>Б-2.1</span><span>3% после оплаты</span><b>€4 190?</b></div>
+   <div class="r"><span>А-1.4</span><span>2,5% …</span><b>?</b></div></div>
+   <span class="ask">Когда мне выплатят?</span></div>
+  <div class="fxv"><div class="tb">
+   <div class="r"><span>А-4.2</span><span>2% + €500</span><span class="tag t-y">к 15.12</span></div>
+   <div class="r"><span>Б-2.1</span><span>3%</span><span class="tag t-g">выплачено</span></div>
+   <div class="r"><span>А-1.4</span><span>2,5%</span><span class="tag t-b">ждёт платежа</span></div></div>
+   <div class="cap g">Комиссия считается сама</div></div></div>
+  <h3>Комиссии вручную</h3><p>Разные проценты, бонусы, выплата после платежа клиента. Бухгалтер считает в таблице.</p><q>Когда мне выплатят за А-4.2?</q></div>
+
+ <div class="pn"><div class="sc s6"><span class="ph"></span><span class="stitch"></span>
+  <div class="pb"><span class="q tag t-r">кто заплатил?</span><span class="bell">🔔</span>
+   <div class="tl"><span class="coin c1">€</span><span class="coin c2">€</span>
+    <span class="nd n1"><b>Акт 14</b></span><span class="nd n2"><b>Акт 15</b></span><span class="nd n3"><b>Акт 16</b></span></div>
+   <div class="cap">Платежи по актам в голове и выписке</div></div>
+  <div class="fxv"><span class="tag t-g rem">Напоминание к Акт 15 отправлено</span>
+   <div class="tl"><span class="prog"></span><span class="nd n1"><b>Акт 14 ✓</b></span><span class="nd n2"><b>Акт 15 · 03.27</b></span><span class="nd n3"><b>Акт 16</b></span></div>
+   <div class="cap g">График по актам и напоминания сами</div></div></div>
+  <h3>Рассрочка по актам</h3><p>Кто сколько заплатил, кому напомнить к Акт 14, кто просрочил — в голове и в банковской выписке.</p><q>А когда Акт 15? Мне надо готовить перевод</q></div>
+
+ <div class="pn"><div class="sc s7"><span class="ph"></span><span class="stitch"></span><span class="moon"></span><span class="clk">02:14</span>
+  <div class="pb"><span class="msg m1">Can a foreigner buy?</span><span class="msg m2">Сколько все расходы?</span><span class="msg m3">Czy jest widok na morze?</span>
+   <span class="unr" data-unread>3</span><span class="comp">утром → к конкуренту</span></div>
+  <div class="fxv"><span class="msg m1">Can a foreigner buy?</span><span class="ans">Yes! Instalments 30/40/30 by acts. Video viewing on Friday?</span>
+   <div class="cap g">Рада отвечает ночью на языке клиента</div></div></div>
+  <h3>Иностранцы пишут ночью</h3><p>На русском, английском, польском. Не могут приехать, не понимают акты и расходы. Утром они уже у конкурента.</p><q>Can a foreigner buy? What are total costs?</q></div>
+
+ <div class="pn"><div class="sc s8"><span class="ph"></span><span class="stitch"></span>
+  <div class="pb"><div class="bld"><i></i><i></i><i></i><i></i><i></i></div><span class="q8">Как там мой этаж?</span>
+   <span class="ph2"></span><span class="calls" data-calls>звонков: 12</span></div>
+  <div class="fxv"><div class="bld"><i></i><i></i><i></i><i></i><i></i></div>
+   <div class="feed"><b>Ход стройки · 5 этаж готов</b><div class="ph3"><i></i><i></i><i></i></div></div>
+   <div class="cap g" style="left:90px">Покупатель видит стройку сам</div></div></div>
+  <h3>Покупатель «на зелено» нервничает</h3><p>До нотариального акта у него только договор. Он хочет видеть, что стройка идёт, и звонит каждую неделю.</p><q>Пришлите фото, как там мой этаж</q></div>
+
+ </div>
+</div>
+<script>
+// Each scene: problem ~5 s → stitch cut → fix ~4 s, looping only while visible.
+(function(){
+ const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const sl=ms=>new Promise(r=>setTimeout(r,ms));
+ const vis=new WeakMap();
+ const io=new IntersectionObserver(es=>es.forEach(e=>vis.set(e.target,e.isIntersecting)),{threshold:.3});
+ document.querySelectorAll('.sc').forEach(async(sc,i)=>{
+  io.observe(sc);if(RM)return;
+  await sl(i*350);
+  for(;;){
+   while(!vis.get(sc))await sl(400);
+   sc.classList.remove('fx','cut');tick(sc,0);await sl(5000);
+   sc.classList.add('cut');await sl(380);sc.classList.add('fx');tick(sc,1);await sl(4200);
+  }
+ });
+ function tick(sc,fix){
+  const t=sc.querySelector('[data-timer]');if(t&&fix){let s=47*3600+59*60+30;const h=setInterval(()=>{if(!sc.classList.contains('fx')){clearInterval(h);return}s--;t.textContent='Бронь · '+[s/3600|0,(s/60|0)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':')},1000)}
+  const u=sc.querySelector('[data-unread]');if(u&&!fix){let n=3;u.textContent=n;const h=setInterval(()=>{if(sc.classList.contains('fx')||n>=9){clearInterval(h);return}u.textContent=++n},600)}
+  const c=sc.querySelector('[data-calls]');if(c&&!fix){let n=9;const h=setInterval(()=>{if(sc.classList.contains('fx')||n>=14){clearInterval(h);return}c.textContent='звонков: '+(++n)},800)}
+ }
+})();
+</script>
+</body></html>
