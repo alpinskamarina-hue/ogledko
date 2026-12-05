@@ -2017,6 +2017,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-t]')
  if(error){$('load').textContent='Грешка при зареждане: '+error.message;return}
  if(!p){show('onb');$('f_name').focus();return}
  if(p.kind==='owner'){location.replace('/owner/app/');return}
+ if(p.kind==='developer'){location.replace('/build/app/');return}
  prof=p;await loadAg();const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h)||h==='deal'||h==='stat'||(h==='adm'&&p.is_admin))tab=h;show('shell');render();window.OGH&&OGH.mount();if(window.OG_DEMO_OPEN&&window.OGH)setTimeout(()=>OGH.open(),700)})();
 }
 </script>

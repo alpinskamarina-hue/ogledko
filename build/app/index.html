@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="bg">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Шахматка · Огледко Build</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<link rel="stylesheet" href="/assets/owner.css?v=3">
+<link rel="stylesheet" href="/assets/og-stitch.css">
+<link rel="stylesheet" href="/assets/build.css?v=4">
+<meta name="theme-color" content="#c8102e">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+<script src="/assets/i18n.js?v=54"></script>
+<script src="/assets/i18n-build.js?v=1"></script>
+<script src="/assets/og-icons.js"></script>
+<body>
+<div id="load" style="display:grid;place-items:center;min-height:100vh;color:var(--mute)">Зареждане…</div>
+
+<div id="onb" style="display:none"><main style="max-width:460px;margin:0 auto;padding:36px 16px">
+ <a class="logo" href="/build/"><i><svg width="22" height="22" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/></svg></i>Огледко <em class="k">Build</em></a>
+ <h1 style="font-size:26px;margin:24px 0 8px">Добре дошли!</h1>
+ <p class="mute" style="margin:0 0 18px">Кабинет за строители: шахматка, резервации и брокери-партньори на едно място.</p>
+ <form class="card" id="onbf">
+  <label>Име и фамилия<input id="o_name" required maxlength="80" autocomplete="name" placeholder="Иван Петров"></label>
+  <label>Фирма<input id="o_company" required maxlength="120" autocomplete="organization" placeholder="Морска Строй ООД"></label>
+  <label>Телефон<input id="o_phone" type="tel" maxlength="30" autocomplete="tel" placeholder="+359 88 123 4567"></label>
+  <label>Град<input id="o_city" maxlength="60" placeholder="Варна"></label>
+  <button class="btn p w" id="o_save">Напред</button><div class="msg" id="o_msg"></div>
+ </form>
+</main></div>
+
+<div id="other" style="display:none"><main style="max-width:480px;margin:0 auto;padding:36px 16px">
+ <h1 style="font-size:24px;margin:0 0 10px">Този имейл вече е зает</h1>
+ <p class="mute">С този имейл сте влезли като брокер или собственик. Кабинетът за строители се отваря с отделен имейл (например служебния на фирмата).</p>
+ <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn s" id="otherGo" href="/app/">Към моя кабинет</a><button class="btn p" data-out>Изход и вход с друг имейл</button></div>
+</main></div>
+
+<div id="shell" class="bapp" style="display:none">
+ <aside class="bnav" id="nav"></aside>
+ <div style="min-width:0">
+  <div id="demo"></div>
+  <header class="btop" id="top"></header>
+  <main class="bbody" id="main"></main>
+ </div>
+</div>
+<dialog class="bd" id="dlg"></dialog>
+<div id="toast" hidden></div>
+
+<script src="/assets/supabase.js"></script>
+<script src="/assets/sb.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const T=s=>OG_T(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IC=n=>OGI.svg(n);
+const DEMO=new URLSearchParams(location.search).has('demo');
+const LOC=window.OG_LOC||'bg-BG';
+const eur=n=>n==null||n===''?'—':'€'+Math.round(n).toLocaleString(LOC).replace(/[  ,]/g,' ');
+const num=(n,d=0)=>n==null||n===''?'—':Number(n).toLocaleString(LOC,{maximumFractionDigits:d});
+const fdate=d=>d?new Date(d).toLocaleDateString(LOC,{month:'2-digit',year:'numeric'}):'';
+function toast(m){const t=$('toast');t.textContent=T(m);t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3200)}
+function show(id){for(const k of ['load','onb','other','shell'])$(k).style.display=k===id?(k==='shell'?'grid':'block'):'none'}
+
+// ---------- dictionaries ----------
+const KINDS=[['st','Студио','Ст'],['2','Двустаен','2с'],['3','Тристаен','3с'],['4','Четиристаен','4с'],['mz','Мезонет','Мез'],['house','Къща','Къща'],['shop','Магазин','Маг'],['office','Офис','Офис'],['garage','Гараж','Гар'],['park','Паркомясто','Парк'],['store','Склад','Склад']];
+const KN=Object.fromEntries(KINDS.map(k=>[k[0],k[1]])),KS=Object.fromEntries(KINDS.map(k=>[k[0],k[2]]));
+const STATUS=[['free','Свободен','Свободни','var(--ok)'],['reserved','Резерв','Резерви','var(--warn)'],['contract','Договор','Предварителен договор','var(--info)'],['sold','Продаден','Продадени','var(--faint)'],['hidden','Скрит','Скрити от брокери','var(--line-strong)']];
+const SN=Object.fromEntries(STATUS.map(s=>[s[0],s[1]]));
+const STAGES=[['permit','Разрешение'],['a14','Акт 14'],['a15','Акт 15'],['a16','Акт 16']];
+
+// ---------- data layer: Supabase or demo (in memory) ----------
+const uid=()=>crypto.randomUUID?crypto.randomUUID():'d'+Math.random().toString(36).slice(2)+Date.now().toString(36);
+const SBAPI={
+ async me(){const {data}=await sb.auth.getSession();if(!data.session)return null;const u=data.session.user;const {data:p,error}=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();if(error)throw error;return {user:u,prof:p}},
+ async saveProfile(row){const {data,error}=await sb.from('profiles').insert(row).select().single();if(error)throw error;return data},
+ async projects(){const {data,error}=await sb.from('dev_projects').select('*').order('created_at');if(error)throw error;return data},
+ async saveProject(p){const q=p.id?sb.from('dev_projects').update({...p,updated_at:new Date().toISOString()}).eq('id',p.id):sb.from('dev_projects').insert(p);const {data,error}=await q.select().single();if(error)throw error;return data},
+ async delProject(id){const {error}=await sb.from('dev_projects').delete().eq('id',id);if(error)throw error},
+ async buildings(pid){const {data,error}=await sb.from('dev_buildings').select('*').eq('project_id',pid).order('sort').order('created_at');if(error)throw error;return data},
+ async saveBuilding(b){const q=b.id?sb.from('dev_buildings').update(b).eq('id',b.id):sb.from('dev_buildings').insert(b);const {data,error}=await q.select().single();if(error)throw error;return data},
+ async delBuilding(id){const {error}=await sb.from('dev_buildings').delete().eq('id',id);if(error)throw error},
+ async units(pid){let all=[],from=0;for(;;){const {data,error}=await sb.from('dev_units').select('*').eq('project_id',pid).order('id').range(from,from+999);if(error)throw error;all=all.concat(data);if(data.length<1000)break;from+=1000}return all},
+ async saveUnit(u){const q=u.id?sb.from('dev_units').update(u).eq('id',u.id):sb.from('dev_units').insert(u);const {data,error}=await q.select().single();if(error)throw error;return data},
+ async insertUnits(rows){let out=[];for(let i=0;i<rows.length;i+=400){const {data,error}=await sb.from('dev_units').insert(rows.slice(i,i+400)).select();if(error)throw error;out=out.concat(data)}return out},
+ async delUnit(id){const {error}=await sb.from('dev_units').delete().eq('id',id);if(error)throw error},
+ async prices(id){const {data,error}=await sb.from('dev_unit_prices').select('*').eq('unit_id',id).order('changed_at',{ascending:false}).limit(8);if(error)throw error;return data}
+};
+// Demo: a sample project kept in memory (nothing is saved)
+const DM={prof:{id:'demo',full_name:'Иван Петров',company:'Морска Строй ООД',kind:'developer',plan:'bpilot'},P:[],B:[],U:[],H:[]};
+(function seed(){if(!DEMO)return;const pid=uid();const ago=d=>new Date(Date.now()-d*864e5).toISOString();
+ DM.P.push({id:pid,name:'ЖК «Морска звезда»',city:'Варна',district:'Бриз',address:'ул. Примерна 12',company:'Морска Строй ООД',stage:'a14',act14_on:'2026-06-20',act15_on:'2027-03-15',act16_on:'2027-09-30',pay_plan:'30 / 40 / 30',broker_pct:3,broker_bonus:500,created_at:ago(90)});
+ const T4=['st','2','2','3'],A4=[41,74,78,104],P4=[89000,146000,152000,198000];
+ const map={A:{8:'ssss|sssc',7:'csfs|fsff',6:'fsff|rffc',5:'scrf|fsfs',4:'ssfs|cfhf',3:'fscs|frsf',2:'sssc|scfs',1:'ssss|hsss'},B:{6:'ffff|ffcf',5:'fsff|fffr',4:'sfcf|fsff',3:'ssff|cfsf',2:'sssf|ssfs',1:'ssss|ssss'}};
+ const SM={s:'sold',f:'free',r:'reserved',c:'contract',h:'hidden'};
+ for(const [bn,rows] of Object.entries(map)){const bid=uid();const name=bn==='A'?'Блок А':'Блок Б',L=bn==='A'?'А':'Б';const floors=Object.keys(rows).length;
+  DM.B.push({id:bid,project_id:pid,name,floors,entrances:2,sort:bn==='A'?0:1});
+  for(const [fl,s] of Object.entries(rows)){s.replace('|','').split('').forEach((c,k)=>{const t=k%4;const f=+fl;
+   DM.U.push({id:uid(),project_id:pid,building_id:bid,entrance:k<4?1:2,floor:f,num:`${L}-${f}.${k+1}`,kind:T4[t],area:A4[t]+(bn==='B'?3:0),common_area:Math.round(A4[t]*0.12),terrace:[6,9,11,14][t],exposure:(t===1||t===2)?'юг':'север',sea_view:(t===1||t===2)&&f>=4,price:Math.round(P4[t]*(1+(f-4)*0.012)/500)*500,status:SM[c],note:'',sort:k,created_at:ago(80)})})}}
+ const u=DM.U.find(x=>x.num==='А-6.3');if(u){DM.H.push({unit_id:u.id,price:141000,old_price:null,changed_at:ago(160)},{unit_id:u.id,price:u.price,old_price:141000,changed_at:ago(40)})}})();
+const DMAPI={
+ async me(){return {user:{id:'demo',email:'demo@ogledko.app'},prof:DM.prof}},
+ async saveProfile(r){return Object.assign(DM.prof,r)},
+ async projects(){return DM.P.slice()},
+ async saveProject(p){if(p.id){const o=DM.P.find(x=>x.id===p.id);Object.assign(o,p);return {...o}}const n={...p,id:uid(),created_at:new Date().toISOString()};DM.P.push(n);return {...n}},
+ async delProject(id){DM.P=DM.P.filter(x=>x.id!==id);DM.B=DM.B.filter(x=>x.project_id!==id);DM.U=DM.U.filter(x=>x.project_id!==id)},
+ async buildings(pid){return DM.B.filter(b=>b.project_id===pid).sort((a,b)=>a.sort-b.sort).map(b=>({...b}))},
+ async saveBuilding(b){if(b.id){const o=DM.B.find(x=>x.id===b.id);Object.assign(o,b);return {...o}}const n={...b,id:uid()};DM.B.push(n);return {...n}},
+ async delBuilding(id){DM.B=DM.B.filter(x=>x.id!==id);DM.U=DM.U.filter(x=>x.building_id!==id)},
+ async units(pid){return DM.U.filter(u=>u.project_id===pid).map(u=>({...u}))},
+ async saveUnit(u){if(DM.U.some(x=>x.id!==u.id&&x.building_id===u.building_id&&x.num===u.num))throw new Error('duplicate key value violates unique constraint');
+  if(u.id){const o=DM.U.find(x=>x.id===u.id);if('price' in u&&u.price!==o.price)DM.H.push({unit_id:o.id,price:u.price,old_price:o.price,changed_at:new Date().toISOString()});Object.assign(o,u);return {...o}}
+  const n={...u,id:uid()};DM.U.push(n);if(n.price!=null)DM.H.push({unit_id:n.id,price:n.price,old_price:null,changed_at:new Date().toISOString()});return {...n}},
+ async insertUnits(rows){const out=[];for(const r of rows)out.push(await DMAPI.saveUnit(r));return out},
+ async delUnit(id){DM.U=DM.U.filter(x=>x.id!==id)},
+ async prices(id){return DM.H.filter(h=>h.unit_id===id).sort((a,b)=>b.changed_at.localeCompare(a.changed_at)).slice(0,8)}
+};
+const API=DEMO?DMAPI:SBAPI;
+function errMsg(e){const m=String(e&&e.message||e);if(/duplicate key|unique/i.test(m))return T('Обект с този номер вече има в блока.');return T('Грешка:')+' '+m}
+
+// ---------- state ----------
+let user=null,prof=null,P=[],cur=null,B=[],U=[],bsel=null;
+const F={kinds:new Set(),sea:false,max:'',status:''};
+let view='chess',sel=null,priceHist=[];
+const proj=()=>P.find(p=>p.id===cur);
+const unitsOf=bid=>U.filter(u=>u.building_id===bid);
+const unitById=id=>U.find(u=>u.id===id);
+const match=u=>(!F.kinds.size||F.kinds.has(u.kind))&&(!F.sea||u.sea_view)&&(!F.max||(u.price!=null&&u.price<=+F.max))&&(!F.status||u.status===F.status);
+
+async function loadProjects(){P=await API.projects();if(!P.find(p=>p.id===cur))cur=(P.find(p=>p.id===localStorage.getItem('og-build-p'))||P[0]||{}).id||null}
+async function loadProject(){B=[];U=[];if(!cur)return;[B,U]=await Promise.all([API.buildings(cur),API.units(cur)]);if(!B.find(b=>b.id===bsel))bsel=B[0]?.id||null;if(sel&&!unitById(sel))sel=null;try{localStorage.setItem('og-build-p',cur)}catch(_){}}
+
+// ---------- render ----------
+function render(){renderNav();renderTop();renderMain();
+ $('demo').innerHTML=DEMO?`<div class="demo">${esc(T('Демо: примерни данни, нищо не се записва.'))} <a href="/build/login/">${esc(T('Създайте свой кабинет'))}</a></div>`:''}
+
+function renderNav(){const p=proj();
+ const soon=[['key','Резервации',2],['cli','Брокери',3],['globe','Страница в портала',4],['deal','Сделки и плащания',5],['card','Комисионни',6],['coin','Цени и промоции',7],['sec','Рада на проекта',8],['camera','Ход на строежа',9],['user','Купувачи',10],['stat','Анализи',11],['me','Екип',12]];
+ $('nav').innerHTML=`<a class="logo" href="/build/app/${DEMO?'?demo':''}"><i><svg width="20" height="20" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/></svg></i>Огледко <em class="k">Build</em></a>
+ <a class="on" href="#">${IC('obj')}Шахматка</a>
+ <button class="ln" data-act="newproj">${IC('plus')}Нов проект</button>
+ <div class="grp">Скоро</div>
+ ${soon.map(s=>`<a class="soon" title="${esc(T('Стъпка'))} ${s[2]}">${IC(s[0])}<span>${esc(s[1])}</span><small>${s[2]}</small></a>`).join('')}
+ <button class="ln" data-act="profile" style="margin-top:10px">${IC('me')}Профил</button>
+ ${p?`<div class="proj"><b>${esc(p.name)}</b><div class="mute">${esc([p.city,p.district].filter(Boolean).join(', '))} · ${B.length} ${esc(T(B.length===1?'блок':'блока'))} · ${U.length} ${esc(T('обекта'))}</div></div>`:''}`}
+
+function actsHtml(p){const i=STAGES.findIndex(s=>s[0]===p.stage);const dt={a14:p.act14_on,a15:p.act15_on,a16:p.act16_on};
+ return `<div class="acts">${STAGES.map((s,k)=>`${k?`<div class="l${k<=i?' d':''}"></div>`:''}<div class="act${k<=i?' d':k===i+1?' n':''}"><i></i>${esc(T(s[1]))}${dt[s[0]]?' · '+fdate(dt[s[0]]):''}</div>`).join('')}</div>`}
+
+function renderTop(){const p=proj();
+ if(!p){$('top').innerHTML=`<h3 style="font-size:20px">Шахматка</h3>`;return}
+ $('top').innerHTML=`${P.length>1?`<select id="psel" aria-label="Проект">${P.map(x=>`<option value="${x.id}"${x.id===cur?' selected':''}>${esc(x.name)}</option>`).join('')}</select>`:`<h3 style="font-size:19px">${esc(p.name)}</h3>`}
+ ${actsHtml(p)}<div class="sp"></div>
+ <div class="bts"><button class="btn s sm" data-act="editproj">${IC('edit')}Проект</button>
+ <button class="btn s sm" data-act="import">${IC('doc')}Импорт от Excel</button>
+ <button class="btn p sm" data-act="newunit"${B.length?'':' disabled'}>${IC('plus')}Обект</button></div>`}
+
+function kpis(){const c=s=>U.filter(u=>u.status===s).length;
+ const plan=U.reduce((a,u)=>a+(+u.price||0),0),got=U.filter(u=>u.status==='contract'||u.status==='sold').reduce((a,u)=>a+(+u.price||0),0);
+ const pct=plan?Math.round(got/plan*100):0;
+ const k=(s,lab,col)=>`<button class="kpi${F.status===s?' on':''}" data-kpi="${s}" style="--c:${col}"><b>${c(s)}</b><span>${esc(T(lab))}</span></button>`;
+ return `<div class="kpis">${k('free','Свободни','var(--ok)')}${k('reserved','Резерви','var(--warn)')}${k('contract','Предварителен договор','var(--info)')}${k('sold','Продадени','var(--faint)')}
+ <div class="kpi m" style="--c:var(--brand);cursor:default"><b>${eur(got)}</b><span>${esc(T('от'))} ${eur(plan)} · ${pct}%</span><div class="bar"><i style="width:${pct}%"></i></div></div></div>`}
+
+function toolbar(){const kindsHere=[...new Set(U.map(u=>u.kind))];
+ return `<div class="tb">${B.length>1?`<div class="seg">${B.map(b=>`<button data-b="${b.id}" class="${b.id===bsel?'on':''}">${esc(b.name)}</button>`).join('')}</div>`:''}
+ <button class="chip${!F.kinds.size?' on':''}" data-k="">Всички</button>
+ ${KINDS.filter(k=>kindsHere.includes(k[0])).map(k=>`<button class="chip${F.kinds.has(k[0])?' on':''}" data-k="${k[0]}">${esc(T(k[1]))}</button>`).join('')}
+ ${U.some(u=>u.sea_view)?`<button class="chip${F.sea?' on':''}" data-sea>Изглед към морето</button>`:''}
+ <input class="mx" id="fmax" inputmode="numeric" placeholder="${esc(T('до €'))}" value="${esc(F.max)}">
+ <div style="flex:1"></div>
+ <div class="seg"><button data-view="chess" class="${view==='chess'?'on':''}">Шахматка</button><button data-view="list" class="${view==='list'?'on':''}">Списък</button></div>
+ <button class="btn s sm" data-act="addbld">${IC('plus')}Блок</button></div>`}
+
+function chessHtml(b){const us=unitsOf(b.id);const E=Math.max(b.entrances,...us.map(u=>u.entrance));
+ const floors=new Set(us.map(u=>u.floor));for(let f=1;f<=b.floors;f++)floors.add(f);const FL=[...floors].sort((a,b)=>b-a);
+ const per={};for(let e=1;e<=E;e++)per[e]=Math.max(1,...FL.map(f=>us.filter(u=>u.entrance===e&&u.floor===f).length));
+ const sortU=(a,b)=>a.sort-b.sort||String(a.num).localeCompare(String(b.num),undefined,{numeric:true});
+ let h=`<div class="chg" style="grid-template-columns:34px ${Object.values(per).map(n=>`minmax(${n*80}px,${n}fr)`).join(' ')}"><div></div>`;
+ for(let e=1;e<=E;e++)h+=`<div class="eh">${esc(T('Вход'))} ${e}</div>`;
+ for(const f of FL){h+=`<div class="fn">${f}</div>`;
+  for(let e=1;e<=E;e++){const row=us.filter(u=>u.entrance===e&&u.floor===f).sort(sortU);
+   h+=`<div class="row" style="grid-template-columns:repeat(${per[e]},minmax(74px,1fr))">${row.map(cell).join('')}${row.length?'':`<div class="u empty"></div>`}</div>`}}
+ h+='</div>';
+ return `<div class="chess">${us.length?h:`<div class="empty-side" style="padding:20px;text-align:center">${esc(T('В този блок още няма обекти.'))} <button class="btn g" data-act="newunit">${esc(T('Добавете обект'))}</button> ${esc(T('или'))} <button class="btn g" data-act="import">${esc(T('импортирайте от Excel'))}</button></div>`}
+ <div class="lg">${STATUS.map(s=>`<span><i class="st ${s[0]}" style="padding:0;border:1.5px solid ${s[3]}"></i>${esc(T(s[1]))}</span>`).join('')}<span><i style="background:var(--info);transform:rotate(45deg);width:9px;height:9px;border-radius:2px"></i>${esc(T('Изглед към морето'))}</span></div></div>`}
+function cell(u){const lab=u.status==='free'?eur(u.price):T(SN[u.status]||u.status||'').toLowerCase();
+ return `<button class="u ${u.status}${u.id===sel?' cur':''}${match(u)?'':' dim'}" data-u="${u.id}"><b>${esc(u.num)}</b>${esc(T(KS[u.kind]))}${u.area!=null?' · '+num(u.area)+' м²':''}<small>${esc(lab)}</small>${u.sea_view?'<span class="sea"></span>':''}</button>`}
+
+function listHtml(){const bn=Object.fromEntries(B.map(b=>[b.id,b.name]));
+ const rows=U.filter(match).sort((a,b)=>(bn[a.building_id]||'').localeCompare(bn[b.building_id]||'')||b.floor-a.floor||a.entrance-b.entrance||String(a.num).localeCompare(String(b.num),undefined,{numeric:true}));
+ return `<div style="overflow-x:auto"><table class="tbl"><tr><th>№</th><th>Блок</th><th>Етаж</th><th>Тип</th><th class="n">Площ</th><th>Изложение</th><th class="n">Цена</th><th class="n">€/м²</th><th>Статус</th></tr>
+ ${rows.map(u=>`<tr class="r" data-u="${u.id}"><td><b>${esc(u.num)}</b></td><td>${esc(bn[u.building_id]||'')}</td><td>${u.floor}</td><td>${esc(T(KN[u.kind]))}${u.sea_view?' · '+esc(T('море')):''}</td><td class="n">${num(u.area,2)} м²</td><td>${esc(u.exposure||'')}</td><td class="n">${eur(u.price)}</td><td class="n">${u.price&&u.area?eur(u.price/u.area):'—'}</td><td><span class="st ${u.status}">${esc(T(SN[u.status]))}</span></td></tr>`).join('')}
+ </table></div><div class="s" style="margin-top:8px">${rows.length} ${esc(T('от'))} ${U.length}</div>`}
+
+function sideHtml(){const u=unitById(sel);
+ if(!u)return `<div class="side"><div class="card empty-side">${esc(T('Изберете обект в шахматката, за да видите картата му и да смените статуса.'))}</div></div>`;
+ const b=B.find(x=>x.id===u.building_id);const h=priceHist;const first=h.length>1?h[h.length-1]:null;
+ const diff=first&&first.price&&u.price?Math.round((u.price-first.price)/first.price*1000)/10:null;
+ const p=proj();
+ return `<div class="side"><div class="card">
+  <div class="uh"><h3>${esc(u.num)}</h3><span class="st ${u.status}">${esc(T(SN[u.status]))}</span></div>
+  <div class="s">${esc(b?b.name:'')} · ${esc(T('вход'))} ${u.entrance} · ${esc(T('етаж'))} ${u.floor} · ${esc(T(KN[u.kind]))}</div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;gap:8px"><span class="price">${eur(u.price)}</span><span class="s">${u.price&&u.area?eur(u.price/u.area)+'/м²':''}</span></div>
+  ${first?`<div class="hist">${esc(T('Първа цена'))} ${eur(first.price)} · ${new Date(first.changed_at).toLocaleDateString(LOC)}${diff!=null?` · ${diff>0?'+':''}${String(diff).replace('.',',')}%`:''}</div>`:''}
+  <div class="kv"><span>${esc(T('Площ'))}</span><b>${num(u.area,2)} м²${u.common_area?` (+${num(u.common_area,2)} ${esc(T('общи'))})`:''}</b>
+   ${u.terrace?`<span>${esc(T('Тераса'))}</span><b>${num(u.terrace,2)} м²</b>`:''}
+   ${u.exposure?`<span>${esc(T('Изложение'))}</span><b>${esc(u.exposure)}${u.sea_view?', '+esc(T('море')):''}</b>`:u.sea_view?`<span>${esc(T('Изглед'))}</span><b>${esc(T('море'))}</b>`:''}
+   ${p.pay_plan?`<span>${esc(T('Разсрочване'))}</span><b>${esc(p.pay_plan)}</b>`:''}
+   ${p.broker_pct!=null?`<span>${esc(T('Комисиона за брокер'))}</span><b>${String(p.broker_pct).replace('.',',')}%${p.broker_bonus?' + '+eur(p.broker_bonus):''}</b>`:''}</div>
+  ${u.note?`<div class="s" style="margin-top:8px">${esc(u.note)}</div>`:''}
+  <div class="sts">${STATUS.map(s=>`<button data-st="${s[0]}" class="${u.status===s[0]?'on':''}">${esc(T(s[1]))}</button>`).join('')}</div>
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn s sm" style="flex:1" data-act="editunit">${IC('edit')}Редактирай</button><button class="btn s sm" data-act="delunit" title="${esc(T('Изтрий'))}">${IC('trash')}</button></div>
+ </div>
+ <div class="card s">${esc(T('Резервация с таймер, брокери и сделки идват в следващите стъпки. Засега статусът се сменя ръчно.'))}</div></div>`}
+
+function renderMain(){const p=proj();
+ if(!p){$('main').innerHTML=`<div class="hero-empty"><span class="tag l">Огледко Build</span><h2>${esc(T('Шахматката на вашия проект на един екран'))}</h2>
+  <p class="mute">${esc(T('Създайте проект, добавете блоковете и обектите (ръчно или от Excel) и виждайте свободните, резервираните и продадените обекти в реално време.'))}</p>
+  <div class="steps3"><div><b>1</b>${esc(T('Проект: име, град, етап на строежа, разсрочване'))}</div><div><b>2</b>${esc(T('Блокове: етажи и входове, обектите се създават сами'))}</div><div><b>3</b>${esc(T('Цени и статуси: ръчно или импорт от Excel'))}</div></div>
+  <button class="btn p" data-act="newproj">${IC('plus')}Създай проект</button> ${DEMO?'':`<a class="btn s" href="/build/app/?demo">${esc(T('Виж демо'))}</a>`}</div>`;return}
+ if(!B.length){$('main').innerHTML=`${kpis()}<div class="hero-empty"><h2>${esc(T('Добавете първия блок'))}</h2><p class="mute">${esc(T('Посочете етажите и входовете. Обектите ще се създадат сами, после попълвате цени и типове или импортирате всичко от Excel.'))}</p>
+  <button class="btn p" data-act="addbld">${IC('plus')}Добави блок</button> <button class="btn s" data-act="import">${IC('doc')}Импорт от Excel</button></div>`;return}
+ const b=B.find(x=>x.id===bsel)||B[0];
+ $('main').innerHTML=`${kpis()}${toolbar()}<div class="chwrap"><div>${view==='chess'?chessHtml(b)+`<div class="s" style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap"><span>${esc(b.name)}: ${b.floors} ${esc(T('етажа'))}, ${b.entrances} ${esc(T(b.entrances===1?'вход':'входа'))}</span><button class="btn g sm" data-act="editbld">${esc(T('Редактирай блока'))}</button></div>`:listHtml()}</div>${sideHtml()}</div>`}
+
+// ---------- dialogs ----------
+function dlg(html,onSubmit){const d=$('dlg');d.innerHTML=html;const f=d.querySelector('form');
+ f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector('[type=submit]');if(btn)btn.disabled=true;try{const ok=await onSubmit(f,e.submitter);if(ok!==false)d.close()}catch(err){toast(errMsg(err))}finally{if(btn)btn.disabled=false}};
+ d.querySelectorAll('[data-close]').forEach(x=>x.onclick=()=>d.close());d.showModal();const i=d.querySelector('input,select');if(i)i.focus()}
+const v=(f,n)=>{const x=f.elements[n];if(!x)return null;if(x.type==='checkbox')return x.checked;const s=String(x.value).trim();return s===''?null:s};
+const nv=(f,n)=>{const s=v(f,n);if(s==null)return null;const x=Number(String(s).replace(/\s/g,'').replace(',','.'));return isFinite(x)?x:null};
+
+function projectDlg(p){p=p||{stage:'permit',city:prof.city||'',company:prof.company||''};
+ dlg(`<form><h3>${p.id?esc(T('Проект')):esc(T('Нов проект'))}</h3><p class="s" style="margin:0 0 14px">${esc(T('Тези данни ще виждат брокерите-партньори и купувачите в следващите стъпки.'))}</p>
+ <label>Име на проекта<input name="name" required maxlength="120" value="${esc(p.name)}" placeholder="ЖК «Морска звезда»"></label>
+ <div class="grid3"><label>Град<input name="city" maxlength="60" value="${esc(p.city)}" placeholder="Варна"></label><label>Квартал<input name="district" maxlength="80" value="${esc(p.district)}" placeholder="Бриз"></label><label>Фирма<input name="company" maxlength="120" value="${esc(p.company)}"></label></div>
+ <label>Адрес<input name="address" maxlength="200" value="${esc(p.address)}"></label>
+ <label>Етап на строежа<select name="stage">${STAGES.map(s=>`<option value="${s[0]}"${p.stage===s[0]?' selected':''}>${esc(T(s[1]))}</option>`).join('')}</select></label>
+ <div class="grid3"><label>Акт 14 <small>(дата)</small><input type="date" name="act14_on" value="${esc(p.act14_on)}"></label><label>Акт 15<input type="date" name="act15_on" value="${esc(p.act15_on)}"></label><label>Акт 16<input type="date" name="act16_on" value="${esc(p.act16_on)}"></label></div>
+ <div class="grid3"><label>Разсрочване<input name="pay_plan" maxlength="120" value="${esc(p.pay_plan)}" placeholder="30 / 40 / 30"></label><label>Комисиона за брокер, %<input name="broker_pct" inputmode="decimal" value="${p.broker_pct??''}" placeholder="3"></label><label>Бонус за брокер, €<input name="broker_bonus" inputmode="numeric" value="${p.broker_bonus??''}" placeholder="500"></label></div>
+ <div class="ft">${p.id?`<button type="button" class="btn g" data-del>${esc(T('Изтрий проекта'))}</button><div class="sp"></div>`:''}<button type="button" class="btn s" data-close>Отказ</button><button class="btn p" type="submit">Запази</button></div></form>`,
+ async f=>{const row={name:v(f,'name'),city:v(f,'city'),district:v(f,'district'),company:v(f,'company'),address:v(f,'address'),stage:v(f,'stage'),act14_on:v(f,'act14_on'),act15_on:v(f,'act15_on'),act16_on:v(f,'act16_on'),pay_plan:v(f,'pay_plan'),broker_pct:nv(f,'broker_pct'),broker_bonus:nv(f,'broker_bonus')};
+  if(row.broker_pct!=null&&(row.broker_pct<0||row.broker_pct>10)){toast('Комисионата е между 0 и 10%.');return false}
+  const saved=await API.saveProject(p.id?{...row,id:p.id}:row);await loadProjects();cur=saved.id;await loadProject();render();toast(p.id?'Запазено':'Проектът е създаден. Добавете блок.');if(!p.id&&!B.length)setTimeout(()=>buildingDlg(),250)});
+ const del=$('dlg').querySelector('[data-del]');if(del)del.onclick=async()=>{if(!confirm(T('Да изтрием ли проекта с всички блокове и обекти? Това не може да се върне.')))return;try{await API.delProject(p.id);$('dlg').close();cur=null;await loadProjects();await loadProject();render();toast('Проектът е изтрит')}catch(e){toast(errMsg(e))}}}
+
+function buildingDlg(b){const isNew=!b;b=b||{name:B.length?'Блок '+String.fromCharCode(1040+B.length):'Блок А',floors:8,entrances:1};
+ dlg(`<form><h3>${isNew?esc(T('Нов блок')):esc(T('Блок'))}</h3>
+ <div class="grid3"><label>Име<input name="name" required maxlength="40" value="${esc(b.name)}"></label><label>Етажи<input name="floors" type="number" min="1" max="80" required value="${b.floors}"></label><label>Входове<input name="entrances" type="number" min="1" max="12" required value="${b.entrances}"></label></div>
+ ${isNew?`<div class="note">${esc(T('Създайте обектите наведнъж. После сменяте типа, площта и цената на всеки или импортирате от Excel.'))}</div>
+ <div class="grid3"><label>Обекти на етаж във вход<input name="per" type="number" min="0" max="20" value="4"></label><label>От етаж<input name="from" type="number" min="-5" max="80" value="1"></label><label>Тип по подразбиране<select name="kind">${KINDS.map(k=>`<option value="${k[0]}"${k[0]==='2'?' selected':''}>${esc(T(k[1]))}</option>`).join('')}</select></label></div>
+ <label>Номерация<select name="scheme"><option value="bf">${esc(T('Блок-етаж.номер (А-6.3)'))}</option><option value="seq">${esc(T('Поред: 1, 2, 3…'))}</option></select></label>`:''}
+ <div class="ft">${!isNew?`<button type="button" class="btn g" data-del>${esc(T('Изтрий блока'))}</button><div class="sp"></div>`:''}<button type="button" class="btn s" data-close>Отказ</button><button class="btn p" type="submit">${isNew?esc(T('Създай')):esc(T('Запази'))}</button></div></form>`,
+ async f=>{const row={project_id:cur,name:v(f,'name'),floors:nv(f,'floors'),entrances:nv(f,'entrances')};
+  if(isNew){row.sort=B.length;const nb=await API.saveBuilding(row);const per=nv(f,'per')||0,from=nv(f,'from')??1,kind=v(f,'kind'),scheme=v(f,'scheme');
+   if(per>0){const L=(row.name.replace(/^(блок|сграда|block)\s*/i,'')||row.name).slice(0,4);const rows=[];let n=0;
+    for(let fl=from;fl<from+row.floors;fl++)for(let e=1;e<=row.entrances;e++)for(let k=1;k<=per;k++){n++;const idx=(e-1)*per+k;
+     rows.push({project_id:cur,building_id:nb.id,entrance:e,floor:fl,num:scheme==='seq'?String(n):`${L}-${fl}.${idx}`,kind,status:'free',sort:idx})}
+    await API.insertUnits(rows)}
+   bsel=nb.id}else await API.saveBuilding({...row,id:b.id});
+  await loadProject();render();toast(isNew?'Блокът е създаден':'Запазено')});
+ const del=$('dlg').querySelector('[data-del]');if(del)del.onclick=async()=>{if(!confirm(T('Да изтрием ли блока с всичките му обекти?')))return;try{await API.delBuilding(b.id);$('dlg').close();bsel=null;await loadProject();render();toast('Блокът е изтрит')}catch(e){toast(errMsg(e))}}}
+
+function unitDlg(u){const isNew=!u;const b0=B.find(x=>x.id===bsel)||B[0];u=u||{building_id:b0.id,entrance:1,floor:1,kind:'2',status:'free',sea_view:false};
+ dlg(`<form><h3>${isNew?esc(T('Нов обект')):esc(T('Обект'))+' '+esc(u.num)}</h3>
+ <div class="grid4"><label>Номер<input name="num" required maxlength="20" value="${esc(u.num)}" placeholder="А-6.3"></label><label>Блок<select name="building_id">${B.map(b=>`<option value="${b.id}"${b.id===u.building_id?' selected':''}>${esc(b.name)}</option>`).join('')}</select></label><label>Вход<input name="entrance" type="number" min="1" max="12" value="${u.entrance}"></label><label>Етаж<input name="floor" type="number" min="-5" max="80" value="${u.floor}"></label></div>
+ <div class="grid4"><label>Тип<select name="kind">${KINDS.map(k=>`<option value="${k[0]}"${k[0]===u.kind?' selected':''}>${esc(T(k[1]))}</option>`).join('')}</select></label><label>Площ, м²<input name="area" inputmode="decimal" value="${u.area??''}"></label><label>Общи части, м²<input name="common_area" inputmode="decimal" value="${u.common_area??''}"></label><label>Тераса, м²<input name="terrace" inputmode="decimal" value="${u.terrace??''}"></label></div>
+ <div class="grid3"><label>Цена, € <small>(с ДДС)</small><input name="price" inputmode="numeric" value="${u.price??''}"></label><label>Изложение<input name="exposure" maxlength="30" value="${esc(u.exposure)}" placeholder="юг"></label><label>Статус<select name="status">${STATUS.map(s=>`<option value="${s[0]}"${s[0]===u.status?' selected':''}>${esc(T(s[1]))}</option>`).join('')}</select></label></div>
+ <label class="chk"><input type="checkbox" name="sea_view"${u.sea_view?' checked':''}>${esc(T('Изглед към морето'))}</label>
+ <label>Бележка <small>(вижда само вашият екип)</small><input name="note" maxlength="1000" value="${esc(u.note)}"></label>
+ <div class="ft"><button type="button" class="btn s" data-close>Отказ</button><button class="btn p" type="submit">Запази</button></div></form>`,
+ async f=>{const row={project_id:cur,num:v(f,'num'),building_id:v(f,'building_id'),entrance:nv(f,'entrance')||1,floor:nv(f,'floor')??1,kind:v(f,'kind'),area:nv(f,'area'),common_area:nv(f,'common_area'),terrace:nv(f,'terrace'),price:nv(f,'price'),exposure:v(f,'exposure'),status:v(f,'status'),sea_view:v(f,'sea_view'),note:v(f,'note')};
+  if(isNew)row.sort=unitsOf(row.building_id).filter(x=>x.floor===row.floor&&x.entrance===row.entrance).length+1;
+  const s=await API.saveUnit(isNew?row:{...row,id:u.id});sel=s.id;await loadProject();await pickUnit(s.id,true);toast('Запазено')})}
+
+async function pickUnit(id,keep,tap){sel=id;priceHist=[];if(!keep)renderMain();try{priceHist=await API.prices(id)}catch(_){}renderMain();if(tap&&innerWidth<=1100){const c=document.querySelector('.side');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})}}
+
+// ---------- import (CSV / Excel) ----------
+const HEAD={building:/^(блок|сграда|block|building|корпус|секция)/i,entrance:/^(вход|entrance|подъезд|вх)/i,floor:/^(етаж|этаж|floor|ет)/i,num:/^(номер|№|no\.?|num|number|apt|квартира|апартамент|обект|unit)/i,kind:/^(тип|type|вид|комнат|стаи)/i,area:/^(площ|площадь|area|кв\.?\s*м|м2|м²|застроена)/i,common_area:/^(общи|common)/i,terrace:/^(тераса|балкон|terrace|balcony)/i,exposure:/^(изложение|exposure|сторона|ориентац)/i,sea_view:/^(море|sea|изглед|вид на море)/i,price:/^(цена|price|стоимость|сума)/i,status:/^(статус|status|състояние)/i,note:/^(бележка|note|коментар|примечание)/i};
+function parseKind(s){s=String(s||'').toLowerCase().trim();if(!s)return '2';
+ if(/студ|studio|^ст$|^0\+1/.test(s))return 'st';if(/мезон|maison/.test(s))return 'mz';if(/къща|дом|house|villa|вила/.test(s))return 'house';if(/магаз|shop|retail/.test(s))return 'shop';if(/офис|office/.test(s))return 'office';if(/гараж|garage/.test(s))return 'garage';if(/паркомяст|паркинг|parking|машино/.test(s))return 'park';if(/склад|storage|мазе|кладов/.test(s))return 'store';
+ if(/^4|четири|^3\s*bed|^3\+1|4-?к|4-?ком/.test(s))return '4';if(/^3|три|^2\s*bed|^2\+1|3-?к|3-?ком/.test(s))return '3';if(/^2|дву|^1\s*bed|^1\+1|2-?к|2-?ком|one/.test(s))return '2';if(/^1/.test(s))return 'st';return '2'}
+function parseStatus(s){s=String(s||'').toLowerCase();if(/резерв|reserv|брон/.test(s))return 'reserved';if(/договор|contract|предв/.test(s))return 'contract';if(/прода|sold/.test(s))return 'sold';if(/скрит|hidden|скрыт/.test(s))return 'hidden';return 'free'}
+const yes=s=>/^(да|yes|y|1|true|x|\+|море|sea)/i.test(String(s||'').trim());
+function parseCSV(t){t=t.replace(/^﻿/,'');const first=t.split(/\r?\n/)[0]||'';const d=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':first.includes('\t')?'\t':',';
+ const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===d){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+ if(f||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>String(x).trim()))}
+async function readFile(file){if(/\.xlsx?$/i.test(file.name)){if(!window.XLSX)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error(T('Не успяхме да заредим четеца на Excel. Запазете файла като CSV.')));document.head.appendChild(s)});
+  const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''}).filter(r=>r.some(x=>String(x).trim()))}
+ return parseCSV(await file.text())}
+function mapRows(rows){const head=rows[0].map(h=>String(h).trim());const idx={};head.forEach((h,i)=>{for(const [k,re] of Object.entries(HEAD))if(idx[k]==null&&re.test(h)){idx[k]=i;break}});
+ if(idx.num==null)throw new Error(T('Не намерихме колона «Номер». Използвайте шаблона.'));
+ const g=(r,k)=>idx[k]==null?'':String(r[idx[k]]??'').trim();const n=s=>{if(s==='')return null;const x=Number(String(s).replace(/[€\s ]/g,'').replace(/(\d)[.,](\d{3})(?!\d)/g,'$1$2').replace(',','.'));return isFinite(x)?x:null};
+ return rows.slice(1).map((r,i)=>{const o={line:i+2,building:g(r,'building')||(B[0]?.name)||'Блок А',entrance:Math.max(1,Math.min(12,parseInt(g(r,'entrance'))||1)),floor:parseInt(g(r,'floor')),num:g(r,'num'),kind:parseKind(g(r,'kind')),area:n(g(r,'area')),common_area:n(g(r,'common_area')),terrace:n(g(r,'terrace')),exposure:g(r,'exposure')||null,sea_view:yes(g(r,'sea_view')),price:n(g(r,'price')),status:parseStatus(g(r,'status')),note:g(r,'note')||null};
+  o.err=!o.num?T('няма номер'):isNaN(o.floor)?T('няма етаж'):null;if(isNaN(o.floor))o.floor=null;return o})}
+function tplCSV(){const h='Блок;Вход;Етаж;Номер;Тип;Площ;Общи части;Тераса;Изложение;Море;Цена;Статус;Бележка';
+ const r=['Блок А;1;1;А-1.1;Студио;41;5;6;север;не;89000;свободен;','Блок А;1;1;А-1.2;Двустаен;74;9;9;юг;да;146000;резерв;','Блок А;1;2;А-2.1;Тристаен;104;12;14;юг-изток;да;198000;продаден;'];
+ const blob=new Blob(['﻿'+[h,...r].join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ogledko-build-shablon.csv';a.click()}
+function importDlg(){let parsed=null;
+ dlg(`<form><h3>${esc(T('Импорт от Excel'))}</h3><p class="s" style="margin:0 0 10px">${esc(T('Файл .xlsx или .csv с ред за всеки обект. Колоните се разпознават по заглавие (на български, руски или английски). Съществуващите номера се обновяват, новите се добавят, блоковете се създават сами.'))}</p>
+ <p style="margin:0 0 12px"><button type="button" class="btn g" id="tpl">${IC('down')}${esc(T('Изтегли шаблон'))}</button></p>
+ <label>Файл<input type="file" id="ifile" accept=".csv,.xlsx,.xls,text/csv"></label><div id="iprev"></div>
+ <div class="ft"><button type="button" class="btn s" data-close>Отказ</button><button class="btn p" type="submit" id="igo" disabled>${esc(T('Импортирай'))}</button></div></form>`,
+ async()=>{if(!parsed)return false;const ok=parsed.filter(r=>!r.err);let made=0,upd=0;
+  const bmap=Object.fromEntries(B.map(b=>[b.name.toLowerCase(),b]));
+  for(const name of [...new Set(ok.map(r=>r.building))]){if(bmap[name.toLowerCase()])continue;const rs=ok.filter(r=>r.building===name);
+   const nb=await API.saveBuilding({project_id:cur,name:name.slice(0,40),floors:Math.max(1,...rs.map(r=>r.floor)),entrances:Math.max(1,...rs.map(r=>r.entrance)),sort:B.length+Object.keys(bmap).length});bmap[name.toLowerCase()]=nb}
+  const ins=[];
+  for(const r of ok){const b=bmap[r.building.toLowerCase()];const row={project_id:cur,building_id:b.id,entrance:r.entrance,floor:r.floor,num:r.num,kind:r.kind,area:r.area,common_area:r.common_area,terrace:r.terrace,exposure:r.exposure,sea_view:r.sea_view,price:r.price,status:r.status,note:r.note};
+   const ex=U.find(u=>u.building_id===b.id&&String(u.num)===String(r.num));
+   if(ex){await API.saveUnit({...row,id:ex.id});upd++}else{row.sort=ok.filter(x=>x.building===r.building&&x.floor===r.floor&&x.entrance===r.entrance).indexOf(r)+1;ins.push(row)}}
+  if(ins.length){await API.insertUnits(ins);made=ins.length}
+  await loadProject();if(!bsel)bsel=B[0]?.id;render();toast(T('Готово:')+` ${made} ${T('нови')}, ${upd} ${T('обновени')}`)});
+ $('tpl').onclick=tplCSV;
+ $('ifile').onchange=async e=>{const file=e.target.files[0];$('igo').disabled=true;parsed=null;if(!file)return;
+  try{const rows=await readFile(file);if(rows.length<2)throw new Error(T('Файлът е празен.'));parsed=mapRows(rows);
+   const bad=parsed.filter(r=>r.err).length,good=parsed.length-bad;
+   const exist=parsed.filter(r=>!r.err&&U.some(u=>String(u.num)===String(r.num)&&(B.find(b=>b.id===u.building_id)?.name||'').toLowerCase()===r.building.toLowerCase())).length;
+   $('iprev').innerHTML=`<div class="note">${esc(T('Намерени'))} <b>${good}</b> ${esc(T('обекта'))}: ${good-exist} ${esc(T('нови'))}, ${exist} ${esc(T('за обновяване'))}${bad?`, <b style="color:var(--danger)">${bad} ${esc(T('с грешка (ще се пропуснат)'))}</b>`:''}.</div>
+    <div class="prev"><table class="tbl"><tr><th>${esc(T('Ред'))}</th><th>${esc(T('Блок'))}</th><th>${esc(T('Етаж'))}</th><th>№</th><th>${esc(T('Тип'))}</th><th class="n">${esc(T('Площ'))}</th><th class="n">${esc(T('Цена'))}</th><th>${esc(T('Статус'))}</th></tr>
+    ${parsed.slice(0,60).map(r=>`<tr class="${r.err?'bad':''}"><td>${r.line}</td><td>${esc(r.building)}</td><td>${r.floor??'—'}</td><td>${esc(r.num)}</td><td>${esc(T(KN[r.kind]))}${r.sea_view?' · '+esc(T('море')):''}</td><td class="n">${num(r.area,2)}</td><td class="n">${eur(r.price)}</td><td>${r.err?esc(r.err):`<span class="st ${r.status}">${esc(T(SN[r.status]))}</span>`}</td></tr>`).join('')}</table></div>${parsed.length>60?`<div class="s">${esc(T('Показани първите 60 реда.'))}</div>`:''}`;
+   $('igo').disabled=!good}catch(err){$('iprev').innerHTML=`<div class="msg err">${esc(err.message)}</div>`}}}
+
+function profileDlg(){dlg(`<form><h3>${esc(T('Профил'))}</h3><p class="s" style="margin:0 0 12px">${esc(prof.full_name)} · ${esc(prof.company||'')} · ${esc(user.email||'')}</p>
+ <div class="card" style="display:grid;gap:12px;margin-bottom:12px"><b>${esc(T('Език и тема'))}</b><div>${OG_LANGSEL({names:true,left:true})}</div><div>${OG_THEMEBAR()}</div></div>
+ <div class="note">${esc(T('Пилот: безплатно, докато изграждаме Огледко Build заедно.'))}</div>
+ <div class="ft"><button type="button" class="btn g" data-out>${esc(T('Изход'))}</button><div class="sp"></div><button type="button" class="btn p" data-close>OK</button></div></form>`,async()=>true)}
+
+// ---------- events ----------
+document.addEventListener('click',async e=>{const t=e.target;
+ const a=t.closest('[data-act]');
+ if(t.closest('[data-out]')){if(DEMO){location.href='/build/login/';return}await sb.auth.signOut();location.replace('/build/login/');return}
+ if(a){const k=a.dataset.act;e.preventDefault();
+  if(k==='newproj')return projectDlg();if(k==='editproj')return projectDlg(proj());if(k==='addbld')return buildingDlg();if(k==='editbld')return buildingDlg(B.find(b=>b.id===bsel));
+  if(k==='newunit')return unitDlg();if(k==='editunit')return unitDlg(unitById(sel));if(k==='import')return importDlg();if(k==='profile')return profileDlg();
+  if(k==='delunit'){const u=unitById(sel);if(!u||!confirm(T('Да изтрием ли обект')+' '+u.num+'?'))return;try{await API.delUnit(u.id);sel=null;await loadProject();render();toast('Обектът е изтрит')}catch(err){toast(errMsg(err))}return}}
+ const u=t.closest('[data-u]');if(u&&!u.classList.contains('empty')){pickUnit(u.dataset.u,false,true);return}
+ const st=t.closest('[data-st]');if(st&&sel){const x=unitById(sel);if(x.status===st.dataset.st)return;const old=x.status;x.status=st.dataset.st;renderMain();
+  try{await API.saveUnit({id:x.id,status:x.status});renderNav();toast(T('Статус:')+' '+T(SN[x.status]))}catch(err){x.status=old;renderMain();toast(errMsg(err))}return}
+ const b=t.closest('[data-b]');if(b){bsel=b.dataset.b;sel=null;renderMain();return}
+ const kk=t.closest('[data-k]');if(kk){const k=kk.dataset.k;if(!k)F.kinds.clear();else F.kinds.has(k)?F.kinds.delete(k):F.kinds.add(k);renderMain();return}
+ if(t.closest('[data-sea]')){F.sea=!F.sea;renderMain();return}
+ const kp=t.closest('[data-kpi]');if(kp){F.status=F.status===kp.dataset.kpi?'':kp.dataset.kpi;renderMain();return}
+ const vw=t.closest('[data-view]');if(vw){view=vw.dataset.view;renderMain();return}});
+document.addEventListener('change',async e=>{if(e.target.id==='psel'){cur=e.target.value;sel=null;bsel=null;await loadProject();render()}});
+document.addEventListener('input',e=>{if(e.target.id==='fmax'){F.max=e.target.value.replace(/\D/g,'');clearTimeout(F.t);F.t=setTimeout(()=>{const pos=e.target.selectionStart;renderMain();const i=$('fmax');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}}},400)}});
+
+// ---------- start ----------
+$('onbf').onsubmit=async e=>{e.preventDefault();$('o_save').disabled=true;
+ try{prof=await API.saveProfile({id:user.id,full_name:$('o_name').value.trim(),company:$('o_company').value.trim(),phone:$('o_phone').value.trim()||null,city:$('o_city').value.trim()||null,lang:OG_LANG,kind:'developer'});await start()}
+ catch(err){$('o_msg').className='msg err';$('o_msg').textContent=err.message}finally{$('o_save').disabled=false}};
+async function start(){await loadProjects();await loadProject();show('shell');render()}
+(async()=>{try{const me=await API.me();if(!me){location.replace('/build/login/');return}user=me.user;
+ if(!me.prof){show('onb');$('o_name').focus();return}
+ if(me.prof.kind!=='developer'){$('otherGo').href=me.prof.kind==='owner'?'/owner/app/':'/app/';show('other');return}
+ prof=me.prof;if(DEMO){cur=DM.P[0].id;sel=DM.U.find(u=>u.num==='А-6.3')?.id||null}await start();if(sel)pickUnit(sel,true)}
+ catch(err){$('load').textContent=T('Грешка при зареждане:')+' '+(err.message||err)}})();
+</script>
+</body>
+</html>

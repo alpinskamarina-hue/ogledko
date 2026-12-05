@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="bg">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Вход · Огледко Build</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<link rel="stylesheet" href="/assets/owner.css?v=3">
+<meta name="theme-color" content="#c8102e">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+<script src="/assets/i18n.js?v=54"></script>
+<script src="/assets/i18n-build.js?v=1"></script>
+<style>main{max-width:440px;margin:0 auto;padding:32px 16px 60px}h1{font-size:26px;margin:26px 0 8px}#step2{display:none}</style>
+<body>
+<main>
+ <a class="logo" href="/build/"><i><svg width="22" height="22" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></i>Огледко <em>Build</em></a>
+ <div id="lb" style="margin-top:14px"></div>
+ <h1>Вход за строители</h1>
+ <p class="mute" style="margin:0 0 20px">Без парола: изпращаме ви линк или код по имейл. Профилът се създава при първия вход.</p>
+ <div class="card">
+  <form id="step1">
+   <label>Имейл<input id="email" type="email" autocomplete="email" required placeholder="you@mail.bg"></label>
+   <button class="btn p w" id="send">Изпрати линк за вход</button>
+   <div class="msg" id="m1"></div>
+  </form>
+  <form id="step2">
+   <p style="margin:0 0 14px">Изпратихме писмо на <b id="sent"></b>. Отворете линка от писмото или въведете кода от него.</p>
+   <label>Код от писмото<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456"></label>
+   <button class="btn p w" id="verify">Влез</button>
+   <button type="button" class="btn g" id="back" style="margin-top:6px">Друг имейл</button>
+   <div class="msg" id="m2"></div>
+  </form>
+ </div>
+ <p class="s" style="margin-top:16px">Вие сте брокер? <a href="/login/">Вход за брокери</a> · <a href="/build/app/?demo">Демо с примерни данни</a></p>
+</main>
+<script src="/assets/supabase.js"></script>
+<script src="/assets/sb.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+$('lb').innerHTML=OG_LANGSEL({names:true,left:true});
+const APP='/build/app/';
+sb.auth.getSession().then(({data})=>{if(data.session)location.replace(APP)});
+sb.auth.onAuthStateChange((ev,s)=>{if(s)location.replace(APP)});
+$('step1').onsubmit=async e=>{e.preventDefault();const email=$('email').value.trim();$('send').disabled=true;$('m1').textContent='';
+ const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+APP}});
+ $('send').disabled=false;
+ if(error){$('m1').className='msg err';$('m1').textContent=error.status===429?OG_T('Твърде много опити. Опитайте отново след малко.'):OG_T('Не успяхме да изпратим писмото:')+' '+error.message;return}
+ $('sent').textContent=email;$('step1').style.display='none';$('step2').style.display='block';$('code').focus()};
+$('step2').onsubmit=async e=>{e.preventDefault();const token=$('code').value.trim();if(!token)return;$('verify').disabled=true;$('m2').textContent='';
+ const {error}=await sb.auth.verifyOtp({email:$('email').value.trim(),token,type:'email'});
+ $('verify').disabled=false;
+ if(error){$('m2').className='msg err';$('m2').textContent=OG_T('Кодът не е верен или е изтекъл.');return}
+ location.replace(APP)};
+$('back').onclick=()=>{$('step2').style.display='none';$('step1').style.display='block'};
+</script>
+</body>
+</html>
