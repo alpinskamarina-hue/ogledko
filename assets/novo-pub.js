@@ -18,11 +18,23 @@
   const place = c => !c ? '' : LANG === 'bg' ? c : (CITY[c] ? CITY[c][LANG === 'ru' ? 0 : 1] : c);
   const photo = x => !x ? '' : /^(https?:|blob:)/.test(x) ? x : x.startsWith('/storage/') ? (window.SB_URL || '') + x : x.startsWith('/') ? x : (window.SB_URL || '') + '/storage/v1/object/public/build/' + x;
   const about = p => (LANG === 'ru' && p.about_ru) || (LANG === 'en' && p.about_en) || p.about || '';
+  // Promo price (045_build_promos.sql): the unit carries promo {price, off, name…} when a promotion covers it
+  const pprice = u => u.promo && u.promo.off ? u.promo.price : u.price;
+  const pname = x => window.OGP ? OGP.name(x, LANG) : x.name;
+  const plabel = x => window.OGP ? OGP.label(x, eur, LANG, T) : '';
 
   // ---------- demo ----------
   const D = { list: [], full: {} };
   function seed() {
     const id = () => 'd' + Math.random().toString(36).slice(2, 10);
+    const iso = d => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
+    const PROMOS = {
+      'morska-zvezda': [
+        { id: 'pm1', name: 'Есенна промоция за студия', name_ru: 'Осенняя акция на студии', name_en: 'Autumn offer on studios', kind: 'pct', value: 5, starts_on: iso(-12), ends_on: iso(26), buildings: [], kinds: ['st'], units: [], on_portal: true, active: true, created_at: iso(-12) },
+        { id: 'pm2', name: 'Паркомясто подарък', name_ru: 'Парковочное место в подарок', name_en: 'Free parking space', kind: 'gift', value: 0, gift: 'паркомясто в подземния гараж', gift_ru: 'место в подземном паркинге', gift_en: 'a space in the underground garage', starts_on: iso(-30), ends_on: iso(45), buildings: [], kinds: ['3'], floor_min: 5, units: [], on_portal: true, active: true, created_at: iso(-30) }],
+      'sunrise-residence': [
+        { id: 'pm4', name: 'Отстъпка при плащане в брой', name_ru: 'Скидка при оплате наличными', name_en: 'Cash payment discount', kind: 'm2', value: 40, starts_on: iso(-3), ends_on: iso(30), buildings: [], kinds: [], units: [], on_portal: true, active: true, created_at: iso(-3) }]
+    };
     const mk = (slug, name, city, district, company, stage, a14, a15, a16, pay, sea, feats, photos, ab, floorsBy, seedStr, base) => {
       const pid = id(), B = [], U = [];
       floorsBy.forEach((fl, bi) => {
@@ -34,9 +46,12 @@
         }
       });
       const p = { id: pid, slug, name, city, district, company, stage, act14_on: a14, act15_on: a15, act16_on: a16, pay_plan: pay, sea_m: sea, features: feats, photos, about: ab[0], about_ru: ab[1], about_en: ab[2] };
-      D.full[slug] = { project: p, buildings: B, units: U };
+      const pr = PROMOS[slug] || [];
+      for (const u of U) if (u.status === 'free') u.promo = window.OGP ? OGP.best(pr, u, 'portal') : null;
+      const promos = pr.filter(x => OGP.live(x)).map(x => ({ ...x, units: U.filter(u => u.status === 'free' && OGP.match(x, u)).length }));
+      D.full[slug] = { project: p, promos, buildings: B, units: U };
       const fr = U.filter(u => u.status === 'free');
-      D.list.push({ slug, name, city, district, company, stage, act16_on: a16, pay_plan: pay, sea_m: sea, features: feats, cover: photos[0], free: fr.length, units: U.length, from: fr.length ? Math.min(...fr.map(u => u.price)) : null, kinds: [...new Set(fr.map(u => u.kind))] });
+      D.list.push({ slug, name, city, district, company, stage, act16_on: a16, pay_plan: pay, sea_m: sea, features: feats, cover: photos[0], free: fr.length, units: U.length, from: fr.length ? Math.min(...fr.map(pprice)) : null, promos, kinds: [...new Set(fr.map(u => u.kind))] });
     };
     mk('morska-zvezda', 'ЖК «Морска звезда»', 'Варна', 'Бриз', 'Морска Строй ООД', 'a14', '2026-06-20', '2027-03-15', '2027-09-30', '30 / 40 / 30', 450, ['pool', 'parking', 'security', 'lift', 'sea'], ['/assets/hero/sea.jpg', '/assets/hero/sea-m.jpg', '/guide/cover.jpg'],
       ['Нов жилищен комплекс в квартал Бриз, на 450 м от плажа. Две сгради с 8 и 6 етажа, басейн, подземен паркинг и охрана 24/7. Апартаменти от студиа до тристайни, много с гледка към морето.',
@@ -57,8 +72,11 @@
   async function previewProject(pid) {
     const { data: s } = await sb.auth.getSession(); if (!s.session) return null;
     const { data: p } = await sb.from('dev_projects').select('*').eq('id', pid).maybeSingle(); if (!p) return null;
-    const [{ data: B }, { data: U }] = await Promise.all([sb.from('dev_buildings').select('id,name,floors,entrances,sort').eq('project_id', pid).order('sort'), sb.from('dev_units').select('*').eq('project_id', pid).neq('status', 'hidden').limit(2000)]);
-    return { preview: true, project: { ...p, photos: (p.photos || []).map(photo) }, buildings: B || [], units: (U || []).map(u => ({ ...u, status: u.status === 'free' ? 'free' : 'taken', price: u.status === 'free' ? u.price : null })) };
+    const [{ data: B }, { data: U }, { data: PR }] = await Promise.all([sb.from('dev_buildings').select('id,name,floors,entrances,sort').eq('project_id', pid).order('sort'), sb.from('dev_units').select('*').eq('project_id', pid).neq('status', 'hidden').limit(2000), sb.from('dev_promos').select('*').eq('project_id', pid)]);
+    const pr = PR || [];
+    return { preview: true, project: { ...p, photos: (p.photos || []).map(photo) }, buildings: B || [],
+      promos: pr.filter(x => OGP.live(x) && x.on_portal).map(x => ({ ...x, units: (U || []).filter(u => u.status === 'free' && OGP.match(x, u)).length })),
+      units: (U || []).map(u => ({ ...u, status: u.status === 'free' ? 'free' : 'taken', price: u.status === 'free' ? u.price : null, promo: u.status === 'free' ? OGP.best(pr, u, 'portal') : null })) };
   }
   const API = {
     async list() { return DEMO ? D.list : await rpc('dev_public_projects'); },
@@ -77,5 +95,5 @@
   };
   function visitor() { try { let v = localStorage.getItem('og-nv'); if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('og-nv', v); } return v; } catch (_) { return null; } }
 
-  window.NOVO = { Q, DEMO, T, LANG, LOC, esc, eur, num, M2, KINDS, KN, FEATS, place, photo, about, API };
+  window.NOVO = { Q, DEMO, T, LANG, LOC, esc, eur, num, M2, KINDS, KN, FEATS, place, photo, about, API, pprice, pname, plabel };
 })();

@@ -11,12 +11,12 @@
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
 <link rel="stylesheet" href="/assets/owner.css?v=3">
 <link rel="stylesheet" href="/assets/og-stitch.css">
-<link rel="stylesheet" href="/assets/build.css?v=10">
-<link rel="stylesheet" href="/assets/novo-pub.css?v=1">
+<link rel="stylesheet" href="/assets/build.css?v=11">
+<link rel="stylesheet" href="/assets/novo-pub.css?v=2">
 <meta name="theme-color" content="#c8102e">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <script src="/assets/i18n.js?v=55"></script>
-<script src="/assets/i18n-build.js?v=7"></script>
+<script src="/assets/i18n-build.js?v=8"></script>
 <script src="/assets/og-icons.js"></script>
 <body>
 <div id="bn"></div>
@@ -29,7 +29,8 @@
 <div id="toast" hidden></div>
 <script src="/assets/supabase.js"></script>
 <script src="/assets/sb.js"></script>
-<script src="/assets/novo-pub.js?v=1"></script>
+<script src="/assets/promo.js?v=1"></script>
+<script src="/assets/novo-pub.js?v=2"></script>
 <script>
 // Огледко: catalogue of published new-build projects (/novo/).
 const {Q,DEMO,T,LANG,esc,eur,num,KN,place,photo,API}=NOVO;const $=id=>document.getElementById(id);const IC=n=>OGI.svg(n);
@@ -39,9 +40,9 @@ function render(){
  const cs=[...new Set(L.map(p=>p.city).filter(Boolean))];
  $('fil').innerHTML=cs.length>1?`<button class="chip${city?'':' on'}" data-c="">${esc(T('Всички градове'))}</button>${cs.map(c=>`<button class="chip${city===c?' on':''}" data-c="${esc(c)}">${esc(place(c))}</button>`).join('')}`:'';
  const xs=L.filter(p=>!city||p.city===city);
- $('grid').innerHTML=xs.length?xs.map(p=>`<a class="npc" href="/novo/${esc(p.slug)}/${DEMO?'?demo':''}"><div class="im" style="background-image:url('${esc(photo(p.cover)||'/assets/hero/sea.jpg')}')">${p.act16_on?`<span class="tag">${esc(T('Акт 16'))} · ${new Date(p.act16_on).toLocaleDateString(NOVO.LOC,{month:'2-digit',year:'numeric'})}</span>`:''}</div>
+ $('grid').innerHTML=xs.length?xs.map(p=>`<a class="npc" href="/novo/${esc(p.slug)}/${DEMO?'?demo':''}"><div class="im" style="background-image:url('${esc(photo(p.cover)||'/assets/hero/sea.jpg')}')">${(p.promos||[]).length?`<span class="tag pmtag">${esc(T('Промоция'))}</span>`:''}${p.act16_on?`<span class="tag">${esc(T('Акт 16'))} · ${new Date(p.act16_on).toLocaleDateString(NOVO.LOC,{month:'2-digit',year:'numeric'})}</span>`:''}</div>
   <div class="bd"><h3>${esc(p.name)}</h3><div class="mrow"><span>${IC('pin')}${esc([place(p.city),place(p.district)].filter(Boolean).join(', '))}</span>${p.sea_m!=null?`<span>${IC('sea')}${num(p.sea_m)} ${esc(T('м до морето'))}</span>`:''}</div>
-  <div class="pr">${p.from?`<small>${esc(T('цени от'))}</small> ${eur(p.from)}`:`<small>${esc(T('Цената е по запитване'))}</small>`}</div>
+  <div class="pr">${p.from?`<small>${esc(T('цени от'))}</small> ${eur(p.from)}`:`<small>${esc(T('Цената е по запитване'))}</small>`}</div>${(p.promos||[]).length?`<div class="npm">${p.promos.slice(0,2).map(x=>`<span><b>${esc(x.kind==='gift'?T('Подарък'):NOVO.plabel(x))}</b> ${esc(NOVO.pname(x))}</span>`).join('')}</div>`:''}
   <div class="mrow"><span>${IC('key')}${p.free} ${esc(T('свободни апартамента'))}</span>${(p.kinds||[]).length?`<span>${(p.kinds||[]).slice().sort((a,c)=>NOVO.KINDS.findIndex(k=>k[0]===a)-NOVO.KINDS.findIndex(k=>k[0]===c)).map(k=>esc(T(KN[k]||k))).join(' · ')}</span>`:''}</div></div></a>`).join('')
  :`<div class="card s">${esc(T('Засега няма публикувани проекти.'))}</div>`}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c){city=c.dataset.c;render()}});

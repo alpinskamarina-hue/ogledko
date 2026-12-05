@@ -82,3 +82,7 @@ body{background:var(--bg)}
  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);gap:10px;align-items:center}
  .mbar .btn{flex:1}
 }
+/* step 7: promotions */
+.phero .pills span.pmpill{background:var(--brand-fill);border-color:transparent}
+.npc .im .tag.pmtag{left:auto;right:12px;background:var(--brand-fill);color:#fff}
+.npm{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--brand)}.npm b{font-weight:800}
