@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Owner">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
-<script src="/assets/og-theme.js?v=1"></script>
+<script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/i18n.js?v=56"></script>
 <script src="/assets/i18n-owner.js?v=4"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
@@ -53,9 +53,9 @@
 
 <script src="/assets/supabase.js"></script>
 <script src="/assets/sb.js?v=4"></script>
-<script src="/assets/og-auth.js?v=1"></script>
+<script src="/assets/og-auth.js?v=2"></script>
 <script src="/assets/og-install.js?v=2"></script>
-<script src="/assets/og-settings.js?v=2"></script>
+<script src="/assets/og-settings.js?v=3"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 <script src="/assets/gmap.js?v=1"></script>
 <script>
@@ -208,7 +208,7 @@ function meRender(){const m=$('main');const MTS=[['prof','Профил'],['notif
  if(MT==='notify')h=window.OGSET?OGSET.notify({app:'owner',btn:'btn p sm',sec:'btn s sm',onSet:x=>{set=x}}):'';
  else if(MT==='safe')h=window.OGSET?OGSET.security({user,btn:'btn p',sec:'btn s',login:'/owner/login/'}):'';
  else if(MT==='data')h=window.OGSET?OGSET.data({app:'owner',btn:'btn p',sec:'btn s',login:'/owner/login/'}):'';
- else if(MT==='look')h=`<div class="card" style="display:grid;gap:12px"><b>${esc(T('Език'))}</b><div>${OG_LANGSEL({names:true,left:true})}</div><b>${esc(T('Тема'))}</b><div>${OG_THEMEBAR()}</div></div>`;
+ else if(MT==='look')h=`<div class="card" style="display:grid;gap:12px"><b>${esc(T('Език'))}</b><div>${OG_LANGSEL({names:true,left:true})}</div><b>${esc(T('Тема'))}</b><div>${OG_THEMEBAR()}</div><b>${esc(T('Размер на текста'))}</b>${window.OGSET?OGSET.fontSize({btn:'btn p sm',sec:'btn s sm'}):''}</div>`;
  else h=`<form class="card" id="accf"><label>Име и фамилия<input id="a_name" maxlength="80" value="${esc(prof.full_name)}"></label><label>Телефон<input id="a_phone" type="tel" maxlength="30" value="${esc(prof.phone||'')}"></label><label>Град<select id="a_city">${OWN_CITY_OPTS(prof.city)}</select></label><button class="btn p">Запази</button></form>`;
  m.innerHTML=`<h1>Профил</h1><p class="mute">${esc(user.email)}</p>
  <div class="seg" style="max-width:640px;margin:0 0 16px;overflow-x:auto">${MTS.map(([k,l])=>`<button type="button" class="${MT===k?'on':''}" data-mt="${k}" style="white-space:nowrap">${l}</button>`).join('')}</div>

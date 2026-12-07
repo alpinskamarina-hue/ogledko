@@ -63,6 +63,15 @@
     'Смени': ['Сменить', 'Change'], 'Нов имейл': ['Новый email', 'New email'], 'Изпрати потвърждение': ['Отправить подтверждение', 'Send confirmation'],
     'Изпратихме писма на стария и на новия адрес. Потвърдете от двете писма и новият имейл ще заработи.': ['Мы отправили письма на старый и новый адрес. Подтвердите в обоих письмах, и новый email заработает.', 'We sent emails to the old and the new address. Confirm in both and the new email will start working.'],
     'Въведете правилен имейл.': ['Введите правильный email.', 'Enter a valid email.'],
+    // 2FA и текст
+    'Вход с код от приложение': ['Вход с кодом из приложения', 'Sign-in with an app code'],
+    'Освен паролата при вход ще искаме 6 цифри от Google Authenticator или друго приложение за кодове. Така никой не влиза само с паролата ви.': ['Кроме пароля при входе спросим 6 цифр из Google Authenticator или другого приложения для кодов. Так никто не войдёт только с вашим паролем.', 'Besides the password we will ask for 6 digits from Google Authenticator or another code app. Nobody gets in with just your password.'],
+    'Включено': ['Включено', 'On'], 'Изключи кода': ['Отключить код', 'Turn off the code'], 'Включи кода': ['Включить код', 'Turn on the code'],
+    'Сканирайте кода с приложението (Google Authenticator, Microsoft Authenticator, 1Password) и въведете 6-те цифри.': ['Отсканируйте код приложением (Google Authenticator, Microsoft Authenticator, 1Password) и введите 6 цифр.', 'Scan the code with the app (Google Authenticator, Microsoft Authenticator, 1Password) and enter the 6 digits.'],
+    'Или въведете ключа ръчно:': ['Или введите ключ вручную:', 'Or enter the key manually:'], 'Потвърди': ['Подтвердить', 'Confirm'],
+    'Готово. При следващия вход ще искаме код.': ['Готово. При следующем входе спросим код.', 'Done. We will ask for a code at the next sign-in.'],
+    'Кодът не е верен. Опитайте със следващия.': ['Код неверный. Попробуйте следующий.', 'Wrong code. Try the next one.'],
+    'Размер на текста': ['Размер текста', 'Text size'], 'Обикновен': ['Обычный', 'Normal'], 'Едър': ['Крупный', 'Large'],
     // сигурност
     'Имейл за вход': ['Почта для входа', 'Sign-in email'], 'Парола': ['Пароль', 'Password'],
     'Устройства': ['Устройства', 'Devices'],
@@ -274,6 +283,59 @@
     setTimeout(fill, 0);
     return `<div class="ogn" id="ogn"><p style="color:var(--mute)">${T('Зареждане…')}</p></div>`;
   }
+  // 2FA (TOTP през Supabase MFA)
+  const MF = { st: 'load', enroll: null };
+  function mfaHtml(o) {
+    if (MF.st === 'load') { setTimeout(mfaLoad, 0); return `<div style="color:var(--mute)">${T('Зареждане…')}</div>`; }
+    const hint = `<div style="font-size:13px;color:var(--mute);margin:0 0 10px">${T('Освен паролата при вход ще искаме 6 цифри от Google Authenticator или друго приложение за кодове. Така никой не влиза само с паролата ви.')}</div>`;
+    if (MF.st === 'on') return hint + `<div class="ogn-row"><span class="ogn-chip">${T('Включено')}</span><button type="button" class="${o.sec}" data-mfa-off>${T('Изключи кода')}</button></div><div class="ogn-msg" id="ogs-fmsg"></div>`;
+    if (MF.enroll) return `<div style="font-size:13px;color:var(--mute);margin:0 0 10px">${T('Сканирайте кода с приложението (Google Authenticator, Microsoft Authenticator, 1Password) и въведете 6-те цифри.')}</div>
+      <img src="${MF.enroll.qr}" alt="QR" width="180" height="180" style="background:#fff;border-radius:12px;padding:8px;display:block">
+      <div style="font-size:12px;color:var(--mute);margin:8px 0">${T('Или въведете ключа ръчно:')} <code style="word-break:break-all;user-select:all">${esc(MF.enroll.secret)}</code></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="ogs-fcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" style="max-width:140px"><button type="button" class="${o.btn}" data-mfa-ok>${T('Потвърди')}</button><button type="button" class="${o.sec}" data-mfa-no>${T('Отказ')}</button></div><div class="ogn-msg" id="ogs-fmsg"></div>`;
+    return hint + `<button type="button" class="${o.btn}" data-mfa-on>${T('Включи кода')}</button><div class="ogn-msg" id="ogs-fmsg"></div>`;
+  }
+  const mfaDraw = () => { const c = document.getElementById('ogs-mfa'); if (c) c.innerHTML = mfaHtml(st.so || {}); };
+  async function mfaLoad() { try { const f = await sb.auth.mfa.listFactors(); MF.st = ((f.data && f.data.totp) || []).some(x => x.status === 'verified') ? 'on' : 'off'; } catch (_) { MF.st = 'off'; } mfaDraw(); }
+  const fsay = (t, err) => { const m = document.getElementById('ogs-fmsg'); if (m) { m.className = 'ogn-msg' + (err ? ' err' : ''); m.textContent = t; } };
+  document.addEventListener('click', async e => {
+    const t = e.target; if (!t.closest || !t.closest('#ogs-mfa')) return;
+    if (t.closest('[data-mfa-on]')) {
+      const f = await sb.auth.mfa.listFactors(); for (const x of (f.data && f.data.all) || []) if (x.status !== 'verified') await sb.auth.mfa.unenroll({ factorId: x.id });
+      const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Огледко ' + Date.now().toString(36), issuer: 'Огледко' });
+      if (error) { fsay(T('Грешка:') + ' ' + error.message, true); return; }
+      MF.enroll = { id: data.id, qr: data.totp.qr_code, secret: data.totp.secret }; mfaDraw(); setTimeout(() => document.getElementById('ogs-fcode')?.focus(), 30); return;
+    }
+    if (t.closest('[data-mfa-no]')) { if (MF.enroll) await sb.auth.mfa.unenroll({ factorId: MF.enroll.id }); MF.enroll = null; mfaDraw(); return; }
+    if (t.closest('[data-mfa-ok]')) {
+      const code = (document.getElementById('ogs-fcode').value || '').replace(/\D/g, '');
+      const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: MF.enroll.id, code });
+      if (error) { fsay(T('Кодът не е верен. Опитайте със следващия.'), true); return; }
+      MF.enroll = null; MF.st = 'on'; mfaDraw(); fsay(T('Готово. При следващия вход ще искаме код.')); return;
+    }
+    if (t.closest('[data-mfa-off]')) {
+      const f = await sb.auth.mfa.listFactors(); let err = null;
+      for (const x of (f.data && f.data.totp) || []) { const r = await sb.auth.mfa.unenroll({ factorId: x.id }); if (r.error) err = r.error; }
+      if (err) { fsay(T('Грешка:') + ' ' + err.message, true); return; }
+      MF.st = 'off'; mfaDraw(); return;
+    }
+  });
+  // Ако профилът има код, а тази сесия още не е минала през него — към входа за кода.
+  if (!DEMO && window.sb && sb.auth.mfa) sb.auth.mfa.getAuthenticatorAssuranceLevel().then(({ data }) => {
+    if (data && data.nextLevel === 'aal2' && data.currentLevel !== 'aal2') location.replace(APP === 'owner' ? '/owner/login/' : APP === 'build' ? '/build/login/' : '/login/');
+  }).catch(() => {});
+  // Размер на текста
+  function fontSize(o) {
+    o = Object.assign({ btn: 'pri', sec: 'sec' }, o || {}); st.fo = o;
+    const l = document.documentElement.getAttribute('data-fs') === 'l';
+    return `<div id="ogs-fs" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="${l ? o.sec : o.btn}" data-fs="n">${T('Обикновен')}</button><button type="button" class="${l ? o.btn : o.sec}" data-fs="l" style="font-size:1.12em">${T('Едър')}</button></div>`;
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('#ogs-fs [data-fs]'); if (!b) return;
+    const v = b.dataset.fs; try { localStorage.setItem('ogledko-fs', v); } catch (_) {}
+    if (v === 'l') document.documentElement.setAttribute('data-fs', 'l'); else document.documentElement.removeAttribute('data-fs');
+    document.getElementById('ogs-fs').outerHTML = fontSize(st.fo);
+  });
   // Сигурност: имейл, парола, изход и изход от всички устройства.
   function security(o) {
     addCss(); o = Object.assign({ btn: 'pri', sec: 'sec', login: '/login/' }, o || {}); st.so = o;
@@ -282,6 +344,7 @@
       ? `<label style="display:block;font-size:13px;color:var(--mute)">${T('Нов имейл')}<input type="email" id="ogs-new" autocomplete="email" style="margin-top:4px;max-width:340px"></label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="${o.btn}" data-ogs-msend>${T('Изпрати потвърждение')}</button><button type="button" class="${o.sec}" data-ogs-mno>${T('Отказ')}</button></div><div class="ogn-msg" id="ogs-mmsg"></div>`
       : `<div class="ogn-row"><b style="word-break:break-all">${esc(u.email || '')}</b>${DEMO ? '' : `<button type="button" class="${o.sec}" data-ogs-mail>${T('Смени')}</button>`}</div>`}</div>
       <h3 class="ogn-h">${T('Парола')}</h3>${window.OGAUTH && !DEMO ? OGAUTH.pwCard(u, { btn: o.btn, sec: o.sec }) : ''}
+      ${DEMO ? '' : `<h3 class="ogn-h">${T('Вход с код от приложение')}</h3><div class="card" id="ogs-mfa">${mfaHtml(o)}</div>`}
       <h3 class="ogn-h">${T('Устройства')}</h3><div class="card"><div style="font-size:13px;color:var(--mute);margin:0 0 10px">${T('Ако сте влизали от чужд телефон или компютър, излезте навсякъде.')}</div>
       <div id="ogs-all"><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="${o.sec}" data-ogs-out>${T('Изход')}</button><button type="button" class="${o.sec} ogs-dg" data-ogs-all>${T('Изход от всички устройства')}</button></div></div></div></div>`;
   }
@@ -407,5 +470,5 @@
     };
     document.body.appendChild(d);
   }
-  window.OGSET = { notify, security, data, pending, KINDS, reset: () => { st.set = undefined; } };
+  window.OGSET = { notify, security, data, pending, fontSize, KINDS, reset: () => { st.set = undefined; } };
 })();

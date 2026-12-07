@@ -34,6 +34,9 @@
     'Кодът не е верен или е изтекъл.': ['Код неверный или устарел.', 'The code is wrong or expired.'],
     'Не успяхме:': ['Не получилось:', 'Failed:'],
     'Паролата е запазена.': ['Пароль сохранён.', 'Password saved.'],
+    'Код от приложението': ['Код из приложения', 'Code from the app'], 'Код': ['Код', 'Code'],
+    'Отворете Google Authenticator (или друго приложение за кодове) и въведете 6-те цифри за Огледко.': ['Откройте Google Authenticator (или другое приложение для кодов) и введите 6 цифр для Огледко.', 'Open Google Authenticator (or another code app) and enter the 6 digits for Ogledko.'],
+    'Въведете 6-те цифри.': ['Введите 6 цифр.', 'Enter the 6 digits.'], 'Кодът не е верен. Опитайте със следващия.': ['Код неверный. Попробуйте следующий.', 'Wrong code. Try the next one.'],
     // профил
     'ИИ секретар и CRM за брокери на имоти. Влезте с имейл и парола или с линк по имейл.': ['ИИ-секретарь и CRM для брокеров недвижимости. Войдите по email и паролю или по ссылке на почту.', 'AI secretary and CRM for real estate agents. Sign in with email and password or with an email link.'],
     'Нямате профил? Изберете „Регистрация“ или влезте с линк — профилът се създава при първия вход.': ['Нет профиля? Выберите «Регистрация» или войдите по ссылке — профиль создаётся при первом входе.', 'No account? Choose “Sign up” or sign in by link — the account is created on first sign-in.'],
@@ -84,7 +87,11 @@
     const $ = id => el.querySelector('#' + id);
     const msg = (id, cls, html) => { const m = $(id); if (m) { m.className = 'oga-msg ' + cls; m.innerHTML = html; } };
     const remember = v => { try { localStorage.setItem('og-last-email', v); } catch (_) {} };
-    const go = () => location.replace(o.app);
+    // Двуфакторен вход: ако профилът има код от приложение, първо искаме кода.
+    const go = async () => {
+      try { const { data } = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); if (data && data.nextLevel === 'aal2' && data.currentLevel !== 'aal2') { if (mode !== 'mfa') show('mfa'); return; } } catch (_) {}
+      location.replace(o.app);
+    };
     const emailField = `<label>${'Имейл'}<input id="oe" type="email" autocomplete="email" required placeholder="you@mail.bg" value="${esc(email)}"></label>`;
     const V = {
       in: () => `<div class="oga-tabs"><button type="button" class="on">Вход</button><button type="button" data-m="up">Регистрация</button></div>
@@ -106,6 +113,10 @@
         <div class="oga-links"><button type="button" data-m="${recovering ? 'forgot' : 'link'}">Друг имейл</button></div>`,
       confirm: () => `<p style="margin:0"><b>Потвърдете имейла</b></p><p style="margin:6px 0 0">Изпратихме писмо на <b data-noi18n>${esc(email)}</b>. Отворете линка в него, за да активирате профила.</p>
         <div class="oga-links"><button type="button" data-m="in">Назад към входа</button></div>`,
+      mfa: () => `<p style="margin:0 0 14px"><b>Код от приложението</b><br>Отворете Google Authenticator (или друго приложение за кодове) и въведете 6-те цифри за Огледко.</p>
+        <form id="f"><label>Код<input id="oc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></label>
+        <button class="${o.btn} oga-go">Влез</button><div id="m"></div></form>
+        <div class="oga-links"><button type="button" data-mfaout>Изход</button></div>`,
       newpw: () => `<p style="margin:0 0 14px">Измислете нова парола за <b data-noi18n id="ne">${esc(email)}</b></p>
         <form id="f"><label>Нова парола${pw('op', 'new-password', 'Поне 8 знака')}</label><label>Повторете паролата${pw('op2', 'new-password')}</label>
         <button class="${o.btn} oga-go">Запази паролата</button><div id="m"></div></form>`,
@@ -144,6 +155,14 @@
           if (error) { msg('m', 'err', 'Кодът не е верен или е изтекъл.'); return; }
           return recovering ? show('newpw') : go();
         }
+        if (mode === 'mfa') {
+          const code = $('oc').value.replace(/\D/g, ''); if (code.length !== 6) { msg('m', 'err', 'Въведете 6-те цифри.'); return; }
+          const f = await sb.auth.mfa.listFactors(); const fa = ((f.data && f.data.totp) || []).find(x => x.status === 'verified');
+          if (!fa) { location.replace(o.app); return; }
+          const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: fa.id, code });
+          if (error) { msg('m', 'err', 'Кодът не е верен. Опитайте със следващия.'); return; }
+          location.replace(o.app); return;
+        }
         if (mode === 'newpw') {
           const p = $('op').value; if (p.length < 8) { msg('m', 'err', 'Паролата трябва да е поне 8 знака.'); return; }
           if (p !== $('op2').value) { msg('m', 'err', 'Паролите не съвпадат.'); return; }
@@ -156,6 +175,7 @@
     el.addEventListener('submit', submit);
     el.addEventListener('click', e => {
       const eye = e.target.closest('[data-eye]'); if (eye) { const i = $(eye.dataset.eye); i.type = i.type === 'password' ? 'text' : 'password'; return; }
+      if (e.target.closest('[data-mfaout]')) { sb.auth.signOut().then(() => show('in')); return; }
       const m = e.target.closest('[data-m]'); if (m) { if ($('oe')) email = $('oe').value.trim(); show(m.dataset.m); }
     });
     // Сесия: при обикновен вход — към кабинета; при линк за нова парола — форма за нова парола.

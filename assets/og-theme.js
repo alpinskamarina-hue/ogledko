@@ -16,6 +16,9 @@
     document.querySelectorAll('meta[name=theme-color]').forEach(m => m.setAttribute('content', isDark(v) ? '#14110d' : '#c8102e'));
   }
   apply(get());
+  // Размер на текста (Профил → Език и вид): 'l' = крупен. Ключ ogledko-fs.
+  try { if (localStorage.getItem('ogledko-fs') === 'l') document.documentElement.setAttribute('data-fs', 'l'); } catch (e) {}
+  if (!document.getElementById('og-fs-css')) { const st = document.createElement('style'); st.id = 'og-fs-css'; st.textContent = 'html[data-fs="l"] body{zoom:1.15}'; document.head.appendChild(st); }
   mq.addEventListener && mq.addEventListener('change', () => { apply(get()); sync(); });
 
   // Иконки в стиле «Шев» (сетка 24, линия 1.75, акцент-стежок красным)
