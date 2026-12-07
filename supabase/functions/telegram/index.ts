@@ -837,6 +837,8 @@ async function brokerSend(req: Request) {
     const f = b.property ?? {};
     const pick = ["deal", "type", "rooms", "area", "floor", "price", "district", "city", "extra"];
     const facts = pick.filter((k) => f[k] != null && f[k] !== "").map((k) => `${k}: ${String(f[k]).slice(0, 300)}`).join("\n");
+    const eqTxt = (Array.isArray(f.equipment) ? f.equipment : []).map((x: any) => String(x).slice(0, 40)).slice(0, 40).join(", ");
+    const factsAll = facts + (eqTxt ? `\nмебел и техника в имота: ${eqTxt}` : "");
     const draft = String(f.desc_bg ?? "").slice(0, 2000);
     const res: any = await ai.beta.messages.create({
       model: MODEL_DESCRIBE, max_tokens: 3000,
@@ -844,8 +846,8 @@ async function brokerSend(req: Request) {
       output_config: { effort: "low", format: { type: "json_schema", schema: {
         type: "object", additionalProperties: false, required: ["bg", "ru", "en"],
         properties: { bg: { type: "string" }, ru: { type: "string" }, en: { type: "string" } } } } },
-      system: "Ти пишеш обяви за имоти в България за брокер. Напиши описание на имота на български (bg), руски (ru) и английски (en). Всяко описание: 500–900 знака, 2–4 кратки абзаца, живо и конкретно, без клишета и без измислени факти; използвай само дадените данни, а ако нещо липсва, не го споменавай. Не пиши точен адрес, цена и телефон в текста. Без емоджи и без markdown. Руският и английският да звучат естествено, не като буквален превод." + (draft ? " Брокерът вече има чернова на български: запази фактите и тона ѝ, но я подобри." : ""),
-      messages: [{ role: "user", content: `Данни за имота:\n${facts || "(няма данни)"}${draft ? "\n\nЧернова:\n" + draft : ""}` }],
+      system: "Ти пишеш обяви за имоти в България за брокер. Напиши описание на имота на български (bg), руски (ru) и английски (en). Всяко описание: 500–900 знака, 2–4 кратки абзаца, живо и конкретно, без клишета и без измислени факти; използвай само дадените данни, а ако нещо липсва, не го споменавай. Ако е даден списък „мебел и техника“, завърши с кратък абзац „В имота има: …“ (на руски „В квартире есть: …“, на английски „The home comes with: …“) с изброяване на всичко от списъка. Не пиши точен адрес, цена и телефон в текста. Без емоджи и без markdown. Руският и английският да звучат естествено, не като буквален превод." + (draft ? " Брокерът вече има чернова на български: запази фактите и тона ѝ, но я подобри." : ""),
+      messages: [{ role: "user", content: `Данни за имота:\n${factsAll || "(няма данни)"}${draft ? "\n\nЧернова:\n" + draft : ""}` }],
     } as any);
     await logUsage(u.user.id, "describe", res);
     if (res.stop_reason === "refusal") return json({ error: "refused" }, 422);
