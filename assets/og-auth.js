@@ -3,7 +3,7 @@
 // Текстовете са на български; i18n.js ги превежда на RU/EN по речника отдолу.
 (function () {
   const D = {
-    'Вход': ['Вход', 'Sign in'], 'Регистрация': ['Регистрация', 'Sign up'],
+    'Вход': ['Вход', 'Sign in'], 'Моля, приемете Общите условия.': ['Пожалуйста, примите Общие условия.', 'Please accept the Terms of Use.'], 'Регистрация': ['Регистрация', 'Sign up'],
     'Парола': ['Пароль', 'Password'], 'Имейл': ['Email', 'Email'],
     'Влез': ['Войти', 'Sign in'], 'Създай профил': ['Создать аккаунт', 'Create account'],
     'Забравена парола?': ['Забыли пароль?', 'Forgot password?'],
@@ -62,7 +62,11 @@
 .oga-msg{margin-top:10px;font-size:14px}.oga-msg.err{color:var(--brand,#c8102e)}.oga-msg.ok{color:var(--ok,#1f7a4d)}
 .oga-msg small{display:block;color:var(--mute,#6b6458);margin-top:4px}
 .oga form label{display:block;margin-bottom:12px}
-.oga .oga-go{width:100%}`;
+.oga .oga-go{width:100%}
+.oga form label.oga-ok{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:var(--mute,#6b6458);margin:2px 0 14px;cursor:pointer}
+.oga-ok input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--brand,#c8102e)}
+.oga-ok a,.oga-legal a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.oga-legal{font-size:12.5px;line-height:1.45;color:var(--mute,#6b6458);margin:12px 0 0;text-align:center}`;
   function addCss() { if (document.getElementById('oga-css')) return; const s = document.createElement('style'); s.id = 'oga-css'; s.textContent = css; document.head.appendChild(s); }
   const EYE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><path d="M12 9l3 3-3 3-3-3z"/></svg>';
   const pw = (id, ac, ph) => `<span class="oga-pw"><input id="${id}" type="password" autocomplete="${ac}" minlength="8" required${ph ? ` placeholder="${esc(ph)}"` : ''}><button type="button" class="oga-eye" data-eye="${id}" aria-label="Покажи паролата" title="Покажи паролата">${EYE}</button></span>`;
@@ -75,6 +79,21 @@
     if (/same_password/i.test(m)) return null;
     return 'Не успяхме: ' + (e && e.message || '');
   }
+
+  // ---------- Съгласие с общите условия (версия = дата на документите, tools/legal/company.json) ----------
+  const TERMS_V = '2026-12-07';
+  function lgLang() { const l = (window.OG_LANG || document.documentElement.lang || 'bg').slice(0, 2); return l === 'ru' || l === 'en' ? l : 'bg'; }
+  function lgUrl(s) { const l = lgLang(); return l === 'bg' ? `/${s}/?lang=bg` : `/${s}/${l}/`; }
+  function consentText(box) {
+    const l = lgLang(), a = (s, x) => `<a href="${lgUrl(s)}" target="_blank" rel="noopener">${x}</a>`;
+    const T = {
+      bg: [`Приемам ${a('pravila', 'Общите условия')} и се запознах с ${a('poveritelnost', 'Политиката за поверителност')}.`, `Продължавайки, приемате ${a('pravila', 'Общите условия')} и ${a('poveritelnost', 'Политиката за поверителност')}.`],
+      ru: [`Принимаю ${a('pravila', 'Общие условия')} и ознакомлен(а) с ${a('poveritelnost', 'Политикой конфиденциальности')}.`, `Продолжая, вы принимаете ${a('pravila', 'Общие условия')} и ${a('poveritelnost', 'Политику конфиденциальности')}.`],
+      en: [`I accept the ${a('pravila', 'Terms of Use')} and have read the ${a('poveritelnost', 'Privacy Policy')}.`, `By continuing you accept the ${a('pravila', 'Terms of Use')} and the ${a('poveritelnost', 'Privacy Policy')}.`],
+    }[l];
+    return box ? `<label class="oga-ok" data-noi18n><input id="ot" type="checkbox" required><span>${T[0]}</span></label>` : `<p class="oga-legal" data-noi18n>${T[1]}</p>`;
+  }
+  const termsMeta = () => ({ terms_v: TERMS_V, terms_at: new Date().toISOString() });
 
   // ---------- Карта за вход ----------
   // OGAUTH.mount(el, {app:'/app/', btn:'pri'|'btn p w', link:'link'|'btn g'})
@@ -100,10 +119,11 @@
         <div class="oga-links"><button type="button" data-m="forgot">Забравена парола?</button><span class="sep">или</span><button type="button" data-m="link">Вход без парола — с линк по имейл</button></div>`,
       up: () => `<div class="oga-tabs"><button type="button" data-m="in">Вход</button><button type="button" class="on">Регистрация</button></div>
         <form id="f">${emailField}<label>Парола${pw('op', 'new-password', 'Поне 8 знака')}</label>
+        ${consentText(true)}
         <button class="${o.btn} oga-go">Създай профил</button><div id="m"></div></form>
         <div class="oga-links"><span class="sep">или</span><button type="button" data-m="link">Вход без парола — с линк по имейл</button></div>`,
       link: () => `<form id="f">${emailField}<button class="${o.btn} oga-go">Изпрати линк за вход</button><div id="m"></div></form>
-        <div class="oga-links"><button type="button" data-m="in">Вход с парола</button></div>`,
+        <div class="oga-links"><button type="button" data-m="in">Вход с парола</button></div>${consentText(false)}`,
       forgot: () => `<p class="oga-hint">Въведете имейла си — ще изпратим линк и код за нова парола.</p>
         <form id="f">${emailField}<button class="${o.btn} oga-go">Изпрати линк за нова парола</button><div id="m"></div></form>
         <div class="oga-links"><button type="button" data-m="in">Назад към входа</button></div>`,
@@ -132,15 +152,15 @@
           return go();
         }
         if (mode === 'up') {
-          const p = $('op').value; if (p.length < 8) { msg('m', 'err', 'Паролата трябва да е поне 8 знака.'); return; }
-          const { data, error } = await sb.auth.signUp({ email, password: p, options: { emailRedirectTo: location.origin + o.app, data: { has_pw: true } } });
+          const p = $('op').value; if ($('ot') && !$('ot').checked) { msg('m', 'err', 'Моля, приемете Общите условия.'); return; } if (p.length < 8) { msg('m', 'err', 'Паролата трябва да е поне 8 знака.'); return; }
+          const { data, error } = await sb.auth.signUp({ email, password: p, options: { emailRedirectTo: location.origin + o.app, data: Object.assign({ has_pw: true }, termsMeta()) } });
           if (error) { msg('m', 'err', esc(errText(error))); return; }
           if (data.session) return go();
           if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) { msg('m', 'err', 'Този имейл вече има профил. Влезте или възстановете паролата.'); return; }
           return show('confirm');
         }
         if (mode === 'link') {
-          const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + o.app } });
+          const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + o.app, data: termsMeta() } });
           if (error) { msg('m', 'err', esc(errText(error))); return; }
           recovering = false; return show('code');
         }

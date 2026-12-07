@@ -229,7 +229,7 @@ function footer(lang) {
 <footer class="bf"><div class="w">
  <a class="logo" href="${home}"><i>${LOGO}</i>Огледко</a>
  <span>${esc(t.footer)}</span>
- <span><a href="${BASE[lang]}">${esc(t.blog)}</a> · <a href="${BASE[lang]}rss.xml">${t.rss}</a> · <a href="/login/">${esc(t.login)}</a></span>
+ <span><a href="${BASE[lang]}">${esc(t.blog)}</a> · <a href="${BASE[lang]}rss.xml">${t.rss}</a> · <a href="/login/">${esc(t.login)}</a> · <a href="${lang === 'bg' ? '/pravila/' : `/pravila/${lang}/`}">${{ bg: 'Общи условия', ru: 'Общие условия', en: 'Terms' }[lang]}</a> · <a href="${lang === 'bg' ? '/poveritelnost/' : `/poveritelnost/${lang}/`}">${{ bg: 'Поверителност', ru: 'Конфиденциальность', en: 'Privacy' }[lang]}</a></span>
 </div></footer>`;
 }
 
@@ -384,6 +384,11 @@ const langUrl = (p, l) => l === 'bg' ? p : p === '/' ? `/${l}/` : p.replace(/^\/
 const landAlt = p => ['bg', 'ru', 'en'].map(l => ({ lang: l, url: langUrl(p, l) })).concat([{ lang: 'x-default', url: p }]);
 const urls = [];
 for (const [p, pri] of [['/', '1.0'], ['/pro/', '0.9'], ['/owner/', '0.8'], ['/build/', '0.8'], ['/pro/ceni/', '0.6']]) for (const l of ['bg', 'ru', 'en']) urls.push({ loc: langUrl(p, l), pri: l === 'bg' ? pri : String(Math.max(0.5, +pri - 0.1).toFixed(1)), alt: landAlt(p) });
+// Правни страници (tools/legal/build.mjs): /<страница>/, /<страница>/ru/, /<страница>/en/
+for (const s of ['pravna', 'pravila', 'poveritelnost', 'biskvitki', 'obrabotka', 'ii', 'podizpalniteli']) {
+  const alt = ['bg', 'ru', 'en'].map(l => ({ lang: l, url: l === 'bg' ? `/${s}/` : `/${s}/${l}/` })).concat([{ lang: 'x-default', url: `/${s}/` }]);
+  for (const a of alt.slice(0, 3)) urls.push({ loc: a.url, pri: '0.3', alt });
+}
 for (const lang of LANGS) {
   const list = byLang(lang);
   if (!list.length && lang !== 'bg') continue; // пустой язык не создаём, кроме основного

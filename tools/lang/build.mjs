@@ -34,6 +34,7 @@ function relink(href, lang) {
   if (pathq === '/') return `/${lang}/${h}`;
   if (pathq === '/pro/') return `/pro/${lang}/${h}`;
   if (pathq === '/pro/ceni/') return `/pro/${lang}/ceni/${h}`;
+  if (/^\/(pravna|pravila|poveritelnost|biskvitki|obrabotka|ii|podizpalniteli)\/$/.test(pathq)) return `${pathq}${lang}/${h}`;
   if (pathq.startsWith('/app/') || pathq.startsWith('/login/')) return pathq + (pathq.includes('?') ? '&' : '?') + 'lang=' + lang + h;
   return href;
 }
