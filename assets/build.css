@@ -12,7 +12,7 @@
 .bnav .proj{margin-top:auto;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:11px;font-size:13px}
 .ogi{width:18px;height:18px;flex:none}
 .btop{display:flex;align-items:center;gap:12px;padding:12px 22px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5;flex-wrap:wrap}
-.btop .sp{flex:1}.btop .bts{display:flex;gap:8px;flex-wrap:wrap}
+.btop .sp{flex:1}.btop{padding-right:76px}.btop>.ogth{position:absolute;top:10px;right:22px}.btop .bts{display:flex;gap:8px;flex-wrap:wrap}
 .btop select{width:auto;margin:0;min-height:38px;padding:6px 10px;font-weight:700;font-size:14px}
 .bbody{padding:16px 22px 40px}
 .demo{background:var(--warn-soft);color:var(--warn);font-weight:700;font-size:13.5px;padding:8px 22px;border-bottom:1px solid var(--line)}
@@ -110,7 +110,7 @@ dialog.bd .ft .sp{flex:1}
 @media (max-width:760px){
  .bapp{grid-template-columns:minmax(0,1fr)}.bnav{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:8px;gap:4px;border-right:0;border-bottom:1px solid var(--line)}
  .bnav .logo,.bnav .grp,.bnav .proj,.bnav a.soon{display:none}.bnav a,.bnav button.ln{width:auto;white-space:nowrap}
- .btop{position:static;padding:10px 14px}.bbody{padding:12px 14px 40px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi.m{grid-column:1/-1}
+ .btop{position:relative;padding:10px 64px 10px 14px}.btop>.ogth{top:8px;right:12px}.bbody{padding:12px 14px 40px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi.m{grid-column:1/-1}
  .grid4{grid-template-columns:1fr 1fr}.steps3{grid-template-columns:1fr}
 }
 /* step 2: reservations */

@@ -199,7 +199,7 @@ ${noindex ? '<meta name="robots" content="noindex,nofollow">' : '<meta name="rob
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="theme-color" content="#c8102e">
-<script>try{var t=localStorage.getItem('ogledko-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script src="/assets/og-theme.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
@@ -217,6 +217,7 @@ function header(lang, langLinks) {
  <a class="logo" href="${home}"><i>${LOGO}</i>Огледко</a>
  <a class="bh-blog" href="${BASE[lang]}">${esc(t.blog)}</a>
  <nav class="hnav" aria-label="Огледко"><a class="lnk" href="${home}#kak">${esc(t.how)}</a><a class="lnk" href="${home}ceni/">${esc(t.prices)}</a><a class="lnk" href="/login/">${esc(t.login)}</a>
+  <span id="ogth"></span><script>OG_THEMESEL.mount('#ogth')</script>
   <span class="lang" role="group" aria-label="Language">${sw}</span>
   <a class="btn pri sm" href="/login/"><span class="lg">${esc(t.start)}</span><span class="sm">${esc(t.startS)}</span></a></nav>
 </div></header>`;

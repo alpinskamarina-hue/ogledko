@@ -15,12 +15,13 @@
 <link rel="stylesheet" href="/assets/novo-pub.css?v=3">
 <meta name="theme-color" content="#c8102e">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+<script src="/assets/og-theme.js?v=1"></script>
 <script src="/assets/i18n.js?v=55"></script>
 <script src="/assets/i18n-build.js?v=12"></script>
 <script src="/assets/og-icons.js"></script>
 <body>
 <div id="bn"></div>
-<header class="nhd"><a class="logo" id="home" href="/"><img src="/assets/icons/icon.svg" alt="">Огледко</a><nav><a href="/novo/" id="navnb">Новостройки</a></nav><div class="sp"></div><span id="langs"></span></header>
+<header class="nhd"><a class="logo" id="home" href="/"><img src="/assets/icons/icon.svg" alt="">Огледко</a><nav><a href="/novo/" id="navnb">Новостройки</a></nav><div class="sp"></div><span id="langs" style="display:inline-flex;gap:8px;align-items:center"></span></header>
 <main class="nw" id="view"><div class="s" style="padding:40px 0">Зареждане…</div></main>
 <div class="mbar" id="mbar" hidden></div>
 <div id="toast" hidden></div>
@@ -127,7 +128,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='inq')return;e.pre
  if(String(v.contact||'').replace(/[^0-9A-Za-z@_]/g,'').length<4){toast('Телефонът не е верен');return}
  btn.disabled=true;try{await API.inquiry({project:P.id,name:v.name.trim(),contact:v.contact.trim(),channel:v.channel,message:v.message,unit:form.unit,preview:X.preview});form.sent=true;rerender()}
  catch(err){console.error(err);toast(/rate/i.test(err.message||'')?'Твърде много запитвания. Опитайте по-късно.':'Не успяхме да изпратим. Опитайте отново.');btn.disabled=false}});
-(async()=>{$('navnb').textContent=T('Новостройки');$('langs').innerHTML=window.OG_LANGSEL?OG_LANGSEL({names:false}):'';
+(async()=>{$('navnb').textContent=T('Новостройки');$('langs').innerHTML=(window.OG_THEMESEL?OG_THEMESEL():'')+(window.OG_LANGSEL?OG_LANGSEL({names:false}):'');
  try{X=await API.project(slug)}catch(err){console.error(err);X=null}
  if(!X||!X.project){notFound();return}P=X.project;bsel=X.buildings[0]?.id;
  if(P.rada&&window.RADA){const KL=u=>[T(KN[u.kind]||''),u.area!=null?num(u.area)+' '+M2:'',T('етаж')+' '+u.floor,u.sea_view?T('море'):''].filter(Boolean).join(' · ');
