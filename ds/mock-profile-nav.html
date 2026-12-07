@@ -1,0 +1,105 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Макет: удобный профиль (список разделов / плитки)</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<script src="/assets/og-icons.js"></script>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:#d9d2c5;font:14px/1.45 var(--font-text,Manrope,sans-serif);color:#1d1a16}
+h1.t{font:700 22px Unbounded,sans-serif;margin:28px 32px 6px}.lead{margin:0 32px 18px;color:#5b5448;max-width:900px}
+.row{display:flex;gap:28px;flex-wrap:wrap;padding:0 32px 34px;align-items:flex-start}
+.lab{font:700 13px Manrope;margin:0 0 8px;color:#3a342b}.lab small{display:block;font-weight:500;color:#6b6458}
+.ph{width:390px;height:844px;background:#f7f1e6;border-radius:38px;border:10px solid #1d1a16;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #efe6d6;background:#fbf8f2}
+.lg{width:34px;height:34px;border-radius:9px;background:#c8102e;display:grid;place-items:center;color:#fff}.lg svg{width:20px;height:20px}
+.top b{font:700 17px Unbounded}.pill{font:800 11px Manrope;color:#a30c25;background:#fbe3e6;border-radius:8px;padding:3px 7px}
+.sc{flex:1;overflow:hidden;padding:16px}
+.nav{display:flex;justify-content:space-around;border-top:1px solid #efe6d6;background:#fffdf9;padding:8px 2px 14px;font-size:11px;color:#6b6458}
+.nav span{display:flex;flex-direction:column;align-items:center;gap:3px}.nav svg{width:22px;height:22px}.nav .on{color:#c8102e}
+.me{background:#fffdf9;border:1px solid #efe6d6;border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center}
+.av{width:56px;height:56px;border-radius:50%;background:#c9b9a3 center/cover;flex:none;display:grid;place-items:center;color:#fff;font:700 18px Unbounded}
+.me .n{font:700 16px Manrope}.me .s{font-size:12.5px;color:#6b6458;word-break:break-all}
+.chip{display:inline-block;font:700 11.5px Manrope;border-radius:8px;padding:2px 8px;background:#fbe3e6;color:#a30c25;margin-top:4px}
+.prog{margin-top:12px;background:#fffdf9;border:1px solid #efe6d6;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:13px}
+.bar{flex:1;height:6px;border-radius:3px;background:#efe6d6;position:relative}.bar i{position:absolute;inset:0 25% 0 0;background:#c8102e;border-radius:3px}
+.gh{font:800 11.5px Manrope;letter-spacing:.06em;text-transform:uppercase;color:#8a8173;margin:16px 6px 6px}
+.list{background:#fffdf9;border:1px solid #efe6d6;border-radius:16px;overflow:hidden}
+.it{display:flex;align-items:center;gap:12px;padding:11px 12px;border-top:1px solid #f1e9dc}.it:first-child{border-top:0}
+.ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:#fbe3e6;color:#c8102e}.ic svg{width:19px;height:19px}
+.ic.g{background:#eef0ea;color:#3f5a3a}.ic.b{background:#e9eef6;color:#2f4f7f}.ic.y{background:#f6efdf;color:#8a5a00}
+.it .tx{flex:1;min-width:0}.it b{display:block;font:700 14.5px Manrope}.it small{display:block;font-size:12px;color:#6b6458;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .v{font-size:12px;color:#6b6458;white-space:nowrap}.it .v.ok{color:#16803c;font-weight:700}.it .v.w{color:#a30c25;font-weight:700}
+.it .ch{color:#b9ad99}.it .ch svg{width:16px;height:16px}
+.out{margin-top:14px;text-align:center;font:700 14px Manrope;color:#a30c25;background:#fffdf9;border:1px solid #efe6d6;border-radius:14px;padding:12px}
+.bk{display:flex;align-items:center;gap:6px;color:#a30c25;font:700 14px Manrope;margin:0 0 6px}.bk svg{width:18px;height:18px}
+.h2{font:700 21px Unbounded;margin:0 0 14px}
+.card{background:#fffdf9;border:1px solid #efe6d6;border-radius:16px;padding:14px;margin-bottom:12px}
+.h3{font:700 13px Manrope;color:#5b5448;margin:14px 4px 6px}
+.sw{width:42px;height:25px;border-radius:13px;background:#16803c;position:relative;flex:none}.sw:after{content:'';position:absolute;right:3px;top:3px;width:19px;height:19px;border-radius:50%;background:#fff}
+.sw.off{background:#d8cfbf}.sw.off:after{right:auto;left:3px}
+.kv{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #f1e9dc}.kv:first-child{border-top:0}.kv .tx{flex:1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.tile{background:#fffdf9;border:1px solid #efe6d6;border-radius:16px;padding:12px;min-height:104px;display:flex;flex-direction:column;gap:6px}
+.tile b{font:700 14px Manrope;line-height:1.25}.tile small{font-size:11.5px;color:#6b6458;line-height:1.3}
+.tile .v{margin-top:auto;font-size:11.5px;font-weight:700;color:#16803c}.tile .v.w{color:#a30c25}
+/* desktop */
+.dk{width:1180px;height:720px;background:#f7f1e6;border-radius:14px;border:1px solid #c9bfae;overflow:hidden;display:flex;flex-direction:column}
+.dk .top{border-radius:0}.dkb{flex:1;display:flex;overflow:hidden}
+.side{width:300px;padding:18px 14px;border-right:1px solid #efe6d6;background:#fbf8f2;overflow:hidden}
+.side .it{border-radius:12px;border:0;padding:9px 10px}.side .it.on{background:#fbe3e6}.side .it small{font-size:11.5px}
+.main{flex:1;padding:22px 30px;overflow:hidden}
+.note{max-width:1180px;margin:0 32px 30px;background:#fffdf9;border-radius:14px;padding:16px 20px;border:1px solid #e3d9c7}
+.note li{margin:4px 0}
+</style>
+<body>
+<h1 class="t">Профиль: как сделать удобно</h1>
+<p class="lead">Сейчас разделы профиля идут одной полосой вкладок: на телефоне видно 2–3, остальные спрятаны за прокруткой. Предлагаю сделать как в настройках телефона: сначала карточка «кто я» и список разделов с иконками и подсказкой, раздел открывается отдельным экраном с кнопкой «Назад». На компьютере тот же список слева, раздел справа. Одинаково в Pro, Owner и Build.</p>
+
+<div class="row">
+ <div><div class="lab">Вариант А · Список разделов<small>Pro, главный экран профиля</small></div><div class="ph" id="a1"></div></div>
+ <div><div class="lab">Вариант А · открыт раздел<small>«Уведомления»: вверху «‹ Профиль»</small></div><div class="ph" id="a2"></div></div>
+ <div><div class="lab">Вариант Б · Плитки<small>Pro, разделы сеткой 2×N</small></div><div class="ph" id="b1"></div></div>
+</div>
+<div class="row">
+ <div><div class="lab">Вариант А · Owner<small>меньше разделов, тот же вид</small></div><div class="ph" id="a3"></div></div>
+ <div><div class="lab">Вариант А · Build<small>вместо окна «Профиль» — полноценная страница</small></div><div class="ph" id="a4"></div></div>
+</div>
+<div class="row"><div><div class="lab">Вариант А на компьютере<small>список слева, раздел справа; полоса вкладок исчезает</small></div><div class="dk" id="d1"></div></div></div>
+<div class="note"><b>Что ещё меняется</b><ul>
+<li>Вверху профиля карточка: фото, имя, @ник, почта и тариф. Длинная почта больше не переносится посреди строки.</li>
+<li>«Профиль заполнен на 75%» — одна строка с кнопкой «Дополнить», не отдельный большой блок.</li>
+<li>Справа в строке видно состояние: «Включены», «Код включён», «Русский · Авто», «Ранний доступ». Не надо открывать, чтобы проверить.</li>
+<li>Разделы сгруппированы: «Работа», «Настройки», «Аккаунт». В Pro 9 разделов, в Owner 5, в Build 4 (+ Команда для владельца).</li>
+<li>Ссылки вида ogledko.app/app/#safe открывают нужный раздел сразу (их уже шлют уведомления о входе).</li>
+<li>«Выйти» — внизу списка, как в приложениях на телефоне.</li></ul></div>
+<script>
+const I=n=>OGI.svg(n);
+const NAV=[['home','Сегодня'],['sec','Секретарь'],['cli','Клиенты'],['cal','Показы'],['obj','Объекты'],['me','Профиль']];
+const nav=a=>`<div class="nav">${(a||NAV).map(([i,l],k,x)=>`<span class="${k===x.length-1?'on':''}">${I(i)}${l}</span>`).join('')}</div>`;
+const tp=(p)=>`<div class="top"><span class="lg">${I('sec')}</span><b>Огледко</b><span class="pill">${p}</span></div>`;
+const meCard=(n,h,e,c)=>`<div class="me"><div class="av" style="background:#a9927a">${n.split(' ').map(w=>w[0]).join('')}</div><div style="min-width:0"><div class="n">${n}</div><div class="s">${h?'@'+h+' · ':''}${e}</div><span class="chip">${c}</span></div></div>`;
+const it=(i,c,t,s,v,vc)=>`<div class="it"><span class="ic ${c}">${I(i)}</span><div class="tx"><b>${t}</b><small>${s}</small></div>${v?`<span class="v ${vc||''}">${v}</span>`:''}<span class="ch">${I('next')}</span></div>`;
+const PRO=[['Работа',[['user','','Я и визитка','Фото, контакты, о себе','75%','w'],['deal','y','Работа','Часы, отпуск, комиссия, агентство'],['sec','','Мой секретарь','Стиль, готовые ответы, обучение','Вкл.','ok'],['globe','b','Порталы','alo.bg и другие площадки']]],
+ ['Настройки',[['bell','','Уведомления','Телефон, Telegram, почта','Включены','ok'],['lock','g','Вход и безопасность','Пароль, код, устройства'],['sliders','b','Язык и вид','Язык, тема, размер текста','RU · Авто']]],
+ ['Аккаунт',[['coin','y','Тариф','План и оплата','Ранний доступ'],['doc','g','Данные','Архив ZIP, удаление аккаунта']]]];
+const groups=G=>G.map(([h,xs])=>`<div class="gh">${h}</div><div class="list">${xs.map(x=>it(...x)).join('')}</div>`).join('');
+const prog=`<div class="prog"><span style="white-space:nowrap">Профиль на 75%</span><div class="bar"><i></i></div><b style="color:#a30c25">Дополнить</b></div>`;
+a1.innerHTML=tp('PRO')+`<div class="sc">${meCard('Иван Петров','ivan.petrov','ivan@mail.bg','ИИ-секретарь')}${prog}${groups(PRO)}</div>`+nav();
+a2.innerHTML=tp('PRO')+`<div class="sc"><div class="bk">${I('back')}Профиль</div><div class="h2">Уведомления</div>
+ <div class="h3">Куда присылать</div><div class="card"><div class="kv"><span class="ic">${I('phone')}</span><div class="tx"><b>Этот телефон</b><div style="font-size:12px;color:#6b6458">Приходят сразу, даже когда приложение закрыто</div></div><span class="sw"></span></div>
+ <div class="kv"><span class="ic b">${I('send')}</span><div class="tx"><b>Telegram</b><div style="font-size:12px;color:#6b6458">подключён</div></div><span class="sw"></span></div>
+ <div class="kv"><span class="ic g">${I('mail')}</span><div class="tx"><b>Почта</b><div style="font-size:12px;color:#6b6458">ivan@mail.bg</div></div><span class="sw"></span></div></div>
+ <div class="h3">О чём сообщать</div><div class="card"><div class="kv"><div class="tx">Новый клиент или заявка</div></div><div class="kv"><div class="tx">Запись на показ</div></div><div class="kv"><div class="tx">Клиент пишет или ждёт вас</div></div><div class="kv"><div class="tx" style="color:#6b6458">… как сейчас, таблица с галочками</div></div></div></div>`+nav();
+const tile=(i,c,t,s,v,vc)=>`<div class="tile"><span class="ic ${c}">${I(i)}</span><b>${t}</b><small>${s}</small>${v?`<span class="v ${vc||''}">${v}</span>`:''}</div>`;
+b1.innerHTML=tp('PRO')+`<div class="sc">${meCard('Иван Петров','ivan.petrov','ivan@mail.bg','ИИ-секретарь')}<div class="grid">${PRO.flatMap(g=>g[1]).map(x=>tile(...x)).join('')}</div></div>`+nav();
+const ONAV=[['home','Главная'],['obj','Объект'],['chat','Покупатели'],['user','Брокеры'],['me','Профиль']];
+a3.innerHTML=tp('OWNER')+`<div class="sc">${meCard('Мария Петрова','','maria@mail.bg','Собственник')}${groups([['Мои данные',[['user','','Профиль','Имя, телефон, город']]],['Настройки',[['bell','','Уведомления','Телефон, Telegram, почта','Включены','ok'],['lock','g','Вход и безопасность','Пароль, код, устройства'],['sliders','b','Язык и вид','Язык, тема, крупный текст','RU · Авто']]],['Аккаунт',[['doc','g','Данные','Архив ZIP, удаление аккаунта']]]])}<div class="out">Выйти</div></div>`+nav(ONAV);
+const BNAV=[['obj','Шахматка'],['coin','Цены'],['deal','Сделки'],['user','Команда'],['me','Профиль']];
+a4.innerHTML=tp('BUILD')+`<div class="sc">${meCard('Георги Димов','','georgi@morska.bg','Морска Строй ООД')}${groups([['Компания',[['user','','Команда и роли','Пригласить коллег, права','4 чел.'],['doc','y','Реквизиты','Фирма, телефон, город']]],['Настройки',[['bell','','Уведомления','Брони, запросы, сообщения покупателей','Включены','ok'],['lock','g','Вход и безопасность','Пароль, код, устройства'],['sliders','b','Язык и вид','Язык, тема, размер текста','RU · Авто']]],['Аккаунт',[['doc','g','Данные','Архив ZIP, удаление аккаунта']]]])}<div class="out">Выйти</div></div>`+nav(BNAV);
+const sideIt=([i,c,t,s,v,vc],on)=>`<div class="it ${on?'on':''}"><span class="ic ${c}">${I(i)}</span><div class="tx"><b>${t}</b><small>${s}</small></div>${v?`<span class="v ${vc||''}">${v}</span>`:''}</div>`;
+d1.innerHTML=tp('PRO')+`<div class="dkb"><div class="side">${meCard('Иван Петров','ivan.petrov','ivan@mail.bg','ИИ-секретарь')}${PRO.map(([h,xs])=>`<div class="gh">${h}</div>${xs.map(x=>sideIt(x,x[2]==='Вход и безопасность')).join('')}`).join('')}</div>
+ <div class="main"><div class="h2">Вход и безопасность</div><div class="h3">Почта для входа</div><div class="card" style="display:flex;justify-content:space-between"><b>ivan@mail.bg</b><b style="color:#a30c25">Сменить</b></div>
+ <div class="h3">Вход с кодом из приложения</div><div class="card">Кроме пароля при входе спросим 6 цифр из Google Authenticator. <b style="color:#a30c25">Включить код</b></div>
+ <div class="h3">Устройства и входы</div><div class="card"><div class="kv"><span class="ic g">${I('phone')}</span><div class="tx"><b>Android · Chrome</b> · Pro<div style="font-size:12px;color:#6b6458">это устройство · сегодня 19:00</div></div></div><div class="kv"><span class="ic g">${I('card')}</span><div class="tx"><b>Mac · Chrome</b> · Build<div style="font-size:12px;color:#6b6458">сегодня 18:43 · IP 85.187.18.x</div></div><b style="color:#a30c25">Забыть</b></div></div></div></div>`;
+</script>
+</body></html>
