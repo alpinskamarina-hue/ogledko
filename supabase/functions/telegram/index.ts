@@ -1,5 +1,6 @@
 // Ogledko AI secretary: Telegram webhook + broker replies from the cabinet.
 // Secrets (Supabase → Edge Functions → Secrets): TELEGRAM_BOT_TOKEN, ANTHROPIC_API_KEY, optional ANTHROPIC_MODEL.
+// ИИ-фотограф (photo_enhance): GEMINI_API_KEY от aistudio.google.com, optional PHOTO_AI_MODEL / PHOTO_AI_COST_USD.
 // Deploy with "Verify JWT" OFF: Telegram calls are checked by the secret header, cabinet calls by the user's JWT.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk";
@@ -699,6 +700,94 @@ Reply in ${LN}. If the owner gives an address, do not guess the town from it: us
   catch (_) { return { error: "bad output" }; }
 }
 // Рада looks at the owner's photos: is it the room they say, is it bright, straight and tidy, what to fix.
+// ---- Мебел и техника (ключове = assets/equip.js) ----
+const EQUIP_KEYS = ["sofa", "corner_sofa", "sofa_bed", "armchair", "coffee_table", "tv", "tv_stand", "bookcase", "dining_table", "chairs", "rug", "curtains",
+  "kitchen_units", "fridge", "stove", "hob", "oven", "hood", "dishwasher", "microwave", "coffee_machine",
+  "bed_double", "bed_single", "bunk_bed", "wardrobe", "dresser", "nightstand", "desk", "office_chair", "mirror",
+  "washer", "dryer", "boiler", "shower", "bathtub", "ac", "radiator", "fireplace", "balcony_furniture", "blinds"];
+
+// ---- ИИ-фотограф: подобряване на снимка (Google Gemini image) ----
+// Secrets: GEMINI_API_KEY (задължителен), PHOTO_AI_MODEL (по подразбиране gemini-3-pro-image; по-евтино: gemini-3.1-flash-image-preview), PHOTO_AI_COST_USD.
+const IMG_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
+const IMG_MODEL = Deno.env.get("PHOTO_AI_MODEL") ?? "gemini-3-pro-image";
+const IMG_COST = Number(Deno.env.get("PHOTO_AI_COST_USD") ?? (IMG_MODEL.includes("flash") ? "0.07" : "0.134"));
+const ENH_FREE = 5;     // безплатен Owner: подобрени снимки на една обява
+const ENH_MONTH = 300;  // таван на акаунт за 30 дни (защита от злоупотреба)
+const RATIOS = ["1:1", "4:3", "3:4", "3:2", "2:3", "16:9", "9:16", "5:4", "4:5"];
+function imgSize(u: Uint8Array): [number, number] | null {
+  if (u[0] === 0x89 && u[1] === 0x50) return [(u[16] << 24) | (u[17] << 16) | (u[18] << 8) | u[19], (u[20] << 24) | (u[21] << 16) | (u[22] << 8) | u[23]];
+  let i = 2;
+  while (i + 9 < u.length) {
+    if (u[i] !== 0xff) { i++; continue; }
+    const m = u[i + 1], len = (u[i + 2] << 8) | u[i + 3];
+    if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return [(u[i + 7] << 8) | u[i + 8], (u[i + 5] << 8) | u[i + 6]];
+    i += 2 + len;
+  }
+  return null;
+}
+const nearRatio = (w: number, h: number) => {
+  const q = (r: string) => { const [a, b] = r.split(":").map(Number); return Math.abs(Math.log(w / h) - Math.log(a / b)); };
+  return RATIOS.reduce((best, r) => q(r) < q(best) ? r : best, "4:3");
+};
+function toB64(u: Uint8Array) { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); }
+function fromB64(s: string) { const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+
+function enhancePrompt(o: any) {
+  const doIt: string[] = [];
+  if (o.light !== false) doIt.push("brighten the room with soft, even, natural daylight (HDR look): no dark corners, the view through the windows is visible and not blown out; neutral white balance, clean whites, natural colours; sharp and noise-free");
+  if (o.lines !== false) doIt.push("straighten the horizon and make vertical lines (walls, door and window frames, furniture edges) truly vertical, as with a tilt-shift lens; keep the same camera position and framing");
+  if (o.sky !== false) doIt.push("if a grey or white overcast sky is visible through a window or outdoors, replace it with a soft light-blue sky with a few light clouds; do not change buildings, trees or the sea");
+  if (o.tidy !== false) doIt.push("remove only small loose clutter and personal items: cups, bottles, remote controls, papers, cables, clothes, towels, shoes and slippers, a laundry drying rack, toiletries, toys, fridge magnets");
+  return `Edit this real-estate listing photo so it looks like the work of a professional interior photographer with a full-frame camera. ${doIt.map((x) => x[0].toUpperCase() + x.slice(1)).join(". ")}.
+STRICT RULES — this photo is used to sell or rent a real home, buyers must see the truth:
+- Keep exactly the same room, layout, size, walls, floor, ceiling, doors, windows and view.
+- Keep every piece of furniture and every appliance in place, the same shape, colour and condition. Do not add furniture, plants, decor, art or lamps.
+- Never hide or repair defects: cracks, stains, damp, mould, peeling paint, worn floors and old fittings must stay visible.
+- No renovation, no new materials, no virtual staging, no text, no watermark, no people.
+Photorealistic.`;
+}
+
+async function photoEnhance(uid: string, b: any) {
+  if (!IMG_KEY) return { error: "not_configured" };
+  const pid = String(b.property_id ?? ""), path = String(b.path ?? "");
+  if (!pid || !path.startsWith(uid + "/") || path.includes("..")) return { error: "bad_request" };
+  const p: any = (await db.from("properties").select("id,owner_id,photos,photos_ai").eq("id", pid).maybeSingle()).data;
+  if (!p || p.owner_id !== uid || !(p.photos ?? []).includes(path)) return { error: "not_found" };
+  const src = String((p.photos_ai ?? {})[path] ?? path); // подобрена снимка: работим от оригинала
+  const pr: any = (await db.from("profiles").select("kind,plan,paid_until").eq("id", uid).maybeSingle()).data ?? {};
+  const since = new Date(Date.now() - 30 * 864e5).toISOString();
+  const month = (await db.from("ai_usage").select("id", { count: "exact", head: true }).eq("owner_id", uid).eq("kind", "photo_enhance").gte("created_at", since)).count ?? 0;
+  if (month >= ENH_MONTH) return { error: "limit", limit: ENH_MONTH };
+  let left: number | null = null;
+  if (pr.kind === "owner" && !ownerPlus(pr)) {
+    const used = (await db.from("ai_usage").select("id", { count: "exact", head: true }).eq("owner_id", uid).eq("kind", "photo_enhance").eq("ref", pid)).count ?? 0;
+    if (used >= ENH_FREE) return { error: "limit", limit: ENH_FREE, plus: true };
+    left = ENH_FREE - used - 1;
+  }
+  const dl = await db.storage.from("property-photos").download(src);
+  if (dl.error || !dl.data) return { error: "not_found" };
+  const bytes = new Uint8Array(await dl.data.arrayBuffer());
+  const wh = imgSize(bytes);
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${IMG_MODEL}:generateContent?fields=candidates(content(parts(text,inlineData)),finishReason),usageMetadata`, {
+    method: "POST", signal: AbortSignal.timeout(140_000),
+    headers: { "content-type": "application/json", "x-goog-api-key": IMG_KEY },
+    body: JSON.stringify({
+      contents: [{ role: "user", parts: [{ text: enhancePrompt(b.opts ?? {}) }, { inlineData: { mimeType: dl.data.type || "image/jpeg", data: toB64(bytes) } }] }],
+      generationConfig: { responseModalities: ["IMAGE"], imageConfig: { ...(wh ? { aspectRatio: nearRatio(wh[0], wh[1]) } : {}), ...(IMG_MODEL.includes("pro") ? { imageSize: "2K" } : {}) } },
+    }),
+  }).catch((e) => ({ ok: false, status: 0, json: async () => ({ error: { message: String(e) } }) } as any));
+  const j: any = await r.json().catch(() => ({}));
+  const part = (j?.candidates?.[0]?.content?.parts ?? []).find((x: any) => x.inlineData?.data || x.inline_data?.data);
+  if (!r.ok || !part) { console.error("photo_enhance", r.status, JSON.stringify(j).slice(0, 400)); return { error: [429, 503].includes(r.status) ? "busy" : j?.candidates?.[0]?.finishReason === "IMAGE_SAFETY" ? "refused" : "failed" }; }
+  const d = part.inlineData ?? part.inline_data;
+  const mime = String(d.mimeType ?? d.mime_type ?? "image/png");
+  const out = `${uid}/${pid}/ai-${Date.now()}.${mime.includes("jpeg") ? "jpg" : mime.split("/")[1] || "png"}`;
+  const up = await db.storage.from("property-photos").upload(out, fromB64(d.data), { contentType: mime });
+  if (up.error) return { error: "failed" };
+  try { await db.from("ai_usage").insert({ owner_id: uid, kind: "photo_enhance", model: IMG_MODEL, in_tokens: 0, out_tokens: 0, cost_usd: IMG_COST, ref: pid }); } catch (_) { /* never break */ }
+  return { path: out, source: src, left };
+}
+
 async function photoCheck(owner: string, b: any) {
   const lang = ["bg", "ru", "en"].includes(b.lang) ? b.lang : "bg";
   const LN = { bg: "Bulgarian", ru: "Russian", en: "English" }[lang];
@@ -712,21 +801,27 @@ async function photoCheck(owner: string, b: any) {
     content.push({ type: "text", text: `Photo ${i + 1}, the owner says the room is: ${x.room || "not set"}` });
     content.push({ type: "image", source: { type: "url", url: base + x.path.slice(owner.length + 1) } });
   });
-  content.push({ type: "text", text: "Check each photo for a property listing." });
+  content.push({ type: "text", text: "Check each photo for a property listing, then list the furniture and appliances you can see." });
   const res: any = await ai.beta.messages.create({
     model: MODEL_HELPER, max_tokens: 1500, ...fb(MODEL_HELPER),
-    output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["items", "score"], properties: {
+    output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["items", "score", "furnished", "equipment"], properties: {
       score: { type: "number", description: "0-100 overall quality of the photo set for a listing" },
+      furnished: { type: "string", enum: ["full", "partly", "none", "unknown"], description: "is the home furnished, judging by all photos" },
+      equipment: { type: "array", description: "furniture and appliances clearly visible in the photos, each key once", items: { type: "object", additionalProperties: false, required: ["k", "n", "sure"], properties: {
+        k: { type: "string", enum: EQUIP_KEYS }, n: { type: "number", description: "photo number where it is best seen" },
+        sure: { type: "boolean", description: "false when only partly visible or it could be something else" } } } },
       items: { type: "array", items: { type: "object", additionalProperties: false, required: ["n", "ok", "room", "tip"], properties: {
         n: { type: "number" }, ok: { type: "boolean", description: "good enough to publish" },
         room: { type: "string", description: `room seen in the photo, in ${LN}, 1-2 words` },
         tip: { type: "string", description: `one short concrete fix in ${LN} (light, horizon, clutter, angle, personal items, faces or car plates) or a short praise; ≤ 90 characters` } } } } } } } },
-    system: `You review photos that a private owner took of their home for a sale or rent listing in Bulgaria. Be kind and practical. Flag: dark or blurry, tilted verticals, clutter, personal items, people's faces, documents or car plates visible, the room label not matching. Answer in ${LN}.`,
+    system: `You review photos that a private owner took of their home for a sale or rent listing in Bulgaria. Be kind and practical. Flag: dark or blurry, tilted verticals, clutter, personal items, people's faces, documents or car plates visible, the room label not matching. Answer in ${LN}. For equipment list only things you really see (a sofa, a fridge, an air conditioner, a washing machine…), never guess what is outside the frame; built-in kitchen units count as kitchen_units.`,
     messages: [{ role: "user", content }],
   } as any);
   await logUsage(owner, "photo_check", res);
   if (res.stop_reason === "refusal") return { error: "refused" };
-  try { const o = JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); o.items = (o.items ?? []).map((it: any) => ({ ...it, path: items[it.n - 1]?.path ?? "" })); return o; }
+  try { const o = JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); o.items = (o.items ?? []).map((it: any) => ({ ...it, path: items[it.n - 1]?.path ?? "" }));
+    const seen = new Set<string>(); o.equipment = (o.equipment ?? []).filter((e: any) => EQUIP_KEYS.includes(e.k) && !seen.has(e.k) && seen.add(e.k)).map((e: any) => ({ k: e.k, sure: !!e.sure, path: items[e.n - 1]?.path ?? "" }));
+    return o; }
   catch (_) { return { error: "bad output" }; }
 }
 
@@ -799,6 +894,7 @@ async function brokerSend(req: Request) {
   if (b.action === "helper") return json(await helper(u.user.id, b));
   if (b.action === "owner_helper") return json(await ownerHelper(u.user.id, b));
   if (b.action === "photo_check") return json(await photoCheck(u.user.id, b));
+  if (b.action === "photo_enhance") return json(await photoEnhance(u.user.id, b));
   if (b.action === "owner_call") return json(await ownerCall(u.user.id, String(b.property_id ?? "")));
   if (b.action === "offer_notify") { // after broker_offer / owner_answer_offer: tell the other side in Telegram
     const x: any = (await db.from("broker_offers").select("*").eq("id", String(b.offer_id ?? "")).maybeSingle()).data;
@@ -1038,6 +1134,9 @@ async function pubGet(token: string) {
     active, code: p.code, deal: p.deal, type: p.type, rooms: p.rooms, area: p.area, floor: p.floor,
     district: p.district, city: p.city, price: p.price, extra: p.extra, construction: p.construction ?? null, furniture: p.furniture ?? null,
     desc: { bg: p.desc_bg, ru: p.desc_ru, en: p.desc_en }, photos: (p.photos ?? []).map(photo),
+    // подобрена от ИИ снимка → адрес на оригинала (купувачът вижда метка и може да го отвори); иначе null
+    orig: (p.photos ?? []).map((x: string) => (p.photos_ai ?? {})[x] ? photo(p.photos_ai[x]) : null),
+    equipment: (p.equipment ?? []).slice(0, 60),
     // area only: rounded to ~100 m so the exact address stays private
     loc: p.lat != null && p.lng != null ? { lat: Math.round(p.lat * 1e3) / 1e3, lng: Math.round(p.lng * 1e3) / 1e3 } : null,
     nearby: Array.isArray(p.nearby?.items) ? p.nearby.items.slice(0, 8) : [],
@@ -1136,7 +1235,7 @@ function portalTwins(list: any[]): any[][] {
 }
 async function portalList(countOnly = false) {
   const since = Date.now() - PORTAL_FRESH_DAYS * 864e5;
-  const rows = ((await db.from("properties").select("id,owner_id,code,deal,type,rooms,area,floor,district,city,price,photos,share_token,lat,lng,nearby,furniture,construction,features,desc_bg,desc_ru,desc_en,checked_at,updated_at,portal_at,created_at,by_owner,published_at,with_broker,contract")
+  const rows = ((await db.from("properties").select("id,owner_id,code,deal,type,rooms,area,floor,district,city,price,photos,photos_ai,equipment,share_token,lat,lng,nearby,furniture,construction,features,desc_bg,desc_ru,desc_en,checked_at,updated_at,portal_at,created_at,by_owner,published_at,with_broker,contract")
     .eq("on_portal", true).eq("status", "Активен").not("share_token", "is", null).limit(3000)).data ?? []) as any[];
   const all = rows.filter((p) => portalReady(p) && Math.max(Date.parse(p.checked_at ?? 0) || 0, Date.parse(p.updated_at ?? 0) || 0, Date.parse(p.portal_at ?? 0) || 0) >= since);
   const groups = portalTwins(all); // the same flat from several brokers/the owner → one card
@@ -1154,7 +1253,7 @@ async function portalList(countOnly = false) {
     const short = (t: string | null) => (t ?? "").replace(/\s+/g, " ").slice(0, 220);
     return {
       t: p.share_token, code: p.code, deal: p.deal, type: p.type, rooms: p.rooms, area: p.area, floor: p.floor, district: p.district, city: p.city, price: p.price,
-      photo: p.photos?.[0] ? `${URL_}/storage/v1/object/public/property-photos/${p.photos[0]}` : null, nph: (p.photos ?? []).length,
+      photo: p.photos?.[0] ? `${URL_}/storage/v1/object/public/property-photos/${p.photos[0]}` : null, nph: (p.photos ?? []).length, ai: p.photos?.[0] && (p.photos_ai ?? {})[p.photos[0]] ? 1 : 0, eq: (p.equipment ?? []).filter((k: string) => EQUIP_KEYS.includes(k)).slice(0, 12),
       loc: p.lat != null && p.lng != null ? { lat: Math.round(p.lat * 1e3) / 1e3, lng: Math.round(p.lng * 1e3) / 1e3 } : null,
       sea: sea ? Math.round(sea.m) : null, furn: p.furniture ?? null, constr: p.construction ?? null, feat: p.features ?? [],
       desc: { bg: short(p.desc_bg), ru: short(p.desc_ru), en: short(p.desc_en) },

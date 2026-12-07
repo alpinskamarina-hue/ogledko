@@ -15,6 +15,8 @@
 <script src="/assets/i18n-owner.js?v=4"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
 <script src="/assets/slug.js?v=1"></script>
+<script src="/assets/equip.js?v=1"></script>
+<script src="/assets/photo-ai.js?v=1"></script>
 <body>
 <div id="load" style="display:grid;place-items:center;min-height:100vh;color:var(--mute)">Зареждане…</div>
 <div id="onb" style="display:none"><main style="max-width:460px;margin:0 auto;padding:36px 16px">
@@ -60,6 +62,7 @@ function loadScript(src){return new Promise((ok,no)=>{if(window.__ls&&window.__l
 const fmtEur=n=>n==null||n===''?'':'€'+Number(n).toLocaleString('bg-BG').replace(/ /g,' ');
 const TYPES=['Апартамент','Студио','Мезонет','Къща','Парцел','Офис','Магазин','Гараж'];
 const FEATS=['Паркинг','Асансьор','Морска гледка','Ново строителство'];
+const phaiCfg=()=>({get prop(){return W.p},get rooms(){return W.p.rooms_by},fn,purl,sb,owner:true,plus:plus(),toast,save:async patch=>{Object.assign(W.p,patch);return await wizSave()},done:()=>{if(W)render()}});
 const ROOMS=['Хол','Кухня','Спалня','Баня','Тераса','Гледка','Коридор','Вход и фасад','Двор','Паркинг','Друго'];
 const ptitle=p=>(p.type==='Апартамент'&&p.rooms?p.rooms+'-стаен':p.type||'Имот')+(p.district?', '+p.district:'');
 const isRent=p=>p.deal==='Наем';
@@ -228,11 +231,13 @@ function w3(p){const ph=p.photos||[],rb=p.rooms_by||{},ck=W.checks;const have=ne
  const need=(isRent(p)?['Хол','Кухня','Спалня','Баня']:['Хол','Кухня','Спалня','Баня','Тераса']).filter(r=>!have.has(r));
  return `<h2 style="font-size:22px">Снимки по стаи</h2><p class="mute" style="margin:4px 0 6px">Поне 5 снимки. Снимайте през деня, с дръпнати пердета, от ъгъла на стаята на височина на гърдите. Първата снимка е корица.</p>
  ${need.length?`<div class="s">Още липсват: ${need.map(esc).join(', ')}</div>`:''}
- <div class="shots">${ph.map((x,i)=>{const c=ck[x];return `<div class="shot ${c&&!c.ok?'bad':''}"><div class="im" style="background-image:url('${esc(purl(x))}')">${c?`<span class="tag ${c.ok?'ok':'w'}">${c.ok?'Добре':'Поправете'}</span>`:i===0?'<span class="tag k">Корица</span>':''}</div><button class="rm" data-phrm="${i}" aria-label="Махни">×</button>
-  <div class="t">${sel('room_'+i,rb[x]||'',['',...ROOMS],o=>o?o:'Стая…').replace('<select ','<select data-room="'+esc(x)+'" ')}${c&&c.tip?`<small style="margin-top:4px">${esc(c.tip)}</small>`:''}${i>0?`<button class="btn g sm" style="padding:0;min-height:26px" data-phcov="${i}">Направи корица</button>`:''}</div></div>`}).join('')}
+ ${ph.length?PHAI.proCard(p,{btn:'btn p'}):''}
+ <div class="shots">${ph.map((x,i)=>{const c=ck[x];return `<div class="shot ${c&&!c.ok?'bad':''}"><div class="im" style="background-image:url('${esc(purl(x))}')">${PHAI.state.busy[x]?PHAI.tag(p,x):PHAI.isAi(p,x)?`<span style="position:absolute;right:8px;bottom:8px">${PHAI.tag(p,x)}</span>`:''}${c?`<span class="tag ${c.ok?'ok':'w'}">${c.ok?'Добре':'Поправете'}</span>`:i===0?'<span class="tag k">Корица</span>':''}</div><button class="rm" data-phrm="${i}" aria-label="Махни">×</button>
+  <div class="t">${sel('room_'+i,rb[x]||'',['',...ROOMS],o=>o?o:'Стая…').replace('<select ','<select data-room="'+esc(x)+'" ')}${c&&c.tip?`<small style="margin-top:4px">${esc(c.tip)}</small>`:''}${i>0?`<button class="btn g sm" style="padding:0;min-height:26px" data-phcov="${i}">Направи корица</button>`:''}${PHAI.state.busy[x]||PHAI.state.batch?'':`<button class="btn g sm" style="padding:0;min-height:26px" data-phai="${i}">${PHAI.isAi(p,x)?'Сравни':'Подобри'}</button>`}</div></div>`}).join('')}
   <div class="shot empty"><div class="im" data-phadd>+</div><div class="t">Добави снимки<small>до 20, от телефона или компютъра</small></div></div></div>
  <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn s" data-phchk ${ph.length?'':'disabled'}>Рада, провери снимките</button><span class="s" id="phmsg"></span></div>
- ${W.score!=null?`<div class="tip ${W.score>=70?'ok':''}"><span class="av" style="width:30px;height:30px;font-size:11px">Р</span><div><b>${T('Оценка на снимките:')} ${Math.round(W.score)}/100</b>${W.score>=70?'Снимките са добри за публикуване.':'Поправете отбелязаните снимки и ще получите повече запитвания.'}</div></div>`:''}`}
+ ${W.score!=null?`<div class="tip ${W.score>=70?'ok':''}"><span class="av" style="width:30px;height:30px;font-size:11px">Р</span><div><b>${T('Оценка на снимките:')} ${Math.round(W.score)}/100</b>${W.score>=70?'Снимките са добри за публикуване.':'Поправете отбелязаните снимки и ще получите повече запитвания.'}</div></div>`:''}
+ ${ph.length?PHAI.eqCard(p,{av:'<span class="av" style="width:30px;height:30px;font-size:11px">Р</span>',btn:'btn s sm',link:'btn g sm'}):''}`}
 function w4(p){const lg=W.dlang||'bg';const v={bg:p.desc_bg,ru:p.desc_ru,en:p.desc_en}[lg]||'';
  return `<h2 style="font-size:22px">Описание</h2><p class="mute" style="margin:4px 0 14px">Рада пише описание на български, руски и английски по данните от предишните стъпки. Можете да го промените.</p>
  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><button class="btn p sm" data-desc>${p.desc_bg?'Напиши отново':'Напиши описанието'}</button><span class="s" id="dmsg"></span></div>
@@ -260,7 +265,7 @@ function readStep(){const p=W.p,v=id=>{const e=$(id);return e?e.value.trim():und
  if(W.step===4){const lg=W.dlang||'bg';p['desc_'+lg]=v('w_desc')||null}
  if(W.step===5){p.price=num(v('w_price'))}
  if(W.step===6){const d={};document.querySelectorAll('input[name="w_doc"]').forEach(x=>{if(x.checked)d[x.value]=true});p.owner_docs={...(p.owner_docs||{}),...Object.fromEntries(docsFor(p).map(([k])=>[k,!!d[k]]))}}}
-const COLS=['deal','type','city','district','address','lat','lng','rooms','area','floor','construction','furniture','extra','features','deposit','lease_term','pets','avail_from','desc_bg','desc_ru','desc_en','price','owner_docs','photos','rooms_by','open_brokers','nearby'];
+const COLS=['equipment','photos_ai','deal','type','city','district','address','lat','lng','rooms','area','floor','construction','furniture','extra','features','deposit','lease_term','pets','avail_from','desc_bg','desc_ru','desc_en','price','owner_docs','photos','rooms_by','open_brokers','nearby'];
 async function wizSave(){readStep();const p=W.p;
  if(p.rooms!=null&&isNaN(p.rooms)||p.area!=null&&isNaN(p.area)||p.price!=null&&isNaN(p.price)){toast('Проверете числата');return false}
  const row={};for(const k of COLS)if(k in p)row[k]=p[k];
@@ -343,10 +348,16 @@ document.addEventListener('click',async e=>{const t=e.target;let b;
    try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));const j=await r.json();if(j[0]){MAP.setView([+j[0].lat,+j[0].lon],17);MAP._put(+j[0].lat,+j[0].lon);toast('Проверете точката и я преместете, ако трябва')}
     else{const r2=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent([$('w_district').value,$('w_city').value,'България'].filter(Boolean).join(', ')));const j2=await r2.json();if(j2[0]){MAP.setView([+j2[0].lat,+j2[0].lon],15);toast('Намерихме квартала. Докоснете точното място.')}else toast('Не намерихме адреса. Докоснете картата.')}}catch(_){toast('Търсенето не проработи. Докоснете картата.')}return}
   if(t.closest('[data-phadd]')){if(!W.p.id&&!(await wizSave()))return;$('phin').click();return}
+  if(t.closest('[data-phai-all]')){if(!W.p.id)return;PHAI.all(phaiCfg(),render);return}
+  if(b=t.closest('[data-phai]')){const x=W.p.photos[+b.dataset.phai];if(x)PHAI.open(phaiCfg(),x);return}
+  if(b=t.closest('[data-eq]')){W.p.equipment=PHAI.eqToggle(W.p,b.dataset.eq);render();wizSave();return}
+  if(t.closest('[data-eqadd]')){const v=PHAI.eqAdd(W.p,(document.querySelector('[data-eqin]')||{}).value);if(v){W.p.equipment=v;render();wizSave()}return}
+  if(b=t.closest('[data-eqfurn]')){W.p.furniture=b.dataset.eqfurn;await wizSave();render();toast('Запазено');return}
+  if(t.closest('[data-eqfind]')){if(!W.p.id)return;const pr=PHAI.eqFind(W.p,fn,W.p.rooms_by);render();try{const r=await pr;if(r){W.p.equipment=r.equipment;await wizSave()}}catch(_){toast('Проверката не проработи. Опитайте отново.')}render();return}
   if(b=t.closest('[data-phrm]')){const i=+b.dataset.phrm,x=W.p.photos[i];W.p.photos=W.p.photos.filter((_,j)=>j!==i);delete W.p.rooms_by[x];await wizSave();sb.storage.from('property-photos').remove([x]);render();return}
   if(b=t.closest('[data-phcov]')){const i=+b.dataset.phcov,a=[...W.p.photos];const [x]=a.splice(i,1);a.unshift(x);W.p.photos=a;await wizSave();render();return}
   if(t.closest('[data-phchk]')){b=t.closest('[data-phchk]');b.disabled=true;$('phmsg').textContent=T('Рада гледа снимките…');
-   try{const j=await fn({action:'photo_check',photos:W.p.photos.slice(0,8).map(x=>({path:x,room:W.p.rooms_by[x]||''}))});W.score=j.score;for(const it of j.items||[])if(it.path){W.checks[it.path]=it;if(!W.p.rooms_by[it.path]&&it.room){const r=ROOMS.find(x=>T(x).toLowerCase()===String(it.room).toLowerCase()||x.toLowerCase()===String(it.room).toLowerCase());if(r)W.p.rooms_by[it.path]=r}}await wizSave();render()}
+   try{const j=await fn({action:'photo_check',photos:W.p.photos.slice(0,8).map(x=>({path:x,room:W.p.rooms_by[x]||''}))});W.score=j.score;PHAI.setFound(W.p.id,j);{const q=new Set(W.p.equipment||[]);for(const e of j.equipment||[])if(e.sure)q.add(e.k);W.p.equipment=[...q]}for(const it of j.items||[])if(it.path){W.checks[it.path]=it;if(!W.p.rooms_by[it.path]&&it.room){const r=ROOMS.find(x=>T(x).toLowerCase()===String(it.room).toLowerCase()||x.toLowerCase()===String(it.room).toLowerCase());if(r)W.p.rooms_by[it.path]=r}}await wizSave();render()}
    catch(_){toast('Проверката не проработи. Опитайте отново.');b.disabled=false;$('phmsg').textContent=''}return}
   if(b=t.closest('[data-dlang]')){readStep();W.dlang=b.dataset.dlang;render();return}
   if(t.closest('[data-desc]')){b=t.closest('[data-desc]');b.disabled=true;$('dmsg').textContent=T('Рада пише…');readStep();

@@ -165,6 +165,9 @@
     if (b.action === 'translate_about') return J({ src: L, bg: b.text, ru: b.text, en: b.text });
     if (b.action === 'test_secretary') return J({ reply: L === 'ru' ? 'В демо секретарь не подключён. Зарегистрируйтесь: 7 дней бесплатно, и проверьте его на своих объектах.' : L === 'en' ? 'The secretary is not connected in the demo. Start your 7 free days to test it on your own listings.' : 'В демото секретарят не е свързан. Започнете 7 безплатни дни и го пробвайте с вашите имоти.' });
     if (b.action === 'push_prop') return J({ sent: [] });
+    // ИИ-фотограф в демо: снимката не се променя наистина, само се отбелязва като подобрена
+    if (b.action === 'photo_enhance') { await new Promise(r => setTimeout(r, 2500)); return J({ path: String(b.path).split('?')[0] + '?ai=' + Date.now(), source: b.path, left: null }); }
+    if (b.action === 'photo_check') return J({ score: 82, furnished: 'full', items: [], equipment: [{ k: 'corner_sofa', sure: true }, { k: 'tv', sure: true }, { k: 'ac', sure: true }, { k: 'coffee_table', sure: true }, { k: 'bookcase', sure: true }, { k: 'fridge', sure: true }, { k: 'washer', sure: true }, { k: 'rug', sure: false }, { k: 'dishwasher', sure: false }] });
     return J({ ok: true });
   }
   function visitor() { try { let v = localStorage.getItem('og-hv'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('og-hv', v); } return v; } catch (_) { return ''; } }
