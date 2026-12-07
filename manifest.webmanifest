@@ -1,7 +1,7 @@
 {
   "id": "/app/",
   "name": "Огледко Pro",
-  "short_name": "Огледко Pro",
+  "short_name": "Pro",
   "description": "ИИ секретар, клиенти, огледи и имоти за брокери",
   "lang": "bg",
   "start_url": "/app/",
