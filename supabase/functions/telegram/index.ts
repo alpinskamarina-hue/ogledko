@@ -1084,17 +1084,70 @@ async function pubBroker(handle: string) {
 // ---- Portal for buyers from abroad (on the main page ogledko.app): only properties the broker put on the portal,
 // active, and confirmed (checked, edited or published) within the last 30 days. Same safe fields as the live link.
 const PORTAL_FRESH_DAYS = 30;
+// What may go on the portal: at least one photo and a price; an owner's draft (not yet published) stays hidden.
+function portalReady(p: any) {
+  return (p.photos ?? []).length > 0 && Number(p.price) > 0 && !(p.by_owner && !p.published_at);
+}
+// Duplicates: the same flat listed by several brokers and/or the owner. Two listings are «twins» when city, deal, type
+// and rooms match, the area differs by ≤ 3% (min 2 m²), the floor matches (when both are given), the price differs by
+// ≤ 20%, and they are ≤ 150 m apart on the map (or, without a map point, in the same district).
+// Each group becomes one card; the main listing: exclusive contract → the owner selling himself → the one with more
+// photos/map/description → the one that came to the portal first. The others are listed under it («Предлагат и …»).
+const normT = (x: any) => String(x ?? "").trim().toLowerCase().replace(/^(гр\.|кв\.|ж\.к\.|жк)\s*/, "").replace(/\s+/g, " ");
+const floorN = (x: any) => { const m = String(x ?? "").match(/-?\d+/); return m ? Number(m[0]) : null; };
+function distM(a: any, b: any) {
+  const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
+  return 12742000 * Math.asin(Math.sqrt(h));
+}
+function portalTwin(a: any, b: any) {
+  if (a.owner_id === b.owner_id && !(a.by_owner || b.by_owner)) return false; // one broker's own two listings: trust them
+  const aa = Number(a.area) || 0, ba = Number(b.area) || 0;
+  if (aa && ba && Math.abs(aa - ba) > Math.max(2, Math.max(aa, ba) * 0.03)) return false;
+  if (!aa !== !ba) return false;
+  const fa = floorN(a.floor), fb = floorN(b.floor);
+  if (fa != null && fb != null && fa !== fb) return false;
+  const pa = Number(a.price), pb = Number(b.price);
+  if (Math.abs(pa - pb) > Math.max(pa, pb) * 0.2) return false;
+  if (a.lat != null && b.lat != null) return distM(a, b) <= 150;
+  const da = normT(a.district), db_ = normT(b.district);
+  return !!da && da === db_ && !!aa;
+}
+function portalRank(p: any) {
+  return (p.contract === "Ексклузивен" ? 1000 : 0) + (p.by_owner && !p.with_broker ? 500 : 0) + (p.by_owner && p.with_broker ? -500 : 0)
+    + Math.min(10, (p.photos ?? []).length) * 3 + (p.lat != null ? 10 : 0) + (p.desc_bg || p.desc_ru || p.desc_en ? 10 : 0);
+}
+function portalTwins(list: any[]): any[][] {
+  const buckets = new Map<string, any[]>();
+  for (const p of list) {
+    const k = [normT(p.city), p.deal, p.type, p.rooms ?? ""].join("|");
+    if (!buckets.has(k)) buckets.set(k, []);
+    buckets.get(k)!.push(p);
+  }
+  const out: any[][] = [];
+  for (const b of buckets.values()) {
+    const par = b.map((_, i) => i), f = (i: number): number => par[i] === i ? i : (par[i] = f(par[i]));
+    for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) if (portalTwin(b[i], b[j])) par[f(i)] = f(j);
+    const g = new Map<number, any[]>();
+    b.forEach((p, i) => { const r = f(i); if (!g.has(r)) g.set(r, []); g.get(r)!.push(p); });
+    for (const x of g.values()) out.push(x.sort((p, q) => portalRank(q) - portalRank(p) || String(p.portal_at ?? p.created_at).localeCompare(String(q.portal_at ?? q.created_at))));
+  }
+  return out;
+}
 async function portalList(countOnly = false) {
   const since = Date.now() - PORTAL_FRESH_DAYS * 864e5;
-  const rows = ((await db.from("properties").select("owner_id,code,deal,type,rooms,area,floor,district,city,price,photos,share_token,lat,lng,nearby,furniture,construction,features,desc_bg,desc_ru,desc_en,checked_at,updated_at,portal_at")
-    .eq("on_portal", true).eq("status", "Активен").not("share_token", "is", null).limit(2000)).data ?? []) as any[];
-  const fresh = rows.filter((p) => Math.max(Date.parse(p.checked_at ?? 0) || 0, Date.parse(p.updated_at ?? 0) || 0, Date.parse(p.portal_at ?? 0) || 0) >= since);
+  const rows = ((await db.from("properties").select("id,owner_id,code,deal,type,rooms,area,floor,district,city,price,photos,share_token,lat,lng,nearby,furniture,construction,features,desc_bg,desc_ru,desc_en,checked_at,updated_at,portal_at,created_at,by_owner,published_at,with_broker,contract")
+    .eq("on_portal", true).eq("status", "Активен").not("share_token", "is", null).limit(3000)).data ?? []) as any[];
+  const all = rows.filter((p) => portalReady(p) && Math.max(Date.parse(p.checked_at ?? 0) || 0, Date.parse(p.updated_at ?? 0) || 0, Date.parse(p.portal_at ?? 0) || 0) >= since);
+  const groups = portalTwins(all); // the same flat from several brokers/the owner → one card
+  const fresh = groups.map((g) => g[0]);
   if (countOnly) return json({ n: fresh.length, goal: 300 }, 200);
-  const ids = [...new Set(fresh.map((p) => p.owner_id))];
+  const ids = [...new Set(all.map((p) => p.owner_id))];
   const profs = ids.length ? ((await db.from("profiles").select("id,full_name,agency,photo_path,langs,kind,plan,paid_until").in("id", ids)).data ?? []) as any[] : [];
   const pm = new Map(profs.map((x) => [x.id, x]));
   const st = (x: string | null) => x ? `${URL_}/storage/v1/object/public/brokers/${x}` : "";
-  const items = fresh.map((p) => {
+  const items = groups.map((g) => {
+    const p = g[0];
     const b: any = pm.get(p.owner_id) ?? {};
     const nb = Array.isArray(p.nearby?.items) ? p.nearby.items : [];
     const sea = nb.find((x: any) => x.k === "sea");
@@ -1107,6 +1160,8 @@ async function portalList(countOnly = false) {
       desc: { bg: short(p.desc_bg), ru: short(p.desc_ru), en: short(p.desc_en) },
       at: p.portal_at ?? p.updated_at, up: b.kind === "owner" && ownerPlus(b) ? 1 : 0, // «Owner Plus»: a little higher among equal matches
       b: b.kind === "owner" ? { owner: true, name: String(b.full_name ?? "").split(" ")[0], agency: "", photo: "", langs: b.langs ?? [] } : { name: b.full_name ?? "", agency: b.agency ?? "", photo: st(b.photo_path), langs: b.langs ?? [] },
+      // the same flat offered by others too (shown as «Предлагат и …» on the card; each link leads to that broker)
+      also: g.slice(1, 4).map((x) => { const o: any = pm.get(x.owner_id) ?? {}; return { t: x.share_token, price: x.price, owner: o.kind === "owner", name: o.kind === "owner" ? "" : (o.full_name ?? ""), agency: o.kind === "owner" ? "" : (o.agency ?? "") }; }),
     };
   });
   return json({ items, n: items.length, goal: 300 }, 200);
@@ -1336,8 +1391,8 @@ async function portalSubsSend() {
   const subs = ((await db.from("portal_subs").select("*").eq("active", true).not("tg_chat", "is", null).lte("checked_at", cut).order("checked_at").limit(200)).data ?? []) as any[];
   if (!subs.length) return 0;
   const since = subs.reduce((m, x) => x.checked_at < m ? x.checked_at : m, now.toISOString());
-  const props = ((await db.from("properties").select("share_token,deal,type,rooms,area,district,city,price,portal_at")
-    .eq("on_portal", true).eq("status", "Активен").not("share_token", "is", null).gt("portal_at", since).limit(500)).data ?? []) as any[];
+  const props = (((await db.from("properties").select("share_token,deal,type,rooms,area,district,city,price,portal_at,photos,by_owner,published_at")
+    .eq("on_portal", true).eq("status", "Активен").not("share_token", "is", null).gt("portal_at", since).limit(500)).data ?? []) as any[]).filter(portalReady);
   let n = 0;
   for (const s of subs) {
     const l = (["bg", "ru", "en"].includes(s.lang) ? s.lang : "en") as "bg" | "ru" | "en";

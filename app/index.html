@@ -1887,12 +1887,16 @@ function portalBox(p){const m=aloMissing(p);let st;const mk=p.portals||{};
 // ---- Огледко portal for buyers from abroad (closed beta, "скоро" for brokers): the broker chooses what goes there ----
 const OGP_DAYS=30;
 function ogpChecks(p){const fresh=Math.max(Date.parse(p.checked_at||0)||0,Date.parse(p.updated_at||0)||0,Date.parse(p.portal_at||0)||0)>=Date.now()-OGP_DAYS*864e5;
- return [[(p.photos||[]).length>0,'Снимки'],[!!(p.price&&p.area),'Цена и площ'],[p.lat!=null,'Точка на картата'],[p.status==='Активен','Статус „Активен“'],[fresh,'Потвърден като актуален']]}
-function ogPortalBox(p){const ch=ogpChecks(p),ok=ch.every(x=>x[0]);
+ return [[(p.photos||[]).length>0,'Снимки'],[!!(+p.price),'Цена'],[p.status==='Активен','Статус „Активен“'],[fresh,'Потвърден като актуален']]}
+// Recommended, not required: without them the listing still shows, but finds fewer buyers and duplicates are matched worse
+function ogpTips(p){return [[!!(+p.area),'Площ'],[p.lat!=null,'Точка на картата']]}
+function ogPortalBox(p){const ch=ogpChecks(p),ok=ch.every(x=>x[0]),tips=ogpTips(p).filter(x=>!x[0]);
  const st=!p.on_portal?'<span class="chip n">Изключен</span>':ok?'<span class="chip ok">Ще се показва на портала</span>':'<span class="chip w">Не е готов</span>';
  return `<div class="card"><div class="row"><b>Портал Огледко <span class="soon">отваря се</span></b><button class="link" data-pog>${p.on_portal?'Махни от портала':'Покажи на портала'}</button></div>${st}
- <div class="s" style="margin:6px 0 8px">Купувачи от чужбина и от България ще виждат имота на своя език. Заявките и огледите идват при вас. Без точния адрес и без данните на собственика.</div>
+ <div class="s" style="margin:6px 0 8px">Новите имоти влизат на портала автоматично, щом имат снимки и цена. Купувачите ги виждат на своя език, заявките и огледите идват при вас. Без точния адрес и без данните на собственика.</div>
  ${ch.map(([y,t])=>`<div class="task"><span class="tx">${y?ICM('check'):'<b style="color:var(--danger)">×</b>'} ${t}</span></div>`).join('')}
+ ${tips.length?`<div class="s" style="margin-top:8px"><span>Препоръчително:</span> ${tips.map(x=>`<span>${x[1]}</span>`).join(', ')}</div>`:''}
+ <div class="s" style="margin-top:8px">Ако същият имот е и при друг брокер или при собственика, на портала се показва една обява, а останалите са отбелязани под нея.</div>
  <div class="s" style="margin-top:8px">Порталът ще се отвори, когато наберем около 300 актуални имота във Варна и Бургас.</div></div>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pog]');if(!b)return;const p=prop(P.open);if(!p)return;b.disabled=true;
  await pUpdate(p.id,p.on_portal?{on_portal:false}:{on_portal:true,portal_at:new Date().toISOString()});toast(p.on_portal?'Имотът няма да се показва на портала':'Имотът ще се показва на портала')});
@@ -1901,7 +1905,7 @@ function homePortal(){const mine=(P.list||[]).filter(p=>p.owner_id===user.id||!p
  if(OGP_N===null){OGP_N=-1;fetch(window.SB_URL+'/functions/v1/telegram?portal=1&n=1').then(r=>r.json()).then(j=>{OGP_N=j.n??0;if(tab==='home')render()}).catch(()=>{})}
  const n=Math.max(0,OGP_N),pct=Math.min(100,Math.round(n/300*100));
  return `<div class="card" style="margin-top:18px"><div style="flex:1"><div class="t">Портал Огледко <span class="soon">отваря се</span></div>
- <div class="s" style="margin:4px 0 8px">Порталът за купувачи е на главната страница ogledko.app, имотите тепърва се добавят. Включете своите: „Имоти“ → имот → „Портали“.</div>
+ <div class="s" style="margin:4px 0 8px">Порталът за купувачи е на главната страница ogledko.app. Вашите активни имоти със снимки и цена се показват там автоматично. Изключване: „Имоти“ → имот → „Портали“.</div>
  <div style="height:8px;background:var(--line);border-radius:99px;overflow:hidden"><i style="display:block;height:100%;width:${pct}%;background:var(--brand)"></i></div>
  <div class="s" style="display:flex;justify-content:space-between;margin-top:6px"><span>На портала: <b>${OGP_N<0?'…':n}</b> / 300</span><span>Ваши готови: <b>${ready.length}</b> / ${mine.length}</span></div></div></div>${homePortalReq()}`}
 // Заявки от портала (035_portal_requests.sql): купувач не намери имот и остави контакт. Виждат ги брокерите от града,

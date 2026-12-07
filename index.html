@@ -237,6 +237,7 @@ h2{font:700 24px var(--font-display);margin:34px 0 14px}
 .it .im .hrt{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;color:var(--ink-700,#3a332b);cursor:pointer}.it .im .hrt svg{width:19px;height:19px}.it .im .hrt.on{color:var(--brand)}.it .im .hrt.on svg{fill:currentColor}
 .bdg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.bdg span{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;background:var(--surface-2,#f4efe6);color:var(--ink)}.bdg .ok{background:var(--ok-soft);color:var(--ok)}.bdg .vid{background:var(--brand-soft,#fbe7ea);color:var(--brand-strong,var(--brand))}
 .it .bkb{display:block;text-align:center;margin-top:10px;border:1.5px solid var(--brand);color:var(--brand-strong,var(--brand));border-radius:10px;padding:7px;font-weight:800;font-size:13.5px;cursor:pointer}.it .bkb:hover{background:var(--brand-fill);color:#fff}
+.it .also{margin-top:6px;font-size:12.5px;color:var(--mute)}
 .sub{display:flex;gap:14px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:4px 0 12px}.sub b{font-size:15px}.sub p{margin:2px 0 0;font-size:13.5px;color:var(--mute)}.sub p.ok{color:var(--ok);font-weight:700;margin:0}.sub p.err{color:var(--brand-strong,var(--brand));font-weight:700}
 .sub button{display:inline-flex;align-items:center;gap:7px;border:0;background:#229ed9;color:#fff;border-radius:12px;padding:10px 14px;font-weight:800;font-size:14px;white-space:nowrap;flex:none}.sub button svg{width:18px;height:18px}.sub button:disabled{opacity:.6}
 .fvw{padding-bottom:40px}.fvw .back{border:0;background:none;color:var(--mute);font-weight:700;padding:18px 0 0}.fsend{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}.fbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.fbtn a,.fbtn button{border:1.5px solid var(--line-strong,var(--line));background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 13px;font-weight:800;font-size:13.5px;text-decoration:none}
@@ -589,13 +590,18 @@ async function sendReq(src){const chat=src&&src.chat,home=!chat&&!!document.quer
   if(j&&j.ok){RQ.done=true;tr('req',body.f.city)}else RQ.err=j&&j.error==='contact'?t('rqErrC'):j&&j.error==='fields'?t('rqErr'):t('rqBusy')}
  catch(_){RQ.err=t('rqBusy')}
  RQ.busy=false;re()}
+// The same flat offered by other brokers/the owner: the portal shows it once (see portalTwins in the function)
+function alsoLine(p){const a=p.also||[];if(!a.length)return '';const n=a.length,o=a.some(x=>x.owner);
+ const txt={bg:`Същият имот предлагат още ${n} ${n===1?'брокер':'брокери'}`,ru:`Этот же объект предлагают ещё ${n} ${n===1?'брокер':n<5?'брокера':'брокеров'}`,en:`Also offered by ${n} more ${n===1?'agent':'agents'}`}[lg]||'';
+ const ow={bg:'Предлага го и собственикът',ru:'Предлагает и сам собственник',en:'The owner offers it too'}[lg]||'';
+ return `<div class="also">${esc(o&&n===1?ow:txt)}</div>`}
 function card(p,s){const tot=total(p),b=p.b||{};
  const fx=[p.area?p.area+' '+t('m2'):'',p.floor?p.floor+' '+t('fl'):'',p.sea!=null?t('sea')(p.sea):'',p.furn==='Обзаведен'?t('furn'):''].filter(Boolean);
  const ini=(b.name||'?').split(/\s+/).map(x=>x[0]).slice(0,2).join('');
  return `<a class="it ${hot===p.t?'hot':''}" data-t="${esc(p.t)}" href="${esc(OG_SLUG.prop(p,lg==='bg'?'':lg))}?${lg==='bg'?'l=bg&':''}src=portal"><div class="im" style="${p.photo?`background-image:url('${esc(p.photo)}')`:''}">${p.nph?`<span class="m">${esc(t('photos')(p.nph))}</span>`:''}<span class="hrt ${isFav(p.t)?'on':''}" role="button" tabindex="0" data-fav="${esc(p.t)}" aria-label="${esc(t('favAdd'))}">${HEART}</span></div><div class="tx">
  <div class="pr">${esc(priceTxt(p))}${tot?`<small>${esc(t('withc').replace('{x}',eur(tot)))}</small>`:''}</div><div class="tt">${esc(ttl(p))}</div><div class="loc">${esc([cityName(p.city),p.district].filter(Boolean).join(' · '))}</div>${whyLine(p)}${badges(p)}
  ${fx.length?`<div class="fx">${fx.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
- <div class="ft"><span class="bk"><i style="${b.photo?`background-image:url('${esc(b.photo)}')`:''}">${b.photo?'':esc(ini)}</i><span>${esc(b.owner?b.name+' · '+({bg:'от собственика',ru:'от собственника',en:'direct from owner'}[lg]||'от собственика'):[b.name,b.agency].filter(Boolean).join(' · '))}</span></span>${Object.keys(S.f).length&&s?`<span class="match">${esc(t('fit')(s))}</span>`:''}</div><span class="bkb" role="button" tabindex="0" data-bk="${esc(p.t)}">${esc(t('bBook'))}</span></div></a>`}
+ <div class="ft"><span class="bk"><i style="${b.photo?`background-image:url('${esc(b.photo)}')`:''}">${b.photo?'':esc(ini)}</i><span>${esc(b.owner?b.name+' · '+({bg:'от собственика',ru:'от собственника',en:'direct from owner'}[lg]||'от собственика'):[b.name,b.agency].filter(Boolean).join(' · '))}</span></span>${Object.keys(S.f).length&&s?`<span class="match">${esc(t('fit')(s))}</span>`:''}</div>${alsoLine(p)}<span class="bkb" role="button" tabindex="0" data-bk="${esc(p.t)}">${esc(t('bBook'))}</span></div></a>`}
 
 // Google Maps with price pins (the key is restricted to ogledko.app and Vercel previews); OpenStreetMap if Google fails
 let gSeq=0;
@@ -790,10 +796,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&CH.open)chClose()})
 const PH='https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-';
 const DB={name:'Иван Петров',agency:'',photo:'',langs:['BG','RU','EN']},DM={name:'Мария Димитрова',agency:'Капитал Имоти',photo:'',langs:['BG','RU']};
 const DEMO=[
- {t:'demo',deal:'Продажба',type:'Апартамент',rooms:2,area:68,floor:'4/6',district:'Бриз',city:'Варна',price:87000,photo:PH+'2.jpg',nph:12,loc:{lat:43.222,lng:27.958},sea:900,furn:'Обзаведен',feat:['Ново строителство'],at:'2026-12-03',b:DB},
+ {t:'demo',deal:'Продажба',type:'Апартамент',rooms:2,area:68,floor:'4/6',district:'Бриз',city:'Варна',price:87000,photo:PH+'2.jpg',nph:12,loc:{lat:43.222,lng:27.958},sea:900,furn:'Обзаведен',feat:['Ново строителство'],at:'2026-12-03',b:DB,also:[{t:'demo',owner:false},{t:'demo',owner:false}]},
  {t:'demo',deal:'Продажба',type:'Апартамент',rooms:2,area:61,floor:'3/8',district:'Чайка',city:'Варна',price:79500,photo:PH+'1.jpg',nph:8,loc:{lat:43.214,lng:27.937},sea:600,furn:'Необзаведен',feat:['Паркинг'],at:'2026-12-01',b:DM},
  {t:'demo',deal:'Продажба',type:'Апартамент',rooms:3,area:96,floor:'5/7',district:'Левски',city:'Варна',price:118000,photo:PH+'4.jpg',nph:15,loc:{lat:43.226,lng:27.905},sea:2100,furn:'Частично обзаведен',feat:['Асансьор'],at:'2026-11-28',b:DM},
- {t:'demo',deal:'Продажба',type:'Студио',rooms:1,area:38,floor:'2/5',district:'Сарафово',city:'Бургас',price:52000,photo:PH+'3.jpg',nph:9,loc:{lat:42.561,lng:27.522},sea:300,furn:'Обзаведен',feat:['Морска гледка'],at:'2026-12-02',b:DB},
+ {t:'demo',deal:'Продажба',type:'Студио',rooms:1,area:38,floor:'2/5',district:'Сарафово',city:'Бургас',price:52000,photo:PH+'3.jpg',nph:9,loc:{lat:42.561,lng:27.522},sea:300,furn:'Обзаведен',feat:['Морска гледка'],at:'2026-12-02',b:DB,also:[{t:'demo',owner:true}]},
  {t:'demo',deal:'Продажба',type:'Апартамент',rooms:2,area:74,floor:'6/9',district:'Лазур',city:'Бургас',price:92000,photo:PH+'2.jpg',nph:11,loc:{lat:42.497,lng:27.477},sea:700,furn:'Необзаведен',feat:['Асансьор','Паркинг'],at:'2026-11-30',b:DM},
  {t:'demo',deal:'Продажба',type:'Къща',rooms:4,area:160,floor:'2',district:'Виница',city:'Варна',price:245000,photo:PH+'4.jpg',nph:20,loc:{lat:43.236,lng:28.007},sea:1500,furn:'Обзаведен',feat:['Паркинг','Морска гледка'],at:'2026-11-25',b:DB},
  {t:'demo',deal:'Наем',type:'Апартамент',rooms:2,area:65,floor:'3/6',district:'Център',city:'Варна',price:650,photo:PH+'1.jpg',nph:7,loc:{lat:43.205,lng:27.915},sea:1200,furn:'Обзаведен',feat:[],at:'2026-12-03',b:DM},
