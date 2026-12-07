@@ -178,7 +178,7 @@ function eqToggle(p,k){const s=new Set(p.equipment||[]);s.has(k)?s.delete(k):s.a
 function eqAdd(p,text){const t=String(text||'').trim().slice(0,40);if(!t)return null;const EQ=window.OGEQ;const lg=window.OG_LANG||'bg';
  const k=EQ.keys.find(x=>['bg','ru','en'].some(l=>EQ.label(x,l).toLowerCase()===t.toLowerCase()))||t;const s=new Set(p.equipment||[]);s.add(k);return [...s]}
 async function eqFind(p,fn,rooms){if(!(p.photos||[]).length)return null;E.wait=p.id;
- try{const j=await fn({action:'photo_check',photos:p.photos.slice(0,8).map(x=>({path:x,room:(rooms&&rooms[x])||''}))});setFound(p.id,j);
+ try{const j=await fn({action:'photo_check',mode:'eq',photos:p.photos.slice(0,8).map(x=>({path:x,room:(rooms&&rooms[x])||''}))});setFound(p.id,j);
   // сигурните находки се отбелязват сами
   const s=new Set(p.equipment||[]);for(const x of j.equipment||[])if(x.sure)s.add(x.k);return {equipment:[...s],j}}
  finally{E.wait=null}}

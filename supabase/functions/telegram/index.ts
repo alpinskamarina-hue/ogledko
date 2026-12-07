@@ -801,24 +801,27 @@ async function photoCheck(owner: string, b: any) {
     content.push({ type: "text", text: `Photo ${i + 1}, the owner says the room is: ${x.room || "not set"}` });
     content.push({ type: "image", source: { type: "url", url: base + x.path.slice(owner.length + 1) } });
   });
-  content.push({ type: "text", text: "Check each photo for a property listing, then list the furniture and appliances you can see." });
+  // mode "eq" — само мебел и техника (бутон «Намери по снимките»): кратък отговор, без съвети по снимките
+  const eqOnly = b.mode === "eq";
+  content.push({ type: "text", text: eqOnly ? "List the furniture and appliances you can see in these photos." : "Check each photo for a property listing, then list the furniture and appliances you can see." });
   const res: any = await ai.beta.messages.create({
-    model: MODEL_HELPER, max_tokens: 1500, ...fb(MODEL_HELPER),
-    output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["items", "score", "furnished", "equipment"], properties: {
-      score: { type: "number", description: "0-100 overall quality of the photo set for a listing" },
+    model: MODEL_HELPER, max_tokens: eqOnly ? 2000 : 4000, ...fb(MODEL_HELPER),
+    output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: eqOnly ? ["furnished", "equipment"] : ["items", "score", "furnished", "equipment"], properties: {
+      ...(eqOnly ? {} : { score: { type: "number", description: "0-100 overall quality of the photo set for a listing" } }),
       furnished: { type: "string", enum: ["full", "partly", "none", "unknown"], description: "is the home furnished, judging by all photos" },
       equipment: { type: "array", description: "furniture and appliances clearly visible in the photos, each key once", items: { type: "object", additionalProperties: false, required: ["k", "n", "sure"], properties: {
         k: { type: "string", enum: EQUIP_KEYS }, n: { type: "number", description: "photo number where it is best seen" },
         sure: { type: "boolean", description: "false when only partly visible or it could be something else" } } } },
-      items: { type: "array", items: { type: "object", additionalProperties: false, required: ["n", "ok", "room", "tip"], properties: {
+      ...(eqOnly ? {} : { items: { type: "array", items: { type: "object", additionalProperties: false, required: ["n", "ok", "room", "tip"], properties: {
         n: { type: "number" }, ok: { type: "boolean", description: "good enough to publish" },
         room: { type: "string", description: `room seen in the photo, in ${LN}, 1-2 words` },
-        tip: { type: "string", description: `one short concrete fix in ${LN} (light, horizon, clutter, angle, personal items, faces or car plates) or a short praise; ≤ 90 characters` } } } } } } } },
+        tip: { type: "string", description: `one short concrete fix in ${LN} (light, horizon, clutter, angle, personal items, faces or car plates) or a short praise; ≤ 60 characters` } } } } }) } } } },
     system: `You review photos that a private owner took of their home for a sale or rent listing in Bulgaria. Be kind and practical. Flag: dark or blurry, tilted verticals, clutter, personal items, people's faces, documents or car plates visible, the room label not matching. Answer in ${LN}. For equipment list only things you really see (a sofa, a fridge, an air conditioner, a washing machine…), never guess what is outside the frame; built-in kitchen units count as kitchen_units.`,
     messages: [{ role: "user", content }],
   } as any);
   await logUsage(owner, "photo_check", res);
   if (res.stop_reason === "refusal") return { error: "refused" };
+  if (res.stop_reason === "max_tokens") console.error("photo_check: max_tokens", eqOnly);
   try { const o = JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); o.items = (o.items ?? []).map((it: any) => ({ ...it, path: items[it.n - 1]?.path ?? "" }));
     const seen = new Set<string>(); o.equipment = (o.equipment ?? []).filter((e: any) => EQUIP_KEYS.includes(e.k) && !seen.has(e.k) && seen.add(e.k)).map((e: any) => ({ k: e.k, sure: !!e.sure, path: items[e.n - 1]?.path ?? "" }));
     return o; }
