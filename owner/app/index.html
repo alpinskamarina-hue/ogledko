@@ -16,7 +16,7 @@
 <script src="/assets/owner-cities.js?v=1"></script>
 <script src="/assets/slug.js?v=1"></script>
 <script src="/assets/equip.js?v=1"></script>
-<script src="/assets/photo-ai.js?v=1"></script>
+<script src="/assets/photo-ai.js?v=2"></script>
 <body>
 <div id="load" style="display:grid;place-items:center;min-height:100vh;color:var(--mute)">Зареждане…</div>
 <div id="onb" style="display:none"><main style="max-width:460px;margin:0 auto;padding:36px 16px">
@@ -231,9 +231,9 @@ function w3(p){const ph=p.photos||[],rb=p.rooms_by||{},ck=W.checks;const have=ne
  const need=(isRent(p)?['Хол','Кухня','Спалня','Баня']:['Хол','Кухня','Спалня','Баня','Тераса']).filter(r=>!have.has(r));
  return `<h2 style="font-size:22px">Снимки по стаи</h2><p class="mute" style="margin:4px 0 6px">Поне 5 снимки. Снимайте през деня, с дръпнати пердета, от ъгъла на стаята на височина на гърдите. Първата снимка е корица.</p>
  ${need.length?`<div class="s">Още липсват: ${need.map(esc).join(', ')}</div>`:''}
- ${ph.length?PHAI.proCard(p,{btn:'btn p'}):''}
- <div class="shots">${ph.map((x,i)=>{const c=ck[x];return `<div class="shot ${c&&!c.ok?'bad':''}"><div class="im" style="background-image:url('${esc(purl(x))}')">${PHAI.state.busy[x]?PHAI.tag(p,x):PHAI.isAi(p,x)?`<span style="position:absolute;right:8px;bottom:8px">${PHAI.tag(p,x)}</span>`:''}${c?`<span class="tag ${c.ok?'ok':'w'}">${c.ok?'Добре':'Поправете'}</span>`:i===0?'<span class="tag k">Корица</span>':''}</div><button class="rm" data-phrm="${i}" aria-label="Махни">×</button>
-  <div class="t">${sel('room_'+i,rb[x]||'',['',...ROOMS],o=>o?o:'Стая…').replace('<select ','<select data-room="'+esc(x)+'" ')}${c&&c.tip?`<small style="margin-top:4px">${esc(c.tip)}</small>`:''}${i>0?`<button class="btn g sm" style="padding:0;min-height:26px" data-phcov="${i}">Направи корица</button>`:''}${PHAI.state.busy[x]||PHAI.state.batch?'':`<button class="btn g sm" style="padding:0;min-height:26px" data-phai="${i}">${PHAI.isAi(p,x)?'Сравни':'Подобри'}</button>`}</div></div>`}).join('')}
+ ${ph.length?PHAI.proCard(p,{btn:'btn p',btn2:'btn s'}):''}
+ <div class="shots">${ph.map((x,i)=>{const c=ck[x];return `<div class="shot ${c&&!c.ok?'bad':''}"><div class="im" style="background-image:url('${esc(purl(x))}')">${PHAI.state.busy[x]?PHAI.tag(p,x):PHAI.tag(p,x)?`<span style="position:absolute;right:8px;bottom:8px">${PHAI.tag(p,x)}</span>`:''}${c?`<span class="tag ${c.ok?'ok':'w'}">${c.ok?'Добре':'Поправете'}</span>`:i===0?'<span class="tag k">Корица</span>':''}</div><button class="rm" data-phrm="${i}" aria-label="Махни">×</button>
+  <div class="t">${sel('room_'+i,rb[x]||'',['',...ROOMS],o=>o?o:'Стая…').replace('<select ','<select data-room="'+esc(x)+'" ')}${c&&c.tip?`<small style="margin-top:4px">${esc(c.tip)}</small>`:''}${i>0?`<button class="btn g sm" style="padding:0;min-height:26px" data-phcov="${i}">Направи корица</button>`:''}${PHAI.state.busy[x]||PHAI.state.batch?'':`<button class="btn g sm" style="padding:0;min-height:26px" data-phai="${i}">${PHAI.btnText(p,x)}</button>`}</div></div>`}).join('')}
   <div class="shot empty"><div class="im" data-phadd>+</div><div class="t">Добави снимки<small>до 20, от телефона или компютъра</small></div></div></div>
  <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn s" data-phchk ${ph.length?'':'disabled'}>Рада, провери снимките</button><span class="s" id="phmsg"></span></div>
  ${W.score!=null?`<div class="tip ${W.score>=70?'ok':''}"><span class="av" style="width:30px;height:30px;font-size:11px">Р</span><div><b>${T('Оценка на снимките:')} ${Math.round(W.score)}/100</b>${W.score>=70?'Снимките са добри за публикуване.':'Поправете отбелязаните снимки и ще получите повече запитвания.'}</div></div>`:''}
@@ -349,6 +349,7 @@ document.addEventListener('click',async e=>{const t=e.target;let b;
     else{const r2=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent([$('w_district').value,$('w_city').value,'България'].filter(Boolean).join(', ')));const j2=await r2.json();if(j2[0]){MAP.setView([+j2[0].lat,+j2[0].lon],15);toast('Намерихме квартала. Докоснете точното място.')}else toast('Не намерихме адреса. Докоснете картата.')}}catch(_){toast('Търсенето не проработи. Докоснете картата.')}return}
   if(t.closest('[data-phadd]')){if(!W.p.id&&!(await wizSave()))return;$('phin').click();return}
   if(t.closest('[data-phai-all]')){if(!W.p.id)return;PHAI.all(phaiCfg(),render);return}
+  if(t.closest('[data-phai-ok]')){if(!W.p.id)return;PHAI.approveAll(phaiCfg());return}
   if(b=t.closest('[data-phai]')){const x=W.p.photos[+b.dataset.phai];if(x)PHAI.open(phaiCfg(),x);return}
   if(b=t.closest('[data-eq]')){W.p.equipment=PHAI.eqToggle(W.p,b.dataset.eq);render();wizSave();return}
   if(t.closest('[data-eqadd]')){const v=PHAI.eqAdd(W.p,(document.querySelector('[data-eqin]')||{}).value);if(v){W.p.equipment=v;render();wizSave()}return}

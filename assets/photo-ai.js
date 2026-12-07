@@ -31,13 +31,23 @@ window.OG_ADD&&OG_ADD({
  'Качете снимки, после натиснете „Намери по снимките“.':['Загрузите фото, затем нажмите «Найти по фото».','Upload photos, then press “Find in photos”.'],
  'Рада ще разгледа снимките и ще предложи списък.':['Рада посмотрит фото и предложит список.','Rada will look at the photos and suggest a list.'],
  'На снимките не намерих мебел.':['На фото мебель не нашлась.','No furniture found in the photos.'],
- 'Снимка, подобрена от ИИ':['Фото, улучшенное ИИ','Photo enhanced by AI']
+ 'Снимка, подобрена от ИИ':['Фото, улучшенное ИИ','Photo enhanced by AI'],
+ 'Одобрена':['Утверждено','Approved'],'Провери':['Проверить','Review'],'Нова · провери':['Новое · проверьте','New · review'],
+ 'Одобри подобрената':['Утвердить улучшенное','Approve enhanced'],'Одобри всички':['Утвердить все','Approve all'],
+ 'Одобрени':['Утверждено','Approved'],'Снимката е одобрена':['Фото утверждено','Photo approved'],'Всички снимки са одобрени':['Все фото утверждены','All photos approved'],
+ 'Отворете всяка снимка, сравнете и натиснете „Одобри“. Или одобрете всички наведнъж.':['Откройте каждое фото, сравните и нажмите «Утвердить». Или утвердите все сразу.','Open each photo, compare and press “Approve”. Or approve them all at once.'],
+ 'Всички снимки са проверени. Изборът е запазен.':['Все фото проверены. Выбор сохранён.','All photos reviewed. Your choice is saved.']
 });
 const css=`.phai-pro{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center;background:var(--surface-2,#fff);border:1.5px solid var(--brand-soft,#fbe7e6);border-radius:16px;padding:14px 16px;margin:12px 0}
 .phai-pro .ic{width:42px;height:42px;flex:none;display:grid;place-items:center;background:var(--brand-soft,#fbe7e6);border-radius:12px;transform:rotate(45deg)}.phai-pro .ic svg{transform:rotate(-45deg)}
 .phai-pro b{display:block;font-size:15px}.phai-pro .s{font-size:13px;color:var(--mute,#6b6458)}.phai-pro .tx{flex:1 1 240px;min-width:0}.phai-pro button{flex:1 0 auto;justify-content:center;max-width:100%}
 @media (max-width:640px){.phai-pro{flex-wrap:wrap}.phai-pro button{width:100%;justify-content:center}}
 .phai-tag{display:inline-flex;align-items:center;gap:4px;background:rgba(27,26,23,.78);color:#fff;font:700 10px var(--font-text,sans-serif);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 8px;pointer-events:none}
+.phai-tag.new{background:#b45309}.phai-tag.ok{background:var(--ok,#1f8a4c)}
+.phai-prog{flex:1 1 100%;display:flex;flex-direction:column;gap:6px}.phai-prog .bar{height:6px;border-radius:99px;background:var(--linen-200,#efe6d6);overflow:hidden}.phai-prog .bar i{display:block;height:100%;background:var(--ok,#1f8a4c);border-radius:99px}
+.phai-prog .row{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700}.phai-prog .row .g{color:var(--ok,#1f8a4c)}.phai-prog .s{font-size:12.5px;color:var(--mute,#6b6458)}
+.phai-pro .bts{flex:1 1 100%;display:flex;gap:8px;flex-wrap:wrap}.phai-pro .bts button{flex:1 1 200px}
+.phai-ok-btn{background:var(--ok,#1f8a4c)!important;border-color:var(--ok,#1f8a4c)!important;color:#fff!important}
 .phai-busy{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,253,248,.6);font-weight:800;font-size:12.5px;color:#352d24;text-align:center;padding:6px}
 .phai-ov{position:fixed;inset:0;z-index:9999;background:rgba(27,26,23,.62);display:grid;place-items:center;padding:16px}
 .phai-md{width:min(1060px,100%);max-height:100%;overflow:auto;background:var(--surface,#fffdf8);color:var(--ink,#1b1a17);border-radius:18px;box-shadow:0 30px 60px -10px rgba(0,0,0,.5);display:grid;grid-template-columns:1fr 320px}
@@ -81,17 +91,25 @@ const ERR={not_configured:'ИИ-фотографът още не е включе
 const errText=e=>{const m=String(e&&e.message||e);if(m==='limit')return e.plus?'Безплатно: 5 подобрени снимки на обява. С Owner Plus — без ограничение.':'Достигнахте месечния лимит за подобряване на снимки.';return ERR[m]||'Не се получи. Опитайте отново.'};
 
 const P={busy:{},batch:null};
-const isAi=(p,x)=>!!(p&&p.photos_ai&&p.photos_ai[x]);
+const isAi=(p,x)=>x!=='_ok'&&!!(p&&p.photos_ai&&p.photos_ai[x]);
+// одобрените снимки (подобрени или оставен оригинал) — photos_ai._ok: [пътища]
+const okList=p=>(p&&p.photos_ai&&Array.isArray(p.photos_ai._ok))?p.photos_ai._ok:[];
+const isOk=(p,x)=>okList(p).includes(x);
+const withOk=(p,map,photos,add)=>{const s=new Set(okList(p).filter(x=>photos.includes(x)));(add||[]).forEach(x=>s.add(x));const r={...map};if(s.size)r._ok=[...s];else delete r._ok;return r};
+// снимката чака преглед: подобрена, но не одобрена
+const pending=(p,x)=>isAi(p,x)&&!isOk(p,x);
+async function approve(cfg,paths){const p=cfg.prop;const map=withOk(p,p.photos_ai||{},p.photos,paths);const ok=await cfg.save({photos_ai:map});if(ok!==false)p.photos_ai=map;return ok!==false}
+async function approveAll(cfg){const p=cfg.prop;const todo=p.photos.filter(x=>pending(p,x));if(!todo.length)return;if(await approve(cfg,todo))cfg.toast&&cfg.toast(T('Всички снимки са одобрени'));cfg.done&&cfg.done()}
 async function call(cfg,path,opts){
  // cfg.fn хвърля Error(j.error); лимитът идва с допълнителни полета — затова fetch-ът е в raw режим, ако има
  try{return await cfg.fn({action:'photo_enhance',property_id:cfg.prop.id,path,opts})}
  catch(e){if(String(e.message)==='limit'){e.plus=cfg.owner&&!cfg.plus}throw e}}
 // замества path с newPath в снимките; оригиналът се помни в photos_ai
-async function apply(cfg,path,newPath,orig){const p=cfg.prop;const photos=p.photos.map(x=>x===path?newPath:x);const map={...(p.photos_ai||{})};
- const old=isAi(p,path)?path:null;delete map[path];map[newPath]=orig;moveRoom(cfg,path,newPath);const ok=await cfg.save({photos,photos_ai:map});
+async function apply(cfg,path,newPath,orig,okNow){const p=cfg.prop;const photos=p.photos.map(x=>x===path?newPath:x);let map={...(p.photos_ai||{})};
+ const old=isAi(p,path)?path:null;delete map[path];map[newPath]=orig;map=withOk(p,map,photos,okNow?[newPath]:[]);moveRoom(cfg,path,newPath);const ok=await cfg.save({photos,photos_ai:map});
  if(ok!==false){p.photos=photos;p.photos_ai=map;if(old&&old!==newPath)cfg.sb.storage.from('property-photos').remove([old])}else moveRoom(cfg,newPath,path);return ok!==false}
 const moveRoom=(cfg,a,b)=>{const r=cfg.rooms;if(r&&r[a]){r[b]=r[a];delete r[a]}};
-async function revert(cfg,path){const p=cfg.prop;const orig=(p.photos_ai||{})[path];if(!orig)return true;const photos=p.photos.map(x=>x===path?orig:x);const map={...p.photos_ai};delete map[path];
+async function revert(cfg,path){const p=cfg.prop;const orig=(p.photos_ai||{})[path];if(!orig)return approve(cfg,[path]);const photos=p.photos.map(x=>x===path?orig:x);let map={...p.photos_ai};delete map[path];map=withOk(p,map,photos,[orig]);
  moveRoom(cfg,path,orig);const ok=await cfg.save({photos,photos_ai:map});if(ok!==false){p.photos=photos;p.photos_ai=map;cfg.sb.storage.from('property-photos').remove([path])}else moveRoom(cfg,orig,path);return ok!==false}
 
 // ---------- сравнение «беше / стана» ----------
@@ -109,29 +127,35 @@ function open(cfg,path){const p=cfg.prop;const orig=(p.photos_ai||{})[path]||pat
    <div class="phai-note">${esc(T('ИИ не маха пукнатини, петна и влага и не добавя мебели. На снимката в обявата стои знак „Подобрена“.'))}</div>
    ${M.err?`<div class="phai-err">${esc(T(M.err))}</div>`:''}
    <div class="phai-vers"><button data-v="" class="${M.sel?'':'on'}" style="background-image:url('${esc(cfg.purl(M.orig))}')"><span>${esc(T('Оригинал'))}</span></button>${M.vars.map((v,i)=>`<button data-v="${esc(v)}" class="${M.sel===v?'on':''}" style="background-image:url('${esc(cfg.purl(v))}')"><span>${esc(T('Вариант'))} ${i+1}</span></button>`).join('')}${M.vars.length<3&&!M.busy?`<button data-again ${M.busy?'disabled':''}>${esc(T(M.vars.length?'Още веднъж':'Подобри'))}</button>`:''}</div>
-   <div class="phai-acts"><button class="sec btn s" data-keep ${M.busy?'disabled':''}>${esc(T('Остави оригинала'))}</button><button class="pri btn p" data-use ${!M.sel||M.busy?'disabled':''}>${esc(T('Вземи подобрената'))}</button></div></div></div>`};
+   <div class="phai-acts"><button class="sec btn s" data-keep ${M.busy?'disabled':''}>${esc(T('Остави оригинала'))}</button><button class="pri btn p phai-ok-btn" data-use ${!M.sel||M.busy?'disabled':''}>✓ ${esc(T('Одобри подобрената'))}</button></div></div></div>`};
  const run=async()=>{M.busy=true;M.err='';draw();try{const j=await call(cfg,path,M.opts);M.vars.push(j.path);M.fresh.push(j.path);M.sel=j.path;M.pos=50}catch(e){M.err=errText(e)}M.busy=false;draw()};
  ov.addEventListener('input',e=>{if(e.target.type==='range'){M.pos=+e.target.value;const bf=ov.querySelector('.bf');if(bf)bf.style.clipPath=`inset(0 ${100-M.pos}% 0 0)`;ov.querySelectorAll('.ln,.kn').forEach(x=>x.style.left=M.pos+'%')}});
  ov.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.o;if(k)M.opts[k]=e.target.checked});
  ov.addEventListener('click',async e=>{const t=e.target;if(t===ov||t.closest('[data-x]')){if(!M.busy)close(isAi(p,path)?path:null);return}
   let b;if(b=t.closest('[data-v]')){M.sel=b.dataset.v||null;draw();return}
   if(t.closest('[data-again]')){if(!M.busy)run();return}
-  if(t.closest('[data-keep]')){if(isAi(p,path)){await revert(cfg,path);cfg.toast&&cfg.toast(T('Оригиналът е върнат'))}close(null);return}
-  if(t.closest('[data-use]')&&M.sel){if(M.sel!==path){const ok=await apply(cfg,path,M.sel,M.orig);if(ok)cfg.toast&&cfg.toast(T('Снимката е подобрена'));close(ok?M.sel:null)}else close(path);return}});
+  if(t.closest('[data-keep]')){const was=isAi(p,path);await revert(cfg,path);cfg.toast&&cfg.toast(T(was?'Оригиналът е върнат':'Снимката е одобрена'));close(null);return}
+  if(t.closest('[data-use]')&&M.sel){if(M.sel!==path){const ok=await apply(cfg,path,M.sel,M.orig,true);if(ok)cfg.toast&&cfg.toast(T('Снимката е одобрена'));close(ok?M.sel:null)}else{await approve(cfg,[path]);cfg.toast&&cfg.toast(T('Снимката е одобрена'));close(path)}return}});
  document.addEventListener('keydown',function k(e){if(e.key==='Escape'&&document.body.contains(ov)&&!M.busy){document.removeEventListener('keydown',k);close(isAi(p,path)?path:null)}});
  draw();if(!M.vars.length)run()}
 
 // ---------- всички снимки наведнъж (прилага се веднага, оригиналите остават) ----------
-async function all(cfg,onTick){const p=cfg.prop;const todo=p.photos.filter(x=>!isAi(p,x));P.batch={n:todo.length,i:0};let err=null;
+async function all(cfg,onTick){const p=cfg.prop;const todo=p.photos.filter(x=>!isAi(p,x)&&!isOk(p,x));P.batch={n:todo.length,i:0};let err=null;
  for(const x of todo){if(!p.photos.includes(x))continue;P.busy[x]=1;onTick&&onTick();
   try{const j=await call(cfg,x,{});await apply(cfg,x,j.path,x)}catch(e){err=e;delete P.busy[x];break}
   delete P.busy[x];P.batch.i++;onTick&&onTick()}
  P.batch=null;onTick&&onTick();if(err)cfg.toast&&cfg.toast(T(errText(err)));else if(todo.length)cfg.toast&&cfg.toast(T('Всички снимки са подобрени'))}
 
-const proCard=(p,opts={})=>{const n=(p.photos||[]).filter(x=>!isAi(p,x)).length;const b=P.batch;
+const proCard=(p,opts={})=>{const ph=p.photos||[];const n=ph.filter(x=>!isAi(p,x)&&!isOk(p,x)).length;const b=P.batch;
+ const touched=ph.filter(x=>isAi(p,x)||isOk(p,x));const okN=ph.filter(x=>isOk(p,x)).length;const pend=ph.filter(x=>pending(p,x)).length;
+ const prog=touched.length&&!b?`<div class="phai-prog"><div class="row"><span>${esc(T('Одобрени'))}: ${okN} ${esc(T('от'))} ${ph.length}</span>${!pend&&!n?`<span class="g">✓</span>`:''}</div><div class="bar"><i style="width:${Math.round(okN/ph.length*100)}%"></i></div><div class="s">${esc(T(pend?'Отворете всяка снимка, сравнете и натиснете „Одобри“. Или одобрете всички наведнъж.':'Всички снимки са проверени. Изборът е запазен.'))}</div></div>`:'';
+ const main=b?`<button class="${opts.btn||'pri'}" disabled>${esc(T('Обработвам снимка'))} ${b.i+1} ${esc(T('от'))} ${b.n}</button>`:n?`<button type="button" class="${pend?(opts.btn2||'sec'):(opts.btn||'pri')}" data-phai-all>${esc(T('Подобри всички снимки'))} (${n})</button>`:'';
+ const okb=!b&&pend?`<button type="button" class="${opts.btn||'pri'} phai-ok-btn" data-phai-ok>✓ ${esc(T('Одобри всички'))} (${pend})</button>`:'';
  return `<div class="phai-pro"><div class="ic">${ICON}</div><div class="tx"><b>${esc(T('Професионален фотограф'))}</b><div class="s">${esc(T('ИИ изправя стените, прави снимката светла и равна, слага синьо небе в прозореца и маха дребните вещи. Оригиналите остават, вие избирате.'))}</div></div>
- ${b?`<button class="${opts.btn||'pri'}" disabled>${esc(T('Обработвам снимка'))} ${b.i+1} ${esc(T('от'))} ${b.n}</button>`:`<button type="button" class="${opts.btn||'pri'}" data-phai-all ${n?'':'disabled'}>${esc(T('Подобри всички снимки'))}${n?` (${n})`:''}</button>`}</div>`};
-const tag=(p,x)=>P.busy[x]?`<span class="phai-busy">${esc(T('Обработвам…'))}</span>`:isAi(p,x)?`<span class="phai-tag">✦ ${esc(T('Подобрена'))}</span>`:'';
+ ${prog}${main||okb?`<div class="bts">${okb}${main}</div>`:''}</div>`};
+const tag=(p,x)=>P.busy[x]?`<span class="phai-busy">${esc(T('Обработвам…'))}</span>`:isOk(p,x)?`<span class="phai-tag ok">✓ ${esc(T(isAi(p,x)?'Одобрена':'Оригинал'))}</span>`:isAi(p,x)?`<span class="phai-tag new">✦ ${esc(T('Нова · провери'))}</span>`:'';
+// надпис на бутона под снимката
+const btnText=(p,x)=>T(pending(p,x)?'Провери':isAi(p,x)||isOk(p,x)?'Сравни':'Подобри');
 
 // ---------- мебел и техника ----------
 const E={};// pid → {found:[{k,sure}], furnished}
@@ -159,5 +183,5 @@ async function eqFind(p,fn,rooms){if(!(p.photos||[]).length)return null;E.wait=p
   const s=new Set(p.equipment||[]);for(const x of j.equipment||[])if(x.sure)s.add(x.k);return {equipment:[...s],j}}
  finally{E.wait=null}}
 
-window.PHAI={open,all,proCard,tag,isAi,apply,revert,eqCard,eqToggle,eqAdd,eqFind,setFound,state:P,ICON};
+window.PHAI={open,all,approveAll,btnText,isOk,pending,proCard,tag,isAi,apply,revert,eqCard,eqToggle,eqAdd,eqFind,setFound,state:P,ICON};
 })();
