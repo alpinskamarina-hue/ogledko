@@ -119,7 +119,7 @@
       const keep = el.querySelector('form.ri textarea');
       const val = keep ? keep.value : '', had = keep && document.activeElement === keep;
       const lf = el.querySelector('form.lf'); const lv = lf ? Object.fromEntries(new FormData(lf)) : null;
-      el.innerHTML = `<div class="rh">${avatar()}<div><b>${esc(T('Рада'))}</b><small><i></i>${esc(o.sub || T('консултант на проекта · отговаря веднага'))}</small></div>${S.msgs.length ? `<button type="button" class="x" data-rreset title="${esc(T('Нов разговор'))}" aria-label="${esc(T('Нов разговор'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg></button>` : ''}</div>
+      el.innerHTML = `<div class="rh">${avatar()}<div><b>${esc(T('Рада'))}</b><small><i></i>${esc(o.sub || T('ИИ консултант на проекта · отговаря веднага'))}</small></div>${S.msgs.length ? `<button type="button" class="x" data-rreset title="${esc(T('Нов разговор'))}" aria-label="${esc(T('Нов разговор'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg></button>` : ''}</div>
         <div class="rl">${list.join('')}</div>
         <form class="ri"><textarea rows="1" maxlength="800" placeholder="${esc(T('Напишете въпрос…'))}" aria-label="${esc(T('Напишете въпрос…'))}"></textarea><button type="submit" aria-label="${esc(T('Изпрати'))}"${busy ? ' disabled' : ''}>${SEND}</button></form>
         ${o.note ? `<div class="nt">${esc(o.note)}</div>` : ''}`;

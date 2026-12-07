@@ -251,6 +251,7 @@ window.OG_ADD && OG_ADD({
  'Телефон или @username': ['Телефон или @username', 'Phone or @username'],
  'Рада': ['Рада', 'Rada'],
  'консултант на проекта · отговаря веднага': ['консультант проекта · отвечает сразу', 'project consultant · replies instantly'],
+ 'ИИ консултант на проекта · отговаря веднага': ['ИИ-консультант проекта · отвечает сразу', 'AI project consultant · replies instantly'],
  'Напишете въпрос…': ['Напишите вопрос…', 'Type your question…'],
  'Благодаря! Предадох въпроса на отдел продажби. Ще се свържат с вас скоро. Ако искате, продължете да питате тук.': ['Спасибо! Я передала вопрос в отдел продаж, с вами скоро свяжутся. Можете продолжать спрашивать здесь.', 'Thank you! I’ve passed your question to the sales team and they will contact you soon. Feel free to keep asking here.'],
  'Опитайте отново': ['Попробуйте ещё раз', 'Try again'],

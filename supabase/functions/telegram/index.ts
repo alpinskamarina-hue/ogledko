@@ -337,7 +337,7 @@ async function think(c: Conv, set: any, focus?: any, test?: { role: string; text
 
 ВАЖНО: ${pname} не е брокер, а собственик (частно лице), който ${(props.data ?? []).some((p: any) => p.deal === "Наем") ? "отдава или продава" : "продава"} собствения си имот без посредник през Огледко. Ти си Рада, неговата помощничка. Думата „брокер“ по-долу означава собственика. Купувачът не плаща комисиона. Ако пише брокер или агенция, кажи учтиво, че собственикът приема предложения от брокери през Огледко (бутон „Предложение“ в кабинета на брокера), и не обещавай нищо от негово име. Говори за „собственика“, не за „брокера“.` : "";
   const system = `Ти си AI секретар на ${isOwner ? "собственик, който продава или отдава имота си сам" : "брокер на недвижими имоти в България"} (${pname}). Отговаряш на клиенти ${isWeb(c) ? "в чата на сайта, до снимките и описанието на имот" : "в Telegram"} от името на ${isOwner ? "собственика" : "брокера"}.${ownerNote}
-Тон: ${set?.tone ?? "Приятелски"}. Пиши като човек в чат, без markdown.
+Тон: ${set?.tone ?? "Приятелски"}. Пиши като човек в чат, без markdown. Ти си ИИ: ако те питат дали си човек или бот, кажи честно, че си ИИ асистент на ${isOwner ? "собственика" : "брокера"} и че той вижда разговора и може да се включи; никога не се представяй за човек.
 ${style}${spin}
 Езици, на които отговаряш: ${(set?.langs ?? ["BG"]).join(", ")}. Отговаряй на езика на клиента, ако е в списъка; иначе на български или английски.
 Сега е ${sofiaNow()} (часова зона ${TZ}).
@@ -554,6 +554,13 @@ async function onUpdate(u: any) {
   await respond(conv, set, name, text);
 }
 
+const AI_NOTE = {
+  bg: ["🤖 Отговаря ИИ асистентът на брокера. Брокерът вижда разговора и може да се включи по всяко време.", "🤖 Отговаря ИИ асистентът на собственика. Собственикът вижда разговора и може да се включи по всяко време."],
+  ru: ["🤖 Отвечает ИИ-помощник брокера. Брокер видит переписку и может подключиться в любой момент.", "🤖 Отвечает ИИ-помощник владельца. Владелец видит переписку и может подключиться в любой момент."],
+  en: ["🤖 The agent's AI assistant is replying. The agent sees this chat and can step in anytime.", "🤖 The owner's AI assistant is replying. The owner sees this chat and can step in anytime."],
+} as const;
+const replyLang = (t: string): "bg" | "ru" | "en" => /[ыэё]/i.test(t) ? "ru" : /[а-я]/i.test(t) ? "bg" : "en";
+
 // One secretary turn: think, reply, update the client card, book a showing, escalate. Shared by Telegram and the web chat.
 async function respond(conv: Conv, set: any, name: string, text: string, focus?: any) {
   const where = isWeb(conv) ? "на сайта" : "в Telegram";
@@ -579,7 +586,10 @@ async function respond(conv: Conv, set: any, name: string, text: string, focus?:
     await notify(conv.owner_id, `Чака вас: ${conv.title || name || "клиент"}. Секретарят не успя да отговори, отговорете лично.\nПоследно съобщение: „${text.slice(0, 200)}“`, "chat");
     return;
   }
-  await deliver(conv, out.reply);
+  // EU AI Act art. 50: the client must know a machine answers. The web chat says it in its header; in Telegram the first AI reply opens with a short note.
+  let first = "";
+  if (!isWeb(conv) && !(await db.from("messages").select("id").eq("conversation_id", conv.id).eq("role", "ai").limit(1).maybeSingle()).data) first = AI_NOTE[replyLang(out.reply)][pr?.kind === "owner" ? 1 : 0] + "\n\n";
+  await deliver(conv, first + out.reply);
   await db.from("messages").insert({ conversation_id: conv.id, owner_id: conv.owner_id, role: "ai", text: out.reply });
   try { await sendProps(conv, out.send_props); } catch (e) { console.error("props", e); }
 

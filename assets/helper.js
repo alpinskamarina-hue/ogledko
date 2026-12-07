@@ -185,7 +185,7 @@ ${pickHtml(false)}
       return;
     }
     const msgs = S.msgs.length ? S.msgs : [{ role: 'ai', text: greet(), local: 1 }];
-    p.innerHTML = `<div class="hd">${avatar(k)}<div><div class="n">${esc(nm(k))}</div><div class="on">${HI('dot',10,1)} ${T(PUB() ? 'консултант на Огледко' : 'помощник в Огледко')}</div></div><div class="sp"></div>
+    p.innerHTML = `<div class="hd">${avatar(k)}<div><div class="n">${esc(nm(k))}</div><div class="on">${HI('dot',10,1)} ${T(PUB() ? 'ИИ консултант на Огледко' : 'ИИ помощник в Огледко')}</div></div><div class="sp"></div>
 <button class="ib" data-hsw title="${T(k === 'f' ? 'Смени на Радо' : 'Смени на Рада')}" aria-label="${T(k === 'f' ? 'Смени на Радо' : 'Смени на Рада')}">${ICON.sw}</button>
 <button class="ib" data-hclr title="${T('Изчисти разговора')}" aria-label="${T('Изчисти разговора')}">${ICON.clr}</button>
 <button class="ib" data-hx aria-label="${T('Затвори')}">${ICON.x}</button></div>
