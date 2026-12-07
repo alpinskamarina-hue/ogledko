@@ -17,7 +17,7 @@
   const ago = d => new Date(Date.now() - d * 864e5).toISOString();
   const day = d => at(d, 12).slice(0, 10);
   const cl = o => Object.assign({ owner_id: UID, phone: '', email: '', source: 'Telegram', hot: false, interest: '', budget: '', payment: '', timing: '', lang: 'BG', notes: '', property_id: null, want_deal: 'Продажба', want_types: [], want_city: 'Варна', want_districts: [], budget_min: null, budget_max: null, rooms_min: null, rooms_max: null, floor_not_first: false, floor_not_last: false, want_constr: [], must: [], updated_at: ago(1), created_at: ago(6) }, o);
-  const pr = o => Object.assign({ owner_id: UID, city: 'Варна', deal: 'Продажба', status: 'Активен', photos: [], features: [], floor: '', rooms: null, construction: 'Тухла', desc_bg: '', desc_ru: '', desc_en: '', checked_at: ago(2), updated_at: ago(3), created_at: ago(20) }, o);
+  const pr = o => Object.assign({ owner_id: UID, city: 'Варна', deal: 'Продажба', status: 'Активен', photos: [], features: [], floor: '', rooms: null, construction: 'Тухла', desc_bg: '', desc_ru: '', desc_en: '', on_portal: true, portal_at: ago(20), checked_at: ago(2), updated_at: ago(3), created_at: ago(20) }, o);
   const DB = {
     profiles: [{ id: UID, full_name: 'Иван Петров', agency: 'Имоти Варна', city: 'Варна', phone: '+359 88 123 4567', plan: 'sec', helper: (() => { try { return localStorage.getItem('og-helper-persona') === 'm' ? 'm' : 'f'; } catch (_) { return 'f'; } })(), trial_ends_at: at(6, 12), created_at: ago(1), langs: ['BG', 'RU', 'EN'], handle: 'ivan.petrov', about: 'Брокер във Варна от 2014 г. Апартаменти до морето, работя с купувачи от чужбина.', com_buyer_pct: 3, com_seller_pct: 2, com_rent_pct: 50, notify_on: true, is_admin: false }],
     clients: [
@@ -141,7 +141,7 @@
         if (ex && (prefer.includes('merge-duplicates') || t === 'profiles' || t === 'secretary_settings')) return Object.assign(ex, o, { updated_at: new Date().toISOString() });
         const n = Object.assign({ id: uid(), owner_id: UID, created_at: new Date().toISOString(), updated_at: new Date().toISOString() }, o);
         if (t === 'showings') n.status = n.status || 'planned';
-        if (t === 'properties') { n.photos = n.photos || []; n.features = n.features || []; }
+        if (t === 'properties') { n.photos = n.photos || []; n.features = n.features || []; if (n.on_portal === undefined) { n.on_portal = true; n.portal_at = new Date().toISOString(); } }
         if (t === 'clients') ['want_types', 'want_districts', 'want_constr', 'must'].forEach(k => n[k] = n[k] || []);
         rows.push(n); return n;
       });
