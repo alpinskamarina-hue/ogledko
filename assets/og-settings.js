@@ -48,6 +48,21 @@
     'Запитване или нов клиент от брокер': ['Заявка или новый клиент от брокера', 'Inquiry or a new client from a broker'],
     'от сайта, портала и Рада': ['с сайта, портала и Рады', 'from the site, the portal and Рада'],
     'Купувач пише в кабинета си': ['Покупатель пишет в своём кабинете', 'A buyer writes in their cabinet'],
+    // данни
+    'Моите данни': ['Мои данные', 'My data'], 'Изтегли всичко': ['Скачать всё', 'Download everything'],
+    'Един архив ZIP: всички таблици (Excel/CSV и JSON), снимките на имотите и документите.': ['Один архив ZIP: все таблицы (Excel/CSV и JSON), фото объектов и документы.', 'One ZIP archive: all tables (Excel/CSV and JSON), property photos and documents.'],
+    'Подготвяме архива…': ['Готовим архив…', 'Preparing the archive…'], 'Архивът е изтеглен.': ['Архив скачан.', 'The archive is downloaded.'],
+    'Данните ви са в ЕС (Франкфурт) и се виждат само от вас.': ['Ваши данные в ЕС (Франкфурт) и видны только вам.', 'Your data is in the EU (Frankfurt) and only you can see it.'],
+    'Изтриване на акаунта': ['Удаление аккаунта', 'Delete account'], 'Изтрий акаунта': ['Удалить аккаунт', 'Delete account'],
+    'Първо изтеглете архива. Акаунтът отива в кошчето за 14 дни: секретарят спира, а ако влезете отново, можете да го върнете. След 14 дни всичко се изтрива завинаги.': ['Сначала скачайте архив. Аккаунт попадёт в корзину на 14 дней: секретарь остановится, а если войдёте снова, сможете его вернуть. Через 14 дней всё удалится навсегда.', 'Download the archive first. The account goes to the bin for 14 days: the secretary stops, and if you sign in again you can restore it. After 14 days everything is deleted for good.'],
+    'Напишете ИЗТРИЙ, за да потвърдите.': ['Напишите ИЗТРИЙ, чтобы подтвердить.', 'Type ИЗТРИЙ to confirm.'],
+    'Изтрий след 14 дни': ['Удалить через 14 дней', 'Delete in 14 days'], 'Напишете ИЗТРИЙ с главни букви': ['Напишите ИЗТРИЙ заглавными буквами', 'Type ИЗТРИЙ in capitals'],
+    'Акаунтът ще бъде изтрит на': ['Аккаунт будет удалён', 'The account will be deleted on'], 'Върни акаунта': ['Вернуть аккаунт', 'Restore account'],
+    'Акаунтът е върнат. Включете секретаря отново, ако ви трябва.': ['Аккаунт возвращён. Включите секретаря снова, если он нужен.', 'The account is restored. Turn the secretary back on if you need it.'],
+    // имейл
+    'Смени': ['Сменить', 'Change'], 'Нов имейл': ['Новый email', 'New email'], 'Изпрати потвърждение': ['Отправить подтверждение', 'Send confirmation'],
+    'Изпратихме писма на стария и на новия адрес. Потвърдете от двете писма и новият имейл ще заработи.': ['Мы отправили письма на старый и новый адрес. Подтвердите в обоих письмах, и новый email заработает.', 'We sent emails to the old and the new address. Confirm in both and the new email will start working.'],
+    'Въведете правилен имейл.': ['Введите правильный email.', 'Enter a valid email.'],
     // сигурност
     'Имейл за вход': ['Почта для входа', 'Sign-in email'], 'Парола': ['Пароль', 'Password'],
     'Устройства': ['Устройства', 'Devices'],
@@ -263,7 +278,9 @@
   function security(o) {
     addCss(); o = Object.assign({ btn: 'pri', sec: 'sec', login: '/login/' }, o || {}); st.so = o;
     const u = o.user || {};
-    return `<div class="ogs" id="ogs"><h3 class="ogn-h">${T('Имейл за вход')}</h3><div class="card"><b>${esc(u.email || '')}</b></div>
+    return `<div class="ogs" id="ogs"><h3 class="ogn-h">${T('Имейл за вход')}</h3><div class="card" id="ogs-mail">${st.mailOpen
+      ? `<label style="display:block;font-size:13px;color:var(--mute)">${T('Нов имейл')}<input type="email" id="ogs-new" autocomplete="email" style="margin-top:4px;max-width:340px"></label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="${o.btn}" data-ogs-msend>${T('Изпрати потвърждение')}</button><button type="button" class="${o.sec}" data-ogs-mno>${T('Отказ')}</button></div><div class="ogn-msg" id="ogs-mmsg"></div>`
+      : `<div class="ogn-row"><b style="word-break:break-all">${esc(u.email || '')}</b>${DEMO ? '' : `<button type="button" class="${o.sec}" data-ogs-mail>${T('Смени')}</button>`}</div>`}</div>
       <h3 class="ogn-h">${T('Парола')}</h3>${window.OGAUTH && !DEMO ? OGAUTH.pwCard(u, { btn: o.btn, sec: o.sec }) : ''}
       <h3 class="ogn-h">${T('Устройства')}</h3><div class="card"><div style="font-size:13px;color:var(--mute);margin:0 0 10px">${T('Ако сте влизали от чужд телефон или компютър, излезте навсякъде.')}</div>
       <div id="ogs-all"><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="${o.sec}" data-ogs-out>${T('Изход')}</button><button type="button" class="${o.sec} ogs-dg" data-ogs-all>${T('Изход от всички устройства')}</button></div></div></div></div>`;
@@ -277,6 +294,17 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="${o.btn}" data-ogs-go>${T('Да, излез навсякъде')}</button><button type="button" class="${o.sec}" data-ogs-no>${T('Отказ')}</button></div>`;
       return;
     }
+    if (t.closest('[data-ogs-mail]')) { st.mailOpen = true; document.getElementById('ogs').outerHTML = security(o); setTimeout(() => document.getElementById('ogs-new')?.focus(), 30); return; }
+    if (t.closest('[data-ogs-mno]')) { st.mailOpen = false; document.getElementById('ogs').outerHTML = security(o); return; }
+    if (t.closest('[data-ogs-msend]')) {
+      const v = (document.getElementById('ogs-new').value || '').trim().toLowerCase(), m = document.getElementById('ogs-mmsg');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { m.className = 'ogn-msg err'; m.textContent = T('Въведете правилен имейл.'); return; }
+      const bt = t.closest('[data-ogs-msend]'); bt.disabled = true;
+      const { error } = await sb.auth.updateUser({ email: v }, { emailRedirectTo: location.origin + o.login });
+      bt.disabled = false;
+      if (error) { m.className = 'ogn-msg err'; m.textContent = T('Грешка:') + ' ' + error.message; return; }
+      m.className = 'ogn-msg'; m.textContent = T('Изпратихме писма на стария и на новия адрес. Потвърдете от двете писма и новият имейл ще заработи.'); return;
+    }
     if (t.closest('[data-ogs-no]')) { document.getElementById('ogs').outerHTML = security(o); return; }
     if (t.closest('[data-ogs-go]')) {
       if (DEMO) { location.href = o.login; return; }
@@ -285,5 +313,99 @@
       await sb.auth.signOut({ scope: 'global' }); location.replace(o.login);
     }
   });
-  window.OGSET = { notify, security, KINDS, reset: () => { st.set = undefined; } };
+  // ---- Моите данни: архив ZIP и изтриване с кошче за 14 дни ----
+  const TABLES = {
+    pro: ['profiles', 'clients', 'client_tasks', 'showings', 'properties', 'property_prices', 'property_views', 'offers', 'selections', 'deals', 'secretary_settings', 'secretary_knowledge', 'conversations', 'messages', 'invoices', 'broker_offers'],
+    owner: ['profiles', 'properties', 'property_views', 'broker_offers', 'conversations', 'messages', 'secretary_settings', 'invoices'],
+    build: ['profiles', 'dev_projects'],
+  };
+  const DEV = ['dev_buildings', 'dev_units', 'dev_unit_prices', 'dev_reservations', 'dev_deals', 'dev_payments', 'dev_commissions', 'dev_deal_docs', 'dev_inquiries', 'dev_leads', 'dev_partners', 'dev_promos', 'dev_updates', 'dev_buyer_msgs', 'dev_team'];
+  const loadJs = u => new Promise((ok, no) => { if (window.JSZip) return ok(); const x = document.createElement('script'); x.src = u; x.onload = ok; x.onerror = no; document.head.appendChild(x); });
+  const csv = rows => {
+    const cols = [...new Set(rows.flatMap(r => Object.keys(r)))];
+    const cell = v => { if (v == null) return ''; if (typeof v === 'object') v = JSON.stringify(v); v = String(v); return /[;"\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    return '\ufeff' + [cols.join(';'), ...rows.map(r => cols.map(c => cell(r[c])).join(';'))].join('\r\n');
+  };
+  async function exportZip(btn) {
+    const o = st.do || {}, app = o.app || APP;
+    const say2 = t => { const m = document.getElementById('ogd-msg'); if (m) { m.className = 'ogn-msg'; m.textContent = t; } };
+    btn.disabled = true; say2(T('Подготвяме архива…'));
+    try {
+      await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+      const { data: { user } } = await sb.auth.getUser(); const uid = user.id;
+      const zip = new JSZip(), out = { exported_at: new Date().toISOString(), email: user.email, app };
+      for (const n of TABLES[app]) {
+        let r = await sb.from(n).select('*').eq(n === 'profiles' ? 'id' : 'owner_id', uid);
+        if (r.error && n === 'broker_offers') r = await sb.from(n).select('*').eq('broker_id', uid);
+        if (!r.error) out[n] = r.data || [];
+      }
+      if (app === 'build') {
+        const ids = (out.dev_projects || []).map(x => x.id);
+        for (const n of DEV) { if (!ids.length) break; const r = await sb.from(n).select('*').in('project_id', ids).limit(10000); if (!r.error) out[n] = r.data || []; }
+      }
+      zip.file('ogledko.json', JSON.stringify(out, null, 2));
+      for (const [n, rows] of Object.entries(out)) if (Array.isArray(rows) && rows.length) zip.file('excel/' + n + '.csv', csv(rows));
+      // файлове: снимки на имотите (публични) и документи (лични)
+      const files = [];
+      for (const p of out.properties || []) (p.photos || []).forEach((f, i) => files.push(['property-photos', f, 'photos/' + (p.code || p.id) + '/' + String(i + 1).padStart(2, '0') + '-' + String(f).split('/').pop()]));
+      for (const d of out.deals || []) for (const [k, x] of Object.entries(d.docs || {})) for (const f of (x && x.files) || []) { const pth = typeof f === 'string' ? f : f && f.path; if (pth) files.push(['deal-docs', pth, 'documents/' + (d.id || 'deal').slice(0, 8) + '/' + k + '-' + pth.split('/').pop()]); }
+      for (const x of out.dev_deal_docs || []) if (x.path) files.push(['build-docs', x.path, 'documents/' + String(x.deal_id || '').slice(0, 8) + '/' + (x.name || x.path.split('/').pop())]);
+      if (app === 'owner') for (const p of out.properties || []) { const l = await sb.storage.from('owner-docs').list(uid + '/' + p.id, { limit: 100 }); for (const f of l.data || []) files.push(['owner-docs', uid + '/' + p.id + '/' + f.name, 'documents/' + (p.code || p.id) + '/' + f.name]); }
+      const pr = (out.profiles || [])[0] || {};
+      if (pr.photo_path) files.push(['brokers', pr.photo_path, 'profile/' + pr.photo_path.split('/').pop()]);
+      if (pr.logo_path) files.push(['brokers', pr.logo_path, 'profile/' + pr.logo_path.split('/').pop()]);
+      let i = 0, miss = [];
+      for (const [b, pth, name] of files.slice(0, 1500)) {
+        i++; if (i % 10 === 0) say2(T('Подготвяме архива…') + ' ' + i + '/' + files.length);
+        try { const { data, error } = await sb.storage.from(b).download(pth); if (error) throw error; zip.file(name, data); } catch (_) { miss.push(b + '/' + pth); }
+      }
+      zip.file('README.txt', 'Огледко — архив на данните\r\n' + new Date().toLocaleString() + '\r\n\r\nogledko.json — всички данни\r\nexcel/*.csv — таблиците за Excel (разделител ;)\r\nphotos/ — снимките на имотите\r\ndocuments/ — документите\r\n' + (miss.length ? '\r\nНе успяхме да свалим:\r\n' + miss.join('\r\n') : ''));
+      const blob = await zip.generateAsync({ type: 'blob' }, m => say2(T('Подготвяме архива…') + ' ' + Math.round(m.percent) + '%'));
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ogledko-' + app + '-' + new Date().toISOString().slice(0, 10) + '.zip'; document.body.appendChild(a); a.click(); a.remove();
+      say2(T('Архивът е изтеглен.'));
+    } catch (e) { const m = document.getElementById('ogd-msg'); if (m) { m.className = 'ogn-msg err'; m.textContent = T('Грешка:') + ' ' + (e.message || e); } }
+    btn.disabled = false;
+  }
+  function data(o) {
+    addCss(); o = Object.assign({ btn: 'pri', sec: 'sec', login: '/login/', app: APP }, o || {}); st.do = o;
+    return `<div class="ogd" id="ogd"><h3 class="ogn-h">${T('Моите данни')}</h3><div class="card"><div style="font-size:13px;color:var(--mute);margin:0 0 10px">${T('Един архив ZIP: всички таблици (Excel/CSV и JSON), снимките на имотите и документите.')} ${T('Данните ви са в ЕС (Франкфурт) и се виждат само от вас.')}</div>
+      <button type="button" class="${o.btn}" data-ogd-zip>${T('Изтегли всичко')}</button><div class="ogn-msg" id="ogd-msg"></div></div>
+      <h3 class="ogn-h">${T('Изтриване на акаунта')}</h3><div class="card" id="ogd-del" style="border-color:var(--danger-soft,#f1c3be)"><div style="font-size:13px;color:var(--mute);margin:0 0 10px">${T('Първо изтеглете архива. Акаунтът отива в кошчето за 14 дни: секретарят спира, а ако влезете отново, можете да го върнете. След 14 дни всичко се изтрива завинаги.')}</div>
+      ${st.delOpen ? `<div style="font-size:13px;margin:0 0 6px">${T('Напишете ИЗТРИЙ, за да потвърдите.')}</div><input id="ogd-conf" autocomplete="off" style="max-width:240px"><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="${o.btn}" data-ogd-go>${T('Изтрий след 14 дни')}</button><button type="button" class="${o.sec}" data-ogd-no>${T('Отказ')}</button></div><div class="ogn-msg" id="ogd-dmsg"></div>`
+        : `<button type="button" class="${o.sec} ogs-dg" data-ogd-del>${T('Изтрий акаунта')}</button>`}</div></div>`;
+  }
+  async function fnCall(body) {
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch(SB_URL + '/functions/v1/telegram', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + session.access_token }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status); return j;
+  }
+  document.addEventListener('click', async e => {
+    const t = e.target; if (!t.closest || !t.closest('#ogd')) return; const o = st.do || {}; let b;
+    if ((b = t.closest('[data-ogd-zip]'))) { if (DEMO) return; exportZip(b); return; }
+    if (t.closest('[data-ogd-del]')) { st.delOpen = true; document.getElementById('ogd').outerHTML = data(o); setTimeout(() => document.getElementById('ogd-conf')?.focus(), 30); return; }
+    if (t.closest('[data-ogd-no]')) { st.delOpen = false; document.getElementById('ogd').outerHTML = data(o); return; }
+    if ((b = t.closest('[data-ogd-go]'))) {
+      const m = document.getElementById('ogd-dmsg');
+      if ((document.getElementById('ogd-conf').value || '').trim() !== 'ИЗТРИЙ') { m.className = 'ogn-msg err'; m.textContent = T('Напишете ИЗТРИЙ с главни букви'); return; }
+      if (DEMO) { location.href = o.login; return; }
+      b.disabled = true;
+      try { await fnCall({ action: 'delete_account' }); await sb.auth.signOut(); location.replace(o.login + '?deleted=1'); }
+      catch (err) { b.disabled = false; m.className = 'ogn-msg err'; m.textContent = T('Грешка:') + ' ' + err.message; }
+    }
+  });
+  // Плашка „Акаунтът ще бъде изтрит“ с бутон „Върни“ (показва се при вход, докато акаунтът е в кошчето).
+  function pending(prof) {
+    if (!prof || !prof.delete_at || document.getElementById('ogd-bar')) return;
+    addCss();
+    const d = document.createElement('div'); d.id = 'ogd-bar';
+    d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;background:var(--danger,#b42318);color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);max-width:calc(100% - 24px);font-size:14px';
+    d.innerHTML = `<span>${T('Акаунтът ще бъде изтрит на')} <b>${new Date(prof.delete_at).toLocaleDateString()}</b></span><button type="button" style="border:0;border-radius:10px;background:#fff;color:#b42318;font-weight:800;padding:8px 12px;cursor:pointer;white-space:nowrap">${T('Върни акаунта')}</button>`;
+    d.querySelector('button').onclick = async () => {
+      const { error } = await sb.from('profiles').update({ delete_at: null }).eq('id', prof.id);
+      if (error) { alert(error.message); return; }
+      prof.delete_at = null; d.remove(); (window.toast || alert)(T('Акаунтът е върнат. Включете секретаря отново, ако ви трябва.'));
+    };
+    document.body.appendChild(d);
+  }
+  window.OGSET = { notify, security, data, pending, KINDS, reset: () => { st.set = undefined; } };
 })();

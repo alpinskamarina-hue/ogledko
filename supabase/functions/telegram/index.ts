@@ -159,6 +159,23 @@ async function flushQueue() {
   }
   return sent;
 }
+// Окончателно изтриване на акаунтите, чиито 14 дни в кошчето са минали: файловете във всички кофи и потребителя (каскадно).
+async function purgeFiles(bucket: string, prefix: string, depth = 0): Promise<number> {
+  const l = (await db.storage.from(bucket).list(prefix, { limit: 1000 })).data ?? [];
+  let n = 0; const del: string[] = [];
+  for (const f of l as any[]) { if (f.id) del.push(`${prefix}/${f.name}`); else if (depth < 3) n += await purgeFiles(bucket, `${prefix}/${f.name}`, depth + 1); }
+  if (del.length) { await db.storage.from(bucket).remove(del); n += del.length; }
+  return n;
+}
+async function purgeDeleted() {
+  const xs = ((await db.from("profiles").select("id").lt("delete_at", new Date().toISOString()).limit(5)).data ?? []) as any[];
+  for (const x of xs) {
+    for (const b of ["property-photos", "brokers", "owner-docs", "deal-docs", "build", "build-docs"]) await purgeFiles(b, x.id).catch((e) => console.error("purge", b, e));
+    const { error } = await db.auth.admin.deleteUser(x.id);
+    if (error) console.error("purge user", x.id, error.message);
+  }
+  return xs.length;
+}
 // Build: събития, които базата е сложила в опашката (бронь, запитване, купувач пише).
 async function flushOutbox() {
   const q = ((await db.from("notify_outbox").select("*").order("created_at").limit(100)).data ?? []) as any[];
@@ -1028,16 +1045,13 @@ async function brokerSend(req: Request) {
     const n = await pushTo(u.user.id, { title: "Огледко", body: String(b.text ?? "Пробно известие: така ще изглеждат новите заявки и огледи.").slice(0, 200), url: cabOf(k?.kind), tag: "test" });
     return json({ ok: true, sent: n });
   }
-  if (b.action === "delete_account") {
-    const uid = u.user.id;
-    const files = (await db.storage.from("property-photos").list(uid, { limit: 1000 })).data ?? [];
-    const dirs = files.filter((f: any) => !f.id).map((f: any) => f.name);
-    let paths = files.filter((f: any) => f.id).map((f: any) => `${uid}/${f.name}`);
-    for (const d of dirs) paths = paths.concat(((await db.storage.from("property-photos").list(`${uid}/${d}`, { limit: 1000 })).data ?? []).map((f: any) => `${uid}/${d}/${f.name}`));
-    if (paths.length) await db.storage.from("property-photos").remove(paths);
-    const { error } = await db.auth.admin.deleteUser(uid);
+  if (b.action === "delete_account") { // в кошчето за 14 дни; окончателно — purgeDeleted() в крона
+    const uid = u.user.id, at = new Date(Date.now() + 14 * 864e5).toISOString();
+    const { error } = await db.from("profiles").update({ delete_at: at }).eq("id", uid);
     if (error) return json({ error: error.message }, 500);
-    return json({ ok: true });
+    await db.from("secretary_settings").update({ enabled: false, notify_on: false }).eq("owner_id", uid);
+    await db.from("push_subs").delete().eq("owner_id", uid);
+    return json({ ok: true, delete_at: at });
   }
   if (b.action === "prop_matches") { // a new property was saved: tell the broker in Telegram who it fits
     const p = (await db.from("properties").select("*").eq("id", b.property_id).eq("owner_id", u.user.id).maybeSingle()).data;
@@ -1927,7 +1941,7 @@ Deno.serve(async (req) => {
   if (url.searchParams.has("remind")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
     if (!ok) return json({ error: "forbidden" }, 403);
-    return json({ sent: await remind(), queued: await flushQueue().catch(() => 0), outbox: await flushOutbox().catch((e) => { console.error("outbox", e); return 0; }), subs: await portalSubsSend().catch((e) => { console.error("subs", e); return 0; }) });
+    return json({ sent: await remind(), queued: await flushQueue().catch(() => 0), outbox: await flushOutbox().catch((e) => { console.error("outbox", e); return 0; }), purged: await purgeDeleted().catch((e) => { console.error("purge", e); return 0; }), subs: await portalSubsSend().catch((e) => { console.error("subs", e); return 0; }) });
   }
   if (url.searchParams.has("outbox")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });

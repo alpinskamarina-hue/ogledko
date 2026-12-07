@@ -335,7 +335,7 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 <script src="/assets/sb.js?v=4"></script>
 <script src="/assets/og-auth.js?v=1"></script>
 <script src="/assets/og-install.js?v=2"></script>
-<script src="/assets/og-settings.js?v=1"></script>
+<script src="/assets/og-settings.js?v=2"></script>
 <script src="/assets/gmap.js?v=1"></script>
 <script src="/assets/helper.js?v=9"></script>
 <script>
@@ -1321,11 +1321,8 @@ async function meRender(){const m=$('main');
 `;
  else html=`
  ${prof.is_admin?`<h3 style="margin-top:0">Администрация</h3><div class="card"><div class="s" style="margin:0 0 10px">Всички брокери, тарифи, отговори на секретаря и разходи за ИИ.</div><button class="pri" data-t="adm">Отвори админ панела</button></div>`:''}
-  <h3>Данни и акаунт</h3>
-  <div class="card"><div class="s" style="margin:0 0 10px">Вашите данни са в ЕС (Франкфурт) и се виждат само от вас${AG.st?' и ръководителите на агенцията':''}.</div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap">${INST?'<button class="pri" data-install>Инсталирай като приложение</button>':''}<button class="sec" data-export>Изтегли моите данни</button><button class="sec danger" data-delacc>Изтрий акаунта</button></div>
-   ${ME.del?`<div class="delbox"><b>Изтриване на акаунта</b><div class="s" style="margin:6px 0 10px">Изтриват се завинаги клиентите, огледите, имотите със снимките, разговорите и профилът. Това не може да се върне. Напишете ИЗТРИЙ, за да потвърдите.</div><input id="d_conf" autocomplete="off"><div style="display:flex;gap:8px;margin-top:10px"><button class="pri danger" data-delgo>Изтрий завинаги</button><button class="sec" data-delno>Откажи</button></div></div>`:''}
-  </div>
+  ${INST?`<h3>Приложение</h3><div class="card"><button class="pri" data-install>Инсталирай като приложение</button></div>`:''}
+  ${window.OGSET?OGSET.data({app:'pro',btn:'pri',sec:'sec',login:'/login/'}):''}
 `;
  m.innerHTML=head+`<div class="pgrid1">${html}</div>`;const on=m.querySelector('.mtabs .on');if(on)on.parentElement.scrollLeft=on.offsetLeft-on.parentElement.offsetLeft-16}
 document.addEventListener('submit',async e=>{if(e.target.id!=='pinv')return;e.preventDefault();$('i_save').disabled=true;
@@ -2055,6 +2052,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-t]')
  if(p.kind==='owner'){location.replace('/owner/app/');return}
  if(p.kind==='developer'){location.replace('/build/app/');return}
  try{const nx=localStorage.getItem('og-next');if(nx&&/^\/app\/novo\//.test(nx)){localStorage.removeItem('og-next');location.replace(nx);return}}catch(_){}
- prof=p;await loadAg();const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h)||h==='deal'||h==='stat'||(h==='adm'&&p.is_admin))tab=h;show('shell');render();window.OGH&&OGH.mount();if(window.OG_DEMO_OPEN&&window.OGH)setTimeout(()=>OGH.open(),700)})();
+ prof=p;window.OGSET&&OGSET.pending(p);await loadAg();const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h)||h==='deal'||h==='stat'||(h==='adm'&&p.is_admin))tab=h;show('shell');render();window.OGH&&OGH.mount();if(window.OG_DEMO_OPEN&&window.OGH)setTimeout(()=>OGH.open(),700)})();
 }
 </script>
