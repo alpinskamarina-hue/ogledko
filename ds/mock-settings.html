@@ -1,0 +1,297 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Макет: единые настройки и уведомления на телефон</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:#d9d2c5;font:14px/1.45 var(--font-text);color:var(--ink-900)}
+.sec-t{max-width:1240px;margin:34px auto 6px;padding:0 24px;font:700 20px var(--font-display);color:#2a241c}
+.sec-s{max-width:1240px;margin:0 auto 14px;padding:0 24px;color:#4a4237}
+.wrap{display:flex;gap:30px;justify-content:center;align-items:flex-start;padding:10px 24px 30px;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;align-items:center}
+.cap{width:390px;font:600 14px var(--font-text);color:#3a332a;margin-top:10px;text-align:center}
+.ph{width:390px;background:var(--linen-100);border-radius:44px;border:10px solid #14110d;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.4)}
+.scr{height:820px;overflow:hidden;position:relative;padding:16px 16px 0}
+h1{font:700 22px var(--font-display);margin:4px 0 2px}
+h3{font:700 13.5px var(--font-display);margin:14px 2px 8px}
+.s{font-size:12.5px;color:var(--ink-500)}
+.card{background:var(--linen-50);border:1px solid var(--linen-300);border-radius:16px;padding:14px;margin-bottom:10px}
+.sw{width:38px;height:22px;border-radius:12px;background:var(--red-600);position:relative;flex:none}.sw:after{content:'';position:absolute;right:2px;top:2px;width:18px;height:18px;border-radius:50%;background:#fff}
+.sw.off{background:var(--linen-400)}.sw.off:after{right:auto;left:2px}
+.nt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--linen-200);font-size:13.5px}.nt:last-child{border:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:12px;font:700 13.5px var(--font-text);gap:6px;border:0}
+.btn.pri{background:var(--red-600);color:#fff}.btn.sec{background:var(--red-100);color:var(--red-700)}.btn.gh{background:#fff;border:1.5px solid var(--linen-300);color:var(--ink-900)}
+.btn.dg{background:#fff;border:1.5px solid #f1c3be;color:#b42318}
+.chip{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px}
+.chip.ok{background:var(--green-50);color:var(--green-700)}.chip.n{background:var(--linen-200);color:var(--ink-500)}.chip.r{background:var(--red-100);color:var(--red-700)}.chip.w{background:var(--amber-50);color:var(--amber-700)}
+.hsel{display:inline-block;background:#fff;border:1px solid var(--linen-300);border-radius:8px;padding:2px 7px;font-weight:700;font-variant-numeric:tabular-nums;font-size:12.5px}
+/* channels */
+.chs{display:grid;gap:8px}
+.ch{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--linen-300);border-radius:14px;padding:10px 12px}
+.ch.on{border-color:var(--red-600);box-shadow:0 0 0 3px var(--red-100)}
+.ci{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none}
+.ci.p{background:var(--red-600)}.ci.t{background:var(--telegram)}.ci.e{background:var(--ink-700)}
+.ch .tx{flex:1;min-width:0}.ch b{display:block;font-size:13.5px}.ch .s{font-size:12px}
+/* matrix */
+.mx{width:100%;border-collapse:collapse;font-size:13px}
+.mx th{font:700 11px var(--font-text);color:var(--ink-500);text-transform:uppercase;letter-spacing:.04em;padding:6px 4px;text-align:center}
+.mx th:first-child{text-align:left}
+.mx td{padding:8px 4px;border-top:1px solid var(--linen-200);text-align:center}.mx td:first-child{text-align:left}
+.ck{width:20px;height:20px;border-radius:6px;display:inline-grid;place-items:center;border:1.5px solid var(--linen-400);background:#fff}
+.ck.on{background:var(--red-600);border-color:var(--red-600)}.ck.on:after{content:'';width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.ck.na{border:0;background:none;color:var(--ink-300)}.ck.na:after{content:'—'}
+.ev{display:flex;flex-direction:column}.ev small{color:var(--ink-500);font-size:11.5px}
+/* desktop frame */
+.desk{width:1180px;background:var(--linen-100);border-radius:16px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.4);border:1px solid #bdb29f}
+.bar{height:34px;background:#ece5d8;display:flex;align-items:center;gap:7px;padding:0 14px;border-bottom:1px solid #d6ccba}.bar i{width:11px;height:11px;border-radius:50%;background:#cfc3ad}
+.bar span{margin-left:16px;background:#fff;border-radius:8px;padding:3px 12px;font-size:12px;color:var(--ink-500)}
+.dbody{display:grid;grid-template-columns:250px 1fr;min-height:780px}
+.nav{background:var(--linen-50);border-right:1px solid var(--linen-300);padding:20px 12px}
+.me{display:flex;gap:10px;align-items:center;padding:4px 8px 16px;border-bottom:1px solid var(--linen-200);margin-bottom:10px}
+.av{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#e9c9a8 0 10px,transparent 11px),radial-gradient(ellipse 22px 16px at 50% 100%,#3b3a46 0 98%,transparent 100%),linear-gradient(160deg,#c7b59a,#8e7a5e);flex:none;border:2px solid #fff}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:var(--ink-700);font-weight:600;text-decoration:none;font-size:13.5px}
+.nav a.on{background:var(--red-100);color:var(--red-700)}
+.nav a .dot{margin-left:auto}
+.nav svg,.lst svg{width:18px;height:18px;flex:none}
+.dmain{padding:24px 30px;display:grid;grid-template-columns:1fr 330px;gap:22px;align-content:start}
+.dmain h1{grid-column:1/-1;margin:0}
+/* list (settings home on phone) */
+.lst{background:var(--linen-50);border:1px solid var(--linen-300);border-radius:16px;overflow:hidden;margin-bottom:12px}
+.lst div{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--linen-200);font-size:14px;font-weight:600}
+.lst div:last-child{border:0}.lst div span.s{margin-left:auto;font-weight:500}
+.lst .ico{width:30px;height:30px;border-radius:9px;background:var(--red-100);color:var(--red-700);display:grid;place-items:center;flex:none}
+.lst .chev{color:var(--ink-300);font-size:18px;margin-left:6px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:6px}.top .bk{font-size:22px;color:var(--red-600);font-weight:700}
+.prof{display:flex;gap:12px;align-items:center;margin:8px 0 14px}.prof .av{width:58px;height:58px}
+.hint{background:var(--amber-50);border:1px solid #f3d9a6;border-radius:14px;padding:12px;font-size:12.5px;color:#5c4206}
+.hint ol{margin:6px 0 0;padding-left:18px}
+.dev{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--linen-200);font-size:13px}.dev:last-child{border:0}
+.dev .di{width:32px;height:32px;border-radius:9px;background:var(--linen-200);display:grid;place-items:center;flex:none}
+.dev .tx{flex:1}.dev b{display:block}
+/* lock screen */
+.lock{height:820px;background:linear-gradient(180deg,#3d2b2a,#7a3b32 45%,#c58f6b);color:#fff;padding:60px 14px 0;position:relative}
+.clock{text-align:center;font:300 76px/1 system-ui;letter-spacing:-2px}.date{text-align:center;font:600 16px system-ui;opacity:.9;margin:4px 0 40px}
+.pn{background:rgba(250,245,238,.86);color:#1b1a17;border-radius:20px;padding:11px 13px;margin-bottom:8px;backdrop-filter:blur(10px);display:flex;gap:10px}
+.pn .lg{width:38px;height:38px;border-radius:10px;background:var(--red-600);flex:none;display:grid;place-items:center}
+.pn .tx{flex:1;min-width:0;font-size:13.5px;line-height:1.3}.pn b{font-size:13.5px}.pn .tm{float:right;color:#6b6458;font-size:12px}
+.pn .ac{display:flex;gap:6px;margin-top:8px}.pn .ac span{background:rgba(0,0,0,.07);border-radius:9px;padding:5px 10px;font-weight:700;font-size:12px}
+/* proposals */
+.prop{max-width:1240px;margin:0 auto 40px;padding:0 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pcol{background:var(--linen-50);border-radius:18px;padding:16px 18px;border:1px solid #c9bda7}
+.pcol h4{margin:0 0 4px;font:700 16px var(--font-display)}.pcol p{margin:0 0 10px;color:var(--ink-500);font-size:13px}
+.pcol ul{margin:0;padding-left:18px}.pcol li{margin:0 0 9px}.pcol li b{display:block}
+.tagp{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:4px;background:var(--linen-200);color:var(--ink-500)}
+</style>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></symbol>
+<symbol id="i-bot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 8-8 8-8-8z"/><path d="M9.5 10.5l1 1M13.5 10.5l1 1"/></symbol>
+<symbol id="i-brief" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5h6v2M3 13h18"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></symbol>
+<symbol id="i-tg" viewBox="0 0 24 24" fill="currentColor"><path d="M20.7 4.3 3.4 11c-1.2.5-1.1 1.2-.2 1.5l4.4 1.4 1.7 5.2c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.2-2.1 4.5 3.3c.8.5 1.4.2 1.6-.8l2.9-13.7c.3-1.2-.4-1.7-1.6-1.3zM9 13.7l9-5.7-7.3 6.9-.3 3.2z"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5 12 13l8.5-6.5"/></symbol>
+<symbol id="i-lap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/></symbol>
+<symbol id="logo" viewBox="0 0 24 24"><path d="M12 3l8 8-8 8-2-2H6l2-2-4-4z" fill="#fff"/><path d="M10 9l1 1m0-1-1 1M13 9l1 1m0-1-1 1M10 12l1 1m0-1-1 1M13 12l1 1m0-1-1 1" stroke="#c8102e" stroke-width="1.2"/></symbol>
+</defs></svg>
+
+<div class="sec-t">1. Одна схема настроек во всех трёх кабинетах</div>
+<div class="sec-s">Сейчас настройки разбросаны: в Pro — 6 вкладок, в Owner — одна страница, в Build — маленькое окно. Предлагаю один и тот же раздел «Настройки» с одинаковыми пунктами. Своё у каждого кабинета остаётся (визитка брокера, секретарь, тариф), но порядок и названия одни.</div>
+<div class="wrap">
+ <div class="desk">
+  <div class="bar"><i></i><i></i><i></i><span>ogledko.app/app/#me/notify</span></div>
+  <div class="dbody">
+   <div class="nav">
+    <div class="me"><span class="av"></span><div><b>Иван Петров</b><div class="s">@ivan.varna · Pro</div></div></div>
+    <a><svg><use href="#i-user"/></svg>Профиль и визитка</a>
+    <a><svg><use href="#i-brief"/></svg>Работа и график</a>
+    <a><svg><use href="#i-bot"/></svg>Мой секретарь</a>
+    <a class="on"><svg><use href="#i-bell"/></svg>Уведомления <span class="chip r dot">новое</span></a>
+    <a><svg><use href="#i-lock"/></svg>Вход и безопасность</a>
+    <a><svg><use href="#i-globe"/></svg>Язык, тема, Рада</a>
+    <a><svg><use href="#i-link"/></svg>Связи и порталы</a>
+    <a><svg><use href="#i-card"/></svg>Тариф и счета</a>
+    <a><svg><use href="#i-box"/></svg>Мои данные</a>
+   </div>
+   <div class="dmain">
+    <h1>Уведомления</h1>
+    <div>
+     <h3 style="margin-top:0">Куда присылать</h3>
+     <div class="chs" style="grid-template-columns:1fr 1fr 1fr">
+      <div class="ch on"><span class="ci p"><svg width="18" height="18"><use href="#i-phone"/></svg></span><div class="tx"><b>Телефон</b><div class="s">2 устройства</div></div><span class="sw"></span></div>
+      <div class="ch on"><span class="ci t"><svg width="18" height="18"><use href="#i-tg"/></svg></span><div class="tx"><b>Telegram</b><div class="s">@ivan_petrov</div></div><span class="sw"></span></div>
+      <div class="ch"><span class="ci e"><svg width="18" height="18"><use href="#i-mail"/></svg></span><div class="tx"><b>Почта</b><div class="s">только сводка</div></div><span class="sw off"></span></div>
+     </div>
+     <h3>О чём сообщать</h3>
+     <div class="card" style="padding:8px 14px">
+      <table class="mx"><tr><th>Событие</th><th>Телефон</th><th>Telegram</th><th>Почта</th></tr>
+       <tr><td><span class="ev">Новая заявка или новый клиент<small>от секретаря, с сайта, с портала</small></span></td><td><span class="ck on"></span></td><td><span class="ck on"></span></td><td><span class="ck"></span></td></tr>
+       <tr><td><span class="ev">Запись на показ<small>и отмена показа</small></span></td><td><span class="ck on"></span></td><td><span class="ck on"></span></td><td><span class="ck on"></span></td></tr>
+       <tr><td><span class="ev">Клиент пишет или ждёт вас<small>секретарь не смог ответить</small></span></td><td><span class="ck on"></span></td><td><span class="ck on"></span></td><td><span class="ck"></span></td></tr>
+       <tr><td><span class="ev">Напоминания о задачах<small>за 15 минут до срока</small></span></td><td><span class="ck on"></span></td><td><span class="ck"></span></td><td><span class="ck"></span></td></tr>
+       <tr><td><span class="ev">Аренда: конец договора<small>за 60 / 30 / 7 дней</small></span></td><td><span class="ck on"></span></td><td><span class="ck"></span></td><td><span class="ck on"></span></td></tr>
+       <tr><td><span class="ev">Клиент открыл ссылку или подборку</span></td><td><span class="ck"></span></td><td><span class="ck on"></span></td><td><span class="ck na"></span></td></tr>
+       <tr><td><span class="ev">Новый объект подходит клиентам</span></td><td><span class="ck"></span></td><td><span class="ck on"></span></td><td><span class="ck"></span></td></tr>
+       <tr><td><span class="ev">Предложения от собственников и коллег</span></td><td><span class="ck on"></span></td><td><span class="ck on"></span></td><td><span class="ck"></span></td></tr>
+       <tr><td><span class="ev">Утренняя сводка дня<small>в <b>08:00</b>, можно выбрать час</small></span></td><td><span class="ck"></span></td><td><span class="ck on"></span></td><td><span class="ck on"></span></td></tr>
+      </table>
+     </div>
+    </div>
+    <div>
+     <h3 style="margin-top:0">Тихие часы</h3>
+     <div class="card"><div class="nt" style="padding-top:0"><span>С <span class="hsel">22:00</span> до <span class="hsel">08:00</span></span><span class="sw"></span></div>
+      <div class="nt"><span>В выходные тише<br><span class="s">только записи на показ</span></span><span class="sw off"></span></div>
+      <div class="s" style="margin-top:6px">Что пришло ночью, соберём в одно сообщение утром.</div></div>
+     <h3>Устройства с уведомлениями</h3>
+     <div class="card">
+      <div class="dev"><span class="di"><svg width="18" height="18"><use href="#i-phone"/></svg></span><div class="tx"><b>iPhone · Pro</b><span class="s">это устройство · сегодня</span></div><span class="chip ok">вкл.</span></div>
+      <div class="dev"><span class="di"><svg width="18" height="18"><use href="#i-lap"/></svg></span><div class="tx"><b>Chrome · Windows</b><span class="s">вчера</span></div><span class="s" style="color:var(--red-700);font-weight:700">убрать</span></div>
+      <div style="display:flex;gap:8px;margin-top:10px"><span class="btn sec">Прислать тестовое</span></div>
+     </div>
+     <div class="card" style="background:var(--red-50);border-color:var(--red-200)"><b>Совет</b><div class="s" style="margin-top:4px">Нажмите на уведомление, и откроется нужный клиент или показ, а не просто кабинет.</div></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<div class="sec-t">2. На телефоне: включить уведомления в два касания</div>
+<div class="sec-s">Push-уведомления работают у установленного веб-приложения (Pro, Build, Owner). На iPhone Apple разрешает их только после «На экран Домой», поэтому если приложение открыто просто в Safari, показываем подсказку из трёх шагов.</div>
+<div class="wrap">
+ <div class="col"><div class="ph"><div class="scr">
+  <h1>Настройки</h1>
+  <div class="prof"><span class="av"></span><div><b style="font-size:16px">Иван Петров</b><div class="s">ivan@mail.bg · Ранний доступ</div></div></div>
+  <div class="lst">
+   <div><span class="ico"><svg><use href="#i-user"/></svg></span>Профиль и визитка<span class="s">80%</span><span class="chev">›</span></div>
+   <div><span class="ico"><svg><use href="#i-brief"/></svg></span>Работа и график<span class="chev" style="margin-left:auto">›</span></div>
+   <div><span class="ico"><svg><use href="#i-bot"/></svg></span>Мой секретарь<span class="s">вкл.</span><span class="chev">›</span></div>
+   <div><span class="ico"><svg><use href="#i-bell"/></svg></span>Уведомления<span class="chip w" style="margin-left:auto">выкл. на этом телефоне</span><span class="chev">›</span></div>
+  </div>
+  <div class="lst">
+   <div><span class="ico"><svg><use href="#i-lock"/></svg></span>Вход и безопасность<span class="chev" style="margin-left:auto">›</span></div>
+   <div><span class="ico"><svg><use href="#i-globe"/></svg></span>Язык, тема, Рада<span class="s">RU · Авто</span><span class="chev">›</span></div>
+   <div><span class="ico"><svg><use href="#i-link"/></svg></span>Связи и порталы<span class="s">Telegram, alo.bg</span><span class="chev">›</span></div>
+  </div>
+  <div class="lst">
+   <div><span class="ico"><svg><use href="#i-card"/></svg></span>Тариф и счета<span class="chev" style="margin-left:auto">›</span></div>
+   <div><span class="ico"><svg><use href="#i-box"/></svg></span>Мои данные<span class="chev" style="margin-left:auto">›</span></div>
+  </div>
+  <div style="text-align:center"><span class="btn gh" style="width:100%">Выйти</span></div>
+ </div></div><div class="cap">Pro: главный экран настроек (как в iPhone)</div></div>
+
+ <div class="col"><div class="ph"><div class="scr">
+  <div class="top"><span class="bk">‹</span><h1 style="margin:0">Уведомления</h1></div>
+  <div class="card" style="text-align:center;padding:18px 14px">
+   <div style="width:54px;height:54px;border-radius:16px;background:var(--red-600);margin:0 auto 10px;display:grid;place-items:center;color:#fff"><svg width="26" height="26"><use href="#i-bell"/></svg></div>
+   <b style="font-size:16px">Уведомления на этот телефон</b>
+   <div class="s" style="margin:6px 0 12px">Новые заявки, записи на показ и сообщения клиентов придут сразу, даже когда приложение закрыто.</div>
+   <span class="btn pri" style="width:100%">Включить</span>
+  </div>
+  <div class="hint"><b>На iPhone сначала установите приложение</b>
+   <ol><li>Нажмите «Поделиться» внизу Safari</li><li>«На экран Домой» → «Добавить»</li><li>Откройте Pro с экрана Домой и нажмите «Включить»</li></ol></div>
+  <h3>Другие каналы</h3>
+  <div class="chs">
+   <div class="ch on"><span class="ci t"><svg width="18" height="18"><use href="#i-tg"/></svg></span><div class="tx"><b>Telegram</b><div class="s">подключён · @ivan_petrov</div></div><span class="sw"></span></div>
+   <div class="ch"><span class="ci e"><svg width="18" height="18"><use href="#i-mail"/></svg></span><div class="tx"><b>Почта</b><div class="s">ivan@mail.bg</div></div><span class="sw off"></span></div>
+  </div>
+  <h3>Тихие часы</h3>
+  <div class="card"><div class="nt" style="padding:0"><span>С <span class="hsel">22:00</span> до <span class="hsel">08:00</span></span><span class="sw"></span></div></div>
+  <div class="s" style="text-align:center">Какие события куда, ниже ↓</div>
+ </div></div><div class="cap">Включение push (и подсказка для iPhone)</div></div>
+
+ <div class="col"><div class="ph"><div class="lock">
+  <div class="clock">9:41</div><div class="date">Понедельник, 7 декабря</div>
+  <div class="pn"><span class="lg"><svg width="24" height="24"><use href="#logo"/></svg></span><div class="tx"><span class="tm">сейчас</span><b>Pro · Запись на показ</b><br>Завтра 11:00 — Анна К. · 2-комн., Чайка, Варна<div class="ac"><span>Открыть</span><span>Написать</span></div></div></div>
+  <div class="pn"><span class="lg"><svg width="24" height="24"><use href="#logo"/></svg></span><div class="tx"><span class="tm">5 мин</span><b>Pro · Клиент ждёт вас</b><br>Mark S.: «Can we see it on Saturday?» Секретарь не уверен в ответе.</div></div>
+  <div class="pn"><span class="lg"><svg width="24" height="24"><use href="#logo"/></svg></span><div class="tx"><span class="tm">12 мин</span><b>Owner · Новое предложение</b><br>Брокер Мария (Имоти Варна) предлагает показ в четверг.</div></div>
+  <div class="pn"><span class="lg"><svg width="24" height="24"><use href="#logo"/></svg></span><div class="tx"><span class="tm">1 ч</span><b>Build · Бронь</b><br>Брокер Иван забронировал А-12 до 10 декабря.</div></div>
+ </div></div><div class="cap">Как это выглядит на заблокированном экране</div></div>
+</div>
+
+<div class="sec-t">3. Owner, Build и безопасность</div>
+<div class="sec-s">У собственника и застройщика свои события, но тот же экран. Раздел «Вход и безопасность» и «Мои данные» общий для всех.</div>
+<div class="wrap">
+ <div class="col"><div class="ph"><div class="scr">
+  <div class="top"><span class="bk">‹</span><h1 style="margin:0">Уведомления</h1></div>
+  <div class="s" style="margin-bottom:8px">Owner · Мария Иванова</div>
+  <div class="chs" style="grid-template-columns:1fr 1fr 1fr;gap:6px">
+   <div class="ch on" style="flex-direction:column;gap:4px;text-align:center"><span class="ci p"><svg width="18" height="18"><use href="#i-phone"/></svg></span><b>Телефон</b></div>
+   <div class="ch" style="flex-direction:column;gap:4px;text-align:center"><span class="ci t"><svg width="18" height="18"><use href="#i-tg"/></svg></span><b>Telegram</b></div>
+   <div class="ch on" style="flex-direction:column;gap:4px;text-align:center"><span class="ci e"><svg width="18" height="18"><use href="#i-mail"/></svg></span><b>Почта</b></div>
+  </div>
+  <h3>О чём сообщать</h3>
+  <div class="card" style="padding:4px 14px">
+   <div class="nt"><span class="ev">Покупатель пишет<small>Рада ответила или ждёт вас</small></span><span class="sw"></span></div>
+   <div class="nt"><span class="ev">Запись на показ</span><span class="sw"></span></div>
+   <div class="nt"><span class="ev">Предложение от брокера</span><span class="sw"></span></div>
+   <div class="nt"><span class="ev">Объявление смотрят<small>раз в неделю: просмотры и звонки</small></span><span class="sw"></span></div>
+   <div class="nt"><span class="ev">Объявление устарело<small>проверьте цену и фото</small></span><span class="sw off"></span></div>
+  </div>
+  <h3>Build · Застройщик</h3>
+  <div class="card" style="padding:4px 14px">
+   <div class="nt"><span class="ev">Бронь от брокера<small>и бронь скоро истекает</small></span><span class="sw"></span></div>
+   <div class="nt"><span class="ev">Заявка с сайта и портала</span><span class="sw"></span></div>
+   <div class="nt"><span class="ev">Платёж покупателя<small>пришёл или просрочен</small></span><span class="sw"></span></div>
+   <div class="nt"><span class="ev">Комиссия брокеру к оплате</span><span class="sw off"></span></div>
+  </div>
+ </div></div><div class="cap">Owner и Build: те же каналы, свои события</div></div>
+
+ <div class="col"><div class="ph"><div class="scr">
+  <div class="top"><span class="bk">‹</span><h1 style="margin:0">Вход и безопасность</h1></div>
+  <div class="card" style="padding:4px 14px">
+   <div class="nt"><span class="ev">Почта для входа<small>ivan@mail.bg</small></span><span class="btn gh" style="min-height:32px">Сменить</span></div>
+   <div class="nt"><span class="ev">Пароль<small>задан 7 декабря</small></span><span class="btn gh" style="min-height:32px">Сменить</span></div>
+   <div class="nt"><span class="ev">Вход по коду из почты<small>запасной способ</small></span><span class="sw"></span></div>
+  </div>
+  <h3>Где вы вошли</h3>
+  <div class="card">
+   <div class="dev"><span class="di"><svg width="18" height="18"><use href="#i-phone"/></svg></span><div class="tx"><b>iPhone · Pro</b><span class="s">Варна · сейчас</span></div><span class="chip ok">это вы</span></div>
+   <div class="dev"><span class="di"><svg width="18" height="18"><use href="#i-lap"/></svg></span><div class="tx"><b>Chrome · Windows</b><span class="s">Варна · вчера 18:40</span></div></div>
+   <div class="dev"><span class="di"><svg width="18" height="18"><use href="#i-phone"/></svg></span><div class="tx"><b>Android · Build</b><span class="s">София · 3 дня назад</span></div></div>
+   <span class="btn dg" style="width:100%;margin-top:10px">Выйти на всех устройствах</span>
+  </div>
+  <div class="card" style="padding:12px 14px"><div class="nt" style="padding:0;border:0"><span class="ev"><b>Письмо о новом входе</b><small>если кто-то вошёл с нового устройства</small></span><span class="sw"></span></div></div>
+ </div></div><div class="cap">Вход и безопасность (общий для всех)</div></div>
+
+ <div class="col"><div class="ph"><div class="scr">
+  <div class="top"><span class="bk">‹</span><h1 style="margin:0">Мои данные</h1></div>
+  <div class="card"><b>Скачать всё</b><div class="s" style="margin:4px 0 10px">Один архив: клиенты, показы, объекты с фото, сделки, подборки, история цен, документы сделок, переписка. Excel + JSON.</div>
+   <span class="btn pri" style="width:100%">Подготовить архив</span>
+   <div class="s" style="margin-top:8px">Пришлём ссылку на почту, когда будет готово (обычно 1–2 минуты).</div></div>
+  <div class="card"><b>Где хранятся</b><div class="s" style="margin-top:4px">В ЕС (Франкфурт). Видите только вы и руководитель агентства. <u>Политика конфиденциальности</u></div></div>
+  <h3>Удалить аккаунт</h3>
+  <div class="card" style="border-color:#f1c3be"><div class="s" style="margin:0 0 10px">Сначала предложим скачать архив. Аккаунт уйдёт в корзину на <b>14 дней</b> — можно передумать, просто войдя снова. Потом всё удаляется навсегда.</div>
+   <span class="btn dg" style="width:100%">Удалить аккаунт…</span></div>
+  <div class="s" style="text-align:center;margin-top:6px">В агентстве: объекты можно передать руководителю перед удалением.</div>
+ </div></div><div class="cap">Мои данные: полный архив и мягкое удаление</div></div>
+</div>
+
+<div class="sec-t">4. Предложения по приоритетам</div>
+<div class="prop">
+ <div class="pcol"><h4>Сначала (П1)</h4><p>Главное, о чём просили, и то, что чинит пробелы.</p><ul>
+  <li><b>Push на телефон во всех трёх кабинетах</b>Кнопка «Включить», подсказка для iPhone, тестовое уведомление, нажатие ведёт прямо к клиенту/показу/брони.</li>
+  <li><b>Выбор каналов и событий</b>Телефон / Telegram / почта для каждого события. Тихие часы и утренняя сводка — для всех, не только Pro.</li>
+  <li><b>Одинаковое меню «Настройки»</b>в Pro, Owner и Build (Build сейчас — маленькое окно).</li>
+  <li><b>Выйти на всех устройствах</b>одной кнопкой.</li>
+ </ul></div>
+ <div class="pcol"><h4>Потом (П2)</h4><p>Полезно, недорого.</p><ul>
+  <li><b>Полный архив данных</b>Сейчас Pro не выгружает фото и файлы документов, знания секретаря, агентство; в Owner и Build выгрузки нет вовсе. Сделать ZIP: Excel + JSON + файлы.</li>
+  <li><b>Удаление с корзиной на 14 дней</b>и передачей объектов агентству. В Build удаления сейчас нет.</li>
+  <li><b>Смена почты для входа</b>(сейчас нельзя).</li>
+  <li><b>Список устройств, где вы вошли</b>+ письмо о входе с нового устройства.</li>
+  <li><b>Уведомления на почту</b>(важное и сводка) — домен ogledko.app уже настроен в Brevo.</li>
+ </ul></div>
+ <div class="pcol"><h4>Позже (П3)</h4><p>Когда появятся платящие клиенты и агентства.</p><ul>
+  <li><b>Двухфакторный вход</b>(код из приложения-аутентификатора) — для руководителей агентств.</li>
+  <li><b>Вход через Google</b>— быстрее регистрация.</li>
+  <li><b>Размер текста и «крупные кнопки»</b>для старших собственников в Owner.</li>
+  <li><b>Связи:</b> WhatsApp и Viber для уведомлений, когда подключим компанию; Google Календарь для показов.</li>
+  <li><b>Журнал действий</b>в агентстве: кто что изменил.</li>
+ </ul></div>
+</div>
+</body></html>
