@@ -1020,7 +1020,7 @@ function aloAd(p: any, prof: any, L: Loc | null): { ad?: any; missing?: string[]
   }
   if (!section && p.district) sectionStr = String(p.district);
   const subcat = apt ? (rent ? 540 : 456) : (rent ? 543 : 457);
-  const photos = (p.photos ?? []).slice(0, 15).map((x: string) => `${URL_}/storage/v1/object/public/property-photos/${x.split("/").map(encodeURIComponent).join("/")}`);
+  const photos = shownPhotos(p).map((x) => x.path).slice(0, 15).map((x: string) => `${URL_}/storage/v1/object/public/property-photos/${x.split("/").map(encodeURIComponent).join("/")}`);
   const floorNo = parseInt(String(p.floor ?? ""), 10);
   const ad: any = {
     out_id: String(p.code || p.id), subcat_id: subcat,
@@ -1119,6 +1119,13 @@ const brokerPub = (pr: any, tgBot = "") => {
 };
 const ownerPub = (pr: any) => ({ owner: true, name: String(pr.full_name ?? "").split(" ")[0], agency: "", phone: "", city: pr.city ?? "", tg: "", photo: "", logo: "", wa: "", viber: "", tgu: "", email: "", langs: pr.langs ?? [], about: "", about_tr: null, hours: hoursText(pr.work_hours), wh: pr.work_hours ?? null, handle: "", ai: ownerPlus(pr) });
 const PUB_STATUS = ["Активен", "Капаро"];
+// Какво вижда купувачът (photos_ai._show, избира брокерът/собственикът за обекта):
+// "ai" — подобрената + знак «Подобрена от ИИ» и бутон «Оригинал» (по подразбиране); "orig" — само оригиналите; "plain" — подобрената без знак.
+function shownPhotos(p: any): { path: string; orig: string | null }[] {
+  const map = p?.photos_ai ?? {}; const mode = ["ai", "orig", "plain"].includes(map._show) ? map._show : "ai";
+  return (p?.photos ?? []).map((x: string) => { const o = typeof map[x] === "string" ? map[x] : null;
+    return { path: mode === "orig" && o ? o : x, orig: mode === "ai" && o ? o : null }; });
+}
 async function pubProperty(token: string) {
   if (!/^[a-z0-9]{8,32}$/i.test(token)) return null;
   return (await db.from("properties").select("*").eq("share_token", token).maybeSingle()).data;
@@ -1138,9 +1145,9 @@ async function pubGet(token: string) {
   return json({
     active, code: p.code, deal: p.deal, type: p.type, rooms: p.rooms, area: p.area, floor: p.floor,
     district: p.district, city: p.city, price: p.price, extra: p.extra, construction: p.construction ?? null, furniture: p.furniture ?? null,
-    desc: { bg: p.desc_bg, ru: p.desc_ru, en: p.desc_en }, photos: (p.photos ?? []).map(photo),
+    desc: { bg: p.desc_bg, ru: p.desc_ru, en: p.desc_en }, photos: shownPhotos(p).map((x) => photo(x.path)),
     // подобрена от ИИ снимка → адрес на оригинала (купувачът вижда метка и може да го отвори); иначе null
-    orig: (p.photos ?? []).map((x: string) => (p.photos_ai ?? {})[x] ? photo(p.photos_ai[x]) : null),
+    orig: shownPhotos(p).map((x) => x.orig ? photo(x.orig) : null),
     equipment: (p.equipment ?? []).slice(0, 60),
     // area only: rounded to ~100 m so the exact address stays private
     loc: p.lat != null && p.lng != null ? { lat: Math.round(p.lat * 1e3) / 1e3, lng: Math.round(p.lng * 1e3) / 1e3 } : null,
@@ -1156,14 +1163,14 @@ async function pubSel(token: string) {
   const s: any = (await db.from("selections").select("*").eq("token", token).maybeSingle()).data;
   if (!s) return json({ error: "not_found" }, 404);
   const [props, prof, cl] = await Promise.all([
-    db.from("properties").select("id,code,deal,type,rooms,area,floor,district,city,price,status,photos,share_token").eq("owner_id", s.owner_id).in("id", s.property_ids),
+    db.from("properties").select("id,code,deal,type,rooms,area,floor,district,city,price,status,photos,photos_ai,share_token").eq("owner_id", s.owner_id).in("id", s.property_ids),
     db.from("profiles").select(BROKER_COLS).eq("id", s.owner_id).maybeSingle(),
     s.client_id ? db.from("clients").select("name").eq("id", s.client_id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   const order = new Map((s.property_ids as string[]).map((id, i) => [id, i]));
   const items = ((props.data ?? []) as any[]).sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0)).map((p) => ({
     active: PUB_STATUS.includes(p.status), code: p.code, deal: p.deal, type: p.type, rooms: p.rooms, area: p.area, floor: p.floor, district: p.district, city: p.city, price: p.price,
-    photo: p.photos?.[0] ? `${URL_}/storage/v1/object/public/property-photos/${p.photos[0]}` : null, token: p.share_token,
+    photo: p.photos?.[0] ? `${URL_}/storage/v1/object/public/property-photos/${shownPhotos(p)[0].path}` : null, token: p.share_token,
   }));
   const pr: any = prof.data ?? {};
   return json({ sel: true, title: s.title, client: (cl as any).data?.name?.split(" ")[0] ?? "", c: s.client_id, items, broker: brokerPub(pr) });
@@ -1175,13 +1182,13 @@ async function pubBroker(handle: string) {
   const pr: any = (await db.from("profiles").select("id," + BROKER_COLS).eq("handle", h).maybeSingle()).data;
   if (!pr) return json({ error: "not_found" }, 404);
   const [props, sec] = await Promise.all([
-    db.from("properties").select("code,deal,type,rooms,area,floor,district,city,price,status,photos,share_token,updated_at").eq("owner_id", pr.id).in("status", PUB_STATUS).not("share_token", "is", null).order("updated_at", { ascending: false }).limit(60),
+    db.from("properties").select("code,deal,type,rooms,area,floor,district,city,price,status,photos,photos_ai,share_token,updated_at").eq("owner_id", pr.id).in("status", PUB_STATUS).not("share_token", "is", null).order("updated_at", { ascending: false }).limit(60),
     db.from("secretary_settings").select("slug,enabled").eq("owner_id", pr.id).maybeSingle(),
   ]);
   const bot = sec.data?.slug && sec.data?.enabled ? await botName() : "";
   const items = ((props.data ?? []) as any[]).map((p) => ({
     active: p.status === "Активен", code: p.code, deal: p.deal, type: p.type, rooms: p.rooms, area: p.area, floor: p.floor, district: p.district, city: p.city, price: p.price,
-    photo: p.photos?.[0] ? `${URL_}/storage/v1/object/public/property-photos/${p.photos[0]}` : null, token: p.share_token,
+    photo: p.photos?.[0] ? `${URL_}/storage/v1/object/public/property-photos/${shownPhotos(p)[0].path}` : null, token: p.share_token,
   }));
   return json({ bpage: true, items, broker: brokerPub(pr, bot ? `https://t.me/${bot}?start=${sec.data!.slug}` : "") });
 }
@@ -1258,7 +1265,7 @@ async function portalList(countOnly = false) {
     const short = (t: string | null) => (t ?? "").replace(/\s+/g, " ").slice(0, 220);
     return {
       t: p.share_token, code: p.code, deal: p.deal, type: p.type, rooms: p.rooms, area: p.area, floor: p.floor, district: p.district, city: p.city, price: p.price,
-      photo: p.photos?.[0] ? `${URL_}/storage/v1/object/public/property-photos/${p.photos[0]}` : null, nph: (p.photos ?? []).length, ai: p.photos?.[0] && (p.photos_ai ?? {})[p.photos[0]] ? 1 : 0, eq: (p.equipment ?? []).filter((k: string) => EQUIP_KEYS.includes(k)).slice(0, 12),
+      photo: p.photos?.[0] ? `${URL_}/storage/v1/object/public/property-photos/${shownPhotos(p)[0].path}` : null, nph: (p.photos ?? []).length, ai: p.photos?.[0] && shownPhotos(p)[0].orig ? 1 : 0, eq: (p.equipment ?? []).filter((k: string) => EQUIP_KEYS.includes(k)).slice(0, 12),
       loc: p.lat != null && p.lng != null ? { lat: Math.round(p.lat * 1e3) / 1e3, lng: Math.round(p.lng * 1e3) / 1e3 } : null,
       sea: sea ? Math.round(sea.m) : null, furn: p.furniture ?? null, constr: p.construction ?? null, feat: p.features ?? [],
       desc: { bg: short(p.desc_bg), ru: short(p.desc_ru), en: short(p.desc_en) },
@@ -1495,7 +1502,7 @@ async function portalSubsSend() {
   const subs = ((await db.from("portal_subs").select("*").eq("active", true).not("tg_chat", "is", null).lte("checked_at", cut).order("checked_at").limit(200)).data ?? []) as any[];
   if (!subs.length) return 0;
   const since = subs.reduce((m, x) => x.checked_at < m ? x.checked_at : m, now.toISOString());
-  const props = (((await db.from("properties").select("share_token,deal,type,rooms,area,district,city,price,portal_at,photos,by_owner,published_at")
+  const props = (((await db.from("properties").select("share_token,deal,type,rooms,area,district,city,price,portal_at,photos,photos_ai,by_owner,published_at")
     .eq("on_portal", true).eq("status", "Активен").not("share_token", "is", null).gt("portal_at", since).limit(500)).data ?? []) as any[]).filter(portalReady);
   let n = 0;
   for (const s of subs) {

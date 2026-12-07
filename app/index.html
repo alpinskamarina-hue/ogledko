@@ -19,7 +19,7 @@
 <script src="/assets/og-icons.js?v=1"></script>
 <script src="/assets/slug.js?v=1"></script>
 <script src="/assets/equip.js?v=1"></script>
-<script src="/assets/photo-ai.js?v=3"></script>
+<script src="/assets/photo-ai.js?v=4"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 
 <style>
@@ -763,7 +763,7 @@ function pHigh(p,lg){const ex=(p.extra||'').split(/[,;\n]+/).map(s=>s.trim()).fi
  const d=(p['desc_'+lg]||'').replace(/\s+/g,' ').split(/(?<=[.!?])\s+(?=[A-ZА-ЯЁ„«\"])/).filter(s=>s.length>20&&s.length<160);
  if(d.length)return d.slice(1,4).length?d.slice(1,4):d.slice(0,3);
  return ex.slice(0,4).map(cap)}
-function pdfHtml(p){const lg=P.lg,L=PL[lg];const ph=p.photos.map(purl);const cl=P.pc&&(C.list||[]).find(c=>c.id===P.pc);
+function pdfHtml(p){const lg=P.lg,L=PL[lg];const ph=(window.PHAI?PHAI.shown(p):p.photos).map(purl);const cl=P.pc&&(C.list||[]).find(c=>c.id===P.pc);
  const desc=p['desc_'+lg]||tplDesc(p,lg);const hi=pHigh(p,lg);const url=p.share_token?liveUrl(p,cl?cl.id:''):'';const shortUrl=url.replace(/^https?:\/\//,'').replace(/\?.*$/,'');
  const wm=cl?`<div class="wm"><span>${esc(L.for+': '+cl.name)}</span></div>`:'';
  const ft=(n,r)=>`<div class="ft"><span>${n===1?`<b>${esc(prof.full_name||'')}</b>${prof.agency?' · '+esc(prof.agency):''}`:`${L.page} ${n} · ${esc(p.code||'')}`}</span><span>${r}</span></div>`;
@@ -1392,6 +1392,7 @@ const phaiSaveEq=async(p,eq)=>{p.equipment=eq;objRender();await sb.from('propert
 document.addEventListener('click',async e=>{const t=e.target;if(tab!=='obj'||P.edit||!P.open)return;const p=prop(P.open);if(!p||!myP(p))return;let b;
  if(t.closest('[data-phai-all]')){PHAI.all(phaiCfg(p),()=>{if(P.open===p.id&&!P.edit)objRender()});return}
  if(t.closest('[data-phai-ok]')){PHAI.approveAll(phaiCfg(p));return}
+ if(b=t.closest('[data-phai-show]')){PHAI.setShow(phaiCfg(p),b.dataset.phaiShow);return}
  if(b=t.closest('.gal [data-phai]')){const x=p.photos[+b.dataset.phai];if(x)PHAI.open(phaiCfg(p),x);return}
  if(b=t.closest('[data-eq]')){phaiSaveEq(p,PHAI.eqToggle(p,b.dataset.eq));return}
  if(t.closest('[data-eqadd]')){const v=PHAI.eqAdd(p,(document.querySelector('[data-eqin]')||{}).value);if(v)phaiSaveEq(p,v);return}

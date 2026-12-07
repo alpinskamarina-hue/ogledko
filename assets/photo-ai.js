@@ -36,6 +36,12 @@ window.OG_ADD&&OG_ADD({
  'Одобри подобрената':['Утвердить улучшенное','Approve enhanced'],'Одобри всички':['Утвердить все','Approve all'],
  'Одобрени':['Утверждено','Approved'],'Снимката е одобрена':['Фото утверждено','Photo approved'],'Всички снимки са одобрени':['Все фото утверждены','All photos approved'],
  'Отворете всяка снимка, сравнете и натиснете „Одобри“. Или одобрете всички наведнъж.':['Откройте каждое фото, сравните и нажмите «Утвердить». Или утвердите все сразу.','Open each photo, compare and press “Approve”. Or approve them all at once.'],
+ 'Купувачът вижда':['Покупатель видит','Buyers see'],
+ 'Подобрените със знак „ИИ“':['Улучшенные с меткой «ИИ»','Enhanced, marked “AI”'],'Със знак и бутон „Оригинал“':['С меткой и кнопкой «Оригинал»','With a mark and an “Original” button'],
+ 'Само оригиналите':['Только оригиналы','Originals only'],'Подобрените остават само за вас':['Улучшенные видите только вы','Only you see the enhanced ones'],
+ 'Подобрените без знак':['Улучшенные без метки','Enhanced, unmarked'],'Купувачът не вижда, че е ИИ':['Покупатель не видит, что это ИИ','Buyers don’t see it is AI'],
+ 'Без знак купувачът може да се почувства подведен на огледа, а някои портали изискват обработените снимки да са отбелязани. Решението е ваше.':['Без метки покупатель может почувствовать себя обманутым на показе, а некоторые порталы требуют отмечать обработанные фото. Решение за вами.','Without a mark buyers may feel misled at the viewing, and some portals require edited photos to be labelled. Your call.'],
+ 'Запазено':['Сохранено','Saved'],
  'Всички снимки са проверени. Изборът е запазен.':['Все фото проверены. Выбор сохранён.','All photos reviewed. Your choice is saved.']
 });
 const css=`.phai-pro{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center;background:var(--surface-2,#fff);border:1.5px solid var(--brand-soft,#fbe7e6);border-radius:16px;padding:14px 16px;margin:12px 0}
@@ -48,6 +54,12 @@ const css=`.phai-pro{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:cente
 .phai-prog .row{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700}.phai-prog .row .g{color:var(--ok,#1f8a4c)}.phai-prog .s{font-size:12.5px;color:var(--mute,#6b6458)}
 .phai-pro .bts{flex:1 1 100%;display:flex;gap:8px;flex-wrap:wrap}.phai-pro .bts button{flex:1 1 200px}
 .phai-ok-btn{background:var(--ok,#1f8a4c)!important;border-color:var(--ok,#1f8a4c)!important;color:#fff!important}
+.phai-show{flex:1 1 100%;display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line,#e7dccb);padding-top:12px}
+.phai-show>b{font-size:13px}.phai-seg{display:flex;flex-direction:column;gap:6px}
+.phai-seg button{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;min-height:0;background:var(--surface,#fffdf8)!important;color:var(--ink,#1b1a17)!important;border:1.5px solid var(--line-strong,#cfc0a6)!important;border-radius:12px!important;padding:9px 12px!important;font:600 13.5px var(--font-text,sans-serif);box-shadow:none!important;cursor:pointer}
+.phai-seg button i{width:18px;height:18px;flex:none;border-radius:50%;border:1.5px solid var(--line-strong,#cfc0a6);margin-top:1px;position:relative}
+.phai-seg button.on{border-color:var(--brand-fill,#c8102e)!important;background:var(--brand-soft,#fdf3f2)!important}.phai-seg button.on i{border-color:var(--brand-fill,#c8102e)}.phai-seg button.on i::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--brand-fill,#c8102e)}
+.phai-seg button span{display:block;font-weight:500;font-size:12px;color:var(--mute,#6b6458)}
 .phai-busy{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,253,248,.6);font-weight:800;font-size:12.5px;color:#352d24;text-align:center;padding:6px}
 .phai-ov{position:fixed;inset:0;z-index:9999;background:rgba(27,26,23,.62);display:grid;place-items:center;padding:16px}
 .phai-md{width:min(1060px,100%);max-height:100%;overflow:auto;background:var(--surface,#fffdf8);color:var(--ink,#1b1a17);border-radius:18px;box-shadow:0 30px 60px -10px rgba(0,0,0,.5);display:grid;grid-template-columns:1fr 320px}
@@ -97,6 +109,10 @@ const okList=p=>(p&&p.photos_ai&&Array.isArray(p.photos_ai._ok))?p.photos_ai._ok
 const isOk=(p,x)=>okList(p).includes(x);
 const withOk=(p,map,photos,add)=>{const s=new Set(okList(p).filter(x=>photos.includes(x)));(add||[]).forEach(x=>s.add(x));const r={...map};if(s.size)r._ok=[...s];else delete r._ok;return r};
 // снимката чака преглед: подобрена, но не одобрена
+// какво вижда купувачът: ai (със знак) / orig / plain (без знак)
+const showMode=p=>{const m=p&&p.photos_ai&&p.photos_ai._show;return m==='orig'||m==='plain'?m:'ai'};
+const shown=p=>{const m=showMode(p),map=(p&&p.photos_ai)||{};return (p.photos||[]).map(x=>m==='orig'&&typeof map[x]==='string'?map[x]:x)};
+async function setShow(cfg,m){const p=cfg.prop;const map={...(p.photos_ai||{})};if(m==='ai')delete map._show;else map._show=m;const ok=await cfg.save({photos_ai:map});if(ok!==false){p.photos_ai=map;cfg.toast&&cfg.toast(T('Запазено'))}cfg.done&&cfg.done()}
 const pending=(p,x)=>isAi(p,x)&&!isOk(p,x);
 async function approve(cfg,paths){const p=cfg.prop;const map=withOk(p,p.photos_ai||{},p.photos,paths);const ok=await cfg.save({photos_ai:map});if(ok!==false)p.photos_ai=map;return ok!==false}
 async function approveAll(cfg){const p=cfg.prop;const todo=p.photos.filter(x=>pending(p,x));if(!todo.length)return;if(await approve(cfg,todo))cfg.toast&&cfg.toast(T('Всички снимки са одобрени'));cfg.done&&cfg.done()}
@@ -152,7 +168,10 @@ const proCard=(p,opts={})=>{const ph=p.photos||[];const n=ph.filter(x=>!isAi(p,x
  const main=b?`<button class="${opts.btn||'pri'}" disabled>${esc(T('Обработвам снимка'))} ${b.i+1} ${esc(T('от'))} ${b.n}</button>`:n?`<button type="button" class="${pend?(opts.btn2||'sec'):(opts.btn||'pri')}" data-phai-all>${esc(T('Подобри всички снимки'))} (${n})</button>`:'';
  const okb=!b&&pend?`<button type="button" class="${opts.btn||'pri'} phai-ok-btn" data-phai-ok>✓ ${esc(T('Одобри всички'))} (${pend})</button>`:'';
  return `<div class="phai-pro"><div class="ic">${ICON}</div><div class="tx"><b>${esc(T('Професионален фотограф'))}</b><div class="s">${esc(T('ИИ изправя стените, прави снимката светла и равна, слага синьо небе в прозореца и маха дребните вещи. Оригиналите остават, вие избирате.'))}</div></div>
- ${prog}${main||okb?`<div class="bts">${okb}${main}</div>`:''}</div>`};
+ ${prog}${main||okb?`<div class="bts">${okb}${main}</div>`:''}${touched.some(x=>isAi(p,x))?showBox(p):''}</div>`};
+const showBox=p=>{const m=showMode(p);const o=[['ai','Подобрените със знак „ИИ“','Със знак и бутон „Оригинал“'],['orig','Само оригиналите','Подобрените остават само за вас'],['plain','Подобрените без знак','Купувачът не вижда, че е ИИ']];
+ return `<div class="phai-show"><b>${esc(T('Купувачът вижда'))}</b><div class="phai-seg">${o.map(([k,a,b])=>`<button type="button" data-phai-show="${k}" class="${m===k?'on':''}"><i></i><div>${esc(T(a))}<span>${esc(T(b))}</span></div></button>`).join('')}</div>
+ ${m==='plain'?`<div class="phai-note">${esc(T('Без знак купувачът може да се почувства подведен на огледа, а някои портали изискват обработените снимки да са отбелязани. Решението е ваше.'))}</div>`:''}</div>`};
 const tag=(p,x)=>P.busy[x]?`<span class="phai-busy">${esc(T('Обработвам…'))}</span>`:isOk(p,x)?`<span class="phai-tag ok">✓ ${esc(T(isAi(p,x)?'Одобрена':'Оригинал'))}</span>`:isAi(p,x)?`<span class="phai-tag new">✦ ${esc(T('Нова · провери'))}</span>`:'';
 // надпис на бутона под снимката
 const btnText=(p,x)=>T(pending(p,x)?'Провери':isAi(p,x)||isOk(p,x)?'Сравни':'Подобри');
@@ -183,5 +202,5 @@ async function eqFind(p,fn,rooms){if(!(p.photos||[]).length)return null;E.wait=p
   const s=new Set(p.equipment||[]);for(const x of j.equipment||[])if(x.sure)s.add(x.k);return {equipment:[...s],j}}
  finally{E.wait=null}}
 
-window.PHAI={open,all,approveAll,btnText,isOk,pending,proCard,tag,isAi,apply,revert,eqCard,eqToggle,eqAdd,eqFind,setFound,state:P,ICON};
+window.PHAI={setShow,showMode,shown,open,all,approveAll,btnText,isOk,pending,proCard,tag,isAi,apply,revert,eqCard,eqToggle,eqAdd,eqFind,setFound,state:P,ICON};
 })();
