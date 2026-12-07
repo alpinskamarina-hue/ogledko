@@ -54,6 +54,7 @@
 
 <script src="/assets/supabase.js"></script>
 <script src="/assets/sb.js"></script>
+<script src="/assets/og-auth.js?v=1"></script>
 <script>
 const $=id=>document.getElementById(id);
 const T=s=>OG_T(s);
@@ -1062,6 +1063,7 @@ function importDlg(){let parsed=null;
 
 function profileDlg(){dlg(`<form><h3>${esc(T('Профил'))}</h3><p class="s" style="margin:0 0 12px">${esc(prof.full_name)} · ${esc(prof.company||'')} · ${esc(user.email||'')}</p>
  <div class="card" style="display:grid;gap:12px;margin-bottom:12px"><b>${esc(T('Език и тема'))}</b><div>${OG_LANGSEL({names:true,left:true})}</div><div>${OG_THEMEBAR()}</div></div>
+ <div style="margin-bottom:12px"><b style="display:block;margin:0 0 8px">${esc(T('Парола за вход'))}</b>${window.OGAUTH&&!DEMO?OGAUTH.pwCard(user,{btn:'btn p',sec:'btn s'}):''}</div>
  <div class="note">${esc(T('Пилот: безплатно, докато изграждаме Огледко Build заедно.'))}</div>
  <div class="ft"><button type="button" class="btn g" data-out>${esc(T('Изход'))}</button><div class="sp"></div><button type="button" class="btn p" data-close>OK</button></div></form>`,async()=>true)}
 
