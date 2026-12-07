@@ -6,7 +6,7 @@
 (function () {
   const D = {
     'Сложете': ['Поставьте', 'Add'], 'на телефона': ['на телефон', 'to your phone'],
-    'Ще се отваря с едно докосване, на цял екран, като истинско приложение.': ['Будет открываться одним касанием, на весь экран, как настоящее приложение.', 'It will open with one tap, full screen, like a real app.'],
+    'Уеб приложение: отваря се с едно докосване, на цял екран.': ['Веб-приложение: открывается одним касанием, на весь экран.', 'A web app: opens with one tap, full screen.'],
     'Инсталирай': ['Установить', 'Install'], 'По-късно': ['Позже', 'Later'], 'Разбрах': ['Понятно', 'Got it'],
     'Натиснете': ['Нажмите', 'Tap'], 'Сподели': ['Поделиться', 'Share'], 'долу в Safari': ['внизу в Safari', 'at the bottom of Safari'],
     'Изберете „Добави към началния екран“': ['Выберите «На экран „Домой“»', 'Choose “Add to Home Screen”'],
@@ -54,7 +54,7 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   function body() {
-    const pv = `<div class="ogi-pv"><div class="ogi-ic"><i>${logo}</i><span data-noi18n>${NM}</span></div><p>${esc(T('Ще се отваря с едно докосване, на цял екран, като истинско приложение.'))}</p></div>`;
+    const pv = `<div class="ogi-pv"><div class="ogi-ic"><i>${logo}</i><span data-noi18n>${NM}</span></div><p>${esc(T('Уеб приложение: отваря се с едно докосване, на цял екран.'))}</p></div>`;
     if (dp) return pv + `<div class="ogi-bt"><button class="ogi-pri" data-ogi="go">${esc(T('Инсталирай'))}</button><button class="ogi-sec" data-ogi="later">${esc(T('По-късно'))}</button></div>`;
     const steps = IOS
       ? [`${esc(T('Натиснете'))} ${share} <b>${esc(T('Сподели'))}</b> ${esc(T('долу в Safari'))}`, esc(T('Изберете „Добави към началния екран“')), esc(T('Натиснете „Добави“'))]
