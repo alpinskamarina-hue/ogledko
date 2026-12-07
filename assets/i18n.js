@@ -2,6 +2,8 @@
 // text nodes / placeholders are swapped to RU or EN. User data and client documents are not touched.
 (function () {
   const D = {
+    // legal links (footers)
+    'Общи условия': ['Общие условия', 'Terms of Use'], 'Поверителност': ['Конфиденциальность', 'Privacy'], 'Правна информация': ['Правовая информация', 'Legal information'], 'Бисквитки': ['Cookies', 'Cookies'],
     // «Собственици»: owners' listings feed in the broker cabinet
     'Собственици': ['Собственники', 'Owners'], 'Частни собственици от Огледко Owner. Влиза в тарифа ви, без такса за заявка. Телефонът на собственика се вижда, след като приеме ваше предложение.': ['Частные собственники из Огледко Owner. Входит в ваш тариф, без платы за заявку. Телефон собственника виден после того, как он примет ваше предложение.', 'Private owners from Ogledko Owner. Included in your plan, no fee per request. You see the owner\'s phone once they accept your offer.'],
     'Всички': ['Все', 'All'], 'Викат брокер': ['Зовут брокера', 'Calling an agent'], 'Има ваш купувач': ['Есть ваш покупатель', 'You have a buyer'], '60+ дни': ['60+ дней', '60+ days'], 'Вика брокер': ['Зовёт брокера', 'Wants an agent'],
