@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="/assets/build.css?v=15">
 <meta name="theme-color" content="#c8102e">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+<script src="/assets/og-theme.js?v=1"></script>
 <script src="/assets/i18n.js?v=55"></script>
 <script src="/assets/i18n-build.js?v=12"></script>
 <script src="/assets/promo.js?v=1"></script>
@@ -35,7 +36,7 @@
 <div id="shell" style="display:none"><div class="nv">
  <div id="demo"></div>
  <header class="nvh"><a class="logo" href="/app/" id="logo"><i><svg width="20" height="20" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/></svg></i>Огледко <em class="k">Pro</em></a>
-  <b style="font-size:16px">Новострой</b><div class="sp"></div><span id="langs"></span><a class="btn s sm" href="/app/" id="back">Към кабинета</a></header>
+  <b style="font-size:16px">Новострой</b><div class="sp"></div><span id="langs" style="display:inline-flex;gap:8px;align-items:center"></span><a class="btn s sm" href="/app/" id="back">Към кабинета</a></header>
  <section id="view"></section>
 </div></div>
 <dialog class="bd" id="dlg"></dialog>
@@ -218,7 +219,7 @@ setInterval(async()=>{let gone=false;document.querySelectorAll('[data-exp]').for
 
 (async()=>{try{
  if(DEMO){$('logo').href='/app/?demo';$('back').href='/app/?demo'}
- $('langs').innerHTML=window.OG_LANGSEL?OG_LANGSEL({names:false}):'';
+ $('langs').innerHTML=(window.OG_THEMESEL?OG_THEMESEL():'')+(window.OG_LANGSEL?OG_LANGSEL({names:false}):'');
  const me=await API.me();
  if(!me){try{localStorage.setItem('og-next',location.pathname+location.search)}catch(_){}location.replace('/login/');return}
  if(me.kind!=='broker'){$('msgH').textContent=T('Новострой е за брокери');$('msgP').textContent=T('Влезте с профила си в Огледко Pro, за да видите проектите на строителите.');$('msgA').textContent=T('Към моя кабинет');$('msgA').href=me.kind==='developer'?'/build/app/':me.kind==='owner'?'/owner/app/':'/login/';show('msg');return}

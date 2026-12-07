@@ -25,6 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
+<script src="/assets/og-theme.js?v=1"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 *{box-sizing:border-box;min-width:0}
@@ -428,7 +429,7 @@ const total=p=>p.deal==='Продажба'&&p.price?p.price*1.025+Math.max(600,p
 const ttl=p=>(p.type==='Апартамент'&&p.rooms?t('rooms')(p.rooms):lg==='bg'?p.type:(TYPE[lg][p.type]||p.type))+(p.district?', '+p.district:'');
 const priceTxt=p=>p.price!=null?eur(p.price)+(p.deal==='Наем'?t('per'):''):t('onreq');
 
-function hdr(){const L=lg==='bg'?'':lg+'/';return `<div class="hd"><a class="logo" href="${LANG_URL[lg]}" data-home><img src="/assets/icons/icon.svg" alt="">Огледко</a><nav><a href="/novo/${lg==='bg'?'':'?lang='+lg}">${esc(t('nb'))}</a><a href="${LANG_URL[lg]}#kak" data-how>${esc(t('how'))}</a></nav><div class="sp"></div><button class="hfav" data-favs aria-label="${esc(t('fav'))}">${HEART}<span>${esc(t('fav'))}</span>${FAV.length?`<b>${FAV.length}</b>`:''}</button><a class="br" href="/owner/${lg==='bg'?'':'?lang='+lg}">${esc(t('own'))}</a><a class="pro" href="/pro/${L}"><span>${esc(t('pro'))}</span><em>Pro</em></a>${OGFLAGS.html(lg,LANG_URL)}</div>`}
+function hdr(){const L=lg==='bg'?'':lg+'/';return `<div class="hd"><a class="logo" href="${LANG_URL[lg]}" data-home><img src="/assets/icons/icon.svg" alt="">Огледко</a><nav><a href="/novo/${lg==='bg'?'':'?lang='+lg}">${esc(t('nb'))}</a><a href="${LANG_URL[lg]}#kak" data-how>${esc(t('how'))}</a></nav><div class="sp"></div><button class="hfav" data-favs aria-label="${esc(t('fav'))}">${HEART}<span>${esc(t('fav'))}</span>${FAV.length?`<b>${FAV.length}</b>`:''}</button><a class="br" href="/owner/${lg==='bg'?'':'?lang='+lg}">${esc(t('own'))}</a><a class="pro" href="/pro/${L}"><span>${esc(t('pro'))}</span><em>Pro</em></a>${window.OG_THEMESEL?OG_THEMESEL():''}${OGFLAGS.html(lg,LANG_URL)}</div>`}
 OGFLAGS.onpick=(l,href)=>{S.ai=null;save();location.href=LANG_URL[l]+(qs.has('demo')?'?demo':'')};
 
 

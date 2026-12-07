@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="/assets/novo-pub.css?v=3">
 <meta name="theme-color" content="#c8102e">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+<script src="/assets/og-theme.js?v=1"></script>
 <script src="/assets/i18n.js?v=55"></script>
 <script src="/assets/i18n-build.js?v=12"></script>
 <script src="/assets/og-icons.js"></script>
@@ -57,7 +58,7 @@
 </style>
 <body>
 <div id="bn"></div>
-<header class="nhd"><a class="logo" id="home" href="/"><img src="/assets/icons/icon.svg" alt="">Огледко</a><span class="my-hd" id="hdl"></span><div class="sp"></div><span id="langs"></span></header>
+<header class="nhd"><a class="logo" id="home" href="/"><img src="/assets/icons/icon.svg" alt="">Огледко</a><span class="my-hd" id="hdl"></span><div class="sp"></div><span id="langs" style="display:inline-flex;gap:8px;align-items:center"></span></header>
 <main class="nw" id="view"><div class="s" style="padding:40px 0">Зареждане…</div></main>
 <div id="toast" hidden></div>
 <script src="/assets/supabase.js"></script>
@@ -179,7 +180,7 @@ document.addEventListener('click',async e=>{const t=e.target;
 document.addEventListener('submit',async e=>{if(e.target.id!=='msgf')return;e.preventDefault();if(sending)return;const f=e.target;const b=f.elements.b.value.trim();if(!b)return;
  sending=true;f.querySelector('button').disabled=true;try{const m=await send(b);C.msgs=[...(C.msgs||[]),m];const y=scrollY;render();scrollTo(0,y);$('chat').scrollTop=1e6;toast('Съобщението е изпратено')}
  catch(err){console.error(err);toast(/много/i.test(err.message||'')?'Твърде много съобщения за днес.':'Не успяхме да изпратим. Опитайте отново.');f.querySelector('button').disabled=false}sending=false});
-(async()=>{$('langs').innerHTML=window.OG_LANGSEL?OG_LANGSEL({names:false}):'';
+(async()=>{$('langs').innerHTML=(window.OG_THEMESEL?OG_THEMESEL():'')+(window.OG_LANGSEL?OG_LANGSEL({names:false}):'');
  try{C=await load()}catch(err){console.error(err);C=null}
  if(!C||!C.deal){notFound();return}render();OGF.bind(()=>C.updates||[])})();
 </script>

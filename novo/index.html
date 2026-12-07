@@ -15,12 +15,13 @@
 <link rel="stylesheet" href="/assets/novo-pub.css?v=2">
 <meta name="theme-color" content="#c8102e">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+<script src="/assets/og-theme.js?v=1"></script>
 <script src="/assets/i18n.js?v=55"></script>
 <script src="/assets/i18n-build.js?v=8"></script>
 <script src="/assets/og-icons.js"></script>
 <body>
 <div id="bn"></div>
-<header class="nhd"><a class="logo" id="home" href="/"><img src="/assets/icons/icon.svg" alt="">Огледко</a><nav><a href="/novo/" id="navnb" class="on">Новостройки</a></nav><div class="sp"></div><span id="langs"></span></header>
+<header class="nhd"><a class="logo" id="home" href="/"><img src="/assets/icons/icon.svg" alt="">Огледко</a><nav><a href="/novo/" id="navnb" class="on">Новостройки</a></nav><div class="sp"></div><span id="langs" style="display:inline-flex;gap:8px;align-items:center"></span></header>
 <main class="nw">
  <section class="nhero"><h1>Новостройки направо от строителя</h1><p>Свободни апартаменти с актуални цени, етапи на строежа и разсрочване. Питайте на вашия език.</p></section>
  <div class="nfil" id="fil"></div>
@@ -47,7 +48,7 @@ function render(){
  :`<div class="card s">${esc(T('Засега няма публикувани проекти.'))}</div>`}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c){city=c.dataset.c;render()}});
 (async()=>{document.title=T('Новостройки в България · Огледко');$('navnb').textContent=T('Новостройки');
- $('langs').innerHTML=window.OG_LANGSEL?OG_LANGSEL({names:false}):'';
+ $('langs').innerHTML=(window.OG_THEMESEL?OG_THEMESEL():'')+(window.OG_LANGSEL?OG_LANGSEL({names:false}):'');
  for(const el of document.querySelectorAll('.nhero h1,.nhero p'))el.textContent=T(el.textContent);
  if(DEMO)$('bn').innerHTML=`<div class="nbanner">${esc(T('Демо: примерен проект.'))}</div>`;
  try{L=await API.list()||[]}catch(err){console.error(err);L=[]}render()})();
