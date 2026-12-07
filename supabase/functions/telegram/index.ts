@@ -127,12 +127,36 @@ const PTITLE: Record<string, string> = { new_client: "Нов клиент", book
 // По подразбиране на телефона не идват „шумните“ събития.
 const PUSH_OFF: Record<string, boolean> = { views: true, match: true, digest: true };
 const pushWants = (s: any, kind: string) => !s ? !PUSH_OFF[kind] : s.push_on !== false && (!kind || (s.notify_push?.[kind] ?? !PUSH_OFF[kind]));
+// ---- Писма през Brevo API (секрет BREVO_API_KEY). Без ключа имейлът просто не се праща. ----
+const BREVO = () => Deno.env.get("BREVO_API_KEY") ?? "";
+const escH = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
+async function sendMail(to: string, subject: string, text: string, url = "") {
+  if (!BREVO() || !to) return false;
+  const link = url ? (url.startsWith("http") ? url : "https://ogledko.app" + url) : "";
+  const html = `<div style="font-family:Arial,sans-serif;background:#f7f1e6;padding:24px"><div style="max-width:520px;margin:0 auto;background:#fff;border-radius:14px;overflow:hidden;border:1px solid #efe6d6">
+<div style="background:#c8102e;color:#fff;padding:14px 20px;font-weight:700;font-size:16px">Огледко</div>
+<div style="padding:20px;font-size:15px;line-height:1.5;color:#1d1a16">${escH(text).replace(/\n/g, "<br>")}</div>
+${link ? `<div style="padding:0 20px 22px"><a href="${escH(link)}" style="display:inline-block;background:#c8102e;color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:10px">Отвори Огледко</a></div>` : ""}
+<div style="padding:12px 20px;border-top:1px solid #efe6d6;font-size:12px;color:#6b6458">Настройките на известията са в профила, раздел „Известия“.</div></div></div>`;
+  const r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": BREVO(), "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({ sender: { name: "Огледко", email: "noreply@ogledko.app" }, to: [{ email: to }], subject, htmlContent: html, textContent: text + (link ? "\n\n" + link : "") }) });
+  if (!r.ok) console.error("brevo", r.status, await r.text().catch(() => ""));
+  return r.ok;
+}
+const emailOf = async (uid: string) => ((await db.auth.admin.getUserById(uid)).data?.user?.email ?? "");
+// Имейл: по подразбиране само входът от ново устройство; останалото брокерът включва сам.
+const mailWants = (s: any, kind: string) => kind === "login" ? s?.email_on !== false : !!(s?.email_on !== false && s?.notify_email?.[kind]);
 async function notify(owner: string, text: string, kind = "", url = "") {
   const s: any = (await db.from("secretary_settings").select("*").eq("owner_id", owner).maybeSingle()).data;
   // Вход от ново устройство е за сигурност: идва винаги, без избор по събития и без тихи часове.
   const sec = kind === "login";
   const tg = !!(s?.notify_chat_id && s.notify_on && (sec || !(kind && s.notify_kinds && s.notify_kinds[kind] === false)));
   const ph = sec ? s?.push_on !== false : pushWants(s, kind);
+  // Писмото не буди никого, затова идва и в тихите часове.
+  if (BREVO() && mailWants(s, kind)) {
+    const pk = (await db.from("profiles").select("kind").eq("id", owner).maybeSingle()).data as any;
+    await sendMail(await emailOf(owner), (PTITLE[kind] ?? "Известие") + " · Огледко", text, url || cabOf(pk?.kind)).catch((e) => console.error("mail", e));
+  }
   if (!tg && !ph) return;
   // Quiet hours: keep it for later. A client who opened a link is not worth waking up for at all.
   if (!sec && isQuiet(s)) { if (kind !== "views") await db.from("notify_queue").insert({ owner_id: owner, text }); return; }
@@ -1041,6 +1065,12 @@ async function brokerSend(req: Request) {
         : `Собственикът отказа предложението ви за „${ptitleBg(p)}“.`, "offers");
     }
     return json({ ok: true });
+  }
+  if (b.action === "mail_state") return json({ ready: !!BREVO(), email: u.user.email ?? "" });
+  if (b.action === "mail_test") {
+    if (!BREVO()) return json({ ok: false, ready: false });
+    const ok = await sendMail(u.user.email ?? "", "Пробно писмо · Огледко", String(b.text ?? "Пробно писмо: така ще изглеждат известията на имейл.").slice(0, 300), "");
+    return json({ ok, ready: true });
   }
   if (b.action === "push_test") {
     const k = (await db.from("profiles").select("kind").eq("id", u.user.id).maybeSingle()).data as any;

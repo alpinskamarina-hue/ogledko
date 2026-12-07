@@ -79,8 +79,12 @@
     'Излизате навсякъде: на телефона, компютъра и в инсталираните приложения. После влизате отново с имейл и парола или с линк.': ['Выход везде: на телефоне, компьютере и в установленных приложениях. Потом войдёте снова по email и паролю или по ссылке.', 'You will be signed out everywhere: phone, computer and installed apps. Then sign in again with email and password or a link.'],
     'Да изляза ли от всички устройства?': ['Выйти на всех устройствах?', 'Sign out on all devices?'], 'Да, излез навсякъде': ['Да, выйти везде', 'Yes, sign out everywhere'], 'Отказ': ['Отмена', 'Cancel'],
     'Устройства и входове': ['Устройства и входы', 'Devices and sign-ins'],
-    'Тук са телефоните и компютрите, от които сте влизали. При вход от ново устройство ви известяваме в Telegram и на телефона.': ['Здесь телефоны и компьютеры, с которых вы входили. При входе с нового устройства сообщим в Telegram и на телефон.', 'These are the phones and computers you signed in from. When a new device signs in, we notify you in Telegram and on your phone.'],
+    'Тук са телефоните и компютрите, от които сте влизали. При вход от ново устройство ви известяваме в Telegram, на телефона и по имейл.': ['Здесь телефоны и компьютеры, с которых вы входили. При входе с нового устройства сообщим в Telegram, на телефон и на почту.', 'These are the phones and computers you signed in from. When a new device signs in, we notify you in Telegram, on your phone and by email.'],
     'Не познавате устройство? Излезте от всички устройства и сменете паролата.': ['Не узнаёте устройство? Выйдите на всех устройствах и смените пароль.', 'Don\'t recognise a device? Sign out on all devices and change your password.'],
+    'Вход от ново устройство': ['Вход с нового устройства', 'Sign-in from a new device'], 'винаги, за сигурност': ['всегда, для безопасности', 'always, for security'],
+    'Пробно писмо': ['Тестовое письмо', 'Test email'], 'Пробно писмо: така ще изглеждат известията на имейл.': ['Тестовое письмо: так будут выглядеть уведомления на почту.', 'Test email: this is how email notifications will look.'],
+    'Писмото е изпратено. Проверете пощата.': ['Письмо отправлено. Проверьте почту.', 'Email sent. Check your inbox.'], 'Писмото не тръгна. Опитайте по-късно.': ['Письмо не ушло. Попробуйте позже.', 'The email was not sent. Try again later.'],
+    'В демото писма не се изпращат.': ['В демо письма не отправляются.', 'Emails are not sent in the demo.'],
     'Забрави': ['Забыть', 'Forget'], 'Още няма записани входове.': ['Пока нет записанных входов.', 'No sign-ins recorded yet.'],
     'Журнал на действията': ['Журнал действий', 'Activity log'],
     'Кой кога какво е променил: етапи на клиенти, цени, сделки и огледи. Вижда го собственикът и мениджърите.': ['Кто, когда и что изменил: этапы клиентов, цены, сделки и показы. Видят владелец и менеджеры.', 'Who changed what and when: client stages, prices, deals and viewings. Visible to the owner and managers.'],
@@ -176,8 +180,9 @@
     st.mine = null;
     if (CAN()) { try { const reg = await navigator.serviceWorker.getRegistration('/'); const sub = reg && await reg.pushManager.getSubscription(); st.mine = sub ? sub.endpoint : null; } catch (_) {} }
     st.perm = CAN() ? Notification.permission : 'na';
+    try { st.mail = await fnCall({ action: 'mail_state' }); } catch (_) { st.mail = { ready: false }; }
   }
-  function demoSet() { st.set = { notify_on: true, notify_chat_id: 1, notify_kinds: {}, notify_push: {}, digest_hour: 8, quiet_from: 22, quiet_to: 8 }; st.subs = [{ id: 'd1', endpoint: 'x', app: APP, ua: 'iPhone Safari', created_at: new Date().toISOString(), last_ok_at: new Date().toISOString() }]; st.mine = null; }
+  function demoSet() { st.set = { notify_on: true, notify_chat_id: 1, notify_kinds: {}, notify_push: {}, digest_hour: 8, quiet_from: 22, quiet_to: 8 }; st.subs = [{ id: 'd1', endpoint: 'x', app: APP, ua: 'iPhone Safari', created_at: new Date().toISOString(), last_ok_at: new Date().toISOString() }]; st.mine = null; st.mail = { ready: true, email: 'demo@ogledko.bg' }; }
   function draw() {
     const el = document.getElementById('ogn'); if (!el) return;
     const o = st.o, s = st.set || {}, kinds = o.kinds || KINDS[APP];
@@ -193,26 +198,31 @@
       ? `<div class="ogn-ch ${s.notify_on ? 'on' : ''}"><span class="ogn-ci t">${SV.tg}</span><div class="tx"><b>Telegram</b><div class="s">${T('свързан')} · <button type="button" class="ogn-x" style="padding:0" data-ogn-tgoff>${T('Откачи')}</button></div></div><button type="button" class="ogn-sw ${s.notify_on ? 'on' : ''}" data-ogn-tg aria-pressed="${!!s.notify_on}" aria-label="Telegram"></button></div>`
       : `<div class="ogn-ch"><span class="ogn-ci t">${SV.tg}</span><div class="tx"><b>Telegram</b><div class="s">${T('Отворете връзката от телефона и натиснете „Старт“ в бота.')}</div>
         <div class="acts">${nl ? `<a class="${o.btn}" href="${esc(nl)}" target="_blank" rel="noopener">${T('Свържи Telegram')}</a>` : ''}<button type="button" class="${o.sec}" data-ogn-reload>${T('Свързах го')}</button></div></div></div>`;
-    const mail = `<div class="ogn-ch"><span class="ogn-ci e">${SV.mail}</span><div class="tx"><b>${T('Имейл')}</b><div class="s">${T('Известия по имейл')}</div></div><span class="ogn-chip n">${T('скоро')}</span></div>`;
+    const MR = st.mail && st.mail.ready, mon = MR && s.email_on !== false;
+    const mail = MR
+      ? `<div class="ogn-ch ${mon ? 'on' : ''}"><span class="ogn-ci e">${SV.mail}</span><div class="tx"><b>${T('Имейл')}</b><div class="s" style="word-break:break-all">${esc(st.mail.email || '')}</div></div><button type="button" class="ogn-sw ${mon ? 'on' : ''}" data-ogn-mail aria-pressed="${!!mon}" aria-label="${T('Имейл')}"></button></div>`
+      : `<div class="ogn-ch"><span class="ogn-ci e">${SV.mail}</span><div class="tx"><b>${T('Имейл')}</b><div class="s">${T('Известия по имейл')}</div></div><span class="ogn-chip n">${T('скоро')}</span></div>`;
+    const ev = k => !!(s.notify_email && s.notify_email[k]);
     const pv = k => s.notify_push && k in s.notify_push ? !!s.notify_push[k] : !PUSH_OFF[k];
     const tv = k => !(s.notify_kinds && s.notify_kinds[k] === false);
     const rows = kinds.map(([k, l, sub]) => `<tr><td>${T(l)}${sub ? `<small>${T(sub)}</small>` : ''}</td>
       <td><button type="button" class="ogn-ck ${pv(k) ? 'on' : ''}" data-ogn-k="p:${k}" aria-pressed="${pv(k)}" aria-label="${T('Телефон')}"></button></td>
-      <td><button type="button" class="ogn-ck ${tv(k) ? 'on' : ''}" data-ogn-k="t:${k}" aria-pressed="${tv(k)}" aria-label="Telegram" ${s.notify_chat_id ? '' : 'disabled'}></button></td></tr>`).join('')
+      <td><button type="button" class="ogn-ck ${tv(k) ? 'on' : ''}" data-ogn-k="t:${k}" aria-pressed="${tv(k)}" aria-label="Telegram" ${s.notify_chat_id ? '' : 'disabled'}></button></td>${MR ? `<td><button type="button" class="ogn-ck ${ev(k) ? 'on' : ''}" data-ogn-k="e:${k}" aria-pressed="${ev(k)}" aria-label="${T('Имейл')}" ${mon ? '' : 'disabled'}></button></td>` : ''}</tr>`).join('')
       + (o.digest ? `<tr><td>${T('Сутрешна сводка в')} ${hsel('digest', s.digest_hour ?? 8)}<small>${T('само в Telegram')}</small></td><td class="ogn-na">—</td>
-      <td><button type="button" class="ogn-ck ${tv('digest') ? 'on' : ''}" data-ogn-k="t:digest" aria-pressed="${tv('digest')}" aria-label="Telegram" ${s.notify_chat_id ? '' : 'disabled'}></button></td></tr>` : '');
+      <td><button type="button" class="ogn-ck ${tv('digest') ? 'on' : ''}" data-ogn-k="t:digest" aria-pressed="${tv('digest')}" aria-label="Telegram" ${s.notify_chat_id ? '' : 'disabled'}></button></td>${MR ? '<td class="ogn-na">—</td>' : ''}</tr>` : '')
+      + (MR ? `<tr><td>${T('Вход от ново устройство')}<small>${T('винаги, за сигурност')}</small></td><td class="ogn-na">✓</td><td class="ogn-na">✓</td><td><button type="button" class="ogn-ck ${mon ? 'on' : ''}" disabled aria-pressed="${!!mon}" aria-label="${T('Имейл')}"></button></td></tr>` : '');
     const q = s.quiet_from != null && s.quiet_to != null;
     const devs = (st.subs || []).map(x => `<div class="ogn-dev"><span class="di">${mobile(x.ua) ? SV.phone : SV.lap}</span><div class="tx"><b>${esc(devName(x.ua))}</b> <span class="s">· ${x.app === 'owner' ? 'Owner' : x.app === 'build' ? 'Build' : 'Pro'}</span>
       <div class="s">${x.endpoint === st.mine ? T('това устройство') + ' · ' : ''}${x.last_ok_at ? T('последно') + ' ' + when(x.last_ok_at) : when(x.created_at)}</div></div><button type="button" class="ogn-x" data-ogn-rm="${esc(x.id)}">${T('Махни')}</button></div>`).join('');
     el.innerHTML = `<h3 class="ogn-h">${T('Къде да идват')}</h3><div class="ogn-chs">${phone}${tg}${mail}</div>
       <h3 class="ogn-h">${T('За какво да ви известяваме')}</h3>
-      <div class="card" style="padding:6px 14px"><table class="ogn-mx"><tr><th>${T('Събитие')}</th><th>${T('Телефон')}</th><th>Telegram</th></tr>${rows}</table></div>
+      <div class="card" style="padding:6px 14px"><table class="ogn-mx"><tr><th>${T('Събитие')}</th><th>${T('Телефон')}</th><th>Telegram</th>${MR ? `<th>${T('Имейл')}</th>` : ''}</tr>${rows}</table></div>
       <h3 class="ogn-h">${T('Тихи часове')}</h3>
       <div class="card"><div class="ogn-row"><span>${q ? `${T('от')} ${hsel('qf', s.quiet_from)} ${T('до')} ${hsel('qt', s.quiet_to)}` : T('Тихи часове')}</span><button type="button" class="ogn-sw ${q ? 'on' : ''}" data-ogn-q aria-pressed="${q}" aria-label="${T('Тихи часове')}"></button></div>
       <div class="s" style="margin-top:8px;font-size:12.5px;color:var(--mute)">${T('Каквото дойде в тихите часове, ще пристигне наведнъж след тях. За отворени връзки не ви будим изобщо.')}</div></div>
       <h3 class="ogn-h">${T('Устройства с известия')}</h3>
       <div class="card">${devs || `<div class="s" style="color:var(--mute)">${T('Още няма. Натиснете „Включи“ на телефона, на който искате известия.')}</div>`}
-      <div style="margin-top:10px"><button type="button" class="${o.sec}" data-ogn-test>${T('Изпрати пробно')}</button></div><div class="ogn-msg" id="ogn-msg"></div></div>`;
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="${o.sec}" data-ogn-test>${T('Изпрати пробно')}</button>${MR ? `<button type="button" class="${o.sec}" data-ogn-mtest>${T('Пробно писмо')}</button>` : ''}</div><div class="ogn-msg" id="ogn-msg"></div></div>`;
   }
   function say(t, err) { const m = document.getElementById('ogn-msg'); if (m) { m.className = 'ogn-msg' + (err ? ' err' : ''); m.textContent = T(t); } else if (window.toast) toast(T(t)); }
   async function save(upd) {
@@ -257,11 +267,20 @@
       if (t.closest('[data-ogn-inst]')) { window.OGINSTALL && OGINSTALL.show(true); return; }
       if ((b = t.closest('[data-ogn-push]'))) { if (b.disabled) return; b.classList.contains('on') ? pushOff() : pushOn(); return; }
       if (t.closest('[data-ogn-tg]')) { save({ notify_on: !st.set.notify_on }); return; }
+      if (t.closest('[data-ogn-mail]')) { save({ email_on: st.set.email_on === false }); return; }
+      if ((b = t.closest('[data-ogn-mtest]'))) {
+        if (DEMO) { say('В демото писма не се изпращат.', true); return; }
+        b.disabled = true;
+        try { const j = await fnCall({ action: 'mail_test', text: T('Пробно писмо: така ще изглеждат известията на имейл.') }); say(j.ok ? 'Писмото е изпратено. Проверете пощата.' : 'Писмото не тръгна. Опитайте по-късно.', !j.ok); }
+        catch (err) { say(T('Грешка:') + ' ' + err.message, true); }
+        b.disabled = false; return;
+      }
       if (t.closest('[data-ogn-tgoff]')) { save({ notify_chat_id: null }); return; }
       if (t.closest('[data-ogn-reload]')) { if (!DEMO) await load(); draw(); return; }
       if ((b = t.closest('[data-ogn-k]'))) {
         if (b.disabled) return; const [c, k] = b.dataset.ognK.split(':');
         if (c === 'p') { const m = { ...(st.set.notify_push || {}) }; const cur = k in m ? !!m[k] : !PUSH_OFF[k]; m[k] = !cur; save({ notify_push: m }); }
+        else if (c === 'e') { const m = { ...(st.set.notify_email || {}) }; m[k] = !m[k]; save({ notify_email: m }); }
         else { const m = { ...(st.set.notify_kinds || {}) }; m[k] = m[k] === false; save({ notify_kinds: m }); }
         return;
       }
@@ -355,7 +374,7 @@
       : `<div class="ogn-row"><b style="word-break:break-all">${esc(u.email || '')}</b>${DEMO ? '' : `<button type="button" class="${o.sec}" data-ogs-mail>${T('Смени')}</button>`}</div>`}</div>
       <h3 class="ogn-h">${T('Парола')}</h3>${window.OGAUTH && !DEMO ? OGAUTH.pwCard(u, { btn: o.btn, sec: o.sec }) : ''}
       ${DEMO ? '' : `<h3 class="ogn-h">${T('Вход с код от приложение')}</h3><div class="card" id="ogs-mfa">${mfaHtml(o)}</div>`}
-      <h3 class="ogn-h">${T('Устройства и входове')}</h3><div class="card"><div style="font-size:13px;color:var(--mute);margin:0 0 10px">${T('Тук са телефоните и компютрите, от които сте влизали. При вход от ново устройство ви известяваме в Telegram и на телефона.')}</div>
+      <h3 class="ogn-h">${T('Устройства и входове')}</h3><div class="card"><div style="font-size:13px;color:var(--mute);margin:0 0 10px">${T('Тук са телефоните и компютрите, от които сте влизали. При вход от ново устройство ви известяваме в Telegram, на телефона и по имейл.')}</div>
       <div id="ogs-devs" style="margin:0 0 12px">${(setTimeout(logLoad, 0), '')}</div><div style="font-size:13px;color:var(--mute);margin:0 0 10px">${T('Не познавате устройство? Излезте от всички устройства и сменете паролата.')}</div>
       <div id="ogs-all"><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="${o.sec}" data-ogs-out>${T('Изход')}</button><button type="button" class="${o.sec} ogs-dg" data-ogs-all>${T('Изход от всички устройства')}</button></div></div></div></div>`;
   }
