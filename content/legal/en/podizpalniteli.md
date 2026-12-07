@@ -1,5 +1,5 @@
 ---
-title: Sub-processors (providers that process data)
+title: Sub-processors
 short: Sub-processors
 description: The providers through which Ogledko processes data, with country and safeguards.
 ---
