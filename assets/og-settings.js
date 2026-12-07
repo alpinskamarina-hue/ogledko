@@ -78,6 +78,14 @@
     'Изход': ['Выйти', 'Sign out'], 'Изход от всички устройства': ['Выйти на всех устройствах', 'Sign out on all devices'],
     'Излизате навсякъде: на телефона, компютъра и в инсталираните приложения. После влизате отново с имейл и парола или с линк.': ['Выход везде: на телефоне, компьютере и в установленных приложениях. Потом войдёте снова по email и паролю или по ссылке.', 'You will be signed out everywhere: phone, computer and installed apps. Then sign in again with email and password or a link.'],
     'Да изляза ли от всички устройства?': ['Выйти на всех устройствах?', 'Sign out on all devices?'], 'Да, излез навсякъде': ['Да, выйти везде', 'Yes, sign out everywhere'], 'Отказ': ['Отмена', 'Cancel'],
+    'Устройства и входове': ['Устройства и входы', 'Devices and sign-ins'],
+    'Тук са телефоните и компютрите, от които сте влизали. При вход от ново устройство ви известяваме в Telegram и на телефона.': ['Здесь телефоны и компьютеры, с которых вы входили. При входе с нового устройства сообщим в Telegram и на телефон.', 'These are the phones and computers you signed in from. When a new device signs in, we notify you in Telegram and on your phone.'],
+    'Не познавате устройство? Излезте от всички устройства и сменете паролата.': ['Не узнаёте устройство? Выйдите на всех устройствах и смените пароль.', 'Don\'t recognise a device? Sign out on all devices and change your password.'],
+    'Забрави': ['Забыть', 'Forget'], 'Още няма записани входове.': ['Пока нет записанных входов.', 'No sign-ins recorded yet.'],
+    'Журнал на действията': ['Журнал действий', 'Activity log'],
+    'Кой кога какво е променил: етапи на клиенти, цени, сделки и огледи. Вижда го собственикът и мениджърите.': ['Кто, когда и что изменил: этапы клиентов, цены, сделки и показы. Видят владелец и менеджеры.', 'Who changed what and when: client stages, prices, deals and viewings. Visible to the owner and managers.'],
+    'Кой кога какво е променил: резервации, цени и статуси на обектите, сделки и плащания.': ['Кто, когда и что изменил: брони, цены и статусы квартир, сделки и платежи.', 'Who changed what and when: reservations, unit prices and statuses, deals and payments.'],
+    'Журнал': ['Журнал', 'Activity'],
     'Ако сте влизали от чужд телефон или компютър, излезте навсякъде.': ['Если входили с чужого телефона или компьютера, выйдите везде.', 'If you signed in on someone else’s phone or computer, sign out everywhere.'],
   };
   if (window.OG_ADD) OG_ADD(D);
@@ -127,6 +135,8 @@
 .ogn-dev{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line,#efe6d6);font-size:13.5px}.ogn-dev:first-child{border-top:0}
 .ogn-dev .di{width:32px;height:32px;border-radius:9px;background:var(--bg,#f7f1e6);display:grid;place-items:center;flex:none}
 .ogn-dev .tx{flex:1;min-width:0}.ogn-dev .s{font-size:12px;color:var(--mute,#6b6458)}
+.oga-r{padding:10px 0;border-top:1px solid var(--line,#efe6d6);font-size:13.5px;line-height:1.4}.oga-r:first-child{border-top:0}.oga-r .s{font-size:12px;color:var(--mute,#6b6458);margin-top:2px}
+.oga-ch{display:inline-block;margin:4px 6px 0 0;padding:2px 8px;border-radius:8px;background:var(--bg,#f7f1e6);font-size:12.5px}
 .ogn-x{background:none;border:0;color:var(--brand-strong,#a30c25);font-weight:700;cursor:pointer;padding:4px}
 .ogn-chip{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--ok-soft,#e6f6ee);color:var(--ok,#007240)}
 .ogn-chip.n{background:var(--bg,#efe6d6);color:var(--mute,#6b6458)}
@@ -345,7 +355,8 @@
       : `<div class="ogn-row"><b style="word-break:break-all">${esc(u.email || '')}</b>${DEMO ? '' : `<button type="button" class="${o.sec}" data-ogs-mail>${T('Смени')}</button>`}</div>`}</div>
       <h3 class="ogn-h">${T('Парола')}</h3>${window.OGAUTH && !DEMO ? OGAUTH.pwCard(u, { btn: o.btn, sec: o.sec }) : ''}
       ${DEMO ? '' : `<h3 class="ogn-h">${T('Вход с код от приложение')}</h3><div class="card" id="ogs-mfa">${mfaHtml(o)}</div>`}
-      <h3 class="ogn-h">${T('Устройства')}</h3><div class="card"><div style="font-size:13px;color:var(--mute);margin:0 0 10px">${T('Ако сте влизали от чужд телефон или компютър, излезте навсякъде.')}</div>
+      <h3 class="ogn-h">${T('Устройства и входове')}</h3><div class="card"><div style="font-size:13px;color:var(--mute);margin:0 0 10px">${T('Тук са телефоните и компютрите, от които сте влизали. При вход от ново устройство ви известяваме в Telegram и на телефона.')}</div>
+      <div id="ogs-devs" style="margin:0 0 12px">${(setTimeout(logLoad, 0), '')}</div><div style="font-size:13px;color:var(--mute);margin:0 0 10px">${T('Не познавате устройство? Излезте от всички устройства и сменете паролата.')}</div>
       <div id="ogs-all"><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="${o.sec}" data-ogs-out>${T('Изход')}</button><button type="button" class="${o.sec} ogs-dg" data-ogs-all>${T('Изход от всички устройства')}</button></div></div></div></div>`;
   }
   document.addEventListener('click', async e => {
@@ -398,7 +409,8 @@
       const { data: { user } } = await sb.auth.getUser(); const uid = user.id;
       const zip = new JSZip(), out = { exported_at: new Date().toISOString(), email: user.email, app };
       for (const n of TABLES[app]) {
-        let r = await sb.from(n).select('*').eq(n === 'profiles' ? 'id' : 'owner_id', uid);
+        // Build: проектите, до които имате достъп — свои и на екипа, в който сте (RLS дава само позволеното от ролята).
+        let r = app === 'build' && n === 'dev_projects' ? await sb.from(n).select('*') : await sb.from(n).select('*').eq(n === 'profiles' ? 'id' : 'owner_id', uid);
         if (r.error && n === 'broker_offers') r = await sb.from(n).select('*').eq('broker_id', uid);
         if (!r.error) out[n] = r.data || [];
       }
@@ -470,5 +482,107 @@
     };
     document.body.appendChild(d);
   }
-  window.OGSET = { notify, security, data, pending, fontSize, KINDS, reset: () => { st.set = undefined; } };
+  // ---- Входове по устройства: записваме устройството веднъж на сесия; ново устройство → известие (054_activity_logins.sql) ----
+  const devKey = () => { let k = null; try { k = localStorage.getItem('og-dev'); if (!k) { k = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('og-dev', k); } } catch (_) { k = null; } return k; };
+  async function seen() {
+    if (DEMO || !window.sb) return;
+    try {
+      const { data: { session } } = await sb.auth.getSession(); if (!session) return;
+      const f = 'og-seen-' + session.user.id; if (sessionStorage.getItem(f)) return;
+      const k = devKey(); if (!k) return;
+      const { error } = await sb.rpc('login_seen', { p_dev: k, p_name: devName(ua), p_ua: ua.slice(0, 400), p_app: APP });
+      if (!error) sessionStorage.setItem(f, '1');
+    } catch (_) {}
+  }
+  setTimeout(seen, 1500);
+  const LG = { list: null };
+  async function logLoad() {
+    if (DEMO) LG.list = [{ id: 1, dev: devKey(), name: devName(ua), app: APP, ip: '85.130.12.x', last_at: new Date().toISOString() }, { id: 2, dev: 'x', name: 'iPhone · Safari', app: APP, ip: '85.130.12.x', last_at: new Date(Date.now() - 864e5 * 2).toISOString() }];
+    else { const r = await sb.from('login_devices').select('id,dev,name,app,ip,created_at,last_at').order('last_at', { ascending: false }).limit(30); LG.list = r.data || []; }
+    logDraw();
+  }
+  function logDraw() {
+    const c = document.getElementById('ogs-devs'); if (!c) return;
+    if (LG.list === null) { c.innerHTML = `<div style="color:var(--mute)">${T('Зареждане…')}</div>`; return; }
+    const me = devKey();
+    c.innerHTML = LG.list.map(x => `<div class="ogn-dev"><span class="di">${/iPhone|iPad|Android/.test(x.name || '') ? SV.phone : SV.lap}</span><div class="tx"><b>${esc(x.name || T('Устройство'))}</b> <span class="s">· ${x.app === 'owner' ? 'Owner' : x.app === 'build' ? 'Build' : 'Pro'}</span>
+      <div class="s">${x.dev === me ? `<b style="color:var(--ok,#16a34a)">${T('това устройство')}</b> · ` : ''}${T('последно')} ${when(x.last_at)}${x.ip ? ' · IP ' + esc(x.ip) : ''}</div></div>${x.dev === me ? '' : `<button type="button" class="ogn-x" data-ogs-forget="${x.id}">${T('Забрави')}</button>`}</div>`).join('')
+      || `<div class="s" style="color:var(--mute)">${T('Още няма записани входове.')}</div>`;
+  }
+  document.addEventListener('click', async e => {
+    const b = e.target.closest && e.target.closest('[data-ogs-forget]'); if (!b) return;
+    if (!DEMO) await sb.from('login_devices').delete().eq('id', +b.dataset.ogsForget);
+    LG.list = (LG.list || []).filter(x => String(x.id) !== b.dataset.ogsForget); logDraw();
+  });
+
+  // ---- Журнал на действията: агенция (Pro) и екип на строителя (Build) ----
+  const L3 = () => { const l = (window.OG_LANG || document.documentElement.lang || 'bg').slice(0, 2); return l === 'ru' ? 1 : l === 'en' ? 2 : 0; };
+  const W = (a) => a[L3()];
+  const ACTX = {
+    client: [['нов клиент', 'новый клиент', 'new client'], ['промяна по клиент', 'изменён клиент', 'client updated'], ['изтрит клиент', 'удалён клиент', 'client deleted']],
+    property: [['нов имот', 'новый объект', 'new property'], ['промяна по имот', 'изменён объект', 'property updated'], ['изтрит имот', 'удалён объект', 'property deleted']],
+    deal: [['нова сделка', 'новая сделка', 'new deal'], ['промяна по сделка', 'изменена сделка', 'deal updated'], ['изтрита сделка', 'удалена сделка', 'deal deleted']],
+    showing: [['нов оглед', 'новый показ', 'new viewing'], ['промяна по оглед', 'изменён показ', 'viewing updated'], ['изтрит оглед', 'удалён показ', 'viewing deleted']],
+    unit: [['нов обект', 'новая квартира', 'new unit'], ['промяна по обект', 'изменена квартира', 'unit updated'], ['изтрит обект', 'удалена квартира', 'unit deleted']],
+    reservation: [['нова резервация', 'новая бронь', 'new reservation'], ['промяна по резервация', 'изменена бронь', 'reservation updated'], ['изтрита резервация', 'удалена бронь', 'reservation deleted']],
+    dev_deal: [['нова сделка', 'новая сделка', 'new deal'], ['промяна по сделка', 'изменена сделка', 'deal updated'], ['изтрита сделка', 'удалена сделка', 'deal deleted']],
+    payment: [['ново плащане', 'новый платёж', 'new payment'], ['промяна по плащане', 'изменён платёж', 'payment updated'], ['изтрито плащане', 'удалён платёж', 'payment deleted']],
+  };
+  const FLD = {
+    stage: ['етап', 'этап', 'stage'], status: ['статус', 'статус', 'status'], price: ['цена', 'цена', 'price'], hot: ['горещ', 'горячий', 'hot'],
+    owner_id: ['отговорник', 'ответственный', 'assignee'], budget_max: ['бюджет до', 'бюджет до', 'budget up to'], contract_to: ['договор до', 'договор до', 'contract until'],
+    paid_at: ['комисионата е получена', 'комиссия получена', 'commission received'], starts_at: ['час', 'время', 'time'], outcome: ['резултат', 'результат', 'outcome'],
+    expires_at: ['валидна до', 'действует до', 'valid until'], deposit: ['депозит', 'депозит', 'deposit'], notary_on: ['нотариус', 'нотариус', 'notary'],
+    paid_on: ['платено на', 'оплачено', 'paid on'], paid_amount: ['платена сума', 'оплачено сумма', 'paid amount'], amount: ['сума', 'сумма', 'amount'],
+  };
+  const CODES = { free: 'Свободен', reserved: 'Резерв', contract: 'Договор', sold: 'Продаден', hidden: 'Скрит', active: 'Активна', expired: 'Изтекла', released: 'Освободена', converted: 'Сделка', prelim: 'Предварителен договор', notary: 'Нотариален акт', cancelled: 'Отказана', planned: 'Планиран', confirmed: 'Потвърден', done: 'Проведен' };
+  const AS = { o: null, rows: null, who: 'all', more: false };
+  function aVal(f, v) {
+    if (v === null || v === undefined || v === '') return '—';
+    if (f === 'owner_id') return esc(aWho(v));
+    if (typeof v === 'boolean') return W(v ? ['да', 'да', 'yes'] : ['не', 'нет', 'no']);
+    if (typeof v === 'number' || /^\d+(\.\d+)?$/.test(String(v))) return (+v).toLocaleString(LOCALE()) + (/price|amount|deposit|budget/.test(f) ? ' €' : '');
+    if (/^\d{4}-\d\d-\d\d/.test(String(v))) { const d = new Date(v); return String(v).length > 10 ? d.toLocaleString(LOCALE(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short', year: 'numeric' }); }
+    return esc(T(CODES[v] || v));
+  }
+  const LOCALE = () => ['bg-BG', 'ru-RU', 'en-GB'][L3()];
+  const aWho = id => { const o = AS.o || {}; if (!id) return W(['Секретар / система', 'Секретарь / система', 'Assistant / system']); if (id === o.me) return W(['Вие', 'Вы', 'You']); return (o.names || {})[id] || '—'; };
+  async function aLoad(more) {
+    const o = AS.o; if (!o) return;
+    if (DEMO) { AS.rows = aDemo(); AS.more = false; aDraw(); return; }
+    let q = sb.from('activity_log').select('*').eq('scope', o.scope).eq('scope_id', o.scopeId).order('created_at', { ascending: false }).limit(50);
+    if (AS.who !== 'all') q = AS.who === 'sys' ? q.is('actor', null) : q.eq('actor', AS.who);
+    if (more && AS.rows && AS.rows.length) q = q.lt('created_at', AS.rows[AS.rows.length - 1].created_at);
+    const r = await q; const rows = r.data || [];
+    AS.rows = more ? [...(AS.rows || []), ...rows] : rows; AS.more = rows.length === 50; aDraw();
+  }
+  function aDemo() {
+    const o = AS.o, ids = Object.keys(o.names || {}), n = Date.now(); let a = ids.find(x => x !== o.me); if (!a) { a = 'demo-2'; o.names[a] = 'Мария Колева'; }
+    return o.scope === 'dev'
+      ? [{ actor: a, entity: 'reservation', action: 'add', label: 'А-12 · Петър Георгиев', created_at: new Date(n - 9e5).toISOString() }, { actor: o.me, entity: 'unit', action: 'edit', label: 'Б-4', detail: { price: [118000, 112000] }, created_at: new Date(n - 72e5).toISOString() }, { actor: a, entity: 'dev_deal', action: 'edit', label: 'А-7 · Елена Иванова', detail: { stage: ['prelim', 'notary'] }, created_at: new Date(n - 864e5).toISOString() }]
+      : [{ actor: a, entity: 'client', action: 'edit', label: 'Мария Петрова', detail: { stage: ['Квалифициран', 'Оглед'] }, created_at: new Date(n - 6e5).toISOString() }, { actor: null, entity: 'client', action: 'add', label: 'Олег', created_at: new Date(n - 36e5).toISOString() }, { actor: o.me, entity: 'property', action: 'edit', label: 'VAR-104 · Двустаен Чайка', detail: { price: [145000, 139000] }, created_at: new Date(n - 864e5).toISOString() }];
+  }
+  function aDraw() {
+    const c = document.getElementById('oga-list'); if (!c) return;
+    if (AS.rows === null) { c.innerHTML = `<div style="color:var(--mute)">${T('Зареждане…')}</div>`; return; }
+    const ai = { add: 0, edit: 1, del: 2 };
+    c.innerHTML = AS.rows.map(x => {
+      const ph = ACTX[x.entity] ? W(ACTX[x.entity][ai[x.action]]) : x.entity;
+      const ch = Object.entries(x.detail || {}).map(([f, v]) => `<span class="oga-ch">${W(FLD[f] || [f, f, f])}: ${f === 'paid_at' && !v[0] ? aVal(f, v[1]) : aVal(f, v[0]) + ' → ' + aVal(f, v[1])}</span>`).join('');
+      const pj = x.project_id && AS.o.projects ? AS.o.projects[x.project_id] : '';
+      return `<div class="oga-r"><div class="oga-t"><b>${esc(aWho(x.actor))}</b> · ${esc(ph)}${x.label ? ` <span data-noi18n>„${esc(x.label)}“</span>` : ''}</div>${ch ? `<div>${ch}</div>` : ''}
+        <div class="s">${when(x.created_at)}${pj ? ' · ' + esc(pj) : ''}</div></div>`;
+    }).join('') || `<div class="s" style="color:var(--mute)">${W(['Още няма записи. Тук ще се вижда кой какво променя: етапи на клиенти, цени, сделки, огледи.', 'Пока нет записей. Здесь будет видно, кто что меняет: этапы клиентов, цены, сделки, показы.', 'Nothing yet. Here you will see who changes what: client stages, prices, deals, viewings.'])}</div>`;
+    c.innerHTML += AS.more ? `<div style="margin-top:10px"><button type="button" class="${AS.o.sec}" data-oga-more>${W(['Още', 'Ещё', 'More'])}</button></div>` : '';
+  }
+  function activity(o) {
+    addCss(); AS.o = Object.assign({ btn: 'pri', sec: 'sec', names: {} }, o || {}); AS.rows = null;
+    const opts = [['all', W(['Всички', 'Все', 'Everyone'])], ...Object.entries(AS.o.names).map(([k, v]) => [k, k === AS.o.me ? W(['Вие', 'Вы', 'You']) : v]), ['sys', W(['Секретар / система', 'Секретарь / система', 'Assistant / system'])]];
+    setTimeout(() => aLoad(), 0);
+    return `<div class="oga" id="oga"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px"><span class="s" style="color:var(--mute);font-size:13px">${W(['Кой', 'Кто', 'Who'])}</span>
+      <select data-oga-who style="width:auto;display:inline-block">${opts.map(([k, l]) => `<option value="${esc(k)}" ${AS.who === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div><div id="oga-list"><div style="color:var(--mute)">${T('Зареждане…')}</div></div></div>`;
+  }
+  document.addEventListener('change', e => { const s = e.target.closest && e.target.closest('[data-oga-who]'); if (!s) return; AS.who = s.value; AS.rows = null; aDraw(); aLoad(); });
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-oga-more]')) aLoad(true); });
+  window.OGSET = { notify, security, data, pending, fontSize, activity, KINDS, reset: () => { st.set = undefined; } };
 })();

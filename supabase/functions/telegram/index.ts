@@ -123,17 +123,19 @@ const cabOf = (kind?: string) => kind === "owner" ? OWNER_CAB : kind === "develo
 const DEEP: Record<string, string> = { new_client: "#cli", booking: "#cal", chat: "#sec", reminders: "#home", match: "#obj", views: "#obj" };
 const ODEEP: Record<string, string> = { chat: "#leads", booking: "#leads", offers: "#brokers", views: "#home" };
 const PTITLE: Record<string, string> = { new_client: "Нов клиент", booking: "Нов оглед", chat: "Клиентът пише", reminders: "Напомняне", match: "Подходящ имот",
-  views: "Отворена връзка", offers: "Предложение", b_res: "Нова резервация", b_lead: "Ново запитване", b_chat: "Купувач пише" };
+  views: "Отворена връзка", offers: "Предложение", b_res: "Нова резервация", b_lead: "Ново запитване", b_chat: "Купувач пише", login: "Нов вход" };
 // По подразбиране на телефона не идват „шумните“ събития.
 const PUSH_OFF: Record<string, boolean> = { views: true, match: true, digest: true };
 const pushWants = (s: any, kind: string) => !s ? !PUSH_OFF[kind] : s.push_on !== false && (!kind || (s.notify_push?.[kind] ?? !PUSH_OFF[kind]));
 async function notify(owner: string, text: string, kind = "", url = "") {
   const s: any = (await db.from("secretary_settings").select("*").eq("owner_id", owner).maybeSingle()).data;
-  const tg = !!(s?.notify_chat_id && s.notify_on && !(kind && s.notify_kinds && s.notify_kinds[kind] === false));
-  const ph = pushWants(s, kind);
+  // Вход от ново устройство е за сигурност: идва винаги, без избор по събития и без тихи часове.
+  const sec = kind === "login";
+  const tg = !!(s?.notify_chat_id && s.notify_on && (sec || !(kind && s.notify_kinds && s.notify_kinds[kind] === false)));
+  const ph = sec ? s?.push_on !== false : pushWants(s, kind);
   if (!tg && !ph) return;
   // Quiet hours: keep it for later. A client who opened a link is not worth waking up for at all.
-  if (isQuiet(s)) { if (kind !== "views") await db.from("notify_queue").insert({ owner_id: owner, text }); return; }
+  if (!sec && isQuiet(s)) { if (kind !== "views") await db.from("notify_queue").insert({ owner_id: owner, text }); return; }
   const k = (await db.from("profiles").select("kind").eq("id", owner).maybeSingle()).data as any;
   const cab = cabOf(k?.kind);
   if (tg) await send(s.notify_chat_id, text + "\n\n" + cab);

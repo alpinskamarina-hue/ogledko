@@ -335,7 +335,7 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 <script src="/assets/sb.js?v=4"></script>
 <script src="/assets/og-auth.js?v=2"></script>
 <script src="/assets/og-install.js?v=2"></script>
-<script src="/assets/og-settings.js?v=3"></script>
+<script src="/assets/og-settings.js?v=4"></script>
 <script src="/assets/gmap.js?v=1"></script>
 <script src="/assets/helper.js?v=9"></script>
 <script>
@@ -1439,7 +1439,8 @@ function agBox(){const a=AG.st;
   ${x.user_id!==user.id&&x.role!=='owner'&&(me==='owner'||(me==='manager'&&x.role==='agent'))?`<button class="sec sm" data-agrm="${x.user_id}">Махни</button>`:''}</div>`).join('')}
  ${(a.invited||[]).length?`<div class="s" style="margin:14px 0 2px">Чакат отговор · ${a.invited.length}</div>${a.invited.map(x=>`<div class="task agm"><span class="bav" style="width:34px;height:34px;font-size:12px;${x.photo?`background-image:url('${esc(bpub(x.photo))}')`:''}">${x.photo?'':esc(ini(x.name||'?'))}</span><div style="flex:1;min-width:0"><div class="ell"><b data-noi18n>${esc(x.name||'—')}</b>${x.handle?` <span class="s" data-noi18n>@${esc(x.handle)}</span>`:''}</div></div><span class="chip n">Поканен</span><button class="sec sm" data-invcancel="${x.user_id}">Отмени</button></div>`).join('')}`:''}
  <div class="s" style="margin-top:12px">Собственикът и мениджърите виждат и променят клиентите, огледите и сделките на всички. Агентите виждат имотите на агенцията и само своите клиенти.</div>
- ${me!=='owner'?`<p style="margin:12px 0 0"><button class="sec" data-agrm="${user.id}">Напусни агенцията</button></p>`:''}</div>`}
+ ${me!=='owner'?`<p style="margin:12px 0 0"><button class="sec" data-agrm="${user.id}">Напусни агенцията</button></p>`:''}</div>
+ ${['owner','manager'].includes(me)&&window.OGSET&&OGSET.activity?`<h3>Журнал на действията</h3><div class="card"><div class="s" style="margin:0 0 10px">Кой кога какво е променил: етапи на клиенти, цени, сделки и огледи. Вижда го собственикът и мениджърите.</div>${OGSET.activity({scope:'agency',scopeId:a.id,me:user.id,names:Object.fromEntries(a.members.map(x=>[x.user_id,x.name||x.email||'—'])),btn:'pri',sec:'sec'})}</div>`:''}`}
 async function agCall(fn,args,ok){const {data,error}=await sb.rpc(fn,args);if(error){toast('Грешка: '+error.message);return false}AG.st=data;if(ok)toast(ok);return true}
 document.addEventListener('click',async e=>{const t=e.target;let b;
  if(t.closest('[data-agjoin]')){const c=AG.prev&&AG.prev.code;if(!c)return;if(await agCall('join_agency',{p_code:c},'Вече сте в агенцията')){AG.prev=null;try{localStorage.removeItem('og-join')}catch(_){}P.list=null;render()}return}
@@ -2054,6 +2055,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-t]')
  if(p.kind==='owner'){location.replace('/owner/app/');return}
  if(p.kind==='developer'){location.replace('/build/app/');return}
  try{const nx=localStorage.getItem('og-next');if(nx&&/^\/app\/novo\//.test(nx)){localStorage.removeItem('og-next');location.replace(nx);return}}catch(_){}
- prof=p;window.OGSET&&OGSET.pending(p);await loadAg();const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h)||h==='deal'||h==='stat'||(h==='adm'&&p.is_admin))tab=h;show('shell');render();window.OGH&&OGH.mount();if(window.OG_DEMO_OPEN&&window.OGH)setTimeout(()=>OGH.open(),700)})();
+ prof=p;window.OGSET&&OGSET.pending(p);await loadAg();const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h)||h==='deal'||h==='stat'||(h==='adm'&&p.is_admin))tab=h;else if(['notify','safe','look'].includes(h)){tab='me';ME.t=h}show('shell');render();window.OGH&&OGH.mount();if(window.OG_DEMO_OPEN&&window.OGH)setTimeout(()=>OGH.open(),700)})();
 }
 </script>

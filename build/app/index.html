@@ -62,7 +62,7 @@
 <script src="/assets/sb.js?v=4"></script>
 <script src="/assets/og-auth.js?v=2"></script>
 <script src="/assets/og-install.js?v=2"></script>
-<script src="/assets/og-settings.js?v=3"></script>
+<script src="/assets/og-settings.js?v=4"></script>
 <script>if('serviceWorker' in navigator&&!/[?&]demo\b/.test(location.search))addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 <script>
 const $=id=>document.getElementById(id);
@@ -1189,7 +1189,8 @@ function renderTeam(){if(TEAM===null){TEAM=[];API.team().then(x=>{TEAM=x||[];if(
  <h3 class="hh">${esc(T('Кой какво може'))}</h3>
  <div class="card" style="padding:0;overflow:hidden"><div style="overflow-x:auto"><table class="tbl tmx"><tr><th></th><th>${esc(T('Собственик'))}</th>${ROLES.map(r=>`<th><span class="rtag r-${r[0]}">${esc(T(r[1]))}</span></th>`).join('')}</tr>
   ${TMX.map(r=>`<tr><td>${esc(T(r[0]))}</td>${r.slice(1).map(cell).join('')}</tr>`).join('')}</table></div>
-  <div class="s" style="padding:12px 18px;border-top:1px solid var(--line)">${IC('lock')} ${esc(T('Правата се проверяват в базата, не само на екрана: служител не може да промени цена, плащане или обект извън ролята си дори с пряк достъп.'))}</div></div>`}
+  <div class="s" style="padding:12px 18px;border-top:1px solid var(--line)">${IC('lock')} ${esc(T('Правата се проверяват в базата, не само на екрана: служител не може да промени цена, плащане или обект извън ролята си дори с пряк достъп.'))}</div></div>
+ ${window.OGSET&&OGSET.activity?`<h3 class="hh">${esc(T('Журнал на действията'))}</h3><div class="card"><div class="s" style="margin:0 0 10px">${esc(T('Кой кога какво е променил: резервации, цени и статуси на обектите, сделки и плащания.'))}</div>${OGSET.activity({scope:'dev',scopeId:user.id,me:user.id,names:Object.fromEntries([[user.id,prof.full_name||''],...TEAM.filter(x=>x.user_id).map(x=>[x.user_id,x.full_name||x.name])]),projects:Object.fromEntries(P.map(p=>[p.id,p.name])),btn:'btn p sm',sec:'btn s sm'})}</div>`:''}`}
 function teamDlg(x){const ed=!!x;x=x||{role:'manager',projects:null};const sel=new Set(x.projects||[]);const all=!x.projects||!x.projects.length;
  dlg(`<form><h3>${esc(T(ed?'Права на колегата':'Покани колега'))}</h3>${ed?`<p class="s" style="margin:-4px 0 14px">${esc(x.full_name||x.name)}${x.email?' · '+esc(x.email):''}</p>`:''}
   ${ed?'':`<div class="grid2"><label>${esc(T('Име и фамилия'))}<input name="name" required maxlength="120" placeholder="${esc(T('Мария Георгиева'))}"></label><label>${esc(T('Телефон или имейл'))} <small>(${esc(T('по желание'))})</small><input name="contact" maxlength="120" placeholder="+359 88 123 4567"></label></div>`}
@@ -1224,7 +1225,7 @@ async function teamClick(t){
 $('onbf').onsubmit=async e=>{e.preventDefault();$('o_save').disabled=true;
  try{prof=await API.saveProfile({id:user.id,full_name:$('o_name').value.trim(),company:$('o_company').value.trim(),phone:$('o_phone').value.trim()||null,city:$('o_city').value.trim()||null,lang:OG_LANG,kind:'developer'});await start()}
  catch(err){$('o_msg').className='msg err';$('o_msg').textContent=err.message}finally{$('o_save').disabled=false}};
-async function start(){await joinTeam();await loadProjects();await loadProject();try{TEAM=await API.team()}catch(_){TEAM=null}show('shell');render()}
+async function start(){await joinTeam();await loadProjects();await loadProject();try{TEAM=await API.team()}catch(_){TEAM=null}show('shell');render();{const h=location.hash.slice(1);if(['notify','safe','look','data'].includes(h)){PMT=h;history.replaceState(null,'',location.pathname);setTimeout(profileDlg,200)}}}
 (async()=>{try{const me=await API.me();if(!me){location.replace('/build/login/');return}user=me.user;
  if(!me.prof){show('onb');$('o_name').focus();let c=null;try{c=localStorage.getItem('og-team')}catch(_){}
   if(c)API.teamInfo(c).then(i=>{if(!i)return;$('o_team').innerHTML=`<div class="card tinv"><b>${esc(i.company||i.owner||'')}</b><span>${esc(T('Поканени сте в екипа като'))} «${esc(T(RN[i.role]||i.role))}»</span></div>`;if(!$('o_company').value)$('o_company').value=i.company||'';if(!$('o_name').value&&i.name)$('o_name').value=String(i.name).replace(/^(инж|арх)\.\s*/i,'')}).catch(()=>{});return}

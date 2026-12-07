@@ -55,7 +55,7 @@
 <script src="/assets/sb.js?v=4"></script>
 <script src="/assets/og-auth.js?v=2"></script>
 <script src="/assets/og-install.js?v=2"></script>
-<script src="/assets/og-settings.js?v=3"></script>
+<script src="/assets/og-settings.js?v=4"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 <script src="/assets/gmap.js?v=1"></script>
 <script>
@@ -451,7 +451,7 @@ async function buildClaim(){let c=null,dl='Наем';try{c=localStorage.getItem(
  wizOpen({deal:dl==='Продажба'?'Продажба':'Наем',type:k[0],rooms:k[1],area:x.area!=null?Number(x.area):null,floor:x.floor!=null?String(x.floor):null,city:x.city||prof.city||'Варна',district:x.district||null,address:x.address||null,
   features:['Ново строителство',...(x.sea_view?['Морска гледка']:[]),'Асансьор'],extra:[x.project,x.num?'ап. '+x.num:'',x.act16_on?'Акт 16: '+x.act16_on:''].filter(Boolean).join(', '),
   photos:[],rooms_by:{},owner_docs:{},open_brokers:true},1);toast('Данните за апартамента от строителя са попълнени');return true}
-async function start(){window.OGSET&&OGSET.pending(prof);await loadAll();show('shell');{const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h)||h==='me'){tab=h;if(h==='me')MT='notify'}}
+async function start(){window.OGSET&&OGSET.pending(prof);await loadAll();show('shell');{const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h)||h==='me'){tab=h;if(h==='me')MT='notify'}else if(['notify','safe','look','data'].includes(h)){tab='me';MT=h}}
  if(await buildClaim().catch(e=>{console.error(e);return false}))return;
  const go=sessionStorage.getItem('og-owner-go');sessionStorage.removeItem('og-owner-go');
  if(!D.props.length&&go)wizOpen(null,1,go==='broker'?'broker':null);else render()}
