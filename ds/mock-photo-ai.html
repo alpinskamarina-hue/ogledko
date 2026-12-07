@@ -1,0 +1,115 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Макет: ИИ-фотограф и мебель с фото</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<style>
+:root{color-scheme:light;--B:url(/ds/img/photo-ai-before.jpg);--A:url(/ds/img/photo-ai-after.jpg)}
+*{box-sizing:border-box}body{margin:0;background:#d9d2c5;font:15px/1.5 var(--font-text,Manrope,sans-serif);color:var(--ink-900)}
+.wrap{display:flex;flex-direction:column;gap:36px;align-items:center;padding:28px}
+.h0{font:700 24px var(--font-display,Unbounded);color:#2a241d;text-align:center;margin:6px 0 0}.h0 small{display:block;font:500 14.5px var(--font-text);color:#5b5145;margin-top:6px}
+.cap{font:700 14px var(--font-text);color:#3a332b;text-align:center;max-width:900px;margin-top:10px}.cap small{display:block;font-weight:500;color:#5b5145}
+.dk{width:1180px;background:var(--linen-100);border-radius:14px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.4);border:1px solid #b8ad9b}
+.bar{height:32px;background:#ece5d8;display:flex;align-items:center;gap:7px;padding:0 14px;border-bottom:1px solid #d6ccb9}.bar i{width:11px;height:11px;border-radius:50%;background:#d0c5b1}.bar span{margin-left:16px;background:#fff;border-radius:7px;font-size:12px;padding:2px 12px;color:#6b6155}
+.wz{display:grid;grid-template-columns:220px 1fr}
+.steps{border-right:1px solid var(--linen-300);padding:22px 18px;background:var(--linen-50);font-size:14px}
+.steps div{padding:7px 10px;border-radius:9px;color:var(--ink-500);font-weight:600}.steps .on{background:var(--red-100);color:var(--red-700)}.steps .ok{color:var(--ink-700)}
+.main{padding:24px 30px}
+h2{font:700 21px var(--font-display);margin:0 0 4px}.mute{color:var(--ink-500)}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:11px 18px;font-weight:800;font-size:14.5px;border:1.5px solid transparent;white-space:nowrap;font-family:inherit}
+.btn.p{background:var(--red-600);color:#fff}.btn.s{background:#fff;border-color:var(--linen-400);color:var(--ink-900)}.btn.g{background:none;color:var(--red-700);padding:11px 6px}.btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.tag{display:inline-flex;gap:4px;align-items:center;background:var(--red-600);color:#fff;font:700 10px var(--font-text);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 8px}
+.tag.ai{background:rgba(27,26,23,.78);color:#fff}.tag.ok{background:var(--green-50);color:var(--green-700)}.tag.w{background:var(--amber-50);color:var(--amber-700)}
+.shots{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.shot{border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--linen-300)}
+.shot .im{height:118px;background-size:cover;background-position:center;position:relative}
+.shot .im .tag{position:absolute;left:8px;top:8px}
+.shot .im .sp{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,253,248,.55);font-weight:800;font-size:12.5px;color:var(--ink-700)}
+.shot .t{padding:8px 10px;font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center}.shot .t a{color:var(--red-700);font-size:12px}
+.pro{display:flex;gap:14px;align-items:center;background:#fff;border:1.5px solid var(--red-200);border-radius:16px;padding:14px 16px;margin-top:16px}
+.pro .ic{width:44px;height:44px;flex:none;display:grid;place-items:center;background:var(--red-100);border-radius:12px;transform:rotate(45deg)}.pro .ic svg{transform:rotate(-45deg)}
+.pro b{display:block;font-size:15px}.pro span{font-size:13px;color:var(--ink-500)}
+.card{background:#fff;border:1px solid var(--linen-300);border-radius:16px;padding:16px 18px;margin-top:16px}
+.av{width:30px;height:30px;border-radius:50%;background:var(--red-600);color:#fff;font:700 12px var(--font-display);display:grid;place-items:center;flex:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--linen-400);background:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13.5px}
+.chip.on{border-color:var(--red-600);background:var(--red-50);color:var(--red-800)}
+.chip .x{width:16px;height:16px;border-radius:4px;border:1.5px solid currentColor;display:grid;place-items:center;font-size:11px;line-height:1}
+.chip.on .x{background:var(--red-600);border-color:var(--red-600);color:#fff}
+.chip small{font-weight:600;color:var(--ink-400);font-size:11.5px}
+.chip.add{border-style:dashed;color:var(--ink-500)}
+.grp{font:700 11px var(--font-text);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-400);margin-top:12px}
+/* modal */
+.ov{position:relative;background:rgba(27,26,23,.55);padding:34px 0;display:grid;place-items:center}
+.md{width:1020px;background:var(--linen-50);border-radius:18px;overflow:hidden;box-shadow:0 30px 60px -10px rgba(0,0,0,.5);display:grid;grid-template-columns:1fr 320px}
+.ba{position:relative;aspect-ratio:3/2;background:var(--A) center/cover}
+.ba .bf{position:absolute;inset:0;background:var(--B) center/cover;clip-path:inset(0 52% 0 0)}
+.ba .ln{position:absolute;top:0;bottom:0;left:48%;width:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.ba .kn{position:absolute;top:50%;left:48%;width:40px;height:40px;margin:-20px 0 0 -19px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.ba .l{position:absolute;top:12px;background:rgba(27,26,23,.75);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.side{padding:20px 20px 18px;display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;font-size:13.5px}.opt b{display:block;font-size:14px}.opt span{color:var(--ink-500);font-size:12.5px}
+.tg{width:34px;height:20px;border-radius:999px;background:var(--linen-400);position:relative;flex:none;margin-top:2px}.tg::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff}
+.tg.on{background:var(--red-600)}.tg.on::after{left:17px}
+.note{background:var(--amber-50);color:var(--amber-900);border-radius:12px;padding:10px 12px;font-size:12.5px}
+.vers{display:flex;gap:8px}.vers div{flex:1;height:52px;border-radius:9px;background-size:cover;background-position:center;border:2px solid transparent;position:relative}.vers .on{border-color:var(--red-600)}
+.vers div span{position:absolute;bottom:3px;left:4px;font-size:10px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000}
+/* phone */
+.col{display:flex;flex-direction:column;align-items:center}.row .col{width:420px}.ov{width:1180px;border-radius:14px}.side .btn{white-space:normal}
+.row{display:flex;gap:40px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.ph{width:370px;background:var(--linen-100);border-radius:38px;overflow:hidden;border:10px solid #1b1a17;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);height:640px;position:relative}
+.ph .top{padding:14px 18px 10px;border-bottom:1px solid var(--linen-300);font-weight:800;display:flex;gap:10px;align-items:center}
+.ph .bd{padding:14px 16px}
+.ph .hero{height:200px;border-radius:14px;background:var(--A) center/cover;position:relative}
+.ph .hero .tag{position:absolute;left:10px;bottom:10px}
+.ph .hero .tag+a{position:absolute;right:10px;bottom:10px;color:#fff;font-size:12px;font-weight:700;background:rgba(27,26,23,.6);padding:3px 9px;border-radius:999px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13.5px}.kv span{color:var(--ink-500)}
+</style>
+<div class="wrap">
+<div class="h0">ИИ-фотограф и мебель с фото — макет<small>Огледко Owner (мастер, шаг 3 «Фото») и Pro (форма объекта). Интерфейс на BG/RU/EN, здесь показан русский.</small></div>
+
+<div class="col"><div class="dk"><div class="bar"><i></i><i></i><i></i><span>ogledko.app/owner/app/ · Новое объявление</span></div>
+<div class="wz"><div class="steps"><div class="ok">1. Адрес</div><div class="ok">2. Параметры</div><div class="on">3. Фото</div><div>4. Описание</div><div>5. Цена</div><div>6. Документы</div><div>7. Как продаём</div></div>
+<div class="main"><h2>Фото по комнатам</h2><div class="mute">Минимум 5 фото. Первое фото — обложка.</div>
+<div class="pro"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c8102e" stroke-width="1.75" stroke-linejoin="round"><path d="M3.5 7.5h4L9 5h6l1.5 2.5h4V19h-17z"/><path d="M12 9.7l3.3 3.3-3.3 3.3-3.3-3.3z"/></svg></div><div style="flex:1"><b>Профессиональный фотограф</b><span>ИИ выровняет стены, сделает фото светлым и ровным, поставит голубое небо в окне и уберёт мелкие вещи. Оригиналы остаются, вы выбираете вариант.</span></div><button class="btn p">Улучшить все фото (6)</button></div>
+<div class="shots">
+ <div class="shot"><div class="im" style="background-image:var(--A)"><span class="tag ai">✦ Улучшено</span></div><div class="t">Гостиная <a>Сравнить</a></div></div>
+ <div class="shot"><div class="im" style="background-image:var(--B);filter:hue-rotate(-8deg) brightness(.9)"><span class="sp">Обрабатываю… 3 из 6</span></div><div class="t">Кухня</div></div>
+ <div class="shot"><div class="im" style="background-image:var(--B);background-position:20% 60%;filter:saturate(.8)"></div><div class="t">Спальня <a>Улучшить</a></div></div>
+ <div class="shot"><div class="im" style="background-image:var(--B);background-position:90% 50%"><span class="tag w">Темновато</span></div><div class="t">Ванная <a>Улучшить</a></div></div>
+</div>
+<div class="card"><div style="display:flex;gap:10px;align-items:center"><span class="av">Р</span><div style="flex:1"><b>Рада нашла на фото мебель и технику</b><div class="mute" style="font-size:13px">Снимите лишнее, добавьте то, что не попало в кадр. Это попадёт в объявление и в подбор клиентов.</div></div><span class="tag ok">Обставлена</span></div>
+<div class="grp">Гостиная</div><div class="chips"><span class="chip on"><i class="x">✓</i>Угловой диван</span><span class="chip on"><i class="x">✓</i>Телевизор</span><span class="chip on"><i class="x">✓</i>Кондиционер</span><span class="chip on"><i class="x">✓</i>Журнальный столик</span><span class="chip on"><i class="x">✓</i>Книжный шкаф</span><span class="chip"><i class="x"></i>Ковёр <small>не уверена</small></span></div>
+<div class="grp">Кухня</div><div class="chips"><span class="chip on"><i class="x">✓</i>Холодильник</span><span class="chip on"><i class="x">✓</i>Плита с духовкой</span><span class="chip on"><i class="x">✓</i>Вытяжка</span><span class="chip"><i class="x"></i>Посудомойка <small>не уверена</small></span></div>
+<div class="grp">Спальня и ванная</div><div class="chips"><span class="chip on"><i class="x">✓</i>Двуспальная кровать</span><span class="chip on"><i class="x">✓</i>Шкаф-купе</span><span class="chip on"><i class="x">✓</i>Стиральная машина</span><span class="chip on"><i class="x">✓</i>Бойлер</span><span class="chip add">+ Добавить своё</span></div>
+<div style="display:flex;gap:10px;margin-top:14px"><button class="btn p sm">Сохранить в объявление</button><button class="btn s sm">Найти ещё раз</button></div></div>
+</div></div></div>
+<div class="cap">1. Шаг «Фото» у собственника<small>Кнопка «Профессиональный фотограф» над фото, метка «✦ Улучшено» и «Сравнить». Ниже Рада по тем же фото предлагает список мебели и техники, человек снимает галочки и добавляет своё.</small></div></div>
+
+<div class="col"><div class="ov"><div class="md"><div class="ba"><div class="bf"></div><div class="ln"></div><div class="kn">⇆</div><span class="l" style="left:12px">Было</span><span class="l" style="right:12px">Стало</span></div>
+<div class="side"><b style="font:700 17px var(--font-display)">Гостиная</b>
+<div class="opt"><i class="tg on"></i><div><b>Свет и цвет</b><span>Светлее, ровный дневной свет, окно не пересвечено</span></div></div>
+<div class="opt"><i class="tg on"></i><div><b>Ровные стены</b><span>Вертикали и горизонт</span></div></div>
+<div class="opt"><i class="tg on"></i><div><b>Голубое небо в окне</b></div></div>
+<div class="opt"><i class="tg on"></i><div><b>Убрать мелкие вещи</b><span>Кружки, пульт, тапки, сушилка</span></div></div>
+<div class="note">ИИ не убирает трещины, пятна и сырость и не добавляет мебель. На фото в объявлении стоит метка «Улучшено».</div>
+<div class="vers"><div style="background-image:var(--B)"><span>Оригинал</span></div><div class="on" style="background-image:var(--A)"><span>Вариант 1</span></div><div style="background:var(--linen-200);display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--ink-500)">Ещё раз</div></div>
+<div style="display:flex;gap:8px;margin-top:auto"><button class="btn s sm" style="flex:1;justify-content:center">Оставить оригинал</button><button class="btn p sm" style="flex:1;justify-content:center">Взять улучшенное</button></div></div></div></div>
+<div class="cap">2. Сравнение «было / стало»<small>Ползунок, переключатели того, что править, 2–3 варианта и оригинал. Ничего не заменяется без нажатия «Взять улучшенное».</small></div></div>
+
+<div class="row">
+<div class="col"><div class="ph"><div class="top">‹ Объект · 2-комн., Чайка</div><div class="bd">
+<div style="font-weight:800;margin-bottom:8px">Фото · 6</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"><div style="height:84px;border-radius:10px;background:var(--A) center/cover;position:relative"><span class="tag ai" style="position:absolute;left:5px;top:5px;font-size:8.5px">✦</span></div><div style="height:84px;border-radius:10px;background:var(--B) 30% 50%/cover"></div><div style="height:84px;border-radius:10px;background:var(--B) 80% 50%/cover"></div></div>
+<button class="btn p sm" style="width:100%;justify-content:center;margin-top:10px">✦ Профессиональный фотограф</button>
+<div class="card" style="padding:12px 14px"><b style="font-size:14px">Мебель и техника</b><div class="mute" style="font-size:12px">Найдено на фото · 11</div>
+<div class="chips" style="gap:6px"><span class="chip on" style="font-size:12.5px;padding:5px 10px"><i class="x">✓</i>Диван</span><span class="chip on" style="font-size:12.5px;padding:5px 10px"><i class="x">✓</i>Кондиционер</span><span class="chip on" style="font-size:12.5px;padding:5px 10px"><i class="x">✓</i>Стиральная машина</span><span class="chip on" style="font-size:12.5px;padding:5px 10px"><i class="x">✓</i>Холодильник</span><span class="chip" style="font-size:12.5px;padding:5px 10px"><i class="x"></i>Посудомойка</span><span class="chip add" style="font-size:12.5px;padding:5px 10px">+ своё</span></div>
+<div style="margin-top:10px;font-size:13px"><span class="mute">Обзавеждане:</span> <b>Обзаведен</b> <span class="mute">(предложено ИИ)</span></div></div>
+</div></div><div class="cap">3. Pro у брокера, телефон<small>То же в форме объекта: одна кнопка, чипы мебели, поле «Обзавеждане» заполняется само.</small></div></div>
+<div class="col"><div class="ph"><div class="top">ogledko.app · объект</div><div class="bd">
+<div class="hero"><span class="tag ai">✦ Фото улучшено ИИ</span><a>Оригинал</a></div>
+<div style="font:700 18px var(--font-display);margin:12px 0 2px">2-комн., Чайка, Варна</div><div style="font-weight:800;color:var(--red-700);font-size:18px">€550 / мес</div>
+<div class="card" style="padding:12px 14px"><b style="font-size:14px">В квартире есть</b><div class="chips" style="gap:6px"><span class="chip" style="font-size:12.5px;padding:4px 10px">Кондиционер</span><span class="chip" style="font-size:12.5px;padding:4px 10px">Стиральная машина</span><span class="chip" style="font-size:12.5px;padding:4px 10px">Холодильник</span><span class="chip" style="font-size:12.5px;padding:4px 10px">Плита с духовкой</span><span class="chip" style="font-size:12.5px;padding:4px 10px">Двуспальная кровать</span><span class="chip" style="font-size:12.5px;padding:4px 10px">Угловой диван</span></div></div>
+<div class="kv" style="margin-top:12px"><span>Обзавеждане</span><b>Обзаведен</b><span>Площадь</span><b>64 м²</b></div>
+</div></div><div class="cap">4. Что видит покупатель<small>Метка «Фото улучшено ИИ» и кнопка «Оригинал». Список «В квартире есть» на живой ссылке, портале и в PDF; помогает подбору клиентов.</small></div></div>
+</div>
+</div>
