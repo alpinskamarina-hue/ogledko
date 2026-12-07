@@ -21,10 +21,17 @@ alter table public.activity_log enable row level security;
 revoke all on public.activity_log from anon;
 revoke insert, update, delete on public.activity_log from authenticated;
 grant select on public.activity_log to authenticated;
+create or replace function public.activity_can(p_scope text, p_id uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select case p_scope
+    when 'agency' then exists (select 1 from public.agency_members m where m.agency_id = p_id and m.user_id = (select auth.uid()) and m.role in ('owner','manager'))
+    when 'dev' then p_id = (select auth.uid()) or exists (select 1 from public.dev_team t where t.owner_id = p_id and t.user_id = (select auth.uid()) and t.status = 'active' and t.role = 'head')
+    else false end;
+$$;
+revoke all on function public.activity_can(text, uuid) from public, anon;
+grant execute on function public.activity_can(text, uuid) to authenticated;
 drop policy if exists "activity read" on public.activity_log;
-create policy "activity read" on public.activity_log for select to authenticated using (
-  (scope = 'agency' and exists (select 1 from public.agency_members m where m.agency_id = scope_id and m.user_id = (select auth.uid()) and m.role in ('owner','manager')))
-  or (scope = 'dev' and (scope_id = (select auth.uid()) or exists (select 1 from public.dev_team t where t.owner_id = scope_id and t.user_id = (select auth.uid()) and t.status = 'active' and t.role = 'head'))));
+create policy "activity read" on public.activity_log for select to authenticated using (public.activity_can(scope, scope_id));
 
 -- Разлика по избраните полета
 create or replace function private.act_diff(o jsonb, n jsonb, fields text[]) returns jsonb
