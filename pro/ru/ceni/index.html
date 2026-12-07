@@ -25,7 +25,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&amp;family=Manrope:wght@400;500;600;700&amp;family=Caveat:wght@600&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
 <script src="/assets/i18n.js?v=54"></script>
-<script src="/assets/i18n-landing.js?v=20"></script>
+<script src="/assets/i18n-landing.js?v=21"></script>
 <style>
 :root{/* Landing aliases on top of tokens.css: one source of colour for site and app */
  --paper:var(--surface);--red:var(--brand);--redd:var(--brand-strong);--rose:var(--brand-soft);--g:var(--ok);
@@ -166,10 +166,10 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
  <div class="center"><span class="eyebrow">Цены</span><h1 style="margin-top:14px;font-size:clamp(26px,3.4vw,40px)">Цены после раннего доступа</h1><p class="lead">Сейчас всё бесплатно для первых брокеров. Эти цены начнут действовать, когда ранний доступ закончится.</p></div>
  <div class="trialbar"><b>€0</b><div><strong>Сейчас: ранний доступ, всё бесплатно</strong>Секретарь, порталы, ИИ-описания и объекты без лимита работят без карты. Мы напишем минимум за 30 дней до первого платежа, а первые брокеры сохранят скидку 30% навсегда.</div></div>
  <div class="plans swipe">
-  <div class="plan" data-tilt=""><h3>Бесплатный</h3><div class="pr">€0</div><small class="note" style="margin:0">навсегда</small><ul><li>До 10 объектов</li><li>PDF-презентация и лист показа</li><li>Базовая CRM</li></ul><a class="btn sec" href="/login/?lang=ru">Начать бесплатно</a></div>
-  <div class="plan" data-tilt=""><h3>Старт</h3><div class="pr">€15 <small>в месяц</small></div><ul><li>Всё из бесплатного</li><li>Объекты без лимита</li><li>Публикация на порталах</li><li>ИИ пишет и переводит описания</li></ul><a class="btn sec" href="/login/?lang=ru">Начать бесплатно</a></div>
-  <div class="plan hot" data-tilt=""><span class="tag">Самый популярный</span><h3>ИИ-секретарь</h3><div class="pr">€39 <small>в месяц</small></div><ul><li>Всё из «Старт»</li><li>Telegram сейчас, WhatsApp и Viber скоро</li><li>Ответ клиенту за минуту, на его языке</li><li>Запись на показ, CRM заполняется сама</li><li>Сводка каждое утро</li></ul><a class="btn pri" href="/login/?lang=ru">Начать бесплатно</a></div>
-  <div class="plan" data-tilt=""><h3>Агентство</h3><div class="pr">от €29 <small>за брокера</small></div><ul><li>Секретарь для всей команды</li><li>Распределение клиентов</li><li>Отчёты для руководителя</li></ul><a class="btn sec" href="/login/?lang=ru" aria-disabled="true">Скоро</a></div>
+  <div class="plan" data-tilt=""><h3>Бесплатный</h3><div class="pr">€0</div><small class="note" style="margin:0">навсегда</small><ul><li>До 10 объектов</li><li>PDF-презентация и лист показа</li><li>Базовая CRM</li><li>ИИ-фотограф: 5 фото на объявление</li><li>ИИ находит мебель по фото</li></ul><a class="btn sec" href="/login/?lang=ru">Начать бесплатно</a></div>
+  <div class="plan" data-tilt=""><h3>Старт</h3><div class="pr">€15 <small>в месяц</small></div><ul><li>Всё из бесплатного</li><li>Объекты без лимита</li><li>Публикация на порталах</li><li>ИИ пишет и переводит описания</li><li>ИИ-фотограф: 50 фото в месяц</li></ul><a class="btn sec" href="/login/?lang=ru">Начать бесплатно</a></div>
+  <div class="plan hot" data-tilt=""><span class="tag">Самый популярный</span><h3>ИИ-секретарь</h3><div class="pr">€39 <small>в месяц</small></div><ul><li>Всё из «Старт»</li><li>Telegram сейчас, WhatsApp и Viber скоро</li><li>Ответ клиенту за минуту, на его языке</li><li>Запись на показ, CRM заполняется сама</li><li>Сводка каждое утро</li><li>ИИ-фотограф без ограничений</li></ul><a class="btn pri" href="/login/?lang=ru">Начать бесплатно</a></div>
+  <div class="plan" data-tilt=""><h3>Агентство</h3><div class="pr">от €29 <small>за брокера</small></div><ul><li>Секретарь для всей команды</li><li>Распределение клиентов</li><li>Отчёты для руководителя</li><li>ИИ-фотограф без ограничений</li></ul><a class="btn sec" href="/login/?lang=ru" aria-disabled="true">Скоро</a></div>
  </div>
  <p class="note center">Цены без НДС. Счёт каждый месяц. Отказаться можно в любой момент.</p>
 </div></section>
@@ -182,6 +182,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
   <details><summary>До какого времени бесплатно?</summary><p>Пока идёт ранний доступ. Мы напишем минимум за 30 дней до первого платежа, так что у вас будет время решить. Ничего не списывается автоматически.</p></details>
   <details><summary>Какая скидка у первых брокеров?</summary><p>30% от любого тарифа, навсегда, пока ваш аккаунт активен. Например, ИИ-секретарь будет стоить €27,30 вместо €39 в месяц.</p></details>
   <details><summary>Нужно ли вводить карту?</summary><p>Нет. Регистрация только по email, без пароля и без карты.</p></details>
+  <details><summary>Как считаются фото ИИ-фотографа?</summary><p>Одно улучшение — это одно фото. «Ещё раз» тоже считается. В раннем доступе до 50 фото в месяц. Поиск мебели по фото без ограничений.</p></details>
   <details><summary>Что будет, если я не захочу платить?</summary><p>Вы остаётесь на Бесплатном плане: до 10 объектов, PDF-презентации, лист показа и базовая CRM. Данные сохраняются, их можно и выгрузить.</p></details>
  </div>
 </div></section>

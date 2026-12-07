@@ -602,6 +602,7 @@ Bottom bar: Днес [Сегодня / Today], Секретар [Секрета�
 - Сделки (from a client card, Днес, or the deals list with "+ Нова сделка"): sale stages Оферта → Капаро → Предварителен договор → Кредит и документи → Нотариален акт → Комисиона получена; rent: Оферта → Капаро → Договор за наем → Комисиона получена; Провалена. Commission % from buyer and seller, partner share, documents checklist with files, lease dates and renewal reminders 60 days ahead.
 - Анализ: sources → viewings → deals → commission, funnel, viewing outcomes, why deals fail, days on market, commission by month; 30 days / 3 months / 12 months / all.
 - Профил tabs: "Аз и визитка" [Я и визитка / Me and card]: photo, agency logo, @nick, WhatsApp/Viber/Telegram, email for clients, languages, "about me" (auto-translated); this card is shown on live links, selections and PDFs. "Работа" [Работа / Work]: working hours and days off (used for viewing slots the secretary offers), vacation, default commission, Telegram notifications, quiet hours, morning digest, agency (create, invite colleagues by @nick, roles owner/manager/agent; agency properties are visible to all members). "Моят секретар": style, forbidden topics, ready answers, a test chat, SPIN sales mode. "Тариф" [Тариф / Plan]: shows «Ранен достъп» (everything free now, no end date, a 30-day notice before any payment, 30% discount for life for early brokers) and the future plans Безплатен, Старт, ИИ секретар, Агенция; do not name their prices; every new account gets the first 7 days with everything included (broker.plan "trial", until broker.trial_ends_at), then picks a plan, otherwise stays on Безплатен and the secretary pauses; card payment is coming soon. "Портали": alo.bg import link. "Акаунт" [Аккаунт / Account]: app language BG/RU/EN, light/dark theme, choosing the helper (Рада or Радо), export data, sign out, delete account.
+- Професионален фотограф [Профессиональный фотограф / Professional photographer] on a property card (Имоти → open a property, own properties only): "Подобри всички снимки" or tap one photo to compare Беше/Стана, options light, straight walls, blue sky, remove clutter, "Още веднъж", then "Одобри". Limit: early access 50 photos per 30 days (free plan later 5 per listing, Старт 50 per month, ИИ секретар/Агенция unlimited); each try counts. "Намери по снимките" lists furniture and appliances, no limit.
 - Telegram: notifications to the broker come from the bot; the broker turns them on from Днес ("Включи известия").
 Things the app does NOT do yet: online card payment, WhatsApp and Viber for the secretary (planned), imot.bg auto-import, email campaigns.`;
 async function helper(owner: string | null, b: any, demo = false) {
@@ -669,7 +670,8 @@ Cabinet: "Моята обява" (the listing, its quality score, views of the l
 The wizard has 7 steps: 1 address and type (sale or rent), 2 parameters, 3 photos room by room (Рада checks light, horizon, clutter), 4 description in Bulgarian, Russian and English written by AI, 5 price guide from listings in the same city (for rent: monthly rent, deposit, term, pets, free from), 6 documents, 7 how to sell: alone, alone + open to brokers, or call a broker (up to 3 brokers in the area get the request).
 Plans: Безплатно (1 listing, Рада helps to fill everything, the owner answers buyers personally) and "Owner Plus" €14,90 for 30 days or €39 until sold/rented (Рада answers buyers 24/7 in BG/RU/EN and books viewings, up to 3 listings, higher in the portal). Early access: Плюс is free for the first 100 owners; card payment is not live yet.
 Documents for a sale in Bulgaria (owner side): нотариален акт (title deed), скица/схема от кадастъра, данъчна оценка (from the municipality), удостоверение за тежести (encumbrances, Registry Agency), for a flat sometimes удостоверение от етажната собственост, energy certificate for new buildings, marriage certificate/consent if co-owned. The notary checks everything; the seller pays nothing to the buyer's broker. For rent: a written lease, deposit usually 1–2 months, protocol of the inventory and meter readings.
-Photo tips: daylight, lights on, horizontal lines straight, shoot from the corner at chest height, tidy surfaces, 1–3 photos per room, the best one first (living room or view).`;
+Photo tips: daylight, lights on, horizontal lines straight, shoot from the corner at chest height, tidy surfaces, 1–3 photos per room, the best one first (living room or view).
+AI PHOTOGRAPHER ("Професионален фотограф", step 3 and the listing card): AI makes a phone photo look like a professional interior photographer's: brighter even light, straight walls and horizon, a blue sky in the window, small clutter removed. It never hides defects (cracks, stains, damp) and never adds furniture; the original is kept, the owner compares "before/after" and approves; buyers see the mark "Enhanced by AI" and can open the original. Limits: free — 5 enhanced photos per listing; Owner Plus — 30 photos per 30 days; each "try again" counts as one photo. AI FURNITURE: "Find in photos" lists the furniture and appliances it sees as chips, the owner removes or adds; it goes into the listing ("В имота има") and the search; no limit.`;
 async function ownerHelper(owner: string, b: any) {
   const lang = ["bg", "ru", "en"].includes(b.lang) ? b.lang : "bg";
   const LN = { bg: "Bulgarian", ru: "Russian", en: "English" }[lang];
@@ -711,8 +713,22 @@ const EQUIP_KEYS = ["sofa", "corner_sofa", "sofa_bed", "armchair", "coffee_table
 const IMG_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
 const IMG_MODEL = Deno.env.get("PHOTO_AI_MODEL") ?? "gemini-3-pro-image";
 const IMG_COST = Number(Deno.env.get("PHOTO_AI_COST_USD") ?? (IMG_MODEL.includes("flash") ? "0.07" : "0.134"));
-const ENH_FREE = 5;     // безплатен Owner: подобрени снимки на една обява
-const ENH_MONTH = 300;  // таван на акаунт за 30 дни (защита от злоупотреба)
+// Лимити по тарифи (одобрени 2026-12-07; 1 подобрение = 1 снимка, «още веднъж» също се брои):
+// безплатен Pro и Owner — 5 на обява; Owner Plus — 30 за 30 дни; Pro «Старт» — 50; ранен достъп/пробни 7 дни — 50;
+// «ИИ секретар» и «Агенция» — за клиента без ограничение, тих таван 150 на брокер за 30 дни.
+const ENH_FREE = 5;
+const ENH_MONTH = 300;  // общ таван на акаунт за 30 дни (защита от злоупотреба, и за админи)
+const ENH_PLAN: Record<string, number> = { start: 50, sec: 150, ag: 150, oplus: 30, trial: 50 };
+// { per } — на обява без срок; { month, open } — за 30 дни (open: показваме като «без ограничение»)
+function enhQuota(pr: any): { per?: number; month?: number; open?: boolean; plan: string } {
+  const now = Date.now(), paid = !!pr?.paid_until && Date.parse(pr.paid_until) > now;
+  if (pr?.is_admin) return { month: ENH_MONTH, open: true, plan: "admin" };
+  if (pr?.kind === "owner") return ownerPlus(pr) ? { month: ENH_PLAN.oplus, plan: "oplus" } : { per: ENH_FREE, plan: "ofree" };
+  if (paid && ENH_PLAN[pr.plan]) return { month: ENH_PLAN[pr.plan], open: pr.plan === "sec" || pr.plan === "ag", plan: pr.plan };
+  const trial = pr?.plan && pr.plan !== "free" && !!pr?.trial_ends_at && Date.parse(pr.trial_ends_at) > now;
+  if (trial) return { month: ENH_PLAN.trial, plan: "trial" };
+  return { per: ENH_FREE, plan: "free" };
+}
 const RATIOS = ["1:1", "4:3", "3:4", "3:2", "2:3", "16:9", "9:16", "5:4", "4:5"];
 function imgSize(u: Uint8Array): [number, number] | null {
   if (u[0] === 0x89 && u[1] === 0x50) return [(u[16] << 24) | (u[17] << 16) | (u[18] << 8) | u[19], (u[20] << 24) | (u[21] << 16) | (u[22] << 8) | u[23]];
@@ -754,16 +770,11 @@ async function photoEnhance(uid: string, b: any) {
   const p: any = (await db.from("properties").select("id,owner_id,photos,photos_ai").eq("id", pid).maybeSingle()).data;
   if (!p || p.owner_id !== uid || !(p.photos ?? []).includes(path)) return { error: "not_found" };
   const src = String((p.photos_ai ?? {})[path] ?? path); // подобрена снимка: работим от оригинала
-  const pr: any = (await db.from("profiles").select("kind,plan,paid_until").eq("id", uid).maybeSingle()).data ?? {};
-  const since = new Date(Date.now() - 30 * 864e5).toISOString();
-  const month = (await db.from("ai_usage").select("id", { count: "exact", head: true }).eq("owner_id", uid).eq("kind", "photo_enhance").gte("created_at", since)).count ?? 0;
-  if (month >= ENH_MONTH) return { error: "limit", limit: ENH_MONTH };
-  let left: number | null = null;
-  if (pr.kind === "owner" && !ownerPlus(pr)) {
-    const used = (await db.from("ai_usage").select("id", { count: "exact", head: true }).eq("owner_id", uid).eq("kind", "photo_enhance").eq("ref", pid)).count ?? 0;
-    if (used >= ENH_FREE) return { error: "limit", limit: ENH_FREE, plus: true };
-    left = ENH_FREE - used - 1;
-  }
+  const pr: any = (await db.from("profiles").select("kind,plan,paid_until,trial_ends_at,is_admin").eq("id", uid).maybeSingle()).data ?? {};
+  const q = await enhUsage(uid, pid, pr);
+  if (q.month_used >= ENH_MONTH) return { error: "limit_month", limit: ENH_MONTH };
+  if (q.left !== null && q.left <= 0) return { error: q.per ? (pr.kind === "owner" ? "limit" : "limit_free") : "limit_month", limit: q.per ?? q.month, plus: pr.kind === "owner" };
+  const left = q.left === null || q.open ? null : q.left - 1, scope = q.per ? "listing" : "month";
   const dl = await db.storage.from("property-photos").download(src);
   if (dl.error || !dl.data) return { error: "not_found" };
   const bytes = new Uint8Array(await dl.data.arrayBuffer());
@@ -785,7 +796,24 @@ async function photoEnhance(uid: string, b: any) {
   const up = await db.storage.from("property-photos").upload(out, fromB64(d.data), { contentType: mime });
   if (up.error) return { error: "failed" };
   try { await db.from("ai_usage").insert({ owner_id: uid, kind: "photo_enhance", model: IMG_MODEL, in_tokens: 0, out_tokens: 0, cost_usd: IMG_COST, ref: pid }); } catch (_) { /* never break */ }
-  return { path: out, source: src, left };
+  return { path: out, source: src, left, scope };
+}
+// колко подобрения остават: на обявата (безплатни) или за 30 дни (платени, ранен достъп)
+async function enhUsage(uid: string, pid: string, pr: any) {
+  const qt = enhQuota(pr);
+  const since = new Date(Date.now() - 30 * 864e5).toISOString();
+  const month_used = (await db.from("ai_usage").select("id", { count: "exact", head: true }).eq("owner_id", uid).eq("kind", "photo_enhance").gte("created_at", since)).count ?? 0;
+  let left: number | null = null;
+  if (qt.per) {
+    const used = pid ? (await db.from("ai_usage").select("id", { count: "exact", head: true }).eq("owner_id", uid).eq("kind", "photo_enhance").eq("ref", pid)).count ?? 0 : 0;
+    left = Math.max(0, qt.per - used);
+  } else if (qt.month) left = Math.max(0, qt.month - month_used);
+  return { ...qt, month_used, left };
+}
+async function photoQuota(uid: string, b: any) {
+  const pr: any = (await db.from("profiles").select("kind,plan,paid_until,trial_ends_at,is_admin").eq("id", uid).maybeSingle()).data ?? {};
+  const q = await enhUsage(uid, String(b.property_id ?? ""), pr);
+  return { plan: q.plan, per: q.per ?? null, month: q.open ? null : q.month ?? null, open: !!q.open, left: q.open ? null : q.left };
 }
 
 async function photoCheck(owner: string, b: any) {
@@ -900,6 +928,7 @@ async function brokerSend(req: Request) {
   if (b.action === "owner_helper") return json(await ownerHelper(u.user.id, b));
   if (b.action === "photo_check") return json(await photoCheck(u.user.id, b));
   if (b.action === "photo_enhance") return json(await photoEnhance(u.user.id, b));
+  if (b.action === "photo_quota") return json(await photoQuota(u.user.id, b));
   if (b.action === "owner_call") return json(await ownerCall(u.user.id, String(b.property_id ?? "")));
   if (b.action === "offer_notify") { // after broker_offer / owner_answer_offer: tell the other side in Telegram
     const x: any = (await db.from("broker_offers").select("*").eq("id", String(b.offer_id ?? "")).maybeSingle()).data;
@@ -1528,6 +1557,7 @@ WHAT IT DOES
 - CRM that fills itself: stages Нов → Квалифициран → Оглед → Преговори → Сделка / Отказ, criteria (budget, districts, rooms…), automatic matching of properties to clients with %, tasks with date and Telegram reminders, deals with commission and documents checklist, foreign buyers (ЛНЧ, power of attorney), rentals with renewal reminders, analytics (sources → viewings → deals → commission).
 - Viewings calendar without overlaps; viewing sheet the client signs with a finger on the phone (PDF).
 - Properties: photos, map point with distances to sea/school/shop/bus; AI writes the description in BG/RU/EN in ~10 s without invented facts; 4-page PDF presentation with QR (with or without exact address, personalised for a client); live link page for the client (photos, area, costs for foreigners, booking a viewing, chat) and the broker sees who opened it; selections of several properties in one link.
+- AI photographer: one button makes phone photos look like a professional interior photographer's (brighter even light, straight walls and horizon, blue sky in the window, small clutter removed); it never hides defects and never adds furniture; the broker compares "before/after" and approves each photo; the original is kept and buyers see the mark "Enhanced by AI". AI also lists the furniture and appliances it sees in the photos (chips the broker confirms), and it goes into the listing, the PDF and client matching. Limits on future plans: free plan 5 enhanced photos per listing, "Старт" 50 per month, "ИИ секретар" and "Агенция" unlimited; in early access now up to 50 photos per month; furniture detection has no limit. (Limits in photo counts are fine to tell; still no prices.)
 - Portals: alo.bg updates automatically via import feed; for imot.bg, olx.bg, homes.bg, bazar.bg: ready text, photos in one click and marks where it is published.
 - Morning digest at 8:00 in Telegram: today's viewings, who waits for an answer, new clients.
 - Agencies: team, roles owner/manager/agent, shared properties, clients per agent, leader sees deals and analytics, invite by link or @nick.

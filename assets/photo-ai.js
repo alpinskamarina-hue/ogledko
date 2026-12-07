@@ -17,7 +17,11 @@ window.OG_ADD&&OG_ADD({
  'Оригинал':['Оригинал','Original'],'Вариант':['Вариант','Version'],'Още веднъж':['Ещё раз','Try again'],'Остави оригинала':['Оставить оригинал','Keep original'],'Вземи подобрената':['Взять улучшенное','Use enhanced'],
  'Около 30–60 секунди':['Около 30–60 секунд','About 30–60 seconds'],'Затвори':['Закрыть','Close'],
  'ИИ-фотографът още не е включен.':['ИИ-фотограф ещё не подключён.','The AI photographer is not switched on yet.'],
- 'Безплатно: 5 подобрени снимки на обява. С Owner Plus — без ограничение.':['Бесплатно: 5 улучшенных фото на объявление. С Owner Plus — без ограничений.','Free: 5 enhanced photos per listing. Unlimited with Owner Plus.'],
+ 'Безплатно: 5 подобрени снимки на обява. С Owner Plus — 30 на месец.':['Бесплатно: 5 улучшенных фото на объявление. С Owner Plus — 30 в месяц.','Free: 5 enhanced photos per listing. 30 a month with Owner Plus.'],
+ 'Безплатен план: 5 подобрени снимки на обява. В «Старт» — 50 на месец, в «ИИ секретар» — без ограничение.':['Бесплатный план: 5 улучшенных фото на объявление. В «Старт» — 50 в месяц, в «ИИ секретарь» — без ограничений.','Free plan: 5 enhanced photos per listing. 50 a month on Start, unlimited on AI secretary.'],
+ 'Остават':['Осталось','Left'],'подобрения за тази обява':['улучшений для этого объявления','enhancements for this listing'],'подобрения за 30 дни':['улучшений на 30 дней','enhancements for 30 days'],
+ 'Подобрения без ограничение по вашия план':['Улучшения без ограничений по вашему тарифу','Unlimited enhancements on your plan'],
+ 'Всяко „Още веднъж“ също се брои.':['Каждое «Ещё раз» тоже считается.','Each “Try again” counts too.'],
  'Достигнахте месечния лимит за подобряване на снимки.':['Достигнут месячный лимит улучшения фото.','You reached the monthly photo enhancement limit.'],
  'Услугата е заета. Опитайте след минута.':['Сервис занят. Попробуйте через минуту.','The service is busy. Try again in a minute.'],
  'Не се получи. Опитайте отново.':['Не получилось. Попробуйте ещё раз.','That did not work. Please try again.'],
@@ -100,9 +104,10 @@ const css=`.phai-pro{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:cente
 const st=document.createElement('style');st.textContent=css;document.head.append(st);
 const ICON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" style="color:var(--brand,#c8102e)"><path d="M3.5 7.5h4L9 5h6l1.5 2.5h4V19h-17z"/><path d="M12 9.7l3.3 3.3-3.3 3.3-3.3-3.3z"/></svg>';
 const ERR={not_configured:'ИИ-фотографът още не е включен.',busy:'Услугата е заета. Опитайте след минута.',refused:'ИИ отказа да обработи тази снимка.'};
-const errText=e=>{const m=String(e&&e.message||e);if(m==='limit')return e.plus?'Безплатно: 5 подобрени снимки на обява. С Owner Plus — без ограничение.':'Достигнахте месечния лимит за подобряване на снимки.';return ERR[m]||'Не се получи. Опитайте отново.'};
+const errText=e=>{const m=String(e&&e.message||e);if(m==='limit')return 'Безплатно: 5 подобрени снимки на обява. С Owner Plus — 30 на месец.';if(m==='limit_free')return 'Безплатен план: 5 подобрени снимки на обява. В «Старт» — 50 на месец, в «ИИ секретар» — без ограничение.';if(m==='limit_month')return 'Достигнахте месечния лимит за подобряване на снимки.';return ERR[m]||'Не се получи. Опитайте отново.'};
 
 const P={busy:{},batch:null};
+const qLine=q=>!q?'':q.open?T('Подобрения без ограничение по вашия план'):q.left==null?'':`${T('Остават')} ${q.left} ${T('от')} ${q.per||q.month} ${T(q.per?'подобрения за тази обява':'подобрения за 30 дни')}. ${T('Всяко „Още веднъж“ също се брои.')}`;
 const isAi=(p,x)=>x!=='_ok'&&!!(p&&p.photos_ai&&p.photos_ai[x]);
 // одобрените снимки (подобрени или оставен оригинал) — photos_ai._ok: [пътища]
 const okList=p=>(p&&p.photos_ai&&Array.isArray(p.photos_ai._ok))?p.photos_ai._ok:[];
@@ -141,10 +146,11 @@ function open(cfg,path){const p=cfg.prop;const orig=(p.photos_ai||{})[path]||pat
    <div class="phai-sd"><h3>${esc(T('Професионален фотограф'))}</h3>
    ${[['light','Светлина и цветове','По-светло, равна дневна светлина, прозорецът не е преосветен'],['lines','Прави стени','Вертикали и хоризонт'],['sky','Синьо небе в прозореца',''],['tidy','Махни дребните вещи','Чаши, дистанционно, чехли, сушилник']].map(([k,a,b])=>`<label class="phai-opt"><input type="checkbox" data-o="${k}" ${M.opts[k]?'checked':''}><i></i><div><b>${esc(T(a))}</b>${b?`<span>${esc(T(b))}</span>`:''}</div></label>`).join('')}
    <div class="phai-note">${esc(T('ИИ не маха пукнатини, петна и влага и не добавя мебели. На снимката в обявата стои знак „Подобрена“.'))}</div>
+   ${M.q&&qLine(M.q)?`<div class="phai-note phai-q">${esc(qLine(M.q))}</div>`:''}
    ${M.err?`<div class="phai-err">${esc(T(M.err))}</div>`:''}
    <div class="phai-vers"><button data-v="" class="${M.sel?'':'on'}" style="background-image:url('${esc(cfg.purl(M.orig))}')"><span>${esc(T('Оригинал'))}</span></button>${M.vars.map((v,i)=>`<button data-v="${esc(v)}" class="${M.sel===v?'on':''}" style="background-image:url('${esc(cfg.purl(v))}')"><span>${esc(T('Вариант'))} ${i+1}</span></button>`).join('')}${M.vars.length<3&&!M.busy?`<button data-again ${M.busy?'disabled':''}>${esc(T(M.vars.length?'Още веднъж':'Подобри'))}</button>`:''}</div>
    <div class="phai-acts"><button class="sec btn s" data-keep ${M.busy?'disabled':''}>${esc(T('Остави оригинала'))}</button><button class="pri btn p phai-ok-btn" data-use ${!M.sel||M.busy?'disabled':''}>✓ ${esc(T('Одобри подобрената'))}</button></div></div></div>`};
- const run=async()=>{M.busy=true;M.err='';draw();try{const j=await call(cfg,path,M.opts);M.vars.push(j.path);M.fresh.push(j.path);M.sel=j.path;M.pos=50}catch(e){M.err=errText(e)}M.busy=false;draw()};
+ const run=async()=>{M.busy=true;M.err='';draw();try{const j=await call(cfg,path,M.opts);if(M.q&&j.left!=null)M.q.left=j.left;M.vars.push(j.path);M.fresh.push(j.path);M.sel=j.path;M.pos=50}catch(e){M.err=errText(e)}M.busy=false;draw()};
  ov.addEventListener('input',e=>{if(e.target.type==='range'){M.pos=+e.target.value;const bf=ov.querySelector('.bf');if(bf)bf.style.clipPath=`inset(0 ${100-M.pos}% 0 0)`;ov.querySelectorAll('.ln,.kn').forEach(x=>x.style.left=M.pos+'%')}});
  ov.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.o;if(k)M.opts[k]=e.target.checked});
  ov.addEventListener('click',async e=>{const t=e.target;if(t===ov||t.closest('[data-x]')){if(!M.busy)close(isAi(p,path)?path:null);return}
@@ -153,6 +159,7 @@ function open(cfg,path){const p=cfg.prop;const orig=(p.photos_ai||{})[path]||pat
   if(t.closest('[data-keep]')){const was=isAi(p,path);await revert(cfg,path);cfg.toast&&cfg.toast(T(was?'Оригиналът е върнат':'Снимката е одобрена'));close(null);return}
   if(t.closest('[data-use]')&&M.sel){if(M.sel!==path){const ok=await apply(cfg,path,M.sel,M.orig,true);if(ok)cfg.toast&&cfg.toast(T('Снимката е одобрена'));close(ok?M.sel:null)}else{await approve(cfg,[path]);cfg.toast&&cfg.toast(T('Снимката е одобрена'));close(path)}return}});
  document.addEventListener('keydown',function k(e){if(e.key==='Escape'&&document.body.contains(ov)&&!M.busy){document.removeEventListener('keydown',k);close(isAi(p,path)?path:null)}});
+ cfg.fn({action:'photo_quota',property_id:p.id}).then(j=>{if(j&&!j.error){M.q=j;if(document.body.contains(ov)&&!M.busy)draw()}}).catch(()=>{});
  draw();if(!M.vars.length)run()}
 
 // ---------- всички снимки наведнъж (прилага се веднага, оригиналите остават) ----------
