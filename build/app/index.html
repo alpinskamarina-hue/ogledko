@@ -62,7 +62,7 @@
 <script src="/assets/sb.js?v=4"></script>
 <script src="/assets/og-auth.js?v=2"></script>
 <script src="/assets/og-install.js?v=2"></script>
-<script src="/assets/og-settings.js?v=5"></script>
+<script src="/assets/og-settings.js?v=6"></script>
 <script>if('serviceWorker' in navigator&&!/[?&]demo\b/.test(location.search))addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 <script>
 const $=id=>document.getElementById(id);
@@ -365,7 +365,7 @@ function renderNav(){const p=proj();
  ${pageOk('res')?`<a class="${page==='res'?'on':''}" href="#" data-page="res">${IC('key')}Резервации${(n=>n?`<small class="cnt">${n}</small>`:'')(R.filter(r=>r.status==='active').length)}</a>`:''}
  ${pageOk('team')?`<a class="${page==='team'?'on':''}" href="#" data-page="team">${IC('user')}Екип${(n=>n?`<small class="cnt" title="${esc(T('Поканени, още не са влезли'))}">${n}</small>`:'')((TEAM||[]).filter(x=>x.status==='invited').length)}</a>`:''}
  ${ROLE==='owner'||!P.length?`<button class="ln" data-act="newproj">${IC('plus')}Нов проект</button>`:''}
- <button class="ln" data-act="profile" style="margin-top:10px">${IC('me')}Профил</button>
+ <a class="ln ${page==='profile'?'on':''}" href="#" data-page="profile" style="margin-top:10px">${IC('me')}Профил</a>
  ${p?`<div class="proj">${ROLE!=='owner'?`<span class="rchip">${IC('user')}${esc(T(RN[ROLE]))}</span>`:''}<b>${esc(p.name)}</b><div class="mute">${esc([p.city,p.district].filter(Boolean).join(', '))} · ${B.length} ${esc(T(B.length===1?'блок':'блока'))} · ${U.length} ${esc(T('обекта'))}</div></div>`:''}`}
 
 function actsHtml(p){const i=STAGES.findIndex(s=>s[0]===p.stage);const dt={a14:p.act14_on,a15:p.act15_on,a16:p.act16_on};
@@ -455,7 +455,7 @@ function histBox(u){const h=R.filter(r=>r.unit_id===u.id&&r.status!=='active').s
 const bname=id=>T((PS.partners.find(x=>x.broker_id===id)||{}).name||'брокер');
 const RST={active:['Активна','reserved'],expired:['Изтекла','hidden'],released:['Освободена','free'],converted:['Договор','contract']};
 
-function renderMain(){const p=proj();if(page==='team'&&pageOk('team'))return renderTeam();if(p&&page==='res')return renderRes();if(p&&page==='brk')return renderBrk();if(p&&page==='pub')return renderPub();if(p&&page==='deal')return renderDeal();if(p&&page==='com')return renderCom();if(p&&page==='price')return renderPrice();if(p&&page==='rada')return renderRada();if(p&&page==='upd')return renderUpd();if(p&&page==='stat')return renderStat();
+function renderMain(){const p=proj();if(page==='profile')return renderProfile();if(page==='team'&&pageOk('team'))return renderTeam();if(p&&page==='res')return renderRes();if(p&&page==='brk')return renderBrk();if(p&&page==='pub')return renderPub();if(p&&page==='deal')return renderDeal();if(p&&page==='com')return renderCom();if(p&&page==='price')return renderPrice();if(p&&page==='rada')return renderRada();if(p&&page==='upd')return renderUpd();if(p&&page==='stat')return renderStat();
  if(!p){$('main').innerHTML=`<div class="hero-empty"><span class="tag l">Огледко Build</span><h2>${esc(T('Шахматката на вашия проект на един екран'))}</h2>
   <p class="mute">${esc(T('Създайте проект, добавете блоковете и обектите (ръчно или от Excel) и виждайте свободните, резервираните и продадените обекти в реално време.'))}</p>
   <div class="steps3"><div><b>1</b>${esc(T('Проект: име, град, етап на строежа, разсрочване'))}</div><div><b>2</b>${esc(T('Блокове: етажи и входове, обектите се създават сами'))}</div><div><b>3</b>${esc(T('Цени и статуси: ръчно или импорт от Excel'))}</div></div>
@@ -1070,19 +1070,28 @@ function importDlg(){let parsed=null;
     ${parsed.slice(0,60).map(r=>`<tr class="${r.err?'bad':''}"><td>${r.line}</td><td>${esc(r.building)}</td><td>${r.floor??'—'}</td><td>${esc(r.num)}</td><td>${esc(T(KN[r.kind]))}${r.sea_view?' · '+esc(T('море')):''}</td><td class="n">${num(r.area,2)}</td><td class="n">${eur(r.price)}</td><td>${r.err?esc(r.err):`<span class="st ${r.status}">${esc(T(SN[r.status]))}</span>`}</td></tr>`).join('')}</table></div>${parsed.length>60?`<div class="s">${esc(T('Показани първите 60 реда.'))}</div>`:''}`;
    $('igo').disabled=!good}catch(err){$('iprev').innerHTML=`<div class="msg err">${esc(err.message)}</div>`}}}
 
-let PMT='notify';
-function profileDlg(){const MTS=[['notify','Известия'],['safe','Вход и сигурност'],['look','Език и вид'],['data','Данни']];
+let PMT=null;
+// Профил като страница: списък с раздели (OGSET.menu), разделът се отваря отделно; на широк екран списъкът е вляво.
+function renderProfile(){const MTS=[['notify','Известия'],['safe','Вход и сигурност'],['look','Език и вид'],['data','Данни']];
+ const W=window.OGSET&&OGSET.menu;if(!PMT&&(!W||OGSET.wide()))PMT='notify';
  let h='';
  if(PMT==='notify')h=window.OGSET?OGSET.notify({app:'build',btn:'btn p sm',sec:'btn s sm'}):'';
  else if(PMT==='safe')h=window.OGSET?OGSET.security({user,btn:'btn p',sec:'btn s',login:'/build/login/'}):'';
- else if(PMT==='data')h=window.OGSET&&!DEMO?OGSET.data({app:'build',btn:'btn p',sec:'btn s',login:'/build/login/'}):'';
- else h=`<div class="card" style="display:grid;gap:12px"><b>${esc(T('Език'))}</b><div>${OG_LANGSEL({names:true,left:true})}</div><b>${esc(T('Тема'))}</b><div>${OG_THEMEBAR()}</div><b>${esc(T('Размер на текста'))}</b>${window.OGSET?OGSET.fontSize({btn:'btn p sm',sec:'btn s sm'}):''}</div>`;
- dlg(`<form class="wide"><h3>${esc(T('Профил'))}</h3><p class="s" style="margin:0 0 12px">${esc(prof.full_name)} · ${esc(prof.company||'')} · ${esc(user.email||'')}</p>
- <div class="seg" style="margin:0 0 14px;overflow-x:auto">${MTS.map(([k,l])=>`<button type="button" class="${PMT===k?'on':''}" data-pmt="${k}" style="white-space:nowrap">${esc(T(l))}</button>`).join('')}</div>
- ${h}
- <div class="note" style="margin-top:14px">${esc(T('Пилот: безплатно, докато изграждаме Огледко Build заедно.'))}</div>
- <div class="ft"><div class="sp"></div><button type="button" class="btn p" data-close>OK</button></div></form>`,async()=>true)}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pmt]');if(b){PMT=b.dataset.pmt;profileDlg()}});
+ else if(PMT==='data')h=window.OGSET&&!DEMO?OGSET.data({app:'build',btn:'btn p',sec:'btn s',login:'/build/login/'}):`<div class="card s">${esc(T('В демото архивът не се сваля.'))}</div>`;
+ else if(PMT==='look')h=`<div class="card" style="display:grid;gap:12px"><b>${esc(T('Език'))}</b><div>${OG_LANGSEL({names:true,left:true})}</div><b>${esc(T('Тема'))}</b><div>${OG_THEMEBAR()}</div><b>${esc(T('Размер на текста'))}</b>${window.OGSET?OGSET.fontSize({btn:'btn p sm',sec:'btn s sm'}):''}</div>`;
+ if(!W){$('main').innerHTML=`<h3 class="hh">${esc(T('Профил'))}</h3>${h}`;return}
+ const thm=(()=>{try{return localStorage.getItem('ogledko-theme')||'auto'}catch(_){return 'auto'}})();
+ const G=[...(pageOk('team')?[['Компания',[['team',['user'],'Екип и роли','Покани колеги, права',(TEAM||[]).filter(x=>x.status==='active').length?String((TEAM||[]).filter(x=>x.status==='active').length+1):'']]]]:[]),
+  ['Настройки',[['notify',['bell'],'Известия','Резервации, запитвания, купувачи'],['safe',['lock','g'],'Вход и сигурност','Парола, код, устройства'],['look',['sliders','b'],'Език и вид','Език, тема, размер на текста',String(window.OG_LANG||'bg').toUpperCase()+' · '+({auto:'Авто',light:'Светла',dark:'Тъмна'}[thm]||'Авто')]]],
+  ['Акаунт',[['data',['doc','g'],'Данни','Архив ZIP, изтриване на акаунта']]]];
+ const mn=OGSET.menu({me:{name:prof.full_name||user.email,sub:[prof.company,user.email].filter(Boolean).join(' · '),chip:'Строител',ini:tmIni(prof.full_name||user.email)},groups:G,cur:PMT,attr:'data-pmt',bottom:`<div class="note" style="margin-top:14px">${esc(T('Пилот: безплатно, докато изграждаме Огледко Build заедно.'))}</div><button type="button" class="btn s ogm-out" data-blogout>${esc(T('Изход'))}</button>`});
+ $('main').innerHTML=OGSET.shell({menu:mn,cur:PMT,title:PMT?(MTS.find(x=>x[0]===PMT)||[])[1]:'',content:h,back:'Профил'})}
+function profileDlg(){page='profile';render();scrollTo(0,0)}
+document.addEventListener('click',async e=>{if(!e.target.closest)return;const b=e.target.closest('[data-pmt]');
+ if(b){const k=b.dataset.pmt;if(k==='team'){page='team';PMT=null;render();scrollTo(0,0);return}PMT=k;renderMain();scrollTo(0,0);return}
+ if(page==='profile'&&e.target.closest('[data-ogm-back]')){PMT=null;renderMain();scrollTo(0,0);return}
+ if(e.target.closest('[data-blogout]')){if(DEMO){location.href='/build/login/';return}await sb.auth.signOut();location.replace('/build/login/')}});
+{let wd=window.OGSET&&OGSET.wide();addEventListener('resize',()=>{const w=window.OGSET&&OGSET.wide();if(w!==wd){wd=w;if(page==='profile')renderMain()}})}
 
 // ---------- events ----------
 document.addEventListener('click',async e=>{const t=e.target;
@@ -1225,7 +1234,7 @@ async function teamClick(t){
 $('onbf').onsubmit=async e=>{e.preventDefault();$('o_save').disabled=true;
  try{prof=await API.saveProfile({id:user.id,full_name:$('o_name').value.trim(),company:$('o_company').value.trim(),phone:$('o_phone').value.trim()||null,city:$('o_city').value.trim()||null,lang:OG_LANG,kind:'developer'});await start()}
  catch(err){$('o_msg').className='msg err';$('o_msg').textContent=err.message}finally{$('o_save').disabled=false}};
-async function start(){await joinTeam();await loadProjects();await loadProject();try{TEAM=await API.team()}catch(_){TEAM=null}show('shell');render();{const h=location.hash.slice(1);if(['notify','safe','look','data'].includes(h)){PMT=h;history.replaceState(null,'',location.pathname);setTimeout(profileDlg,200)}}}
+async function start(){await joinTeam();await loadProjects();await loadProject();try{TEAM=await API.team()}catch(_){TEAM=null}show('shell');render();{const h=location.hash.slice(1);if(['notify','safe','look','data'].includes(h)){PMT=h;history.replaceState(null,'',location.pathname);page='profile';render()}}}
 (async()=>{try{const me=await API.me();if(!me){location.replace('/build/login/');return}user=me.user;
  if(!me.prof){show('onb');$('o_name').focus();let c=null;try{c=localStorage.getItem('og-team')}catch(_){}
   if(c)API.teamInfo(c).then(i=>{if(!i)return;$('o_team').innerHTML=`<div class="card tinv"><b>${esc(i.company||i.owner||'')}</b><span>${esc(T('Поканени сте в екипа като'))} «${esc(T(RN[i.role]||i.role))}»</span></div>`;if(!$('o_company').value)$('o_company').value=i.company||'';if(!$('o_name').value&&i.name)$('o_name').value=String(i.name).replace(/^(инж|арх)\.\s*/i,'')}).catch(()=>{});return}

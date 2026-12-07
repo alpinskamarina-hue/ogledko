@@ -335,7 +335,7 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 <script src="/assets/sb.js?v=4"></script>
 <script src="/assets/og-auth.js?v=2"></script>
 <script src="/assets/og-install.js?v=2"></script>
-<script src="/assets/og-settings.js?v=5"></script>
+<script src="/assets/og-settings.js?v=6"></script>
 <script src="/assets/gmap.js?v=1"></script>
 <script src="/assets/helper.js?v=9"></script>
 <script>
@@ -1278,8 +1278,12 @@ async function meRender(){const m=$('main');
   if(x.k==='free')return '';
   if(x.k==='sec'&&!prof.trial_ends_at)return `<button class="pri" data-trial style="width:100%">Вземи ранен достъп</button>`;
   return PAY[x.k]?`<a class="btn pri" style="width:100%" href="${PAY[x.k]}?client_reference_id=${user.id}&prefilled_email=${encodeURIComponent(user.email)}" target="_blank" rel="noopener">Плати ${x.p} на месец</a>`:'<span class="soon">Плащане с карта: скоро</span>'};
- const T=ME.t||'card',tabs=[['card','Аз и визитка'],['work','Работа'],['sec','Моят секретар'],['notify','Известия'],['safe','Вход и сигурност'],['look','Език и вид'],['portals','Портали'],['plan','Тариф'],['acc','Данни']];
- const head=`<h1>Профил</h1><p class="mute" style="margin:0 0 4px">${prof.handle?`<b data-noi18n>@${esc(prof.handle)}</b> · `:''}${esc(user.email)} · ${esc(cur.n)}</p>
+ const W=window.OGSET&&OGSET.menu,T=ME.t||(!W||OGSET.wide()?'card':null),tabs=[['card','Аз и визитка'],['work','Работа'],['sec','Моят секретар'],['notify','Известия'],['safe','Вход и сигурност'],['look','Език и вид'],['portals','Портали'],['plan','Тариф'],['acc','Данни']];
+ const pc=Math.round(pDone()/PCHK.length*100),thm=(()=>{try{return localStorage.getItem('ogledko-theme')||'auto'}catch(_){return 'auto'}})();
+ const MG=[['Работа',[['card',['user'],'Аз и визитка','Снимка, контакти, за мен',pc<100?pc+'%':'',pc<100?'w':''],['work',['deal','y'],'Работа','Часове, отпуск, комисиона, агенция'],['sec',['sec'],'Моят секретар','Стил, готови отговори, обучение',SEC.set?(SEC.set.enabled?'Вкл.':'Изкл.'):'',SEC.set&&SEC.set.enabled?'ok':''],['portals',['globe','b'],'Портали','alo.bg и други сайтове']]],
+  ['Настройки',[['notify',['bell'],'Известия','Телефон, Telegram, имейл'],['safe',['lock','g'],'Вход и сигурност','Парола, код, устройства'],['look',['sliders','b'],'Език и вид','Език, тема, размер на текста',String(window.OG_LANG||'bg').toUpperCase()+' · '+({auto:'Авто',light:'Светла',dark:'Тъмна'}[thm]||'Авто')]]],
+  ['Акаунт',[['plan',['coin','y'],'Тариф','План и плащане',cur.n],['acc',['doc','g'],'Данни','Архив ZIP, изтриване на акаунта']]]];
+ const head=W?'':`<h1>Профил</h1><p class="mute" style="margin:0 0 4px">${prof.handle?`<b data-noi18n>@${esc(prof.handle)}</b> · `:''}${esc(user.email)} · ${esc(cur.n)}</p>
  <div class="filt mtabs">${tabs.map(([k,l])=>`<button class="${T===k?'on':''}" data-mt="${k}">${l}</button>`).join('')}</div>`;
  let html='';
  if(T==='card')html=cardTab();
@@ -1326,7 +1330,11 @@ async function meRender(){const m=$('main');
   ${INST?`<h3>Приложение</h3><div class="card"><button class="pri" data-install>Инсталирай като приложение</button></div>`:''}
   ${window.OGSET?OGSET.data({app:'pro',btn:'pri',sec:'sec',login:'/login/'}):''}
 `;
+ if(W){const mn=OGSET.menu({me:{name:prof.full_name||user.email,sub:(prof.handle?'@'+prof.handle+' · ':'')+user.email,chip:cur.n,photo:prof.photo_path?bpub(prof.photo_path):'',ini:ini(prof.full_name||user.email||'?')},groups:MG,cur:T,attr:'data-mt',bottom:'<button class="sec ogm-out" data-logout>Изход</button>'});
+  m.innerHTML=OGSET.shell({menu:mn,cur:T,title:T?(tabs.find(x=>x[0]===T)||[])[1]:'',content:`<div class="pgrid1">${html}</div>`,head:'<h1>Профил</h1>',back:'Профил'});return}
  m.innerHTML=head+`<div class="pgrid1">${html}</div>`;const on=m.querySelector('.mtabs .on');if(on)on.parentElement.scrollLeft=on.offsetLeft-on.parentElement.offsetLeft-16}
+document.addEventListener('click',async e=>{if(!e.target.closest)return;if(e.target.closest('[data-ogm-back]')&&tab==='me'){ME.t=null;meRender();scrollTo(0,0);return}if(e.target.closest('.ogm [data-logout]')){if(window.OG_DEMO){location.href='/login/';return}await sb.auth.signOut();location.replace('/login/')}});
+{let wd=window.OGSET&&OGSET.wide();addEventListener('resize',()=>{const w=window.OGSET&&OGSET.wide();if(w!==wd){wd=w;if(tab==='me')meRender()}})}
 document.addEventListener('submit',async e=>{if(e.target.id!=='pinv')return;e.preventDefault();$('i_save').disabled=true;
  const eik=val('i_eik');if(eik&&!/^\d{9}(\d{4})?$/.test(eik)){$('i_save').disabled=false;$('i_msg').className='msg err';$('i_msg').textContent='ЕИК е 9 или 13 цифри.';return}
  const upd={inv_firm:val('i_firm'),inv_eik:eik,inv_vat:val('i_vat'),inv_address:val('i_addr'),inv_mol:val('i_mol'),inv_email:val('i_email')};

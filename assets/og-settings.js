@@ -59,6 +59,16 @@
     'Изтрий след 14 дни': ['Удалить через 14 дней', 'Delete in 14 days'], 'Напишете ИЗТРИЙ с главни букви': ['Напишите ИЗТРИЙ заглавными буквами', 'Type ИЗТРИЙ in capitals'],
     'Акаунтът ще бъде изтрит на': ['Аккаунт будет удалён', 'The account will be deleted on'], 'Върни акаунта': ['Вернуть аккаунт', 'Restore account'],
     'Акаунтът е върнат. Включете секретаря отново, ако ви трябва.': ['Аккаунт возвращён. Включите секретаря снова, если он нужен.', 'The account is restored. Turn the secretary back on if you need it.'],
+    // меню на профила
+    'Снимка, контакти, за мен': ['Фото, контакты, о себе', 'Photo, contacts, about'], 'Часове, отпуск, комисиона, агенция': ['Часы, отпуск, комиссия, агентство', 'Hours, time off, commission, agency'],
+    'Стил, готови отговори, обучение': ['Стиль, готовые ответы, обучение', 'Style, ready answers, training'], 'alo.bg и други сайтове': ['alo.bg и другие сайты', 'alo.bg and other sites'],
+    'Телефон, Telegram, имейл': ['Телефон, Telegram, почта', 'Phone, Telegram, email'], 'Парола, код, устройства': ['Пароль, код, устройства', 'Password, code, devices'],
+    'Език, тема, размер на текста': ['Язык, тема, размер текста', 'Language, theme, text size'], 'План и плащане': ['План и оплата', 'Plan and payment'],
+    'Архив ZIP, изтриване на акаунта': ['Архив ZIP, удаление аккаунта', 'ZIP archive, delete account'], 'Име, телефон, град': ['Имя, телефон, город', 'Name, phone, city'],
+    'Резервации, запитвания, купувачи': ['Брони, запросы, покупатели', 'Reservations, inquiries, buyers'], 'Покани колеги, права': ['Пригласить коллег, права', 'Invite colleagues, roles'],
+    'В демото архивът не се сваля.': ['В демо архив не скачивается.', 'The archive is not downloaded in the demo.'], 'Собственик': ['Собственник', 'Owner'],
+    'Авто': ['Авто', 'Auto'], 'Светла': ['Светлая', 'Light'], 'Тъмна': ['Тёмная', 'Dark'], 'Вкл.': ['Вкл.', 'On'], 'Изкл.': ['Выкл.', 'Off'],
+    'Работа': ['Работа', 'Work'], 'Настройки': ['Настройки', 'Settings'], 'Акаунт': ['Аккаунт', 'Account'], 'Профил': ['Профиль', 'Profile'], 'Компания': ['Компания', 'Company'], 'Моите данни': ['Мои данные', 'My details'],
     // имейл
     'Смени': ['Сменить', 'Change'], 'Нов имейл': ['Новый email', 'New email'], 'Изпрати потвърждение': ['Отправить подтверждение', 'Send confirmation'],
     'Изпратихме писма на стария и на новия адрес. Потвърдете от двете писма и новият имейл ще заработи.': ['Мы отправили письма на старый и новый адрес. Подтвердите в обоих письмах, и новый email заработает.', 'We sent emails to the old and the new address. Confirm in both and the new email will start working.'],
@@ -115,7 +125,7 @@
   function addCss() {
     if (css) return; css = true;
     const s = document.createElement('style');
-    s.textContent = `.ogn h3.ogn-h{font:700 15px var(--font-display,inherit);margin:18px 2px 8px}.ogn h3.ogn-h:first-child{margin-top:0}
+    s.textContent = `.ogn h3.ogn-h,.ogs h3.ogn-h,.ogm-page h3.ogn-h{font:700 15px var(--font-display,inherit);margin:18px 2px 8px}.ogn h3.ogn-h:first-child,.ogs h3.ogn-h:first-child{margin-top:0}
 .ogn-chs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .ogn-ch{display:flex;gap:10px;align-items:flex-start;background:var(--surface-2,#fff);border:1.5px solid var(--line,#e7dcc8);border-radius:14px;padding:12px}
 .ogn-ch.on{border-color:var(--brand,#c8102e);box-shadow:0 0 0 3px var(--brand-soft,#fbe7e6)}
@@ -139,6 +149,24 @@
 .ogn-dev{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line,#efe6d6);font-size:13.5px}.ogn-dev:first-child{border-top:0}
 .ogn-dev .di{width:32px;height:32px;border-radius:9px;background:var(--bg,#f7f1e6);display:grid;place-items:center;flex:none}
 .ogn-dev .tx{flex:1;min-width:0}.ogn-dev .s{font-size:12px;color:var(--mute,#6b6458)}
+.ogm{max-width:560px}.ogm-me{display:flex;gap:12px;align-items:center;background:var(--card,#fffdf9);border:1px solid var(--line,#efe6d6);border-radius:18px;padding:14px}
+.ogm-av{width:56px;height:56px;border-radius:50%;background:#a9927a center/cover;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px}
+.ogm-mt{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}.ogm-mt b{font-size:16px}.ogm-ms{font-size:12.5px;color:var(--mute,#6b6458);word-break:break-all}
+.ogm-chip{font-size:11.5px;font-weight:700;border-radius:8px;padding:2px 8px;background:var(--brand-soft,#fbe3e6);color:var(--brand-strong,#a30c25);margin-top:2px}
+.ogm-gh{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute,#8a8173);margin:18px 6px 6px}
+.ogm-list{background:var(--card,#fffdf9);border:1px solid var(--line,#efe6d6);border-radius:16px;overflow:hidden}
+.ogm button.ogm-it{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:11px 12px;border-top:1px solid var(--line,#f1e9dc);cursor:pointer;color:inherit;font:inherit}
+.ogm .ogm-list>.ogm-it:first-child{border-top:0}.ogm button.ogm-it:hover{background:var(--bg,#f7f1e6)}.ogm button.ogm-it.on{background:var(--brand-soft,#fbe3e6)}
+.ogm-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--brand-soft,#fbe3e6);color:var(--brand,#c8102e)}.ogm-ic svg{width:19px;height:19px}
+.ogm-ic.g{background:#e8efe6;color:#3f5a3a}.ogm-ic.b{background:#e6ecf5;color:#2f4f7f}.ogm-ic.y{background:#f4ecda;color:#8a5a00}
+html[data-theme=dark] .ogm-ic.g,html[data-theme=dark] .ogm-ic.b,html[data-theme=dark] .ogm-ic.y{background:rgba(255,255,255,.08)}
+.ogm-tx{flex:1;min-width:0;display:flex;flex-direction:column}.ogm-tx b{font-size:14.5px;font-weight:700}.ogm-tx small{font-size:12px;color:var(--mute,#6b6458);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ogm-v{font-size:12px;color:var(--mute,#6b6458);white-space:nowrap;max-width:40%;overflow:hidden;text-overflow:ellipsis}.ogm-v.ok{color:var(--ok,#16803c);font-weight:700}.ogm-v.w{color:var(--brand-strong,#a30c25);font-weight:700}
+.ogm-ch{color:var(--mute,#b9ad99);opacity:.7;display:flex}.ogm-ch svg{width:16px;height:16px}
+button.ogm-bk{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;color:var(--brand-strong,#a30c25);font-weight:700;font-size:15px;padding:4px 0;margin:0 0 4px}.ogm-bk svg{width:18px;height:18px}
+.ogm-h{margin:0 0 12px}
+.ogm-split{display:grid;grid-template-columns:320px minmax(0,1fr);gap:28px;align-items:start}.ogm-side{position:sticky;top:12px}.ogm-side .ogm-ch{display:none}.ogm-main{min-width:0;max-width:720px}
+.ogm-out{display:block;width:100%;margin-top:14px}
 .oga-r{padding:10px 0;border-top:1px solid var(--line,#efe6d6);font-size:13.5px;line-height:1.4}.oga-r:first-child{border-top:0}.oga-r .s{font-size:12px;color:var(--mute,#6b6458);margin-top:2px}
 .oga-ch{display:inline-block;margin:4px 6px 0 0;padding:2px 8px;border-radius:8px;background:var(--bg,#f7f1e6);font-size:12.5px}
 .ogn-x{background:none;border:0;color:var(--brand-strong,#a30c25);font-weight:700;cursor:pointer;padding:4px}
@@ -603,5 +631,27 @@
   }
   document.addEventListener('change', e => { const s = e.target.closest && e.target.closest('[data-oga-who]'); if (!s) return; AS.who = s.value; AS.rows = null; aDraw(); aLoad(); });
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-oga-more]')) aLoad(true); });
-  window.OGSET = { notify, security, data, pending, fontSize, activity, KINDS, reset: () => { st.set = undefined; } };
+  // ---- Меню на профила: карточка „кой съм“ + списък с раздели (като настройките на телефона).
+  // На телефона: списък → раздел на отделен екран с „‹ Профил“. На компютър (≥900px): списъкът вляво, разделът вдясно.
+  // „Широко“ = мястото за съдържание е поне 860px (Pro на компютър е тесен като телефон, Build/Owner — широки).
+  const wide = () => { const m = document.getElementById('main'); const w = m && m.clientWidth ? m.clientWidth : innerWidth; return w >= 860 && innerWidth >= 900; };
+  const ico = n => (window.OGI ? OGI.svg(n) : '');
+  function menu(o) {
+    addCss();
+    const m = o.me || {}, at = o.attr || 'data-mt';
+    const card = `<div class="ogm-me">${m.photo ? `<span class="ogm-av" style="background-image:url('${esc(m.photo)}')"></span>` : `<span class="ogm-av">${esc(m.ini || '')}</span>`}
+      <div class="ogm-mt"><b data-noi18n>${esc(m.name || '')}</b><span class="ogm-ms" data-noi18n>${esc(m.sub || '')}</span>${m.chip ? `<span class="ogm-chip">${esc(T(m.chip))}</span>` : ''}</div></div>`;
+    const rows = (o.groups || []).map(([h, xs]) => `${h ? `<div class="ogm-gh">${T(h)}</div>` : ''}<div class="ogm-list">${xs.map(([k, ic, t, s, v, vc]) =>
+      `<button type="button" class="ogm-it ${o.cur === k ? 'on' : ''}" ${at}="${esc(k)}"><span class="ogm-ic ${ic[1] || ''}">${ico(ic[0])}</span><span class="ogm-tx"><b>${T(t)}</b>${s ? `<small>${T(s)}</small>` : ''}</span>${v ? `<span class="ogm-v ${vc || ''}">${esc(T(String(v)))}</span>` : ''}<span class="ogm-ch">${ico('next')}</span></button>`).join('')}</div>`).join('');
+    return `<div class="ogm">${card}${o.top || ''}${rows}${o.bottom || ''}</div>`;
+  }
+  // o: {menu, cur, title, content, back:'Профил', backAttr}
+  function shell(o) {
+    addCss();
+    const back = `<button type="button" class="ogm-bk" ${o.backAttr || 'data-ogm-back'}>${ico('back')}${T(o.back || 'Профил')}</button>`;
+    if (wide()) return `<div class="ogm-split"><aside class="ogm-side">${o.menu}</aside><section class="ogm-main">${o.title ? `<h1 class="ogm-h">${T(o.title)}</h1>` : ''}${o.content || ''}</section></div>`;
+    if (!o.cur) return `${o.head || ''}${o.menu}`;
+    return `<div class="ogm-page">${back}${o.title ? `<h1 class="ogm-h">${T(o.title)}</h1>` : ''}${o.content || ''}</div>`;
+  }
+  window.OGSET = { notify, security, data, pending, fontSize, activity, menu, shell, wide, KINDS, reset: () => { st.set = undefined; } };
 })();

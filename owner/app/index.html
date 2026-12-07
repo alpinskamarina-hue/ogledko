@@ -16,6 +16,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <script src="/assets/og-theme.js?v=2"></script>
+<script src="/assets/og-icons.js?v=1"></script>
 <script src="/assets/i18n.js?v=56"></script>
 <script src="/assets/i18n-owner.js?v=4"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
@@ -55,7 +56,7 @@
 <script src="/assets/sb.js?v=4"></script>
 <script src="/assets/og-auth.js?v=2"></script>
 <script src="/assets/og-install.js?v=2"></script>
-<script src="/assets/og-settings.js?v=5"></script>
+<script src="/assets/og-settings.js?v=6"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 <script src="/assets/gmap.js?v=1"></script>
 <script>
@@ -202,18 +203,25 @@ async function planRender(){const m=$('main');let left=null;try{left=(await sb.r
   <div class="pl"><h3>С брокер</h3><div class="pr">2–3% <small>при сделка</small></div><ul><li>Брокерът прави всичко до нотариуса</li><li>Плащате само при сделка</li></ul><button class="btn s w" data-tab="brokers">Към брокерите</button></div>
  </div>
  `}
-let MT='prof';
+let MT=null;
 function meRender(){const m=$('main');const MTS=[['prof','Профил'],['notify','Известия'],['safe','Вход и сигурност'],['look','Език и вид'],['data','Данни']];
+ const W=window.OGSET&&OGSET.menu;if(!MT&&(!W||OGSET.wide()))MT='prof';
  let h='';
  if(MT==='notify')h=window.OGSET?OGSET.notify({app:'owner',btn:'btn p sm',sec:'btn s sm',onSet:x=>{set=x}}):'';
  else if(MT==='safe')h=window.OGSET?OGSET.security({user,btn:'btn p',sec:'btn s',login:'/owner/login/'}):'';
  else if(MT==='data')h=window.OGSET?OGSET.data({app:'owner',btn:'btn p',sec:'btn s',login:'/owner/login/'}):'';
  else if(MT==='look')h=`<div class="card" style="display:grid;gap:12px"><b>${esc(T('Език'))}</b><div>${OG_LANGSEL({names:true,left:true})}</div><b>${esc(T('Тема'))}</b><div>${OG_THEMEBAR()}</div><b>${esc(T('Размер на текста'))}</b>${window.OGSET?OGSET.fontSize({btn:'btn p sm',sec:'btn s sm'}):''}</div>`;
- else h=`<form class="card" id="accf"><label>Име и фамилия<input id="a_name" maxlength="80" value="${esc(prof.full_name)}"></label><label>Телефон<input id="a_phone" type="tel" maxlength="30" value="${esc(prof.phone||'')}"></label><label>Град<select id="a_city">${OWN_CITY_OPTS(prof.city)}</select></label><button class="btn p">Запази</button></form>`;
+ else if(MT==='prof')h=`<form class="card" id="accf"><label>Име и фамилия<input id="a_name" maxlength="80" value="${esc(prof.full_name)}"></label><label>Телефон<input id="a_phone" type="tel" maxlength="30" value="${esc(prof.phone||'')}"></label><label>Град<select id="a_city">${OWN_CITY_OPTS(prof.city)}</select></label><button class="btn p">Запази</button></form>`;
+ if(W){const thm=(()=>{try{return localStorage.getItem('ogledko-theme')||'auto'}catch(_){return 'auto'}})();
+  const G=[['Моите данни',[['prof',['user'],'Профил','Име, телефон, град']]],['Настройки',[['notify',['bell'],'Известия','Телефон, Telegram, имейл'],['safe',['lock','g'],'Вход и сигурност','Парола, код, устройства'],['look',['sliders','b'],'Език и вид','Език, тема, размер на текста',String(window.OG_LANG||'bg').toUpperCase()+' · '+({auto:'Авто',light:'Светла',dark:'Тъмна'}[thm]||'Авто')]]],['Акаунт',[['data',['doc','g'],'Данни','Архив ZIP, изтриване на акаунта']]]];
+  const mn=OGSET.menu({me:{name:prof.full_name||user.email,sub:user.email,chip:'Собственик',ini:String(prof.full_name||user.email||'?').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()},groups:G,cur:MT,attr:'data-mt',bottom:'<button class="btn s ogm-out" data-ologout>Изход</button>'});
+  m.innerHTML=OGSET.shell({menu:mn,cur:MT,title:MT?(MTS.find(x=>x[0]===MT)||[])[1]:'',content:`<div style="max-width:640px">${h}</div>`,head:'<h1>Профил</h1>',back:'Профил'});return}
  m.innerHTML=`<h1>Профил</h1><p class="mute">${esc(user.email)}</p>
  <div class="seg" style="max-width:640px;margin:0 0 16px;overflow-x:auto">${MTS.map(([k,l])=>`<button type="button" class="${MT===k?'on':''}" data-mt="${k}" style="white-space:nowrap">${l}</button>`).join('')}</div>
  <div style="max-width:640px">${h}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mt]');if(b&&tab==='me'){MT=b.dataset.mt;meRender();scrollTo(0,0)}});
+document.addEventListener('click',async e=>{if(!e.target.closest||tab!=='me')return;if(e.target.closest('[data-ogm-back]')){MT=null;meRender();scrollTo(0,0);return}if(e.target.closest('[data-ologout]')){if(/[?&]demo/.test(location.search)){location.href='/owner/login/';return}await sb.auth.signOut();location.replace('/owner/login/')}});
+{let wd=window.OGSET&&OGSET.wide();addEventListener('resize',()=>{const w=window.OGSET&&OGSET.wide();if(w!==wd){wd=w;if(tab==='me')meRender()}})}
 
 // ---------- wizard ----------
 const STEPS=['Адрес и карта','Параметри','Снимки по стаи','Описание','Цена','Документи','Как продаваме'];
