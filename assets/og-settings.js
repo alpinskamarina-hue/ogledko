@@ -1,0 +1,289 @@
+// Общи настройки за Pro (/app/), Owner (/owner/app/) и Build (/build/app/):
+//   OGSET.notify({app, kinds, digest, btn, sec, onSet}) → html: известия на телефона (Web Push), Telegram, тихи часове, устройства.
+//   OGSET.security({user, btn, sec, login}) → html: имейл, парола (OGAUTH.pwCard), изход, изход от всички устройства.
+// Данните: secretary_settings (notify_kinds = Telegram, notify_push = телефон), push_subs (устройства), RPC push_subscribe.
+// Текстовете са на български; i18n.js ги превежда на RU/EN по речника отдолу.
+(function () {
+  const D = {
+    'Вход и сигурност': ['Вход и безопасность', 'Sign-in & security'], 'Език и вид': ['Язык и вид', 'Language & look'], 'Данни': ['Данные', 'Data'],
+    'Къде да идват': ['Куда присылать', 'Where to send'],
+    'Телефон': ['Телефон', 'Phone'], 'Този телефон': ['Этот телефон', 'This phone'], 'Това устройство': ['Это устройство', 'This device'],
+    'Включени': ['Включены', 'On'], 'Изключени': ['Выключены', 'Off'], 'скоро': ['скоро', 'soon'], 'Имейл': ['Почта', 'Email'],
+    'Включи': ['Включить', 'Turn on'], 'Изключи': ['Выключить', 'Turn off'],
+    'Известията идват веднага, дори когато приложението е затворено.': ['Уведомления приходят сразу, даже когда приложение закрыто.', 'Notifications arrive right away, even when the app is closed.'],
+    'На iPhone известията работят само в приложението от началния екран.': ['На iPhone уведомления работают только в приложении с экрана «Домой».', 'On iPhone notifications only work in the app from the Home Screen.'],
+    'Как да го сложа': ['Как установить', 'How to add it'],
+    'Този браузър не поддържа известия. Отворете кабинета в Chrome или Safari на телефона.': ['Этот браузер не поддерживает уведомления. Откройте кабинет в Chrome или Safari на телефоне.', 'This browser does not support notifications. Open the cabinet in Chrome or Safari on your phone.'],
+    'Известията са забранени за ogledko.app. Разрешете ги в настройките на браузъра или телефона и опитайте пак.': ['Уведомления для ogledko.app запрещены. Разрешите их в настройках браузера или телефона и попробуйте снова.', 'Notifications for ogledko.app are blocked. Allow them in the browser or phone settings and try again.'],
+    'Свържи Telegram': ['Подключить Telegram', 'Connect Telegram'], 'Свързах го': ['Подключил', 'Done'],
+    'Отворете връзката от телефона и натиснете „Старт“ в бота.': ['Откройте ссылку на телефоне и нажмите «Старт» в боте.', 'Open the link on your phone and press “Start” in the bot.'],
+    'свързан': ['подключён', 'connected'], 'Откачи': ['Отключить', 'Disconnect'],
+    'Известия по имейл': ['Уведомления на почту', 'Email notifications'],
+    'За какво да ви известяваме': ['О чём сообщать', 'What to notify about'], 'Събитие': ['Событие', 'Event'],
+    'Тихи часове': ['Тихие часы', 'Quiet hours'], 'от': ['с', 'from'], 'до': ['до', 'to'],
+    'Каквото дойде в тихите часове, ще пристигне наведнъж след тях. За отворени връзки не ви будим изобщо.': ['Что придёт в тихие часы, придёт одним сообщением после них. Из-за открытых ссылок не будим вовсе.', 'What arrives during quiet hours comes in one message afterwards. Opened links never wake you up.'],
+    'Устройства с известия': ['Устройства с уведомлениями', 'Devices with notifications'],
+    'Още няма. Натиснете „Включи“ на телефона, на който искате известия.': ['Пока нет. Нажмите «Включить» на телефоне, где хотите уведомления.', 'None yet. Press “Turn on” on the phone where you want notifications.'],
+    'това устройство': ['это устройство', 'this device'], 'Махни': ['Убрать', 'Remove'],
+    'Изпрати пробно': ['Прислать тестовое', 'Send a test'],
+    'Пробно известие: така ще изглеждат новите заявки и огледи.': ['Тестовое уведомление: так будут выглядеть новые заявки и показы.', 'Test notification: this is how new requests and viewings will look.'],
+    'Изпратено. Проверете телефона.': ['Отправлено. Проверьте телефон.', 'Sent. Check your phone.'],
+    'Няма включени устройства. Първо натиснете „Включи“.': ['Нет включённых устройств. Сначала нажмите «Включить».', 'No devices are on. Press “Turn on” first.'],
+    'Запазено.': ['Сохранено.', 'Saved.'], 'Началото и краят трябва да са различни.': ['Начало и конец должны отличаться.', 'Start and end must differ.'], 'Грешка:': ['Ошибка:', 'Error:'], 'Зареждане…': ['Загрузка…', 'Loading…'],
+    'Известията на телефона са включени.': ['Уведомления на телефоне включены.', 'Phone notifications are on.'],
+    'В демото известията не се включват.': ['В демо уведомления не включаются.', 'Notifications cannot be turned on in the demo.'],
+    'Сутрешна сводка в': ['Утренняя сводка в', 'Morning summary at'], 'само в Telegram': ['только в Telegram', 'Telegram only'],
+    'последно': ['последний раз', 'last'], 'днес': ['сегодня', 'today'],
+    // събития
+    'Нов клиент или заявка': ['Новый клиент или заявка', 'New client or request'], 'от секретаря, сайта и портала': ['от секретаря, сайта и портала', 'from the secretary, the site and the portal'],
+    'Записан оглед': ['Запись на показ', 'Viewing booked'], 'Клиент пише или чака вас': ['Клиент пишет или ждёт вас', 'A client writes or waits for you'],
+    'секретарят не успя да отговори': ['секретарь не смог ответить', 'the secretary could not answer'],
+    'Напомняния за задачи': ['Напоминания о задачах', 'Task reminders'], 'и краят на наемите': ['и конец аренды', 'and lease endings'],
+    'Предложения от собственици и колеги': ['Предложения от собственников и коллег', 'Offers from owners and colleagues'],
+    'Клиент отвори връзка или подборка': ['Клиент открыл ссылку или подборку', 'A client opened a link or selection'],
+    'Нов имот пасва на клиенти': ['Новый объект подходит клиентам', 'A new property matches clients'],
+    'Купувач пише': ['Покупатель пишет', 'A buyer writes'], 'Рада отговори или чака вас': ['Рада ответила или ждёт вас', 'Рада answered or waits for you'],
+    'Предложение от брокер': ['Предложение от брокера', 'Offer from a broker'], 'Някой отвори обявата': ['Кто-то открыл объявление', 'Someone opened the listing'],
+    'Брокер резервира обект': ['Брокер забронировал объект', 'A broker reserved a unit'],
+    'Запитване или нов клиент от брокер': ['Заявка или новый клиент от брокера', 'Inquiry or a new client from a broker'],
+    'от сайта, портала и Рада': ['с сайта, портала и Рады', 'from the site, the portal and Рада'],
+    'Купувач пише в кабинета си': ['Покупатель пишет в своём кабинете', 'A buyer writes in their cabinet'],
+    // сигурност
+    'Имейл за вход': ['Почта для входа', 'Sign-in email'], 'Парола': ['Пароль', 'Password'],
+    'Устройства': ['Устройства', 'Devices'],
+    'Изход': ['Выйти', 'Sign out'], 'Изход от всички устройства': ['Выйти на всех устройствах', 'Sign out on all devices'],
+    'Излизате навсякъде: на телефона, компютъра и в инсталираните приложения. После влизате отново с имейл и парола или с линк.': ['Выход везде: на телефоне, компьютере и в установленных приложениях. Потом войдёте снова по email и паролю или по ссылке.', 'You will be signed out everywhere: phone, computer and installed apps. Then sign in again with email and password or a link.'],
+    'Да изляза ли от всички устройства?': ['Выйти на всех устройствах?', 'Sign out on all devices?'], 'Да, излез навсякъде': ['Да, выйти везде', 'Yes, sign out everywhere'], 'Отказ': ['Отмена', 'Cancel'],
+    'Ако сте влизали от чужд телефон или компютър, излезте навсякъде.': ['Если входили с чужого телефона или компьютера, выйдите везде.', 'If you signed in on someone else’s phone or computer, sign out everywhere.'],
+  };
+  if (window.OG_ADD) OG_ADD(D);
+  const T = s => (window.OG_T ? OG_T(s) : s);
+  const P = location.pathname;
+  const APP = P.startsWith('/owner/') ? 'owner' : P.startsWith('/build/') ? 'build' : 'pro';
+  const DEMO = /[?&]demo\b/.test(location.search) || !!window.OG_DEMO;
+  const ua = navigator.userAgent;
+  const IOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const STANDALONE = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const CAN = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ub64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+  const PUSH_OFF = { views: 1, match: 1, digest: 1 };
+  const KINDS = {
+    pro: [['new_client', 'Нов клиент или заявка', 'от секретаря, сайта и портала'], ['booking', 'Записан оглед'], ['chat', 'Клиент пише или чака вас', 'секретарят не успя да отговори'],
+      ['reminders', 'Напомняния за задачи', 'и краят на наемите'], ['offers', 'Предложения от собственици и колеги'], ['views', 'Клиент отвори връзка или подборка'], ['match', 'Нов имот пасва на клиенти']],
+    owner: [['chat', 'Купувач пише', 'Рада отговори или чака вас'], ['booking', 'Записан оглед'], ['offers', 'Предложение от брокер'], ['views', 'Някой отвори обявата']],
+    build: [['b_res', 'Брокер резервира обект'], ['b_lead', 'Запитване или нов клиент от брокер', 'от сайта, портала и Рада'], ['b_chat', 'Купувач пише в кабинета си']],
+  };
+  const st = { set: undefined, subs: null, mine: null, perm: CAN() ? Notification.permission : 'na', o: {}, msg: '', busy: false };
+  let css = false;
+  function addCss() {
+    if (css) return; css = true;
+    const s = document.createElement('style');
+    s.textContent = `.ogn h3.ogn-h{font:700 15px var(--font-display,inherit);margin:18px 2px 8px}.ogn h3.ogn-h:first-child{margin-top:0}
+.ogn-chs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.ogn-ch{display:flex;gap:10px;align-items:flex-start;background:var(--surface-2,#fff);border:1.5px solid var(--line,#e7dcc8);border-radius:14px;padding:12px}
+.ogn-ch.on{border-color:var(--brand,#c8102e);box-shadow:0 0 0 3px var(--brand-soft,#fbe7e6)}
+.ogn-ci{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none}
+.ogn-ci.p{background:var(--brand-fill,#c8102e)}.ogn-ci.t{background:var(--telegram,#2aa3df)}.ogn-ci.e{background:var(--ink-700,#352d24)}
+.ogn-ch .tx{flex:1;min-width:0}.ogn-ch b{display:block;font-size:14px}.ogn-ch .s{font-size:12.5px;color:var(--mute,#6b6458);margin-top:2px}
+.ogn-ch .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.ogn-ch .acts>*{min-height:34px;padding:5px 12px;font-size:13px}
+.ogn-sw{width:40px;height:24px;border-radius:12px;background:var(--line-strong,#cfc0a6);position:relative;flex:none;border:0;padding:0;cursor:pointer}
+.ogn-sw:after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.ogn-sw.on{background:var(--brand-fill,#c8102e)}.ogn-sw.on:after{left:19px}.ogn-sw:disabled{opacity:.5;cursor:default}
+.ogn-mx{width:100%;border-collapse:collapse;font-size:13.5px}
+.ogn-mx th{font-size:11px;font-weight:700;color:var(--mute,#6b6458);text-transform:uppercase;letter-spacing:.04em;padding:4px;text-align:center;width:76px}
+.ogn-mx th:first-child{text-align:left;width:auto}.ogn-mx td{padding:9px 4px;border-top:1px solid var(--line,#efe6d6);text-align:center;vertical-align:middle}
+.ogn-mx td:first-child{text-align:left}.ogn-mx small{display:block;color:var(--mute,#6b6458);font-size:12px}
+.ogn-ck{width:24px;height:24px;border-radius:7px;border:1.5px solid var(--line-strong,#cfc0a6);background:var(--surface-2,#fff);display:inline-grid;place-items:center;cursor:pointer;padding:0}
+.ogn-ck.on{background:var(--brand-fill,#c8102e);border-color:var(--brand-fill,#c8102e)}
+.ogn-ck.on:after{content:'';width:10px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.ogn-ck:disabled{opacity:.35;cursor:default}.ogn-na{color:var(--faint,#8f877a)}
+.ogn-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ogn select{display:inline-block!important;width:auto!important;margin:0 3px;vertical-align:middle;min-height:32px;padding:3px 8px;border-radius:8px;border:1px solid var(--line,#e7dcc8);background:var(--surface-2,#fff);color:inherit;font:inherit;font-weight:700}
+.ogn-dev{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line,#efe6d6);font-size:13.5px}.ogn-dev:first-child{border-top:0}
+.ogn-dev .di{width:32px;height:32px;border-radius:9px;background:var(--bg,#f7f1e6);display:grid;place-items:center;flex:none}
+.ogn-dev .tx{flex:1;min-width:0}.ogn-dev .s{font-size:12px;color:var(--mute,#6b6458)}
+.ogn-x{background:none;border:0;color:var(--brand-strong,#a30c25);font-weight:700;cursor:pointer;padding:4px}
+.ogn-chip{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--ok-soft,#e6f6ee);color:var(--ok,#007240)}
+.ogn-chip.n{background:var(--bg,#efe6d6);color:var(--mute,#6b6458)}
+.ogn-msg{font-size:13px;margin-top:8px;color:var(--ok,#007240);min-height:1em}.ogn-msg.err{color:var(--danger,#b42318)}
+.ogn-hint{background:var(--warn-soft,#fff4e0);color:var(--warn,#8a5600);border-radius:10px;padding:8px 10px;font-size:12.5px;margin-top:8px}
+.ogn button.ogn-sw,.ogn button.ogn-ck,.ogn button.ogn-x{min-height:0;min-width:0;box-shadow:none;margin:0;flex:none}
+.ogn button.ogn-sw{width:40px;height:24px;padding:0;border-radius:12px}.ogn button.ogn-ck{width:24px;height:24px;padding:0;border-radius:7px}
+.ogn button.ogn-x{width:auto;height:auto;padding:2px 4px;font-size:13px;line-height:1.3;border-radius:6px}
+.ogn .ogn-ch .acts>a,.ogn .ogn-ch .acts>button{width:auto;flex:none}
+.ogs-dg{color:var(--danger,#b42318)!important}`;
+    document.head.appendChild(s);
+  }
+  const SV = {
+    phone: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>',
+    lap: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/></svg>',
+    tg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.7 4.3 3.4 11c-1.2.5-1.1 1.2-.2 1.5l4.4 1.4 1.7 5.2c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.2-2.1 4.5 3.3c.8.5 1.4.2 1.6-.8l2.9-13.7c.3-1.2-.4-1.7-1.6-1.3zM9 13.7l9-5.7-7.3 6.9-.3 3.2z"/></svg>',
+    mail: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>',
+  };
+  function devName(u) {
+    u = u || '';
+    const os = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac OS X|Macintosh/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : '';
+    const br = /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /SamsungBrowser/.test(u) ? 'Samsung' : /Firefox\//.test(u) ? 'Firefox' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : '';
+    return [os, br].filter(Boolean).join(' · ') || T('Устройство');
+  }
+  const mobile = u => /iPhone|iPad|Android/.test(u || '');
+  const when = d => { if (!d) return ''; const t = new Date(d), n = new Date(); return t.toDateString() === n.toDateString() ? T('днес') + ' ' + t.toTimeString().slice(0, 5) : t.toLocaleDateString(); };
+  const hsel = (id, v) => `<select data-ogn-h="${id}">${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === v ? 'selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('')}</select>`;
+
+  async function load() {
+    const { data: { user } } = await sb.auth.getUser();
+    st.uid = user && user.id;
+    let r = await sb.from('secretary_settings').select('*').eq('owner_id', st.uid).maybeSingle();
+    if (!r.data && !r.error) r = await sb.from('secretary_settings').insert({ enabled: false }).select().single();
+    st.set = r.data || {};
+    const s = await sb.from('push_subs').select('id,endpoint,app,ua,created_at,last_ok_at').order('created_at', { ascending: false });
+    st.subs = s.data || [];
+    st.mine = null;
+    if (CAN()) { try { const reg = await navigator.serviceWorker.getRegistration('/'); const sub = reg && await reg.pushManager.getSubscription(); st.mine = sub ? sub.endpoint : null; } catch (_) {} }
+    st.perm = CAN() ? Notification.permission : 'na';
+  }
+  function demoSet() { st.set = { notify_on: true, notify_chat_id: 1, notify_kinds: {}, notify_push: {}, digest_hour: 8, quiet_from: 22, quiet_to: 8 }; st.subs = [{ id: 'd1', endpoint: 'x', app: APP, ua: 'iPhone Safari', created_at: new Date().toISOString(), last_ok_at: new Date().toISOString() }]; st.mine = null; }
+  function draw() {
+    const el = document.getElementById('ogn'); if (!el) return;
+    const o = st.o, s = st.set || {}, kinds = o.kinds || KINDS[APP];
+    const on = st.mine && (st.subs || []).some(x => x.endpoint === st.mine);
+    const phoneTx = !CAN() ? (IOS && !STANDALONE() ? T('На iPhone известията работят само в приложението от началния екран.') : T('Този браузър не поддържа известия. Отворете кабинета в Chrome или Safari на телефона.'))
+      : st.perm === 'denied' ? T('Известията са забранени за ogledko.app. Разрешете ги в настройките на браузъра или телефона и опитайте пак.')
+      : T('Известията идват веднага, дори когато приложението е затворено.');
+    const phone = `<div class="ogn-ch ${on ? 'on' : ''}"><span class="ogn-ci p">${SV.phone}</span><div class="tx"><b>${T(mobile(ua) ? 'Този телефон' : 'Това устройство')}</b><div class="s">${esc(phoneTx)}</div>
+      ${!CAN() && IOS && window.OGINSTALL ? `<div class="acts"><button type="button" class="${o.sec}" data-ogn-inst>${T('Как да го сложа')}</button></div>` : ''}</div>
+      ${CAN() && st.perm !== 'denied' ? `<button type="button" class="ogn-sw ${on ? 'on' : ''}" data-ogn-push aria-pressed="${!!on}" aria-label="${T('Телефон')}" ${st.busy ? 'disabled' : ''}></button>` : ''}</div>`;
+    const BOT = window.OGLEDKO_BOT, nl = BOT && s.notify_token ? `https://t.me/${BOT}?start=n_${s.notify_token}` : '';
+    const tg = s.notify_chat_id
+      ? `<div class="ogn-ch ${s.notify_on ? 'on' : ''}"><span class="ogn-ci t">${SV.tg}</span><div class="tx"><b>Telegram</b><div class="s">${T('свързан')} · <button type="button" class="ogn-x" style="padding:0" data-ogn-tgoff>${T('Откачи')}</button></div></div><button type="button" class="ogn-sw ${s.notify_on ? 'on' : ''}" data-ogn-tg aria-pressed="${!!s.notify_on}" aria-label="Telegram"></button></div>`
+      : `<div class="ogn-ch"><span class="ogn-ci t">${SV.tg}</span><div class="tx"><b>Telegram</b><div class="s">${T('Отворете връзката от телефона и натиснете „Старт“ в бота.')}</div>
+        <div class="acts">${nl ? `<a class="${o.btn}" href="${esc(nl)}" target="_blank" rel="noopener">${T('Свържи Telegram')}</a>` : ''}<button type="button" class="${o.sec}" data-ogn-reload>${T('Свързах го')}</button></div></div></div>`;
+    const mail = `<div class="ogn-ch"><span class="ogn-ci e">${SV.mail}</span><div class="tx"><b>${T('Имейл')}</b><div class="s">${T('Известия по имейл')}</div></div><span class="ogn-chip n">${T('скоро')}</span></div>`;
+    const pv = k => s.notify_push && k in s.notify_push ? !!s.notify_push[k] : !PUSH_OFF[k];
+    const tv = k => !(s.notify_kinds && s.notify_kinds[k] === false);
+    const rows = kinds.map(([k, l, sub]) => `<tr><td>${T(l)}${sub ? `<small>${T(sub)}</small>` : ''}</td>
+      <td><button type="button" class="ogn-ck ${pv(k) ? 'on' : ''}" data-ogn-k="p:${k}" aria-pressed="${pv(k)}" aria-label="${T('Телефон')}"></button></td>
+      <td><button type="button" class="ogn-ck ${tv(k) ? 'on' : ''}" data-ogn-k="t:${k}" aria-pressed="${tv(k)}" aria-label="Telegram" ${s.notify_chat_id ? '' : 'disabled'}></button></td></tr>`).join('')
+      + (o.digest ? `<tr><td>${T('Сутрешна сводка в')} ${hsel('digest', s.digest_hour ?? 8)}<small>${T('само в Telegram')}</small></td><td class="ogn-na">—</td>
+      <td><button type="button" class="ogn-ck ${tv('digest') ? 'on' : ''}" data-ogn-k="t:digest" aria-pressed="${tv('digest')}" aria-label="Telegram" ${s.notify_chat_id ? '' : 'disabled'}></button></td></tr>` : '');
+    const q = s.quiet_from != null && s.quiet_to != null;
+    const devs = (st.subs || []).map(x => `<div class="ogn-dev"><span class="di">${mobile(x.ua) ? SV.phone : SV.lap}</span><div class="tx"><b>${esc(devName(x.ua))}</b> <span class="s">· ${x.app === 'owner' ? 'Owner' : x.app === 'build' ? 'Build' : 'Pro'}</span>
+      <div class="s">${x.endpoint === st.mine ? T('това устройство') + ' · ' : ''}${x.last_ok_at ? T('последно') + ' ' + when(x.last_ok_at) : when(x.created_at)}</div></div><button type="button" class="ogn-x" data-ogn-rm="${esc(x.id)}">${T('Махни')}</button></div>`).join('');
+    el.innerHTML = `<h3 class="ogn-h">${T('Къде да идват')}</h3><div class="ogn-chs">${phone}${tg}${mail}</div>
+      <h3 class="ogn-h">${T('За какво да ви известяваме')}</h3>
+      <div class="card" style="padding:6px 14px"><table class="ogn-mx"><tr><th>${T('Събитие')}</th><th>${T('Телефон')}</th><th>Telegram</th></tr>${rows}</table></div>
+      <h3 class="ogn-h">${T('Тихи часове')}</h3>
+      <div class="card"><div class="ogn-row"><span>${q ? `${T('от')} ${hsel('qf', s.quiet_from)} ${T('до')} ${hsel('qt', s.quiet_to)}` : T('Тихи часове')}</span><button type="button" class="ogn-sw ${q ? 'on' : ''}" data-ogn-q aria-pressed="${q}" aria-label="${T('Тихи часове')}"></button></div>
+      <div class="s" style="margin-top:8px;font-size:12.5px;color:var(--mute)">${T('Каквото дойде в тихите часове, ще пристигне наведнъж след тях. За отворени връзки не ви будим изобщо.')}</div></div>
+      <h3 class="ogn-h">${T('Устройства с известия')}</h3>
+      <div class="card">${devs || `<div class="s" style="color:var(--mute)">${T('Още няма. Натиснете „Включи“ на телефона, на който искате известия.')}</div>`}
+      <div style="margin-top:10px"><button type="button" class="${o.sec}" data-ogn-test>${T('Изпрати пробно')}</button></div><div class="ogn-msg" id="ogn-msg"></div></div>`;
+  }
+  function say(t, err) { const m = document.getElementById('ogn-msg'); if (m) { m.className = 'ogn-msg' + (err ? ' err' : ''); m.textContent = T(t); } else if (window.toast) toast(T(t)); }
+  async function save(upd) {
+    Object.assign(st.set, upd); draw();
+    if (DEMO) return;
+    const { error } = await sb.from('secretary_settings').update(upd).eq('owner_id', st.uid);
+    if (error) { say(T('Грешка:') + ' ' + error.message, true); return; }
+    st.o.onSet && st.o.onSet(st.set);
+  }
+  async function pushOn() {
+    if (DEMO) { say('В демото известията не се включват.', true); return; }
+    // iOS: разрешението трябва да се поиска веднага при докосването, без await преди това.
+    const perm = await Notification.requestPermission();
+    st.perm = perm;
+    if (perm !== 'granted') { draw(); return; }
+    st.busy = true; draw();
+    try {
+      const reg = (await navigator.serviceWorker.getRegistration('/')) || (await navigator.serviceWorker.register('/sw.js'));
+      await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: ub64(window.OGLEDKO_VAPID) });
+      const j = sub.toJSON();
+      const { error } = await sb.rpc('push_subscribe', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_app: APP, p_ua: ua });
+      if (error) throw error;
+      st.busy = false; await load(); draw(); say('Известията на телефона са включени.');
+    } catch (e) { st.busy = false; draw(); say(T('Грешка:') + ' ' + (e.message || e), true); }
+  }
+  async function pushOff() {
+    if (DEMO) return;
+    st.busy = true; draw();
+    try {
+      const reg = await navigator.serviceWorker.getRegistration('/'); const sub = reg && await reg.pushManager.getSubscription();
+      if (sub) { await sb.from('push_subs').delete().eq('endpoint', sub.endpoint); await sub.unsubscribe(); }
+    } catch (_) {}
+    st.busy = false; await load(); draw();
+  }
+  let bound = false;
+  function bind() {
+    if (bound) return; bound = true;
+    document.addEventListener('click', async e => {
+      const t = e.target; if (!t.closest || !t.closest('#ogn')) return; let b;
+      if (t.closest('[data-ogn-inst]')) { window.OGINSTALL && OGINSTALL.show(true); return; }
+      if ((b = t.closest('[data-ogn-push]'))) { if (b.disabled) return; b.classList.contains('on') ? pushOff() : pushOn(); return; }
+      if (t.closest('[data-ogn-tg]')) { save({ notify_on: !st.set.notify_on }); return; }
+      if (t.closest('[data-ogn-tgoff]')) { save({ notify_chat_id: null }); return; }
+      if (t.closest('[data-ogn-reload]')) { if (!DEMO) await load(); draw(); return; }
+      if ((b = t.closest('[data-ogn-k]'))) {
+        if (b.disabled) return; const [c, k] = b.dataset.ognK.split(':');
+        if (c === 'p') { const m = { ...(st.set.notify_push || {}) }; const cur = k in m ? !!m[k] : !PUSH_OFF[k]; m[k] = !cur; save({ notify_push: m }); }
+        else { const m = { ...(st.set.notify_kinds || {}) }; m[k] = m[k] === false; save({ notify_kinds: m }); }
+        return;
+      }
+      if (t.closest('[data-ogn-q]')) { const q = st.set.quiet_from != null && st.set.quiet_to != null; save(q ? { quiet_from: null, quiet_to: null } : { quiet_from: 22, quiet_to: 8 }); return; }
+      if ((b = t.closest('[data-ogn-rm]'))) { if (DEMO) return; await sb.from('push_subs').delete().eq('id', b.dataset.ognRm); await load(); draw(); return; }
+      if ((b = t.closest('[data-ogn-test]'))) {
+        if (DEMO) { say('В демото известията не се включват.', true); return; }
+        b.disabled = true;
+        try {
+          const { data: { session } } = await sb.auth.getSession();
+          const r = await fetch(SB_URL + '/functions/v1/telegram', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + session.access_token }, body: JSON.stringify({ action: 'push_test', text: T('Пробно известие: така ще изглеждат новите заявки и огледи.') }) });
+          const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status);
+          say(j.sent ? 'Изпратено. Проверете телефона.' : 'Няма включени устройства. Първо натиснете „Включи“.', !j.sent);
+        } catch (err) { say(T('Грешка:') + ' ' + err.message, true); }
+        b.disabled = false; return;
+      }
+    });
+    document.addEventListener('change', e => {
+      const sel = e.target.closest && e.target.closest('#ogn [data-ogn-h]'); if (!sel) return;
+      const v = +sel.value, k = sel.dataset.ognH;
+      if (k === 'digest') save({ digest_hour: v });
+      else { const u = k === 'qf' ? { quiet_from: v } : { quiet_to: v }; const f = u.quiet_from ?? st.set.quiet_from, to = u.quiet_to ?? st.set.quiet_to; if (f === to) { say('Началото и краят трябва да са различни.', true); draw(); return; } save(u); }
+    });
+  }
+  function notify(o) {
+    addCss(); bind();
+    st.o = Object.assign({ btn: 'pri', sec: 'sec' }, o || {});
+    const fill = async () => { if (DEMO) demoSet(); else { try { await load(); } catch (e) { console.error(e); st.set = {}; st.subs = []; } } draw(); };
+    setTimeout(fill, 0);
+    return `<div class="ogn" id="ogn"><p style="color:var(--mute)">${T('Зареждане…')}</p></div>`;
+  }
+  // Сигурност: имейл, парола, изход и изход от всички устройства.
+  function security(o) {
+    addCss(); o = Object.assign({ btn: 'pri', sec: 'sec', login: '/login/' }, o || {}); st.so = o;
+    const u = o.user || {};
+    return `<div class="ogs" id="ogs"><h3 class="ogn-h">${T('Имейл за вход')}</h3><div class="card"><b>${esc(u.email || '')}</b></div>
+      <h3 class="ogn-h">${T('Парола')}</h3>${window.OGAUTH && !DEMO ? OGAUTH.pwCard(u, { btn: o.btn, sec: o.sec }) : ''}
+      <h3 class="ogn-h">${T('Устройства')}</h3><div class="card"><div style="font-size:13px;color:var(--mute);margin:0 0 10px">${T('Ако сте влизали от чужд телефон или компютър, излезте навсякъде.')}</div>
+      <div id="ogs-all"><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="${o.sec}" data-ogs-out>${T('Изход')}</button><button type="button" class="${o.sec} ogs-dg" data-ogs-all>${T('Изход от всички устройства')}</button></div></div></div></div>`;
+  }
+  document.addEventListener('click', async e => {
+    const t = e.target; if (!t.closest || !t.closest('#ogs')) return;
+    const o = st.so || {}, box = document.getElementById('ogs-all');
+    if (t.closest('[data-ogs-out]')) { if (DEMO) { location.href = o.login; return; } await sb.auth.signOut(); location.replace(o.login); return; }
+    if (t.closest('[data-ogs-all]')) {
+      box.innerHTML = `<b>${T('Да изляза ли от всички устройства?')}</b><div style="font-size:13px;color:var(--mute);margin:6px 0 10px">${T('Излизате навсякъде: на телефона, компютъра и в инсталираните приложения. После влизате отново с имейл и парола или с линк.')}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="${o.btn}" data-ogs-go>${T('Да, излез навсякъде')}</button><button type="button" class="${o.sec}" data-ogs-no>${T('Отказ')}</button></div>`;
+      return;
+    }
+    if (t.closest('[data-ogs-no]')) { document.getElementById('ogs').outerHTML = security(o); return; }
+    if (t.closest('[data-ogs-go]')) {
+      if (DEMO) { location.href = o.login; return; }
+      t.disabled = true;
+      try { const reg = await navigator.serviceWorker?.getRegistration('/'); const sub = reg && await reg.pushManager?.getSubscription(); if (sub) { await sb.from('push_subs').delete().eq('endpoint', sub.endpoint); await sub.unsubscribe(); } } catch (_) {}
+      await sb.auth.signOut({ scope: 'global' }); location.replace(o.login);
+    }
+  });
+  window.OGSET = { notify, security, KINDS, reset: () => { st.set = undefined; } };
+})();

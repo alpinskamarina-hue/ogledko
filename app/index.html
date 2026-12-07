@@ -332,9 +332,10 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 <script>document.getElementById('pth').outerHTML=OG_THEMESEL()</script>
 
 <script src="/assets/supabase.js"></script>
-<script src="/assets/sb.js?v=3"></script>
+<script src="/assets/sb.js?v=4"></script>
 <script src="/assets/og-auth.js?v=1"></script>
 <script src="/assets/og-install.js?v=2"></script>
+<script src="/assets/og-settings.js?v=1"></script>
 <script src="/assets/gmap.js?v=1"></script>
 <script src="/assets/helper.js?v=9"></script>
 <script>
@@ -1277,12 +1278,21 @@ async function meRender(){const m=$('main');
   if(x.k==='free')return '';
   if(x.k==='sec'&&!prof.trial_ends_at)return `<button class="pri" data-trial style="width:100%">Вземи ранен достъп</button>`;
   return PAY[x.k]?`<a class="btn pri" style="width:100%" href="${PAY[x.k]}?client_reference_id=${user.id}&prefilled_email=${encodeURIComponent(user.email)}" target="_blank" rel="noopener">Плати ${x.p} на месец</a>`:'<span class="soon">Плащане с карта: скоро</span>'};
- const T=ME.t||'card',tabs=[['card','Аз и визитка'],['work','Работа'],['sec','Моят секретар'],['plan','Тариф'],['portals','Портали'],['acc','Акаунт']];
+ const T=ME.t||'card',tabs=[['card','Аз и визитка'],['work','Работа'],['sec','Моят секретар'],['notify','Известия'],['safe','Вход и сигурност'],['look','Език и вид'],['portals','Портали'],['plan','Тариф'],['acc','Данни']];
  const head=`<h1>Профил</h1><p class="mute" style="margin:0 0 4px">${prof.handle?`<b data-noi18n>@${esc(prof.handle)}</b> · `:''}${esc(user.email)} · ${esc(cur.n)}</p>
  <div class="filt mtabs">${tabs.map(([k,l])=>`<button class="${T===k?'on':''}" data-mt="${k}">${l}</button>`).join('')}</div>`;
  let html='';
  if(T==='card')html=cardTab();
- else if(T==='work')html=workTab()+notifBox()+agBox()+peersBox();
+ else if(T==='work')html=workTab()+agBox()+peersBox();
+ else if(T==='notify')html=window.OGSET?OGSET.notify({app:'pro',digest:true,btn:'pri',sec:'sec',onSet:x=>{SEC.set=x}}):'';
+ else if(T==='safe')html=window.OGSET?OGSET.security({user,btn:'pri',sec:'sec',login:'/login/'}):'';
+ else if(T==='look')html=`
+ <h3 style="margin-top:0">Език на приложението</h3>
+  <div class="card">${OG_LANGBAR()}</div>
+ <h3>Тема</h3>
+  <div class="card">${OG_THEMEBAR()}<div class="s" style="margin-top:8px">Автоматично следва настройката на телефона.</div></div>
+ <h3>Помощник</h3>
+  <div class="card"><div class="s" style="margin:0 0 10px">Подсказва в приложението и върши рутината по ваша молба. Изберете образ.</div>${window.OGH?OGH.pickHtml():''}</div>`;
  else if(T==='sec')html=mySecTab();
  else if(T==='plan')html=`
   <h3 style="margin-top:0">Вашият план</h3>
@@ -1310,22 +1320,14 @@ async function meRender(){const m=$('main');
    <div class="s" style="margin-top:8px"><a href="https://www.alo.bg/importer.php" target="_blank" rel="noopener">Отвори импорта в alo.bg</a> · Влизате с вашия профил в alo.bg. След промени пуснете импорта отново.</div></div>
 `;
  else html=`
- <h3>Език на приложението</h3>
-  <div class="card">${OG_LANGBAR()}</div>
- <h3>Помощник</h3>
-  <div class="card"><div class="s" style="margin:0 0 10px">Подсказва в приложението и върши рутината по ваша молба. Изберете образ.</div>${window.OGH?OGH.pickHtml():''}</div>
- <h3>Тема</h3>
-  <div class="card">${OG_THEMEBAR()}<div class="s" style="margin-top:8px">Автоматично следва настройката на телефона.</div></div>
- ${prof.is_admin?`<h3>Администрация</h3><div class="card"><div class="s" style="margin:0 0 10px">Всички брокери, тарифи, отговори на секретаря и разходи за ИИ.</div><button class="pri" data-t="adm">Отвори админ панела</button></div>`:''}
-  <h3>Парола за вход</h3>
-  ${window.OGAUTH?OGAUTH.pwCard(user):''}
+ ${prof.is_admin?`<h3 style="margin-top:0">Администрация</h3><div class="card"><div class="s" style="margin:0 0 10px">Всички брокери, тарифи, отговори на секретаря и разходи за ИИ.</div><button class="pri" data-t="adm">Отвори админ панела</button></div>`:''}
   <h3>Данни и акаунт</h3>
   <div class="card"><div class="s" style="margin:0 0 10px">Вашите данни са в ЕС (Франкфурт) и се виждат само от вас${AG.st?' и ръководителите на агенцията':''}.</div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap">${INST?'<button class="pri" data-install>Инсталирай като приложение</button>':''}<button class="sec" data-export>Изтегли моите данни</button><button class="sec" id="out">Изход</button><button class="sec danger" data-delacc>Изтрий акаунта</button></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${INST?'<button class="pri" data-install>Инсталирай като приложение</button>':''}<button class="sec" data-export>Изтегли моите данни</button><button class="sec danger" data-delacc>Изтрий акаунта</button></div>
    ${ME.del?`<div class="delbox"><b>Изтриване на акаунта</b><div class="s" style="margin:6px 0 10px">Изтриват се завинаги клиентите, огледите, имотите със снимките, разговорите и профилът. Това не може да се върне. Напишете ИЗТРИЙ, за да потвърдите.</div><input id="d_conf" autocomplete="off"><div style="display:flex;gap:8px;margin-top:10px"><button class="pri danger" data-delgo>Изтрий завинаги</button><button class="sec" data-delno>Откажи</button></div></div>`:''}
   </div>
 `;
- m.innerHTML=head+`<div class="pgrid1">${html}</div>`}
+ m.innerHTML=head+`<div class="pgrid1">${html}</div>`;const on=m.querySelector('.mtabs .on');if(on)on.parentElement.scrollLeft=on.offsetLeft-on.parentElement.offsetLeft-16}
 document.addEventListener('submit',async e=>{if(e.target.id!=='pinv')return;e.preventDefault();$('i_save').disabled=true;
  const eik=val('i_eik');if(eik&&!/^\d{9}(\d{4})?$/.test(eik)){$('i_save').disabled=false;$('i_msg').className='msg err';$('i_msg').textContent='ЕИК е 9 или 13 цифри.';return}
  const upd={inv_firm:val('i_firm'),inv_eik:eik,inv_vat:val('i_vat'),inv_address:val('i_addr'),inv_mol:val('i_mol'),inv_email:val('i_email')};
@@ -1378,7 +1380,7 @@ document.addEventListener('click',e=>{if(tab!=='home')return;const t=e.target;le
  if(b=t.closest('[data-gocli]')){C.open=b.dataset.gocli;C.edit=null;tab='cli';render();scrollTo(0,0);return}
  if(b=t.closest('[data-gocv]')){SEC.open=b.dataset.gocv;tab='sec';render();scrollTo(0,0);return}
  if(t.closest('[data-nrefresh]')){SEC.set=null;homeRender();return}
- if(t.closest('[data-nset]')){ME.t='work';tab='me';render();setTimeout(()=>$('pnot')?.scrollIntoView({block:'start'}),300);return}
+ if(t.closest('[data-nset]')){ME.t='notify';tab='me';render();scrollTo(0,0);return}
  if(t.closest('[data-ntoggle]')){const on=!SEC.set.notify_on;SEC.set.notify_on=on;homeRender();sb.from('secretary_settings').update({notify_on:on}).eq('owner_id',user.id).then(({error})=>{if(error){SEC.set.notify_on=!on;homeRender();toast('Грешка: '+error.message)}else toast(on?'Известията са включени':'Известията са изключени')})}});
 
 // ---------- Agency and roles (CRM stage 8): owner/manager see everything, agents see agency properties and their own clients ----------

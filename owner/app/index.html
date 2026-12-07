@@ -52,9 +52,11 @@
 <input type="file" id="docin" accept="image/*,application/pdf" hidden>
 
 <script src="/assets/supabase.js"></script>
-<script src="/assets/sb.js?v=3"></script>
+<script src="/assets/sb.js?v=4"></script>
 <script src="/assets/og-auth.js?v=1"></script>
 <script src="/assets/og-install.js?v=2"></script>
+<script src="/assets/og-settings.js?v=1"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 <script src="/assets/gmap.js?v=1"></script>
 <script>
 // Огледко Build → Owner (048_build_buyer.sql): /my/<token>/ sends the buyer here after Акт 16 with ?claim=<token>&deal=Наем|Продажба
@@ -200,13 +202,18 @@ async function planRender(){const m=$('main');let left=null;try{left=(await sb.r
   <div class="pl"><h3>С брокер</h3><div class="pr">2–3% <small>при сделка</small></div><ul><li>Брокерът прави всичко до нотариуса</li><li>Плащате само при сделка</li></ul><button class="btn s w" data-tab="brokers">Към брокерите</button></div>
  </div>
  `}
-function meRender(){const m=$('main');const BOT=window.OGLEDKO_BOT,nl=BOT&&set&&set.notify_token?`https://t.me/${BOT}?start=n_${set.notify_token}`:'';
+let MT='prof';
+function meRender(){const m=$('main');const MTS=[['prof','Профил'],['notify','Известия'],['safe','Вход и сигурност'],['look','Език и вид']];
+ let h='';
+ if(MT==='notify')h=window.OGSET?OGSET.notify({app:'owner',btn:'btn p sm',sec:'btn s sm',onSet:x=>{set=x}}):'';
+ else if(MT==='safe')h=window.OGSET?OGSET.security({user,btn:'btn p',sec:'btn s',login:'/owner/login/'}):'';
+ else if(MT==='look')h=`<div class="card" style="display:grid;gap:12px"><b>${esc(T('Език'))}</b><div>${OG_LANGSEL({names:true,left:true})}</div><b>${esc(T('Тема'))}</b><div>${OG_THEMEBAR()}</div></div>`;
+ else h=`<form class="card" id="accf"><label>Име и фамилия<input id="a_name" maxlength="80" value="${esc(prof.full_name)}"></label><label>Телефон<input id="a_phone" type="tel" maxlength="30" value="${esc(prof.phone||'')}"></label><label>Град<select id="a_city">${OWN_CITY_OPTS(prof.city)}</select></label><button class="btn p">Запази</button></form>
+ <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn g" data-delacc>Изтрий профила</button></div>`;
  m.innerHTML=`<h1>Профил</h1><p class="mute">${esc(user.email)}</p>
- <form class="card" id="accf" style="max-width:560px"><label>Име и фамилия<input id="a_name" maxlength="80" value="${esc(prof.full_name)}"></label><label>Телефон<input id="a_phone" type="tel" maxlength="30" value="${esc(prof.phone||'')}"></label><label>Град<select id="a_city">${OWN_CITY_OPTS(prof.city)}</select></label><button class="btn p">Запази</button></form>
- <div class="card" style="max-width:560px;margin-top:14px"><b>Известия в Telegram</b><div class="s" style="margin:4px 0 10px">Нов купувач, ново предложение от брокер, записан оглед.</div>${set&&set.notify_chat_id?'<span class="tag ok">Включени</span>':nl?`<a class="btn s sm" href="${esc(nl)}" target="_blank" rel="noopener">Включи в Telegram</a>`:'<button class="btn s sm" data-notif>Включи в Telegram</button>'}</div>
- <div class="card" style="max-width:560px;margin-top:14px;display:grid;gap:12px"><b>Език и тема</b><div>${OG_LANGSEL({names:true,left:true})}</div><div>${OG_THEMEBAR()}</div></div>
- <div style="max-width:560px;margin-top:14px"><b style="display:block;margin:0 0 8px">Парола за вход</b>${window.OGAUTH?OGAUTH.pwCard(user,{btn:'btn p',sec:'btn s'}):''}</div>
- <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn s" data-out>Изход</button><button class="btn g" data-delacc>Изтрий профила</button></div>`}
+ <div class="seg" style="max-width:640px;margin:0 0 16px;overflow-x:auto">${MTS.map(([k,l])=>`<button type="button" class="${MT===k?'on':''}" data-mt="${k}" style="white-space:nowrap">${l}</button>`).join('')}</div>
+ <div style="max-width:640px">${h}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mt]');if(b&&tab==='me'){MT=b.dataset.mt;meRender();scrollTo(0,0)}});
 
 // ---------- wizard ----------
 const STEPS=['Адрес и карта','Параметри','Снимки по стаи','Описание','Цена','Документи','Как продаваме'];
@@ -444,7 +451,7 @@ async function buildClaim(){let c=null,dl='Наем';try{c=localStorage.getItem(
  wizOpen({deal:dl==='Продажба'?'Продажба':'Наем',type:k[0],rooms:k[1],area:x.area!=null?Number(x.area):null,floor:x.floor!=null?String(x.floor):null,city:x.city||prof.city||'Варна',district:x.district||null,address:x.address||null,
   features:['Ново строителство',...(x.sea_view?['Морска гледка']:[]),'Асансьор'],extra:[x.project,x.num?'ап. '+x.num:'',x.act16_on?'Акт 16: '+x.act16_on:''].filter(Boolean).join(', '),
   photos:[],rooms_by:{},owner_docs:{},open_brokers:true},1);toast('Данните за апартамента от строителя са попълнени');return true}
-async function start(){await loadAll();show('shell');
+async function start(){await loadAll();show('shell');{const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h)||h==='me'){tab=h;if(h==='me')MT='notify'}}
  if(await buildClaim().catch(e=>{console.error(e);return false}))return;
  const go=sessionStorage.getItem('og-owner-go');sessionStorage.removeItem('og-owner-go');
  if(!D.props.length&&go)wizOpen(null,1,go==='broker'?'broker':null);else render()}

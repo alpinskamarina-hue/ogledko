@@ -59,9 +59,11 @@
 <div id="toast" hidden></div>
 
 <script src="/assets/supabase.js"></script>
-<script src="/assets/sb.js"></script>
+<script src="/assets/sb.js?v=4"></script>
 <script src="/assets/og-auth.js?v=1"></script>
 <script src="/assets/og-install.js?v=2"></script>
+<script src="/assets/og-settings.js?v=1"></script>
+<script>if('serviceWorker' in navigator&&!/[?&]demo\b/.test(location.search))addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 <script>
 const $=id=>document.getElementById(id);
 const T=s=>OG_T(s);
@@ -1068,11 +1070,18 @@ function importDlg(){let parsed=null;
     ${parsed.slice(0,60).map(r=>`<tr class="${r.err?'bad':''}"><td>${r.line}</td><td>${esc(r.building)}</td><td>${r.floor??'—'}</td><td>${esc(r.num)}</td><td>${esc(T(KN[r.kind]))}${r.sea_view?' · '+esc(T('море')):''}</td><td class="n">${num(r.area,2)}</td><td class="n">${eur(r.price)}</td><td>${r.err?esc(r.err):`<span class="st ${r.status}">${esc(T(SN[r.status]))}</span>`}</td></tr>`).join('')}</table></div>${parsed.length>60?`<div class="s">${esc(T('Показани първите 60 реда.'))}</div>`:''}`;
    $('igo').disabled=!good}catch(err){$('iprev').innerHTML=`<div class="msg err">${esc(err.message)}</div>`}}}
 
-function profileDlg(){dlg(`<form><h3>${esc(T('Профил'))}</h3><p class="s" style="margin:0 0 12px">${esc(prof.full_name)} · ${esc(prof.company||'')} · ${esc(user.email||'')}</p>
- <div class="card" style="display:grid;gap:12px;margin-bottom:12px"><b>${esc(T('Език и тема'))}</b><div>${OG_LANGSEL({names:true,left:true})}</div><div>${OG_THEMEBAR()}</div></div>
- <div style="margin-bottom:12px"><b style="display:block;margin:0 0 8px">${esc(T('Парола за вход'))}</b>${window.OGAUTH&&!DEMO?OGAUTH.pwCard(user,{btn:'btn p',sec:'btn s'}):''}</div>
- <div class="note">${esc(T('Пилот: безплатно, докато изграждаме Огледко Build заедно.'))}</div>
- <div class="ft"><button type="button" class="btn g" data-out>${esc(T('Изход'))}</button><div class="sp"></div><button type="button" class="btn p" data-close>OK</button></div></form>`,async()=>true)}
+let PMT='notify';
+function profileDlg(){const MTS=[['notify','Известия'],['safe','Вход и сигурност'],['look','Език и вид']];
+ let h='';
+ if(PMT==='notify')h=window.OGSET?OGSET.notify({app:'build',btn:'btn p sm',sec:'btn s sm'}):'';
+ else if(PMT==='safe')h=window.OGSET?OGSET.security({user,btn:'btn p',sec:'btn s',login:'/build/login/'}):'';
+ else h=`<div class="card" style="display:grid;gap:12px"><b>${esc(T('Език'))}</b><div>${OG_LANGSEL({names:true,left:true})}</div><b>${esc(T('Тема'))}</b><div>${OG_THEMEBAR()}</div></div>`;
+ dlg(`<form class="wide"><h3>${esc(T('Профил'))}</h3><p class="s" style="margin:0 0 12px">${esc(prof.full_name)} · ${esc(prof.company||'')} · ${esc(user.email||'')}</p>
+ <div class="seg" style="margin:0 0 14px;overflow-x:auto">${MTS.map(([k,l])=>`<button type="button" class="${PMT===k?'on':''}" data-pmt="${k}" style="white-space:nowrap">${esc(T(l))}</button>`).join('')}</div>
+ ${h}
+ <div class="note" style="margin-top:14px">${esc(T('Пилот: безплатно, докато изграждаме Огледко Build заедно.'))}</div>
+ <div class="ft"><div class="sp"></div><button type="button" class="btn p" data-close>OK</button></div></form>`,async()=>true)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pmt]');if(b){PMT=b.dataset.pmt;profileDlg()}});
 
 // ---------- events ----------
 document.addEventListener('click',async e=>{const t=e.target;

@@ -65,16 +65,82 @@ function isQuiet(s: any, h = sofiaHour()) {
   if (a == null || b == null || a === b) return false;
   return a < b ? h >= a && h < b : h >= a || h < b;
 }
-async function notify(owner: string, text: string, kind = "") {
+// ---- Web Push (уведомления на телефон): VAPID + aes128gcm (RFC 8291/8292) на WebCrypto, без библиотеки ----
+const b64u = (b: any) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const ub64 = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+const cat = (...a: any[]) => { const n = a.reduce((x: number, y: any) => x + y.length, 0), o = new Uint8Array(n); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
+const utf8 = (s: string) => new TextEncoder().encode(s);
+async function hkdf(salt: any, ikm: any, info: any, len: number) {
+  const k = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, k, len * 8));
+}
+async function wpEncrypt(p256dh: string, authSecret: string, payload: any) {
+  const ua = ub64(p256dh), au = ub64(authSecret);
+  const eph: any = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const asPub = new Uint8Array(await crypto.subtle.exportKey("raw", eph.publicKey));
+  const uaKey = await crypto.subtle.importKey("raw", ua, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const secret = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: uaKey } as any, eph.privateKey, 256));
+  const ikm = await hkdf(au, secret, cat(utf8("WebPush: info\0"), ua, asPub), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, utf8("Content-Encoding: aes128gcm\0"), 16);
+  const nonce = await hkdf(salt, ikm, utf8("Content-Encoding: nonce\0"), 12);
+  const key = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, key, cat(payload, new Uint8Array([2]))));
+  return cat(salt, new Uint8Array([0, 0, 16, 0]), new Uint8Array([asPub.length]), asPub, ct);
+}
+let VAPID: any = null;
+async function vapidHeader(endpoint: string) {
+  if (!VAPID) {
+    const { data } = await db.rpc("push_vapid");
+    if (!data?.pub || !data?.jwk) return null;
+    VAPID = { pub: data.pub, key: await crypto.subtle.importKey("jwk", JSON.parse(data.jwk), { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]) };
+  }
+  const head = b64u(utf8(JSON.stringify({ typ: "JWT", alg: "ES256" })));
+  const body = b64u(utf8(JSON.stringify({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: "mailto:noreply@ogledko.app" })));
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, VAPID.key, utf8(head + "." + body));
+  return `vapid t=${head}.${body}.${b64u(sig)}, k=${VAPID.pub}`;
+}
+// Праща до всички устройства на потребителя. Изтрива абонаментите, които браузърът е отказал (404/410).
+async function pushTo(owner: string, msg: { title: string; body: string; url?: string; tag?: string }) {
+  const subs = ((await db.from("push_subs").select("id,endpoint,p256dh,auth,fails").eq("owner_id", owner)).data ?? []) as any[];
+  let ok = 0;
+  for (const x of subs) {
+    try {
+      const auth = await vapidHeader(x.endpoint);
+      if (!auth) return 0;
+      const r = await fetch(x.endpoint, { method: "POST", headers: { authorization: auth, "content-encoding": "aes128gcm", "content-type": "application/octet-stream", ttl: "86400", urgency: "high" },
+        body: await wpEncrypt(x.p256dh, x.auth, utf8(JSON.stringify(msg).slice(0, 3000))) });
+      if (r.status === 404 || r.status === 410) await db.from("push_subs").delete().eq("id", x.id);
+      else if (r.ok) { ok++; await db.from("push_subs").update({ last_ok_at: new Date().toISOString(), fails: 0 }).eq("id", x.id); }
+      else { console.error("push", r.status, (await r.text()).slice(0, 200)); await db.from("push_subs").update({ fails: (x.fails ?? 0) + 1 }).eq("id", x.id); }
+    } catch (e) { console.error("push", e); }
+  }
+  return ok;
+}
+const BUILD_CAB = "https://ogledko.app/build/app/";
+const cabOf = (kind?: string) => kind === "owner" ? OWNER_CAB : kind === "developer" ? BUILD_CAB : CAB;
+// Къде води натискането на уведомлението.
+const DEEP: Record<string, string> = { new_client: "#cli", booking: "#cal", chat: "#sec", reminders: "#home", match: "#obj", views: "#obj" };
+const ODEEP: Record<string, string> = { chat: "#leads", booking: "#leads", offers: "#brokers", views: "#home" };
+const PTITLE: Record<string, string> = { new_client: "Нов клиент", booking: "Нов оглед", chat: "Клиентът пише", reminders: "Напомняне", match: "Подходящ имот",
+  views: "Отворена връзка", offers: "Предложение", b_res: "Нова резервация", b_lead: "Ново запитване", b_chat: "Купувач пише" };
+// По подразбиране на телефона не идват „шумните“ събития.
+const PUSH_OFF: Record<string, boolean> = { views: true, match: true, digest: true };
+const pushWants = (s: any, kind: string) => !s ? !PUSH_OFF[kind] : s.push_on !== false && (!kind || (s.notify_push?.[kind] ?? !PUSH_OFF[kind]));
+async function notify(owner: string, text: string, kind = "", url = "") {
   const s: any = (await db.from("secretary_settings").select("*").eq("owner_id", owner).maybeSingle()).data;
-  if (!s?.notify_chat_id || !s.notify_on) return;
-  if (kind && s.notify_kinds && s.notify_kinds[kind] === false) return;
+  const tg = !!(s?.notify_chat_id && s.notify_on && !(kind && s.notify_kinds && s.notify_kinds[kind] === false));
+  const ph = pushWants(s, kind);
+  if (!tg && !ph) return;
   // Quiet hours: keep it for later. A client who opened a link is not worth waking up for at all.
   if (isQuiet(s)) { if (kind !== "views") await db.from("notify_queue").insert({ owner_id: owner, text }); return; }
   const k = (await db.from("profiles").select("kind").eq("id", owner).maybeSingle()).data as any;
-  await send(s.notify_chat_id, text + "\n\n" + (k?.kind === "owner" ? OWNER_CAB : CAB));
+  const cab = cabOf(k?.kind);
+  if (tg) await send(s.notify_chat_id, text + "\n\n" + cab);
+  if (ph) await pushTo(owner, { title: PTITLE[kind] ?? "Огледко", body: text.replace(/\s+/g, " ").slice(0, 300), tag: kind || undefined,
+    url: url || cab + ((k?.kind === "owner" ? ODEEP : k?.kind === "developer" ? {} as any : DEEP)[kind] ?? "") });
 }
-// Sends what waited during quiet hours, one message per broker. Runs with the 5-minute reminder job.
+// Sends what waited during quiet hours, one message per user. Runs with the 5-minute reminder job.
 async function flushQueue() {
   const q = (await db.from("notify_queue").select("id,owner_id,text,created_at").order("created_at").limit(500)).data ?? [];
   const by = new Map<string, any[]>();
@@ -83,13 +149,23 @@ async function flushQueue() {
   for (const [owner, xs] of by) {
     const s: any = (await db.from("secretary_settings").select("*").eq("owner_id", owner).maybeSingle()).data;
     if (s && isQuiet(s)) continue;
+    const k = (await db.from("profiles").select("kind").eq("id", owner).maybeSingle()).data as any;
     if (s?.notify_chat_id && s.notify_on) {
-      await send(s.notify_chat_id, `🌙 Докато бяхте в тихите часове:\n\n${xs.map((x) => "• " + x.text).join("\n\n").slice(0, 3800)}\n\n${CAB}`);
+      await send(s.notify_chat_id, `🌙 Докато бяхте в тихите часове:\n\n${xs.map((x) => "• " + x.text).join("\n\n").slice(0, 3800)}\n\n${cabOf(k?.kind)}`);
       sent++;
     }
+    if (pushWants(s, "")) await pushTo(owner, { title: `Докато бяхте в тихите часове: ${xs.length}`, body: xs.map((x) => x.text).join(" · ").replace(/\s+/g, " ").slice(0, 300), url: cabOf(k?.kind), tag: "quiet" });
     await db.from("notify_queue").delete().in("id", xs.map((x) => x.id));
   }
   return sent;
+}
+// Build: събития, които базата е сложила в опашката (бронь, запитване, купувач пише).
+async function flushOutbox() {
+  const q = ((await db.from("notify_outbox").select("*").order("created_at").limit(100)).data ?? []) as any[];
+  if (!q.length) return 0;
+  await db.from("notify_outbox").delete().in("id", q.map((x) => x.id));
+  for (const x of q) await notify(x.owner_id, x.text, x.kind, x.url ?? "").catch((e) => console.error("outbox", e));
+  return q.length;
 }
 
 function sofiaNow() {
@@ -601,7 +677,7 @@ Bottom bar: Днес [Сегодня / Today], Секретар [Секрета�
 - "Собственици" [Собственники / Owners] button on Имоти: a feed of listings from private owners (Огледко Owner, Varna and Burgas areas), included in the broker plan with no fee per request. Filters: sale, rent, "Викат брокер" (owner asked for a broker), "Има ваш купувач" (matches the broker's clients), 60+ days. Offers: "Да продам" (sell for the owner, commission % from the owner), "Имам купувач" (the buyer pays), "Оценка" (free price evaluation). The owner accepts or declines; only after accepting the broker sees the owner's phone, and an accepted "Да продам" adds the property to Имоти as non-exclusive.
 - Сделки (from a client card, Днес, or the deals list with "+ Нова сделка"): sale stages Оферта → Капаро → Предварителен договор → Кредит и документи → Нотариален акт → Комисиона получена; rent: Оферта → Капаро → Договор за наем → Комисиона получена; Провалена. Commission % from buyer and seller, partner share, documents checklist with files, lease dates and renewal reminders 60 days ahead.
 - Анализ: sources → viewings → deals → commission, funnel, viewing outcomes, why deals fail, days on market, commission by month; 30 days / 3 months / 12 months / all.
-- Профил tabs: "Аз и визитка" [Я и визитка / Me and card]: photo, agency logo, @nick, WhatsApp/Viber/Telegram, email for clients, languages, "about me" (auto-translated); this card is shown on live links, selections and PDFs. "Работа" [Работа / Work]: working hours and days off (used for viewing slots the secretary offers), vacation, default commission, Telegram notifications, quiet hours, morning digest, agency (create, invite colleagues by @nick, roles owner/manager/agent; agency properties are visible to all members). "Моят секретар": style, forbidden topics, ready answers, a test chat, SPIN sales mode. "Тариф" [Тариф / Plan]: shows «Ранен достъп» (everything free now, no end date, a 30-day notice before any payment, 30% discount for life for early brokers) and the future plans Безплатен, Старт, ИИ секретар, Агенция; do not name their prices; every new account gets the first 7 days with everything included (broker.plan "trial", until broker.trial_ends_at), then picks a plan, otherwise stays on Безплатен and the secretary pauses; card payment is coming soon. "Портали": alo.bg import link. "Акаунт" [Аккаунт / Account]: app language BG/RU/EN, light/dark theme, choosing the helper (Рада or Радо), export data, sign out, delete account.
+- Профил tabs: "Аз и визитка" [Я и визитка / Me and card]: photo, agency logo, @nick, WhatsApp/Viber/Telegram, email for clients, languages, "about me" (auto-translated); this card is shown on live links, selections and PDFs. "Работа" [Работа / Work]: working hours and days off (used for viewing slots the secretary offers), vacation, default commission, agency (create, invite colleagues by @nick, roles owner/manager/agent; agency properties are visible to all members). "Моят секретар": style, forbidden topics, ready answers, a test chat, SPIN sales mode. "Тариф" [Тариф / Plan]: shows «Ранен достъп» (everything free now, no end date, a 30-day notice before any payment, 30% discount for life for early brokers) and the future plans Безплатен, Старт, ИИ секретар, Агенция; do not name their prices; every new account gets the first 7 days with everything included (broker.plan "trial", until broker.trial_ends_at), then picks a plan, otherwise stays on Безплатен and the secretary pauses; card payment is coming soon. "Портали": alo.bg import link. "Известия" [Уведомления / Notifications]: notifications to this phone (push, works in the installed app; on iPhone only from the Home Screen), Telegram connection, which events go to the phone and which to Telegram, quiet hours, morning digest, list of devices, "send a test". "Вход и сигурност" [Вход и безопасность / Sign-in & security]: email, password, sign out, sign out on all devices. "Език и вид" [Язык и вид / Language & look]: app language BG/RU/EN, light/dark theme, choosing the helper (Рада or Радо). "Данни" [Данные / Data]: export data, delete account.
 - Професионален фотограф [Профессиональный фотограф / Professional photographer] on a property card (Имоти → open a property, own properties only): "Подобри всички снимки" or tap one photo to compare Беше/Стана, options light, straight walls, blue sky, remove clutter, "Още веднъж", then "Одобри". Limit: early access 50 photos per 30 days (free plan later 5 per listing, Старт 50 per month, ИИ секретар/Агенция unlimited); each try counts. "Намери по снимките" lists furniture and appliances, no limit.
 - Telegram: notifications to the broker come from the bot; the broker turns them on from Днес ("Включи известия").
 Things the app does NOT do yet: online card payment, WhatsApp and Viber for the secretary (planned), imot.bg auto-import, email campaigns.`;
@@ -661,7 +737,7 @@ async function ownerCall(owner: string, pid: string) {
   const sets = brs.length ? ((await db.from("secretary_settings").select("owner_id,notify_chat_id,notify_on").in("owner_id", brs.map((x) => x.id))).data ?? []) as any[] : [];
   const ok = new Set(sets.filter((x) => x.notify_chat_id && x.notify_on).map((x) => x.owner_id));
   const pick = brs.filter((x) => ok.has(x.id)).sort((a, b) => (b.city === p.city ? 1 : 0) - (a.city === p.city ? 1 : 0)).slice(0, 3);
-  for (const x of pick) await notify(x.id, `Собственик търси брокер: ${p.deal === "Наем" ? "наем" : "продажба"}, ${ptitleBg(p)}, ${p.city}${p.price ? ", " + p.price + " €" : ""}. Вижте го в Имоти → Собственици и изпратете предложение (без такса за заявката).`, "match");
+  for (const x of pick) await notify(x.id, `Собственик търси брокер: ${p.deal === "Наем" ? "наем" : "продажба"}, ${ptitleBg(p)}, ${p.city}${p.price ? ", " + p.price + " €" : ""}. Вижте го в Имоти → Собственици и изпратете предложение (без такса за заявката).`, "offers");
   return { ok: true, sent: pick.length };
 }
 // Product names (2026-12-04): Огледко/Ogledko = umbrella brand and the future buyers' portal; Ogledko Pro = brokers; Ogledko Owner = private owners.
@@ -938,14 +1014,19 @@ async function brokerSend(req: Request) {
     const KIND: Record<string, string> = { sell: "да продаде имота ви", buyer: "има купувач за имота ви", eval: "безплатна оценка на цената" };
     if (u.user.id === x.broker_id && x.status === "new") {
       const br: any = (await db.from("profiles").select("full_name,agency").eq("id", x.broker_id).maybeSingle()).data ?? {};
-      await notify(x.owner_id, `Брокер ${br.full_name ?? ""}${br.agency ? " (" + br.agency + ")" : ""} предлага: ${KIND[x.kind]} („${ptitleBg(p)}“). Вижте предложението и решете в кабинета.`);
+      await notify(x.owner_id, `Брокер ${br.full_name ?? ""}${br.agency ? " (" + br.agency + ")" : ""} предлага: ${KIND[x.kind]} („${ptitleBg(p)}“). Вижте предложението и решете в кабинета.`, "offers");
     } else if (u.user.id === x.owner_id && ["accepted", "declined"].includes(x.status)) {
       const ow: any = (await db.from("profiles").select("full_name,phone").eq("id", x.owner_id).maybeSingle()).data ?? {};
       await notify(x.broker_id, x.status === "accepted"
         ? `Собственикът прие предложението ви за „${ptitleBg(p)}“, ${p.city ?? ""}. ${ow.full_name ?? ""}${ow.phone ? ", тел. " + ow.phone : ""}.${x.kind === "sell" ? " Имотът е добавен в Имоти (неексклузивен)." : ""}`
-        : `Собственикът отказа предложението ви за „${ptitleBg(p)}“.`, "match");
+        : `Собственикът отказа предложението ви за „${ptitleBg(p)}“.`, "offers");
     }
     return json({ ok: true });
+  }
+  if (b.action === "push_test") {
+    const k = (await db.from("profiles").select("kind").eq("id", u.user.id).maybeSingle()).data as any;
+    const n = await pushTo(u.user.id, { title: "Огледко", body: String(b.text ?? "Пробно известие: така ще изглеждат новите заявки и огледи.").slice(0, 200), url: cabOf(k?.kind), tag: "test" });
+    return json({ ok: true, sent: n });
   }
   if (b.action === "delete_account") {
     const uid = u.user.id;
@@ -1846,7 +1927,12 @@ Deno.serve(async (req) => {
   if (url.searchParams.has("remind")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
     if (!ok) return json({ error: "forbidden" }, 403);
-    return json({ sent: await remind(), queued: await flushQueue().catch(() => 0), subs: await portalSubsSend().catch((e) => { console.error("subs", e); return 0; }) });
+    return json({ sent: await remind(), queued: await flushQueue().catch(() => 0), outbox: await flushOutbox().catch((e) => { console.error("outbox", e); return 0; }), subs: await portalSubsSend().catch((e) => { console.error("subs", e); return 0; }) });
+  }
+  if (url.searchParams.has("outbox")) {
+    const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
+    if (!ok) return json({ error: "forbidden" }, 403);
+    return json({ sent: await flushOutbox() });
   }
   if (url.searchParams.has("digest")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });

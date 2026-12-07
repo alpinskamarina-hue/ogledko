@@ -6,3 +6,4 @@ window.OGLEDKO_BOT = 'OgledkoBot_bot';
 // Google Maps browser key (public by design): restricted in Google Cloud (project ogledko-maps) to ogledko.app + Vercel previews
 // and to Maps JavaScript API, Places API (New), Geocoding API. Empty = fall back to OpenStreetMap.
 window.OGLEDKO_GMAPS_KEY = 'AIzaSyBtt3IKjf76uqz1I6jAdjlyX67mevh9Doo';
+window.OGLEDKO_VAPID = 'BO923NYbFX_nVfa_o9zTVG2ljAyRvmCswNTiOTAhHeJ7xyYMWjq5gYRy_3r2ki49--D_ZBO4q1DjsMSETEBESuY'; // публичен ключ за известия на телефона (Web Push)
