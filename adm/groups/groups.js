@@ -93,7 +93,7 @@ async function runFind() {
   const nets = [$('#fFb').checked && 'fb', $('#fTg').checked && 'tg'].filter(Boolean);
   if (!nets.length) return;
   $('#runFind').disabled = true; $('#fst').innerHTML = `<span class="spin"></span> ИИ ищет группы для «${esc(v)}»: ${nets.map((n) => NETN[n]).join(' и ')}… 1–2 минуты`;
-  const res = await Promise.all(nets.map((n) => fnCall({ action: 'groups_find', area, city, network: n }).then((j) => `${NETN[n]}: новых ${j.added}${j.again ? ', уже были ' + j.again : ''}${j.dead ? ', мёртвых отброшено ' + j.dead : ''}`, (e) => `${NETN[n]}: ошибка (${e.message})`)));
+  const res = await Promise.all(nets.map((n) => fnCall({ action: 'groups_find', area, city, network: n }).then((j) => `${NETN[n]}: новых ${j.added}${city && j.local != null ? ' (именно «' + city + '»: ' + j.local + ')' : ''}${j.again ? ', уже были ' + j.again : ''}${j.dead ? ', мёртвых отброшено ' + j.dead : ''}`, (e) => `${NETN[n]}: ошибка (${e.message})`)));
   await Promise.all(nets.map((n) => sb.from('social_group_scans').update({ weekly: $('#fWeek').checked }).eq('area', area).eq('city', city).eq('network', n)));
   $('#runFind').disabled = false; $('#fst').textContent = res.join(' · ');
   await load(); S.view = 'cand'; S.reg = v; [...$('#fView').children].forEach((x) => x.classList.toggle('a', x.dataset.v === 'cand')); draw(); scans();

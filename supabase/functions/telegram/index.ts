@@ -1254,7 +1254,7 @@ const GROUP_TOOL = {
   input_schema: {
     type: "object", additionalProperties: false, required: ["groups"],
     properties: { groups: { type: "array", items: {
-      type: "object", additionalProperties: false, required: ["url", "name", "members", "deal", "lang", "note"],
+      type: "object", additionalProperties: false, required: ["url", "name", "members", "deal", "lang", "note", "scope", "city"],
       properties: {
         url: { type: "string", description: "Адрес группы: facebook.com/groups/… или t.me/…" },
         name: { type: "string" },
@@ -1262,6 +1262,8 @@ const GROUP_TOOL = {
         deal: { type: "string", enum: ["s", "r", "sr"], description: "s продажа, r аренда, sr и то и другое" },
         lang: { type: "string", description: "Язык группы: BG, RU, EN, UA или сочетание вроде BG/RU" },
         note: { type: "string", description: "Коротко по-русски: почему подходит, правила (например «только собственники»), активность" },
+        scope: { type: "string", enum: ["this", "nearby", "area", "country"], description: "К чему относится группа по названию и описанию: this — именно искомое место; nearby — другой конкретный город или курорт рядом; area — вся область или побережье; country — вся Болгария" },
+        city: { type: "string", description: "Для nearby — название этого города или курорта по-болгарски (например Варна), иначе пустая строка" },
       } } } },
   },
 };
@@ -1273,7 +1275,8 @@ async function groupsScan(area: string, city: string, network: "fb" | "tg") {
   ]);
   const inCat = new Set((g.data ?? []).map((x: any) => String(x.url).toLowerCase()));
   const cand = new Map((c.data ?? []).map((x: any) => [String(x.url).toLowerCase(), x]));
-  const known = [...inCat, ...cand.keys()].filter((u) => u.startsWith(network === "fb" ? "facebook.com" : "t.me")).slice(0, 200);
+  const decided = [...cand.entries()].filter(([, v]: any) => v.status !== "new").map(([k]) => k); // undecided ones may come back and get re-tagged
+  const known = [...inCat, ...decided].filter((u) => u.startsWith(network === "fb" ? "facebook.com" : "t.me")).slice(0, 200);
   const where = all ? "по всей Болгарии (общие группы про недвижимость в Болгарии, в том числе для иностранцев)" : `для места «${place}»${city ? ` (${area}, Болгария)` : " (Болгария)"} — местные группы этого города или курорта и группы всей области`;
   const what = network === "fb"
     ? `группы Facebook (адреса facebook.com/groups/…). Поиск по самому Facebook часто не работает, поэтому ищи обычными запросами без site:, например «фейсбук група имоти ${place}», «facebook група квартири под наем ${place}», «${place} имоти без посредници facebook», «группа фейсбук недвижимость ${place}», «${place} expats housing facebook group», а также статьи и форумы со списками полезных групп для жителей и экспатов (их можно открыть через web_fetch и взять оттуда ссылки facebook.com/groups/…). Страницы компаний и профили агентств не нужны, только группы.`
@@ -1283,7 +1286,8 @@ async function groupsScan(area: string, city: string, network: "fb" | "tg") {
     "Не подходят: группы других стран, закрытые сообщества агентства, где публикует только оно, группы без связи с жильём. Сделай не больше 6 поисков и 3 открытий страниц. В конце вызови инструмент save_groups.";
   const user = `Найди ${what}\nМесто: ${where}. Языки групп: болгарский, русский, английский, украинский.\n` +
     (known.length ? `Уже есть в каталоге или в кандидатах, не включай их:\n${known.join("\n")}\n` : "") +
-    "Верни до 25 лучших: сначала крупные и живые.";
+    "Для каждой группы честно укажи scope: this — только если в названии или описании группы есть именно это место; группы соседнего города — nearby с его названием; группы области или побережья — area; группы всей Болгарии — country. Местных групп у маленького города может не быть совсем — тогда так и есть, не выдавай общие группы за местные. " +
+    "Верни до 25 лучших: сначала местные, потом соседние и областные, потом общие; внутри — крупные и живые.";
   let tools: any[] = [{ type: "web_search_20260318", name: "web_search", max_uses: 6 }, { type: "web_fetch_20260318", name: "web_fetch", max_uses: 3 }, GROUP_TOOL];
   let content = user;
   // Facebook groups are barely visible to the model's own web search; a Google-like index (Firecrawl) finds them.
@@ -1301,10 +1305,10 @@ async function groupsScan(area: string, city: string, network: "fb" | "tg") {
         for (const x of list) { const u = groupUrl(x?.url); if (u?.network === "fb" && !hits.has(u.url.toLowerCase())) hits.set(u.url.toLowerCase(), `${u.url} | ${String(x.title ?? "").slice(0, 120)} | ${String(x.description ?? "").replace(/\s+/g, " ").slice(0, 300)}`); }
       } catch (e) { console.error("firecrawl", e); }
     }));
-    const fresh = [...hits.entries()].filter(([k]) => !inCat.has(k) && !cand.has(k)).map(([, v]) => v);
+    const fresh = [...hits.entries()].filter(([k]) => !inCat.has(k) && (cand.get(k) as any)?.status !== "approved" && (cand.get(k) as any)?.status !== "rejected").map(([, v]) => v);
     if (!fresh.length) { await db.from("social_group_scans").upsert({ area, city, network, last_at: new Date().toISOString(), found: 0, error: null }, { onConflict: "area,city,network" }); return { place, network, added: 0, again: 0, dead: 0, total: 0 }; }
     tools = [GROUP_TOOL];
-    content = `Место: ${where}.\nВот группы Facebook из поисковой выдачи (адрес | название | описание). Выбери те, что подходят для объявлений о продаже или аренде жилья в этом месте, и сохрани их через save_groups. Число участников бери из описания, если оно там есть, иначе 0.\n${fresh.slice(0, 60).join("\n")}`;
+    content = `Место: ${where}.\nВот группы Facebook из поисковой выдачи (адрес | название | описание). Выбери те, что подходят для объявлений о продаже или аренде жилья в этом месте или рядом, укажи для каждой scope и сохрани их через save_groups. Число участников бери из описания, если оно там есть, иначе 0.\n${fresh.slice(0, 60).join("\n")}`;
   }
   const messages: any[] = [{ role: "user", content }];
   let out: any[] = [], text = "";
@@ -1320,7 +1324,15 @@ async function groupsScan(area: string, city: string, network: "fb" | "tg") {
   }
   // The model answered in prose instead of the tool: keep the links it named.
   if (!out.length && text) out = [...text.matchAll(/(?:https?:\/\/)?(?:www\.)?(?:facebook\.com\/groups\/[^\s)\]"'<>]+|t\.me\/[\w+-]{4,})/gi)].map((m) => ({ url: m[0], name: "", members: 0, deal: "sr", lang: "BG", note: "" }));
-  const w = all ? { area, city: null } : { area, city: city || null };
+  const ALLBG = "Вся България";
+  // Where a group really belongs: the searched place, a nearby town, the whole area or the whole country.
+  const whereOf = (x: any) => {
+    if (all || x?.scope === "country") return { area: ALLBG, city: null };
+    if (x?.scope === "area") return { area, city: null };
+    if (x?.scope === "nearby") { const c = String(x?.city ?? "").trim().slice(0, 60); return c && c !== city ? { area, city: c } : { area, city: null }; }
+    return { area, city: city || null };
+  };
+  let local = 0;
   let added = 0, again = 0, dead = 0;
   const seen = new Set<string>();
   for (const x of out.slice(0, 30)) {
@@ -1337,13 +1349,14 @@ async function groupsScan(area: string, city: string, network: "fb" | "tg") {
       if (info?.title) name = info.title.slice(0, 160);
     }
     const old: any = cand.get(k);
-    if (old) { again++; await db.from("social_group_candidates").update({ seen_at: new Date().toISOString(), ...(members ? { members } : {}) }).eq("id", old.id); continue; }
+    const w = whereOf(x);
+    if (old) { again++; await db.from("social_group_candidates").update({ seen_at: new Date().toISOString(), ...(members ? { members } : {}), ...(old.status === "new" ? w : {}) }).eq("id", old.id); continue; }
     const ins = await db.from("social_group_candidates").insert({ network: u.network, url: u.url, name, ...w, deal: ["s", "r", "sr"].includes(x.deal) ? x.deal : "sr",
       lang: String(x.lang ?? "BG").toUpperCase().replace(/[^A-Z/]/g, "").slice(0, 12) || "BG", members, note: String(x.note ?? "").slice(0, 300) || null });
-    if (!ins.error) added++;
+    if (!ins.error) { added++; if (city && w.city === city) local++; }
   }
   await db.from("social_group_scans").upsert({ area, city, network, last_at: new Date().toISOString(), found: added, error: null }, { onConflict: "area,city,network" });
-  return { place, network, added, again, dead, total: out.length };
+  return { place, network, added, local, again, dead, total: out.length };
 }
 // Weekly check of Telegram groups already in the catalog: dead ones are marked (hidden from owners, admin decides).
 async function groupsCheck(n: number) {
