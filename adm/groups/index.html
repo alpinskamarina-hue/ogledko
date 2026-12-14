@@ -69,6 +69,11 @@ td .x{border:0;background:none;color:var(--mute);cursor:pointer;font-size:15px}
 .tog{cursor:pointer;border:0}
 .cb{width:auto}
 .cand td{font-size:13px}
+.cand tr.st-approved td{background:var(--ok-soft)}
+.cand tr.st-approved .nm b{color:var(--ok)}
+.cand tr.st-rejected td{opacity:.5}
+.cand tr.st-rejected .nm b,.cand tr.st-rejected .nm a{text-decoration:line-through}
+.cand .nm a:visited{color:#8a5cb8}
 .cand .nt{color:var(--mute);font-size:12px;max-width:280px}
 .bulk{display:flex;gap:8px;align-items:center;margin:0 0 10px;flex-wrap:wrap}
 .scan{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
@@ -129,6 +134,6 @@ td .x{border:0;background:none;color:var(--mute);cursor:pointer;font-size:15px}
 <script src="/assets/supabase.js"></script>
 <script src="/assets/sb.js?v=4"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
-<script src="/assets/social-groups.js?v=2"></script>
-<script src="/adm/groups/groups.js?v=2"></script>
+<script src="/assets/social-groups.js?v=3"></script>
+<script src="/adm/groups/groups.js?v=3"></script>
 </body></html>
