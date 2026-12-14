@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Макет: Суперадмин · Огледко</title><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2"><script src="/assets/og-theme.js?v=2"></script>
+<style>
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;margin:0;font-size:14px}
+.top{display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line);background:var(--surface)}
+.top b{font:700 17px Unbounded,sans-serif}
+.top .crumb{color:var(--mute);font-size:13px}
+.top .sp{flex:1}
+.lay{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 60px)}
+@media(max-width:860px){.lay{grid-template-columns:1fr}.side{display:none}}
+.side{border-right:1px solid var(--line);padding:16px 12px;background:var(--surface)}
+.side h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:14px 8px 6px}
+.side button{display:flex;width:100%;align-items:center;gap:8px;border:0;background:none;padding:7px 8px;border-radius:9px;font:600 14px Manrope;color:var(--ink);cursor:pointer;text-align:left}
+.side button:hover{background:var(--bg)}
+.side button.a{background:var(--brand-soft);color:var(--brand-strong)}
+.side button span{flex:1}.side button em{font-style:normal;font-size:12px;color:var(--mute);font-weight:700}
+.side button .z{color:var(--danger);font-size:11px;font-weight:800}
+main{padding:20px 22px 60px;min-width:0}
+h1{font:700 22px Unbounded,sans-serif;margin:0 0 4px}
+.mute{color:var(--mute)}
+.kp{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
+.kp div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-width:120px}
+.kp b{display:block;font:700 20px Unbounded,sans-serif}.kp span{font-size:12px;color:var(--mute)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 12px}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:11px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:7px 11px;font:700 13px Manrope;color:var(--ink);cursor:pointer}
+.seg button.a{background:var(--ink);color:var(--bg)}
+input,select,textarea{font:500 14px Manrope;color:var(--ink);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:10px;padding:8px 10px}
+.b{display:inline-flex;align-items:center;gap:6px;border-radius:11px;padding:8px 12px;font:700 14px Manrope;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer}
+.b.p{background:var(--brand-fill);border-color:var(--brand-fill);color:#fff}
+.b.sm{padding:5px 9px;font-size:12.5px}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.nw{width:26px;height:26px;border-radius:7px;display:inline-grid;place-items:center;color:#fff;font:800 11px Manrope}
+.fb{background:#1877f2}.tg{background:var(--telegram)}.vb{background:var(--viber)}.ig{background:linear-gradient(45deg,#f09433,#dc2743,#bc1888)}.mp{background:#0866ff}
+.nm b{display:block}.nm a{color:var(--mute);font-size:12px;text-decoration:none;word-break:break-all}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--bg);border:1px solid var(--line);margin:1px 2px 1px 0;white-space:nowrap}
+.pill.s{background:var(--info-soft);border-color:transparent;color:var(--info)}
+.pill.r{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
+.pill.ok{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+.pill.no{background:var(--danger-soft);border-color:transparent;color:var(--danger)}
+.tog{width:34px;height:20px;border-radius:99px;background:var(--ok);position:relative;display:inline-block;vertical-align:middle}
+.tog:after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.tog.off{background:var(--line-strong)}.tog.off:after{right:auto;left:2px}
+.drawer{position:fixed;inset:0 0 0 auto;width:min(620px,100%);background:var(--surface);border-left:1px solid var(--line);box-shadow:-20px 0 40px rgba(0,0,0,.12);padding:20px;overflow:auto;transform:translateX(105%);transition:.2s}
+.drawer.o{transform:none}
+.drawer h2{font:700 19px Unbounded,sans-serif;margin:0 0 4px}
+.drawer textarea{width:100%;min-height:170px;font:500 13px ui-monospace,Menlo,monospace;line-height:1.5;margin-top:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.grid2 label{display:grid;gap:4px;font-size:12.5px;font-weight:700;color:var(--mute)}
+.tip{background:var(--info-soft);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.5;margin-top:10px}
+.prev{margin-top:14px}
+.prev table td{font-size:13px}
+.ok{color:var(--ok);font-weight:800}.bad{color:var(--danger);font-weight:800}.dup{color:var(--warn);font-weight:800}
+.foot{display:flex;gap:8px;margin-top:14px;align-items:center}
+.note{font-size:12px;color:var(--mute);margin-top:18px}
+.ed input,.ed select{padding:5px 7px;font-size:13px;width:100%}
+td .x{border:0;background:none;color:var(--mute);cursor:pointer;font-size:15px}
+.tog{cursor:pointer;border:0}
+#gate{display:grid;place-items:center;min-height:100vh;color:var(--mute)}
+
+.top .sa{background:var(--brand-fill);color:#fff;font:800 11px Manrope;padding:3px 8px;border-radius:99px;letter-spacing:.05em}
+.side .svc{width:8px;height:8px;border-radius:2px;transform:rotate(45deg);display:inline-block}
+.drawer{transform:none}
+.sec{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.sec h3{font:700 14px Manrope;margin:0 0 8px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-size:11.5px}
+.obj{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:9px;margin-bottom:8px}
+.obj .ph{width:54px;height:42px;border-radius:8px;background:linear-gradient(135deg,#d9cbb3,#a99272)}
+.obj .i{flex:1;min-width:0}.obj .i b{display:block;font-size:13.5px}.obj .i span{font-size:12px;color:var(--mute)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.b.dg{color:var(--danger);border-color:var(--danger-soft)}
+.log div{font-size:12.5px;padding:5px 0;border-bottom:1px dashed var(--line)}.log div:last-child{border:0}
+.log em{font-style:normal;color:var(--mute)}
+main{padding-right:650px}
+@media(max-width:1300px){main{padding-right:22px}.drawer{display:none}}
+</style><body>
+<div class="top"><b>Огледко</b><span class="sa">СУПЕРАДМИН</span><span class="crumb">ogledko.app/adm/ › <strong>Owner · Собственники</strong></span><span class="sp"></span><input placeholder="Поиск по всем сервисам: имя, email, телефон, объект" style="width:340px"></div>
+<div class="lay">
+<aside class="side">
+ <button><span>Обзор</span></button>
+ <h4>Сервисы</h4>
+ <button><i class="svc" style="background:#c8102e"></i><span>Pro · Брокеры</span><em>14</em></button>
+ <button class="a"><i class="svc" style="background:#c8102e"></i><span>Owner · Собственники</span><em>9</em></button>
+ <button><i class="svc" style="background:#c8102e"></i><span>Build · Застройщики</span><em>2</em></button>
+ <button><i class="svc" style="background:#c8102e"></i><span>Портал · Покупатели</span><em>31</em></button>
+ <h4>Модерация</h4>
+ <button><span>Объявления на проверке</span><em class="z">3</em></button>
+ <button><span>Согласия alo.bg</span><em>4</em></button>
+ <button><span>Жалобы</span><em>0</em></button>
+ <h4>Инструменты</h4>
+ <button><span>Группы и каналы</span><em>48</em></button>
+ <button><span>Расходы на ИИ</span><em>$4,12</em></button>
+ <button><span>Журнал действий админа</span></button>
+</aside>
+<main>
+ <h1>Собственники</h1>
+ <div class="mute">Все частные собственники из кабинета /owner/. Нажмите на строку — откроется карточка с объектами и действиями.</div>
+ <div class="kp"><div><b>9</b><span>собственников</span></div><div><b>11</b><span>объектов</span></div><div><b>7</b><span>опубликовано</span></div><div><b>2</b><span>на Плюс</span></div><div><b>91</b><span>ранних Плюс осталось</span></div><div><b>1</b><span>заблокирован</span></div></div>
+ <div class="bar">
+  <div class="seg"><button class="a">Все</button><button>Бесплатно</button><button>Плюс</button><button>Заблокированы</button><button>На удаление</button></div>
+  <div class="seg"><button class="a">Все города</button><button>Варна</button><button>Бургас</button></div>
+ </div>
+ <table><thead><tr><th>Собственник</th><th>Город</th><th>Тариф</th><th>Объекты</th><th>Рада</th><th>Вход</th><th>Статус</th></tr></thead><tbody>
+ <tr style="background:var(--brand-soft)"><td class="nm"><b>Мария Иванова</b><a>maria.iv@…  · +359 88 …</a></td><td>Варна</td><td><span class="pill s">Плюс · ранний</span></td><td>2 / 2 опубл.</td><td>14 ответов</td><td>сегодня</td><td><span class="pill ok">Активен</span></td></tr>
+ <tr><td class="nm"><b>Георги Петров</b><a>g.petrov@…</a></td><td>Бургас</td><td><span class="pill">Бесплатно</span></td><td>1 / 1</td><td>—</td><td>вчера</td><td><span class="pill ok">Активен</span></td></tr>
+ <tr><td class="nm"><b>Елена Смирнова</b><a>elena.s@…</a></td><td>Несебър</td><td><span class="pill">Бесплатно</span></td><td>1 / 0 <span class="pill r">черновик</span></td><td>—</td><td>3 дня</td><td><span class="pill ok">Активен</span></td></tr>
+ <tr><td class="nm"><b>Ivan K.</b><a>ivk@…</a></td><td>Варна</td><td><span class="pill s">Плюс</span></td><td>3 / 2 <span class="pill r">1 на проверке</span></td><td>6 ответов</td><td>5 дней</td><td><span class="pill ok">Активен</span></td></tr>
+ <tr><td class="nm"><b>Спам Аккаунт</b><a>xx123@…</a></td><td>Варна</td><td><span class="pill">Бесплатно</span></td><td>1 / 0 <span class="pill no">снято</span></td><td>—</td><td>12 дней</td><td><span class="pill no">Заблокирован</span></td></tr>
+ </tbody></table>
+ <div class="note">Такие же вкладки у Pro (брокеры: тарифы, секретарь, агентства), Build (застройщики: проекты, команда, пилот) и Портала (заявки покупателей). Поиск сверху ищет сразу во всех сервисах.</div>
+</main>
+</div>
+<div class="drawer o">
+ <div class="row" style="display:flex;justify-content:space-between;align-items:start"><div><h2>Мария Иванова</h2><div class="mute">Собственник · Варна · с 06.12.2026 · язык RU</div></div><button class="b sm">✕</button></div>
+ <div class="acts" style="margin-top:12px"><button class="b p">Открыть её кабинет (только просмотр)</button><button class="b">Написать письмо</button></div>
+ <div class="sec"><h3>Тариф</h3>
+  <div class="grid2"><label>Тариф<select><option>Плюс (oplus)</option><option>Бесплатно (ofree)</option></select></label><label>До<input value="31.12.2099 · ранний доступ"></label></div>
+  <div class="acts" style="margin-top:8px"><button class="b sm p">Сохранить</button><button class="b sm">+30 дней Плюс в подарок</button></div></div>
+ <div class="sec"><h3>Объекты</h3>
+  <div class="obj"><div class="ph"></div><div class="i"><b>2-стаен, Бриз · €148 000</b><span>Продажа · опубликован 08.12 · 214 просмотров · alo.bg: согласие ✓</span></div><div class="acts"><button class="b sm">Открыть</button><button class="b sm dg">Снять</button></div></div>
+  <div class="obj"><div class="ph" style="background:linear-gradient(135deg,#b9c9d6,#7d93a6)"></div><div class="i"><b>Студио, Чайка · €450/мес</b><span>Аренда · опубликован 11.12 · alo.bg: нет согласия</span></div><div class="acts"><button class="b sm">Открыть</button><button class="b sm dg">Снять</button></div></div>
+  <div class="tip">«Снять» прячет объявление с портала, ленты брокеров и фида alo.bg и пишет собственнику причину. Вернуть можно одной кнопкой.</div></div>
+ <div class="sec"><h3>Доступ</h3>
+  <div class="acts"><button class="b sm dg">Заблокировать аккаунт…</button><button class="b sm">Выключить Раду</button><button class="b sm">Сбросить пароль (письмо)</button><button class="b sm dg">Удалить через 30 дней</button></div>
+  <div class="mute" style="font-size:12px;margin-top:6px">Блокировка: вход разрешён, но кабинет показывает «Аккаунт приостановлен», объявления скрыты. Нужна причина.</div></div>
+ <div class="sec log"><h3>Журнал админа по этому аккаунту</h3>
+  <div>14.12 16:02 · <b>Тариф</b> Бесплатно → Плюс (ранний) <em>· вы</em></div>
+  <div>10.12 11:40 · <b>Объект</b> «Студио, Чайка» возвращён на портал <em>· вы</em></div></div>
+</div>
+</body></html>

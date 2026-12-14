@@ -1,4 +1,4 @@
--- 057: AI discovery of Facebook / Telegram groups per city for the admin catalog (/adm/groups/).
+-- 058: AI discovery of Facebook / Telegram groups per city for the admin catalog (/adm/groups/).
 -- The function telegram searches the web (Claude + web search), puts what it finds into social_group_candidates,
 -- the admin approves or rejects. Cities the admin has searched once are searched again every week (social_group_scans).
 -- Telegram groups in the catalog are checked weekly through their public t.me page: dead ones get alive = false.

@@ -149,7 +149,7 @@
 .ogn-dev{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line,#efe6d6);font-size:13.5px}.ogn-dev:first-child{border-top:0}
 .ogn-dev .di{width:32px;height:32px;border-radius:9px;background:var(--bg,#f7f1e6);display:grid;place-items:center;flex:none}
 .ogn-dev .tx{flex:1;min-width:0}.ogn-dev .s{font-size:12px;color:var(--mute,#6b6458)}
-.ogm{max-width:560px}.ogm-me{display:flex;gap:12px;align-items:center;background:var(--card,#fffdf9);border:1px solid var(--line,#efe6d6);border-radius:18px;padding:14px}
+.ogm{max-width:560px}.ogm-adm{display:flex;gap:12px;align-items:center;margin:12px 0 4px;padding:13px 14px;border-radius:16px;background:var(--brand-fill,#c8102e);color:#fff;text-decoration:none}.ogm-adm b{display:block;font-size:15px}.ogm-adm .ogm-tx small,.ogm-adm small{color:#fff;opacity:.88;font-size:12.5px;display:block}.ogm-adm .ogm-tx b{color:#fff}.ogm-adm .ogm-tx{flex:1}.ogm-adm .ogm-ic{background:rgba(255,255,255,.18);color:#fff}.ogm-adm .ogm-ch{color:#fff}.ogm-me{display:flex;gap:12px;align-items:center;background:var(--card,#fffdf9);border:1px solid var(--line,#efe6d6);border-radius:18px;padding:14px}
 .ogm-av{width:56px;height:56px;border-radius:50%;background:#a9927a center/cover;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px}
 .ogm-mt{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}.ogm-mt b{font-size:16px}.ogm-ms{font-size:12.5px;color:var(--mute,#6b6458);word-break:break-all}
 .ogm-chip{font-size:11.5px;font-weight:700;border-radius:8px;padding:2px 8px;background:var(--brand-soft,#fbe3e6);color:var(--brand-strong,#a30c25);margin-top:2px}
@@ -645,6 +645,8 @@ button.ogm-bk{all:unset;cursor:pointer;display:inline-flex;align-items:center;ga
       `<button type="button" class="ogm-it ${o.cur === k ? 'on' : ''}" ${at}="${esc(k)}"><span class="ogm-ic ${ic[1] || ''}">${ico(ic[0])}</span><span class="ogm-tx"><b>${T(t)}</b>${s ? `<small>${T(s)}</small>` : ''}</span>${v ? `<span class="ogm-v ${vc || ''}">${esc(T(String(v)))}</span>` : ''}<span class="ogm-ch">${ico('next')}</span></button>`).join('')}</div>`).join('');
     return `<div class="ogm">${card}${o.top || ''}${rows}${o.bottom || ''}</div>`;
   }
+  // Super admin (profiles.is_admin): a red row at the top of the profile menu → /adm/ (057_superadmin.sql).
+  const adminRow = () => `<a class="ogm-adm" href="/adm/"><span class="ogm-ic">${ico('lock')}</span><span class="ogm-tx"><b>${T('Админ панел')}</b><small>${T('Всички услуги: брокери, собственици, строители')}</small></span><span class="ogm-ch">${ico('next')}</span></a>`;
   // o: {menu, cur, title, content, back:'Профил', backAttr}
   function shell(o) {
     addCss();
@@ -653,5 +655,5 @@ button.ogm-bk{all:unset;cursor:pointer;display:inline-flex;align-items:center;ga
     if (!o.cur) return `${o.head || ''}${o.menu}`;
     return `<div class="ogm-page">${back}${o.title ? `<h1 class="ogm-h">${T(o.title)}</h1>` : ''}${o.content || ''}</div>`;
   }
-  window.OGSET = { notify, security, data, pending, fontSize, activity, menu, shell, wide, KINDS, reset: () => { st.set = undefined; } };
+  window.OGSET = { notify, security, data, pending, fontSize, activity, menu, shell, wide, adminRow, KINDS, reset: () => { st.set = undefined; } };
 })();
