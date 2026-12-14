@@ -157,7 +157,7 @@ window.OG_ADD && OG_ADD({
  "Включи alo.bg": ["Включить alo.bg", "Turn on alo.bg"],
  "Не сега": ["Не сейчас", "Not now"],
  "Групи във Facebook и Telegram": ["Группы в Facebook и Telegram", "Facebook and Telegram groups"],
- "Публикувано в": ["Опубликовано в", "Posted in"],
+ "Публикувано": ["Опубликовано", "Posted"],
  "от": ["из", "of"],
  "Списъкът с групи за вашия град се подготвя.": ["Список групп для вашего города готовится.", "The list of groups for your city is being prepared."],
  "Отбележете двете полета": ["Отметьте оба пункта", "Tick both boxes"],

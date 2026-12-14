@@ -173,14 +173,14 @@ function whereBlock(p){const gs=OGG.forProperty(D.groups,p),done=gs.filter(g=>D.
   <label class="alc"><input type="checkbox" id="alo1"> Аз съм собственик (или съсобственик) и разрешавам на Огледко да публикува обявата в alo.bg от мое име.</label>
   <label class="alc"><input type="checkbox" id="alo2"> Този имот в момента не е публикуван в alo.bg от мен или от брокер.</label>
   <div style="display:flex;gap:8px;margin-top:10px"><button class="btn p sm" data-alook="${p.id}">Включи alo.bg</button><button class="btn g sm" data-alocancel>Не сега</button></div></div>`:''}
- <div class="whr"><span class="wl fb">f</span><div><b>Групи във Facebook и Telegram</b><small>${gs.length?`${T('Публикувано в')} ${done} ${T('от')} ${gs.length}`:'Списъкът с групи за вашия град се подготвя.'}</small></div>${gs.length?`<button class="btn p sm" data-grp="${p.id}">Публикувай</button>`:''}</div>
+ <div class="whr"><span class="wl fb">f</span><div><b>Групи във Facebook и Telegram</b><small>${gs.length?`${T('Публикувано')}: ${done} / ${gs.length}`:'Списъкът с групи за вашия град се подготвя.'}</small></div>${gs.length?`<button class="btn p sm" data-grp="${p.id}">Публикувай</button>`:''}</div>
  </div>`}
-const TYPE_TR={'Апартамент':['квартира','apartment'],'Студио':['студия','studio'],'Мезонет':['мезонет','maisonette'],'Къща':['дом','house'],'Парцел':['участок','plot'],'Офис':['офис','office'],'Магазин':['магазин','shop'],'Гараж':['гараж','garage']};
+const TYPE_TR={'Апартамент':['квартиру','apartment'],'Студио':['студию','studio'],'Мезонет':['мезонет','maisonette'],'Къща':['дом','house'],'Парцел':['участок','plot'],'Офис':['офис','office'],'Магазин':['магазин','shop'],'Гараж':['гараж','garage']};
 function postText(p,L){const rent=isRent(p),i=L==='ru'?0:L==='en'?1:-1,city=p.city?(OWN_CITY_TR[p.city]&&i>=0?OWN_CITY_TR[p.city][i]:p.city):'';
- const what=i<0?ptitle(p).split(',')[0]:p.type==='Апартамент'&&p.rooms?(L==='ru'?p.rooms+'-комнатная квартира':p.rooms+'-room apartment'):(TYPE_TR[p.type]||[p.type||'',p.type||''])[i];
+ const what=i<0?ptitle(p).split(',')[0]:p.type==='Апартамент'&&p.rooms?(L==='ru'?p.rooms+'-комнатную квартиру':p.rooms+'-room apartment'):(TYPE_TR[p.type]||[p.type||'',p.type||''])[i];
  const head=L==='ru'?`${rent?'Сдаю':'Продаю'} ${what} от собственника, без комиссии`:L==='en'?`${rent?'For rent':'For sale'}: ${what}, directly from the owner, no commission`:`${rent?'Отдавам под наем':'Продавам'} ${what} от собственик, без комисиона`;
  const facts=[[p.district,city].filter(Boolean).join(', '),p.area?p.area+' m²':'',p.floor?(L==='ru'?'этаж ':L==='en'?'floor ':'етаж ')+p.floor:'',p.price?fmtEur(p.price)+(rent?(L==='ru'?' / мес.':L==='en'?' / month':' / мес.'):''):''].filter(Boolean).join(' · ');
- let d=String((L==='ru'?p.desc_ru:L==='en'?p.desc_en:p.desc_bg)||p.desc_bg||'').trim();if(d.length>700)d=d.slice(0,700).replace(/\s+\S*$/,'')+'…';
+ let d=String((L==='ru'?p.desc_ru:L==='en'?p.desc_en:p.desc_bg)||'').trim();if(d.length>700)d=d.slice(0,700).replace(/\s+\S*$/,'')+'…';
  const tail=L==='ru'?'Фото, карта района и вопросы:':L==='en'?'Photos, area map and questions:':'Снимки, карта на района и въпроси:';
  return `${head}\n${facts}${d?'\n\n'+d:''}\n\n${tail} ${liveUrl(p)}`}
 async function grpPhotos(p){const ph=(p.photos||[]).slice(0,10);if(!ph.length){toast('Няма снимки');return}
