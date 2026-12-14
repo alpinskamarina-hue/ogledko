@@ -1,5 +1,5 @@
 // Ogledko AI secretary: Telegram webhook + broker replies from the cabinet.
-// Secrets (Supabase → Edge Functions → Secrets): TELEGRAM_BOT_TOKEN, ANTHROPIC_API_KEY, optional ANTHROPIC_MODEL.
+// Secrets (Supabase → Edge Functions → Secrets): TELEGRAM_BOT_TOKEN, ANTHROPIC_API_KEY, optional ANTHROPIC_MODEL, FIRECRAWL_API_KEY (поиск групп Facebook).
 // ИИ-фотограф (photo_enhance): GEMINI_API_KEY от aistudio.google.com, optional PHOTO_AI_MODEL / PHOTO_AI_COST_USD.
 // Deploy with "Verify JWT" OFF: Telegram calls are checked by the secret header, cabinet calls by the user's JWT.
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -1284,8 +1284,29 @@ async function groupsScan(area: string, city: string, network: "fb" | "tg") {
   const user = `Найди ${what}\nМесто: ${where}. Языки групп: болгарский, русский, английский, украинский.\n` +
     (known.length ? `Уже есть в каталоге или в кандидатах, не включай их:\n${known.join("\n")}\n` : "") +
     "Верни до 25 лучших: сначала крупные и живые.";
-  const tools: any[] = [{ type: "web_search_20260318", name: "web_search", max_uses: 6 }, { type: "web_fetch_20260318", name: "web_fetch", max_uses: 3 }, GROUP_TOOL];
-  const messages: any[] = [{ role: "user", content: user }];
+  let tools: any[] = [{ type: "web_search_20260318", name: "web_search", max_uses: 6 }, { type: "web_fetch_20260318", name: "web_fetch", max_uses: 3 }, GROUP_TOOL];
+  let content = user;
+  // Facebook groups are barely visible to the model's own web search; a Google-like index (Firecrawl) finds them.
+  // With FIRECRAWL_API_KEY we search here and the model only picks and describes what fits.
+  const FC = Deno.env.get("FIRECRAWL_API_KEY");
+  if (network === "fb" && FC) {
+    const qs = all ? ["facebook група имоти България без посредници", "facebook група недвижими имоти България", "facebook group property Bulgaria", "группа фейсбук недвижимость Болгария"]
+      : [`facebook група имоти ${place} без посредници`, `facebook група квартири под наем ${place}`, `facebook група имоти ${place}`, `группа фейсбук недвижимость ${place}`, `${place} property rent sale facebook group`];
+    const hits = new Map<string, string>();
+    await Promise.all(qs.map(async (q) => {
+      try {
+        const r = await fetch("https://api.firecrawl.dev/v2/search", { method: "POST", headers: { authorization: "Bearer " + FC, "content-type": "application/json" }, body: JSON.stringify({ query: q, limit: 20, sources: [{ type: "web" }], includeDomains: ["facebook.com"], country: "BG" }), signal: AbortSignal.timeout(25000) });
+        const j: any = await r.json().catch(() => ({}));
+        const list: any[] = Array.isArray(j?.data) ? j.data : (j?.data?.web ?? []);
+        for (const x of list) { const u = groupUrl(x?.url); if (u?.network === "fb" && !hits.has(u.url.toLowerCase())) hits.set(u.url.toLowerCase(), `${u.url} | ${String(x.title ?? "").slice(0, 120)} | ${String(x.description ?? "").replace(/\s+/g, " ").slice(0, 300)}`); }
+      } catch (e) { console.error("firecrawl", e); }
+    }));
+    const fresh = [...hits.entries()].filter(([k]) => !inCat.has(k) && !cand.has(k)).map(([, v]) => v);
+    if (!fresh.length) { await db.from("social_group_scans").upsert({ area, city, network, last_at: new Date().toISOString(), found: 0, error: null }, { onConflict: "area,city,network" }); return { place, network, added: 0, again: 0, dead: 0, total: 0 }; }
+    tools = [GROUP_TOOL];
+    content = `Место: ${where}.\nВот группы Facebook из поисковой выдачи (адрес | название | описание). Выбери те, что подходят для объявлений о продаже или аренде жилья в этом месте, и сохрани их через save_groups. Число участников бери из описания, если оно там есть, иначе 0.\n${fresh.slice(0, 60).join("\n")}`;
+  }
+  const messages: any[] = [{ role: "user", content }];
   let out: any[] = [], text = "";
   for (let i = 0; i < 4; i++) {
     const res: any = await ai.beta.messages.create({ model: MODEL_GROUPS, max_tokens: 8000, ...fb(MODEL_GROUPS), output_config: { effort: "low" }, system: sys, tools, messages } as any);
