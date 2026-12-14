@@ -18,9 +18,9 @@
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-icons.js?v=1"></script>
 <script src="/assets/i18n.js?v=61"></script>
-<script src="/assets/i18n-owner.js?v=7"></script>
+<script src="/assets/i18n-owner.js?v=8"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
-<script src="/assets/social-groups.js?v=2"></script>
+<script src="/assets/social-groups.js?v=3"></script>
 <script src="/assets/slug.js?v=1"></script>
 <script src="/assets/equip.js?v=1"></script>
 <script src="/assets/photo-ai.js?v=5"></script>
@@ -199,7 +199,7 @@ function groupsRender(){const m=$('main'),p=D.props.find(x=>x.id===GRP);if(!p){G
  if(!GRP_LANG)GRP_LANG=OG_LANG==='ru'||OG_LANG==='en'?OG_LANG:'bg';
  const gs=OGG.forProperty(D.groups,p),now=Date.now();
  const row=g=>{const at=D.posts[p.id+'|'+g.id],N=OGG.NET[g.network]||OGG.NET.other,old=at&&now-new Date(at)>7*864e5;
-  return `<div class="grow"><span class="wl ${g.network}">${N[1]}</span><div><b>${esc(g.name||g.url)}</b><small>${esc(N[0])}${g.members?' · '+Number(g.members).toLocaleString('bg-BG')+' '+T('участници'):''}${g.rules?' · '+esc(g.rules):''}</small></div>
+  return `<div class="grow"><span class="wl ${g.network}">${N[1]}</span><div><b>${esc(g.name||g.url)}</b><small>${esc(N[0])}${g.city&&g.city!==p.city?' · '+esc(OWN_CITY(g.city)):!g.city&&g.area===OGG.ALL?' · '+esc(T('цяла България')):!g.city?' · '+esc(T('цялата област')):''}${g.members?' · '+Number(g.members).toLocaleString('bg-BG')+' '+T('участници'):''}${g.rules?' · '+esc(g.rules):''}</small></div>
   ${at&&!old?`<span class="okm">✓ ${esc(T('публикувано'))} ${esc(new Date(at).toLocaleDateString(OG_LOC,{day:'2-digit',month:'2-digit'}))}</span>`:`<div class="gb"><button class="btn ${at?'s':'p'} sm" data-gopen="${g.id}">${at?'Вдигни отново':'Копирай и отвори'}</button><button class="btn g sm" data-gdone="${g.id}">Публикувах</button></div>`}</div>`};
  m.innerHTML=`<button class="btn g sm" data-grpback>← Моята обява</button><h1 style="margin:6px 0 4px">Публикуване в групи</h1>
  <p class="mute" style="margin:0 0 14px">Facebook не позволява на ботове да публикуват в групи. Текстът и снимките са готови: натиснете „Копирай и отвори“, поставете текста в групата, добавете снимките и публикувайте. После отбележете „Публикувах“.</p>

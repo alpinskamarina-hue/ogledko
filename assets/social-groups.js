@@ -21,12 +21,16 @@ window.OGG = (() => {
     return { network: n, url: x };
   }
   const href = (url) => /^https?:\/\//i.test(url) ? url : 'https://' + url;
-  // Groups an owner's property should be offered: same city, same area without a city, or the whole country.
+  // Small towns rarely have their own groups: their owners also get the groups of the nearest big city.
+  const HUB = { 'Варна и областта': 'Варна', 'Северно крайбрежие': 'Варна', 'Бургас и областта': 'Бургас' };
+  const hubOf = (city) => HUB[areaOf(city)] || null;
+  // Groups an owner's property should be offered: same city, the nearest big city, same area without a city, or the whole country.
   function forProperty(list, p) {
-    const area = areaOf(p.city), rent = p.deal === 'Наем';
+    const area = areaOf(p.city), rent = p.deal === 'Наем', hub = hubOf(p.city);
+    const rank = (g) => g.city === p.city ? 0 : g.city && g.city === hub ? 1 : g.area === ALL ? 3 : 2;
     return (list || []).filter((g) => g.enabled && g.alive !== false && (rent ? g.deal.includes('r') : g.deal.includes('s')) &&
-      (g.city ? g.city === p.city : g.area ? g.area === area || g.area === ALL : true))
-      .sort((a, b) => (b.city === p.city) - (a.city === p.city) || (a.own - b.own) || (b.members || 0) - (a.members || 0));
+      (g.city ? g.city === p.city || g.city === hub : g.area ? g.area === area || g.area === ALL : true))
+      .sort((a, b) => rank(a) - rank(b) || (a.own - b.own) || (b.members || 0) - (a.members || 0));
   }
-  return { ALL, areas, areaOf, where, label, NET, detect, href, forProperty };
+  return { ALL, areas, areaOf, hubOf, where, label, NET, detect, href, forProperty };
 })();
