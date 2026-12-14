@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Макет · Где опубликовать объявление · Огледко Owner</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<link rel="stylesheet" href="/assets/owner.css?v=4">
+<style>
+body{background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 18px 60px}
+.note{font-size:13px;color:var(--mute);margin:0 0 22px}
+h1.t{font:700 24px Unbounded,sans-serif;margin:0 0 6px}
+.screens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:start}
+@media(max-width:1000px){.screens{grid-template-columns:1fr}}
+.lbl{font:700 12px Manrope;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);margin:0 0 8px}
+.phone{background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:18px 16px;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+.phone h2{font:700 18px Unbounded,sans-serif;margin:2px 0 4px}
+.s{font-size:13px;color:var(--mute)}
+.ch{border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px;background:var(--surface-2)}
+.ch .hd2{display:flex;align-items:center;gap:10px}
+.ch .lg{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font:800 12px Manrope;flex:none}
+.ch b{font-size:15px}
+.ch .st{margin-left:auto;white-space:nowrap;flex:none;font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px}
+.x-on{background:var(--ok-soft);color:var(--ok)} .x-off{background:var(--line);color:var(--mute)} .x-wt{background:var(--warn-soft);color:var(--warn)}
+.sw{width:42px;height:24px;border-radius:99px;background:var(--brand-fill);position:relative;flex:none;margin-left:auto}
+.sw:after{content:"";position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.chk2{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:10px;line-height:1.4}
+.chk2 i{width:18px;height:18px;border-radius:5px;background:var(--brand-fill);flex:none;margin-top:1px;position:relative}
+.chk2 i:after{content:"";position:absolute;left:6px;top:2px;width:4px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.ul{margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.5}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:9px 12px;font:700 14px Manrope;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);text-decoration:none}
+.b.p{background:var(--brand-fill);border-color:var(--brand-fill);color:#fff}
+.b.w{width:100%;box-sizing:border-box}
+.row{display:flex;gap:8px;margin-top:10px}
+.txt{background:var(--bg);border:1px dashed var(--line-strong);border-radius:12px;padding:10px;font-size:13px;line-height:1.45;margin-top:8px;white-space:pre-line}
+.thumbs{display:flex;gap:6px;margin-top:8px}
+.thumbs span{flex:1;height:48px;border-radius:8px;background:linear-gradient(135deg,#d9c7a8,#9fb6c9)}
+.thumbs span:nth-child(2){background:linear-gradient(135deg,#c9b38f,#e8dcc6)}
+.thumbs span:nth-child(3){background:linear-gradient(135deg,#8fa9bf,#cfd9e2)}
+.thumbs span:nth-child(4){background:linear-gradient(135deg,#b7a07c,#d6c4a6)}
+.grp{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.grp:first-of-type{border-top:0}
+.grp .ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#fff;font:800 11px Manrope;flex:none}
+.grp div{flex:1;min-width:0;font-size:13px} .grp div b{display:block;font-size:14px}
+.grp .b{padding:7px 10px;font-size:13px}
+.done{color:var(--ok);font-weight:800;font-size:13px}
+.fb{background:#1877f2}.tg{background:var(--telegram)}.ig{background:linear-gradient(45deg,#f09433,#dc2743,#bc1888)}.alo{background:#e30613}.og{background:var(--brand-fill)}
+.ad{border:1px solid #ddd;border-radius:14px;background:#fff;color:#222;padding:14px;font-family:Arial,sans-serif}
+.ad .tt{font-weight:700;font-size:16px;color:#0a3d91;margin-bottom:6px}
+.ad .pr{font-size:20px;font-weight:700;color:#e30613}
+.ad .ph{height:120px;border-radius:8px;background:linear-gradient(135deg,#d9c7a8,#9fb6c9);margin:8px 0}
+.ad .kv{font-size:12px;color:#555;display:grid;grid-template-columns:auto 1fr;gap:3px 10px}
+.ad .ct{margin-top:10px;border-top:1px solid #eee;padding-top:10px;font-size:13px}
+.ad .ct b{display:block;font-size:14px}
+.ad .tel{display:inline-block;margin-top:6px;background:#f2f2f2;border-radius:6px;padding:6px 10px;font-weight:700}
+.flow{margin-top:26px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:900px){.flow{grid-template-columns:1fr 1fr}}
+.flow div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:13px;line-height:1.45}
+.flow b{display:block;font-size:14px;margin-bottom:4px}
+.q{background:var(--warn-soft);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:12.5px;margin-top:10px;line-height:1.45}
+</style>
+<body>
+<div class="wrap">
+ <h1 class="t">Где опубликовать объявление</h1>
+ <p class="note">Макет для согласования · кабинет собственника Огледко Owner (/owner/app/) · интерфейс в макете на русском, в кабинете будет BG/RU/EN · данные примерные</p>
+
+ <div class="screens">
+  <!-- 1 -->
+  <section>
+   <div class="lbl">1 · Карточка на главной кабинета</div>
+   <div class="phone">
+    <h2>Где видно объявление</h2>
+    <div class="s">Двухкомнатная, Левски, Варна · €128 000</div>
+
+    <div class="ch"><div class="hd2"><span class="lg og">О</span><div><b>Портал Огледко</b><div class="s">ogledko.app · BG/RU/EN</div></div><span class="st x-on">Опубликовано</span></div></div>
+
+    <div class="ch"><div class="hd2"><span class="lg alo">alo</span><div><b>alo.bg</b><div class="s">+ ru/en.realestates.bg</div></div><span class="sw" title="включено"></span></div>
+     <ul class="ul">
+      <li>Огледко сам размещает и продлевает объявление каждые 30 дней, бесплатно для вас.</li>
+      <li>Ваш номер не показываем. В объявлении — номер помощника Огледко, звонки и сообщения разбирает Рада.</li>
+      <li>Агентства отсекаем, покупатели приходят в «Запросы».</li>
+     </ul>
+     <label class="chk2"><i></i><span>Я собственник (или совладелец) и разрешаю Огледко разместить объявление на alo.bg от моего имени.</span></label>
+     <label class="chk2"><i></i><span>Этого объекта сейчас нет на alo.bg от меня или от брокера.</span></label>
+     <div class="row"><span class="st x-wt" style="padding:5px 10px">Ставим в очередь · обновится до 2 ч</span></div>
+    </div>
+
+    <div class="ch"><div class="hd2"><span class="lg fb">f</span><div><b>Соцсети и группы</b><div class="s">Facebook, Telegram, Viber</div></div><span class="st x-off">2 из 8</span></div>
+     <div class="s" style="margin-top:8px">Группы Facebook не разрешают ботам публиковать. Рада подготовит текст и фото — вы публикуете в один клик.</div>
+     <a class="b p w" style="margin-top:10px" href="#s2">Опубликовать в группах →</a>
+    </div>
+   </div>
+  </section>
+
+  <!-- 2 -->
+  <section id="s2">
+   <div class="lbl">2 · «Опубликовать в группах»</div>
+   <div class="phone">
+    <h2>Публикация в группах · Варна</h2>
+    <div class="s">Шаг 1 — текст и фото готовы. Шаг 2 — по кнопке текст копируется, группа открывается, вы вставляете и нажимаете «Опубликовать».</div>
+    <div class="txt">🏠 Продаю двухкомнатную от собственника, без комиссии
+Левски, Варна · 68 м² · 4/6 эт. · €128 000
+Кирпич, ремонт 2022, мебель остаётся, 900 м до моря.
+Фото, карта и вопросы — по ссылке: ogledko.app/imot/varna/…</div>
+    <div class="row"><button class="b">Язык: BG ▾</button><button class="b">Копировать текст</button><button class="b">Фото (8)</button></div>
+    <div class="thumbs"><span></span><span></span><span></span><span></span></div>
+
+    <div style="margin-top:12px">
+     <div class="grp"><span class="ic fb">f</span><div><b>Варна Имоти без посредник</b>Facebook · группа</div><span class="done">✓ опубликовано</span></div>
+     <div class="grp"><span class="ic fb">f</span><div><b>Квартири под наем Варна</b>Facebook · только аренда</div><span class="s">не подходит</span></div>
+     <div class="grp"><span class="ic fb">f</span><div><b>Имоти Варна — продава, купува</b>Facebook · группа</div><button class="b p">Копировать и открыть</button></div>
+     <div class="grp"><span class="ic fb">f</span><div><b>Marketplace — Имоти</b>Facebook</div><button class="b">Копировать и открыть</button></div>
+     <div class="grp"><span class="ic tg">✈</span><div><b>Огледко · Варна</b>Наш Telegram-канал · автоматически</div><span class="done">✓ опубликовано</span></div>
+     <div class="grp"><span class="ic og">О</span><div><b>Страница Огледко в Facebook / Instagram</b>автоматически, раз в день подборка</div><span class="s">в очереди</span></div>
+    </div>
+    <div class="s" style="margin-top:10px">После публикации нажмите «Я опубликовал» — Рада напомнит поднять пост через 7 дней.</div>
+   </div>
+  </section>
+
+  <!-- 3 -->
+  <section>
+   <div class="lbl">3 · Как увидят на alo.bg</div>
+   <div class="ad">
+    <div class="tt">Двустаен апартамент, Левски, Варна — обява от собственика, без комисиона</div>
+    <div class="pr">128 000 €</div>
+    <div class="ph"></div>
+    <div class="kv"><span>Вид</span><span>Двустаен апартамент</span><span>Квадратура</span><span>68 кв.м</span><span>Строителство</span><span>Тухла</span><span>Етаж</span><span>4</span></div>
+    <div class="ct">Описание: …Имотът се продава директно от собственика. Обявата е публикувана с негово съгласие чрез услугата Огледко; запитванията се препращат на собственика. Моля, без агенции.
+     <div style="margin-top:10px"><b>Огледко — помощник на собственика</b><span style="color:#777">ogledko.alo.bg</span><br><span class="tel">08X XXX XXXX</span></div>
+    </div>
+   </div>
+   <div class="q"><b>Почему не «Мария Петрова, собственик»:</b> через импорт alo.bg показывает имя нашей учётной записи, своё имя на каждое объявление поставить нельзя. А правило 7.17 запрещает писать «собственик», если публикующий не собственник. Поэтому честная формулировка «от собственика, чрез Огледко» — и ждём подтверждения от alo.bg (письмо готово).</div>
+  </section>
+ </div>
+
+ <div class="flow">
+  <div><b>1. Собственник включает alo.bg</b>Две галочки согласия. Объект попадает в общий фид Огледко Owner.</div>
+  <div><b>2. Огледко публикует</b>Один аккаунт alo.bg на компанию, импорт по ссылке на фид, обновление раз в сутки, снятие при «Продан/Снять».</div>
+  <div><b>3. Звонят на номер помощника</b>Пока нет WhatsApp-Рады — звонки и сообщения принимает команда; потом Рада через WhatsApp Cloud API.</div>
+  <div><b>4. Заявка в кабинет</b>Агентства отсеяны, покупатель — в «Запросы» собственника; телефон собственника отдаём только с его согласия.</div>
+ </div>
+</div>
+</body>
+</html>
