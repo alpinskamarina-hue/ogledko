@@ -1284,7 +1284,7 @@ async function groupsScan(area: string, city: string, network: "fb" | "tg") {
   const user = `Найди ${what}\nМесто: ${where}. Языки групп: болгарский, русский, английский, украинский.\n` +
     (known.length ? `Уже есть в каталоге или в кандидатах, не включай их:\n${known.join("\n")}\n` : "") +
     "Верни до 25 лучших: сначала крупные и живые.";
-  const tools: any[] = [{ type: "web_search_20260318", name: "web_search", max_uses: 6, user_location: { type: "approximate", country: "BG", timezone: TZ } }, GROUP_TOOL];
+  const tools: any[] = [{ type: "web_search_20260318", name: "web_search", max_uses: 6 }, GROUP_TOOL];
   const messages: any[] = [{ role: "user", content: user }];
   let out: any[] = [], text = "";
   for (let i = 0; i < 4; i++) {
