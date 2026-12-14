@@ -1882,6 +1882,7 @@ async function admRender(){const m=$('main');
  m.innerHTML=`<button class="back" data-t="me">${IC('back')}Профил</button><div class="bar"><h1 style="margin:6px 0 0">Админ панел</h1><button class="sec" data-admre>Обнови</button></div>
  ${ADM.err?`<div class="msg err">Грешка: ${esc(ADM.err)}</div>`:''}
  <div class="grid2" style="margin:14px 0">${[['Брокери',L.length],['Плащащи',pay],['На пробен период',trial],['Отговори на секретаря този месец',rep],['Разходи за ИИ този месец','$'+cost.toFixed(2)],['Средно на отговор',rep?'$'+(cost/rep).toFixed(4):'—']].map(([l,v])=>`<div class="card" style="margin:0"><div class="s">${l}</div><b style="font:700 22px 'Space Grotesk'">${v}</b></div>`).join('')}</div>
+ <a class="card" href="/adm/groups/" style="display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit"><b style="flex:1">Каталог групи и канали</b><span class="s">Facebook, Telegram по региони →</span></a>
  <div class="card" id="adm_fun"><div class="s">Портал за 30 дни: зареждане…</div></div>
  <input id="adm_q" placeholder="Търсене по име, имейл, агенция или град" value="${esc(ADM.q)}" style="margin-bottom:12px">
  <div id="adm_rows">${admRows()}</div>`;
