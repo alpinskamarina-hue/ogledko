@@ -2,6 +2,7 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let G = [], POSTS = {}, S = { reg: '', net: '', deal: '', q: '', view: 'cat', done: true }, P = [], EDIT = null, C = [], SC = [], PICK = new Set();
+const OWN_RX = /(без\s*посредни|без\s*брокер|без\s*агенц|без\s*комисион|само\s*собственици|от\s*собственици|от\s*собственик|только\s*собственник|owners?\s*only|no\s*agents|no\s*brokers)/i;
 const inReg = (g, r) => !r || (r === OGG.ALL ? g.area === OGG.ALL : (g.city === r || g.area === r));
 async function load() {
   const [{ data, error }, ps, cs, scs] = await Promise.all([sb.from('social_groups').select('*').order('created_at'), sb.from('social_posts').select('group_id'),
@@ -27,9 +28,9 @@ function row(g) {
    <td><select data-f="where">${regOpts(OGG.label(g))}</select></td>
    <td><select data-f="deal"><option value="sr" ${g.deal === 'sr' ? 'selected' : ''}>Продажа и аренда</option><option value="s" ${g.deal === 's' ? 'selected' : ''}>Продажа</option><option value="r" ${g.deal === 'r' ? 'selected' : ''}>Аренда</option></select></td>
    <td><input data-f="lang" value="${esc(g.lang)}" style="width:70px"></td><td><input data-f="members" type="number" value="${g.members ?? ''}" style="width:90px"></td>
-   <td><input data-f="rules" value="${esc(g.rules)}" placeholder="Правила"><label style="font-size:12px;display:flex;gap:4px;margin-top:4px"><input type="checkbox" data-f="own" ${g.own ? 'checked' : ''} style="width:auto">наш канал</label></td>
+   <td><input data-f="rules" value="${esc(g.rules)}" placeholder="Правила"><label style="font-size:12px;display:flex;gap:4px;margin-top:4px"><input type="checkbox" data-f="own" ${g.own ? 'checked' : ''} style="width:auto">наш канал</label><label style="font-size:12px;display:flex;gap:4px;margin-top:4px"><input type="checkbox" data-f="who" ${g.who === 'owners' ? 'checked' : ''} style="width:auto">только собственники (брокерам не показывать)</label></td>
    <td colspan="3"><button class="b p sm" data-save="${g.id}">Сохранить</button> <button class="b sm" data-cancel>Отмена</button> <button class="b sm" data-del="${g.id}" style="color:var(--danger)">Удалить</button></td></tr>`;
-  return `<tr data-edit="${g.id}" style="cursor:pointer"><td><span class="nw ${g.network}">${N[1]}</span></td><td class="nm"><b>${esc(g.name || '(без названия)')}${g.own ? ' <span class="pill ok">наш</span>' : ''}${g.source === 'ai' ? ' <span class="pill">ИИ</span>' : ''}${g.alive === false ? ' <span class="pill no" title="Страница t.me не отвечает как группа: удалена или переименована. Собственникам не показывается.">не отвечает</span>' : ''}</b><a href="${esc(OGG.href(g.url))}" target="_blank" rel="noopener">${esc(g.url)}</a></td><td>${esc(OGG.label(g))}</td><td>${dealPills(g.deal)}</td><td>${esc(g.lang)}</td><td>${g.members ? Number(g.members).toLocaleString('bg-BG') : '—'}</td><td>${g.rules ? `<span class="pill">${esc(g.rules)}</span>` : '<span class="mute">—</span>'}</td><td>${POSTS[g.id] || 0}</td><td><button class="tog ${g.enabled ? '' : 'off'}" data-tog="${g.id}" title="вкл/выкл"></button></td><td></td></tr>`;
+  return `<tr data-edit="${g.id}" style="cursor:pointer"><td><span class="nw ${g.network}">${N[1]}</span></td><td class="nm"><b>${esc(g.name || '(без названия)')}${g.own ? ' <span class="pill ok">наш</span>' : ''}${g.source === 'ai' ? ' <span class="pill">ИИ</span>' : ''}${g.who === 'owners' ? ' <span class="pill r" title="Брокеры эту группу не видят">только собственники</span>' : ''}${g.alive === false ? ' <span class="pill no" title="Страница t.me не отвечает как группа: удалена или переименована. Собственникам не показывается.">не отвечает</span>' : ''}</b><a href="${esc(OGG.href(g.url))}" target="_blank" rel="noopener">${esc(g.url)}</a></td><td>${esc(OGG.label(g))}</td><td>${dealPills(g.deal)}</td><td>${esc(g.lang)}</td><td>${g.members ? Number(g.members).toLocaleString('bg-BG') : '—'}</td><td>${g.rules ? `<span class="pill">${esc(g.rules)}</span>` : '<span class="mute">—</span>'}</td><td>${POSTS[g.id] || 0}</td><td><button class="tog ${g.enabled ? '' : 'off'}" data-tog="${g.id}" title="вкл/выкл"></button></td><td></td></tr>`;
 }
 function list() {
   const L = G.filter((g) => inReg(g, S.reg) && (!S.net || g.network === S.net || (S.net === 'fb' && g.network === 'mp')) && (!S.deal || g.deal.includes(S.deal)) && (!S.q || ((g.name || '') + g.url).toLowerCase().includes(S.q)));
@@ -75,7 +76,7 @@ async function decide(ids, ok) {
   if (ok) {
     const have = new Set(G.map((g) => g.url.toLowerCase()));
     const rows = list.filter((g) => !have.has(g.url.toLowerCase())).map((g) => ({ network: g.network, url: g.url, name: g.name, area: g.area, city: g.city,
-      deal: (document.querySelector(`[data-cd="${g.id}"]`) || {}).value || g.deal, lang: g.lang, members: g.members, source: 'ai', alive: true, checked_at: g.network === 'tg' ? now : null }));
+      deal: (document.querySelector(`[data-cd="${g.id}"]`) || {}).value || g.deal, lang: g.lang, members: g.members, who: OWN_RX.test((g.name || '') + ' ' + (g.note || '')) ? 'owners' : 'all', source: 'ai', alive: true, checked_at: g.network === 'tg' ? now : null }));
     if (rows.length && !(await insert(rows))) return;
   }
   const { error } = await sb.from('social_group_candidates').update({ status: ok ? 'approved' : 'rejected', decided_at: now }).in('id', ids);
@@ -123,7 +124,7 @@ async function insert(rows) {
 async function save() {
   document.querySelectorAll('[data-pn]').forEach((el) => { P[+el.dataset.pn].name = el.value.trim() });
   const w = OGG.where($('#aReg').value), deal = $('#aDeal').value, lang = $('#aLang').value, rules = $('#aRules').value.trim() || null;
-  const rows = P.filter((p) => p.st === 'ok').map((p) => ({ network: p.network, url: p.url, name: p.name || null, ...w, deal, lang, rules }));
+  const rows = P.filter((p) => p.st === 'ok').map((p) => ({ network: p.network, url: p.url, name: p.name || null, ...w, deal, lang, rules, who: OWN_RX.test((p.name || '') + ' ' + (rules || '')) ? 'owners' : 'all' }));
   $('#save').disabled = true;
   if (!(await insert(rows))) { $('#save').disabled = false; return }
   $('#ta').value = ''; $('#prev').innerHTML = ''; $('#pst').textContent = `Сохранено: ${rows.length}`; $('#dr').classList.remove('o');
@@ -169,7 +170,7 @@ document.addEventListener('click', async (e) => {
   if (t.dataset.save) {
     const tr = t.closest('tr'), v = (f) => tr.querySelector(`[data-f="${f}"]`); const d = OGG.detect(v('url').value);
     if (!d) return alert('Ссылка не похожа на адрес группы');
-    const patch = { name: v('name').value.trim() || null, url: d.url, network: d.network, ...OGG.where(v('where').value), deal: v('deal').value, lang: v('lang').value.trim() || 'BG', members: parseInt(v('members').value, 10) || null, rules: v('rules').value.trim() || null, own: v('own').checked, updated_at: new Date().toISOString() };
+    const patch = { name: v('name').value.trim() || null, url: d.url, network: d.network, ...OGG.where(v('where').value), deal: v('deal').value, lang: v('lang').value.trim() || 'BG', members: parseInt(v('members').value, 10) || null, rules: v('rules').value.trim() || null, own: v('own').checked, who: v('who').checked ? 'owners' : 'all', updated_at: new Date().toISOString() };
     const { error } = await sb.from('social_groups').update(patch).eq('id', t.dataset.save); if (error) return alert(error.message);
     EDIT = null; await load(); draw(); return;
   }

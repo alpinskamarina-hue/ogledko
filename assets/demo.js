@@ -70,7 +70,13 @@
     ],
     secretary_settings: [{ owner_id: UID, enabled: true, slug: 'demo', tone: 'Приятелски', langs: ['BG', 'RU', 'EN'], ask: [], escalate: [], rules: [], notify_on: true, notify_chat_id: null, digest_hour: 8, sales_model: 'spin' }],
     secretary_knowledge: [], selections: [], offers: [], property_views: [{ id: 'w1', owner_id: UID, property_id: 'p3', created_at: ago(0.1) }, { id: 'w2', owner_id: UID, property_id: 'p3', created_at: ago(0.05) }],
-    property_prices: [], invoices: [], ai_usage: [],
+    property_prices: [], invoices: [], ai_usage: [], social_posts: [],
+    social_groups: [
+      { id: 'g1', network: 'fb', name: 'Квартири под наем Варна', url: 'https://www.facebook.com/groups/320234880861482', area: 'Варна и областта', city: 'Варна', deal: 'r', lang: 'bg', members: 61900, enabled: true, alive: true, who: 'all' },
+      { id: 'g2', network: 'fb', name: 'Имоти Варна', url: 'https://www.facebook.com/groups/imotivarna', area: 'Варна и областта', city: 'Варна', deal: 'sr', lang: 'bg', members: 23400, enabled: true, alive: true, who: 'all' },
+      { id: 'g3', network: 'tg', name: 'Варна - Болгария', url: 'https://t.me/varnafree', area: 'Варна и областта', city: 'Варна', deal: 'sr', lang: 'ru', members: 7396, enabled: true, alive: true, who: 'all' },
+      { id: 'g4', network: 'tg', name: 'НЕДВИЖИМОСТЬ • Болгария', url: 'https://t.me/bulgarian2022', area: 'Вся България', city: null, deal: 'sr', lang: 'ru', members: 5396, enabled: true, alive: true, who: 'all' },
+    ],
   };
   const SEED = JSON.stringify(DB);
   // ---- tiny PostgREST: filters eq/neq/in/is/gt/gte/lt/lte/not.is, order, limit ----
