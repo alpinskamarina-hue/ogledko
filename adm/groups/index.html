@@ -67,24 +67,34 @@ tr:last-child td{border-bottom:0}
 .ed input,.ed select{padding:5px 7px;font-size:13px;width:100%}
 td .x{border:0;background:none;color:var(--mute);cursor:pointer;font-size:15px}
 .tog{cursor:pointer;border:0}
+.cb{width:auto}
+.cand td{font-size:13px}
+.cand .nt{color:var(--mute);font-size:12px;max-width:280px}
+.bulk{display:flex;gap:8px;align-items:center;margin:0 0 10px;flex-wrap:wrap}
+.scan{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.scan b{flex:1}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line-strong);border-top-color:var(--brand-fill);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
 #gate{display:grid;place-items:center;min-height:100vh;color:var(--mute)}
 </style>
 <body>
 <div id="gate">Зареждане…</div>
 <div id="app" style="display:none">
-<div class="top"><b>Огледко</b><span class="crumb"><a href="/app/#adm" style="color:inherit">Администрация</a> › <strong>Каталог групп и каналов</strong></span><span class="sp"></span><button class="b" id="csvb">Импорт CSV</button><input type="file" id="csvf" accept=".csv,.tsv,.txt" hidden><button class="b p" id="openAdd">+ Добавить списком</button></div>
+<div class="top"><b>Огледко</b><span class="crumb"><a href="/app/#adm" style="color:inherit">Администрация</a> › <strong>Каталог групп и каналов</strong></span><span class="sp"></span><button class="b" id="openFind">🔎 Найти группы (ИИ)</button><button class="b" id="csvb">Импорт CSV</button><input type="file" id="csvf" accept=".csv,.tsv,.txt" hidden><button class="b p" id="openAdd">+ Добавить списком</button></div>
 <div class="lay">
  <aside class="side" id="side"></aside>
  <main>
   <h1 id="ttl">Все регионы</h1>
   <div class="mute">Собственник в «Опубликовать в группах» видит включённые группы своего города, своей области и «Вся Болгария», подходящие под продажу или аренду.</div>
   <div class="kp" id="kp"></div>
+  <div class="seg" id="fView" style="margin-bottom:8px"><button class="a" data-v="cat">Каталог</button><button data-v="cand">Кандидаты от ИИ</button></div>
   <div class="bar">
    <div class="seg" id="fNet"><button class="a" data-v="">Все</button><button data-v="fb">Facebook</button><button data-v="tg">Telegram</button><button data-v="vb">Viber</button><button data-v="ig">Instagram</button></div>
    <div class="seg" id="fDeal"><button class="a" data-v="">Продажа и аренда</button><button data-v="s">Продажа</button><button data-v="r">Аренда</button></div>
    <input id="q" placeholder="Поиск по названию или ссылке" style="flex:1;min-width:180px">
   </div>
-  <table><thead><tr><th style="width:36px"></th><th>Группа / канал</th><th>Где</th><th>Что</th><th>Язык</th><th>Участники</th><th>Правила</th><th>Публикаций</th><th>Вкл.</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+  <div id="candBox" style="display:none"></div>
+  <table id="catT"><thead><tr><th style="width:36px"></th><th>Группа / канал</th><th>Где</th><th>Что</th><th>Язык</th><th>Участники</th><th>Правила</th><th>Публикаций</th><th>Вкл.</th><th></th></tr></thead><tbody id="tb"></tbody></table>
   <div class="note">Нажмите на строку, чтобы изменить. CSV: столбцы ссылка; название; город или область; s/r/sr; язык; участники; правила — первая строка может быть заголовком.</div>
  </main>
 </div>
@@ -103,9 +113,22 @@ td .x{border:0;background:none;color:var(--mute);cursor:pointer;font-size:15px}
  <div class="foot"><button class="b p" id="parse">Разобрать</button><span class="mute" id="pst"></span></div>
  <div class="prev" id="prev"></div>
 </div>
+<div class="drawer" id="dr2">
+ <div style="display:flex;align-items:flex-start;gap:10px"><div style="flex:1"><h2>Найти группы с ИИ</h2><div class="mute">ИИ ищет в интернете группы Facebook и Telegram про недвижимость для выбранного места. Найденное попадает в «Кандидаты»: вы одобряете или отклоняете. В каталог без вашего решения ничего не добавляется.</div></div><button class="b sm" data-close="dr2">✕</button></div>
+ <div class="grid2">
+  <label>Город, область или вся страна<select id="fReg"></select></label>
+  <label>Где искать<span style="display:flex;gap:14px;padding:8px 0;color:var(--ink)"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fFb" checked style="width:auto">Facebook</label><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fTg" checked style="width:auto">Telegram</label></span></label>
+ </div>
+ <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:600"><input type="checkbox" id="fWeek" checked style="width:auto">Повторять каждую неделю (новые группы придут в «Кандидаты», вам — уведомление)</label>
+ <div class="tip">Один поиск занимает 1–2 минуты и стоит примерно $0,05–0,10 (ИИ + веб-поиск). Telegram-ссылки сразу проверяются: мёртвые и личные аккаунты отбрасываются, число участников берётся со страницы t.me. У Facebook число участников — из результатов поиска, проверить группу без входа нельзя.</div>
+ <div class="foot"><button class="b p" id="runFind">Искать</button><span class="mute" id="fst"></span></div>
+ <h4 style="margin:22px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)">Места, где ИИ уже искал</h4>
+ <div id="scans"></div>
+ <div class="foot"><button class="b sm" id="runCheck">Проверить Telegram-группы каталога сейчас</button><span class="mute" id="cst"></span></div>
+</div>
 <script src="/assets/supabase.js"></script>
 <script src="/assets/sb.js?v=4"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
-<script src="/assets/social-groups.js?v=1"></script>
-<script src="/adm/groups/groups.js?v=1"></script>
+<script src="/assets/social-groups.js?v=2"></script>
+<script src="/adm/groups/groups.js?v=2"></script>
 </body></html>

@@ -24,7 +24,7 @@ window.OGG = (() => {
   // Groups an owner's property should be offered: same city, same area without a city, or the whole country.
   function forProperty(list, p) {
     const area = areaOf(p.city), rent = p.deal === 'Наем';
-    return (list || []).filter((g) => g.enabled && (rent ? g.deal.includes('r') : g.deal.includes('s')) &&
+    return (list || []).filter((g) => g.enabled && g.alive !== false && (rent ? g.deal.includes('r') : g.deal.includes('s')) &&
       (g.city ? g.city === p.city : g.area ? g.area === area || g.area === ALL : true))
       .sort((a, b) => (b.city === p.city) - (a.city === p.city) || (a.own - b.own) || (b.members || 0) - (a.members || 0));
   }

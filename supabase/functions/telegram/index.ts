@@ -991,6 +991,18 @@ async function brokerSend(req: Request) {
   const { data: u } = await db.auth.getUser(jwt);
   if (!u?.user) return json({ error: "unauthorized" }, 401);
   const b = await req.json();
+  if (b.action === "groups_find" || b.action === "groups_check") { // admin only: AI search of groups for one city / check Telegram groups now
+    const pr: any = (await db.from("profiles").select("is_admin").eq("id", u.user.id).maybeSingle()).data;
+    if (!pr?.is_admin) return json({ error: "forbidden" }, 403);
+    if (b.action === "groups_check") return json(await groupsCheck(80));
+    const area = String(b.area ?? "").slice(0, 80), city = String(b.city ?? "").slice(0, 80), net = b.network === "tg" ? "tg" : "fb";
+    if (!area) return json({ error: "area" }, 400);
+    try { return json(await groupsScan(area, city, net)); }
+    catch (e) {
+      await db.from("social_group_scans").upsert({ area, city, network: net, last_at: new Date().toISOString(), error: String((e as any)?.message ?? e).slice(0, 300) }, { onConflict: "area,city,network" });
+      return json({ error: String((e as any)?.message ?? e) }, 500);
+    }
+  }
   if (b.action === "describe") {
     const f = b.property ?? {};
     const pick = ["deal", "type", "rooms", "area", "floor", "price", "district", "city", "extra"];
@@ -1207,6 +1219,144 @@ function aloAd(p: any, prof: any, L: Loc | null): { ad?: any; missing?: string[]
   if (phone) ad.contacts = { phones: [phone], hide_address: true };
   return { ad };
 }
+// ── Каталог групп: ИИ ищет группы Facebook / Telegram по городу (057_group_discovery.sql) ──
+// The admin approves candidates in /adm/groups/. Cities searched once are searched again weekly (cron ?groups=1).
+const MODEL_GROUPS = Deno.env.get("ANTHROPIC_MODEL_GROUPS") ?? "claude-sonnet-5-5";
+const WEEK = 7 * 864e5;
+function groupUrl(raw: unknown): { network: "fb" | "tg"; url: string } | null {
+  const x = String(raw ?? "").trim().replace(/^https?:\/\//i, "").replace(/^(www\.|m\.|web\.|mbasic\.)/i, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
+  let m = x.match(/^(?:facebook\.com|fb\.com)\/groups\/([^/\s]+)/i);
+  if (m) return { network: "fb", url: "facebook.com/groups/" + m[1] };
+  m = x.match(/^(?:t\.me|telegram\.me)\/(?:s\/)?(\+?[\w-]{4,})/i);
+  if (m && !/^(joinchat|share|addstickers|addemoji|iv|proxy|setlanguage)$/i.test(m[1])) return { network: "tg", url: "t.me/" + m[1] };
+  return null;
+}
+const unHtml = (s: string) => s.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").trim();
+// Public t.me page: title + "12 345 members" / "5 432 subscribers". null = could not check (network error or invite link).
+async function tgInfo(url: string): Promise<{ alive: boolean; members: number | null; title: string | null } | null> {
+  const name = url.replace(/^t\.me\//i, "");
+  if (name.startsWith("+")) return null;
+  try {
+    const r = await fetch("https://t.me/" + name, { headers: { "user-agent": "Mozilla/5.0 (compatible; OgledkoBot/1.0)", "accept-language": "en" }, signal: AbortSignal.timeout(10000) });
+    if (!r.ok) return null;
+    const h = await r.text();
+    const t = h.match(/<div class="tgme_page_title"[^>]*>\s*<span[^>]*>([\s\S]*?)<\/span>/);
+    const ex = unHtml(h.match(/<div class="tgme_page_extra">([\s\S]*?)<\/div>/)?.[1] ?? "");
+    const m = ex.replace(/[\s ,.]/g, "").match(/^(\d+)(members|subscribers|member|subscriber)/i);
+    if (!t || !m) return { alive: false, members: null, title: t ? unHtml(t[1]) : null }; // no such chat, or it is a person/bot
+    return { alive: true, members: +m[1], title: unHtml(t[1]) };
+  } catch (_) { return null; }
+}
+const GROUP_TOOL = {
+  name: "save_groups",
+  description: "Сохранить найденные группы или каналы. Вызови один раз в конце, со всеми найденными (пустой список, если ничего не нашёл).",
+  strict: true,
+  input_schema: {
+    type: "object", additionalProperties: false, required: ["groups"],
+    properties: { groups: { type: "array", items: {
+      type: "object", additionalProperties: false, required: ["url", "name", "members", "deal", "lang", "note"],
+      properties: {
+        url: { type: "string", description: "Адрес группы: facebook.com/groups/… или t.me/…" },
+        name: { type: "string" },
+        members: { type: "integer", description: "Участников или подписчиков, если видно в результатах; 0, если неизвестно" },
+        deal: { type: "string", enum: ["s", "r", "sr"], description: "s продажа, r аренда, sr и то и другое" },
+        lang: { type: "string", description: "Язык группы: BG, RU, EN, UA или сочетание вроде BG/RU" },
+        note: { type: "string", description: "Коротко по-русски: почему подходит, правила (например «только собственники»), активность" },
+      } } } },
+  },
+};
+async function groupsScan(area: string, city: string, network: "fb" | "tg") {
+  const place = city || area, all = area === "Вся България";
+  const [g, c]: any[] = await Promise.all([
+    db.from("social_groups").select("url").limit(3000),
+    db.from("social_group_candidates").select("id,url,status").limit(5000),
+  ]);
+  const inCat = new Set((g.data ?? []).map((x: any) => String(x.url).toLowerCase()));
+  const cand = new Map((c.data ?? []).map((x: any) => [String(x.url).toLowerCase(), x]));
+  const known = [...inCat, ...cand.keys()].filter((u) => u.startsWith(network === "fb" ? "facebook.com" : "t.me")).slice(0, 200);
+  const where = all ? "по всей Болгарии (общие группы про недвижимость в Болгарии, в том числе для иностранцев)" : `для места «${place}»${city ? ` (${area}, Болгария)` : " (Болгария)"} — местные группы этого города или курорта и группы всей области`;
+  const what = network === "fb"
+    ? "группы Facebook (адреса facebook.com/groups/…). Ищи запросами вида site:facebook.com/groups «имоти Варна», «квартири под наем Бургас», «недвижимость Варна», «Varna real estate», «без посредници». Страницы компаний и профили агентств не нужны, только группы."
+    : "публичные группы и каналы Telegram (адреса t.me/…). Ищи на tgstat, telemetr, в списках каналов и по запросам вида «t.me аренда Варна», «телеграм канал недвижимость Болгария», «имоти Бургас telegram». Боты и личные аккаунты не нужны.";
+  const sys = "Ты помогаешь администратору сервиса Огледко собрать каталог групп в соцсетях, где частные собственники сами публикуют объявления о продаже и аренде жилья в Болгарии. " +
+    "Ищи в интернете и бери только адреса, которые реально видел в результатах поиска: не придумывай и не достраивай ссылки. Подходят группы про недвижимость, продажу, аренду, «без посредников», «от собственника», а также крупные городские барахолки, где разрешены объявления о жилье. " +
+    "Не подходят: группы других стран, закрытые сообщества агентства, где публикует только оно, группы без связи с жильём. Сделай не больше 5–6 поисков. В конце вызови инструмент save_groups.";
+  const user = `Найди ${what}\nМесто: ${where}. Языки групп: болгарский, русский, английский, украинский.\n` +
+    (known.length ? `Уже есть в каталоге или в кандидатах, не включай их:\n${known.join("\n")}\n` : "") +
+    "Верни до 25 лучших: сначала крупные и живые.";
+  const tools: any[] = [{ type: "web_search_20260318", name: "web_search", max_uses: 6, user_location: { type: "approximate", country: "BG", timezone: TZ } }, GROUP_TOOL];
+  const messages: any[] = [{ role: "user", content: user }];
+  let out: any[] = [], text = "";
+  for (let i = 0; i < 4; i++) {
+    const res: any = await ai.beta.messages.create({ model: MODEL_GROUPS, max_tokens: 8000, ...fb(MODEL_GROUPS), output_config: { effort: "low" }, system: sys, tools, messages } as any);
+    await logUsage(null, "groups", res);
+    if (res.stop_reason === "refusal") throw new Error("refused");
+    const call = (res.content ?? []).find((x: any) => x.type === "tool_use" && x.name === "save_groups");
+    text += (res.content ?? []).filter((x: any) => x.type === "text").map((x: any) => x.text).join("\n");
+    if (call) { out = Array.isArray(call.input?.groups) ? call.input.groups : []; break; }
+    if (res.stop_reason !== "pause_turn") break;
+    messages.push({ role: "assistant", content: res.content });
+  }
+  // The model answered in prose instead of the tool: keep the links it named.
+  if (!out.length && text) out = [...text.matchAll(/(?:https?:\/\/)?(?:www\.)?(?:facebook\.com\/groups\/[^\s)\]"'<>]+|t\.me\/[\w+-]{4,})/gi)].map((m) => ({ url: m[0], name: "", members: 0, deal: "sr", lang: "BG", note: "" }));
+  const w = all ? { area, city: null } : { area, city: city || null };
+  let added = 0, again = 0, dead = 0;
+  const seen = new Set<string>();
+  for (const x of out.slice(0, 30)) {
+    const u = groupUrl(x?.url);
+    if (!u || u.network !== network) continue;
+    const k = u.url.toLowerCase();
+    if (seen.has(k) || inCat.has(k)) continue;
+    seen.add(k);
+    let members = Number.isFinite(+x.members) && +x.members > 0 ? Math.round(+x.members) : null, name = String(x.name ?? "").slice(0, 160) || null;
+    if (u.network === "tg") { // a Telegram link we can check right away
+      const info = await tgInfo(u.url);
+      if (info && !info.alive) { dead++; continue; }
+      if (info?.members) members = info.members;
+      if (info?.title) name = info.title.slice(0, 160);
+    }
+    const old: any = cand.get(k);
+    if (old) { again++; await db.from("social_group_candidates").update({ seen_at: new Date().toISOString(), ...(members ? { members } : {}) }).eq("id", old.id); continue; }
+    const ins = await db.from("social_group_candidates").insert({ network: u.network, url: u.url, name, ...w, deal: ["s", "r", "sr"].includes(x.deal) ? x.deal : "sr",
+      lang: String(x.lang ?? "BG").toUpperCase().replace(/[^A-Z/]/g, "").slice(0, 12) || "BG", members, note: String(x.note ?? "").slice(0, 300) || null });
+    if (!ins.error) added++;
+  }
+  await db.from("social_group_scans").upsert({ area, city, network, last_at: new Date().toISOString(), found: added, error: null }, { onConflict: "area,city,network" });
+  return { place, network, added, again, dead, total: out.length };
+}
+// Weekly check of Telegram groups already in the catalog: dead ones are marked (hidden from owners, admin decides).
+async function groupsCheck(n: number) {
+  const week = new Date(Date.now() - WEEK).toISOString();
+  const { data } = await db.from("social_groups").select("id,url,members").eq("network", "tg").or(`checked_at.is.null,checked_at.lt.${week}`).order("checked_at", { ascending: true, nullsFirst: true }).limit(n);
+  let ok = 0, bad = 0;
+  for (const g of data ?? []) {
+    const info = await tgInfo(g.url);
+    const patch: any = { checked_at: new Date().toISOString() };
+    if (info) { patch.alive = info.alive; if (info.members) patch.members = info.members; info.alive ? ok++ : bad++; }
+    await db.from("social_groups").update(patch).eq("id", g.id);
+  }
+  return { ok, dead: bad };
+}
+async function groupsCron() {
+  const week = new Date(Date.now() - WEEK).toISOString();
+  const { data } = await db.from("social_group_scans").select("*").eq("weekly", true).or(`last_at.is.null,last_at.lt.${week}`).order("last_at", { ascending: true, nullsFirst: true }).limit(1);
+  let scan: any = null;
+  const s: any = data?.[0];
+  if (s) {
+    try {
+      scan = await groupsScan(s.area, s.city, s.network);
+      if (scan.added) {
+        const admins: any[] = (await db.from("profiles").select("id").eq("is_admin", true)).data ?? [];
+        for (const a of admins) await notify(a.id, `🔎 Еженедельный поиск: ${scan.added} новых ${s.network === "fb" ? "групп Facebook" : "групп/каналов Telegram"} для «${scan.place}». Одобрите в каталоге: https://ogledko.app/adm/groups/`).catch(() => {});
+      }
+    } catch (e) {
+      console.error("groups scan", e);
+      await db.from("social_group_scans").update({ last_at: new Date().toISOString(), error: String((e as any)?.message ?? e).slice(0, 300) }).eq("area", s.area).eq("city", s.city).eq("network", s.network);
+    }
+  }
+  return { scan, check: await groupsCheck(25) };
+}
+
 async function aloFeed(token: string) {
   if (!/^[0-9a-f]{16,64}$/.test(token)) return json({ error: "bad token" }, 404);
   const prof = (await db.from("profiles").select("id,phone,plan,paid_until,trial_ends_at").eq("feed_token", token).maybeSingle()).data as any;
@@ -1994,6 +2144,11 @@ Deno.serve(async (req) => {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
     if (!ok) return json({ error: "forbidden" }, 403);
     return json({ sent: await remind(), queued: await flushQueue().catch(() => 0), outbox: await flushOutbox().catch((e) => { console.error("outbox", e); return 0; }), purged: await purgeDeleted().catch((e) => { console.error("purge", e); return 0; }), subs: await portalSubsSend().catch((e) => { console.error("subs", e); return 0; }) });
+  }
+  if (url.searchParams.has("groups")) {
+    const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
+    if (!ok) return json({ error: "forbidden" }, 403);
+    return json(await groupsCron());
   }
   if (url.searchParams.has("outbox")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });

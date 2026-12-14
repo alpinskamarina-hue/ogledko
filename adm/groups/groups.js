@@ -1,19 +1,20 @@
 // Admin catalog of social groups (Russian UI: only the admin uses it).
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let G = [], POSTS = {}, S = { reg: '', net: '', deal: '', q: '' }, P = [], EDIT = null;
+let G = [], POSTS = {}, S = { reg: '', net: '', deal: '', q: '', view: 'cat' }, P = [], EDIT = null, C = [], SC = [], PICK = new Set();
 const inReg = (g, r) => !r || (r === OGG.ALL ? g.area === OGG.ALL : (g.city === r || g.area === r));
 async function load() {
-  const [{ data, error }, ps] = await Promise.all([sb.from('social_groups').select('*').order('created_at'), sb.from('social_posts').select('group_id')]);
+  const [{ data, error }, ps, cs, scs] = await Promise.all([sb.from('social_groups').select('*').order('created_at'), sb.from('social_posts').select('group_id'),
+    sb.from('social_group_candidates').select('*').eq('status', 'new').order('members', { ascending: false, nullsFirst: false }), sb.from('social_group_scans').select('*').order('created_at')]);
   if (error) { $('#gate').textContent = 'Ошибка: ' + error.message; return false }
-  G = data || []; POSTS = {}; for (const x of ps.data || []) POSTS[x.group_id] = (POSTS[x.group_id] || 0) + 1; return true;
+  G = data || []; C = cs.data || []; SC = scs.data || []; POSTS = {}; for (const x of ps.data || []) POSTS[x.group_id] = (POSTS[x.group_id] || 0) + 1; return true;
 }
 function side() {
   let h = `<button class="${S.reg ? '' : 'a'}" data-r=""><span>Все регионы</span><em>${G.length}</em></button>`;
   for (const [a, cs] of OGG.areas()) {
     const c = G.filter((g) => inReg(g, a)).length;
     h += `<h4>${esc(a)}</h4><button class="${S.reg === a ? 'a' : ''}" data-r="${esc(a)}"><span>${a === OGG.ALL ? 'Вся страна' : 'Вся область'}</span>${c ? `<em>${c}</em>` : '<em class="z">0</em>'}</button>`;
-    for (const ci of cs) { const k = G.filter((g) => g.city === ci).length; h += `<button class="${S.reg === ci ? 'a' : ''}" data-r="${esc(ci)}"><span>${esc(ci)}</span>${k ? `<em>${k}</em>` : '<em class="z">0</em>'}</button>` }
+    for (const ci of cs) { const k = G.filter((g) => g.city === ci).length, n = C.filter((g) => g.city === ci).length; h += `<button class="${S.reg === ci ? 'a' : ''}" data-r="${esc(ci)}"><span>${esc(ci)}</span>${n ? `<em style="color:var(--brand-strong)">+${n}</em>` : ''}${k ? `<em>${k}</em>` : '<em class="z">0</em>'}</button>` }
   }
   $('#side').innerHTML = h;
 }
@@ -28,16 +29,62 @@ function row(g) {
    <td><input data-f="lang" value="${esc(g.lang)}" style="width:70px"></td><td><input data-f="members" type="number" value="${g.members ?? ''}" style="width:90px"></td>
    <td><input data-f="rules" value="${esc(g.rules)}" placeholder="Правила"><label style="font-size:12px;display:flex;gap:4px;margin-top:4px"><input type="checkbox" data-f="own" ${g.own ? 'checked' : ''} style="width:auto">наш канал</label></td>
    <td colspan="3"><button class="b p sm" data-save="${g.id}">Сохранить</button> <button class="b sm" data-cancel>Отмена</button> <button class="b sm" data-del="${g.id}" style="color:var(--danger)">Удалить</button></td></tr>`;
-  return `<tr data-edit="${g.id}" style="cursor:pointer"><td><span class="nw ${g.network}">${N[1]}</span></td><td class="nm"><b>${esc(g.name || '(без названия)')}${g.own ? ' <span class="pill ok">наш</span>' : ''}</b><a href="${esc(OGG.href(g.url))}" target="_blank" rel="noopener">${esc(g.url)}</a></td><td>${esc(OGG.label(g))}</td><td>${dealPills(g.deal)}</td><td>${esc(g.lang)}</td><td>${g.members ? Number(g.members).toLocaleString('bg-BG') : '—'}</td><td>${g.rules ? `<span class="pill">${esc(g.rules)}</span>` : '<span class="mute">—</span>'}</td><td>${POSTS[g.id] || 0}</td><td><button class="tog ${g.enabled ? '' : 'off'}" data-tog="${g.id}" title="вкл/выкл"></button></td><td></td></tr>`;
+  return `<tr data-edit="${g.id}" style="cursor:pointer"><td><span class="nw ${g.network}">${N[1]}</span></td><td class="nm"><b>${esc(g.name || '(без названия)')}${g.own ? ' <span class="pill ok">наш</span>' : ''}${g.source === 'ai' ? ' <span class="pill">ИИ</span>' : ''}${g.alive === false ? ' <span class="pill no" title="Страница t.me не отвечает как группа: удалена или переименована. Собственникам не показывается.">не отвечает</span>' : ''}</b><a href="${esc(OGG.href(g.url))}" target="_blank" rel="noopener">${esc(g.url)}</a></td><td>${esc(OGG.label(g))}</td><td>${dealPills(g.deal)}</td><td>${esc(g.lang)}</td><td>${g.members ? Number(g.members).toLocaleString('bg-BG') : '—'}</td><td>${g.rules ? `<span class="pill">${esc(g.rules)}</span>` : '<span class="mute">—</span>'}</td><td>${POSTS[g.id] || 0}</td><td><button class="tog ${g.enabled ? '' : 'off'}" data-tog="${g.id}" title="вкл/выкл"></button></td><td></td></tr>`;
 }
 function list() {
   const L = G.filter((g) => inReg(g, S.reg) && (!S.net || g.network === S.net || (S.net === 'fb' && g.network === 'mp')) && (!S.deal || g.deal.includes(S.deal)) && (!S.q || ((g.name || '') + g.url).toLowerCase().includes(S.q)));
   $('#ttl').textContent = S.reg || 'Все регионы';
   const all = G.filter((g) => inReg(g, S.reg));
   $('#kp').innerHTML = `<div><b>${all.length}</b><span>групп и каналов</span></div><div><b>${all.filter((g) => g.network === 'fb' || g.network === 'mp').length}</b><span>Facebook</span></div><div><b>${all.filter((g) => g.network === 'tg').length}</b><span>Telegram</span></div><div><b>${all.reduce((s, g) => s + (POSTS[g.id] || 0), 0)}</b><span>публикаций собственников</span></div>`;
+  const dead = all.filter((g) => g.alive === false).length;
+  if (dead) $('#kp').innerHTML += `<div style="border-color:var(--danger)"><b style="color:var(--danger)">${dead}</b><span>не отвечают</span></div>`;
+  const nC = C.filter((g) => inReg(g, S.reg)).length;
+  $('#fView').children[1].textContent = `Кандидаты от ИИ${nC ? ' (' + nC + ')' : ''}`;
+  $('#catT').style.display = S.view === 'cat' ? '' : 'none'; $('#candBox').style.display = S.view === 'cand' ? '' : 'none';
+  if (S.view === 'cand') { cands(); return }
   $('#tb').innerHTML = L.map(row).join('') || `<tr><td colspan="10" class="mute" style="padding:20px">${G.length ? 'Ничего не найдено.' : 'Каталог пуст — нажмите «Добавить списком».'}</td></tr>`;
 }
 function draw() { side(); list() }
+// ── candidates found by the AI ──
+function cands() {
+  const L = C.filter((g) => inReg(g, S.reg) && (!S.net || g.network === S.net) && (!S.deal || g.deal.includes(S.deal)) && (!S.q || ((g.name || '') + g.url).toLowerCase().includes(S.q)));
+  for (const id of [...PICK]) if (!L.some((g) => g.id === id)) PICK.delete(id);
+  const dsel = (g) => `<select data-cd="${g.id}" style="padding:4px 6px;font-size:12.5px"><option value="sr" ${g.deal === 'sr' ? 'selected' : ''}>Продажа и аренда</option><option value="s" ${g.deal === 's' ? 'selected' : ''}>Продажа</option><option value="r" ${g.deal === 'r' ? 'selected' : ''}>Аренда</option></select>`;
+  $('#candBox').innerHTML = L.length ? `<div class="bulk"><label style="display:flex;gap:6px;align-items:center;font-weight:700"><input type="checkbox" class="cb" id="pickAll" ${PICK.size && PICK.size === L.length ? 'checked' : ''}>все</label><button class="b p sm" id="okPick" ${PICK.size ? '' : 'disabled'}>Одобрить отмеченные (${PICK.size})</button><button class="b sm" id="noPick" ${PICK.size ? '' : 'disabled'}>Отклонить отмеченные</button><span class="mute">Откройте ссылку и проверьте группу перед одобрением.</span></div>
+  <table class="cand"><thead><tr><th></th><th></th><th>Группа / канал</th><th>Где</th><th>Что</th><th>Язык</th><th>Участники</th><th>Почему подходит</th><th></th></tr></thead><tbody>${L.map((g) => `<tr data-cid="${g.id}"><td><input type="checkbox" class="cb" data-pick="${g.id}" ${PICK.has(g.id) ? 'checked' : ''}></td><td><span class="nw ${g.network}">${OGG.NET[g.network][1]}</span></td>
+   <td class="nm"><b>${esc(g.name || '(без названия)')}</b><a href="${esc(OGG.href(g.url))}" target="_blank" rel="noopener">${esc(g.url)}</a></td><td>${esc(OGG.label(g))}</td><td>${dsel(g)}</td><td>${esc(g.lang)}</td>
+   <td>${g.members ? Number(g.members).toLocaleString('bg-BG') : '—'}${g.network === 'tg' && g.members ? '<div class="mute" style="font-size:11px">по t.me</div>' : ''}</td><td class="nt">${esc(g.note || '')}<div style="font-size:11px">найдено ${new Date(g.found_at).toLocaleDateString('ru-RU')}</div></td>
+   <td style="white-space:nowrap"><button class="b p sm" data-ok="${g.id}">Одобрить</button> <button class="b sm" data-no="${g.id}" title="Отклонить: больше не предлагать">✕</button></td></tr>`).join('')}</tbody></table>`
+    : `<div class="tip" style="background:var(--bg)">${C.length ? 'В этом регионе новых кандидатов нет.' : 'Кандидатов пока нет.'} Нажмите «🔎 Найти группы (ИИ)», чтобы ИИ поискал группы для города.</div>`;
+}
+async function decide(ids, ok) {
+  const now = new Date().toISOString(), list = C.filter((g) => ids.includes(g.id));
+  if (ok) {
+    const have = new Set(G.map((g) => g.url.toLowerCase()));
+    const rows = list.filter((g) => !have.has(g.url.toLowerCase())).map((g) => ({ network: g.network, url: g.url, name: g.name, area: g.area, city: g.city,
+      deal: (document.querySelector(`[data-cd="${g.id}"]`) || {}).value || g.deal, lang: g.lang, members: g.members, source: 'ai', alive: true, checked_at: g.network === 'tg' ? now : null }));
+    if (rows.length && !(await insert(rows))) return;
+  }
+  const { error } = await sb.from('social_group_candidates').update({ status: ok ? 'approved' : 'rejected', decided_at: now }).in('id', ids);
+  if (error) return alert(error.message);
+  ids.forEach((id) => PICK.delete(id)); await load(); draw();
+}
+// ── AI search drawer ──
+const fnCall = async (body) => { const { data: { session } } = await sb.auth.getSession(); const r = await fetch(SB_URL + '/functions/v1/telegram', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + session.access_token }, body: JSON.stringify(body) }); const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.error || r.status); return j };
+const NETN = { fb: 'Facebook', tg: 'Telegram' };
+function scans() {
+  $('#scans').innerHTML = SC.length ? SC.map((x) => `<div class="scan"><span class="nw ${x.network}">${OGG.NET[x.network][1]}</span><b>${esc(x.city || x.area)}</b><span class="mute">${x.last_at ? new Date(x.last_at).toLocaleDateString('ru-RU') + ' · новых ' + x.found : 'ещё не искали'}</span>${x.error ? `<span class="pill no" title="${esc(x.error)}">ошибка</span>` : ''}<label style="display:flex;gap:4px;align-items:center;font-size:12px"><input type="checkbox" class="cb" data-week="${esc(x.area)}|${esc(x.city)}|${x.network}" ${x.weekly ? 'checked' : ''}>каждую неделю</label></div>`).join('') : '<div class="mute">Пока нигде.</div>';
+}
+async function runFind() {
+  const v = $('#fReg').value, w = OGG.where(v), area = w.area || OGG.ALL, city = w.city || '';
+  const nets = [$('#fFb').checked && 'fb', $('#fTg').checked && 'tg'].filter(Boolean);
+  if (!nets.length) return;
+  $('#runFind').disabled = true; $('#fst').innerHTML = `<span class="spin"></span> ИИ ищет группы для «${esc(v)}»: ${nets.map((n) => NETN[n]).join(' и ')}… 1–2 минуты`;
+  const res = await Promise.all(nets.map((n) => fnCall({ action: 'groups_find', area, city, network: n }).then((j) => `${NETN[n]}: новых ${j.added}${j.again ? ', уже были ' + j.again : ''}${j.dead ? ', мёртвых отброшено ' + j.dead : ''}`, (e) => `${NETN[n]}: ошибка (${e.message})`)));
+  await Promise.all(nets.map((n) => sb.from('social_group_scans').update({ weekly: $('#fWeek').checked }).eq('area', area).eq('city', city).eq('network', n)));
+  $('#runFind').disabled = false; $('#fst').textContent = res.join(' · ');
+  await load(); S.view = 'cand'; S.reg = v; [...$('#fView').children].forEach((x) => x.classList.toggle('a', x.dataset.v === 'cand')); draw(); scans();
+}
 function parse() {
   const seen = new Set(G.map((g) => g.url.toLowerCase())), loc = new Set(); P = [];
   for (const line of $('#ta').value.split('\n')) {
@@ -88,6 +135,15 @@ document.addEventListener('click', async (e) => {
   const t = e.target.closest('button,[data-edit]'); if (!t) return;
   if (t.dataset.r !== undefined) { S.reg = t.dataset.r; EDIT = null; draw(); return }
   if (t.parentElement && (t.parentElement.id === 'fNet' || t.parentElement.id === 'fDeal')) { [...t.parentElement.children].forEach((x) => x.classList.toggle('a', x === t)); S[t.parentElement.id === 'fNet' ? 'net' : 'deal'] = t.dataset.v; list(); return }
+  if (t.parentElement && t.parentElement.id === 'fView') { [...t.parentElement.children].forEach((x) => x.classList.toggle('a', x === t)); S.view = t.dataset.v; EDIT = null; list(); return }
+  if (t.id === 'openFind') { $('#fReg').innerHTML = regOpts(S.reg || 'Варна'); scans(); $('#dr2').classList.add('o'); return }
+  if (t.dataset.close) { $('#' + t.dataset.close).classList.remove('o'); return }
+  if (t.id === 'runFind') { runFind(); return }
+  if (t.id === 'runCheck') { t.disabled = true; $('#cst').innerHTML = '<span class="spin"></span> проверяю…'; try { const j = await fnCall({ action: 'groups_check' }); $('#cst').textContent = `живых ${j.ok}, не отвечают ${j.dead}`; await load(); draw() } catch (er) { $('#cst').textContent = 'Ошибка: ' + er.message } t.disabled = false; return }
+  if (t.dataset.ok) { decide([t.dataset.ok], true); return }
+  if (t.dataset.no) { decide([t.dataset.no], false); return }
+  if (t.id === 'okPick') { decide([...PICK], true); return }
+  if (t.id === 'noPick') { if (confirm(`Отклонить ${PICK.size}? ИИ больше не будет их предлагать.`)) decide([...PICK], false); return }
   if (t.id === 'openAdd') { $('#aReg').innerHTML = regOpts(S.reg || OGG.ALL); $('#dr').classList.add('o'); return }
   if (t.id === 'close') { $('#dr').classList.remove('o'); return }
   if (t.id === 'parse') { parse(); return }
@@ -104,6 +160,12 @@ document.addEventListener('click', async (e) => {
     EDIT = null; await load(); draw(); return;
   }
   if (t.dataset.edit && !e.target.closest('a')) { EDIT = t.dataset.edit; list(); return }
+});
+document.addEventListener('change', async (e) => {
+  const t = e.target;
+  if (t.dataset.pick) { t.checked ? PICK.add(t.dataset.pick) : PICK.delete(t.dataset.pick); cands(); return }
+  if (t.id === 'pickAll') { document.querySelectorAll('[data-pick]').forEach((x) => t.checked ? PICK.add(x.dataset.pick) : PICK.delete(x.dataset.pick)); cands(); return }
+  if (t.dataset.week) { const [area, city, network] = t.dataset.week.split('|'); const { error } = await sb.from('social_group_scans').update({ weekly: t.checked }).eq('area', area).eq('city', city).eq('network', network); if (error) alert(error.message); else (SC.find((x) => x.area === area && x.city === city && x.network === network) || {}).weekly = t.checked; return }
 });
 $('#q').oninput = (e) => { S.q = e.target.value.toLowerCase(); list() };
 $('#csvf').onchange = (e) => { const f = e.target.files[0]; if (f) csv(f); e.target.value = '' };
