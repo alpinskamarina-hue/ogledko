@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Макет · Каталог групп и каналов · Огледко (админ)</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<style>
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;margin:0;font-size:14px}
+.top{display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line);background:var(--surface)}
+.top b{font:700 17px Unbounded,sans-serif}
+.top .crumb{color:var(--mute);font-size:13px}
+.top .sp{flex:1}
+.lay{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 60px)}
+@media(max-width:860px){.lay{grid-template-columns:1fr}.side{display:none}}
+.side{border-right:1px solid var(--line);padding:16px 12px;background:var(--surface)}
+.side h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:14px 8px 6px}
+.side button{display:flex;width:100%;align-items:center;gap:8px;border:0;background:none;padding:7px 8px;border-radius:9px;font:600 14px Manrope;color:var(--ink);cursor:pointer;text-align:left}
+.side button:hover{background:var(--bg)}
+.side button.a{background:var(--brand-soft);color:var(--brand-strong)}
+.side button span{flex:1}.side button em{font-style:normal;font-size:12px;color:var(--mute);font-weight:700}
+.side button .z{color:var(--danger);font-size:11px;font-weight:800}
+main{padding:20px 22px 60px;min-width:0}
+h1{font:700 22px Unbounded,sans-serif;margin:0 0 4px}
+.mute{color:var(--mute)}
+.kp{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
+.kp div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-width:120px}
+.kp b{display:block;font:700 20px Unbounded,sans-serif}.kp span{font-size:12px;color:var(--mute)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 12px}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:11px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:7px 11px;font:700 13px Manrope;color:var(--ink);cursor:pointer}
+.seg button.a{background:var(--ink);color:var(--bg)}
+input,select,textarea{font:500 14px Manrope;color:var(--ink);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:10px;padding:8px 10px}
+.b{display:inline-flex;align-items:center;gap:6px;border-radius:11px;padding:8px 12px;font:700 14px Manrope;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer}
+.b.p{background:var(--brand-fill);border-color:var(--brand-fill);color:#fff}
+.b.sm{padding:5px 9px;font-size:12.5px}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.nw{width:26px;height:26px;border-radius:7px;display:inline-grid;place-items:center;color:#fff;font:800 11px Manrope}
+.fb{background:#1877f2}.tg{background:var(--telegram)}.vb{background:var(--viber)}.ig{background:linear-gradient(45deg,#f09433,#dc2743,#bc1888)}.mp{background:#0866ff}
+.nm b{display:block}.nm a{color:var(--mute);font-size:12px;text-decoration:none;word-break:break-all}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--bg);border:1px solid var(--line);margin:1px 2px 1px 0;white-space:nowrap}
+.pill.s{background:var(--info-soft);border-color:transparent;color:var(--info)}
+.pill.r{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
+.pill.ok{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+.pill.no{background:var(--danger-soft);border-color:transparent;color:var(--danger)}
+.tog{width:34px;height:20px;border-radius:99px;background:var(--ok);position:relative;display:inline-block;vertical-align:middle}
+.tog:after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.tog.off{background:var(--line-strong)}.tog.off:after{right:auto;left:2px}
+.drawer{position:fixed;inset:0 0 0 auto;width:min(620px,100%);background:var(--surface);border-left:1px solid var(--line);box-shadow:-20px 0 40px rgba(0,0,0,.12);padding:20px;overflow:auto;transform:translateX(105%);transition:.2s}
+.drawer.o{transform:none}
+.drawer h2{font:700 19px Unbounded,sans-serif;margin:0 0 4px}
+.drawer textarea{width:100%;min-height:170px;font:500 13px ui-monospace,Menlo,monospace;line-height:1.5;margin-top:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.grid2 label{display:grid;gap:4px;font-size:12.5px;font-weight:700;color:var(--mute)}
+.tip{background:var(--info-soft);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.5;margin-top:10px}
+.prev{margin-top:14px}
+.prev table td{font-size:13px}
+.ok{color:var(--ok);font-weight:800}.bad{color:var(--danger);font-weight:800}.dup{color:var(--warn);font-weight:800}
+.foot{display:flex;gap:8px;margin-top:14px;align-items:center}
+.note{font-size:12px;color:var(--mute);margin-top:18px}
+</style>
+<body>
+<div class="top"><b>Огледко</b><span class="crumb">Администрация › Публикация › <strong>Каталог групп и каналов</strong></span><span class="sp"></span><button class="b" id="csv">Импорт CSV / Google Таблица</button><button class="b p" id="openAdd">+ Добавить списком</button></div>
+<div class="lay">
+ <aside class="side" id="side"></aside>
+ <main>
+  <h1 id="ttl">Все регионы</h1>
+  <div class="mute">Здесь админ ведёт список групп. Собственник видит только группы своего города или области, подходящие под продажу или аренду.</div>
+  <div class="kp" id="kp"></div>
+  <div class="bar">
+   <div class="seg" id="fNet"><button class="a" data-v="">Все</button><button data-v="fb">Facebook</button><button data-v="tg">Telegram</button><button data-v="vb">Viber</button><button data-v="ig">Instagram</button></div>
+   <div class="seg" id="fDeal"><button class="a" data-v="">Продажа и аренда</button><button data-v="s">Продажа</button><button data-v="r">Аренда</button></div>
+   <input id="q" placeholder="Поиск по названию или ссылке" style="flex:1;min-width:180px">
+  </div>
+  <table><thead><tr><th style="width:36px"></th><th>Группа / канал</th><th>Где</th><th>Что</th><th>Язык</th><th>Участники</th><th>Правила</th><th>Публикаций</th><th>Вкл.</th></tr></thead><tbody id="tb"></tbody></table>
+  <div class="note">Макет · данные примерные (первые 4 группы — из нашей проверки FB в ноябре) · после «да» каталог станет таблицей в базе, и его увидят все собственники в «Опубликовать в группах»</div>
+ </main>
+</div>
+
+<div class="drawer" id="dr">
+ <div style="display:flex;align-items:flex-start;gap:10px"><div style="flex:1"><h2>Добавить группы списком</h2><div class="mute">Вставьте ссылки — по одной на строку. Можно сразу с названием через « | » или табуляцию (копирование из Excel/Google Таблицы).</div></div><button class="b sm" id="close">✕</button></div>
+ <textarea id="ta" spellcheck="false">https://www.facebook.com/groups/1343110092697592 | Варна Имоти без посредник
+https://www.facebook.com/groups/320234880861482	Квартири под наем Варна
+https://t.me/varnarents
+https://t.me/VARNA_ARENDA_PRODAJA_NEDVIJIMOST | Варна аренда продажа
+https://www.facebook.com/groups/imotivarna.prodava
+https://invite.viber.com/?g2=AQBxyz123 | Имоти Варна Viber
+facebook.com/groups/1343110092697592
+не ссылка — просто текст</textarea>
+ <div class="grid2">
+  <label>Регион или город для всех строк<select id="aReg"></select></label>
+  <label>Что публикуют<select id="aDeal"><option value="sr">Продажа и аренда</option><option value="s">Только продажа</option><option value="r">Только аренда</option></select></label>
+  <label>Язык группы<select><option>BG</option><option>RU</option><option>EN</option><option>UA</option></select></label>
+  <label>Правила группы (необязательно)<input placeholder="например: только собственники, пост раз в неделю"></label>
+ </div>
+ <div class="tip">Тип определяется по ссылке: facebook.com/groups → группа FB, t.me → Telegram, invite.viber.com → Viber, instagram.com → Instagram. Дубликаты и уже добавленные ссылки помечаются и не сохраняются. Название и число участников можно оставить пустыми и дописать потом.</div>
+ <div class="foot"><button class="b p" id="parse">Разобрать</button><span class="mute" id="pst"></span></div>
+ <div class="prev" id="prev"></div>
+</div>
+
+<script>
+const AREAS=[['Варна и областта',['Варна','Аксаково','Белослав','Бяла','Девня','Провадия','Златни пясъци','Св. Константин и Елена','Камчия','Шкорпиловци']],['Северно крайбрежие',['Балчик','Албена','Кранево','Каварна','Шабла']],['Бургас и областта',['Бургас','Айтос','Несебър','Поморие','Созопол','Приморско','Царево','Китен','Лозенец','Обзор','Равда','Свети Влас','Слънчев бряг','Ахтопол']],['Вся Болгария',[]]];
+let G=[
+ {n:'fb',name:'Варна Имоти без посредник',url:'facebook.com/groups/1343110092697592',reg:'Варна',deal:'sr',lang:'BG',mem:'48 200',rules:['только собственники'],pub:31,on:1},
+ {n:'fb',name:'Квартири под наем Варна',url:'facebook.com/groups/320234880861482',reg:'Варна',deal:'r',lang:'BG',mem:'61 900',rules:['пост «Търся» по понедельникам'],pub:12,on:1},
+ {n:'fb',name:'Студентски квартири Варна',url:'facebook.com/groups/486475284851234',reg:'Варна',deal:'r',lang:'BG',mem:'23 400',rules:[],pub:4,on:1},
+ {n:'fb',name:'Бургас имоти',url:'facebook.com/groups/1220038731470351',reg:'Бургас',deal:'sr',lang:'BG',mem:'37 000',rules:[],pub:18,on:1},
+ {n:'tg',name:'Огледко · Варна',url:'t.me/ogledko_varna',reg:'Варна и областта',deal:'sr',lang:'BG/RU/EN',mem:'—',rules:['наш, автоматически'],pub:44,on:1,own:1},
+ {n:'tg',name:'Огледко · Бургас',url:'t.me/ogledko_burgas',reg:'Бургас и областта',deal:'sr',lang:'BG/RU/EN',mem:'—',rules:['наш, автоматически'],pub:20,on:1,own:1},
+ {n:'tg',name:'Varna Rents',url:'t.me/varnarents',reg:'Варна',deal:'r',lang:'RU',mem:'2 100',rules:[],pub:6,on:1},
+ {n:'fb',name:'Недвижимость в Болгарии — русскоязычные',url:'facebook.com/groups/bg.nedvizhimost.ru',reg:'Вся Болгария',deal:'s',lang:'RU',mem:'120 000',rules:['пост раз в 3 дня'],pub:9,on:1},
+ {n:'fb',name:'Слънчев бряг — апартаменти',url:'facebook.com/groups/sunnybeach.apartments',reg:'Слънчев бряг',deal:'sr',lang:'BG/EN',mem:'15 300',rules:[],pub:3,on:1},
+ {n:'vb',name:'Имоти Несебър',url:'invite.viber.com/?g2=AQB…',reg:'Несебър',deal:'sr',lang:'BG',mem:'900',rules:['нужна заявка на вступление'],pub:0,on:0},
+ {n:'ig',name:'Страница Огледко',url:'instagram.com/ogledko.app',reg:'Вся Болгария',deal:'sr',lang:'BG/RU/EN',mem:'—',rules:['наш, подборка раз в день'],pub:7,on:1,own:1},
+];
+const NETN={fb:'f',tg:'✈',vb:'V',ig:'◎',mp:'M'};
+let S={reg:'',net:'',deal:'',q:''};
+const $=s=>document.querySelector(s);
+const inReg=(g,r)=>!r||g.reg===r||AREAS.some(([a,cs])=>a===r&&cs.includes(g.reg));
+function side(){let h=`<button class="${S.reg?'':'a'}" data-r=""><span>Все регионы</span><em>${G.length}</em></button>`;
+ for(const [a,cs] of AREAS){const c=G.filter(g=>inReg(g,a)).length;h+=`<h4>${a}</h4><button class="${S.reg===a?'a':''}" data-r="${a}"><span>Вся область</span><em>${c}</em></button>`;
+  for(const ci of cs){const k=G.filter(g=>g.reg===ci).length;h+=`<button class="${S.reg===ci?'a':''}" data-r="${ci}"><span>${ci}</span>${k?`<em>${k}</em>`:'<em class="z">0</em>'}</button>`}}
+ $('#side').innerHTML=h}
+function list(){const L=G.filter(g=>inReg(g,S.reg)&&(!S.net||g.n===S.net)&&(!S.deal||g.deal.includes(S.deal))&&(!S.q||(g.name+g.url).toLowerCase().includes(S.q)));
+ $('#ttl').textContent=S.reg||'Все регионы';
+ const all=G.filter(g=>inReg(g,S.reg));
+ $('#kp').innerHTML=`<div><b>${all.length}</b><span>групп и каналов</span></div><div><b>${all.filter(g=>g.n==='fb').length}</b><span>Facebook</span></div><div><b>${all.filter(g=>g.n==='tg').length}</b><span>Telegram</span></div><div><b>${all.reduce((s,g)=>s+g.pub,0)}</b><span>публикаций собственников за 30 дн.</span></div>`;
+ $('#tb').innerHTML=L.map(g=>`<tr><td><span class="nw ${g.n}">${NETN[g.n]}</span></td><td class="nm"><b>${g.name}${g.own?' <span class="pill ok">наш</span>':''}</b><a href="#">${g.url}</a></td><td>${g.reg}</td><td>${g.deal.includes('s')?'<span class="pill s">Продажа</span>':''}${g.deal.includes('r')?'<span class="pill r">Аренда</span>':''}</td><td>${g.lang}</td><td>${g.mem}</td><td>${g.rules.map(r=>`<span class="pill">${r}</span>`).join('')||'<span class="mute">—</span>'}</td><td>${g.pub}</td><td><span class="tog ${g.on?'':'off'}"></span></td></tr>`).join('')||'<tr><td colspan="9" class="mute" style="padding:20px">В этом городе пока нет групп — добавьте списком.</td></tr>'}
+function regSel(){$('#aReg').innerHTML=AREAS.map(([a,cs])=>`<optgroup label="${a}"><option>${a}</option>${cs.map(c=>`<option>${c}</option>`).join('')}</optgroup>`).join('')}
+function detect(u){u=u.trim();if(!/^(https?:\/\/)?[\w.-]+\.[a-z]{2,}\//i.test(u))return null;const x=u.replace(/^https?:\/\/(www\.|m\.)?/i,'').replace(/\/$/,'');
+ if(/^facebook\.com\/groups\//i.test(x)||/^fb\.com\/groups/i.test(x))return{n:'fb',url:x};if(/^facebook\.com\/marketplace/i.test(x))return{n:'mp',url:x};if(/^facebook\.com\//i.test(x))return{n:'fb',url:x};
+ if(/^t\.me\//i.test(x)||/^telegram\.me\//i.test(x))return{n:'tg',url:x};if(/viber\.com/i.test(x))return{n:'vb',url:x};if(/instagram\.com/i.test(x))return{n:'ig',url:x};return{n:'?',url:x}}
+let P=[];
+function parse(){const seen=new Set(G.map(g=>g.url.toLowerCase()));const loc=new Set();P=[];
+ for(const line of $('#ta').value.split('\n')){if(!line.trim())continue;const [u,name]=line.split(/\s*\|\s*|\t/);const d=detect(u||'');
+  if(!d){P.push({st:'bad',raw:line,why:'не ссылка'});continue}
+  const k=d.url.toLowerCase();if(seen.has(k)){P.push({st:'dup',...d,name,why:'уже в каталоге'});continue}if(loc.has(k)){P.push({st:'dup',...d,name,why:'повтор в списке'});continue}
+  loc.add(k);P.push({st:d.n==='?'?'bad':'ok',...d,name:(name||'').trim(),why:d.n==='?'?'неизвестная сеть':''})}
+ const ok=P.filter(p=>p.st==='ok').length;$('#pst').textContent=`${ok} новых · ${P.filter(p=>p.st==='dup').length} дубликатов · ${P.filter(p=>p.st==='bad').length} с ошибкой`;
+ $('#prev').innerHTML=`<table><thead><tr><th></th><th>Ссылка</th><th>Название</th><th>Итог</th></tr></thead><tbody>${P.map(p=>`<tr><td>${p.n&&p.n!=='?'?`<span class="nw ${p.n}">${NETN[p.n]}</span>`:''}</td><td style="word-break:break-all">${p.url||p.raw}</td><td>${p.name?p.name:p.st==='ok'?'<input placeholder="название — можно потом" style="width:100%;padding:5px 8px;font-size:12.5px">':''}</td><td>${p.st==='ok'?'<span class="ok">✓ добавим</span>':p.st==='dup'?`<span class="dup">⟳ ${p.why}</span>`:`<span class="bad">✕ ${p.why}</span>`}</td></tr>`).join('')}</tbody></table>
+ <div class="foot"><button class="b p" id="save">Сохранить ${ok} в «${$('#aReg').value}»</button><span class="mute">дубликаты и ошибки пропустим</span></div>`}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.r!==undefined){S.reg=t.dataset.r;side();list();return}
+ if(t.parentElement.id==='fNet'||t.parentElement.id==='fDeal'){[...t.parentElement.children].forEach(x=>x.classList.toggle('a',x===t));S[t.parentElement.id==='fNet'?'net':'deal']=t.dataset.v;list();return}
+ if(t.id==='openAdd'){$('#dr').classList.add('o');if(S.reg)$('#aReg').value=S.reg}
+ if(t.id==='close')$('#dr').classList.remove('o');
+ if(t.id==='parse')parse();
+ if(t.id==='save'){const reg=$('#aReg').value,deal=$('#aDeal').value;P.filter(p=>p.st==='ok').forEach(p=>G.push({n:p.n,name:p.name||'(без названия)',url:p.url,reg,deal,lang:'BG',mem:'—',rules:[],pub:0,on:1}));$('#dr').classList.remove('o');$('#prev').innerHTML='';$('#pst').textContent='';side();list()}
+});
+$('#q').oninput=e=>{S.q=e.target.value.toLowerCase();list()};
+regSel();side();list();
+if(location.hash==='#add'){$('#dr').classList.add('o');parse()}
+if(location.hash==='#varna'){S.reg='Варна';side();list()}
+</script>
+</body>
+</html>
