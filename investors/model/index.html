@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="bg">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Огледко · Финансов модел за инвеститори</title>
+<meta name="description" content="Финансов модел на Огледко: прогноза за 3 години по сценарии, цени, условия на рунда.">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
+<meta name="theme-color" content="#c8102e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<link rel="stylesheet" href="/assets/og-stitch.css?v=1">
+<script src="/assets/og-theme.js?v=1"></script>
+<script src="/assets/i18n.js?v=59"></script>
+<script src="/assets/i18n-investors.js?v=6"></script>
+<script src="/assets/og-icons.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-text,'Manrope',sans-serif);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.w{max-width:1120px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--font-display,'Unbounded',sans-serif);line-height:1.15;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(32px,5.4vw,58px)}
+h2{font-size:clamp(26px,3.6vw,40px)}
+h3{font-size:19px}
+h1 em,h2 em{font-style:normal;color:var(--brand)}
+.kick{display:inline-block;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+.lead{font-size:clamp(18px,2vw,21px);color:var(--mute);max-width:720px;margin:18px 0 0}
+.mute{color:var(--mute)}
+section{padding:72px 0}
+section.alt{background:var(--surface-2)}
+.sh{max-width:760px;margin-bottom:34px}.sh p{color:var(--mute);margin:12px 0 0}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .w{display:flex;align-items:center;gap:16px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--font-display,'Unbounded');font-weight:700;font-size:19px;text-decoration:none}
+.logo i{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--brand-fill,#c8102e)}
+.logo em{font-style:normal;font-family:var(--font-text);font-weight:700;font-size:13px;color:var(--mute);margin-left:4px}
+.hnav{margin-left:auto;display:flex;align-items:center;gap:18px;font-size:15px;font-weight:600}
+.hnav .lnk{text-decoration:none;color:var(--mute)}.hnav .lnk:hover{color:var(--ink)}
+@media(max-width:860px){.hnav .lnk{display:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border-radius:14px;font-weight:800;font-size:16px;text-decoration:none;border:0;cursor:pointer;font-family:inherit}
+.btn.pri{background:var(--brand-fill,#c8102e);color:var(--on-brand,#fff)}
+.btn.sec{background:var(--surface);color:var(--ink);border:1.5px solid var(--line-strong,var(--line))}
+.hero{padding:76px 0 64px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.band{height:44px;background:var(--orn-band) repeat-x center/auto 44px;opacity:.95}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:52px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px}
+.stat b{display:block;font-family:var(--font-display);font-size:clamp(26px,3vw,34px);color:var(--brand)}
+.stat span{display:block;color:var(--mute);font-size:15px;margin-top:6px}
+.src{font-size:13px;color:var(--mute);margin-top:14px}
+.src a{color:var(--mute)}
+@media(max-width:860px){.stats{grid-template-columns:1fr 1fr}}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.cards.c2{grid-template-columns:repeat(2,1fr)}
+.cards.c4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.cards,.cards.c4{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.cards,.cards.c2,.cards.c4{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px}
+.card p{color:var(--mute);margin:10px 0 0;font-size:16px}
+.card .ic{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--brand-soft,#fdecee);margin-bottom:14px}
+.card .ic svg{width:26px;height:26px}
+.card .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--brand);margin-bottom:8px}
+.price{font-family:var(--font-display);font-size:28px;margin-top:10px}.price small{font-family:var(--font-text);font-size:14px;color:var(--mute);font-weight:600}
+table{width:100%;border-collapse:collapse;background:var(--surface);border-radius:16px;overflow:hidden;border:1px solid var(--line);font-size:16px}
+th,td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:var(--surface-2);font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.hi td{background:var(--brand-soft,#fdecee);font-weight:700}
+.tw{overflow-x:auto}
+.round{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:start}
+@media(max-width:900px){.round{grid-template-columns:1fr}}
+.terms{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.term{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.term b{display:block;font-family:var(--font-display);font-size:26px}
+.term span{color:var(--mute);font-size:14px}
+.term.big{grid-column:1/-1;background:var(--brand-fill,#c8102e);color:var(--on-brand,#fff);border:0}
+.term.big span{color:inherit;opacity:.85}
+.calc{background:var(--surface);border:2px solid var(--brand);border-radius:22px;padding:26px}
+.calc label{font-weight:700;display:block;margin-bottom:10px}
+.calc input[type=range]{width:100%;accent-color:var(--brand)}
+.calc .amt{font-family:var(--font-display);font-size:40px;margin:6px 0 14px}
+.calc .row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.calc .row b{font-variant-numeric:tabular-nums}
+.calc .note{font-size:13px;color:var(--mute);margin-top:12px}
+ul.chk{list-style:none;padding:0;margin:16px 0 0}
+ul.chk li{position:relative;padding-left:28px;margin:8px 0}
+ul.chk li::before{content:'';position:absolute;left:4px;top:8px;width:10px;height:10px;transform:rotate(45deg);background:var(--brand)}
+.funds{display:grid;gap:10px}
+.fund{display:grid;grid-template-columns:200px 1fr 90px;gap:14px;align-items:center}
+.fund .bar{height:14px;border-radius:7px;background:var(--surface-2);overflow:hidden}
+.fund .bar i{display:block;height:100%;background:var(--brand)}
+.fund b{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.fund{grid-template-columns:1fr 70px}.fund .bar{grid-column:1/-1;grid-row:2}}
+.plan{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:900px){.plan{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.plan{grid-template-columns:1fr}}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;border-top:5px solid var(--brand)}
+.q b{font-family:var(--font-display);font-size:15px;color:var(--brand)}
+.q h3{margin:6px 0 8px;font-size:17px}
+.q p{margin:0;color:var(--mute);font-size:15px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:26px}
+form .full{grid-column:1/-1}
+@media(max-width:600px){form{grid-template-columns:1fr}}
+form label{font-weight:700;font-size:14px;display:grid;gap:6px}
+input,select,textarea{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line-strong,var(--line));background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:96px;resize:vertical}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{display:flex;align-items:center;gap:8px;font-weight:600;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer}
+.seg input{width:auto}
+.cons{display:flex;gap:10px;align-items:flex-start;font-weight:500 !important;font-size:14px}
+.cons input{width:auto;margin-top:3px}
+.ok{display:none;padding:18px;border-radius:14px;background:var(--brand-soft);font-weight:700}
+.legal{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding:30px 0 50px}
+.legal h3{font-size:15px;color:var(--ink);margin-bottom:8px}
+footer{padding:24px 0 40px;font-size:14px;color:var(--mute)}
+footer .w{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:22px}.flow div{flex:1 1 180px;background:var(--surface);border:1.5px dashed var(--brand);border-radius:14px;padding:14px 16px}.flow b{display:block;font-family:var(--font-display);font-size:15px}.flow span{color:var(--mute);font-size:14px}.flow i{font-style:normal;font-weight:800;color:var(--brand);font-size:20px}@media(max-width:700px){.flow i{display:none}}
+.hp{position:absolute;left:-9999px}
+:root{--c-pro:#c8102e;--c-own:#e8833a;--c-bld:#2f3a4a;--c-por:#c9b79c}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--c-bld:#8fa3bf;--c-por:#7d705e}}:root[data-theme=dark]{--c-bld:#8fa3bf;--c-por:#7d705e}
+.tabsbar{border-bottom:1px solid var(--line);background:var(--surface)}
+.tabsbar .w{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.tabs{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.tabs button,.sc button{font:inherit;font-weight:800;font-size:15px;border:0;background:none;color:var(--mute);padding:10px 18px;border-radius:10px;cursor:pointer}
+.tabs button.on,.sc button.on{background:var(--brand-fill,#c8102e);color:var(--on-brand,#fff)}
+.tabn{font-size:14px}
+.dirs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}@media(max-width:900px){.dirs{grid-template-columns:1fr}}
+.dir{background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:18px;padding:24px;display:flex;flex-direction:column}
+.dir .tag{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--c)}
+.dir h3{margin-top:6px}.dir p{color:var(--mute);font-size:16px;margin:10px 0 0}
+.kv{list-style:none;padding:0;margin:16px 0 0;font-size:15px}.kv li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.kv span{color:var(--mute)}
+.yr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:auto;padding-top:18px}
+.yr div{background:var(--surface-2);border-radius:12px;padding:10px;text-align:center}.yr small{display:block;color:var(--mute);font-size:12px}.yr b{font-family:var(--font-display);font-size:19px}
+.sc{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin-bottom:18px}
+.chartw{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.leg{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute);margin-top:6px;padding-left:60px}
+.leg span::before{content:'';display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
+.leg .ln::before{height:0;border-top:2.5px dashed var(--ink);background:none;width:18px;border-radius:0;vertical-align:3px}
+tr.sum td{font-weight:800}
+.terms.t4{grid-template-columns:repeat(4,1fr)}@media(max-width:900px){.terms.t4{grid-template-columns:1fr 1fr}}
+.formstub{border:2px dashed var(--line-strong,var(--line));border-radius:18px;padding:28px;color:var(--mute);text-align:center}
+.round h3{margin-bottom:4px}
+td.n{white-space:nowrap}
+@media(max-width:600px){.sc{display:flex}.sc button{flex:1;padding:10px 6px;font-size:14px}#tb{font-size:14px}#tb th,#tb td{padding:10px 8px}.leg{padding-left:0;justify-content:center}.chartw{padding:10px}.tabs button{padding:9px 12px;font-size:14px}}
+
+.w h2{margin-bottom:8px}.tw{margin-top:14px}
+@media print{header,.ctas,footer,#lsel{display:none!important}section{padding:18px 0;break-inside:avoid}body{font-size:13px}.hero{padding:10px 0!important}.stats{margin-top:16px}h1{font-size:28px!important}h2{font-size:20px}table{font-size:12px}th,td{padding:7px 10px}}
+</style>
+<body>
+<header><div class="w">
+ <a class="logo" href="/investors/"><i><svg width="22" height="22" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></i>Огледко<em>Финансов модел</em></a>
+ <nav class="hnav"><span id="lsel"></span><button class="btn pri" type="button" onclick="print()" style="min-height:42px;padding:0 16px;font-size:14px">Изтеглете PDF</button></nav>
+</div></header>
+<main>
+<section class="hero" style="padding:48px 0 30px"><div class="w">
+ <span class="kick">Финансов модел · 14.12.2026</span>
+ <h1 style="margin-top:14px;font-size:clamp(30px,4.4vw,46px)">Огледко: <em>прогноза за 3 години</em></h1>
+ <p class="lead">Три продукта за пазара на имоти в България: Pro за агенции и брокери, Owner за частни собственици и Build за строители. Набираме €125 000 при оценка €500 000 след рунда, 1% = €5 000.</p>
+ <div class="stats">
+  <div class="stat"><b data-noi18n>€344k</b><span>приходи през 3-та година в базовия сценарий</span></div>
+  <div class="stat"><b data-noi18n>+€69k</b><span>резултат през 3-та година в базовия сценарий</span></div>
+  <div class="stat"><b data-noi18n>75%</b><span>брутен марж на абонамента за брокер</span></div>
+  <div class="stat"><b data-noi18n>€20k</b><span>най-нисък остатък по сметката в базовия сценарий</span></div>
+ </div>
+</div></section>
+
+<section class="alt"><div class="w">
+ <h2>Цени</h2>
+ <p class="mute">Цените на Pro и Owner са по-ниски от абонамент за ChatGPT (около €19). Цените са без ДДС.</p>
+ <div class="tw"><table>
+  <tr><th>Направление</th><th>Тарифа</th><th class="n">Цена</th></tr>
+  <tr><td>Огледко Pro</td><td>Старт</td><td class="n" data-noi18n>€9</td></tr>
+  <tr><td>Огледко Pro</td><td>ИИ секретар</td><td class="n" data-noi18n>€15</td></tr>
+  <tr><td>Огледко Pro</td><td>Агенция</td><td class="n">от €12 на брокер</td></tr>
+  <tr><td>Огледко Owner</td><td>Owner Plus</td><td class="n">€9,90 за 30 дни или €29 до продажбата</td></tr>
+  <tr><td>Огледко Build</td><td>Проект / Строител</td><td class="n">€290 / €590 на месец</td></tr>
+ </table></div>
+ <p class="src">Среден приход от брокер €14, €15 и €16 по години. ИИ струва около €3,5 на брокер на месец.</p>
+</div></section>
+
+<section><div class="w">
+ <h2>Допускания по клиенти</h2>
+ <p class="mute">Към края на година 1, 2 и 3. Отлив на брокерите 4% на месец.</p>
+ <div class="tw"><table>
+  <tr><th>Сценарий</th><th class="n">Плащащи брокери</th><th class="n">Проекти Build</th><th class="n">Продажби Owner за година</th><th class="n">Наеми Owner</th></tr>
+  <tr><td>Предпазлив</td><td class="n" data-noi18n>40 / 150 / 290</td><td class="n" data-noi18n>1 / 5 / 12</td><td class="n" data-noi18n>65 / 260 / 650</td><td class="n" data-noi18n>20 / 100 / 260</td></tr>
+  <tr class="hi"><td>Базов</td><td class="n" data-noi18n>100 / 450 / 1 100</td><td class="n" data-noi18n>3 / 12 / 30</td><td class="n" data-noi18n>130 / 520 / 1 300</td><td class="n" data-noi18n>40 / 200 / 520</td></tr>
+  <tr><td>Оптимистичен</td><td class="n" data-noi18n>210 / 1 050 / 2 500</td><td class="n" data-noi18n>6 / 25 / 60</td><td class="n" data-noi18n>260 / 1 040 / 2 600</td><td class="n" data-noi18n>80 / 400 / 1 040</td></tr>
+ </table></div>
+</div></section>
+
+<section class="alt"><div class="w">
+ <h2>Приходи и резултат</h2>
+ <p class="mute">Хиляди евро, година 1 / 2 / 3. Парите в сметката включват рунда от €125 000.</p>
+ <div class="tw"><table>
+  <tr><th></th><th class="n">Предпазлив</th><th class="n">Базов</th><th class="n">Оптимистичен</th></tr>
+  <tr><td>Pro · агенции и брокери</td><td class="n" data-noi18n>4 / 18 / 41</td><td class="n" data-noi18n>8 / 50 / 151</td><td class="n" data-noi18n>18 / 119 / 346</td></tr>
+  <tr><td>Owner · собственици</td><td class="n" data-noi18n>3 / 15 / 40</td><td class="n" data-noi18n>6 / 29 / 80</td><td class="n" data-noi18n>12 / 58 / 161</td></tr>
+  <tr><td>Build · строители</td><td class="n" data-noi18n>2 / 10 / 30</td><td class="n" data-noi18n>5 / 26 / 73</td><td class="n" data-noi18n>10 / 54 / 148</td></tr>
+  <tr><td>Портал · промотиране</td><td class="n" data-noi18n>0 / 0 / 10</td><td class="n" data-noi18n>0 / 10 / 40</td><td class="n" data-noi18n>0 / 20 / 100</td></tr>
+  <tr class="sum"><td>Приходи</td><td class="n" data-noi18n>8 / 43 / 121</td><td class="n" data-noi18n>20 / 115 / 344</td><td class="n" data-noi18n>40 / 250 / 754</td></tr>
+  <tr><td>Разходи</td><td class="n" data-noi18n>82 / 110 / 162</td><td class="n" data-noi18n>90 / 150 / 275</td><td class="n" data-noi18n>96 / 215 / 445</td></tr>
+  <tr class="hi"><td>Резултат</td><td class="n" data-noi18n>−74 / −68 / −41</td><td class="n" data-noi18n>−70 / −35 / +69</td><td class="n" data-noi18n>−56 / +35 / +309</td></tr>
+  <tr><td>Пари в сметката в края на годината</td><td class="n" data-noi18n>51 / −16 / −57</td><td class="n" data-noi18n>55 / 20 / 89</td><td class="n" data-noi18n>69 / 104 / 414</td></tr>
+ </table></div>
+ <p class="src">В предпазливия сценарий парите свършват през 2-рата година. План Б: ако на 12-ия месец са под 60 плащащи брокери, режем екипа и маркетинга до нивото на приходите.</p>
+</div></section>
+
+<section><div class="w">
+ <h2>Стойност на дела след 3 години</h2>
+ <p class="mute">Стойността на компанията е годишните приходи в края на 3-та година (ARR) × множител, обичаен за ранни SaaS компании. Пример: €10 000 за 2%, преди разводняване.</p>
+ <div class="tw"><table>
+  <tr><th>Сценарий</th><th class="n">ARR</th><th class="n">Множител</th><th class="n">Оценка на компанията</th><th class="n">Дял 2%</th><th class="n">Ръст</th></tr>
+  <tr><td>Предпазлив</td><td class="n" data-noi18n>€128k</td><td class="n" data-noi18n>×2</td><td class="n" data-noi18n>€256k</td><td class="n" data-noi18n>€5 100</td><td class="n" data-noi18n>×0,5</td></tr>
+  <tr class="hi"><td>Базов</td><td class="n" data-noi18n>€465k</td><td class="n" data-noi18n>×4</td><td class="n" data-noi18n>€1,86M</td><td class="n" data-noi18n>€37 200</td><td class="n" data-noi18n>×3,7</td></tr>
+  <tr><td>Оптимистичен</td><td class="n" data-noi18n>€985k</td><td class="n" data-noi18n>×5</td><td class="n" data-noi18n>€4,9M</td><td class="n" data-noi18n>€98 500</td><td class="n" data-noi18n>×9,9</td></tr>
+ </table></div>
+ <p class="src">Следващият рунд обикновено разводнява дела с 15–25%.</p>
+</div></section>
+
+<section class="alt"><div class="w">
+ <h2>Условия на рунда</h2>
+ <ul class="chk">
+  <li>€125 000 за 25% от компанията: оценка €375 000 преди рунда, €500 000 след него, 1% = €5 000.</li>
+  <li>Минимален билет €5 000, до €50 000 за един инвеститор (10%), до €25 000 за брокер.</li>
+  <li>Формат А: пряк дял в българско ООД. Формат Б: конвертируем заем с 20% отстъпка и таван на оценката €1 млн.</li>
+  <li>Тримесечен отчет: клиенти, приходи, разходи, пари. Брокерите инвеститори получават Огледко Pro безплатно завинаги.</li>
+  <li>През първите 3 години не плащаме дивиденти. Изход: следващ рунд, обратно изкупуване от основателя от 4-та година или продажба на стратег.</li>
+ </ul>
+ <h3 style="margin:30px 0 12px">За какво отиват €125 000</h3>
+ <div class="tw"><table>
+  <tr><td>Маркетинг и продажби за трите направления</td><td class="n" data-noi18n>€50 000</td></tr>
+  <tr><td>Екип: продажби и поддръжка</td><td class="n" data-noi18n>€37 500</td></tr>
+  <tr><td>Разработка и ИИ</td><td class="n" data-noi18n>€17 500</td></tr>
+  <tr><td>Сървъри, карти, мессенджъри</td><td class="n" data-noi18n>€6 250</td></tr>
+  <tr><td>Юрист, счетоводство, марка</td><td class="n" data-noi18n>€5 000</td></tr>
+  <tr><td>Резерв</td><td class="n" data-noi18n>€8 750</td></tr>
+ </table></div>
+</div></section>
+
+<section><div class="w">
+ <h2>Основните рискове</h2>
+ <ul class="chk">
+  <li>Брокерите се включват по-бавно от плана. План Б: ако на 12-ия месец са под 60 плащащи, режем разходите до нивото на приходите.</li>
+  <li>Цените на Build и Owner още се проверяват с първите клиенти.</li>
+  <li>Може да загубите цялата сума, както при всеки ранен проект.</li>
+ </ul>
+ <div class="ctas"><a class="btn pri" href="/investors/#zayavka">Запазете дял</a><a class="btn sec" href="/investors/">Към страницата за инвеститори</a></div>
+</div></section>
+</main>
+<div class="w legal"><h3>Важно</h3><p>Тази страница не е публично предлагане на ценни книжа, оферта или инвестиционен съвет. Условията за участие се оформят по законодателството на Република България. Инвестицията в ранен проект е свързана с висок риск, включително пълна загуба на вложените средства. Цифрите са оценки и примери, а не прогноза за доходност.</p></div>
+<footer><div class="w"><span data-noi18n>© 2026 Огледко</span><a href="/investors/">ogledko.app/investors</a></div></footer>
+<script>
+document.getElementById('lsel').outerHTML=OG_THEMESEL()+OG_LANGSEL();
+</script>
+</body>
+</html>

@@ -130,14 +130,14 @@ const pushWants = (s: any, kind: string) => !s ? !PUSH_OFF[kind] : s.push_on !==
 // ---- Писма през Brevo API (секрет BREVO_API_KEY). Без ключа имейлът просто не се праща. ----
 const BREVO = () => Deno.env.get("BREVO_API_KEY") ?? "";
 const escH = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
-async function sendMail(to: string, subject: string, text: string, url = "") {
+async function sendMail(to: string, subject: string, text: string, url = "", opt: { btn?: string; foot?: string } = {}) {
   if (!BREVO() || !to) return false;
   const link = url ? (url.startsWith("http") ? url : "https://ogledko.app" + url) : "";
   const html = `<div style="font-family:Arial,sans-serif;background:#f7f1e6;padding:24px"><div style="max-width:520px;margin:0 auto;background:#fff;border-radius:14px;overflow:hidden;border:1px solid #efe6d6">
 <div style="background:#c8102e;color:#fff;padding:14px 20px;font-weight:700;font-size:16px">Огледко</div>
 <div style="padding:20px;font-size:15px;line-height:1.5;color:#1d1a16">${escH(text).replace(/\n/g, "<br>")}</div>
-${link ? `<div style="padding:0 20px 22px"><a href="${escH(link)}" style="display:inline-block;background:#c8102e;color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:10px">Отвори Огледко</a></div>` : ""}
-<div style="padding:12px 20px;border-top:1px solid #efe6d6;font-size:12px;color:#6b6458">Настройките на известията са в профила, раздел „Известия“.</div></div></div>`;
+${link ? `<div style="padding:0 20px 22px"><a href="${escH(link)}" style="display:inline-block;background:#c8102e;color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:10px">${escH(opt.btn ?? "Отвори Огледко")}</a></div>` : ""}
+<div style="padding:12px 20px;border-top:1px solid #efe6d6;font-size:12px;color:#6b6458">${escH(opt.foot ?? "Настройките на известията са в профила, раздел „Известия“.")}</div></div></div>`;
   const r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": BREVO(), "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({ sender: { name: "Огледко", email: "noreply@ogledko.app" }, to: [{ email: to }], subject, htmlContent: html, textContent: text + (link ? "\n\n" + link : "") }) });
   if (!r.ok) console.error("brevo", r.status, await r.text().catch(() => ""));
@@ -1884,6 +1884,16 @@ async function pubPost(req: Request) {
     if (!lead.name || (!lead.email && !lead.phone) || !lead.consent || t(b.hp, 10)) return json({ error: "bad" }, 400);
     const ins = await db.from("investor_leads").insert(lead);
     if (ins.error) return json({ error: "db" });
+    if (lead.email && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(lead.email) && lead.kind !== "developer") { // the investor gets the financial model by email in the page language
+      const L = lead.lang ?? "bg", first = lead.name.split(/\s+/)[0];
+      const M: Record<string, [string, string, string, string]> = {
+        bg: ["Финансовият модел на Огледко", `Здравейте, ${first}!\n\nБлагодарим за интереса към Огледко. Ето финансовия модел: цени, допускания, прогноза за 3 години в три сценария (Pro, Owner, Build и портал), стойността на дела и условията на рунда. От страницата можете да го изтеглите като PDF.\n\nВ базовия сценарий приходите през 3-та година са €344 000, а резултатът е +€69 000. Това е оценка по допускания, а не гаранция за доходност.\n\nОснователят ще се свърже с вас лично до два работни дни.\n\nЕкипът на Огледко`, "Отворете финансовия модел", "Получавате това писмо, защото оставихте заявка на ogledko.app/investors. Страницата не е публично предлагане на ценни книжа."],
+        ru: ["Финансовая модель Огледко", `Здравствуйте, ${first}!\n\nСпасибо за интерес к Огледко. Вот финансовая модель: цены, допущения, прогноз на 3 года в трёх сценариях (Pro, Owner, Build и портал), стоимость доли и условия раунда. Со страницы её можно скачать в PDF.\n\nВ базовом сценарии выручка 3-го года €344 000, результат +€69 000. Это оценка по допущениям, а не гарантия доходности.\n\nОснователь свяжется с вами лично в течение двух рабочих дней.\n\nКоманда Огледко`, "Открыть финансовую модель", "Вы получили это письмо, потому что оставили заявку на ogledko.app/investors. Страница не является публичным предложением ценных бумаг."],
+        en: ["The Ogledko financial model", `Hello ${first},\n\nThank you for your interest in Ogledko. Here is the financial model: prices, assumptions, a 3-year forecast in three scenarios (Pro, Owner, Build and the portal), the value of a stake and the round terms. You can download it as a PDF from the page.\n\nIn the base case, year 3 revenue is €344,000 and the result is +€69,000. This is an estimate based on assumptions, not a guarantee of returns.\n\nThe founder will contact you personally within two working days.\n\nThe Ogledko team`, "Open the financial model", "You are receiving this email because you sent a request on ogledko.app/investors. The page is not a public offer of securities."],
+      };
+      const m = M[L] ?? M.bg;
+      await sendMail(lead.email, m[0], m[1], "/investors/model/?lang=" + L, { btn: m[2], foot: m[3] }).catch((e) => console.error("inv mail", e));
+    }
     const admins: any[] = (await db.from("profiles").select("id").eq("is_admin", true)).data ?? [];
     const kindTxt = lead.kind === "developer" ? "строител" : lead.kind === "other" ? (/^(Инвеститор|Инвестор|Investor)/.test(lead.amount ?? "") ? "инвеститор" : "друго") : "брокер-инвеститор";
     const isBuild = lead.kind === "developer" && /^Build/.test(lead.amount ?? "");
