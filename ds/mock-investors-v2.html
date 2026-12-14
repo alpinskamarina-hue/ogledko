@@ -1,0 +1,277 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Макет: страница для инвесторов v2</title><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/tokens.css?v=2"><style>
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-text,'Manrope',sans-serif);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.w{max-width:1120px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--font-display,'Unbounded',sans-serif);line-height:1.15;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(32px,5.4vw,58px)}
+h2{font-size:clamp(26px,3.6vw,40px)}
+h3{font-size:19px}
+h1 em,h2 em{font-style:normal;color:var(--brand)}
+.kick{display:inline-block;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+.lead{font-size:clamp(18px,2vw,21px);color:var(--mute);max-width:720px;margin:18px 0 0}
+.mute{color:var(--mute)}
+section{padding:72px 0}
+section.alt{background:var(--surface-2)}
+.sh{max-width:760px;margin-bottom:34px}.sh p{color:var(--mute);margin:12px 0 0}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .w{display:flex;align-items:center;gap:16px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--font-display,'Unbounded');font-weight:700;font-size:19px;text-decoration:none}
+.logo i{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--brand-fill,#c8102e)}
+.logo em{font-style:normal;font-family:var(--font-text);font-weight:700;font-size:13px;color:var(--mute);margin-left:4px}
+.hnav{margin-left:auto;display:flex;align-items:center;gap:18px;font-size:15px;font-weight:600}
+.hnav .lnk{text-decoration:none;color:var(--mute)}.hnav .lnk:hover{color:var(--ink)}
+@media(max-width:860px){.hnav .lnk{display:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border-radius:14px;font-weight:800;font-size:16px;text-decoration:none;border:0;cursor:pointer;font-family:inherit}
+.btn.pri{background:var(--brand-fill,#c8102e);color:var(--on-brand,#fff)}
+.btn.sec{background:var(--surface);color:var(--ink);border:1.5px solid var(--line-strong,var(--line))}
+.hero{padding:76px 0 64px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.band{height:44px;background:var(--orn-band) repeat-x center/auto 44px;opacity:.95}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:52px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px}
+.stat b{display:block;font-family:var(--font-display);font-size:clamp(26px,3vw,34px);color:var(--brand)}
+.stat span{display:block;color:var(--mute);font-size:15px;margin-top:6px}
+.src{font-size:13px;color:var(--mute);margin-top:14px}
+.src a{color:var(--mute)}
+@media(max-width:860px){.stats{grid-template-columns:1fr 1fr}}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.cards.c2{grid-template-columns:repeat(2,1fr)}
+.cards.c4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.cards,.cards.c4{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.cards,.cards.c2,.cards.c4{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px}
+.card p{color:var(--mute);margin:10px 0 0;font-size:16px}
+.card .ic{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--brand-soft,#fdecee);margin-bottom:14px}
+.card .ic svg{width:26px;height:26px}
+.card .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--brand);margin-bottom:8px}
+.price{font-family:var(--font-display);font-size:28px;margin-top:10px}.price small{font-family:var(--font-text);font-size:14px;color:var(--mute);font-weight:600}
+table{width:100%;border-collapse:collapse;background:var(--surface);border-radius:16px;overflow:hidden;border:1px solid var(--line);font-size:16px}
+th,td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:var(--surface-2);font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.hi td{background:var(--brand-soft,#fdecee);font-weight:700}
+.tw{overflow-x:auto}
+.round{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:start}
+@media(max-width:900px){.round{grid-template-columns:1fr}}
+.terms{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.term{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.term b{display:block;font-family:var(--font-display);font-size:26px}
+.term span{color:var(--mute);font-size:14px}
+.term.big{grid-column:1/-1;background:var(--brand-fill,#c8102e);color:var(--on-brand,#fff);border:0}
+.term.big span{color:inherit;opacity:.85}
+.calc{background:var(--surface);border:2px solid var(--brand);border-radius:22px;padding:26px}
+.calc label{font-weight:700;display:block;margin-bottom:10px}
+.calc input[type=range]{width:100%;accent-color:var(--brand)}
+.calc .amt{font-family:var(--font-display);font-size:40px;margin:6px 0 14px}
+.calc .row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.calc .row b{font-variant-numeric:tabular-nums}
+.calc .note{font-size:13px;color:var(--mute);margin-top:12px}
+ul.chk{list-style:none;padding:0;margin:16px 0 0}
+ul.chk li{position:relative;padding-left:28px;margin:8px 0}
+ul.chk li::before{content:'';position:absolute;left:4px;top:8px;width:10px;height:10px;transform:rotate(45deg);background:var(--brand)}
+.funds{display:grid;gap:10px}
+.fund{display:grid;grid-template-columns:200px 1fr 90px;gap:14px;align-items:center}
+.fund .bar{height:14px;border-radius:7px;background:var(--surface-2);overflow:hidden}
+.fund .bar i{display:block;height:100%;background:var(--brand)}
+.fund b{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.fund{grid-template-columns:1fr 70px}.fund .bar{grid-column:1/-1;grid-row:2}}
+.plan{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:900px){.plan{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.plan{grid-template-columns:1fr}}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;border-top:5px solid var(--brand)}
+.q b{font-family:var(--font-display);font-size:15px;color:var(--brand)}
+.q h3{margin:6px 0 8px;font-size:17px}
+.q p{margin:0;color:var(--mute);font-size:15px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:26px}
+form .full{grid-column:1/-1}
+@media(max-width:600px){form{grid-template-columns:1fr}}
+form label{font-weight:700;font-size:14px;display:grid;gap:6px}
+input,select,textarea{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line-strong,var(--line));background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:96px;resize:vertical}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{display:flex;align-items:center;gap:8px;font-weight:600;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer}
+.seg input{width:auto}
+.cons{display:flex;gap:10px;align-items:flex-start;font-weight:500 !important;font-size:14px}
+.cons input{width:auto;margin-top:3px}
+.ok{display:none;padding:18px;border-radius:14px;background:var(--brand-soft);font-weight:700}
+.legal{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding:30px 0 50px}
+.legal h3{font-size:15px;color:var(--ink);margin-bottom:8px}
+footer{padding:24px 0 40px;font-size:14px;color:var(--mute)}
+footer .w{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:22px}.flow div{flex:1 1 180px;background:var(--surface);border:1.5px dashed var(--brand);border-radius:14px;padding:14px 16px}.flow b{display:block;font-family:var(--font-display);font-size:15px}.flow span{color:var(--mute);font-size:14px}.flow i{font-style:normal;font-weight:800;color:var(--brand);font-size:20px}@media(max-width:700px){.flow i{display:none}}
+.hp{position:absolute;left:-9999px}
+:root{--c-pro:#c8102e;--c-own:#e8833a;--c-bld:#2f3a4a;--c-por:#c9b79c}
+.tabsbar{border-bottom:1px solid var(--line);background:var(--surface)}
+.tabsbar .w{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.tabs{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.tabs button,.sc button{font:inherit;font-weight:800;font-size:15px;border:0;background:none;color:var(--mute);padding:10px 18px;border-radius:10px;cursor:pointer}
+.tabs button.on,.sc button.on{background:var(--brand-fill,#c8102e);color:#fff}
+.tabn{font-size:14px}
+.dirs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}@media(max-width:900px){.dirs{grid-template-columns:1fr}}
+.dir{background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:18px;padding:24px;display:flex;flex-direction:column}
+.dir .tag{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--c)}
+.dir h3{margin-top:6px}.dir p{color:var(--mute);font-size:16px;margin:10px 0 0}
+.kv{list-style:none;padding:0;margin:16px 0 0;font-size:15px}.kv li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.kv span{color:var(--mute)}
+.yr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:auto;padding-top:18px}
+.yr div{background:var(--surface-2);border-radius:12px;padding:10px;text-align:center}.yr small{display:block;color:var(--mute);font-size:12px}.yr b{font-family:var(--font-display);font-size:19px}
+.sc{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin-bottom:18px}
+.chartw{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.leg{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute);margin-top:6px;padding-left:60px}
+.leg span::before{content:'';display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
+.leg .ln::before{height:0;border-top:2.5px dashed var(--ink);background:none;width:18px;border-radius:0;vertical-align:3px}
+tr.sum td{font-weight:800}
+.terms.t4{grid-template-columns:repeat(4,1fr)}@media(max-width:900px){.terms.t4{grid-template-columns:1fr 1fr}}
+.formstub{border:2px dashed var(--line-strong,var(--line));border-radius:18px;padding:28px;color:var(--mute);text-align:center}
+.round h3{margin-bottom:4px}
+</style>
+<body>
+<header><div class="w">
+ <a class="logo" href="/"><i><svg width="22" height="22" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></i>Огледко<em>Инвесторам</em></a>
+ <nav class="hnav"><a class="lnk" href="#napr">Направления</a><a class="lnk" href="#cifry">Цифры</a><a class="lnk" href="#usl">Условия</a><a class="btn pri" href="#zayavka" style="min-height:42px;padding:0 16px;font-size:14px">Заявка</a></nav>
+</div></header>
+
+<div class="tabsbar"><div class="w"><div class="tabs" role="tablist">
+ <button class="on" data-t="inv">Для инвесторов</button><button data-t="brk">Для брокеров-партнёров</button>
+</div><span class="mute tabn">Одна страница, две вкладки. Условия раунда одинаковые, отличаются бонусы.</span></div></div>
+
+<main id="inv">
+<section class="hero"><div class="w">
+ <span class="kick">Инвестиции в PropTech · Болгария</span>
+ <h1 style="margin-top:14px">Три продукта для рынка недвижимости, <em>одна платформа</em></h1>
+ <p class="lead">Огледко зарабатывает на подписках трёх групп клиентов: агентства и брокеры, частные собственники, застройщики. Все три продукта уже работают на ogledko.app. Мы привлекаем €125 000 на выход на рынок.</p>
+ <div class="ctas"><a class="btn pri" href="#zayavka">Получить финмодель</a><a class="btn sec" href="#cifry">Смотреть цифры</a></div>
+ <div class="stats">
+  <div class="stat"><b>3</b><span>продукта уже в работе: Pro, Owner, Build</span></div>
+  <div class="stat"><b>66 803</b><span>сделки с жильём за полгода 2025</span></div>
+  <div class="stat"><b>€399k</b><span>выручка 3-го года в базовом сценарии</span></div>
+  <div class="stat"><b>1% = €5 000</b><span>оценка €500 000 после раунда</span></div>
+ </div>
+ <p class="src">Источники: БТА / Агентство по вписываниям, IBISWorld 2026. Прогноз — оценка по допущениям, не гарантия.</p>
+</div></section>
+<div class="band" aria-hidden="true"></div>
+
+<section id="napr"><div class="w">
+ <div class="sh"><span class="kick">Три направления</span><h2 style="margin-top:10px">Откуда приходят деньги</h2><p>У каждого направления своя подписка. Вместе они кормят друг друга: собственники и застройщики дают объекты, портал приводит покупателей, брокеры закрывают сделки.</p></div>
+ <div class="dirs">
+  <div class="dir" style="--c:var(--c-pro)"><span class="tag">Огледко Pro</span><h3>Агентства и брокеры</h3><p>CRM и ИИ-секретарь 24/7 на трёх языках: отвечает клиентам, записывает на показ.</p>
+   <ul class="kv"><li><span>Цена</span><b>€15–39 / мес</b></li><li><span>Клиентов на 3-й год</span><b>700 брокеров</b></li><li><span>Средний чек</span><b>€24 → €33</b></li></ul>
+   <div class="yr"><div><small>Год 1</small><b>€10k</b></div><div><small>Год 2</small><b>€67k</b></div><div><small>Год 3</small><b>€198k</b></div></div></div>
+  <div class="dir" style="--c:var(--c-own)"><span class="tag">Огледко Owner</span><h3>Частные собственники</h3><p>Продажа и аренда без агентства: объявление за 5 минут, Рада отвечает покупателям и арендаторам.</p>
+   <ul class="kv"><li><span>Продажа</span><b>€39 до продажи</b></li><li><span>Аренда</span><b>€14,90 / мес</b></li><li><span>На 3-й год</span><b>1 000 продаж + 400 аренд</b></li></ul>
+   <div class="yr"><div><small>Год 1</small><b>€7k</b></div><div><small>Год 2</small><b>€32k</b></div><div><small>Год 3</small><b>€88k</b></div></div></div>
+  <div class="dir" style="--c:var(--c-bld)"><span class="tag">Огледко Build</span><h3>Застройщики</h3><p>Шахматка, брони с таймером, сеть брокеров, график платежей по Акт 14/15/16, кабинет покупателя.</p>
+   <ul class="kv"><li><span>Цена</span><b>€290 / проект / мес</b></li><li><span>Проектов на 3-й год</span><b>30</b></li><li><span>Аналог в Дубае</span><b>$1 350 / мес</b></li></ul>
+   <div class="yr"><div><small>Год 1</small><b>€5k</b></div><div><small>Год 2</small><b>€26k</b></div><div><small>Год 3</small><b>€73k</b></div></div></div>
+ </div>
+ <p class="src">Плюс портал объектов: платное продвижение объявлений, €0 / €10k / €40k по годам. Цифры направлений — базовый сценарий.</p>
+</div></section>
+
+<section class="alt" id="cifry"><div class="w">
+ <div class="sh"><span class="kick">Прогноз на 3 года</span><h2 style="margin-top:10px">Выручка и результат по сценариям</h2><p>Выберите сценарий. Расходы растут вместе с выручкой: команда продаж, маркетинг, ИИ и серверы.</p></div>
+ <div class="sc" role="tablist"><button data-s="p">Осторожный</button><button data-s="b" class="on">Базовый</button><button data-s="o">Оптимистичный</button></div>
+ <div class="chartw"><svg id="ch" viewBox="0 0 720 300" role="img" aria-label="Выручка по направлениям"></svg>
+  <div class="leg"><span style="--c:var(--c-pro)">Pro</span><span style="--c:var(--c-own)">Owner</span><span style="--c:var(--c-bld)">Build</span><span style="--c:var(--c-por)">Портал</span><span class="ln">Расходы</span></div></div>
+ <div class="tw" style="margin-top:22px"><table id="tb"></table></div>
+ <p class="src" id="scn"></p>
+</div></section>
+
+<section id="dohod"><div class="w">
+ <div class="sh"><span class="kick">Что это значит для инвестора</span><h2 style="margin-top:10px">Сколько может стоить ваша доля через 3 года</h2><p>Доход инвестора — рост стоимости доли. Дивиденды первые 3 года не платим: прибыль идёт в рост. Стоимость компании считаем как годовую выручку на конец 3-го года (ARR) × множитель, обычный для ранних SaaS.</p></div>
+ <div class="round">
+  <div class="calc">
+   <label for="amt">Сумма вложения</label>
+   <input id="amt" type="range" min="5000" max="50000" step="5000" value="10000">
+   <div class="amt" id="amtv">€10 000</div>
+   <div class="row"><span>Ваша доля</span><b id="sh">2%</b></div>
+   <div class="row"><span>Осторожный: ARR €155k × 2</span><b id="v0"></b></div>
+   <div class="row"><span>Базовый: ARR €540k × 4</span><b id="v1"></b></div>
+   <div class="row"><span>Оптимистичный: ARR €1,15 млн × 5</span><b id="v2"></b></div>
+   <p class="note">Это иллюстрация, а не обещание. Доля пока неликвидна: продать её можно в следующем раунде, при выкупе или продаже компании. Следующий раунд разводняет долю, обычно на 15–25%.</p>
+  </div>
+  <div>
+   <h3>Как инвестор может выйти</h3>
+   <ul class="chk">
+    <li>Следующий раунд (год 2–3): часть долей ранних инвесторов можно продать новым.</li>
+    <li>Выкуп основателем с 4-го года по оценке независимого оценщика.</li>
+    <li>Продажа компании стратегу: портал, банк, крупный застройщик или CRM-компания.</li>
+    <li>Дивиденды после выхода в плюс, по решению собрания.</li>
+   </ul>
+   <h3 style="margin-top:28px">Главные риски</h3>
+   <ul class="chk">
+    <li>Брокеры подключаются медленнее плана. План Б: если к 12-му месяцу меньше 40 платящих, режем расходы до уровня выручки.</li>
+    <li>Цены Build и Owner ещё проверяются на первых клиентах.</li>
+    <li>Можно потерять всё вложенное, как в любом раннем проекте.</li>
+   </ul>
+  </div>
+ </div>
+</div></section>
+
+<section class="alt" id="usl"><div class="w">
+ <div class="sh"><span class="kick">Условия</span><h2 style="margin-top:10px">Один раунд, одна цена для всех</h2><p>Инвесторы и брокеры заходят по одной оценке. Основатель сохраняет 75% и управление.</p></div>
+ <div class="terms t4">
+  <div class="term big"><b>1% = €5 000</b><span>оценка €375 000 до раунда, €500 000 после</span></div>
+  <div class="term"><b>€125 000</b><span>размер раунда, 25% компании</span></div>
+  <div class="term"><b>от €5 000</b><span>минимальный билет</span></div>
+  <div class="term"><b>до €50 000</b><span>в одни руки (10%), ведущий инвестор</span></div>
+  <div class="term"><b>Отчёт</b><span>каждый квартал: клиенты, выручка, расходы, деньги</span></div>
+ </div>
+ <div class="cards c2" style="margin-top:18px">
+  <div class="card"><span class="tag">Формат А · рекомендуем</span><h3>Доля в компании</h3><p>Прямая доля в болгарском ООД (ЕООД → ООД), вписывается в Торговый реестр. Мелкие билеты можно объединить в одно юрлицо, чтобы не раздувать список участников.</p></div>
+  <div class="card"><span class="tag">Формат Б</span><h3>Конвертируемый заём</h3><p>Деньги сейчас, доля при следующем раунде со скидкой 20% и потолком оценки €1 млн. Удобно тем, кто не хочет сразу входить в капитал.</p></div>
+ </div>
+ <h3 style="margin:44px 0 14px">На что пойдут €125 000</h3>
+ <div class="funds">
+  <div class="fund"><span>Маркетинг и продажи всем трём направлениям</span><div class="bar"><i style="width:40%"></i></div><b>€50 000</b></div>
+  <div class="fund"><span>Команда: продажи и поддержка</span><div class="bar"><i style="width:30%"></i></div><b>€37 500</b></div>
+  <div class="fund"><span>Разработка и ИИ</span><div class="bar"><i style="width:14%"></i></div><b>€17 500</b></div>
+  <div class="fund"><span>Серверы, карты, мессенджеры</span><div class="bar"><i style="width:5%"></i></div><b>€6 250</b></div>
+  <div class="fund"><span>Юрист, бухгалтер, марка</span><div class="bar"><i style="width:4%"></i></div><b>€5 000</b></div>
+  <div class="fund"><span>Резерв</span><div class="bar"><i style="width:7%"></i></div><b>€8 750</b></div>
+ </div>
+</div></section>
+
+<section id="zayavka"><div class="w">
+ <div class="sh"><span class="kick">Заявка</span><h2 style="margin-top:10px">Получите финмодель и презентацию</h2><p>Пришлём полную модель с тремя сценариями, основатель свяжется лично.</p></div>
+ <div class="formstub">Форма как сейчас, вариант «Инвестор» выбран по умолчанию, суммы до €50 000.</div>
+</div></section>
+<div class="w legal"><h3>Важно</h3><p>Страница не является публичным предложением ценных бумаг, офертой или инвестиционным советом. Прогнозы — оценки по допущениям, не гарантия доходности. Вложение в ранний проект связано с высоким риском, включая полную потерю средств.</p></div>
+</main>
+
+<main id="brk" hidden>
+<section class="hero"><div class="w">
+ <span class="kick">Брокерский раунд</span>
+ <h1 style="margin-top:14px">Огледко, <em>собственность брокеров</em></h1>
+ <p class="lead">Сегодняшняя страница почти без изменений: те же условия (1% = €5 000, от €5 000 до €25 000), плюс бонус только для брокеров — Огледко Pro бесплатно навсегда. Добавляем блок с тремя направлениями и ссылку «Цифры для инвесторов».</p>
+</div></section>
+</main>
+
+<script>
+const D={
+ p:{n:'Осторожный',pro:[4.3,23.4,54.4],own:[3.3,15.9,44],bld:[1.7,10.4,29.6],por:[0,0,10],cost:[82,108,159],cl:'брокеры 30/100/200, проекты 1/5/12, собственники вдвое меньше базового',k:[155,2]},
+ b:{n:'Базовый',pro:[10.1,66.6,198],own:[6.6,31.7,88.2],bld:[5.2,26.1,73.1],por:[0,10,40],cost:[90,150,270],cl:'брокеры 70/300/700, проекты 3/12/30, продажи собственников 100/400/1000, аренды 30/150/400',k:[540,4]},
+ o:{n:'Оптимистичный',pro:[21.6,158,455.4],own:[13.2,63.4,176.4],bld:[10.4,53.9,147.9],por:[0,20,100],cost:[96,215,440],cl:'брокеры 150/700/1600, проекты 6/25/60, собственники вдвое больше базового',k:[1150,5]}};
+const K=['pro','own','bld','por'],C=['var(--c-pro)','var(--c-own)','var(--c-bld)','var(--c-por)'];
+const f=n=>(n<0?'−':'')+'€'+Math.abs(Math.round(n)).toLocaleString('ru-RU').replace(/\s/g,' ')+'k';
+function draw(s){const d=D[s],tot=[0,1,2].map(i=>K.reduce((a,k)=>a+d[k][i],0)),mx=Math.ceil(Math.max(...tot,...d.cost)*1.2/100)*100,H=230,y0=262,bw=120,xs=[150,350,550];
+ let g='';[0,.25,.5,.75,1].map(r=>Math.round(mx*r)).forEach(v=>{const y=y0-v/mx*H;g+=`<line x1="60" x2="700" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="52" y="${y+4}" text-anchor="end" font-size="12" fill="var(--mute)">€${v}k</text>`});
+ xs.forEach((x,i)=>{let acc=0;K.forEach((k,j)=>{const h=d[k][i]/mx*H;if(h>0)g+=`<rect x="${x-bw/2}" y="${y0-(acc+d[k][i])/mx*H}" width="${bw}" height="${h}" fill="${C[j]}"/>`;acc+=d[k][i]});
+  g+=`<text x="${x}" y="${y0-Math.max(acc,d.cost[i])/mx*H-10}" text-anchor="middle" font-weight="800" font-size="15" fill="var(--ink)">${f(acc)}</text><text x="${x}" y="${y0+20}" text-anchor="middle" font-size="13" fill="var(--mute)">Год ${i+1}</text>`;
+  const cy=y0-d.cost[i]/mx*H;g+=`<line x1="${x-bw/2-8}" x2="${x+bw/2+8}" y1="${cy}" y2="${cy}" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="6 4"/>`});
+ document.getElementById('ch').innerHTML=g;
+ let cash=125;const rows=[['Pro · агентства и брокеры','pro'],['Owner · собственники','own'],['Build · застройщики','bld'],['Портал · продвижение','por']];
+ let t='<tr><th></th><th class="n">Год 1</th><th class="n">Год 2</th><th class="n">Год 3</th></tr>';
+ rows.forEach(([l,k])=>t+=`<tr><td>${l}</td>${d[k].map(v=>`<td class="n">${f(v)}</td>`).join('')}</tr>`);
+ t+=`<tr class="sum"><td>Выручка</td>${tot.map(v=>`<td class="n">${f(v)}</td>`).join('')}</tr>`;
+ t+=`<tr><td>Расходы</td>${d.cost.map(v=>`<td class="n">${f(v)}</td>`).join('')}</tr>`;
+ t+=`<tr class="hi"><td>Результат</td>${tot.map((v,i)=>`<td class="n">${f(v-d.cost[i])}</td>`).join('')}</tr>`;
+ t+=`<tr><td>Деньги на счёте на конец года</td>${tot.map((v,i)=>{cash+=v-d.cost[i];return`<td class="n">${f(cash)}</td>`}).join('')}</tr>`;
+ document.getElementById('tb').innerHTML=t;
+ document.getElementById('scn').textContent='Допущения: '+d.cl+'. Отток брокеров 4% в месяц. Цены Owner и Build пока проверяются на первых клиентах.'+(s==='p'?' В этом сценарии деньги заканчиваются на 2-м году: включаем план Б и режем расходы.':'');}
+document.querySelectorAll('.sc button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.sc button').forEach(x=>x.classList.toggle('on',x===b));draw(b.dataset.s)});draw('b');
+const amt=document.getElementById('amt');function calc(){const a=+amt.value,p=a/5000;document.getElementById('amtv').textContent='€'+a.toLocaleString('ru-RU');document.getElementById('sh').textContent=p+'%';
+ ['p','b','o'].forEach((s,i)=>{const [arr,m]=D[s].k,v=arr*1000*m*p/100;document.getElementById('v'+i).textContent='€'+(Math.round(v/100)*100).toLocaleString('ru-RU')+' (×'+(v/a).toFixed(1).replace('.',',')+')'})}
+amt.oninput=calc;calc();
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('inv').hidden=b.dataset.t!=='inv';document.getElementById('brk').hidden=b.dataset.t!=='brk'});
+</script>
