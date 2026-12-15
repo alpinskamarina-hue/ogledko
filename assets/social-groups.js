@@ -32,6 +32,18 @@ window.OGG = (() => {
       (g.city ? g.city === p.city || g.city === hub : g.area ? g.area === area || g.area === ALL : true))
       .sort((a, b) => rank(a) - rank(b) || (a.own - b.own) || (b.members || 0) - (a.members || 0));
   }
+  // Languages a group posts in, from its free-text "lang" field ("BG", "RU, EN"...).
+  const LANGS = ['bg', 'ru', 'en'];
+  const langs = (g) => { const v = String((g && g.lang) || '').toLowerCase(); return LANGS.filter((l) => v.includes(l)); };
+  const LNAME = { bg: 'български', ru: 'руски', en: 'английски' };
+  const langLabel = (g) => langs(g).map((l) => LNAME[l]).join(', ');
+  // Per-listing status in a group: posts[key] = posted_at (posted only), state[key] = {st, at} for opened/pending.
+  function postMaps(rows) {
+    const posts = {}, state = {};
+    for (const x of rows || []) { const k = x.property_id + '|' + x.group_id, st = x.status || 'posted'; if (st === 'posted') posts[k] = x.posted_at; else state[k] = { st, at: x.posted_at }; }
+    return { posts, state };
+  }
+  const ddmm = (at) => new Date(at).toLocaleDateString('bg-BG', { day: '2-digit', month: '2-digit' });
   // Photos for posting: prefetched as files so the share sheet opens right on tap
   // (the browser forgets the tap if we download first).
   const FILES = {};
@@ -63,5 +75,5 @@ window.OGG = (() => {
     const b = await z.generateAsync({ type: 'blob' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = (name || 'snimki') + '.zip'; document.body.append(a); a.click(); a.remove();
   }
-  return { ALL, areas, areaOf, hubOf, where, label, NET, detect, href, forProperty, files, mobile, canShareFiles, shareAll, saveAll, zipAll, copy };
+  return { ALL, areas, areaOf, hubOf, where, label, NET, detect, href, forProperty, langs, langLabel, postMaps, ddmm, files, mobile, canShareFiles, shareAll, saveAll, zipAll, copy };
 })();
