@@ -1,7 +1,7 @@
 // Огледко Owner · Нощувки (посуточно), блок 1: календар, цени, правила, брони, синхронизация с Booking/Airbnb (061_short_stay.sql).
 // Runs inside /owner/app/ and uses its globals: D, prof, user, sb, fn, T, esc, fmtEur, toast, ptitle, OWN_CITY, isRent, render, VIEW_AS.
 (function () {
-  const S = { set: {}, days: {}, bk: [], pid: null, ym: null, a: null, b: null, mode: 'price', open: null, err: null };
+  const S = { v: 'cal', f: 'next', mlang: null, set: {}, days: {}, bk: [], pid: null, ym: null, a: null, b: null, mode: 'price', open: null, err: null };
   const iso = d => d.toISOString().slice(0, 10);
   const add = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
   const today = () => { const d = new Date(); return iso(new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))); };
@@ -65,7 +65,10 @@
     if (!st) { m.innerHTML = `<div class="bar2"><h1 style="margin:0;flex:1">${T('Нощувки')}</h1>${pick}</div>` + intro(p); return }
     m.innerHTML = `<div class="bar2"><h1 style="margin:0;flex:1">${T('Нощувки')}</h1>${pick}</div>
      <div class="s" style="margin:-6px 0 14px">${esc(ptitle(p))}, ${esc(OWN_CITY(p.city))}${st.base_price ? ' · ' + T('от') + ' ' + esc(fmtEur(st.base_price)) + T('/нощ') : ''}${st.enabled ? '' : ' · <b>' + T('изключено') + '</b>'}</div>
-     <div class="stgrid"><div>${cal(p, st)}${panel(p, st)}</div><div>${upcoming(p, st)}${rules(p, st)}${sync(p, st)}</div></div>`;
+     <div class="seg stv">${[['cal', 'Календар'], ['bk', 'Брони'], ['money', 'Пари'], ['terms', 'Условия']].map(([k, l]) => `<button class="${S.v === k ? 'on' : ''}" data-stv="${k}">${T(l)}</button>`).join('')}</div>
+     ${S.v === 'bk' ? `<div class="stgrid"><div>${bkList(p, st)}</div><div>${S.open ? panel(p, st) : `<div class="card s">${T('Изберете бронь от списъка.')}</div>`}</div></div>`
+      : S.v === 'money' ? money(p, st) : S.v === 'terms' ? terms(p, st)
+      : `<div class="stgrid"><div>${cal(p, st)}${panel(p, st)}</div><div>${upcoming(p, st)}${rules(p, st)}${sync(p, st)}</div></div>`}`;
   }
   function intro(p) {
     return `<div class="card" style="max-width:680px"><h3 style="margin:0 0 6px">${T('Отдавайте посуточно през Огледко')}</h3>
@@ -94,17 +97,7 @@
      <div class="s" style="margin-top:6px">${T('Натиснете ден или два дни за период: цена, затваряне или ръчна бронь.')}</div></div>`;
   }
   function panel(p, st) {
-    if (S.open) {
-      const b = S.bk.find(x => x.id === S.open); if (!b) { S.open = null; return '' }
-      const n = nights(b.check_in, b.check_out), ext = b.source === 'booking' || b.source === 'airbnb';
-      return `<div class="card stpan"><div class="bar2" style="margin:0"><b style="flex:1;font-size:16px">${esc(b.guest_name || SRC[b.source])}</b><span class="tag ${ext ? 'l' : 'ok'}">${esc(T(SRC[b.source]))}</span></div>
-       <div class="s" style="margin:4px 0 10px">${esc(fmtD(b.check_in))} – ${esc(fmtD(b.check_out))} · ${n} ${T(n === 1 ? 'нощ' : 'нощи')}${b.guests ? ' · ' + b.guests + ' ' + T('гости') : ''}${b.total ? ' · ' + esc(fmtEur(b.total)) : ''}</div>
-       ${b.guest_phone ? `<div class="s">${T('Телефон')}: <a href="tel:${esc(b.guest_phone)}">${esc(b.guest_phone)}</a></div>` : ''}${b.note ? `<div class="s">${esc(b.note)}</div>` : ''}
-       ${ext ? `<div class="s" style="margin-top:8px">${T('Бронята идва от')} ${esc(SRC[b.source])}. ${T('Промени и отказ се правят там, тук се обновява сама.')}</div>` :
-        `<div class="seg" style="margin-top:10px">${['no', 'part', 'full'].map(k => `<button class="${b.paid === k ? 'on' : ''}" data-stpaid="${k}">${T(PAID[k])}</button>`).join('')}</div>
-         <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn s sm" data-stcancel>${T('Откажи бронята')}</button><button class="btn g sm" data-stclose>${T('Затвори')}</button></div>
-         <div class="s" style="margin-top:8px">${T('Онлайн плащане с карта')} <span class="tag w">${T('скоро')}</span></div>`}</div>`;
-    }
+    if (S.open) { const b = S.bk.find(x => x.id === S.open); if (!b) { S.open = null; return '' } return bookingCard(b, st) }
     if (!S.a) return '';
     const [a, b0] = S.b ? (S.a <= S.b ? [S.a, S.b] : [S.b, S.a]) : [S.a, S.a], b = add(b0, 1), n = nights(a, b);
     const busy = (() => { for (let d = a; d < b; d = add(d, 1)) if (bookingOn(p.id, d)) return true; return false })();
@@ -167,6 +160,132 @@
      <div class="stnote">${T('Брони през Огледко ви струват 3% вместо около 15%. Booking може да остане за нови гости, а на редовните гости давайте връзката на Огледко.')}</div></div>`;
   }
 
+  // ---------- block 2: payment ----------
+  const CANCEL = { flex: [1, 'Гъвкави'], moderate: [5, 'Умерени'], strict: [14, 'Строги'] };
+  const PMODE = { full: 'Цялата сума предварително', prepay: 'Капаро', arrival: 'При настаняване' };
+  const METH = { cash: 'В брой', bank: 'Банков превод', card: 'Карта', other: 'Друго' };
+  const own = b => b.source === 'ogledko' || b.source === 'manual';
+  const prepayOf = (st, b) => st.pay_mode === 'full' ? Number(b.total || 0) : st.pay_mode === 'arrival' ? 0 : Math.round(Number(b.total || 0) * (st.prepay_pct || 0) / 100);
+  const balanceDue = (st, b) => add(b.check_in, -(st.balance_days || 0));
+  const left = b => Math.max(0, Number(b.total || 0) - Number(b.paid_amount || 0));
+  function refundOf(st, b) { // what goes back to the guest if the owner cancels for the guest today
+    const paid = Number(b.paid_amount || 0), days = nights(today(), b.check_in), [free] = CANCEL[st.cancel_policy] || CANCEL.moderate;
+    if (days >= free) return paid;
+    if (st.cancel_policy === 'strict') return 0;
+    if (st.cancel_policy === 'flex') return Math.max(0, paid - Math.round(Number(b.total || 0) / Math.max(1, nights(b.check_in, b.check_out))));
+    return Math.max(0, paid - prepayOf(st, b));
+  }
+  function policyText(st, L) {
+    const [d] = CANCEL[st.cancel_policy] || CANCEL.moderate;
+    const t = {
+      bg: { flex: `Безплатен отказ до ${d} ден преди настаняване. По-късно се задържа цената на първата нощ.`, moderate: `Безплатен отказ до ${d} дни преди настаняване. По-късно капарото не се връща.`, strict: `Безплатен отказ до ${d} дни преди настаняване. По-късно платената сума не се връща.` },
+      ru: { flex: `Бесплатная отмена за ${d} день до заезда. Позже удерживается цена первой ночи.`, moderate: `Бесплатная отмена за ${d} дней до заезда. Позже предоплата не возвращается.`, strict: `Бесплатная отмена за ${d} дней до заезда. Позже оплаченная сумма не возвращается.` },
+      en: { flex: `Free cancellation up to ${d} day before arrival. Later, the first night is charged.`, moderate: `Free cancellation up to ${d} days before arrival. Later, the prepayment is not refunded.`, strict: `Free cancellation up to ${d} days before arrival. Later, the amount paid is not refunded.` } };
+    return t[L][st.cancel_policy] || t[L].moderate;
+  }
+  function guestMsg(st, b, L) {
+    const p = D.props.find(x => x.id === b.property_id) || {}, rest = left(b), pre = Math.max(0, prepayOf(st, b) - Number(b.paid_amount || 0));
+    const due = pre > 0 ? pre : rest, when = pre > 0 ? null : st.balance_days ? balanceDue(st, b) : 'arr';
+    const d = s => new Date(s + 'T00:00:00Z').toLocaleDateString(L === 'bg' ? 'bg-BG' : L === 'ru' ? 'ru-RU' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+    const how = st.pay_note ? '\n' + st.pay_note : st.payout_iban ? `\nIBAN: ${st.payout_iban}${st.payout_name ? ' (' + st.payout_name + ')' : ''}` : '';
+    const nm = b.guest_name ? ', ' + b.guest_name.split(' ')[0] : '', P = ptitle(p) + (p.city ? ', ' + OWN_CITY(p.city) : '');
+    if (L === 'ru') return `Здравствуйте${nm}! Ваша бронь: ${P}, ${d(b.check_in)} – ${d(b.check_out)}, сумма €${Math.round(b.total || 0)}.` + (due > 0 ? ` ${pre > 0 ? 'Предоплата' : 'Остаток'}: €${due}${when === 'arr' ? ', при заезде' : when ? ', до ' + d(when) : ''}.${how}` : ' Всё оплачено, спасибо!') + `\nЗаезд с ${st.checkin}, выезд до ${st.checkout}.`;
+    if (L === 'en') return `Hello${nm}! Your booking: ${P}, ${d(b.check_in)} – ${d(b.check_out)}, total €${Math.round(b.total || 0)}.` + (due > 0 ? ` ${pre > 0 ? 'Deposit' : 'Balance'}: €${due}${when === 'arr' ? ', on arrival' : when ? ', by ' + d(when) : ''}.${how}` : ' Everything is paid, thank you!') + `\nCheck-in from ${st.checkin}, check-out by ${st.checkout}.`;
+    return `Здравейте${nm}! Вашата резервация: ${P}, ${d(b.check_in)} – ${d(b.check_out)}, сума €${Math.round(b.total || 0)}.` + (due > 0 ? ` ${pre > 0 ? 'Капаро' : 'Остатък'}: €${due}${when === 'arr' ? ', при настаняване' : when ? ', до ' + d(when) : ''}.${how}` : ' Всичко е платено, благодарим!') + `\nНастаняване от ${st.checkin}, напускане до ${st.checkout}.`;
+  }
+  const phoneDigits = s => String(s || '').replace(/[^\d+]/g, '').replace(/^00/, '+').replace(/^0(?=8)/, '+359').replace(/^\+/, '');
+  function bookingCard(b, st) {
+    const n = nights(b.check_in, b.check_out), ext = !own(b), L = S.mlang || (OG_LANG === 'ru' ? 'ru' : OG_LANG === 'en' ? 'en' : 'bg');
+    const head = `<div class="bar2" style="margin:0"><b style="flex:1;font-size:16px">${esc(b.guest_name || SRC[b.source])}</b><span class="tag ${b.status === 'cancelled' ? 'k' : ext ? 'l' : 'ok'}">${esc(T(b.status === 'cancelled' ? 'Отказана' : SRC[b.source]))}</span></div>
+       <div class="s" style="margin:4px 0 10px">${esc(fmtD(b.check_in))} – ${esc(fmtD(b.check_out))} · ${n} ${T(n === 1 ? 'нощ' : 'нощи')}${b.guests ? ' · ' + b.guests + ' ' + T('гости') : ''}</div>
+       ${b.guest_phone ? `<div class="s">${T('Телефон')}: <a href="tel:${esc(b.guest_phone)}">${esc(b.guest_phone)}</a></div>` : ''}${b.note ? `<div class="s">${esc(b.note)}</div>` : ''}`;
+    if (ext) return `<div class="card stpan">${head}<div class="s" style="margin-top:8px">${T('Бронята идва от')} ${esc(SRC[b.source])}. ${T('Промени и отказ се правят там, тук се обновява сама.')} ${T('Гостът плаща там, парите идват от')} ${esc(SRC[b.source])}.</div><button class="btn g sm" style="margin-top:10px" data-stclose>${T('Затвори')}</button></div>`;
+    if (b.status === 'cancelled') return `<div class="card stpan">${head}<div class="s">${T('Отказана')}${b.cancelled_at ? ' ' + esc(new Date(b.cancelled_at).toLocaleDateString(OG_LOC)) : ''}${b.refund_eur != null ? ' · ' + T('върнато') + ' ' + esc(fmtEur(b.refund_eur)) : ''}</div><button class="btn g sm" style="margin-top:10px" data-stclose>${T('Затвори')}</button></div>`;
+    const tot = Number(b.total || 0), paid = Number(b.paid_amount || 0), pre = prepayOf(st, b), rest = left(b);
+    const due = paid < pre ? [pre - paid, T('Капаро'), T('сега')] : rest > 0 ? [rest, T('Остатък'), st.balance_days ? T('до') + ' ' + fmtD(balanceDue(st, b)) : T('при настаняване')] : null;
+    const pct = tot ? Math.min(100, Math.round(paid / tot * 100)) : 0;
+    const msg = guestMsg(st, b, L), ph = phoneDigits(b.guest_phone);
+    return `<div class="card stpan">${head}
+      <div class="stpay"><div class="kv2"><span>${T('Сума')}</span><b>${esc(fmtEur(tot))}</b><span>${T('Платено')}</span><b>${esc(fmtEur(paid))}</b><span>${T('Остава')}</span><b>${esc(fmtEur(rest))}</b></div>
+       <div class="stbar"><i style="width:${pct}%"></i></div>
+       ${due ? `<div class="s" style="margin-top:6px"><b>${due[1]}: ${esc(fmtEur(due[0]))}</b> · ${esc(due[2])}</div>` : `<div class="s" style="margin-top:6px;color:var(--ok);font-weight:800">${T('Всичко е платено')}</div>`}</div>
+      <div class="stf"><label>${T('Сума на бронята, €')}<input id="sp_tot" inputmode="decimal" value="${tot || ''}"></label><label>${T('Платено, €')}<input id="sp_paid" inputmode="decimal" value="${paid || ''}"></label>
+       <label>${T('Как плати')}<select id="sp_m"><option value="">—</option>${Object.entries(METH).map(([k, l]) => `<option value="${k}" ${b.pay_method === k ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select></label></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${pre > paid && pre < tot ? `<button class="btn s sm" data-stpq="${pre}">${T('Капаро')} ${esc(fmtEur(pre))}</button>` : ''}${rest > 0 ? `<button class="btn s sm" data-stpq="${tot}">${T('Цялата сума')}</button>` : ''}<button class="btn p sm" data-stpsave>${T('Запази плащането')}</button></div>
+      ${st.deposit_eur ? `<div class="stch"><b>${T('Депозит')} ${esc(fmtEur(st.deposit_eur))}</b><div class="seg" style="margin-top:6px">${[['none', 'Няма'], ['held', 'Взет'], ['returned', 'Върнат'], ['kept', 'Задържан']].map(([k, l]) => `<button class="${b.deposit_state === k ? 'on' : ''}" data-stdep="${k}">${T(l)}</button>`).join('')}</div></div>` : ''}
+      <div class="stch"><div class="hd2"><b style="flex:1">${T('Съобщение до госта')}</b><span class="seg sm">${['bg', 'ru', 'en'].map(k => `<button class="${L === k ? 'on' : ''}" data-stml="${k}">${k.toUpperCase()}</button>`).join('')}</span></div>
+       <textarea id="sp_msg" rows="7">${esc(msg)}</textarea>
+       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${ph ? `<a class="btn s sm" target="_blank" rel="noopener" href="https://wa.me/${esc(ph)}?text=${encodeURIComponent(msg)}" data-strem>WhatsApp</a><a class="btn s sm" href="viber://chat?number=%2B${esc(ph)}" data-strem>Viber</a>` : ''}<button class="btn s sm" data-stmcopy>${T('Копирай')}</button><button class="btn s sm" data-stprint>${T('Потвърждение PDF')}</button></div>
+       ${b.reminded_at ? `<div class="s" style="margin-top:6px">${T('Напомнено')}: ${esc(new Date(b.reminded_at).toLocaleString(OG_LOC, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}</div>` : ''}</div>
+      <div class="s" style="margin-top:10px">${T('Онлайн плащане с карта')} <span class="tag w">${T('скоро')}</span> · ${T('парите отиват направо по вашата сметка, Огледко задържа 3%')}</div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn s sm" data-stcancel>${T('Откажи бронята')}</button><button class="btn g sm" data-stclose>${T('Затвори')}</button></div></div>`;
+  }
+  function bkList(p, st) {
+    const t = today(), all = S.bk.filter(x => x.property_id === p.id);
+    const F = { next: x => x.status === 'confirmed' && x.check_in > t, now: x => x.status === 'confirmed' && x.check_in <= t && x.check_out >= t, past: x => x.status === 'confirmed' && x.check_out < t, unpaid: x => x.status === 'confirmed' && own(x) && left(x) > 0 && x.check_out >= t, cancel: x => x.status === 'cancelled' };
+    const L = all.filter(F[S.f] || F.next).sort((a, b) => S.f === 'past' || S.f === 'cancel' ? (a.check_in < b.check_in ? 1 : -1) : (a.check_in < b.check_in ? -1 : 1));
+    const cnt = k => all.filter(F[k]).length;
+    const row = b => { const r = own(b) ? left(b) : 0;
+      return `<button class="strow ${S.open === b.id ? 'on' : ''}" data-stbk="${b.id}"><span class="sav s-${b.source}">${esc((b.guest_name || SRC[b.source]).slice(0, 1).toUpperCase())}</span><span style="flex:1;min-width:0"><b>${esc(b.guest_name || SRC[b.source])} · ${esc(fmtD(b.check_in))}–${esc(fmtD(b.check_out))}</b><small>${nights(b.check_in, b.check_out)} ${T('нощи')}${b.total ? ' · ' + esc(fmtEur(b.total)) : ''} · ${esc(T(SRC[b.source]))}${r > 0 ? ' · ' + T('остава') + ' ' + esc(fmtEur(r)) : ''}</small></span><span class="tag ${b.status === 'cancelled' ? 'k' : b.paid === 'full' ? 'ok' : b.paid === 'ext' ? 'l' : 'w'}">${esc(T(b.status === 'cancelled' ? 'Отказана' : b.paid === 'ext' ? SRC[b.source] : PAID[b.paid]))}</span></button>` };
+    return `<div class="card"><div class="stchips">${[['next', 'Предстоящи'], ['now', 'Сега'], ['unpaid', 'Неплатени'], ['past', 'Минали'], ['cancel', 'Отказани']].map(([k, l]) => `<button class="${S.f === k ? 'on' : ''}" data-stf="${k}">${T(l)} <em>${cnt(k)}</em></button>`).join('')}</div>
+     ${L.length ? L.map(row).join('') : `<div class="s" style="margin-top:10px">${T('Няма брони тук.')}</div>`}
+     <div class="s" style="margin-top:10px">${T('Нова бронь: в „Календар“ натиснете деня на настаняване и деня на напускане.')}</div></div>`;
+  }
+  function money(p, st) {
+    const ym = S.ym || today().slice(0, 7), [y, mo] = ym.split('-').map(Number), M = MON();
+    const inM = b => b.status === 'confirmed' && b.check_in.slice(0, 7) === ym;
+    const L = S.bk.filter(x => x.property_id === p.id && inM(x)), O = L.filter(own), X = L.filter(b => !own(b));
+    const sum = (a, f) => a.reduce((s, b) => s + Number(f(b) || 0), 0);
+    const tot = sum(O, b => b.total), paid = sum(O, b => b.paid_amount), wait = tot - paid, og = sum(L.filter(b => b.source === 'ogledko'), b => b.total);
+    const ex = Math.round(tot * 0.15), ours = Math.round(tot * 0.03);
+    const pending = S.bk.filter(b => b.property_id === p.id && b.status === 'confirmed' && own(b) && left(b) > 0 && b.check_out >= today()).sort((a, b) => a.check_in < b.check_in ? -1 : 1).slice(0, 6);
+    return `<div class="stgrid"><div>
+      <div class="card"><div class="stmh" style="margin-top:0"><button class="btn g sm" data-stm="-1" aria-label="‹">‹</button><b>${esc(M[mo - 1])} ${y}</b><button class="btn g sm" data-stm="1" aria-label="›">›</button></div>
+       <div class="stbig"><span class="s">${T('Получено')}</span><b>${esc(fmtEur(Math.round(paid)))}</b></div>
+       <div class="kv2"><span>${T('Брони през Огледко и ръчни')}</span><b>${esc(fmtEur(Math.round(tot)))}</b><span>${T('Очаква се още')}</span><b>${esc(fmtEur(Math.round(wait)))}</b><span>${T('Брони от Booking и Airbnb')}</span><b>${X.length}</b><span>${T('Комисиона Огледко 3%')} <span class="tag w">${T('скоро')}</span></span><b>${og ? esc(fmtEur(Math.round(og * 0.03))) : '€0'}</b></div>
+       <div class="s" style="margin-top:8px">${T('Комисионата се удържа само при онлайн плащане през Огледко. Докато то не е включено, не плащате нищо.')}</div></div>
+      <div class="card"><b>${T('Колко спестявате')}</b><div class="stcmp" style="max-width:none"><div class="us"><span class="s">Огледко 3%</span><b>${esc(fmtEur(ours))}</b>${T('от')} ${esc(fmtEur(Math.round(tot)))}</div><div><span class="s">Booking / Airbnb ~15%</span><b>${esc(fmtEur(ex))}</b>${T('от')} ${esc(fmtEur(Math.round(tot)))}</div></div>
+       <div class="s">${T('Разлика за месеца')}: <b style="color:var(--ok)">${esc(fmtEur(ex - ours))}</b></div></div>
+     </div><div>
+      <div class="card"><b>${T('Чакат плащане')}</b>${pending.length ? pending.map(b => `<button class="strow" data-stbk2="${b.id}"><span class="sav s-${b.source}">${esc((b.guest_name || '?').slice(0, 1).toUpperCase())}</span><span style="flex:1;min-width:0"><b>${esc(b.guest_name || SRC[b.source])} · ${esc(fmtD(b.check_in))}</b><small>${T('остава')} ${esc(fmtEur(left(b)))} ${T('от')} ${esc(fmtEur(b.total))}</small></span><span class="tag w">${esc(T(PAID[b.paid]))}</span></button>`).join('') : `<div class="s" style="margin-top:6px">${T('Всичко е платено.')}</div>`}</div>
+      <div class="card"><div class="hd2" style="display:flex;gap:8px;align-items:center"><b style="flex:1">${T('Онлайн плащане с карта')}</b><span class="tag w">${T('скоро')}</span></div>
+       <div class="s" style="margin-top:6px">${T('Гостът плаща с карта на страницата за бронь. Парите отиват направо по вашата сметка, Огледко задържа 3% автоматично и не държи вашите пари.')}</div>
+       <div class="stf"><label>${T('Титуляр на сметката')}<input id="sp_pn" maxlength="80" value="${esc(st.payout_name || '')}"></label><label style="grid-column:1/-1">IBAN<input id="sp_iban" maxlength="34" placeholder="BG80 BNBG 9661 1020 3456 78" value="${esc(st.payout_iban || '')}"></label></div>
+       <button class="btn p sm" style="margin-top:10px" data-stiban>${T('Запази сметката')}</button>
+       <div class="s" style="margin-top:6px">${T('Докато онлайн плащането не е включено, IBAN се показва на госта в съобщението за плащане.')}</div></div>
+     </div></div>`;
+  }
+  function terms(p, st) {
+    const seg = (id, cur, opts) => `<div class="seg" id="${id}">${opts.map(([k, l]) => `<button class="${cur === k ? 'on' : ''}" data-v="${k}">${T(l)}</button>`).join('')}</div>`;
+    return `<div class="stgrid"><div>
+      <div class="card"><b>${T('Плащане')}</b><div class="s" style="margin:4px 0 8px">${T('Условията влизат в съобщението и в потвърждението до госта.')}</div>
+       ${seg('tm_mode', st.pay_mode, Object.entries(PMODE))}
+       <div class="stf"><label>${T('Капаро, %')}<input id="tm_pct" inputmode="numeric" value="${st.prepay_pct}"></label><label>${T('Остатъкът — дни преди настаняване')}<input id="tm_bd" inputmode="numeric" value="${st.balance_days || 0}"></label></div>
+       <div class="s">${T('0 дни = остатъкът се плаща при настаняване.')}</div></div>
+      <div class="card"><b>${T('Депозит за щети')}</b><div class="s" style="margin:4px 0 8px">${T('Връща се след напускане, ако всичко е наред. Празно = без депозит.')}</div>
+       <div class="stf"><label>${T('Депозит, €')}<input id="tm_dep" inputmode="decimal" value="${st.deposit_eur ?? ''}" placeholder="100"></label></div></div>
+     </div><div>
+      <div class="card"><b>${T('Отказ')}</b>${seg('tm_cp', st.cancel_policy, [['flex', 'Гъвкави'], ['moderate', 'Умерени'], ['strict', 'Строги']])}
+       <div class="s" style="margin-top:8px" id="tm_cpt">${esc(policyText(st, OG_LANG === 'ru' ? 'ru' : OG_LANG === 'en' ? 'en' : 'bg'))}</div></div>
+      <div class="card"><b>${T('Как да платят гостите сега')}</b><div class="s" style="margin:4px 0 8px">${T('Например: банков превод, Revolut, в брой при настаняване. Влиза в съобщението до госта.')}</div>
+       <textarea id="tm_note" rows="3" maxlength="400">${esc(st.pay_note || '')}</textarea></div>
+      <button class="btn p" data-stterms>${T('Запази условията')}</button>
+     </div></div>`;
+  }
+  function printConfirm(b, st, L) {
+    const p = D.props.find(x => x.id === b.property_id) || {}, d = s => new Date(s + 'T00:00:00Z').toLocaleDateString(L === 'bg' ? 'bg-BG' : L === 'ru' ? 'ru-RU' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const W = { bg: ['Потвърждение на резервация', 'Обект', 'Гост', 'Настаняване', 'Напускане', 'Нощи', 'Гости', 'Сума', 'Платено', 'Остава', 'Условия за отказ', 'Домакин', 'Как да платите', 'Депозит'], ru: ['Подтверждение брони', 'Объект', 'Гость', 'Заезд', 'Выезд', 'Ночей', 'Гостей', 'Сумма', 'Оплачено', 'Остаток', 'Условия отмены', 'Хозяин', 'Как оплатить', 'Залог'], en: ['Booking confirmation', 'Property', 'Guest', 'Check-in', 'Check-out', 'Nights', 'Guests', 'Total', 'Paid', 'Balance', 'Cancellation', 'Host', 'How to pay', 'Security deposit'] }[L];
+    const r = (k, v) => v == null || v === '' ? '' : `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`;
+    const how = st.pay_note || (st.payout_iban ? 'IBAN ' + st.payout_iban + (st.payout_name ? ', ' + st.payout_name : '') : '');
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(W[0])}</title><style>body{font:15px/1.5 Arial,sans-serif;color:#1d1a16;max-width:640px;margin:32px auto;padding:0 20px}h1{font-size:22px;margin:0 0 4px}.n{color:#c8102e;font-weight:700;letter-spacing:.04em}table{width:100%;border-collapse:collapse;margin:18px 0}th{text-align:left;color:#6b6258;font-weight:600;width:42%;padding:7px 0;border-bottom:1px solid #eee;vertical-align:top}td{padding:7px 0;border-bottom:1px solid #eee;font-weight:600}.f{font-size:12px;color:#8a8178;margin-top:24px}</style></head><body>
+     <div class="n">${L === 'en' ? 'OGLEDKO' : 'ОГЛЕДКО'}</div><h1>${esc(W[0])}</h1><div>№ ${esc(String(b.id).slice(0, 8).toUpperCase())} · ${esc(new Date().toLocaleDateString(L === 'bg' ? 'bg-BG' : L === 'ru' ? 'ru-RU' : 'en-GB'))}</div>
+     <table>${r(W[1], ptitle(p) + (p.city ? ', ' + OWN_CITY(p.city) : ''))}${r(W[2], b.guest_name)}${r(W[3], d(b.check_in) + ', ' + st.checkin)}${r(W[4], d(b.check_out) + ', ' + st.checkout)}${r(W[5], nights(b.check_in, b.check_out))}${r(W[6], b.guests)}
+      ${r(W[7], '€' + Math.round(b.total || 0))}${r(W[8], '€' + Math.round(b.paid_amount || 0))}${r(W[9], '€' + left(b))}${st.deposit_eur ? r(W[13], '€' + Math.round(st.deposit_eur)) : ''}${left(b) > 0 ? r(W[12], how) : ''}${r(W[10], policyText(st, L))}${r(W[11], prof.full_name + (prof.phone ? ', ' + prof.phone : ''))}</table>
+     <div class="f">ogledko.app</div><script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`;
+    const w = open('', '_blank'); if (!w) { toast(T('Разрешете изскачащите прозорци')); return } w.document.write(html); w.document.close();
+  }
+
+  async function markReminded() { if (RO()) return; const b = S.bk.find(x => x.id === S.open); if (!b) return; const r = await sb.from('stay_bookings').update({ reminded_at: new Date().toISOString() }).eq('id', b.id).select().single(); if (!r.error && r.data) Object.assign(b, r.data) }
   // ---------- actions ----------
   async function q(x) { const r = await x; if (r.error) { toast(r.error.message.includes('stay_overlap') ? T('В този период вече има бронь.') : T('Грешка') + ': ' + r.error.message); return null } return r.data ?? true }
   const rerender = () => render();
@@ -189,9 +308,18 @@
   document.addEventListener('change', e => { if (e.target.matches && e.target.matches('[data-stpick]')) { S.pid = e.target.value; S.a = S.b = S.open = null; rerender() } });
   document.addEventListener('click', async e => {
     if (typeof tab === 'undefined' || tab !== 'stay' || !e.target.closest) return;
-    const t = e.target.closest('[data-stday],[data-stm],[data-stmode],[data-stclear],[data-stclose],[data-stbk],[data-stsetp],[data-stresetp],[data-stclosed],[data-stbook],[data-stpaid],[data-stcancel],[data-ston],[data-stsave],[data-sten],[data-stzadd],[data-stzdel],[data-stsw],[data-stsync],[data-stcopy],#st_gpaid button');
+    const t = e.target.closest('[data-stday],[data-stm],[data-stmode],[data-stclear],[data-stclose],[data-stbk],[data-stsetp],[data-stresetp],[data-stclosed],[data-stbook],[data-stpaid],[data-stcancel],[data-ston],[data-stsave],[data-sten],[data-stzadd],[data-stzdel],[data-stsw],[data-stsync],[data-stcopy],#st_gpaid button,[data-stv],[data-stf],[data-stbk2],[data-stpq],[data-stpsave],[data-stdep],[data-stml],[data-strem],[data-stmcopy],[data-stprint],[data-stiban],[data-stterms],#tm_mode button,#tm_cp button');
     if (!t) return;
     const st = S.set[S.pid];
+    if (t.closest('#tm_mode,#tm_cp')) { t.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === t)); if (t.closest('#tm_cp')) document.getElementById('tm_cpt').textContent = policyText({ ...st, cancel_policy: t.dataset.v }, OG_LANG === 'ru' ? 'ru' : OG_LANG === 'en' ? 'en' : 'bg'); return }
+    if (t.dataset.stv) { S.v = t.dataset.stv; S.a = S.b = null; if (S.v !== 'bk' && S.v !== 'cal') S.open = null; rerender(); return }
+    if (t.dataset.stf) { S.f = t.dataset.stf; rerender(); return }
+    if (t.dataset.stbk2) { S.v = 'bk'; S.f = 'unpaid'; S.open = t.dataset.stbk2; rerender(); scrollTo(0, 0); return }
+    if (t.dataset.stpq) { document.getElementById('sp_paid').value = t.dataset.stpq; return }
+    if (t.dataset.stml) { S.mlang = t.dataset.stml; rerender(); return }
+    if (t.hasAttribute('data-stmcopy')) { const v = document.getElementById('sp_msg').value; try { await navigator.clipboard.writeText(v); toast(T('Копирано')) } catch (_) { document.getElementById('sp_msg').select() } markReminded(); return }
+    if (t.hasAttribute('data-stprint')) { const b = S.bk.find(x => x.id === S.open); printConfirm(b, st, S.mlang || (OG_LANG === 'ru' ? 'ru' : OG_LANG === 'en' ? 'en' : 'bg')); return }
+    if (t.hasAttribute('data-strem')) { markReminded(); return }
     if (t.closest('#st_gpaid')) { t.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === t)); return }
     if (t.dataset.stm) { const [y, m] = S.ym.split('-').map(Number), d = new Date(Date.UTC(y, m - 1 + Number(t.dataset.stm), 1)); S.ym = iso(d).slice(0, 7); rerender(); return }
     if (t.dataset.stday) {
@@ -217,12 +345,19 @@
     if (t.dataset.stclosed != null && t.hasAttribute('data-stclosed')) { await setDays({ closed: t.dataset.stclosed === '1' }); return }
     if (t.hasAttribute('data-stbook')) {
       const [a, b0] = S.b ? (S.a <= S.b ? [S.a, S.b] : [S.b, S.a]) : [S.a, S.a], out = S.b ? b0 : add(a, 1);
-      const paid = (document.querySelector('#st_gpaid .on') || {}).dataset?.v || 'no';
-      const r = await q(sb.from('stay_bookings').insert({ property_id: S.pid, owner_id: user.id, source: 'manual', check_in: a, check_out: out, guest_name: document.getElementById('st_gn').value.trim() || null, guest_phone: document.getElementById('st_gp').value.trim() || null, guests: num(document.getElementById('st_gc').value), total: num(document.getElementById('st_gt').value), paid }).select().single());
+      const pv = (document.querySelector('#st_gpaid .on') || {}).dataset?.v || 'no', tt = num(document.getElementById('st_gt').value), paid_amount = pv === 'full' ? (tt || 0) : pv === 'part' ? prepayOf(st, { total: tt }) : 0;
+      const r = await q(sb.from('stay_bookings').insert({ property_id: S.pid, owner_id: user.id, source: 'manual', check_in: a, check_out: out, guest_name: document.getElementById('st_gn').value.trim() || null, guest_phone: document.getElementById('st_gp').value.trim() || null, guests: num(document.getElementById('st_gc').value), total: tt, paid_amount }).select().single());
       if (r) { S.bk.push(r); S.bk.sort((x, y) => x.check_in < y.check_in ? -1 : 1); S.a = S.b = null; S.open = r.id; toast(T('Бронята е запазена')); rerender() } return
     }
     if (t.dataset.stpaid) { const b = S.bk.find(x => x.id === S.open); const r = await q(sb.from('stay_bookings').update({ paid: t.dataset.stpaid }).eq('id', b.id).select().single()); if (r) { Object.assign(b, r); rerender() } return }
-    if (t.hasAttribute('data-stcancel')) { if (!confirm(T('Да откажем ли бронята? Дните ще станат свободни.'))) return; const b = S.bk.find(x => x.id === S.open); const r = await q(sb.from('stay_bookings').update({ status: 'cancelled' }).eq('id', b.id).select().single()); if (r) { Object.assign(b, r); S.open = null; rerender() } return }
+    if (t.hasAttribute('data-stpsave')) { const b = S.bk.find(x => x.id === S.open); const r = await q(sb.from('stay_bookings').update({ total: num(document.getElementById('sp_tot').value), paid_amount: num(document.getElementById('sp_paid').value) || 0, pay_method: document.getElementById('sp_m').value || null }).eq('id', b.id).select().single()); if (r) { Object.assign(b, r); toast(T('Запазено')); rerender() } return }
+    if (t.dataset.stdep) { const b = S.bk.find(x => x.id === S.open); const r = await q(sb.from('stay_bookings').update({ deposit_state: t.dataset.stdep }).eq('id', b.id).select().single()); if (r) { Object.assign(b, r); rerender() } return }
+    if (t.hasAttribute('data-stcancel')) { const b = S.bk.find(x => x.id === S.open), rf = refundOf(st, b);
+      if (!confirm(T('Да откажем ли бронята? Дните ще станат свободни.') + (Number(b.paid_amount) > 0 ? '\n' + T('По условията за отказ на госта се връщат') + ' ' + fmtEur(rf) + '.' : ''))) return;
+      const r = await q(sb.from('stay_bookings').update({ status: 'cancelled', refund_eur: Number(b.paid_amount) > 0 ? rf : null }).eq('id', b.id).select().single()); if (r) { Object.assign(b, r); S.open = null; rerender() } return }
+    if (t.hasAttribute('data-stiban')) { const v = document.getElementById('sp_iban').value.replace(/\s/g, '').toUpperCase(); if (v && !/^[A-Z]{2}[0-9]{2}[A-Z0-9]{8,30}$/.test(v)) { toast(T('Проверете IBAN')); return } if (await saveSet({ payout_iban: v || null, payout_name: document.getElementById('sp_pn').value.trim() || null })) { toast(T('Запазено')); rerender() } return }
+    if (t.hasAttribute('data-stterms')) { const g = id => (document.querySelector('#' + id + ' .on') || {}).dataset?.v;
+      if (await saveSet({ pay_mode: g('tm_mode') || 'prepay', prepay_pct: Math.max(0, Math.min(100, num(document.getElementById('tm_pct').value) ?? 30)), balance_days: Math.max(0, Math.min(60, num(document.getElementById('tm_bd').value) || 0)), deposit_eur: num(document.getElementById('tm_dep').value), cancel_policy: g('tm_cp') || 'moderate', pay_note: document.getElementById('tm_note').value.trim() || null })) { toast(T('Запазено')); rerender() } return }
     if (t.hasAttribute('data-stsave')) { if (await saveSet(readRules(st))) { toast(T('Запазено')); rerender() } return }
     if (t.dataset.sten != null && t.hasAttribute('data-sten')) { if (await saveSet({ enabled: t.dataset.sten === '1' })) rerender(); return }
     if (t.dataset.stsw) { const k = t.dataset.stsw, col = k === 'rada' ? 'rada_guests' : 'sync_' + k; if (await saveSet({ [col]: !st[col] })) rerender(); return }
