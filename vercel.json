@@ -786,6 +786,10 @@
   ],
   "rewrites": [
     {
+      "source": "/ical/:t.ics",
+      "destination": "https://grjsklkpunjvkdkelkpl.supabase.co/functions/v1/telegram?ical=:t"
+    },
+    {
       "source": "/imot/:city/:k",
       "destination": "/api/p?k=:k&city=:city"
     },

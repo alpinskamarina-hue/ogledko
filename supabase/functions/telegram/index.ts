@@ -1071,6 +1071,11 @@ async function brokerSend(req: Request) {
   if (b.action === "photo_check") return json(await photoCheck(u.user.id, b));
   if (b.action === "photo_enhance") return json(await photoEnhance(u.user.id, b));
   if (b.action === "photo_quota") return json(await photoQuota(u.user.id, b));
+  if (b.action === "stay_sync") { // owner: pull Booking/Airbnb calendars now
+    const st: any = (await db.from("stay_settings").select("*").eq("property_id", String(b.property_id ?? "")).maybeSingle()).data;
+    if (!st || st.owner_id !== u.user.id) return json({ error: "not found" }, 404);
+    return json(await staySyncOne(st));
+  }
   if (b.action === "owner_call") return json(await ownerCall(u.user.id, String(b.property_id ?? "")));
   if (b.action === "offer_notify") { // after broker_offer / owner_answer_offer: tell the other side in Telegram
     const x: any = (await db.from("broker_offers").select("*").eq("id", String(b.offer_id ?? "")).maybeSingle()).data;
@@ -2159,6 +2164,82 @@ async function pubPost(req: Request) {
   return json({ error: "act" }, 400);
 }
 
+// ---- Nightly rental (061_short_stay.sql): iCal export for Booking/Airbnb and import of their calendars.
+// GET ?ical=<stay_settings.ical_token> gives our busy days (own bookings + closed days) as text/calendar.
+// action stay_sync (owner) and the 5-minute cron pull the Booking/Airbnb links the owner pasted, when the switch is on.
+const icsEsc = (s: string) => String(s ?? "").replace(/[\;,]/g, (c) => "\\" + c).replace(/\r?\n/g, "\\n");
+const icsDay = (d: string) => d.replace(/-/g, "").slice(0, 8);
+function dayAdd(d: string, n: number) { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+async function stayIcal(token: string) {
+  if (!/^[0-9a-f]{20,64}$/.test(token)) return new Response("not found", { status: 404, headers: CORS });
+  const st: any = (await db.from("stay_settings").select("property_id,enabled").eq("ical_token", token).maybeSingle()).data;
+  if (!st || !st.enabled) return new Response("not found", { status: 404, headers: CORS });
+  const from = dayAdd(new Date().toISOString().slice(0, 10), -30);
+  const [bk, dd] = await Promise.all([
+    db.from("stay_bookings").select("id,check_in,check_out,source").eq("property_id", st.property_id).eq("status", "confirmed").in("source", ["ogledko", "manual"]).gte("check_out", from).limit(1000),
+    db.from("stay_days").select("day").eq("property_id", st.property_id).eq("closed", true).gte("day", from).order("day").limit(1000)]);
+  const now = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const ev: string[] = [];
+  for (const b of (bk.data ?? []) as any[]) ev.push(`BEGIN:VEVENT\r\nUID:${b.id}@ogledko.app\r\nDTSTAMP:${now}\r\nDTSTART;VALUE=DATE:${icsDay(b.check_in)}\r\nDTEND;VALUE=DATE:${icsDay(b.check_out)}\r\nSUMMARY:${icsEsc("Ogledko - reserved")}\r\nEND:VEVENT`);
+  // closed days: join neighbours into one event
+  let a: string | null = null, prev: string | null = null;
+  const flush = () => { if (a && prev) ev.push(`BEGIN:VEVENT\r\nUID:closed-${a}-${st.property_id}@ogledko.app\r\nDTSTAMP:${now}\r\nDTSTART;VALUE=DATE:${icsDay(a)}\r\nDTEND;VALUE=DATE:${icsDay(dayAdd(prev, 1))}\r\nSUMMARY:${icsEsc("Not available")}\r\nEND:VEVENT`); };
+  for (const d of (dd.data ?? []) as any[]) { if (prev && dayAdd(prev, 1) === d.day) { prev = d.day; continue; } flush(); a = prev = d.day; }
+  flush();
+  const body = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Ogledko//Owner//BG\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\n${ev.join("\r\n")}${ev.length ? "\r\n" : ""}END:VCALENDAR\r\n`;
+  return new Response(body, { headers: { ...CORS, "content-type": "text/calendar; charset=utf-8", "cache-control": "no-store" } });
+}
+function icsParse(txt: string) {
+  const lines = txt.replace(/\r?\n[ \t]/g, "").split(/\r?\n/);
+  const out: { uid: string; start: string; end: string; summary: string }[] = [];
+  let cur: any = null;
+  const d = (v: string) => { const m = v.match(/(\d{4})(\d{2})(\d{2})/); return m ? `${m[1]}-${m[2]}-${m[3]}` : ""; };
+  for (const l of lines) {
+    if (l === "BEGIN:VEVENT") cur = {};
+    else if (l === "END:VEVENT") { if (cur?.start) { if (!cur.end || cur.end <= cur.start) cur.end = dayAdd(cur.start, 1); out.push({ uid: cur.uid || cur.start, start: cur.start, end: cur.end, summary: cur.summary || "" }); } cur = null; }
+    else if (cur) {
+      const i = l.indexOf(":"); if (i < 0) continue;
+      const k = l.slice(0, i).split(";")[0].toUpperCase(), v = l.slice(i + 1);
+      if (k === "UID") cur.uid = v.slice(0, 200); else if (k === "DTSTART") cur.start = d(v); else if (k === "DTEND") cur.end = d(v); else if (k === "SUMMARY") cur.summary = v.slice(0, 200);
+    }
+  }
+  return out;
+}
+async function staySyncOne(st: any) {
+  const today = new Date().toISOString().slice(0, 10);
+  const errs: string[] = []; let n = 0;
+  for (const [src, on, link] of [["booking", st.sync_booking, st.ical_booking], ["airbnb", st.sync_airbnb, st.ical_airbnb]] as [string, boolean, string | null][]) {
+    if (!on || !link) continue;
+    try {
+      const u = new URL(link);
+      if (u.protocol !== "https:" || !/(^|\.)(booking\.com|airbnb\.[a-z.]+)$/.test(u.hostname)) throw new Error("link");
+      const r = await fetch(u.toString(), { headers: { "user-agent": "Ogledko-iCal/1.0" }, signal: AbortSignal.timeout(12000) });
+      if (!r.ok) throw new Error("http " + r.status);
+      const txt = (await r.text()).slice(0, 1_000_000);
+      if (!txt.includes("BEGIN:VCALENDAR")) throw new Error("not ical");
+      const evs = icsParse(txt).filter((e) => e.end >= today && !/ogledko\.app$/.test(e.uid)); // skip our own events coming back
+      const seen = new Set<string>();
+      for (const e of evs.slice(0, 500)) {
+        seen.add(e.uid);
+        await db.from("stay_bookings").upsert({ property_id: st.property_id, owner_id: st.owner_id, source: src, status: "confirmed", check_in: e.start, check_out: e.end, ext_uid: e.uid, paid: "ext", note: e.summary || null }, { onConflict: "property_id,source,ext_uid" });
+        n++;
+      }
+      // events that disappeared from the feed = cancelled there
+      const old = (await db.from("stay_bookings").select("id,ext_uid").eq("property_id", st.property_id).eq("source", src).eq("status", "confirmed").gte("check_out", today)).data ?? [];
+      const gone = (old as any[]).filter((x) => !seen.has(x.ext_uid)).map((x) => x.id);
+      if (gone.length) await db.from("stay_bookings").update({ status: "cancelled" }).in("id", gone);
+    } catch (e) { errs.push(src + ": " + String((e as Error).message || e).slice(0, 80)); }
+  }
+  await db.from("stay_settings").update({ synced_at: new Date().toISOString(), sync_error: errs.join("; ") || null }).eq("property_id", st.property_id);
+  return { imported: n, error: errs.join("; ") || null };
+}
+async function staySyncDue() {
+  const t = new Date(Date.now() - 30 * 60e3).toISOString();
+  const { data } = await db.from("stay_settings").select("*").eq("enabled", true).or("sync_booking.eq.true,sync_airbnb.eq.true").or(`synced_at.is.null,synced_at.lt.${t}`).limit(20);
+  let n = 0; for (const st of (data ?? []) as any[]) { await staySyncOne(st).catch(() => null); n++; }
+  return n;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const url = new URL(req.url);
@@ -2173,11 +2254,12 @@ Deno.serve(async (req) => {
   if (req.method === "GET" && url.searchParams.has("portal")) { try { return await portalList(url.searchParams.has("n")); } catch (e) { console.error("portal", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("p")) { try { return await pubGet(url.searchParams.get("p") ?? ""); } catch (e) { console.error("pub", e); return json({ error: "server" }, 500); } }
   if (req.method === "POST" && url.searchParams.has("pub")) { try { return await pubPost(req); } catch (e) { console.error("pub", e); return json({ error: "server" }, 500); } }
+  if (req.method === "GET" && url.searchParams.has("ical")) { try { return await stayIcal(url.searchParams.get("ical") ?? ""); } catch (e) { console.error("ical", e); return new Response("error", { status: 500, headers: CORS }); } }
   if (req.method === "GET" && url.searchParams.get("feed") === "alo") return await aloFeed(url.searchParams.get("k") ?? "");
   if (url.searchParams.has("remind")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
     if (!ok) return json({ error: "forbidden" }, 403);
-    return json({ sent: await remind(), queued: await flushQueue().catch(() => 0), outbox: await flushOutbox().catch((e) => { console.error("outbox", e); return 0; }), purged: await purgeDeleted().catch((e) => { console.error("purge", e); return 0; }), subs: await portalSubsSend().catch((e) => { console.error("subs", e); return 0; }) });
+    return json({ sent: await remind(), queued: await flushQueue().catch(() => 0), outbox: await flushOutbox().catch((e) => { console.error("outbox", e); return 0; }), purged: await purgeDeleted().catch((e) => { console.error("purge", e); return 0; }), subs: await portalSubsSend().catch((e) => { console.error("subs", e); return 0; }), stay: await staySyncDue().catch((e) => { console.error("stay", e); return 0; }) });
   }
   if (url.searchParams.has("groups")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
