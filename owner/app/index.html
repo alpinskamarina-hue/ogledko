@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
-<link rel="stylesheet" href="/assets/owner.css?v=5">
+<link rel="stylesheet" href="/assets/owner.css?v=6">
 <meta name="theme-color" content="#c8102e">
 <link rel="manifest" href="/owner/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-icons.js?v=1"></script>
-<script src="/assets/i18n.js?v=63"></script>
+<script src="/assets/i18n.js?v=64"></script>
 <script src="/assets/i18n-owner.js?v=8"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
 <script src="/assets/social-groups.js?v=3"></script>
@@ -153,22 +153,32 @@ function cardHome(p){const q=quality(p),v=D.views[p.id]||[],ppl=new Set(v.map(x=
  const st=p.mod_hidden_at?'<span class="tag k">Свалена от администратора</span>':!p.published_at?'<span class="tag w">Чернова</span>':p.status==='Активен'?'<span class="tag ok">Публикувана</span>':`<span class="tag k">${esc(p.status)}</span>`;
  const ring=`<div class="ring" style="background:conic-gradient(var(--brand) 0 ${q.pct}%,var(--line) ${q.pct}%)"><b>${q.pct}%</b></div>`;
  const todo=q.items.map(([ok,_,t,step])=>ok?`<button class="d" disabled><i></i><span>${esc(t)}</span></button>`:`<button data-wstep="${step}" data-wid="${p.id}"><i></i><span>${esc(t)}</span><b class="s">→</b></button>`).join('');
- const leads=D.convs.slice(0,3);
- return `<div class="card" style="margin-bottom:18px"><div class="obj"><div class="im" style="${cov?`background-image:url('${esc(purl(cov))}')`:''}"></div><div>
+ const leads=D.convs.slice(0,3),on=p.published_at&&p.status==='Активен',pt=on&&OPT[p.id]==='promo'?'promo':'obj';
+ const gs=OGG.forProperty(D.groups,p),gD=gs.filter(g=>D.posts[p.id+'|'+g.id]).length,alo=!!p.alo_consent_at,nOn=[p.on_portal,alo,gD>0].filter(Boolean).length;
+ const head=`<div class="obj"><div class="im" style="${cov?`background-image:url('${esc(purl(cov))}')`:''}"></div><div>
   <div style="display:flex;gap:6px;flex-wrap:wrap">${st}<span class="tag l">${isRent(p)?'Наем':'Продажба'}</span>${p.with_broker?'<span class="tag k">С брокер</span>':''}</div>
   <h3>${esc(ptitle(p))}, ${esc(OWN_CITY(p.city))}</h3>${p.mod_hidden_at?`<div class="s" style="color:var(--danger);font-weight:700;margin:2px 0 6px">${T('Администраторът свали обявата:')} ${esc(p.mod_reason||'')}</div>`:''}<div style="font:700 20px var(--font-display)">${p.price?esc(fmtEur(p.price))+(isRent(p)?' / мес.':''):'<span class="mute" style="font-size:15px">без цена</span>'}</div>
-  <div class="kpi"><div><b>${v.length}</b><span>прегледа</span></div><div><b>${ppl}</b><span>души</span></div><div><b>${D.convs.length}</b><span>запитвания</span></div><div><b>${offs.length}</b><span>от брокери</span></div></div>
-  <div class="hact"><button class="btn p w" data-wedit="${p.id}">${ic('edit')}<span>${p.published_at?'Промени обявата':'Продължи'}</span></button>
-   ${p.published_at?`<div class="tiles"><button data-share="${p.id}">${ic('share',22)}<span>Сподели</span></button><a href="${esc(liveUrl(p))}" target="_blank" rel="noopener">${ic('open',22)}<span>Отвори</span></a><button data-copy="${p.id}">${ic('copy',22)}<span>Копирай</span></button></div>`:`<a class="btn s w" href="${esc(liveUrl(p))}" target="_blank" rel="noopener">${ic('open')}<span>Преглед</span></a>`}
-   ${p.published_at&&p.status==='Активен'?`<div class="more"><button data-sold="${p.id}">${ic('done',18)}<span>${isRent(p)?'Отдаден':'Продаден'}</span></button><button data-arch="${p.id}">${ic('down',18)}<span>Свали</span></button></div>`:''}
-  </div>${p.published_at?`<div class="s" style="margin-top:6px">${T('Онлайн от')} ${days} ${T(days===1?'ден':'дни')}</div>`:''}</div></div>
-  <div class="cols"><div class="card" style="box-shadow:none"><div class="qual">${ring}<div><b>Качество на обявата</b><div class="s">Пълните обяви получават повече запитвания.</div></div></div><div class="todo">${todo}</div></div>
+  ${p.published_at?`<div class="s" style="margin-top:6px">${T('Онлайн от')} ${days} ${T(days===1?'ден':'дни')}</div>`:''}</div></div>`;
+ const tabs=`<div class="otabs" role="tablist"><button role="tab" class="${pt==='obj'?'on':''}" data-otab="${p.id}:obj">${ic('edit',18)}<span>Имот</span></button><button role="tab" class="${pt==='promo'?'on':''}" ${on?'':'disabled'} data-otab="${p.id}:promo">${ic('share',18)}<span>Реклама</span>${on?`<span class="obadge${nOn?'':' z'}">${nOn}/3</span>`:''}</button></div>`;
+ const objTab=`<div class="hact" style="max-width:none;grid-template-columns:1fr auto;align-items:center"><button class="btn p w" data-wedit="${p.id}">${ic('edit')}<span>${p.published_at?'Промени обявата':'Продължи'}</span></button>
+   ${on?`<div class="more" style="margin:0"><button data-sold="${p.id}">${ic('done',18)}<span>${isRent(p)?'Отдаден':'Продаден'}</span></button><button data-arch="${p.id}">${ic('down',18)}<span>Свали</span></button></div>`:''}</div>
+  ${!p.published_at?`<div class="s" style="margin:8px 0 0">${T('„Реклама“ се отваря, щом публикувате обявата.')}</div>`:''}
+  <div class="cols" style="margin-top:14px"><div class="card" style="box-shadow:none"><div class="qual">${ring}<div><b>Качество на обявата</b><div class="s">Пълните обяви получават повече запитвания.</div></div></div><div class="todo">${todo}</div></div>
   <div style="display:grid;gap:14px">
    ${plus()?'<div class="secok"><i></i><span><b>Рада отговаря на купувачите</b><br>24/7 на BG/RU/EN · Owner Plus</span></div>':'<div class="secoff"><span style="flex:1"><b>Отговаряте сами</b><br>С Плюс Рада отговаря вместо вас.</span><button class="btn p sm" data-tab="plan">Плюс</button></div>'}
+   ${leads.length?`<div class="card"><b>Последни запитвания</b>${leads.map(leadRow).join('')}</div>`:''}
+   ${on&&!nOn?`<div class="card onudge" data-otab="${p.id}:promo"><b>Обявата е готова. Какво следва?</b><div class="s">Покажете я на повече купувачи: портал, alo.bg, групи във Facebook и Telegram.</div><button class="btn p sm" type="button">Към „Реклама“</button></div>`:''}
+  </div></div>`;
+ const pill=(ok,l,v)=>`<div class="ost ${ok?'ok':''}"><i>${ok?ic('done',14):'·'}</i><span><b>${T(l)}</b><small>${v}</small></span></div>`;
+ const promoTab=`${whereBlock(p)}
+  <div class="cols" style="margin-top:14px"><div class="card" style="box-shadow:none"><b>Вашата връзка</b><div class="kpi"><div><b>${v.length}</b><span>прегледа</span></div><div><b>${ppl}</b><span>души</span></div><div><b>${D.convs.length}</b><span>запитвания</span></div></div>
+    <div class="tiles" style="margin-top:12px"><button data-share="${p.id}">${ic('share',22)}<span>Сподели</span></button><a href="${esc(liveUrl(p))}" target="_blank" rel="noopener">${ic('open',22)}<span>Отвори</span></a><button data-copy="${p.id}">${ic('copy',22)}<span>Копирай</span></button></div></div>
    <div class="brok"><h4>${offs.length?`${T('Предложения от брокери:')} ${offs.length}`:'Искате брокер?'}</h4><p>${p.call_broker_at?'Помолихте за брокер. Предложенията ще дойдат в „Брокери“.':'С един бутон до 3 брокери от района ще ви изпратят предложения. Вие избирате.'}</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${offs.length?'<button class="btn s sm" data-tab="brokers">Виж предложенията</button>':''}${p.call_broker_at?'':`<button class="btn s sm" data-call="${p.id}">Повикай брокер</button>`}</div></div>
-   ${leads.length?`<div class="card"><b>Последни запитвания</b>${leads.map(leadRow).join('')}</div>`:''}
-  </div></div>${p.published_at&&p.status==='Активен'?whereBlock(p):''}</div>`}
+  </div>`;
+ return `<div class="card" style="margin-bottom:18px">${head}${tabs}${pt==='promo'?promoTab:objTab}</div>`}
+const OPT={};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-otab]');if(!b||b.disabled)return;const [id,k]=b.dataset.otab.split(':');OPT[id]=k;render()});
 
 // ---------- where the listing is seen: portal, alo.bg, social groups (056_social_groups.sql) ----------
 let ALO_OPEN=null,GRP=null,GRP_LANG=null;
