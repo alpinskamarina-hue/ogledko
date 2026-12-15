@@ -1,0 +1,6 @@
+# Not part of the website: database migrations, edge function sources, build scripts and notes.
+# They stay in the repository but are not uploaded to Vercel, so ogledko.app/supabase/... etc. return 404.
+supabase
+tools
+docs
+README.md

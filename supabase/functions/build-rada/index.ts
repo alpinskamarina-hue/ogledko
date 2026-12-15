@@ -37,10 +37,14 @@ async function logUsage(owner: string | null, kind: string, res: any) {
   } catch (_) { /* logging must never break a reply */ }
 }
 const LIM = new Map<string, number[]>();
-function allowed(key: string, perHour: number) {
+// Limits per hour: quick memory check, then the shared counter in public.rate_hits (068_rate_limits.sql), keys prefixed "br:".
+async function allowed(key: string, perHour: number) {
   const now = Date.now(), arr = (LIM.get(key) ?? []).filter((t) => now - t < 36e5);
   if (arr.length >= perHour) { LIM.set(key, arr); return false; }
-  arr.push(now); LIM.set(key, arr); if (LIM.size > 5000) LIM.clear(); return true;
+  arr.push(now); LIM.set(key, arr); if (LIM.size > 5000) LIM.clear();
+  const { data, error } = await db.rpc("rl_hit", { p_key: "br:" + key, p_limit: perHour, p_secs: 3600 });
+  if (error) { console.error("rl_hit", error.message); return true; }
+  return data !== false;
 }
 const s = (x: unknown, n: number) => String(x ?? "").trim().slice(0, n);
 const isId = (x: unknown) => typeof x === "string" && /^[0-9a-f-]{36}$/i.test(x);
@@ -131,7 +135,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "method" }, 405);
   let b: any; try { b = JSON.parse(await req.text()); } catch (_) { return json({ error: "bad json" }, 400); }
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
+  const ip = (req.headers.get("cf-connecting-ip") ?? req.headers.get("x-real-ip") ?? (req.headers.get("x-forwarded-for") ?? "").split(",")[0]).trim().slice(0, 64) || "ip";
   const lang = ["bg", "ru", "en"].includes(b.lang) ? b.lang : "en";
   const v = s(b.v, 64);
   try {
@@ -139,7 +143,7 @@ Deno.serve(async (req) => {
       const p = await projectBySlug(b.slug);
       if (!p) return json({ error: "not found" }, 404);
       if (!p.rada_on) return json({ error: "off" });
-      if (!allowed("ip:" + ip, 60) || (v && !allowed("v:" + v, 40)) || !allowed("p:" + p.id, 400) || await overCap(p.owner_id)) return json({ error: "busy" });
+      if (!await allowed("ip:" + ip, 60) || (v && !await allowed("v:" + v, 40)) || !await allowed("p:" + p.id, 400) || await overCap(p.owner_id)) return json({ error: "busy" });
       const { data: x } = await db.rpc("dev_rada_context", { p_project: p.id });
       if (!x) return json({ error: "not found" }, 404);
       const out: any = await answer(x, { notes: p.rada_notes, faq: p.rada_faq }, b.msgs, lang, b.unit, p.owner_id, "build_rada");
@@ -163,7 +167,7 @@ Deno.serve(async (req) => {
       const name = s(b.name, 120), contact = s(b.contact, 120);
       const k = contact.toLowerCase().replace(/[^0-9a-z@_]/g, "");
       if (!name || k.length < 4) return json({ error: "name and contact required" });
-      if (!allowed("lead:" + ip, 10)) return json({ error: "busy" });
+      if (!await allowed("lead:" + ip, 10)) return json({ error: "busy" });
       const since = new Date(Date.now() - 864e5).toISOString();
       const { data: prev } = await db.from("dev_inquiries").select("contact").eq("project_id", p.id).gte("created_at", since).limit(500);
       if ((prev ?? []).filter((q: any) => String(q.contact).toLowerCase().replace(/[^0-9a-z@_]/g, "") === k).length >= 3) return json({ error: "rate limit" });
@@ -184,7 +188,7 @@ Deno.serve(async (req) => {
       if (!u?.user || !isId(b.project)) return json({ error: "auth" }, 401);
       const { data: p } = await db.from("dev_projects").select("id,owner_id,rada_notes,rada_faq").eq("id", b.project).maybeSingle();
       if (!p || p.owner_id !== u.user.id) return json({ error: "auth" }, 403);
-      if (!allowed("t:" + p.owner_id, 60) || await overCap(p.owner_id)) return json({ error: "busy" });
+      if (!await allowed("t:" + p.owner_id, 60) || await overCap(p.owner_id)) return json({ error: "busy" });
       const { data: x } = await db.rpc("dev_rada_context", { p_project: p.id });
       const r = b.rada && typeof b.rada === "object" ? { notes: s(b.rada.notes, 4000), faq: Array.isArray(b.rada.faq) ? b.rada.faq.slice(0, 30) : [] } : { notes: p.rada_notes, faq: p.rada_faq };
       return json(await answer(x, r, b.msgs, lang, b.unit, p.owner_id, "build_rada_test"));
@@ -194,7 +198,7 @@ Deno.serve(async (req) => {
       const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
       const { data: u } = await db.auth.getUser(jwt);
       if (!u?.user) return json({ error: "auth" }, 401);
-      if (!allowed("tr:" + u.user.id, 60)) return json({ error: "busy" });
+      if (!await allowed("tr:" + u.user.id, 60)) return json({ error: "busy" });
       const title = s(b.title, 140), body = s(b.body, 3000);
       if (!title && !body) return json({ error: "empty" });
       const schema = { type: "object", additionalProperties: false, required: ["title_ru", "body_ru", "title_en", "body_en"], properties: {
@@ -213,7 +217,7 @@ Deno.serve(async (req) => {
       // buyer cabinet (048_build_buyer.sql): a short-lived download link for a document of the buyer's own deal
       const tok = s(b.token, 80);
       if (tok.length < 32 || !isId(b.doc)) return json({ error: "not found" }, 404);
-      if (!allowed("bd:" + ip, 60)) return json({ error: "busy" });
+      if (!await allowed("bd:" + ip, 60)) return json({ error: "busy" });
       const { data: d } = await db.from("dev_deals").select("id").eq("buyer_token", tok).eq("buyer_on", true).neq("stage", "cancelled").maybeSingle();
       if (!d) return json({ error: "not found" }, 404);
       const { data: f } = await db.from("dev_deal_docs").select("path,name").eq("id", b.doc).eq("deal_id", d.id).eq("to_buyer", true).maybeSingle();
@@ -223,7 +227,7 @@ Deno.serve(async (req) => {
       return json({ url: u.signedUrl });
     }
     if (b.act === "demo") {
-      if (!allowed("d:" + ip, 30) || (v && !allowed("dv:" + v, 30)) || !allowed("demo", 400)) return json({ error: "busy" });
+      if (!await allowed("d:" + ip, 30) || (v && !await allowed("dv:" + v, 30)) || !await allowed("demo", 400)) return json({ error: "busy" });
       const c = b.ctx && typeof b.ctx === "object" ? b.ctx : {};
       const pr = c.project ?? {};
       const units = (Array.isArray(c.units) ? c.units : []).filter((u: any) => u && u.status === "free").slice(0, 220).map((u: any) => ({

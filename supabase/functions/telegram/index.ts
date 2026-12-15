@@ -35,6 +35,24 @@ function serviceKey() {
 }
 const db = createClient(URL_, serviceKey(), { auth: { persistSession: false } });
 const ai = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
+// Spending breaker (068_rate_limits.sql): when the last 24 h of AI cost passes the cap, AI calls stop until it drops.
+// Guests (landing, portal, demo) have their own, lower cap so a bot cannot eat the budget of paying users.
+const AI_CAP = Number(Deno.env.get("AI_DAILY_CAP_USD") ?? "40");
+const AI_CAP_GUEST = Number(Deno.env.get("AI_DAILY_CAP_GUEST_USD") ?? "10");
+let SPENT: { at: number; all: number; guest: number } = { at: 0, all: 0, guest: 0 };
+async function aiSpent() {
+  if (Date.now() - SPENT.at > 60e3) {
+    const { data } = await db.rpc("ai_spent_24h");
+    SPENT = { at: Date.now(), all: Number(data?.all ?? 0), guest: Number(data?.guest ?? 0) };
+  }
+  return SPENT;
+}
+class AiCapError extends Error {}
+async function aiCall(params: any, guest = false): Promise<any> {
+  const sp = await aiSpent().catch(() => SPENT);
+  if (sp.all >= AI_CAP || (guest && sp.guest >= AI_CAP_GUEST)) { console.error("ai_cap", JSON.stringify(sp)); throw new AiCapError("busy"); }
+  return await ai.beta.messages.create(params);
+}
 const TZ = "Europe/Sofia";
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -374,7 +392,7 @@ ${blist}
   if (!msgs.length || msgs[0].role !== "user") msgs.unshift({ role: "user", content: "(клиентът отвори чата)" });
   if (msgs[msgs.length - 1].role !== "user") msgs.push({ role: "user", content: "(клиентът чака отговор)" });
 
-  const res: any = await ai.beta.messages.create({
+  const res: any = await aiCall({
     model: MODEL_CHAT,
     max_tokens: 4000,
     ...fb(MODEL_CHAT),
@@ -492,6 +510,7 @@ async function onUpdate(u: any) {
   const m = u.message;
   if (!m || m.chat?.type !== "private") return;
   const chat = m.chat.id as number;
+  if (!await guideAllowed("tg:" + chat, 60)) return; // one Telegram chat: at most 60 messages an hour reach the AI
   const name = [m.from?.first_name, m.from?.last_name].filter(Boolean).join(" ") || m.from?.username || "";
   const text: string = m.text ?? m.caption ?? "";
   let conv: Conv | null = null;
@@ -763,11 +782,11 @@ ${ctx}${demo ? `
 
 DEMO MODE: this is the public demo cabinet. The person is a visitor (a broker or agency owner) trying Огледко before signing up; DATA is sample data (Иван Петров is a sample broker, the clients are invented). Help them explore exactly as above (steps, go; actions work only inside this demo and vanish on reload). Keep replies short and readable: short paragraphs, "- " lists with **bold** key words when listing several things. Show the value for their own work. When it fits (after showing something useful, or when they ask about price or trial), invite them to start their own cabinet: right now it is early access: everything is free for the first brokers, no card, sign-up with email only in a minute; a 30-day notice before any payment, and early brokers keep a 30% discount for life. Do NOT name plan prices; future prices are on ogledko.app/pro/ceni/. The real AI secretary works in Telegram now; WhatsApp and Viber are not available yet. Never invent features.` : ""}`;
   const HM = demo ? MODEL_LANDING : MODEL_HELPER;
-  const res: any = await ai.beta.messages.create({
+  const res: any = await aiCall({
     model: HM, max_tokens: 1500, ...fb(HM),
     output_config: { effort: "low", format: { type: "json_schema", schema: H_SCHEMA } },
     system, messages: msgs,
-  } as any);
+  } as any, demo);
   await logUsage(owner, demo ? "demo" : "helper", res);
   if (res.stop_reason === "refusal") return { error: "refused" };
   try { return JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); }
@@ -821,7 +840,7 @@ DATA (the owner's listing draft and the screen they are on):
 ${JSON.stringify(b.ctx ?? {}).slice(0, 8000)}
 
 Reply in ${LN}. If the owner gives an address, do not guess the town from it: use the city in DATA and, if it may not match, ask which town it is.`;
-  const res: any = await ai.beta.messages.create({
+  const res: any = await aiCall({
     model: MODEL_HELPER, max_tokens: 1200, ...fb(MODEL_HELPER),
     output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["reply"], properties: { reply: { type: "string" } } } } },
     system, messages: msgs,
@@ -962,7 +981,7 @@ async function photoCheck(owner: string, b: any) {
   // mode "eq" — само мебел и техника (бутон «Намери по снимките»): кратък отговор, без съвети по снимките
   const eqOnly = b.mode === "eq";
   content.push({ type: "text", text: eqOnly ? "List the furniture and appliances you can see in these photos." : "Check each photo for a property listing, then list the furniture and appliances you can see." });
-  const res: any = await ai.beta.messages.create({
+  const res: any = await aiCall({
     model: MODEL_HELPER, max_tokens: eqOnly ? 2000 : 4000, ...fb(MODEL_HELPER),
     output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: eqOnly ? ["furnished", "equipment"] : ["items", "score", "furnished", "equipment"], properties: {
       ...(eqOnly ? {} : { score: { type: "number", description: "0-100 overall quality of the photo set for a listing" } }),
@@ -986,11 +1005,14 @@ async function photoCheck(owner: string, b: any) {
   catch (_) { return { error: "bad output" }; }
 }
 
+const AI_ACTS = ["describe", "translate_about", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find"];
 async function brokerSend(req: Request) {
   const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   const { data: u } = await db.auth.getUser(jwt);
   if (!u?.user) return json({ error: "unauthorized" }, 401);
   const b = await req.json();
+  // AI actions from the cabinet: per account, 120 an hour and 600 a day (a person never needs more; a script would).
+  if (AI_ACTS.includes(b.action) && (!await guideAllowed("u:" + u.user.id, 120) || !await guideAllowed("ud:" + u.user.id, 600, 86400))) return json({ error: "busy" }, 429);
   if (b.action === "groups_find" || b.action === "groups_check") { // admin only: AI search of groups for one city / check Telegram groups now
     const pr: any = (await db.from("profiles").select("is_admin").eq("id", u.user.id).maybeSingle()).data;
     if (!pr?.is_admin) return json({ error: "forbidden" }, 403);
@@ -1010,7 +1032,7 @@ async function brokerSend(req: Request) {
     const eqTxt = (Array.isArray(f.equipment) ? f.equipment : []).map((x: any) => String(x).slice(0, 40)).slice(0, 40).join(", ");
     const factsAll = facts + (eqTxt ? `\nмебел и техника в имота: ${eqTxt}` : "");
     const draft = String(f.desc_bg ?? "").slice(0, 2000);
-    const res: any = await ai.beta.messages.create({
+    const res: any = await aiCall({
       model: MODEL_DESCRIBE, max_tokens: 3000,
       ...fb(MODEL_DESCRIBE),
       output_config: { effort: "low", format: { type: "json_schema", schema: {
@@ -1027,7 +1049,7 @@ async function brokerSend(req: Request) {
   if (b.action === "translate_about") { // broker's "about me": same text in Bulgarian, Russian and English
     const text = String(b.text ?? "").trim().slice(0, 600);
     if (!text) return json({ error: "empty" }, 400);
-    const res: any = await ai.beta.messages.create({
+    const res: any = await aiCall({
       model: MODEL_TRANSLATE, max_tokens: 2000,
       ...fb(MODEL_TRANSLATE),
       output_config: { effort: "low", format: { type: "json_schema", schema: {
@@ -1319,7 +1341,7 @@ async function groupsScan(area: string, city: string, network: "fb" | "tg") {
   const messages: any[] = [{ role: "user", content }];
   let out: any[] = [], text = "";
   for (let i = 0; i < 4; i++) {
-    const res: any = await ai.beta.messages.create({ model: MODEL_GROUPS, max_tokens: 8000, ...fb(MODEL_GROUPS), output_config: { effort: "low" }, system: sys, tools, messages } as any);
+    const res: any = await aiCall({ model: MODEL_GROUPS, max_tokens: 8000, ...fb(MODEL_GROUPS), output_config: { effort: "low" }, system: sys, tools, messages } as any);
     await logUsage(null, "groups", res);
     if (res.stop_reason === "refusal") throw new Error("refused");
     const call = (res.content ?? []).find((x: any) => x.type === "tool_use" && x.name === "save_groups");
@@ -1667,9 +1689,9 @@ async function portalList(countOnly = false) {
 // Портал: «Получить подборку», когда объектов мало. Запрос видят брокеры города (на «Днес», без контакта),
 // контакт получает тот, кто его поеме (RPC take_portal_request, до 3 брокеров).
 async function portalRequest(b: any, req: Request) {
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
+  const ip = clientIp(req);
   const v = String(b.v ?? "").slice(0, 40);
-  if (!guideAllowed("prq:" + ip, 6) || !guideAllowed("prqall", 300) || (v && !guideAllowed("prqv:" + v, 4))) return { error: "busy" };
+  if (!await guideAllowed("prq:" + ip, 6) || !await guideAllowed("prqall", 300) || (v && !await guideAllowed("prqv:" + v, 4))) return { error: "busy" };
   const name = String(b.name ?? "").trim().slice(0, 80);
   const channel = ["whatsapp", "telegram", "viber", "email", "phone"].includes(b.channel) ? b.channel : "";
   const contact = String(b.contact ?? "").trim().slice(0, 120);
@@ -1701,9 +1723,9 @@ async function portalRequest(b: any, req: Request) {
   return { ok: true };
 }
 async function portalAsk(b: any, req: Request) {
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
+  const ip = clientIp(req);
   const v = String(b.v ?? "").slice(0, 40);
-  if (!guideAllowed("pip:" + ip, 60) || !guideAllowed("pall", 1500) || (v && !guideAllowed("pv:" + v, 40))) return { error: "busy" };
+  if (!await guideAllowed("pip:" + ip, 60) || !await guideAllowed("pall", 1500) || (v && !await guideAllowed("pv:" + v, 40))) return { error: "busy" };
   const q = String(b.q ?? "").trim().slice(0, 400);
   if (!q) return { error: "empty" };
   const lang = ["bg", "ru", "en"].includes(b.lang) ? b.lang : "en";
@@ -1722,12 +1744,12 @@ async function portalAsk(b: any, req: Request) {
     question: { type: "string", description: `One short friendly clarifying question in ${LN} that would most improve the search (e.g. living all year or renting out in summer?), or empty` },
     opts: { type: "array", items: { type: "string" }, description: `2–3 very short answers to the question in ${LN} (1–3 words each) the visitor can tap, e.g. ["К морю", "К школе", "Неважно"]; empty if no question` },
   } };
-  const res: any = await ai.beta.messages.create({
+  const res: any = await aiCall({
     model: MODEL, max_tokens: 500, ...fb(MODEL),
     output_config: { effort: "low", format: { type: "json_schema", schema } },
     system: `You turn a home-search request for Bulgaria into filters. The visitor may write in any language. Previous filters (refine them if the new message is a follow-up, otherwise start over): ${prev}. Cities with listings: ${cities || "unknown"}. Use null when not stated. Never invent constraints. If the message is not about finding a home, return all nulls, a summary saying what you can help with, and a question.`,
     messages: [{ role: "user", content: q }],
-  } as any);
+  } as any, true);
   await logUsage(null, "portal", res);
   if (res.stop_reason === "refusal") return { error: "refused" };
   try { return JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); }
@@ -1745,9 +1767,9 @@ const BUY_FACTS = `BUYING A HOME IN BULGARIA (general guide, not legal advice):
 - Residence: owning property alone does not give residence; there are separate visa/residence routes — suggest a lawyer.
 - Portal: listings come from brokers and private owners; the price shown "с расходами" adds tax, notary and translation; the exact address is shown at the viewing; viewings can be booked on the listing page; if nothing fits, the visitor can leave a request and up to three local brokers will send options.`;
 async function portalChat(b: any, req: Request) {
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
+  const ip = clientIp(req);
   const v = String(b.v ?? "").slice(0, 40);
-  if (!guideAllowed("pcip:" + ip, 50) || !guideAllowed("pcall", 1200) || (v && !guideAllowed("pcv:" + v, 40))) return { error: "busy" };
+  if (!await guideAllowed("pcip:" + ip, 50) || !await guideAllowed("pcall", 1200) || (v && !await guideAllowed("pcv:" + v, 40))) return { error: "busy" };
   const lang = ["bg", "ru", "en"].includes(b.lang) ? b.lang : "en";
   const LN = { bg: "Bulgarian", ru: "Russian", en: "English" }[lang];
   const raw = Array.isArray(b.msgs) ? b.msgs.slice(-12) : [];
@@ -1785,11 +1807,11 @@ Small talk: the chat opens with your greeting asking how they are. If the visito
 Previous search filters: ${prev}. Cities that have listings now: ${cities || "few yet (the portal is just opening)"}.
 Every listing has a number like VAR-10457 (city code + one unique number); visitors can type it in the search box or here.${lpText}
 ${BUY_FACTS}`;
-  const res: any = await ai.beta.messages.create({
+  const res: any = await aiCall({
     model: MODEL_LANDING, max_tokens: 700, ...fb(MODEL_LANDING),
     output_config: { effort: "low", format: { type: "json_schema", schema } },
     system, messages: msgs,
-  } as any);
+  } as any, true);
   await logUsage(null, "portal_chat", res);
   if (res.stop_reason === "refusal") return { error: "refused" };
   try { const o = JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); if (lp) { o.listing = noCard(lp); o.search = false; } return o; }
@@ -1909,10 +1931,19 @@ async function portalSubsSend() {
   return n;
 }
 const PORTAL_EV = ["home", "search", "chat", "calc", "list", "open", "req_form", "req", "sub", "fav", "share", "book", "guide"];
-function guideAllowed(key: string, perHour: number) {
-  const now = Date.now(), arr = (G_LIMIT.get(key) ?? []).filter((t) => now - t < 36e5);
+// Limits per hour. The memory check is a quick first filter inside one instance; the real count is shared
+// by all instances in public.rate_hits (068_rate_limits.sql). If the database is unreachable the memory check still applies.
+async function guideAllowed(key: string, perHour: number, secs = 3600) {
+  const now = Date.now(), arr = (G_LIMIT.get(key) ?? []).filter((t) => now - t < secs * 1e3);
   if (arr.length >= perHour) { G_LIMIT.set(key, arr); return false; }
-  arr.push(now); G_LIMIT.set(key, arr); if (G_LIMIT.size > 5000) G_LIMIT.clear(); return true;
+  arr.push(now); G_LIMIT.set(key, arr); if (G_LIMIT.size > 5000) G_LIMIT.clear();
+  const { data, error } = await db.rpc("rl_hit", { p_key: key, p_limit: perHour, p_secs: secs });
+  if (error) { console.error("rl_hit", error.message); return true; }
+  return data !== false;
+}
+// The visitor's IP as the platform saw it. The first x-forwarded-for entry can be typed by the client, so it is the last resort.
+function clientIp(req: Request) {
+  return (req.headers.get("cf-connecting-ip") ?? req.headers.get("x-real-ip") ?? (req.headers.get("x-forwarded-for") ?? "").split(",")[0]).trim().slice(0, 64) || "ip";
 }
 const L_FACTS = `ОГЛЕДКО (ogledko.app) — AI secretary + CRM for real estate brokers in Bulgaria. Made in Bulgaria. Works in the browser on phone and laptop, installs as an app from the browser (no app store).
 WHAT IT DOES
@@ -1933,9 +1964,9 @@ START: sign up at ogledko.app/login/ with email only (no password, a link comes 
 // Objection "why pay if ChatGPT for €20 does the same" (user request 2026-12-07). Used on the Pro landing, in the demo and by the helper in the cabinet.
 const GPT_PRO = `this is the main objection, handle it calmly in this order, short: 1) agree: ChatGPT is great, Огледко itself runs on AI of the same class; 2) the difference in one line: "ChatGPT answers you. Огледко answers your clients." ChatGPT does nothing until the broker asks it: it does not reply to their clients by itself at 23:00 or during a viewing, does not know their properties, prices and free hours, does not book viewings, does not fill the CRM, does not remind, does not publish to the portal or alo.bg, does not make the live link or the PDF; with ChatGPT the broker copies every chat there and back; 3) ask about their time: how many times a day they copy chats, who answers a client at 23:00; 4) count with a hypothetical example: one lost buyer on a €100 000 flat at 3% is €3 000 commission; 5) offer to compare in practice: right now trying costs nothing (early access, everything free, no card): ask the secretary the same client questions in the test chat ("Моят секретар") and in ChatGPT, or let it answer real clients for a week, and decide by the result. Never talk ChatGPT down and never claim Огледко is "smarter".`;
 async function landingGuide(b: any, req: Request) {
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
+  const ip = clientIp(req);
   const v = String(b.v ?? "").slice(0, 40);
-  if (!guideAllowed("ip:" + ip, 40) || !guideAllowed("all", 600) || (v && !guideAllowed("v:" + v, 30))) return { error: "busy" };
+  if (!await guideAllowed("ip:" + ip, 40) || !await guideAllowed("all", 600) || (v && !await guideAllowed("v:" + v, 30))) return { error: "busy" };
   const lang = ["bg", "ru", "en"].includes(b.lang) ? b.lang : "bg";
   const who = b.persona === "m" ? "Радо (a man)" : "Рада (a woman)";
   const raw = (Array.isArray(b.msgs) ? b.msgs : []).slice(-12)
@@ -1968,11 +1999,11 @@ Rules: use only the facts below; never invent features, integrations, prices, di
 cta: "signup" when inviting to start, "demo" to show the demo, "pricing" when talking about prices, "features" when listing possibilities, else "none".
 FACTS:
 ${L_FACTS}`;
-  const res: any = await ai.beta.messages.create({
+  const res: any = await aiCall({
     model: MODEL_LANDING, max_tokens: 700, ...fb(MODEL_LANDING),
     output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["reply", "cta"], properties: { reply: { type: "string" }, cta: { type: "string", enum: ["none", "signup", "demo", "pricing", "features"] } } } } },
     system, messages: msgs,
-  } as any);
+  } as any, true);
   await logUsage(null, "landing", res);
   if (res.stop_reason === "refusal") return { error: "refused" };
   try { return JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); }
@@ -1981,9 +2012,9 @@ ${L_FACTS}`;
 
 // ---- Рада on the Огледко Owner landing: sells to PRIVATE OWNERS by SPIN (no account data) ----
 async function ownerLandingGuide(b: any, req: Request) {
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
+  const ip = clientIp(req);
   const v = String(b.v ?? "").slice(0, 40);
-  if (!guideAllowed("oip:" + ip, 40) || !guideAllowed("oall", 600) || (v && !guideAllowed("ov:" + v, 30))) return { error: "busy" };
+  if (!await guideAllowed("oip:" + ip, 40) || !await guideAllowed("oall", 600) || (v && !await guideAllowed("ov:" + v, 30))) return { error: "busy" };
   const lang = ["bg", "ru", "en"].includes(b.lang) ? b.lang : "bg";
   const who = b.persona === "m" ? "Радо (a man)" : "Рада (a woman)";
   const raw = (Array.isArray(b.msgs) ? b.msgs : []).slice(-12)
@@ -2021,11 +2052,11 @@ FACTS:
 ${OWNER_GUIDE}
 Early free Owner Plus places left right now: ${left} of 100.
 Sign-up: ogledko.app/owner/login/ with email only (a link comes by email, no password). The phone number is never shown in the listing. The listing goes on the Огледко portal for buyers and tenants from Bulgaria and abroad, plus a live link and QR to share in WhatsApp, Viber and Facebook. Covered: Varna and Burgas provinces, the coast from Shabla to Ahtopol and the resorts (Albena, Golden Sands, Byala, Obzor, Sunny Beach, Nessebar, Pomorie, Sozopol, Primorsko, Tsarevo and others).`;
-  const res: any = await ai.beta.messages.create({
+  const res: any = await aiCall({
     model: MODEL_LANDING, max_tokens: 700, ...fb(MODEL_LANDING),
     output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["reply", "cta"], properties: { reply: { type: "string" }, cta: { type: "string", enum: ["none", "signup", "plus", "broker", "price"] } } } } },
     system, messages: msgs,
-  } as any);
+  } as any, true);
   await logUsage(null, "owner_landing", res);
   if (res.stop_reason === "refusal") return { error: "refused" };
   try { return JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); }
@@ -2043,9 +2074,9 @@ DIFFERENCE: not just software but sales: brokers already work in Огледко 
 START: upload blocks and floors (units are created automatically) or import Excel in one evening; invite brokers with one link (10 minutes); publish the page with photos and Рада (30 minutes); run reservations and deals every day. Demo workspace with sample data: ogledko.app/build/app/?demo. Sign-in: ogledko.app/build/login/ by email, no password. Request for the free month: the form at the bottom of this page (name, company, phone); we call back within one business day and load one section of their project in a 20-minute call.`;
 
 async function buildLandingGuide(b: any, req: Request) {
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
+  const ip = clientIp(req);
   const v = String(b.v ?? "").slice(0, 40);
-  if (!guideAllowed("bip:" + ip, 40) || !guideAllowed("ball", 600) || (v && !guideAllowed("bv:" + v, 30))) return { error: "busy" };
+  if (!await guideAllowed("bip:" + ip, 40) || !await guideAllowed("ball", 600) || (v && !await guideAllowed("bv:" + v, 30))) return { error: "busy" };
   const lang = ["bg", "ru", "en"].includes(b.lang) ? b.lang : "bg";
   const who = b.persona === "m" ? "Радо (a man)" : "Рада (a woman)";
   const raw = (Array.isArray(b.msgs) ? b.msgs : []).slice(-12)
@@ -2069,11 +2100,11 @@ Rules: use only the facts below; never invent features, prices, dates, clients o
 cta: "pilot" for the free month form, "demo" for the demo workspace, "pricing" for the prices block, "signup" to sign in / create the cabinet, else "none".
 FACTS:
 ${BUILD_GUIDE}`;
-  const res: any = await ai.beta.messages.create({
+  const res: any = await aiCall({
     model: MODEL_LANDING, max_tokens: 700, ...fb(MODEL_LANDING),
     output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["reply", "cta"], properties: { reply: { type: "string" }, cta: { type: "string", enum: ["none", "pilot", "demo", "pricing", "signup"] } } } } },
     system, messages: msgs,
-  } as any);
+  } as any, true);
   await logUsage(null, "build_landing", res);
   if (res.stop_reason === "refusal") return { error: "refused" };
   try { return JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); }
@@ -2103,8 +2134,8 @@ async function pubPost(req: Request) {
   if (b.act === "portal_chat") return json(await portalChat(b, req));
   if (b.act === "portal_request") return json(await portalRequest(b, req));
   if (b.act === "investor_lead") { // /investors/ form: store the request (038_investor_leads.sql) and ping the admins in Telegram
-    const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
-    if (!guideAllowed("inv:" + ip, 5) || !guideAllowed("invall", 200)) return json({ error: "busy" });
+    const ip = clientIp(req);
+    if (!await guideAllowed("inv:" + ip, 5) || !await guideAllowed("invall", 200)) return json({ error: "busy" });
     const t = (x: unknown, n: number) => String(x ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
     const lead = { kind: ["broker", "developer", "other"].includes(b.kind) ? b.kind : "broker", name: t(b.name, 80), email: t(b.email, 120) || null, phone: t(b.phone, 40) || null,
       city: t(b.city, 60) || null, amount: t(b.amount, 40) || null, note: t(b.note, 1000) || null, lang: ["bg", "ru", "en"].includes(b.lang) ? b.lang : null, consent: b.consent === true };
@@ -2128,9 +2159,9 @@ async function pubPost(req: Request) {
     return json({ ok: true });
   }
   if (b.act === "portal_sub") { // create a pending subscription; the visitor confirms it in Telegram (t.me/<bot>?start=s_<token>)
-    const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
+    const ip = clientIp(req);
     const v = String(b.v ?? "").replace(/[^a-z0-9]/gi, "").slice(0, 20);
-    if (!guideAllowed("psub:" + ip, 10) || (v && !guideAllowed("psubv:" + v, 6)) || !guideAllowed("psuball", 500)) return json({ error: "busy" });
+    if (!await guideAllowed("psub:" + ip, 10) || (v && !await guideAllowed("psubv:" + v, 6)) || !await guideAllowed("psuball", 500)) return json({ error: "busy" });
     const f0 = b.f && typeof b.f === "object" ? b.f : {};
     const f: Record<string, unknown> = {};
     for (const k of ["city", "district", "type"]) if (typeof f0[k] === "string" && f0[k].trim()) f[k] = f0[k].trim().slice(0, 60);
@@ -2141,17 +2172,17 @@ async function pubPost(req: Request) {
     return json({ ok: true, url: `https://t.me/${(await botName()) || "OgledkoBot_bot"}?start=s_${token}` });
   }
   if (b.act === "portal_ev") { // portal funnel: one row per visitor step (036_portal_events.sql); no personal data, only the random visitor id
-    const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
+    const ip = clientIp(req);
     const v = String(b.v ?? "").replace(/[^a-z0-9]/gi, "").slice(0, 20);
     const ev = String(b.ev ?? "");
-    if (!v || !PORTAL_EV.includes(ev) || !guideAllowed("pev:" + ip, 300) || !guideAllowed("pevv:" + v, 60) || !guideAllowed("pevall", 20000)) return json({ ok: false });
+    if (!v || !PORTAL_EV.includes(ev) || !await guideAllowed("pev:" + ip, 300) || !await guideAllowed("pevv:" + v, 60) || !await guideAllowed("pevall", 20000)) return json({ ok: false });
     await db.from("portal_events").insert({ v, ev, lang: ["bg", "ru", "en"].includes(b.lang) ? b.lang : null, city: typeof b.city === "string" ? b.city.slice(0, 60) : null });
     return json({ ok: true });
   }
   if (b.act === "demo_helper") { // Рада/Радо inside the public demo cabinet (sample data comes from the browser)
-    const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
+    const ip = clientIp(req);
     const v = String(b.v ?? "").slice(0, 40);
-    if (!guideAllowed("ip:" + ip, 40) || !guideAllowed("all", 600) || (v && !guideAllowed("v:" + v, 30))) return json({ error: "busy" });
+    if (!await guideAllowed("ip:" + ip, 40) || !await guideAllowed("all", 600) || (v && !await guideAllowed("v:" + v, 30))) return json({ error: "busy" });
     return json(await helper(null, b, true));
   }
   const p: any = await pubProperty(String(b.p ?? ""));
@@ -2334,7 +2365,7 @@ async function stayAdvice(owner: string, b: any) {
   const messages: any[] = [{ role: "user", content }];
   let out: any = null;
   for (let i = 0; i < 4; i++) {
-    const res: any = await ai.beta.messages.create({ model: MODEL_DESCRIBE, max_tokens: 6000, ...fb(MODEL_DESCRIBE), output_config: { effort: "low" }, system: sys,
+    const res: any = await aiCall({ model: MODEL_DESCRIBE, max_tokens: 6000, ...fb(MODEL_DESCRIBE), output_config: { effort: "low" }, system: sys,
       tools: [{ type: "web_search_20260318", name: "web_search", max_uses: 4 }, ADVICE_TOOL], messages } as any);
     await logUsage(owner, "stay_advice", res);
     if (res.stop_reason === "refusal") return { error: "refused" };
@@ -2358,8 +2389,8 @@ async function stayAdvice(owner: string, b: any) {
 // pubPost act guest_get / guest_save. Document numbers come back masked; the key box code shows only when all guests are filled.
 const gMask = (v: unknown) => { const s = String(v ?? ""); return s ? "•••" + s.slice(-3) : ""; };
 async function guestAct(b: any, req: Request) {
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
-  if (!guideAllowed("gip:" + ip, 200) || !guideAllowed("g:" + String(b.t ?? "").slice(0, 40), 120)) return { error: "busy" };
+  const ip = clientIp(req);
+  if (!await guideAllowed("gip:" + ip, 200) || !await guideAllowed("g:" + String(b.t ?? "").slice(0, 40), 120)) return { error: "busy" };
   if (!/^[0-9a-f]{32}$/.test(String(b.t ?? ""))) return { error: "not_found" };
   const bk: any = (await db.from("stay_bookings").select("*").eq("guest_token", String(b.t)).maybeSingle()).data;
   if (!bk) return { error: "not_found" };
@@ -2456,8 +2487,8 @@ async function cleanView(c: any) {
     list: Array.isArray(s.clean_list) ? s.clean_list : [], checks, note: c.note ?? "", done_at: c.done_at, cleaner: (cl as any).data?.name ?? null, lang: (cl as any).data?.lang ?? "bg" };
 }
 async function cleanAct(b: any, req: Request) {
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
-  if (!guideAllowed("clip:" + ip, 400) || !guideAllowed("cl:" + String(b.t ?? "").slice(0, 40), 300)) return { error: "busy" };
+  const ip = clientIp(req);
+  if (!await guideAllowed("clip:" + ip, 400) || !await guideAllowed("cl:" + String(b.t ?? "").slice(0, 40), 300)) return { error: "busy" };
   const c = await cleanTask(b.t);
   if (!c) return { error: "not_found" };
   if (b.act === "clean_get") {
@@ -2539,7 +2570,7 @@ Deno.serve(async (req) => {
   if (req.method === "GET" && url.searchParams.has("portal")) { try { return await portalList(url.searchParams.has("n")); } catch (e) { console.error("portal", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("no")) { try { return await pubNo(url.searchParams.get("no") ?? ""); } catch (e) { console.error("no", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("p")) { try { return await pubGet(url.searchParams.get("p") ?? ""); } catch (e) { console.error("pub", e); return json({ error: "server" }, 500); } }
-  if (req.method === "POST" && url.searchParams.has("pub")) { try { return await pubPost(req); } catch (e) { console.error("pub", e); return json({ error: "server" }, 500); } }
+  if (req.method === "POST" && url.searchParams.has("pub")) { try { return await pubPost(req); } catch (e) { if (e instanceof AiCapError) return json({ error: "busy" }, 429); console.error("pub", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("ical")) { try { return await stayIcal(url.searchParams.get("ical") ?? ""); } catch (e) { console.error("ical", e); return new Response("error", { status: 500, headers: CORS }); } }
   if (req.method === "GET" && url.searchParams.get("feed") === "alo") return await aloFeed(url.searchParams.get("k") ?? "");
   if (url.searchParams.has("remind")) {
@@ -2568,5 +2599,5 @@ Deno.serve(async (req) => {
     try { await onUpdate(await req.json()); } catch (e) { console.error("update", e); }
     return json({ ok: true }); // always 200 so Telegram does not retry forever
   }
-  try { return await brokerSend(req); } catch (e) { console.error("broker", e); return json({ error: String(e) }, 500); }
+  try { return await brokerSend(req); } catch (e) { if (e instanceof AiCapError) return json({ error: "busy" }, 429); console.error("broker", e); return json({ error: String(e) }, 500); }
 });
