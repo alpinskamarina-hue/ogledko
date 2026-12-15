@@ -1,7 +1,7 @@
 // Огледко Owner · Нощувки (посуточно), блок 1: календар, цени, правила, брони, синхронизация с Booking/Airbnb (061_short_stay.sql).
 // Runs inside /owner/app/ and uses its globals: D, prof, user, sb, fn, T, esc, fmtEur, toast, ptitle, OWN_CITY, isRent, render, VIEW_AS.
 (function () {
-  const S = { v: 'cal', f: 'next', mlang: null, set: {}, days: {}, bk: [], pid: null, ym: null, a: null, b: null, mode: 'price', open: null, err: null, cl: null, cls: [], clr: [], urls: {}, cadd: false };
+  const S = { v: 'cal', f: 'next', mlang: null, set: {}, days: {}, bk: [], pid: null, ym: null, a: null, b: null, mode: 'price', open: null, err: null, cl: null, cls: [], clr: [], urls: {}, cadd: false, adv: {}, af: 'all', ai: null, abusy: false };
   const iso = d => d.toISOString().slice(0, 10);
   const add = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
   const today = () => { const d = new Date(); return iso(new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))); };
@@ -68,9 +68,9 @@
     if (!st) { m.innerHTML = `<div class="bar2"><h1 style="margin:0;flex:1">${T('Нощувки')}</h1>${pick}</div>` + intro(p); return }
     m.innerHTML = `<div class="bar2"><h1 style="margin:0;flex:1">${T('Нощувки')}</h1>${pick}</div>
      <div class="s" style="margin:-6px 0 14px">${esc(ptitle(p))}, ${esc(OWN_CITY(p.city))}${st.base_price ? ' · ' + T('от') + ' ' + esc(fmtEur(st.base_price)) + T('/нощ') : ''}${st.enabled ? '' : ' · <b>' + T('изключено') + '</b>'}</div>
-     <div class="seg stv">${[['cal', 'Календар'], ['bk', 'Брони'], ['money', 'Пари'], ['clean', 'Почистване'], ['terms', 'Условия']].map(([k, l]) => `<button class="${S.v === k ? 'on' : ''}" data-stv="${k}">${T(l)}</button>`).join('')}</div>
+     <div class="seg stv">${[['cal', 'Календар'], ['bk', 'Брони'], ['money', 'Пари'], ['clean', 'Почистване'], ['adv', 'Съвети'], ['terms', 'Условия']].map(([k, l]) => `<button class="${S.v === k ? 'on' : ''}" data-stv="${k}">${T(l)}</button>`).join('')}</div>
      ${S.v === 'bk' ? `<div class="stgrid"><div>${bkList(p, st)}</div><div>${S.open ? panel(p, st) : `<div class="card s">${T('Изберете бронь от списъка.')}</div>`}</div></div>`
-      : S.v === 'money' ? money(p, st) : S.v === 'clean' ? clean(p, st) : S.v === 'terms' ? terms(p, st)
+      : S.v === 'money' ? money(p, st) : S.v === 'clean' ? clean(p, st) : S.v === 'adv' ? advice(p, st) : S.v === 'terms' ? terms(p, st)
       : `<div class="stgrid"><div>${cal(p, st)}${panel(p, st)}</div><div>${upcoming(p, st)}${rules(p, st)}${sync(p, st)}</div></div>`}`;
   }
   function intro(p) {
@@ -424,6 +424,58 @@
   });
   const DEF_ITEMS_KEY = s => Object.keys(DEF_ITEMS).find(k => DEF_ITEMS[k] === s || T(DEF_ITEMS[k]) === s);
 
+  // ---------- block 4: Rada's advice ----------
+  const AK = { buy: 'Купи', do: 'Направи', listing: 'Обява' }, AP = { high: ['Важно', ''], mid: ['Полезно', 'l'], low: ['По желание', 'k'] };
+  async function loadAdv() {
+    const ids = D.props.map(p => p.id); if (!ids.length) return;
+    const { data, error } = await sb.from('stay_advice').select('*').in('property_id', ids).order('created_at', { ascending: false }).limit(40);
+    if (error) return; S.adv = {}; for (const x of data || []) if (!S.adv[x.property_id]) S.adv[x.property_id] = x;
+  }
+  const eur = (a, b) => a || b ? (a === b || !b ? '€' + a : '€' + a + '–' + b) : '€0';
+  function advice(p, st) {
+    const A = S.adv[p.id];
+    const ask = `<button class="btn ${A ? 's' : 'p'} sm" data-stadv ${S.abusy ? 'disabled' : ''}>${S.abusy ? T('Рада гледа снимките и пазара…') : T(A ? 'Преизчисли' : 'Вземи съветите на Рада')}</button>`;
+    if (!A) return `<div class="card" style="max-width:680px"><div class="strada"><span class="face">Р</span><div><b>${T('Какво да купите и подобрите')}</b><div class="s" style="margin-top:4px">${T('Рада гледа снимките, описанието, календара, забележките на почистващия и подобни жилища наблизо. Дава списък с цена и полза.')}</div></div></div>
+      <div style="margin-top:12px">${ask}</div><div class="s" style="margin-top:8px">${T('Отнема около минута.')}</div></div>`;
+    const d = A.data || {}, pt = d.parts || {}, items = (d.items || []).map((x, i) => ({ ...x, i, s: (A.state || {})[i] }));
+    const cnt = k => items.filter(x => k === 'all' || x.kind === k).length;
+    const L = items.filter(x => S.af === 'all' || x.kind === S.af).sort((a, b) => (a.s === 'done') - (b.s === 'done'));
+    const dash = Math.round((d.score || 0) * 2.83);
+    const kv = [['Снимки', pt.photos != null ? pt.photos + '/10' : '—'], ['Обзавеждане', pt.equipment != null ? pt.equipment + '/10' : '—'], ['Описание', pt.description != null ? pt.description + '/10' : '—'], ['Отзиви', pt.reviews != null ? pt.reviews + '/10' : T('още няма')], ['Цена спрямо съседите', pt.price || '—']];
+    const card = x => { const op = S.ai === x.i, pr = AP[x.prio] || AP.mid;
+      return `<div class="strec ${x.s === 'done' ? 'dn' : ''} ${op ? 'op' : ''}"><button class="hd" data-stai="${x.i}"><span class="tag ${pr[1]}">${T(x.s === 'done' ? 'Готово' : x.s === 'later' ? 'По-късно' : pr[0])}</span><b>${esc(x.title)}</b></button>
+       <div class="s">${esc(x.why)}</div><div class="m"><span>≈ ${esc(eur(x.cost_min, x.cost_max))}</span><strong>${esc(x.gain || '')}</strong><span class="s">${T(AK[x.kind] || '')}</span></div>
+       ${op ? `<div class="kv2">${x.payback ? `<span>${T('Изплаща се')}</span><b>${esc(x.payback)}</b>` : ''}${x.where ? `<span>${T('Къде')}</span><b style="text-align:right;font-weight:600">${esc(x.where)}</b>` : ''}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${x.s === 'done' ? `<button class="btn s sm" data-stast="">${T('Върни')}</button>` : `<button class="btn p sm" data-stast="done">${T(x.kind === 'buy' ? 'Купих' : 'Готово')}</button><button class="btn s sm" data-stast="later">${T('По-късно')}</button>${x.kind === 'buy' ? `<button class="btn s sm" data-stabuy>${T('В покупките')}</button>` : ''}`}</div>` : ''}</div>` };
+    return `<div class="stgrid"><div>
+      <div class="card"><b>${T('Готовност за гости')}</b><div class="stscore"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" class="bg"/><circle cx="50" cy="50" r="45" class="fg" stroke-dasharray="${dash} 283"/></svg><b>${d.score || 0}</b></div>
+       <div class="s" style="text-align:center">${esc(d.summary || '')}${d.uplift ? ` <b style="color:var(--ink)">${esc(d.uplift)}</b>` : ''}</div>
+       <div class="kv2">${kv.map(([a, b]) => `<span>${T(a)}</span><b>${esc(b)}</b>`).join('')}</div></div>
+      ${d.rada ? `<div class="card strada"><span class="face">Р</span><div class="s" style="color:var(--ink)">${esc(d.rada)}${d.market && d.market.n ? `<div class="s" style="margin-top:4px">${T('Подобни наблизо')}: ${d.market.n}${d.market.low ? ' · €' + d.market.low + (d.market.high && d.market.high !== d.market.low ? '–' + d.market.high : '') + T('/нощ') : ''}</div>` : ''}</div></div>` : ''}
+      <div class="card">${ask}<div class="s" style="margin-top:6px">${T('Последно')}: ${esc(new Date(A.created_at).toLocaleString(OG_LOC, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))} · ${T('снимки')}: ${d.photos_seen ?? 0}</div><div class="s" style="margin-top:6px">${T('Отзивите на гостите ще влизат в оценката, когато започнем да ги събираме.')}</div></div>
+     </div><div><div class="card"><b>${T('Списъкът на Рада')}</b>
+      <div class="stchips" style="margin-top:8px">${[['all', 'Всички'], ['buy', 'Купи'], ['do', 'Направи'], ['listing', 'Обява']].map(([k, l]) => `<button class="${S.af === k ? 'on' : ''}" data-staf="${k}">${T(l)} ${cnt(k)}</button>`).join('')}</div>
+      ${L.length ? L.map(card).join('') : `<div class="s" style="margin-top:8px">${T('Няма точки.')}</div>`}</div></div></div>`;
+  }
+  document.addEventListener('click', async e => {
+    if (typeof tab === 'undefined' || tab !== 'stay' || S.v !== 'adv' || !e.target.closest) return;
+    const t = e.target.closest('[data-stadv],[data-stai],[data-staf],[data-stast],[data-stabuy]'); if (!t) return;
+    const A = S.adv[S.pid];
+    if (t.dataset.staf) { S.af = t.dataset.staf; rerender(); return }
+    if (t.dataset.stai != null && t.hasAttribute('data-stai')) { S.ai = S.ai === +t.dataset.stai ? null : +t.dataset.stai; rerender(); return }
+    if (RO()) { toast(T('Режим на преглед: промените са изключени')); return }
+    if (t.hasAttribute('data-stadv')) { if (S.abusy) return; S.abusy = true; rerender();
+      try { const j = await fn({ action: 'stay_advice', property_id: S.pid, lang: OG_LANG === 'ru' ? 'ru' : OG_LANG === 'en' ? 'en' : 'bg' });
+        if (j.error) toast(j.error === 'wait' ? T('Рада вече гледа. Опитайте след 10 минути.') : j.error === 'limit' ? T('Днес вече питахте Рада няколко пъти. Опитайте утре.') : T('Грешка') + ': ' + j.error);
+        else { S.adv[S.pid] = j; S.ai = null; S.af = 'all' } } catch (err) { toast(T('Грешка') + ': ' + err.message) }
+      S.abusy = false; rerender(); return }
+    if (!A || S.ai == null) return;
+    const it = (A.data.items || [])[S.ai];
+    if (t.dataset.stast != null && t.hasAttribute('data-stast')) { const stt = { ...(A.state || {}) }; if (t.dataset.stast) stt[S.ai] = t.dataset.stast; else delete stt[S.ai];
+      const r = await q(sb.from('stay_advice').update({ state: stt }).eq('id', A.id).select().single()); if (r) { S.adv[S.pid] = r; if (t.dataset.stast) S.ai = null; rerender() } return }
+    if (t.hasAttribute('data-stabuy') && it) { const st = S.set[S.pid], Lb = [...(st.buy_list || []), { t: it.title.slice(0, 120), at: new Date().toISOString(), done: false, from: 'rada' }].slice(-50); if (await saveSet({ buy_list: Lb })) toast(T('Добавено в покупките')); return }
+  });
+
   // ---------- actions ----------
   async function q(x) { const r = await x; if (r.error) { toast(r.error.message.includes('stay_overlap') ? T('В този период вече има бронь.') : T('Грешка') + ': ' + r.error.message); return null } return r.data ?? true }
   const rerender = () => render();
@@ -450,7 +502,7 @@
     if (!t) return;
     const st = S.set[S.pid];
     if (t.closest('#tm_mode,#tm_cp')) { t.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === t)); if (t.closest('#tm_cp')) document.getElementById('tm_cpt').textContent = policyText({ ...st, cancel_policy: t.dataset.v }, OG_LANG === 'ru' ? 'ru' : OG_LANG === 'en' ? 'en' : 'bg'); return }
-    if (t.dataset.stv) { S.v = t.dataset.stv; S.a = S.b = null; if (S.v !== 'bk' && S.v !== 'cal') S.open = null; if (S.v === 'clean') await loadCl().catch(() => null); rerender(); return }
+    if (t.dataset.stv) { S.v = t.dataset.stv; S.a = S.b = null; if (S.v !== 'bk' && S.v !== 'cal') S.open = null; if (S.v === 'clean') await loadCl().catch(() => null); if (S.v === 'adv') await loadAdv().catch(() => null); rerender(); return }
     if (t.dataset.stf) { S.f = t.dataset.stf; rerender(); return }
     if (t.dataset.stbk2) { S.v = 'bk'; S.f = 'unpaid'; S.open = t.dataset.stbk2; rerender(); scrollTo(0, 0); return }
     if (t.dataset.stpq) { document.getElementById('sp_paid').value = t.dataset.stpq; return }

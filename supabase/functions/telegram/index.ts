@@ -1076,6 +1076,7 @@ async function brokerSend(req: Request) {
     if (!st || st.owner_id !== u.user.id) return json({ error: "not found" }, 404);
     return json(await staySyncOne(st));
   }
+  if (b.action === "stay_advice") { try { return json(await stayAdvice(u.user.id, b)); } catch (e) { console.error("advice", e); return json({ error: String((e as Error).message || e).slice(0, 120) }); } }
   if (b.action === "owner_call") return json(await ownerCall(u.user.id, String(b.property_id ?? "")));
   if (b.action === "offer_notify") { // after broker_offer / owner_answer_offer: tell the other side in Telegram
     const x: any = (await db.from("broker_offers").select("*").eq("id", String(b.offer_id ?? "")).maybeSingle()).data;
@@ -2274,6 +2275,82 @@ async function staySyncDue() {
   const { data } = await db.from("stay_settings").select("*").eq("enabled", true).or("sync_booking.eq.true,sync_airbnb.eq.true").or(`synced_at.is.null,synced_at.lt.${t}`).limit(20);
   let n = 0; for (const st of (data ?? []) as any[]) { await staySyncOne(st).catch(() => null); n++; }
   return n;
+}
+
+// ---- Nightly rental, block 4 (064_stay_advice.sql): Rada's advice — what to buy, fix or change in the listing.
+const ADVICE_TOOL = { name: "save_advice", description: "Save the readiness score and the list of recommendations.", input_schema: { type: "object", additionalProperties: false,
+  required: ["score", "parts", "summary", "uplift", "rada", "market", "items"], properties: {
+    score: { type: "number", description: "0-100: how ready the home is for short-stay guests" },
+    parts: { type: "object", additionalProperties: false, required: ["photos", "equipment", "description", "reviews", "price"], properties: {
+      photos: { type: "number", description: "0-10" }, equipment: { type: "number", description: "0-10" }, description: { type: "number", description: "0-10" },
+      reviews: { type: ["number", "null"], description: "0-10, null when there are no reviews" },
+      price: { type: "string", description: "short: the owner's price against similar places, e.g. '8% lower' or 'unknown'" } } },
+    summary: { type: "string", description: "1-2 sentences" }, uplift: { type: "string", description: "expected effect if the top 3 items are done, e.g. '+€6–9 per night', or empty" },
+    rada: { type: "string", description: "1-2 sentences in first person: what you compared, with numbers only if you really saw them" },
+    market: { type: "object", additionalProperties: false, required: ["n", "low", "high", "note"], properties: {
+      n: { type: "number", description: "how many similar places you actually saw, 0 if none" }, low: { type: ["number", "null"] }, high: { type: ["number", "null"] }, note: { type: "string" } } },
+    items: { type: "array", maxItems: 10, items: { type: "object", additionalProperties: false, required: ["kind", "prio", "title", "why", "cost_min", "cost_max", "gain", "payback", "where"], properties: {
+      kind: { type: "string", enum: ["buy", "do", "listing"] }, prio: { type: "string", enum: ["high", "mid", "low"] },
+      title: { type: "string", description: "≤ 50 characters" }, why: { type: "string", description: "≤ 140 characters, the concrete reason (a photo, a note, what neighbours have)" },
+      cost_min: { type: "number" }, cost_max: { type: "number" }, gain: { type: "string", description: "≤ 30 characters: '+€3–4 per night', '+ rating', '+ views', '+ winter bookings'" },
+      payback: { type: "string", description: "≤ 30 characters or empty" }, where: { type: "string", description: "where to buy or who can do it in this city, ≤ 100 characters, or empty" } } } } } } };
+async function stayAdvice(owner: string, b: any) {
+  const pid = String(b.property_id ?? ""), lang = ["bg", "ru", "en"].includes(b.lang) ? b.lang : "bg";
+  const LN = { bg: "Bulgarian", ru: "Russian", en: "English" }[lang];
+  const p: any = (await db.from("properties").select("id,owner_id,type,rooms,area,floor,district,city,extra,desc_bg,desc_ru,desc_en,photos,rooms_by,features,equipment,furniture").eq("id", pid).maybeSingle()).data;
+  if (!p || p.owner_id !== owner) return { error: "not_found" };
+  const last: any = (await db.from("stay_advice").select("created_at").eq("property_id", pid).order("created_at", { ascending: false }).limit(1).maybeSingle()).data;
+  if (last && Date.now() - Date.parse(last.created_at) < 10 * 60e3) return { error: "wait" };
+  const day = (await db.from("stay_advice").select("id", { count: "exact", head: true }).eq("owner_id", owner).gte("created_at", new Date(Date.now() - 864e5).toISOString())).count ?? 0;
+  if (day >= 6) return { error: "limit" };
+  const today = new Date().toISOString().slice(0, 10), from = dayAdd(today, -120), to = dayAdd(today, 60);
+  const [st, bk, cl] = await Promise.all([
+    db.from("stay_settings").select("*").eq("property_id", pid).maybeSingle(),
+    db.from("stay_bookings").select("source,check_in,check_out,total,guests").eq("property_id", pid).eq("status", "confirmed").gte("check_out", from).lte("check_in", to).limit(300),
+    db.from("stay_cleanings").select("day,note").eq("property_id", pid).not("note", "is", null).order("day", { ascending: false }).limit(10)]);
+  const s: any = st.data ?? {}, B: any[] = bk.data ?? [];
+  const nightsIn = (a: string, z: string) => { let n = 0; for (const x of B) { const i = x.check_in > a ? x.check_in : a, o = x.check_out < z ? x.check_out : z; if (o > i) n += Math.round((Date.parse(o) - Date.parse(i)) / 864e5); } return n; };
+  const past = nightsIn(dayAdd(today, -90), today), next = nightsIn(today, dayAdd(today, 60));
+  const photos: string[] = (Array.isArray(p.photos) ? p.photos : []).filter((x: any) => typeof x === "string" && x.startsWith(owner + "/")).slice(0, 6);
+  const roomOf: Record<string, string> = {}; for (const [r, L] of Object.entries(p.rooms_by ?? {}) as any[]) for (const x of L ?? []) roomOf[x] = r;
+  const base = `${URL_}/storage/v1/object/public/property-photos/`;
+  const facts = [
+    `Home: ${p.type}${p.rooms ? ", " + p.rooms + " rooms" : ""}${p.area ? ", " + p.area + " m²" : ""}${p.floor ? ", floor " + p.floor : ""}; ${p.district ? p.district + ", " : ""}${p.city ?? ""}, Bulgaria.`,
+    `Description: ${String(p.desc_bg || p.desc_ru || p.desc_en || p.extra || "none").slice(0, 1500)}`,
+    `Equipment the owner listed or we saw on photos: ${[...(p.equipment ?? []), ...(p.features ?? [])].join(", ") || "not listed"}${p.furniture ? "; furniture: " + p.furniture : ""}.`,
+    `Nightly prices: base €${s.base_price ?? "?"}${s.weekend_add ? ", Fri-Sat +€" + s.weekend_add : ""}${(s.seasons ?? []).length ? ", seasons: " + (s.seasons as any[]).map((z) => `${z.name || ""} ${z.from}–${z.to} €${z.price}`).join("; ") : ""}; min ${s.min_nights ?? 1} nights; up to ${s.max_guests ?? "?"} guests; cleaning fee €${s.cleaning_fee ?? 0}.`,
+    `Booked nights: last 90 days ${past}/90, next 60 days ${next}/60; bookings in this window: ${B.length} (Booking ${B.filter((x) => x.source === "booking").length}, Airbnb ${B.filter((x) => x.source === "airbnb").length}, own ${B.filter((x) => x.source === "ogledko" || x.source === "manual").length}).`,
+    `Guest reviews: none collected yet.`,
+    `Cleaners' notes: ${((cl.data ?? []) as any[]).map((x) => x.day + ": " + x.note).join(" | ") || "none"}.`,
+    `Already on the owner's shopping list: ${((s.buy_list ?? []) as any[]).filter((x) => !x.done).map((x) => x.t).join("; ") || "nothing"}.`,
+    `Photos attached: ${photos.length}${photos.length ? " (" + photos.map((x, i) => `${i + 1}: ${roomOf[x] || "room not set"}`).join(", ") + ")" : ""}. Today is ${today}.`];
+  const content: any[] = [{ type: "text", text: facts.join("\n") }];
+  for (const x of photos) content.push({ type: "image", source: { type: "url", url: base + x } });
+  content.push({ type: "text", text: `Search the web (Booking, Airbnb, local sites) for 5-15 similar short-stay places near ${p.district ? p.district + ", " : ""}${p.city}: price per night now and what they offer. Then call save_advice. All text in ${LN}.` });
+  const sys = `You are Rada, the assistant of Ogledko, helping a private owner in Bulgaria rent a home by the night. Give a practical, honest list: what to buy, what to fix, what to change in the listing, with a rough cost in euro at Bulgarian prices and the benefit for the guests or the price. ` +
+    `Base every item on something concrete: a photo, the description, a cleaner's note, the calendar, or what similar places nearby offer. Never invent reviews, neighbours or numbers you did not see; if the web search gave nothing useful, set market.n to 0 and say the price comparison is not available. ` +
+    `Put the 3 most useful items first with prio high. Cleaners' notes about broken things are 'do' items. Do not repeat what is already on the shopping list. Missing photos of a room, view or balcony are 'listing' items. At most 4 web searches. Answer in ${LN}.`;
+  const messages: any[] = [{ role: "user", content }];
+  let out: any = null;
+  for (let i = 0; i < 4; i++) {
+    const res: any = await ai.beta.messages.create({ model: MODEL_DESCRIBE, max_tokens: 6000, ...fb(MODEL_DESCRIBE), output_config: { effort: "low" }, system: sys,
+      tools: [{ type: "web_search_20260318", name: "web_search", max_uses: 4 }, ADVICE_TOOL], messages } as any);
+    await logUsage(owner, "stay_advice", res);
+    if (res.stop_reason === "refusal") return { error: "refused" };
+    const call = (res.content ?? []).find((x: any) => x.type === "tool_use" && x.name === "save_advice");
+    if (call) { out = call.input; break; }
+    if (res.stop_reason !== "pause_turn" && res.stop_reason !== "tool_use") break;
+    messages.push({ role: "assistant", content: res.content });
+    if (res.stop_reason === "tool_use") messages.push({ role: "user", content: [{ type: "text", text: "Now call save_advice." }] });
+  }
+  if (!out || !Array.isArray(out.items)) return { error: "bad output" };
+  const clamp = (v: any, a: number, z: number) => Math.max(a, Math.min(z, Number(v) || 0));
+  out.score = Math.round(clamp(out.score, 0, 100));
+  out.items = out.items.slice(0, 10).map((x: any) => ({ ...x, cost_min: Math.round(clamp(x.cost_min, 0, 20000)), cost_max: Math.round(clamp(x.cost_max ?? x.cost_min, 0, 20000)) }));
+  out.photos_seen = photos.length;
+  const ins = await db.from("stay_advice").insert({ property_id: pid, owner_id: owner, lang, data: out }).select("*").single();
+  if (ins.error) return { error: "db" };
+  return ins.data;
 }
 
 // ---- Nightly rental, block 3 (063_stay_clean.sql): cleaning after check-out.
