@@ -4,11 +4,27 @@
 const fs = require('fs');
 const path = require('path');
 const SLUG = require('../assets/slug.js');
+const NO = require('../assets/listing-no.js');
 const FN = 'https://grjsklkpunjvkdkelkpl.supabase.co/functions/v1/telegram';
 let TPL = null;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 module.exports = async (req, res) => {
   const q = req.query || {};
+  // Номер на обява: ogledko.app/VAR-10457, /n/10457 → адресът на обявата (само ако е на портала).
+  if (q.no != null) {
+    const no = NO.parse(String(q.no));
+    let d = null;
+    if (no) { try { const r = await fetch(FN + '?no=' + no, { signal: AbortSignal.timeout(6000) }); if (r.ok) d = await r.json(); } catch (_) { /* not found below */ } }
+    res.setHeader('cache-control', 'no-store');
+    if (d && d.t) {
+      const keep = new URLSearchParams(); for (const k of ['src', 'l']) if (q[k]) keep.set(k, String(q[k]));
+      const qs = keep.toString();
+      res.setHeader('location', SLUG.prop(d, ['ru', 'en'].includes(q.lp) ? q.lp : '') + (qs ? '?' + qs : '')); return res.status(307).end();
+    }
+    if (!TPL) TPL = fs.readFileSync(path.join(process.cwd(), 'live.html'), 'utf8');
+    res.setHeader('content-type', 'text/html; charset=utf-8');
+    return res.status(404).send(TPL.replace('<!--OG-->', '<meta name="robots" content="noindex"><script>window.OG_NF=1</script>'));
+  }
   const sel = !!q.s, bp = !!q.b;
   const token = bp ? String(q.b).replace(/[^a-z0-9_]/gi, '').slice(0, 32) : sel ? String(q.s).replace(/[^a-z0-9]/gi, '').slice(0, 32) : SLUG.token(q.k || q.t);
   const lang = ['ru', 'en'].includes(q.lp) ? q.lp : '';

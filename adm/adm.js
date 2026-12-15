@@ -20,7 +20,7 @@ const API = {
 let ME = null, ST = {}, OW = [], PR = [], LOG = [], VIEW = 'home', CARD = null, ASK = null, F = { plan: '', city: '', q: '' }, PF = '';
 
 async function loadAll() {
-  [ST, OW, PR] = await Promise.all([API.rpc('admin_stats'), API.rpc('admin_owners'), API.rpc('admin_owner_props')]);
+  [ST, OW, PR] = await Promise.all([API.rpc('admin_stats'), API.rpc('admin_owners'), API.rpc('admin_props')]);
 }
 
 // ---------- shell ----------
@@ -31,18 +31,19 @@ function side() {
     '<h4>Сервисы</h4>' +
     `<a href="/app/#adm">${SVC}<span>Pro · Брокеры</span><em>${ST.brokers ?? ''}</em></a>` +
     b('owners', 'Owner · Собственники', ST.owners, SVC) +
+    b('stay', 'Посуточно', null, '<i class="svc" style="background:transparent"></i>') +
     b('build', 'Build · Застройщики', ST.developers, SVC) +
     b('portal', 'Портал', null, SVC) +
     '<h4>Модерация</h4>' +
-    b('props', 'Объявления собственников', ST.owner_props) +
+    b('props', 'Объявления', PR.length) +
     b('alo', 'Согласия alo.bg', ST.alo_consent) +
     '<h4>Инструменты</h4>' +
     `<a href="/adm/groups/"><span>Группы и каналы</span><em>${ST.groups ?? ''}</em></a>` +
     b('log', 'Журнал действий');
-  const names = { home: 'Обзор', owners: 'Owner · Собственники', build: 'Build · Застройщики', portal: 'Портал', props: 'Объявления собственников', alo: 'Согласия alo.bg', log: 'Журнал действий' };
+  const names = { home: 'Обзор', owners: 'Owner · Собственники', stay: 'Owner · Посуточно', build: 'Build · Застройщики', portal: 'Портал', props: 'Объявления', alo: 'Согласия alo.bg', log: 'Журнал действий' };
   $('#crumb').innerHTML = `ogledko.app/adm/ › <strong>${names[VIEW] || ''}</strong>`;
 }
-function draw() { side(); ({ home, owners, build, portal, props: propsView, alo: propsView, log: logView })[VIEW](); if (CARD) card(); }
+function draw() { side(); ({ home, owners, stay: stayView, build, portal, props: propsView, alo: propsView, log: logView })[VIEW](); if (CARD) card(); }
 function go(v) { VIEW = v; location.hash = v; PF = v === 'alo' ? 'alo' : ''; draw() }
 
 // ---------- views ----------
@@ -80,28 +81,44 @@ function owners() {
    <td>${o.rada_month ? o.rada_month + ' отв.' : '—'}${o.rada_on ? '' : ' <span class="pill">выкл</span>'}</td><td>${ago(o.last_sign_in_at)}</td><td>${ostate(o)}</td></tr>`).join('') || '<tr><td colspan="7" class="mute">Никого не нашли.</td></tr>'}
   </tbody></table>`;
 }
+let PA = '', PQ = '', PASK = null;
+const isOwn = (p) => p.by_owner;
+const pstat = (p) => p.mod_hidden_at ? 'hidden' : isOwn(p) ? (p.published_at && p.status !== 'Архив' ? 'live' : 'draft') : (p.status === 'Активен' || p.status === 'Капаро' ? 'live' : 'draft');
 function propsView() {
   const alo = VIEW === 'alo';
-  const seg = (v, t) => `<button class="${PF === v ? 'a' : ''}" data-pf="${v}">${t}</button>`;
-  const L = PR.filter((p) => alo ? p.alo_consent_at : !PF ? true : PF === 'live' ? p.published_at && !p.mod_hidden_at : PF === 'hidden' ? p.mod_hidden_at : !p.published_at && !p.mod_hidden_at);
-  $('#main').innerHTML = `<h1>${alo ? 'Согласия alo.bg' : 'Объявления собственников'}</h1>
-  <div class="mute">${alo ? 'Собственники, которые разрешили разместить объявление на alo.bg от учётной записи Огледко, и отметка «объявления нет на alo.bg».' : '«Снять» прячет объявление с портала и из ленты брокеров, собственник видит причину. «Вернуть» публикует снова.'}</div>
-  ${alo ? '' : `<div class="bar"><div class="seg">${seg('', 'Все')}${seg('live', 'Опубликованы')}${seg('draft', 'Черновики')}${seg('hidden', 'Сняты')}</div></div>`}
-  <table><thead><tr><th></th><th>Объект</th><th>Собственник</th><th>${alo ? 'Согласие' : 'Статус'}</th><th>Просмотры</th><th></th></tr></thead><tbody>
+  const seg = (k, v, t, n) => `<button class="${(k === 'a' ? PA : PF) === v ? 'a' : ''}" data-${k === 'a' ? 'pa' : 'pf'}="${v}">${t}${n != null ? ` <span class="mute">${n}</span>` : ''}</button>`;
+  const q = PQ.toLowerCase();
+  const no = window.OGNO ? OGNO.parse(PQ) : null; // номер на обява: VAR-10457, «10457», «вар-10457», стар код
+  const base = no ? PR.filter((p) => +p.listing_no === no) : PR.filter((p) => alo ? isOwn(p) && p.alo_consent_at : (!PA || (PA === 'own' ? isOwn(p) : !isOwn(p))) && (!q || [p.code, ...(p.old_codes || []), p.owner, p.agency, p.city, p.district, p.type].some((x) => String(x || '').toLowerCase().includes(q))));
+  const L = alo || no ? base : base.filter((p) => !PF || pstat(p) === PF);
+  const nb = PR.filter((p) => !isOwn(p)).length, nown = PR.length - nb;
+  $('#main').innerHTML = `<h1>${alo ? 'Согласия alo.bg' : 'Объявления'}</h1>
+  <div class="mute">${alo ? 'Собственники, которые разрешили разместить объявление на alo.bg от учётной записи Огледко, и отметка «объявления нет на alo.bg».' : 'Все объекты брокеров (Pro) и собственников (Owner). «Снять» убирает объявление с портала, а у собственника ещё и из ленты брокеров; автор видит причину и сам вернуть не может. «Вернуть» публикует снова.'}</div>
+  ${alo ? '' : `<div class="bar"><div class="seg">${seg('a', '', 'Все', PR.length)}${seg('a', 'pro', 'Брокеры', nb)}${seg('a', 'own', 'Собственники', nown)}</div>
+   <div class="seg">${seg('f', '', 'Любой статус')}${seg('f', 'live', 'Активные')}${seg('f', 'draft', 'Черновики и архив')}${seg('f', 'hidden', 'Сняты')}</div>
+   <input id="pq" placeholder="Номер (VAR-10457), автор, агентство, город, район" value="${esc(PQ)}" style="flex:1;min-width:180px"></div>`}
+  <table><thead><tr><th></th><th>Объект</th><th>Автор</th><th>${alo ? 'Согласие' : 'Статус'}</th><th>Просмотры</th><th></th></tr></thead><tbody>
   ${L.map((p) => `<tr><td style="width:64px">${p.photo ? `<img src="${PURL(p.photo)}" style="width:54px;height:40px;object-fit:cover;border-radius:8px">` : ''}</td>
-   <td class="nm"><b>${esc(ptitle(p))}</b><a>${esc(p.deal || '')} · ${esc(p.city || '')}</a></td><td><a href="#" data-co="${p.owner_id}" style="color:inherit">${esc(p.owner || '—')}</a></td>
-   <td>${alo ? `${dt(p.alo_consent_at)} ${p.alo_nodup ? '<span class="pill ok">нет на alo.bg</span>' : '<span class="pill r">может быть дубль</span>'}` : pstate(p)}</td><td>${p.views}</td>
-   <td style="white-space:nowrap">${p.share_token ? `<a class="b sm" target="_blank" href="/p/${esc(p.share_token)}/">Открыть</a>` : ''} <button class="b sm" data-co="${p.owner_id}">Карточка</button></td></tr>`).join('') || '<tr><td colspan="6" class="mute">Пусто.</td></tr>'}
+   <td class="nm"><b>${esc(ptitle(p))}</b><a>${p.code ? `<span class="pill" style="letter-spacing:.04em">${esc(p.code)}</span> ` : ''}${esc(p.deal || '')} · ${esc(p.city || '')}${(p.old_codes || []).length ? ' · раньше ' + esc(p.old_codes.join(', ')) : ''}</a></td>
+   <td class="nm">${isOwn(p) ? `<a href="#" data-co="${p.owner_id}" style="color:inherit;font-weight:700">${esc(p.owner || '—')}</a><a>Собственник</a>` : `<b>${esc(p.owner || '—')}</b><a>Брокер${p.agency ? ' · ' + esc(p.agency) : ''}</a>`}</td>
+   <td>${alo ? `${dt(p.alo_consent_at)} ${p.alo_nodup ? '<span class="pill ok">нет на alo.bg</span>' : '<span class="pill r">может быть дубль</span>'}` : pstate(p)}
+    ${PASK === p.id ? `<div style="display:flex;gap:6px;margin-top:6px"><input id="pask" placeholder="Причина, её увидит автор" maxlength="500" style="flex:1;min-width:160px"><button class="b sm p" data-phide="${p.id}">Снять</button><button class="b sm" data-pask="">Отмена</button></div>` : ''}</td><td>${p.views}</td>
+   <td style="white-space:nowrap">${p.share_token ? `<a class="b sm" target="_blank" href="/p/${esc(p.share_token)}/">Открыть</a>` : ''}
+    ${alo ? '' : p.mod_hidden_at ? `<button class="b sm" data-prest="${p.id}">Вернуть</button>` : `<button class="b sm dg" data-pask="${p.id}">Снять</button>`}
+    ${isOwn(p) ? `<button class="b sm" data-co="${p.owner_id}">Карточка</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="mute">Пусто.</td></tr>'}
   </tbody></table>`;
+  const pq = $('#pq'); if (pq) pq.oninput = (e) => { PQ = e.target.value; const pos = e.target.selectionStart; propsView(); const n = $('#pq'); n.focus(); n.setSelectionRange(pos, pos) };
+  const pa = $('#pask'); if (pa) pa.focus();
 }
-const pstate = (p) => p.mod_hidden_at ? `<span class="pill no">Снято${p.mod_by_block ? ' (блок)' : ''}</span> <span class="mute" style="font-size:12px">${esc(p.mod_reason || '')}</span>` : p.published_at ? (p.status === 'Архив' ? '<span class="pill">Архив</span>' : `<span class="pill ok">Опубл. ${dt(p.published_at)}</span>`) : '<span class="pill r">Черновик</span>';
+const pstate = (p) => !isOwn(p) && !p.mod_hidden_at ? (pstat(p) === 'live' ? `<span class="pill ok">${esc(p.status)}${p.on_portal ? ' · на портале' : ''}</span>` : `<span class="pill">${esc(p.status || '—')}</span>`) :
+p.mod_hidden_at ? `<span class="pill no">Снято${p.mod_by_block ? ' (блок)' : ''}</span> <span class="mute" style="font-size:12px">${esc(p.mod_reason || '')}</span>` : p.published_at ? (p.status === 'Архив' ? '<span class="pill">Архив</span>' : `<span class="pill ok">Опубл. ${dt(p.published_at)}</span>`) : '<span class="pill r">Черновик</span>';
 function build() {
   $('#main').innerHTML = `<h1>Build · Застройщики</h1>${kp([[ST.developers, 'застройщиков'], [ST.dev_projects, 'проектов']])}<div class="tip">Список застройщиков, их проекты и команда появятся здесь следующим шагом, по тому же образцу, что и собственники.</div>`;
 }
 function portal() {
   $('#main').innerHTML = `<h1>Портал</h1><div class="tip">Портал показывает объекты брокеров и собственников. Объявление собственника убирается с портала кнопкой «Снять» в разделе «Объявления собственников». Заявки покупателей и подписки появятся здесь следующим шагом.</div><div style="margin-top:12px"><button class="b" data-v="props">Объявления собственников</button></div>`;
 }
-const ACT = { plan: 'Тариф', gift: 'Подарок Плюс', hide: 'Объект снят', restore: 'Объект возвращён', block: 'Блокировка', unblock: 'Разблокировка', rada_on: 'Рада включена', rada_off: 'Рада выключена', trash: 'В корзину', untrash: 'Из корзины', reset_pw: 'Письмо для сброса пароля', mail: 'Письмо', view_as: 'Просмотр кабинета' };
+const ACT = { plan: 'Тариф', gift: 'Подарок Плюс', hide: 'Объект снят', restore: 'Объект возвращён', block: 'Блокировка', unblock: 'Разблокировка', rada_on: 'Рада включена', rada_off: 'Рада выключена', trash: 'В корзину', untrash: 'Из корзины', reset_pw: 'Письмо для сброса пароля', mail: 'Письмо', view_as: 'Просмотр кабинета', stay_set: 'Посуточно: настройки', stay_booking: 'Посуточно: бронь' };
 const PLN = { free: 'Бесплатный', start: 'Старт', sec: 'Секретарь', ag: 'Агентство', ofree: 'Бесплатно', oplus: 'Плюс', bpilot: 'Пилот' };
 function logLine(l) {
   const d = l.details || {}; let x = '';
@@ -122,7 +139,7 @@ async function logView() {
 // ---------- owner card ----------
 let CD = null;
 async function openCard(id) { CARD = id; CD = null; ASK = null; card(); try { CD = await API.rpc('admin_owner', { uid: id }) } catch (e) { CD = { err: e.message } } if (CARD === id) card() }
-function closeCard() { CARD = null; CD = null; $('#drawer').classList.remove('o'); $('#ovl').classList.remove('o'); if (VIEW === 'owners') owners() }
+function closeCard() { CARD = null; CD = null; if (typeof SY !== 'undefined') SY.card = null; $('#drawer').classList.remove('o'); $('#ovl').classList.remove('o'); if (VIEW === 'owners') owners() }
 function card() {
   const d = $('#drawer'); d.classList.add('o'); $('#ovl').classList.add('o');
   if (!CD) { d.innerHTML = '<p class="mute">Загрузка…</p>'; return }
@@ -163,6 +180,10 @@ document.addEventListener('click', async (e) => {
   if (ds.v) { go(ds.v); return }
   if (ds.f !== undefined) { F[ds.f] = ds.fv; owners(); return }
   if (ds.pf !== undefined) { PF = ds.pf; propsView(); return }
+  if (ds.pa !== undefined && !ds.v) { PA = ds.pa; propsView(); return }
+  if (ds.pask !== undefined) { PASK = ds.pask || null; propsView(); return }
+  if (ds.prest) { try { await API.rpc('admin_restore_property', { pid: ds.prest }); toast('Объявление возвращено'); await loadAll(); draw() } catch (er) { toast('Ошибка: ' + er.message) } return }
+  if (ds.phide) { const r = ($('#pask') || {}).value?.trim(); if (!r) { toast('Напишите причину'); return } try { await API.rpc('admin_hide_property', { pid: ds.phide, reason: r }); PASK = null; toast('Объявление снято'); await loadAll(); draw() } catch (er) { toast('Ошибка: ' + er.message) } return }
   if (ds.o) { openCard(ds.o); owners(); return }
   if (ds.co) { e.preventDefault(); openCard(ds.co); return }
   if (ds.close !== undefined) { closeCard(); return }
@@ -187,7 +208,7 @@ document.addEventListener('click', async (e) => {
     return act('admin_note', { uid, act: 'reset_pw', details: { email: em } }, 'Письмо для сброса пароля отправлено');
   }
 });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && CARD) closeCard() });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (CARD || (typeof SY !== 'undefined' && SY.card))) closeCard() });
 $('#gq').oninput = (e) => { F.q = e.target.value; if (VIEW !== 'owners') { VIEW = 'owners'; location.hash = 'owners'; side() } owners() };
 
 // ---------- demo (?demo: example data, nothing is saved) ----------
@@ -212,19 +233,24 @@ function demoApi() {
     { at: d(1), service: 'owner', action: 'hide', details: { reason: 'На фото водяной знак другого сайта' }, target: id(4), admin: 'Вы' },
     { at: d(2), service: 'owner', action: 'block', details: { reason: 'Объявления-дубли агентства под видом собственника' }, target: id(5), admin: 'Вы' }];
   const rada = { [id(1)]: 14, [id(4)]: 6 };
+  const bpr = [
+    { id: id(21), owner_id: id(31), owner: 'Иван Петров', agency: 'Имоти Варна', kind: 'broker', by_owner: false, deal: 'Продажба', type: 'Апартамент', rooms: 3, district: 'Морска градина', city: 'Варна', price: 265000, status: 'Активен', on_portal: true, created_at: d(9), share_token: 'demo5', views: 132 },
+    { id: id(22), owner_id: id(31), owner: 'Иван Петров', agency: 'Имоти Варна', kind: 'broker', by_owner: false, deal: 'Наем', type: 'Студио', district: 'Левски', city: 'Варна', price: 520, status: 'Активен', on_portal: true, created_at: d(4), share_token: 'demo6', views: 47 },
+    { id: id(23), owner_id: id(32), owner: 'Петя Колева', agency: 'Sea Homes', kind: 'broker', by_owner: false, deal: 'Продажба', type: 'Къща', district: 'Кошарица', city: 'Слънчев бряг', price: 310000, status: 'Капаро', on_portal: true, created_at: d(15), share_token: 'demo7', views: 210 },
+    { id: id(24), owner_id: id(32), owner: 'Петя Колева', agency: 'Sea Homes', kind: 'broker', by_owner: false, deal: 'Продажба', type: 'Апартамент', rooms: 2, district: 'Център', city: 'Бургас', price: 99000, status: 'Активен', on_portal: false, created_at: d(2), mod_hidden_at: d(1), mod_reason: 'Цена явно ниже рынка, похоже на приманку', views: 31 }];
   const enrich = () => ow.map((o) => { const P = pr.filter((p) => p.owner_id === o.id); return { ...o, props: P.length, live: P.filter((p) => p.published_at && !p.mod_hidden_at).length, drafts: P.filter((p) => !p.published_at && !p.mod_hidden_at).length, hidden: P.filter((p) => p.mod_hidden_at).length, rada_month: rada[o.id] || 0, rada_on: plus(o) && !o.blocked_at } });
   const note = (target, action, details) => log.unshift({ at: new Date().toISOString(), service: 'owner', action, details, target, admin: 'Вы' });
   const O = (u) => ow.find((o) => o.id === u), P = (p) => pr.find((x) => x.id === p);
   const F = {
     admin_stats: () => ({ brokers: 14, owners: ow.length, developers: 2, blocked: ow.filter((o) => o.blocked_at).length, trash: ow.filter((o) => o.delete_at).length, new_7d: 6, props: 63, owner_props: pr.length, owner_live: pr.filter((p) => p.published_at && !p.mod_hidden_at).length, hidden: pr.filter((p) => p.mod_hidden_at).length, alo_consent: pr.filter((p) => p.alo_consent_at).length, oplus: ow.filter(plus).length, owner_early_left: 91, groups: 48, dev_projects: 3, ai_month: 4.12, ai_month_owner: 0.61 }),
     admin_owners: () => enrich(),
-    admin_owner_props: () => pr.map((p) => ({ ...p, owner: O(p.owner_id).full_name })),
+    admin_props: () => [...pr.map((p) => ({ ...p, by_owner: true, owner: O(p.owner_id).full_name, kind: 'owner' })), ...bpr].map((p, i) => ({ ...p, listing_no: 10457 + i, code: (window.OGNO && OGNO.cityCode(p.city) || 'BG') + '-' + (10457 + i), old_codes: i === 3 ? ['BUR-' + (10457 + i)] : [] })),
     admin_owner: ({ uid }) => { const e = enrich().find((o) => o.id === uid); return { profile: O(uid), rada_on: e.rada_on, props: pr.filter((p) => p.owner_id === uid), log: log.filter((l) => l.target === uid) } },
     admin_log_list: () => log.map((l) => ({ ...l, target_name: O(l.target)?.full_name })),
     admin_set_plan: ({ uid, new_plan, until }) => { const o = O(uid); note(uid, 'plan', { from: o.plan, to: new_plan, until }); o.plan = new_plan; o.paid_until = until },
     admin_gift_days: ({ uid, days }) => { const o = O(uid); o.plan = 'oplus'; o.paid_until = new Date(Math.max(Date.now(), Date.parse(o.paid_until || 0) || 0) + days * 864e5).toISOString(); note(uid, 'gift', { days, until: o.paid_until }) },
-    admin_hide_property: ({ pid, reason }) => { const p = P(pid); p.mod_hidden_at = new Date().toISOString(); p.mod_reason = reason; p.published_at = null; note(p.owner_id, 'hide', { reason }) },
-    admin_restore_property: ({ pid }) => { const p = P(pid); p.mod_hidden_at = null; p.mod_reason = null; p.mod_by_block = false; p.published_at = new Date().toISOString(); note(p.owner_id, 'restore', {}) },
+    admin_hide_property: ({ pid, reason }) => { const p = P(pid) || bpr.find((x) => x.id === pid); if (!p.by_owner && p.by_owner !== undefined) { p.mod_hidden_at = new Date().toISOString(); p.mod_reason = reason; p.on_portal = false; return } p.mod_hidden_at = new Date().toISOString(); p.mod_reason = reason; p.published_at = null; note(p.owner_id, 'hide', { reason }) },
+    admin_restore_property: ({ pid }) => { const p = P(pid) || bpr.find((x) => x.id === pid); if (p.by_owner === false) { p.mod_hidden_at = null; p.mod_reason = null; p.on_portal = true; return } p.mod_hidden_at = null; p.mod_reason = null; p.mod_by_block = false; p.published_at = new Date().toISOString(); note(p.owner_id, 'restore', {}) },
     admin_block: ({ uid, reason }) => { const o = O(uid); o.blocked_at = new Date().toISOString(); o.blocked_reason = reason; pr.filter((p) => p.owner_id === uid && p.published_at).forEach((p) => { p.mod_hidden_at = o.blocked_at; p.mod_reason = reason; p.mod_by_block = true; p.published_at = null }); note(uid, 'block', { reason }) },
     admin_unblock: ({ uid }) => { const o = O(uid); o.blocked_at = null; pr.filter((p) => p.owner_id === uid && p.mod_by_block).forEach((p) => { p.mod_hidden_at = null; p.mod_by_block = false; p.published_at = new Date().toISOString() }); note(uid, 'unblock', {}) },
     admin_set_rada: ({ uid, on_ }) => { rada[uid] = on_ ? rada[uid] || 0 : 0; note(uid, on_ ? 'rada_on' : 'rada_off', {}) },
@@ -244,7 +270,7 @@ function demoApi() {
     ME = p;
   }
   try { await loadAll() } catch (e) { $('#gate').textContent = 'Ошибка: ' + e.message + (/function|schema cache/i.test(e.message) ? ' (нужна миграция 057_superadmin.sql)' : ''); return }
-  const h = location.hash.slice(1); if (['home', 'owners', 'build', 'portal', 'props', 'alo', 'log'].includes(h)) VIEW = h; if (VIEW === 'alo') PF = 'alo';
+  const h = location.hash.slice(1); if (['home', 'owners', 'build', 'stay', 'portal', 'props', 'alo', 'log'].includes(h)) VIEW = h; if (VIEW === 'alo') PF = 'alo';
   $('#gate').style.display = 'none'; $('#app').style.display = 'block'; draw();
   const o = new URLSearchParams(location.search).get('o'); if (o) openCard(o);
 })();

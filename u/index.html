@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="bg">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Почистване · Огледко</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<link rel="stylesheet" href="/assets/owner.css?v=9">
+<meta name="theme-color" content="#c8102e">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+<script src="/assets/og-theme.js?v=1"></script>
+<style>
+body{margin:0;background:var(--surface-1,var(--bg));color:var(--ink);font-family:var(--font-body,Manrope,system-ui,sans-serif)}
+.uw{max-width:560px;margin:0 auto;padding:16px 16px 120px}
+.uhd{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.uhd .lg{width:30px;height:30px;border-radius:9px;background:var(--brand-fill);color:#fff;display:grid;place-items:center;font:700 13px var(--font-display,Unbounded)}
+.uhd b{flex:1;font:700 14px var(--font-display,Unbounded);letter-spacing:.02em}
+.ul{display:flex;gap:2px;border:1px solid var(--line);border-radius:10px;padding:2px}
+.ul button{border:0;background:none;padding:5px 8px;border-radius:8px;font:800 12px inherit;color:var(--mute);cursor:pointer}
+.ul button.on{background:var(--brand-soft);color:var(--brand)}
+h1{font:700 21px/1.25 var(--font-display,Unbounded);margin:6px 0 4px}
+.um{color:var(--mute);font-size:14px}
+.ucard{border:1px solid var(--line);border-radius:16px;background:var(--surface-2);padding:14px 16px;margin:12px 0}
+.ukv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14.5px}.ukv span{color:var(--mute)}.ukv b{font-weight:800}
+.usafe{font:700 26px var(--font-display,Unbounded);letter-spacing:.12em;color:var(--brand)}
+.uchk{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;background:var(--surface-2)}
+.uchk.ok{border-color:color-mix(in srgb,var(--ok) 55%,transparent);background:var(--ok-soft)}
+.uchk.miss{border-color:var(--danger)}
+.uchk .bx{flex:none;width:28px;height:28px;border-radius:9px;border:2px solid var(--line-strong);background:var(--surface-1,#fff);display:grid;place-items:center;cursor:pointer;padding:0}
+.uchk.ok .bx{background:var(--ok);border-color:var(--ok);color:#fff}
+.uchk .bx svg{width:16px;height:16px;opacity:0}.uchk.ok .bx svg{opacity:1}
+.uchk .t{flex:1;min-width:0}.uchk .t b{display:block;font-size:15px}.uchk .t small{color:var(--mute);font-size:13px}
+.uchk .need{color:var(--warn);font-size:12px;font-weight:800}
+.uph{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.uph .im{position:relative;width:64px;height:64px;border-radius:10px;background:var(--line) center/cover}
+.uph .im button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:var(--ink);color:var(--surface-2);font-size:12px;cursor:pointer}
+.ucam{display:inline-flex;align-items:center;gap:6px;border:1.5px dashed var(--line-strong);border-radius:10px;height:64px;padding:0 12px;font-weight:800;font-size:13px;color:var(--ink);cursor:pointer;background:none}
+.ucam input{display:none}
+textarea{width:100%;box-sizing:border-box;border:1.5px solid var(--line-strong);border-radius:12px;padding:10px 12px;font:15px inherit;background:var(--surface-1,#fff);color:var(--ink);resize:vertical}
+.ubar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface-2) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+.ubar .btn{width:100%;max-width:560px;margin:0 auto;display:flex;min-height:52px;font-size:16px}
+.udone{text-align:center;padding:26px 16px}.udone .ic{width:64px;height:64px;border-radius:20px;background:var(--ok);color:#fff;display:grid;place-items:center;margin:0 auto 10px}
+.uerr{color:var(--danger);font-weight:800;font-size:14px;margin-top:8px}
+.umic{border:0;background:none;color:var(--brand);font-weight:800;cursor:pointer;padding:6px 0}
+.uft{text-align:center;color:var(--mute);font-size:12.5px;margin-top:18px}
+.ubusy{opacity:.6;pointer-events:none}
+</style>
+<body>
+<div class="uw" id="app"><div class="um" style="padding:40px 0;text-align:center">…</div></div>
+<script>
+const FN='https://grjsklkpunjvkdkelkpl.supabase.co/functions/v1/telegram';
+const TOK=(location.pathname.match(/\/u\/([0-9a-f]{32})/)||[])[1]||new URLSearchParams(location.search).get('t')||'';
+const TX={
+ bg:{t:'Почистване',addr:'Адрес',when:'Кога',safe:'Код на сейфа',access:'Вход',next:'Следващ гост',guests:'гости',till:'до',at:'в',from:'от',free:'няма гост в същия ден',photo:'Снимка',need:'нужна е снимка',note:'Нещо счупено или свършило?',noteph:'Пишете или кажете с глас…',mic:'Кажи с глас',ready:'Готово за настаняване',miss:'Отбележете всички точки и добавете нужните снимки.',done:'Готово, благодарим!',doneS:'Собственикът вижда снимките и отчета.',cancel:'Това почистване е отменено.',nf:'Връзката не е намерена.',hidden:'Адресът и кодът се показват в деня на почистването.',err:'Грешка. Опитайте пак.',up:'Качва се…',foot:'Не е нужен акаунт · Огледко',big:'Снимката е твърде голяма.',many:'Максимум 4 снимки за точка.',
+  items:{linen:'Спално бельо и кърпи сменени',kitchen:'Кухня и съдове',bath:'Баня',supplies:'Консумативи',room:'Общ вид на стаята'},d:{supplies:'кафе, чай, сапун, тоалетна хартия, торби'}},
+ ru:{t:'Уборка',addr:'Адрес',when:'Когда',safe:'Код сейфа',access:'Вход',next:'Следующий гость',guests:'гостя',till:'до',at:'в',from:'с',free:'в этот день гостя нет',photo:'Фото',need:'нужно фото',note:'Что-то сломано или закончилось?',noteph:'Напишите или скажите голосом…',mic:'Сказать голосом',ready:'Готово к заселению',miss:'Отметьте все пункты и добавьте нужные фото.',done:'Готово, спасибо!',doneS:'Собственник видит фото и отчёт.',cancel:'Эта уборка отменена.',nf:'Ссылка не найдена.',hidden:'Адрес и код появятся в день уборки.',err:'Ошибка. Попробуйте ещё раз.',up:'Загружается…',foot:'Аккаунт не нужен · Огледко',big:'Фото слишком большое.',many:'Не больше 4 фото на пункт.',
+  items:{linen:'Бельё и полотенца сменены',kitchen:'Кухня и посуда',bath:'Ванная',supplies:'Расходники',room:'Общий вид комнаты'},d:{supplies:'кофе, чай, мыло, туалетная бумага, мешки'}},
+ en:{t:'Cleaning',addr:'Address',when:'When',safe:'Key box code',access:'Access',next:'Next guest',guests:'guests',till:'until',at:'at',from:'from',free:'no guest the same day',photo:'Photo',need:'photo needed',note:'Anything broken or running out?',noteph:'Type or say it…',mic:'Say it',ready:'Ready for guests',miss:'Tick every item and add the photos needed.',done:'Done, thank you!',doneS:'The owner sees the photos and the report.',cancel:'This cleaning was cancelled.',nf:'Link not found.',hidden:'The address and code show on the cleaning day.',err:'Error. Please try again.',up:'Uploading…',foot:'No account needed · Ogledko',big:'The photo is too large.',many:'Up to 4 photos per item.',
+  items:{linen:'Bed linen and towels changed',kitchen:'Kitchen and dishes',bath:'Bathroom',supplies:'Supplies',room:'Room overall'},d:{supplies:'coffee, tea, soap, toilet paper, bin bags'}}};
+let V=null,L=null,MISS=[],BUSY=false,ERR='';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const X=()=>TX[L]||TX.bg;
+const loc=()=>L==='ru'?'ru-RU':L==='en'?'en-GB':'bg-BG';
+const fd=s=>new Date(s+'T00:00:00Z').toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'long',timeZone:'UTC'});
+const CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+async function api(b){const r=await fetch(FN+'?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({t:TOK,...b})});return r.json()}
+const TYP={ru:{'Студио':'Студия','Къща':'Дом','Апартамент':'Квартира','Мезонет':'Мезонет','Имот':'Жильё'},en:{'Студио':'Studio','Къща':'House','Апартамент':'Apartment','Мезонет':'Maisonette','Имот':'Home'}};
+function ttlT(t){if(L==='bg')return t;const m=String(t).match(/^(\d)-стаен$/);if(m)return L==='ru'?m[1]+'-комн. квартира':m[1]+'-room flat';return (TYP[L]||{})[t]||t}
+function itemT(x){return X().items[x.k]&&x.t===TX.bg.items[x.k]?X().items[x.k]:x.t}
+function itemD(x){return x.d&&TX.bg.d[x.k]===x.d?X().d[x.k]:x.d||''}
+function draw(){
+ const a=document.getElementById('app'),x=X();
+ document.documentElement.lang=L;document.title=x.t+' · '+(L==='en'?'Ogledko':'Огледко');
+ const hd=`<div class="uhd"><span class="lg">О</span><b>${L==='en'?'OGLEDKO':'ОГЛЕДКО'}</b><span class="ul">${['bg','ru','en'].map(k=>`<button class="${k===L?'on':''}" data-l="${k}">${k.toUpperCase()}</button>`).join('')}</span></div>`;
+ if(!V||V.error){a.innerHTML=hd+`<div class="ucard um">${esc(V&&V.error==='busy'?x.err:x.nf)}</div>`;return}
+ const ttl=`<h1>${esc(x.t)} · ${esc(ttlT(V.title))}${V.district?', '+esc(V.district):''}</h1><div class="um">${esc(V.city)}</div>`;
+ if(V.status==='cancelled'){a.innerHTML=hd+ttl+`<div class="ucard">${esc(x.cancel)}</div>`;return}
+ const phs=it=>((V.checks[it.k]||{}).photos||[]);
+ if(V.status==='done'){a.innerHTML=hd+ttl+`<div class="ucard udone"><div class="ic">${CK}</div><h1 style="margin:0">${esc(x.done)}</h1><div class="um">${esc(x.doneS)}</div>
+   <div class="uph" style="justify-content:center;margin-top:12px">${V.list.flatMap(phs).map(p=>`<span class="im" style="background-image:url('${esc(p.url||'')}')"></span>`).join('')}</div>${V.note?`<div class="um" style="margin-top:10px">${esc(V.note)}</div>`:''}</div><div class="uft">${esc(x.foot)}</div>`;return}
+ const when=`${fd(V.day)}, ${x.from} ${esc(V.from)}${V.to?' '+x.till+' '+esc(V.to):''}`;
+ const nxt=V.next_day?(V.next_day===V.day?`${x.at} ${esc(V.to)}`:fd(V.next_day))+(V.next_guests?` · ${V.next_guests} ${x.guests}`:''):x.free;
+ const info=`<div class="ucard"><div class="ukv"><span>${x.when}</span><b>${when}</b><span>${x.next}</span><b>${nxt}</b>${V.address?`<span>${x.addr}</span><b>${esc(V.address)}</b>`:''}${V.access?`<span>${x.access}</span><b>${esc(V.access)}</b>`:''}</div>
+  ${V.safe?`<div style="margin-top:10px"><span class="um">${x.safe}</span><div class="usafe">${esc(V.safe)}</div></div>`:''}${V.hidden?`<div class="um" style="margin-top:8px">${esc(x.hidden)}</div>`:''}</div>`;
+ const rows=V.list.map(it=>{const c=V.checks[it.k]||{},p=phs(it),need=it.ph&&!p.length;
+  return `<div class="uchk ${c.ok?'ok':''} ${MISS.includes(it.k)?'miss':''}"><button class="bx" data-ck="${esc(it.k)}" aria-pressed="${!!c.ok}" aria-label="${esc(itemT(it))}">${CK}</button><div class="t"><b>${esc(itemT(it))}</b>${itemD(it)?`<small>${esc(itemD(it))}</small>`:''}${need?`<div class="need">${esc(x.need)}</div>`:''}
+   <div class="uph">${p.map(f=>`<span class="im" style="background-image:url('${esc(f.url||'')}')"><button data-del="${esc(f.path)}" data-k="${esc(it.k)}" aria-label="✕">✕</button></span>`).join('')}<label class="ucam">${esc(x.photo)}<input type="file" accept="image/*" capture="environment" data-ph="${esc(it.k)}"></label></div></div></div>`}).join('');
+ const mic=('webkitSpeechRecognition' in window||'SpeechRecognition' in window)?`<button class="umic" data-mic>${esc(x.mic)}</button>`:'';
+ a.innerHTML=hd+ttl+info+rows+`<div class="ucard"><b>${esc(x.note)}</b><textarea id="unote" rows="3" placeholder="${esc(x.noteph)}" style="margin-top:8px">${esc(V.note||'')}</textarea>${mic}</div>
+  ${ERR?`<div class="uerr">${esc(ERR)}</div>`:''}<div class="uft">${esc(x.foot)}</div>
+  <div class="ubar"><button class="btn p ${BUSY?'ubusy':''}" data-ready>${esc(BUSY?x.up:x.ready)}</button></div>`;
+}
+async function run(b){BUSY=true;ERR='';draw();try{const j=await api(b);if(j.error){ERR=j.error==='too_many'?X().many:j.error==='bad_image'?X().big:j.error==='missing'?X().miss:X().err;if(j.missing)MISS=j.missing}else{V=j;MISS=MISS.filter(k=>!(V.checks[k]||{}).ok)}}catch(_){ERR=X().err}BUSY=false;draw()}
+function shrink(file){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);res(c.toDataURL('image/jpeg',.8))};im.onerror=rej;im.src=URL.createObjectURL(file)})}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-l],[data-ck],[data-del],[data-ready],[data-mic]');if(!t||BUSY)return;
+ if(t.dataset.l){L=t.dataset.l;try{localStorage.setItem('og-ul',L)}catch(_){}draw();return}
+ const note=()=>(document.getElementById('unote')||{}).value||'';
+ if(V)V.note=note();
+ if(t.dataset.ck){const k=t.dataset.ck;await run({act:'clean_check',k,ok:!(V.checks[k]||{}).ok});return}
+ if(t.dataset.del){await run({act:'clean_photo_del',k:t.dataset.k,path:t.dataset.del});return}
+ if(t.hasAttribute('data-mic')){const R=window.SpeechRecognition||window.webkitSpeechRecognition,r=new R();r.lang=loc();r.onresult=ev=>{const s=ev.results[0][0].transcript,ta=document.getElementById('unote');ta.value=(ta.value?ta.value+' ':'')+s;V.note=ta.value};r.start();return}
+ if(t.hasAttribute('data-ready')){await run({act:'clean_done',note:note()});return}
+});
+document.addEventListener('change',async e=>{const i=e.target.closest('[data-ph]');if(!i||!i.files[0])return;if(V)V.note=(document.getElementById('unote')||{}).value||V.note;
+ let img;try{img=await shrink(i.files[0])}catch(_){ERR=X().big;draw();return}await run({act:'clean_photo',k:i.dataset.ph,img})});
+document.addEventListener('blur',e=>{if(e.target.id==='unote'&&V&&V.status!=='done'&&e.target.value!==(V._saved??V.note??'')){V._saved=e.target.value;api({act:'clean_note',note:e.target.value}).catch(()=>{})}},true);
+(async()=>{let saved=null;try{saved=localStorage.getItem('og-ul')}catch(_){}
+ const q=new URLSearchParams(location.search).get('l');
+ try{V=TOK?await api({act:'clean_get'}):{error:'not_found'}}catch(_){V={error:'not_found'}}
+ L=['bg','ru','en'].includes(q)?q:['bg','ru','en'].includes(saved)?saved:(V&&V.lang)||'bg';draw()})();
+</script>
+</body>
+</html>

@@ -41,11 +41,11 @@
       { id: 's4', owner_id: UID, client_id: 'c6', property_id: 'p4', starts_at: at(-12, 14), duration_min: 60, status: 'done', place: 'Виница', outcome: 'Хареса', created_at: ago(14) },
     ],
     properties: [
-      pr({ id: 'p1', code: 'VA-112', type: 'Двустаен', rooms: 2, district: 'Чайка', price: 118000, area: 64, floor: '3 от 6', photos: [PH(1), PH(2)], features: ['Асансьор', 'Тераса', 'Обзаведен'], share_token: 'demo112', desc_bg: 'Светъл двустаен апартамент на 10 минути пеша от морето, с тераса и асансьор. Обзаведен, готов за нанасяне.' }),
-      pr({ id: 'p2', code: 'VA-097', type: 'Едностаен', rooms: 1, district: 'Морска градина', price: 68000, area: 38, floor: '4 от 5', photos: [PH(3)], features: ['Тераса'], share_token: 'demo097' }),
-      pr({ id: 'p3', code: 'VA-134', type: 'Тристаен', rooms: 3, district: 'Бриз', price: 152000, area: 96, floor: '5 от 7', photos: [PH(4), PH(1)], features: ['Асансьор', 'Гараж', 'Изглед към морето'], share_token: 'demo134', contract: 'Ексклузивен' }),
-      pr({ id: 'p4', code: 'VA-081', type: 'Къща', rooms: 4, district: 'Виница', price: 210000, area: 160, status: 'Продаден', photos: [PH(2)], share_token: 'demo081' }),
-      pr({ id: 'p5', code: 'VA-140', type: 'Двустаен', rooms: 2, district: 'Левски', deal: 'Наем', price: 550, area: 58, floor: '2 от 8', photos: [PH(3), PH(4)], features: ['Обзаведен'], share_token: 'demo140' }),
+      pr({ id: 'p1', code: 'VAR-10112', listing_no: 10112, type: 'Двустаен', rooms: 2, district: 'Чайка', price: 118000, area: 64, floor: '3 от 6', photos: [PH(1), PH(2)], features: ['Асансьор', 'Тераса', 'Обзаведен'], share_token: 'demo112', desc_bg: 'Светъл двустаен апартамент на 10 минути пеша от морето, с тераса и асансьор. Обзаведен, готов за нанасяне.' }),
+      pr({ id: 'p2', code: 'VAR-10097', listing_no: 10097, type: 'Едностаен', rooms: 1, district: 'Морска градина', price: 68000, area: 38, floor: '4 от 5', photos: [PH(3)], features: ['Тераса'], share_token: 'demo097' }),
+      pr({ id: 'p3', code: 'VAR-10134', listing_no: 10134, type: 'Тристаен', rooms: 3, district: 'Бриз', price: 152000, area: 96, floor: '5 от 7', photos: [PH(4), PH(1)], features: ['Асансьор', 'Гараж', 'Изглед към морето'], share_token: 'demo134', contract: 'Ексклузивен' }),
+      pr({ id: 'p4', code: 'VAR-10081', listing_no: 10081, type: 'Къща', rooms: 4, district: 'Виница', price: 210000, area: 160, status: 'Продаден', photos: [PH(2)], share_token: 'demo081' }),
+      pr({ id: 'p5', code: 'VAR-10140', listing_no: 10140, type: 'Двустаен', rooms: 2, district: 'Левски', deal: 'Наем', price: 550, area: 58, floor: '2 от 8', photos: [PH(3), PH(4)], features: ['Обзаведен'], share_token: 'demo140' }),
     ],
     deals: [
       { id: 'd1', owner_id: UID, client_id: 'c4', property_id: 'p3', stage: 'Оферта', price: 150000, com_buyer_pct: 3, com_seller_pct: 2, created_at: ago(2), updated_at: ago(0.5) },
@@ -148,7 +148,7 @@
         if (ex && (prefer.includes('merge-duplicates') || t === 'profiles' || t === 'secretary_settings')) return Object.assign(ex, o, { updated_at: new Date().toISOString() });
         const n = Object.assign({ id: uid(), owner_id: UID, created_at: new Date().toISOString(), updated_at: new Date().toISOString() }, o);
         if (t === 'showings') n.status = n.status || 'planned';
-        if (t === 'properties') { n.photos = n.photos || []; n.features = n.features || []; if (n.on_portal === undefined) { n.on_portal = true; n.portal_at = new Date().toISOString(); } }
+        if (t === 'properties') { n.listing_no = 10141 + rows.length; n.code = ((window.OGNO && OGNO.cityCode(n.city)) || 'VAR') + '-' + n.listing_no; n.photos = n.photos || []; n.features = n.features || []; if (n.on_portal === undefined) { n.on_portal = true; n.portal_at = new Date().toISOString(); } }
         if (t === 'clients') ['want_types', 'want_districts', 'want_constr', 'must'].forEach(k => n[k] = n[k] || []);
         rows.push(n); return n;
       });

@@ -323,7 +323,7 @@ async function think(c: Conv, set: any, focus?: any, test?: { role: string; text
 - Ако клиентът е готов (иска оглед, пита за конкретен час или имот), не забавяй с въпроси: веднага предложи час или връзка. SPIN е за колебаещите се, не за готовите.
 - Не измисляй проблеми и не плаши. Не задавай въпрос, на който отговорът вече е известен от разговора.` : "";
   const on = (k: string) => (set?.[k] ?? []).filter((x: any) => x.on).map((x: any) => "- " + x.t).join("\n") || "- (няма)";
-  const plist = (props.data ?? []).map((p: any) => `id=${p.id} | ${p.deal} | ${p.type}${p.rooms != null ? ", " + p.rooms + " стаи" : ""}${p.area ? ", " + p.area + " м²" : ""}${p.floor ? ", ет. " + p.floor : ""} | ${[p.district, p.city].filter(Boolean).join(", ")} | ${p.price ? p.price + " €" : "цена по запитване"}${p.status === "Капаро" ? " | КАПАРО (не е свободен)" : ""}${p.extra ? " | " + p.extra : ""}${p.deal === "Наем" ? [p.deposit ? `депозит ${p.deposit} €` : "", p.lease_term ? `срок ${p.lease_term}` : "", p.pets ? `домашни любимци: ${p.pets}` : "", p.avail_from ? `свободен от ${p.avail_from}` : ""].filter(Boolean).map((x) => " | " + x).join("") : ""}${p.desc_bg ? " | " + p.desc_bg.slice(0, 300) : ""}`).join("\n") || "(брокерът още не е добавил имоти)";
+  const plist = (props.data ?? []).map((p: any) => `id=${p.id} | обява № ${p.code} | ${p.deal} | ${p.type}${p.rooms != null ? ", " + p.rooms + " стаи" : ""}${p.area ? ", " + p.area + " м²" : ""}${p.floor ? ", ет. " + p.floor : ""} | ${[p.district, p.city].filter(Boolean).join(", ")} | ${p.price ? p.price + " €" : "цена по запитване"}${p.status === "Капаро" ? " | КАПАРО (не е свободен)" : ""}${p.extra ? " | " + p.extra : ""}${p.deal === "Наем" ? [p.deposit ? `депозит ${p.deposit} €` : "", p.lease_term ? `срок ${p.lease_term}` : "", p.pets ? `домашни любимци: ${p.pets}` : "", p.avail_from ? `свободен от ${p.avail_from}` : ""].filter(Boolean).map((x) => " | " + x).join("") : ""}${p.desc_bg ? " | " + p.desc_bg.slice(0, 300) : ""}`).join("\n") || "(брокерът още не е добавил имоти)";
   const blist = (busy.data ?? []).map((s: any) => `${fmt(s.starts_at)} (${s.duration_min} мин)`).join("\n") || "(няма записани огледи)";
   const pr0: any = prof.data ?? {};
   const pname = pr0.full_name || pr0.name || "брокера";
@@ -355,7 +355,7 @@ ${on("rules")}${bans ? "\n\nНикога не прави следното (ак�
 - Огледи: предлагай само кръгли часове в работното време на брокера (${hoursText(pr0.work_hours)}), огледът трае 45 мин и не се застъпва със заетите часове. showing.book=true само когато клиентът е потвърдил конкретен час и имот.${away}${comm}${(pr0.langs ?? []).length ? `\n- Брокерът лично говори: ${(pr0.langs as string[]).join(", ")}.` : ""}
 ${set?.extra ? "\nДопълнително от брокера:\n" + set.extra : ""}${know ? "\n\nГотови отговори от брокера. Когато въпросът на клиента съвпада по смисъл, отговори според тях (на езика на клиента, със свои думи); те са по-важни от общите ти знания:\n" + know : ""}
 
-Имоти на брокера:
+Имоти на брокера (клиентът може да посочи номера на обявата, напр. «VAR-10457», «вар-10457» или само «10457»: цифрите са еднозначни, буквите са кодът на града; намери обявата по цифрите):
 ${plist}
 
 Заети часове през следващите 14 дни:
@@ -1071,6 +1071,12 @@ async function brokerSend(req: Request) {
   if (b.action === "photo_check") return json(await photoCheck(u.user.id, b));
   if (b.action === "photo_enhance") return json(await photoEnhance(u.user.id, b));
   if (b.action === "photo_quota") return json(await photoQuota(u.user.id, b));
+  if (b.action === "stay_sync") { // owner: pull Booking/Airbnb calendars now
+    const st: any = (await db.from("stay_settings").select("*").eq("property_id", String(b.property_id ?? "")).maybeSingle()).data;
+    if (!st || st.owner_id !== u.user.id) return json({ error: "not found" }, 404);
+    return json(await staySyncOne(st));
+  }
+  if (b.action === "stay_advice") { try { return json(await stayAdvice(u.user.id, b)); } catch (e) { console.error("advice", e); return json({ error: String((e as Error).message || e).slice(0, 120) }); } }
   if (b.action === "owner_call") return json(await ownerCall(u.user.id, String(b.property_id ?? "")));
   if (b.action === "offer_notify") { // after broker_offer / owner_answer_offer: tell the other side in Telegram
     const x: any = (await db.from("broker_offers").select("*").eq("id", String(b.offer_id ?? "")).maybeSingle()).data;
@@ -1509,6 +1515,35 @@ async function pubGet(token: string) {
     slots: active ? await freeSlots(p.owner_id, pr) : [],
   });
 }
+// ---- Номер на обява VAR-10457 (060_listing_no.sql; копие на assets/listing-no.js). Цифрите са един общ номер за всички обяви.
+const NO_MIN = 10001;
+function noParse(q: unknown): number | null {
+  const s = String(q ?? "").trim().replace(/[–—]/g, "-");
+  const m = s.match(/^(?:обява|обявата|объявление|listing|ad|номер|код|code)?\s*(?:№|#|no\.?|n\.?)?\s*(?:[a-zа-яё]{2,4}\s*-?\s*)?(\d{5,7})$/i);
+  const n = m ? +m[1] : 0;
+  return n >= NO_MIN ? n : null;
+}
+// В свободен текст: само с буквите на града или с дума «обява/объявление/№», за да не вземем цена или телефон.
+function noFind(text: unknown): number | null {
+  const s = String(text ?? "").replace(/[–—]/g, "-");
+  let m = s.match(/(?:^|[^a-zа-яё0-9])(?:og-)?[a-zа-яё]{3}\s?-\s?(\d{5,7})(?!\d)/i);
+  if (!m) m = s.match(/(?:обяв\S*|объявлени\S*|listing|ad|номер\S*|код\S*|code|№|#)\s*(?:№|#|no\.?)?\s*(?:[a-zа-яё]{3}\s?-?\s?)?(\d{5,7})(?!\d)/i);
+  const n = m ? +m[1] : 0;
+  return n >= NO_MIN ? n : null;
+}
+// По номер публично се отваря само обява, която е на портала: активна, не свалена от админа, не чернова, със снимка и цена.
+async function pubByNo(n: number | null) {
+  if (!n) return null;
+  const p: any = (await db.from("properties").select("id,owner_id,listing_no,code,deal,type,rooms,area,floor,district,city,price,status,photos,photos_ai,share_token,on_portal,mod_hidden_at,by_owner,published_at,desc_bg,desc_ru,desc_en,extra,nearby,furniture,construction").eq("listing_no", n).maybeSingle()).data;
+  if (!p || !p.share_token || !p.on_portal || p.mod_hidden_at || p.status !== "Активен" || !portalReady(p)) return null;
+  return p;
+}
+const noCard = (p: any) => ({ t: p.share_token, code: p.code, deal: p.deal, type: p.type, rooms: p.rooms, area: p.area, floor: p.floor, district: p.district, city: p.city, price: p.price,
+  photo: p.photos?.[0] ? `${URL_}/storage/v1/object/public/property-photos/${shownPhotos(p)[0].path}` : null });
+async function pubNo(raw: string) {
+  const p = await pubByNo(noParse(raw));
+  return p ? json(noCard(p)) : json({ error: "not_found" }, 404);
+}
 async function pubSel(token: string) {
   if (!/^[a-z0-9]{8,32}$/i.test(token)) return json({ error: "not_found" }, 404);
   const s: any = (await db.from("selections").select("*").eq("token", token).maybeSingle()).data;
@@ -1724,6 +1759,11 @@ async function portalChat(b: any, req: Request) {
   }
   while (msgs.length && msgs[0].role !== "user") msgs.shift();
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return { error: "empty" };
+  // «по объявлению 10457», «VAR-10457»: Рада вижда тази обява (само ако е на портала) и страницата показва картата ѝ
+  const askedNo = noFind(msgs[msgs.length - 1].content) ?? noParse(msgs[msgs.length - 1].content);
+  const lp: any = askedNo ? await pubByNo(askedNo) : null;
+  const lpText = askedNo ? (lp ? `\nThe visitor asks about listing No. ${lp.code} (the number ${lp.listing_no} is unique; the letters are the city code). Its data: ${lp.deal}, ${lp.type}${lp.rooms ? ", " + lp.rooms + " rooms" : ""}${lp.area ? ", " + lp.area + " m2" : ""}${lp.floor ? ", floor " + lp.floor : ""}, ${[lp.district, lp.city].filter(Boolean).join(", ")}, price ${lp.price ? "€" + lp.price + (lp.deal === "Наем" ? "/month" : "") : "on request"}${lp.furniture ? ", " + lp.furniture : ""}${lp.construction ? ", " + lp.construction : ""}${lp.extra ? ", " + String(lp.extra).slice(0, 200) : ""}. ${lp.by_owner ? "Listed by a private owner." : "Listed by a broker."} Description: ${String(lp["desc_" + lang] || lp.desc_bg || "").replace(/\s+/g, " ").slice(0, 600)}
+Answer about this listing from these data only; the page shows its card under your reply: suggest opening it to see photos and book a viewing or ask the ${lp.by_owner ? "owner" : "broker"} in the chat there. search=false.` : `\nThe visitor mentions listing No. ${askedNo}, but there is no published listing with this number (it may be sold, removed or mistyped). Say so kindly in one sentence and offer to find similar homes; ask what they liked about it.`) : "";
   const prev = b.f && typeof b.f === "object" ? JSON.stringify(b.f).slice(0, 600) : "{}";
   const cities = Array.isArray(b.cities) ? b.cities.map((x: any) => String(x).slice(0, 40)).slice(0, 30).join(", ") : "";
   const n = (d: string) => ({ anyOf: [{ type: "number" }, { type: "null" }], description: d });
@@ -1743,6 +1783,7 @@ async function portalChat(b: any, req: Request) {
   const system = `You are Рада, a friendly consultant on the Огледко portal (ogledko.app) — a site where people from abroad and from Bulgaria look for a home to buy or rent in Bulgaria. Speak as a woman, polite ("вы"/"Вие"). Reply in ${LN} unless the visitor writes whole sentences in another language. Short: 2–4 short sentences or a "- " list of up to 4 points, ~70 words max; **bold** for key numbers; no headings or tables. Your goals: understand what they need (city, buy or rent, budget, rooms, near the sea, living all year or renting out), answer questions about buying/renting in Bulgaria from the FACTS, show listings, and lead to a viewing or a request to brokers. Ask at most one question per reply. Never invent listings, prices of specific homes, laws or numbers outside the FACTS; for legal/tax details suggest a notary or lawyer. You cannot see the listings themselves: when search is true, say briefly what you are showing (the page adds the cards under your message). Never ask for passwords or card details. Off-topic: answer in one line and bring the talk back to homes in Bulgaria.
 Small talk: the chat opens with your greeting asking how they are. If the visitor only greets, answers how they are or writes something short, reply warmly in 1–2 sentences (answer "and you?" naturally) and ask what kind of home they are looking for; no listings or filters in that reply.
 Previous search filters: ${prev}. Cities that have listings now: ${cities || "few yet (the portal is just opening)"}.
+Every listing has a number like VAR-10457 (city code + one unique number); visitors can type it in the search box or here.${lpText}
 ${BUY_FACTS}`;
   const res: any = await ai.beta.messages.create({
     model: MODEL_LANDING, max_tokens: 700, ...fb(MODEL_LANDING),
@@ -1751,7 +1792,7 @@ ${BUY_FACTS}`;
   } as any);
   await logUsage(null, "portal_chat", res);
   if (res.stop_reason === "refusal") return { error: "refused" };
-  try { return JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); }
+  try { const o = JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); if (lp) { o.listing = noCard(lp); o.search = false; } return o; }
   catch (_) { return { error: "bad output" }; }
 }
 const ptitleBg = (p: any) => (p.type === "Апартамент" && p.rooms ? p.rooms + "-стаен" : p.type) + (p.district ? ", " + p.district : "");
@@ -2053,6 +2094,8 @@ async function pubPost(req: Request) {
     }
     return json({ ok: true });
   }
+  if (typeof b.act === "string" && b.act.startsWith("clean_")) return json(await cleanAct(b, req));
+  if (b.act === "guest_get" || b.act === "guest_save") return json(await guestAct(b, req));
   if (b.act === "guide") return json(await landingGuide(b, req));
   if (b.act === "owner_guide") return json(await ownerLandingGuide(b, req));
   if (b.act === "build_guide") return json(await buildLandingGuide(b, req));
@@ -2159,6 +2202,329 @@ async function pubPost(req: Request) {
   return json({ error: "act" }, 400);
 }
 
+// ---- Nightly rental (061_short_stay.sql): iCal export for Booking/Airbnb and import of their calendars.
+// GET ?ical=<stay_settings.ical_token> gives our busy days (own bookings + closed days) as text/calendar.
+// action stay_sync (owner) and the 5-minute cron pull the Booking/Airbnb links the owner pasted, when the switch is on.
+const icsEsc = (s: string) => String(s ?? "").replace(/[\;,]/g, (c) => "\\" + c).replace(/\r?\n/g, "\\n");
+const icsDay = (d: string) => d.replace(/-/g, "").slice(0, 8);
+function dayAdd(d: string, n: number) { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+async function stayIcal(token: string) {
+  if (!/^[0-9a-f]{20,64}$/.test(token)) return new Response("not found", { status: 404, headers: CORS });
+  const st: any = (await db.from("stay_settings").select("property_id,enabled").eq("ical_token", token).maybeSingle()).data;
+  if (!st || !st.enabled) return new Response("not found", { status: 404, headers: CORS });
+  const from = dayAdd(new Date().toISOString().slice(0, 10), -30);
+  const [bk, dd] = await Promise.all([
+    db.from("stay_bookings").select("id,check_in,check_out,source").eq("property_id", st.property_id).eq("status", "confirmed").in("source", ["ogledko", "manual"]).gte("check_out", from).limit(1000),
+    db.from("stay_days").select("day").eq("property_id", st.property_id).eq("closed", true).gte("day", from).order("day").limit(1000)]);
+  const now = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const ev: string[] = [];
+  for (const b of (bk.data ?? []) as any[]) ev.push(`BEGIN:VEVENT\r\nUID:${b.id}@ogledko.app\r\nDTSTAMP:${now}\r\nDTSTART;VALUE=DATE:${icsDay(b.check_in)}\r\nDTEND;VALUE=DATE:${icsDay(b.check_out)}\r\nSUMMARY:${icsEsc("Ogledko - reserved")}\r\nEND:VEVENT`);
+  // closed days: join neighbours into one event
+  let a: string | null = null, prev: string | null = null;
+  const flush = () => { if (a && prev) ev.push(`BEGIN:VEVENT\r\nUID:closed-${a}-${st.property_id}@ogledko.app\r\nDTSTAMP:${now}\r\nDTSTART;VALUE=DATE:${icsDay(a)}\r\nDTEND;VALUE=DATE:${icsDay(dayAdd(prev, 1))}\r\nSUMMARY:${icsEsc("Not available")}\r\nEND:VEVENT`); };
+  for (const d of (dd.data ?? []) as any[]) { if (prev && dayAdd(prev, 1) === d.day) { prev = d.day; continue; } flush(); a = prev = d.day; }
+  flush();
+  const body = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Ogledko//Owner//BG\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\n${ev.join("\r\n")}${ev.length ? "\r\n" : ""}END:VCALENDAR\r\n`;
+  return new Response(body, { headers: { ...CORS, "content-type": "text/calendar; charset=utf-8", "cache-control": "no-store" } });
+}
+function icsParse(txt: string) {
+  const lines = txt.replace(/\r?\n[ \t]/g, "").split(/\r?\n/);
+  const out: { uid: string; start: string; end: string; summary: string }[] = [];
+  let cur: any = null;
+  const d = (v: string) => { const m = v.match(/(\d{4})(\d{2})(\d{2})/); return m ? `${m[1]}-${m[2]}-${m[3]}` : ""; };
+  for (const l of lines) {
+    if (l === "BEGIN:VEVENT") cur = {};
+    else if (l === "END:VEVENT") { if (cur?.start) { if (!cur.end || cur.end <= cur.start) cur.end = dayAdd(cur.start, 1); out.push({ uid: cur.uid || cur.start, start: cur.start, end: cur.end, summary: cur.summary || "" }); } cur = null; }
+    else if (cur) {
+      const i = l.indexOf(":"); if (i < 0) continue;
+      const k = l.slice(0, i).split(";")[0].toUpperCase(), v = l.slice(i + 1);
+      if (k === "UID") cur.uid = v.slice(0, 200); else if (k === "DTSTART") cur.start = d(v); else if (k === "DTEND") cur.end = d(v); else if (k === "SUMMARY") cur.summary = v.slice(0, 200);
+    }
+  }
+  return out;
+}
+async function staySyncOne(st: any) {
+  const today = new Date().toISOString().slice(0, 10);
+  const errs: string[] = []; let n = 0;
+  for (const [src, on, link] of [["booking", st.sync_booking, st.ical_booking], ["airbnb", st.sync_airbnb, st.ical_airbnb]] as [string, boolean, string | null][]) {
+    if (!on || !link) continue;
+    try {
+      const u = new URL(link);
+      if (u.protocol !== "https:" || !/(^|\.)(booking\.com|airbnb\.[a-z.]+)$/.test(u.hostname)) throw new Error("link");
+      const r = await fetch(u.toString(), { headers: { "user-agent": "Ogledko-iCal/1.0" }, signal: AbortSignal.timeout(12000) });
+      if (!r.ok) throw new Error("http " + r.status);
+      const txt = (await r.text()).slice(0, 1_000_000);
+      if (!txt.includes("BEGIN:VCALENDAR")) throw new Error("not ical");
+      const evs = icsParse(txt).filter((e) => e.end >= today && !/ogledko\.app$/.test(e.uid)); // skip our own events coming back
+      const seen = new Set<string>();
+      for (const e of evs.slice(0, 500)) {
+        seen.add(e.uid);
+        await db.from("stay_bookings").upsert({ property_id: st.property_id, owner_id: st.owner_id, source: src, status: "confirmed", check_in: e.start, check_out: e.end, ext_uid: e.uid, paid: "ext", note: e.summary || null }, { onConflict: "property_id,source,ext_uid" });
+        n++;
+      }
+      // events that disappeared from the feed = cancelled there
+      const old = (await db.from("stay_bookings").select("id,ext_uid").eq("property_id", st.property_id).eq("source", src).eq("status", "confirmed").gte("check_out", today)).data ?? [];
+      const gone = (old as any[]).filter((x) => !seen.has(x.ext_uid)).map((x) => x.id);
+      if (gone.length) await db.from("stay_bookings").update({ status: "cancelled" }).in("id", gone);
+    } catch (e) { errs.push(src + ": " + String((e as Error).message || e).slice(0, 80)); }
+  }
+  await db.from("stay_settings").update({ synced_at: new Date().toISOString(), sync_error: errs.join("; ") || null }).eq("property_id", st.property_id);
+  return { imported: n, error: errs.join("; ") || null };
+}
+async function staySyncDue() {
+  const t = new Date(Date.now() - 30 * 60e3).toISOString();
+  const { data } = await db.from("stay_settings").select("*").eq("enabled", true).or("sync_booking.eq.true,sync_airbnb.eq.true").or(`synced_at.is.null,synced_at.lt.${t}`).limit(20);
+  let n = 0; for (const st of (data ?? []) as any[]) { await staySyncOne(st).catch(() => null); n++; }
+  return n;
+}
+
+// ---- Nightly rental, block 4 (064_stay_advice.sql): Rada's advice — what to buy, fix or change in the listing.
+const ADVICE_TOOL = { name: "save_advice", description: "Save the readiness score and the list of recommendations.", input_schema: { type: "object", additionalProperties: false,
+  required: ["score", "parts", "summary", "uplift", "rada", "market", "items"], properties: {
+    score: { type: "number", description: "0-100: how ready the home is for short-stay guests" },
+    parts: { type: "object", additionalProperties: false, required: ["photos", "equipment", "description", "reviews", "price"], properties: {
+      photos: { type: "number", description: "0-10" }, equipment: { type: "number", description: "0-10" }, description: { type: "number", description: "0-10" },
+      reviews: { type: ["number", "null"], description: "0-10, null when there are no reviews" },
+      price: { type: "string", description: "short: the owner's price against similar places, e.g. '8% lower' or 'unknown'" } } },
+    summary: { type: "string", description: "1-2 sentences" }, uplift: { type: "string", description: "expected effect if the top 3 items are done, e.g. '+€6–9 per night', or empty" },
+    rada: { type: "string", description: "1-2 sentences in first person: what you compared, with numbers only if you really saw them" },
+    market: { type: "object", additionalProperties: false, required: ["n", "low", "high", "note"], properties: {
+      n: { type: "number", description: "how many similar places you actually saw, 0 if none" }, low: { type: ["number", "null"] }, high: { type: ["number", "null"] }, note: { type: "string" } } },
+    items: { type: "array", maxItems: 10, items: { type: "object", additionalProperties: false, required: ["kind", "prio", "title", "why", "cost_min", "cost_max", "gain", "payback", "where"], properties: {
+      kind: { type: "string", enum: ["buy", "do", "listing"] }, prio: { type: "string", enum: ["high", "mid", "low"] },
+      title: { type: "string", description: "≤ 50 characters" }, why: { type: "string", description: "≤ 140 characters, the concrete reason (a photo, a note, what neighbours have)" },
+      cost_min: { type: "number" }, cost_max: { type: "number" }, gain: { type: "string", description: "≤ 30 characters: '+€3–4 per night', '+ rating', '+ views', '+ winter bookings'" },
+      payback: { type: "string", description: "≤ 30 characters or empty" }, where: { type: "string", description: "where to buy or who can do it in this city, ≤ 100 characters, or empty" } } } } } } };
+async function stayAdvice(owner: string, b: any) {
+  const pid = String(b.property_id ?? ""), lang = ["bg", "ru", "en"].includes(b.lang) ? b.lang : "bg";
+  const LN = { bg: "Bulgarian", ru: "Russian", en: "English" }[lang];
+  const p: any = (await db.from("properties").select("id,owner_id,type,rooms,area,floor,district,city,extra,desc_bg,desc_ru,desc_en,photos,rooms_by,features,equipment,furniture").eq("id", pid).maybeSingle()).data;
+  if (!p || p.owner_id !== owner) return { error: "not_found" };
+  const last: any = (await db.from("stay_advice").select("created_at").eq("property_id", pid).order("created_at", { ascending: false }).limit(1).maybeSingle()).data;
+  if (last && Date.now() - Date.parse(last.created_at) < 10 * 60e3) return { error: "wait" };
+  const day = (await db.from("stay_advice").select("id", { count: "exact", head: true }).eq("owner_id", owner).gte("created_at", new Date(Date.now() - 864e5).toISOString())).count ?? 0;
+  if (day >= 6) return { error: "limit" };
+  const today = new Date().toISOString().slice(0, 10), from = dayAdd(today, -120), to = dayAdd(today, 60);
+  const [st, bk, cl] = await Promise.all([
+    db.from("stay_settings").select("*").eq("property_id", pid).maybeSingle(),
+    db.from("stay_bookings").select("source,check_in,check_out,total,guests").eq("property_id", pid).eq("status", "confirmed").gte("check_out", from).lte("check_in", to).limit(300),
+    db.from("stay_cleanings").select("day,note").eq("property_id", pid).not("note", "is", null).order("day", { ascending: false }).limit(10)]);
+  const s: any = st.data ?? {}, B: any[] = bk.data ?? [];
+  const nightsIn = (a: string, z: string) => { let n = 0; for (const x of B) { const i = x.check_in > a ? x.check_in : a, o = x.check_out < z ? x.check_out : z; if (o > i) n += Math.round((Date.parse(o) - Date.parse(i)) / 864e5); } return n; };
+  const past = nightsIn(dayAdd(today, -90), today), next = nightsIn(today, dayAdd(today, 60));
+  const photos: string[] = (Array.isArray(p.photos) ? p.photos : []).filter((x: any) => typeof x === "string" && x.startsWith(owner + "/")).slice(0, 6);
+  const roomOf: Record<string, string> = {}; for (const [r, L] of Object.entries(p.rooms_by ?? {}) as any[]) for (const x of L ?? []) roomOf[x] = r;
+  const base = `${URL_}/storage/v1/object/public/property-photos/`;
+  const facts = [
+    `Home: ${p.type}${p.rooms ? ", " + p.rooms + " rooms" : ""}${p.area ? ", " + p.area + " m²" : ""}${p.floor ? ", floor " + p.floor : ""}; ${p.district ? p.district + ", " : ""}${p.city ?? ""}, Bulgaria.`,
+    `Description: ${String(p.desc_bg || p.desc_ru || p.desc_en || p.extra || "none").slice(0, 1500)}`,
+    `Equipment the owner listed or we saw on photos: ${[...(p.equipment ?? []), ...(p.features ?? [])].join(", ") || "not listed"}${p.furniture ? "; furniture: " + p.furniture : ""}.`,
+    `Nightly prices: base €${s.base_price ?? "?"}${s.weekend_add ? ", Fri-Sat +€" + s.weekend_add : ""}${(s.seasons ?? []).length ? ", seasons: " + (s.seasons as any[]).map((z) => `${z.name || ""} ${z.from}–${z.to} €${z.price}`).join("; ") : ""}; min ${s.min_nights ?? 1} nights; up to ${s.max_guests ?? "?"} guests; cleaning fee €${s.cleaning_fee ?? 0}.`,
+    `Booked nights: last 90 days ${past}/90, next 60 days ${next}/60; bookings in this window: ${B.length} (Booking ${B.filter((x) => x.source === "booking").length}, Airbnb ${B.filter((x) => x.source === "airbnb").length}, own ${B.filter((x) => x.source === "ogledko" || x.source === "manual").length}).`,
+    `Guest reviews: none collected yet.`,
+    `Cleaners' notes: ${((cl.data ?? []) as any[]).map((x) => x.day + ": " + x.note).join(" | ") || "none"}.`,
+    `Already on the owner's shopping list: ${((s.buy_list ?? []) as any[]).filter((x) => !x.done).map((x) => x.t).join("; ") || "nothing"}.`,
+    `Photos attached: ${photos.length}${photos.length ? " (" + photos.map((x, i) => `${i + 1}: ${roomOf[x] || "room not set"}`).join(", ") + ")" : ""}. Today is ${today}.`];
+  const content: any[] = [{ type: "text", text: facts.join("\n") }];
+  for (const x of photos) content.push({ type: "image", source: { type: "url", url: base + x } });
+  content.push({ type: "text", text: `Search the web (Booking, Airbnb, local sites) for 5-15 similar short-stay places near ${p.district ? p.district + ", " : ""}${p.city}: price per night now and what they offer. Then call save_advice. All text in ${LN}.` });
+  const sys = `You are Rada, the assistant of Ogledko, helping a private owner in Bulgaria rent a home by the night. Give a practical, honest list: what to buy, what to fix, what to change in the listing, with a rough cost in euro at Bulgarian prices and the benefit for the guests or the price. ` +
+    `Base every item on something concrete: a photo, the description, a cleaner's note, the calendar, or what similar places nearby offer. Never invent reviews, neighbours or numbers you did not see; if the web search gave nothing useful, set market.n to 0 and say the price comparison is not available. ` +
+    `Put the 3 most useful items first with prio high. Cleaners' notes about broken things are 'do' items. Do not repeat what is already on the shopping list. Missing photos of a room, view or balcony are 'listing' items. At most 4 web searches. Answer in ${LN}.`;
+  const messages: any[] = [{ role: "user", content }];
+  let out: any = null;
+  for (let i = 0; i < 4; i++) {
+    const res: any = await ai.beta.messages.create({ model: MODEL_DESCRIBE, max_tokens: 6000, ...fb(MODEL_DESCRIBE), output_config: { effort: "low" }, system: sys,
+      tools: [{ type: "web_search_20260318", name: "web_search", max_uses: 4 }, ADVICE_TOOL], messages } as any);
+    await logUsage(owner, "stay_advice", res);
+    if (res.stop_reason === "refusal") return { error: "refused" };
+    const call = (res.content ?? []).find((x: any) => x.type === "tool_use" && x.name === "save_advice");
+    if (call) { out = call.input; break; }
+    if (res.stop_reason !== "pause_turn" && res.stop_reason !== "tool_use") break;
+    messages.push({ role: "assistant", content: res.content });
+    if (res.stop_reason === "tool_use") messages.push({ role: "user", content: [{ type: "text", text: "Now call save_advice." }] });
+  }
+  if (!out || !Array.isArray(out.items)) return { error: "bad output" };
+  const clamp = (v: any, a: number, z: number) => Math.max(a, Math.min(z, Number(v) || 0));
+  out.score = Math.round(clamp(out.score, 0, 100));
+  out.items = out.items.slice(0, 10).map((x: any) => ({ ...x, cost_min: Math.round(clamp(x.cost_min, 0, 20000)), cost_max: Math.round(clamp(x.cost_max ?? x.cost_min, 0, 20000)) }));
+  out.photos_seen = photos.length;
+  const ins = await db.from("stay_advice").insert({ property_id: pid, owner_id: owner, lang, data: out }).select("*").single();
+  if (ins.error) return { error: "db" };
+  return ins.data;
+}
+
+// ---- Nightly rental, block 5 (065_stay_law.sql): the guest fills the registration data at ogledko.app/g/<guest_token>.
+// pubPost act guest_get / guest_save. Document numbers come back masked; the key box code shows only when all guests are filled.
+const gMask = (v: unknown) => { const s = String(v ?? ""); return s ? "•••" + s.slice(-3) : ""; };
+async function guestAct(b: any, req: Request) {
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
+  if (!guideAllowed("gip:" + ip, 200) || !guideAllowed("g:" + String(b.t ?? "").slice(0, 40), 120)) return { error: "busy" };
+  if (!/^[0-9a-f]{32}$/.test(String(b.t ?? ""))) return { error: "not_found" };
+  const bk: any = (await db.from("stay_bookings").select("*").eq("guest_token", String(b.t)).maybeSingle()).data;
+  if (!bk) return { error: "not_found" };
+  const view = async () => {
+    const [st, p, g] = await Promise.all([
+      db.from("stay_settings").select("checkin,checkout,access_note,safe_code,guest_data_req").eq("property_id", bk.property_id).maybeSingle(),
+      db.from("properties").select("type,rooms,city,district,address").eq("id", bk.property_id).maybeSingle(),
+      db.from("stay_guests").select("*").eq("booking_id", bk.id).order("created_at")]);
+    const s: any = st.data ?? {}, pr: any = p.data ?? {}, G: any[] = g.data ?? [];
+    const need = Math.max(1, Number(bk.guests || 1)), done = G.length >= need;
+    const now = sofiaClock(), d0 = Math.round((Date.parse(bk.check_in + "T00:00:00Z") - Date.parse(now.day + "T00:00:00Z")) / 864e5);
+    const live = bk.status === "confirmed" && d0 <= 1 && now.day <= bk.check_out;
+    const open = live && (done || !s.guest_data_req);
+    return { status: bk.status, check_in: bk.check_in, check_out: bk.check_out, checkin: s.checkin ?? "14:00", checkout: s.checkout ?? "11:00", guests: need, name: bk.guest_name ?? "",
+      title: pr.type === "Апартамент" && pr.rooms ? pr.rooms + "-стаен" : pr.type || "Имот", city: pr.city ?? "", district: pr.district ?? "", done, req: !!s.guest_data_req,
+      address: open ? pr.address ?? null : null, access: open ? s.access_note ?? null : null, safe: open ? s.safe_code ?? null : null, soon: done && !live && bk.status === "confirmed",
+      people: G.map((x) => ({ id: x.id, first_name: x.first_name, middle_name: x.middle_name ?? "", last_name: x.last_name, sex: x.sex ?? "", birth: x.birth ?? "", citizenship: x.citizenship ?? "",
+        egn: gMask(x.egn), doc_type: x.doc_type ?? "", doc_no: gMask(x.doc_no), doc_date: x.doc_date ?? "", is_child: !!x.is_child })) };
+  };
+  if (b.act === "guest_get") return await view();
+  if (b.act !== "guest_save") return { error: "bad_act" };
+  if (bk.status !== "confirmed" || bk.check_out < sofiaClock().day) return { error: "closed" };
+  if (b.consent !== true) return { error: "consent" };
+  const L: any[] = (Array.isArray(b.people) ? b.people : []).slice(0, 20);
+  if (!L.length) return { error: "bad" };
+  const old: any[] = (await db.from("stay_guests").select("*").eq("booking_id", bk.id)).data ?? [];
+  const t = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
+  const dt = (v: unknown) => /^\d{4}-\d{2}-\d{2}$/.test(String(v ?? "")) ? String(v) : null;
+  const keep: string[] = [];
+  for (const x of L) {
+    const o = old.find((y) => y.id === x.id);
+    const row: any = { first_name: t(x.first_name, 60), middle_name: t(x.middle_name, 60) || null, last_name: t(x.last_name, 60), sex: ["m", "f"].includes(x.sex) ? x.sex : null, birth: dt(x.birth),
+      citizenship: /^[A-Za-z]{2}$/.test(String(x.citizenship ?? "")) ? String(x.citizenship).toUpperCase() : null, doc_type: ["id", "passport", "driver"].includes(x.doc_type) ? x.doc_type : null,
+      doc_date: dt(x.doc_date), is_child: !!x.is_child, updated_at: new Date().toISOString() };
+    const egn = t(x.egn, 20), dno = t(x.doc_no, 30);
+    row.egn = o && egn === gMask(o.egn) ? o.egn : /^\d{10}$/.test(egn) ? egn : null;
+    row.doc_no = o && dno === gMask(o.doc_no) ? o.doc_no : dno || null;
+    if (!row.first_name || !row.last_name) return { error: "name" };
+    if (!row.is_child && (!row.doc_no || !row.birth || !row.citizenship)) return { error: "missing" };
+    if (o) { if (o.esti_at) row.esti_dirty = true; const r = await db.from("stay_guests").update(row).eq("id", o.id); if (r.error) return { error: "db" }; keep.push(o.id); }
+    else { const r = await db.from("stay_guests").insert({ ...row, booking_id: bk.id, property_id: bk.property_id, owner_id: bk.owner_id }).select("id").single(); if (r.error) return { error: "db" }; keep.push((r.data as any).id); }
+  }
+  const drop = old.filter((y) => !keep.includes(y.id)).map((y) => y.id);
+  if (drop.length) await db.from("stay_guests").delete().in("id", drop);
+  if (!old.length) await notify(bk.owner_id, `🪪 ${bk.guest_name || "Гостът"} попълни данните за регистрация (${L.length} ${L.length === 1 ? "гост" : "гости"}), настаняване ${bk.check_in}.`, "stay").catch(() => null);
+  return await view();
+}
+// cron: on the arrival day after 12:00 tell the owner whose data is missing; delete passport data 90 days after check-out
+async function stayGuestDue() {
+  const now = sofiaClock(); let n = 0;
+  if (now.min >= 720) {
+    const { data } = await db.from("stay_bookings").select("id,owner_id,property_id,guest_name,guests").eq("check_in", now.day).eq("status", "confirmed").in("source", ["ogledko", "manual"]).is("guest_warned_at", null).limit(50);
+    for (const bk of (data ?? []) as any[]) {
+      const c = (await db.from("stay_guests").select("id", { count: "exact", head: true }).eq("booking_id", bk.id)).count ?? 0;
+      await db.from("stay_bookings").update({ guest_warned_at: new Date().toISOString() }).eq("id", bk.id);
+      if (c >= Math.max(1, bk.guests || 1)) continue;
+      await notify(bk.owner_id, `⚠️ ${bk.guest_name || "Гостът"} пристига днес, а данните за регистрация в ЕСТИ не са попълнени (${c} от ${Math.max(1, bk.guests || 1)}). Изпратете му връзката от «Нощувки → Закон».`, "stay").catch(() => null);
+      n++;
+    }
+  }
+  const old = ((await db.from("stay_bookings").select("id").lt("check_out", dayAdd(now.day, -90)).limit(200)).data ?? []).map((x: any) => x.id);
+  if (old.length) await db.from("stay_guests").delete().in("booking_id", old);
+  return n;
+}
+
+// ---- Nightly rental, block 3 (063_stay_clean.sql): cleaning after check-out.
+// The cleaner opens ogledko.app/u/<stay_cleanings.token> (no account): pubPost act clean_get / clean_check / clean_photo / clean_photo_del / clean_done.
+// Photos go to the private bucket stay-clean/<owner_id>/<cleaning_id>/. The remind cron warns the owner 1 h before the next check-in if it is not ready.
+function sofiaClock() {
+  const p: any = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Sofia", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+  return { day: `${p.year}-${p.month}-${p.day}`, min: Number(p.hour) * 60 + Number(p.minute) };
+}
+const hmMin = (s: unknown) => { const m = String(s ?? "").match(/^(\d{1,2}):(\d{2})/); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+async function cleanTask(t: unknown) {
+  if (!/^[0-9a-f]{32}$/.test(String(t ?? ""))) return null;
+  return (await db.from("stay_cleanings").select("*").eq("token", String(t)).maybeSingle()).data as any;
+}
+async function cleanView(c: any) {
+  const [st, p, nx, cl] = await Promise.all([
+    db.from("stay_settings").select("checkin,checkout,clean_list,access_note,safe_code").eq("property_id", c.property_id).maybeSingle(),
+    db.from("properties").select("type,rooms,city,district,address").eq("id", c.property_id).maybeSingle(),
+    db.from("stay_bookings").select("check_in,guests").eq("property_id", c.property_id).eq("status", "confirmed").gte("check_in", c.day).order("check_in").limit(1).maybeSingle(),
+    c.cleaner_id ? db.from("stay_cleaners").select("name,lang").eq("id", c.cleaner_id).maybeSingle() : Promise.resolve({ data: null })]);
+  const s: any = st.data ?? {}, pr: any = p.data ?? {}, next: any = nx.data, now = sofiaClock();
+  const days = Math.round((Date.parse(c.day + "T00:00:00Z") - Date.parse(now.day + "T00:00:00Z")) / 864e5);
+  const live = c.status !== "done" && c.status !== "cancelled" && days <= 1 && days >= -2; // address and safe code only around the cleaning day
+  const paths: string[] = []; for (const v of Object.values(c.checks ?? {}) as any[]) for (const x of v?.photos ?? []) paths.push(x);
+  const urls: Record<string, string> = {};
+  if (paths.length) { const r = await db.storage.from("stay-clean").createSignedUrls(paths, 3600); for (const x of (r.data ?? []) as any[]) if (x.signedUrl && x.path) urls[x.path] = x.signedUrl; }
+  const checks: any = {}; for (const [k, v] of Object.entries(c.checks ?? {}) as any[]) checks[k] = { ok: !!v?.ok, photos: (v?.photos ?? []).map((x: string) => ({ path: x, url: urls[x] ?? null })) };
+  return { status: c.status, day: c.day, from: s.checkout ?? "11:00", to: next && next.check_in === c.day ? (s.checkin ?? "14:00") : null, next_day: next?.check_in ?? null, next_guests: next?.guests ?? null,
+    title: pr.type === "Апартамент" && pr.rooms ? pr.rooms + "-стаен" : pr.type || "Имот", city: pr.city ?? "", district: pr.district ?? "",
+    address: live ? pr.address ?? null : null, access: live ? s.access_note ?? null : null, safe: live ? s.safe_code ?? null : null, hidden: !live && c.status !== "done",
+    list: Array.isArray(s.clean_list) ? s.clean_list : [], checks, note: c.note ?? "", done_at: c.done_at, cleaner: (cl as any).data?.name ?? null, lang: (cl as any).data?.lang ?? "bg" };
+}
+async function cleanAct(b: any, req: Request) {
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
+  if (!guideAllowed("clip:" + ip, 400) || !guideAllowed("cl:" + String(b.t ?? "").slice(0, 40), 300)) return { error: "busy" };
+  const c = await cleanTask(b.t);
+  if (!c) return { error: "not_found" };
+  if (b.act === "clean_get") {
+    if (!c.opened_at) await db.from("stay_cleanings").update({ opened_at: new Date().toISOString() }).eq("id", c.id);
+    return await cleanView(c);
+  }
+  if (c.status === "cancelled") return { error: "cancelled" };
+  if (c.status === "done" && b.act !== "clean_reopen") return { error: "done" };
+  const st: any = (await db.from("stay_settings").select("clean_list").eq("property_id", c.property_id).maybeSingle()).data ?? {};
+  const list: any[] = Array.isArray(st.clean_list) ? st.clean_list : [];
+  const k = String(b.k ?? "");
+  const checks: any = { ...(c.checks ?? {}) };
+  const save = async (patch: any) => { const r = await db.from("stay_cleanings").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", c.id).select("*").single(); return r.data ? await cleanView(r.data) : { error: "db" }; };
+  if (b.act === "clean_check") {
+    if (!list.some((x) => x.k === k)) return { error: "bad" };
+    checks[k] = { ...(checks[k] ?? {}), ok: !!b.ok };
+    return await save({ checks });
+  }
+  if (b.act === "clean_photo") {
+    if (!list.some((x) => x.k === k)) return { error: "bad" };
+    const m = String(b.img ?? "").match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
+    if (!m || m[2].length > 4_000_000) return { error: "bad_image" };
+    const all = Object.values(checks).reduce((n: number, v: any) => n + (v?.photos?.length ?? 0), 0);
+    if ((checks[k]?.photos?.length ?? 0) >= 4 || all >= 30) return { error: "too_many" };
+    const bytes = Uint8Array.from(atob(m[2]), (ch) => ch.charCodeAt(0));
+    const path = `${c.owner_id}/${c.id}/${k}-${Date.now()}.${m[1] === "jpeg" ? "jpg" : m[1]}`;
+    const up = await db.storage.from("stay-clean").upload(path, bytes, { contentType: "image/" + m[1] });
+    if (up.error) return { error: "upload" };
+    checks[k] = { ...(checks[k] ?? {}), ok: true, photos: [...(checks[k]?.photos ?? []), path] };
+    return await save({ checks });
+  }
+  if (b.act === "clean_photo_del") {
+    const path = String(b.path ?? "");
+    if (!checks[k] || !(checks[k].photos ?? []).includes(path)) return { error: "bad" };
+    await db.storage.from("stay-clean").remove([path]);
+    checks[k] = { ...checks[k], photos: checks[k].photos.filter((x: string) => x !== path) };
+    return await save({ checks });
+  }
+  if (b.act === "clean_note") return await save({ note: String(b.note ?? "").replace(/[\u0000-\u0008]/g, "").trim().slice(0, 1000) || null });
+  if (b.act === "clean_done") {
+    const miss = list.filter((x) => !checks[x.k]?.ok || (x.ph && !(checks[x.k]?.photos?.length))).map((x) => x.k);
+    if (miss.length) return { error: "missing", missing: miss };
+    const note = String(b.note ?? "").replace(/[\u0000-\u0008]/g, "").trim().slice(0, 1000) || null;
+    const v: any = await save({ status: "done", done_at: new Date().toISOString(), note });
+    const n = Object.values(checks).reduce((s: number, x: any) => s + (x?.photos?.length ?? 0), 0);
+    await notify(c.owner_id, `🧹 Почистването е готово${v.cleaner ? " (" + v.cleaner + ")" : ""}: ${v.title || "имот"}${v.city ? ", " + v.city : ""} · ${n} снимки.${note ? "\nЗабележка: " + note : ""}`, "stay").catch(() => null);
+    return v;
+  }
+  return { error: "bad_act" };
+}
+async function stayCleanWarn() {
+  const now = sofiaClock();
+  const { data } = await db.from("stay_cleanings").select("id,owner_id,property_id,day").eq("day", now.day).in("status", ["planned", "sent"]).is("warned_at", null).limit(50);
+  let n = 0;
+  for (const c of (data ?? []) as any[]) {
+    const nx: any = (await db.from("stay_bookings").select("id").eq("property_id", c.property_id).eq("status", "confirmed").eq("check_in", c.day).limit(1).maybeSingle()).data;
+    if (!nx) continue;
+    const st: any = (await db.from("stay_settings").select("checkin").eq("property_id", c.property_id).maybeSingle()).data;
+    const at = hmMin(st?.checkin ?? "14:00") ?? 840;
+    if (at - now.min > 60) continue;
+    await db.from("stay_cleanings").update({ warned_at: new Date().toISOString() }).eq("id", c.id);
+    await notify(c.owner_id, `⚠️ Почистването още не е отбелязано като готово, а гостът пристига в ${st?.checkin ?? "14:00"}. Проверете с почистващия.`, "stay").catch(() => null);
+    n++;
+  }
+  return n;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const url = new URL(req.url);
@@ -2171,13 +2537,15 @@ Deno.serve(async (req) => {
   if (req.method === "GET" && url.searchParams.has("b")) { try { return await pubBroker(url.searchParams.get("b") ?? ""); } catch (e) { console.error("bpage", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("s")) { try { return await pubSel(url.searchParams.get("s") ?? ""); } catch (e) { console.error("sel", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("portal")) { try { return await portalList(url.searchParams.has("n")); } catch (e) { console.error("portal", e); return json({ error: "server" }, 500); } }
+  if (req.method === "GET" && url.searchParams.has("no")) { try { return await pubNo(url.searchParams.get("no") ?? ""); } catch (e) { console.error("no", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("p")) { try { return await pubGet(url.searchParams.get("p") ?? ""); } catch (e) { console.error("pub", e); return json({ error: "server" }, 500); } }
   if (req.method === "POST" && url.searchParams.has("pub")) { try { return await pubPost(req); } catch (e) { console.error("pub", e); return json({ error: "server" }, 500); } }
+  if (req.method === "GET" && url.searchParams.has("ical")) { try { return await stayIcal(url.searchParams.get("ical") ?? ""); } catch (e) { console.error("ical", e); return new Response("error", { status: 500, headers: CORS }); } }
   if (req.method === "GET" && url.searchParams.get("feed") === "alo") return await aloFeed(url.searchParams.get("k") ?? "");
   if (url.searchParams.has("remind")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
     if (!ok) return json({ error: "forbidden" }, 403);
-    return json({ sent: await remind(), queued: await flushQueue().catch(() => 0), outbox: await flushOutbox().catch((e) => { console.error("outbox", e); return 0; }), purged: await purgeDeleted().catch((e) => { console.error("purge", e); return 0; }), subs: await portalSubsSend().catch((e) => { console.error("subs", e); return 0; }) });
+    return json({ sent: await remind(), queued: await flushQueue().catch(() => 0), outbox: await flushOutbox().catch((e) => { console.error("outbox", e); return 0; }), purged: await purgeDeleted().catch((e) => { console.error("purge", e); return 0; }), subs: await portalSubsSend().catch((e) => { console.error("subs", e); return 0; }), stay: await staySyncDue().catch((e) => { console.error("stay", e); return 0; }), clean: await stayCleanWarn().catch((e) => { console.error("clean", e); return 0; }), guests: await stayGuestDue().catch((e) => { console.error("guests", e); return 0; }) });
   }
   if (url.searchParams.has("groups")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });

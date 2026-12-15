@@ -1,0 +1,143 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Макет: суперадмин · посуточно</title><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/tokens.css?v=2"><style>
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;margin:0;font-size:14px}
+.top{display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line);background:var(--surface)}
+.top b{font:700 17px Unbounded,sans-serif}
+.top .crumb{color:var(--mute);font-size:13px}
+.top .sp{flex:1}
+.lay{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 60px)}
+@media(max-width:860px){.lay{grid-template-columns:1fr}.side{display:none}}
+.side{border-right:1px solid var(--line);padding:16px 12px;background:var(--surface)}
+.side h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:14px 8px 6px}
+.side button{display:flex;width:100%;align-items:center;gap:8px;border:0;background:none;padding:7px 8px;border-radius:9px;font:600 14px Manrope;color:var(--ink);cursor:pointer;text-align:left}
+.side button:hover{background:var(--bg)}
+.side button.a{background:var(--brand-soft);color:var(--brand-strong)}
+.side button span{flex:1}.side button em{font-style:normal;font-size:12px;color:var(--mute);font-weight:700}
+.side button .z{color:var(--danger);font-size:11px;font-weight:800}
+main{padding:20px 22px 60px;min-width:0}
+h1{font:700 22px Unbounded,sans-serif;margin:0 0 4px}
+.mute{color:var(--mute)}
+.kp{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
+.kp div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-width:120px}
+.kp b{display:block;font:700 20px Unbounded,sans-serif}.kp span{font-size:12px;color:var(--mute)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 12px}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:11px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:7px 11px;font:700 13px Manrope;color:var(--ink);cursor:pointer}
+.seg button.a{background:var(--ink);color:var(--bg)}
+input,select,textarea{font:500 14px Manrope;color:var(--ink);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:10px;padding:8px 10px}
+.b{display:inline-flex;align-items:center;gap:6px;border-radius:11px;padding:8px 12px;font:700 14px Manrope;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer}
+.b.p{background:var(--brand-fill);border-color:var(--brand-fill);color:#fff}
+a.b{text-decoration:none}
+.b.sm{padding:5px 9px;font-size:12.5px}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.nw{width:26px;height:26px;border-radius:7px;display:inline-grid;place-items:center;color:#fff;font:800 11px Manrope}
+.fb{background:#1877f2}.tg{background:var(--telegram)}.vb{background:var(--viber)}.ig{background:linear-gradient(45deg,#f09433,#dc2743,#bc1888)}.mp{background:#0866ff}
+.nm b{display:block}.nm a{color:var(--mute);font-size:12px;text-decoration:none;word-break:break-all}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--bg);border:1px solid var(--line);margin:1px 2px 1px 0;white-space:nowrap}
+.pill.s{background:var(--info-soft);border-color:transparent;color:var(--info)}
+.pill.r{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
+.pill.ok{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+.pill.no{background:var(--danger-soft);border-color:transparent;color:var(--danger)}
+.tog{width:34px;height:20px;border-radius:99px;background:var(--ok);position:relative;display:inline-block;vertical-align:middle}
+.tog:after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.tog.off{background:var(--line-strong)}.tog.off:after{right:auto;left:2px}
+.drawer{position:fixed;inset:0 0 0 auto;width:min(620px,100%);background:var(--surface);border-left:1px solid var(--line);box-shadow:-20px 0 40px rgba(0,0,0,.12);padding:20px;overflow:auto;transform:translateX(105%);transition:.2s}
+.drawer.o{transform:none}
+.drawer h2{font:700 19px Unbounded,sans-serif;margin:0 0 4px}
+.drawer textarea{width:100%;min-height:170px;font:500 13px ui-monospace,Menlo,monospace;line-height:1.5;margin-top:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.grid2 label{display:grid;gap:4px;font-size:12.5px;font-weight:700;color:var(--mute)}
+.tip{background:var(--info-soft);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.5;margin-top:10px}
+.prev{margin-top:14px}
+.prev table td{font-size:13px}
+.ok{color:var(--ok);font-weight:800}.bad{color:var(--danger);font-weight:800}.dup{color:var(--warn);font-weight:800}
+.foot{display:flex;gap:8px;margin-top:14px;align-items:center}
+.note{font-size:12px;color:var(--mute);margin-top:18px}
+.ed input,.ed select{padding:5px 7px;font-size:13px;width:100%}
+td .x{border:0;background:none;color:var(--mute);cursor:pointer;font-size:15px}
+.tog{cursor:pointer;border:0}
+#gate{display:grid;place-items:center;min-height:100vh;color:var(--mute)}
+
+.top .sa{background:var(--brand-fill);color:#fff;font:800 11px Manrope;padding:3px 8px;border-radius:99px;letter-spacing:.05em}
+.side .svc{width:8px;height:8px;border-radius:2px;transform:rotate(45deg);display:inline-block}
+.sec{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.sec h3{font:700 14px Manrope;margin:0 0 8px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-size:11.5px}
+.obj{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:9px;margin-bottom:8px}
+.obj .ph{width:54px;height:42px;border-radius:8px;background:linear-gradient(135deg,#d9cbb3,#a99272)}
+.obj .i{flex:1;min-width:0}.obj .i b{display:block;font-size:13.5px}.obj .i span{font-size:12px;color:var(--mute)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.b.dg{color:var(--danger);border-color:var(--danger-soft)}
+.log div{font-size:12.5px;padding:5px 0;border-bottom:1px dashed var(--line)}.log div:last-child{border:0}
+.log em{font-style:normal;color:var(--mute)}
+
+.side a{display:flex;width:100%;align-items:center;gap:8px;padding:7px 8px;border-radius:9px;font:600 14px Manrope;color:var(--ink);text-decoration:none}
+.side a:hover{background:var(--bg)}.side a span{flex:1}.side a em{font-style:normal;font-size:12px;color:var(--mute);font-weight:700}
+tr[data-o]{cursor:pointer}tr[data-o]:hover td{background:var(--bg)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.card h3{margin:0 0 6px;font:700 15px Manrope;display:flex;align-items:center;gap:8px}
+.card .n{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0 10px}.card .n b{font:700 19px Unbounded,sans-serif;display:block}.card .n span{font-size:12px;color:var(--mute)}
+.ovl{position:fixed;inset:0;background:rgba(0,0,0,.25);display:none}.ovl.o{display:block}
+.blk{background:var(--danger-soft);color:var(--danger);border-radius:12px;padding:10px 12px;font-size:13px;margin-top:10px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;display:none;z-index:9}
+.demo{background:var(--warn-soft);color:var(--warn);font-size:12.5px;font-weight:700;padding:6px 22px}
+@media(max-width:860px){.top input{display:none}.side{display:block;border-right:0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px}.side h4{display:none}.side button,.side a{width:auto}table{display:block;overflow:auto}}
+.drawer{transform:none}</style><body>
+<div class="top"><b>Огледко</b><span class="sa">СУПЕРАДМИН</span><span class="crumb">ogledko.app/adm/ › <strong>Owner · Посуточно</strong></span><span class="sp"></span><input placeholder="Поиск: собственник, объект, гость, VAR-10457" style="width:340px"></div>
+<div class="lay"><aside class="side">
+ <button><span>Обзор</span></button>
+ <h4>Сервисы</h4>
+ <button><i class="svc" style="background:var(--brand-fill)"></i><span>Pro · Брокеры</span><em>14</em></button>
+ <button><i class="svc" style="background:var(--brand-fill)"></i><span>Owner · Собственники</span><em>9</em></button>
+ <button class="a" style="padding-left:26px"><span>Посуточно</span><em class="z">3</em></button>
+ <button><i class="svc" style="background:var(--brand-fill)"></i><span>Build · Застройщики</span><em>2</em></button>
+ <button><i class="svc" style="background:var(--brand-fill)"></i><span>Портал</span></button>
+ <h4>Модерация</h4><button><span>Объявления</span><em>11</em></button><button><span>Согласия alo.bg</span><em>2</em></button>
+ <h4>Инструменты</h4><button><span>Группы и каналы</span><em>48</em></button><button><span>Журнал действий</span></button>
+</aside>
+<main style="padding-right:650px">
+ <h1>Посуточная аренда</h1><div class="mute">Все объекты собственников, которые сдаются посуточно: брони, деньги, уборка, синхронизация с Booking/Airbnb, закон и налоги.</div>
+ <div class="bar" style="margin-top:12px"><div class="seg"><button>7 дней</button><button class="a">30 дней</button><button>Сезон</button><button>Год</button></div></div>
+ <div class="kp"><div><b>6</b><span>объектов посуточно</span></div><div><b>64%</b><span>загрузка, 30 дн.</span></div><div><b>23</b><span>брони</span></div><div><b>€8 940</b><span>сумма броней</span></div><div><b>€71</b><span>средняя ночь</span></div><div><b>2</b><span>отмены</span></div></div>
+ <div class="cards" style="grid-template-columns:1fr 1fr;margin-top:0">
+  <div class="card"><h3>Откуда брони</h3>
+   <div style="display:grid;gap:7px;margin-top:8px;font-size:13px">
+    <div>Booking <b style="float:right">11</b><div style="height:7px;border-radius:9px;background:var(--bg);margin-top:3px"><div style="width:48%;height:7px;border-radius:9px;background:#003580"></div></div></div>
+    <div>Airbnb <b style="float:right">6</b><div style="height:7px;border-radius:9px;background:var(--bg);margin-top:3px"><div style="width:26%;height:7px;border-radius:9px;background:#ff5a5f"></div></div></div>
+    <div>Огледко (Рада) <b style="float:right">4</b><div style="height:7px;border-radius:9px;background:var(--bg);margin-top:3px"><div style="width:17%;height:7px;border-radius:9px;background:var(--brand-fill)"></div></div></div>
+    <div>Вручную <b style="float:right">2</b><div style="height:7px;border-radius:9px;background:var(--bg);margin-top:3px"><div style="width:9%;height:7px;border-radius:9px;background:var(--mute)"></div></div></div>
+   </div></div>
+  <div class="card"><h3>Требует внимания <span class="pill no">3</span></h3>
+   <div style="display:grid;gap:8px;margin-top:8px;font-size:13px">
+    <div><span class="pill no">Синхронизация</span> Airbnb не отвечает 2 дня · Студио, Чайка (Мария И.)</div>
+    <div><span class="pill r">Двойная бронь</span> 18–21.12 Booking и вручную · 2-стаен, Бриз</div>
+    <div><span class="pill r">ЕСТИ</span> 3 гостя без данных, заезд завтра · Къща, Кошарица</div>
+   </div></div>
+ </div>
+ <h3 style="margin:18px 0 8px;font-size:15px">Объекты</h3>
+ <table><thead><tr><th>Объект</th><th>Собственник</th><th>Цена</th><th>Загрузка 30 дн.</th><th>Ближайший заезд</th><th>Синхр.</th><th>Закон</th></tr></thead><tbody>
+  <tr style="background:var(--brand-soft)"><td class="nm"><b>Студио, Чайка</b><a>VAR-10461 · Варна</a></td><td>Мария Иванова</td><td>€55 / €70 сезон</td><td>71%</td><td>17.12 · 2 гостя</td><td><span class="pill no">Airbnb ошибка</span></td><td><span class="pill ok">ЕСТИ ✓</span> <span class="pill">кат. ✓</span></td></tr>
+  <tr><td class="nm"><b>2-стаен, Бриз</b><a>VAR-10457 · Варна</a></td><td>Мария Иванова</td><td>€80</td><td>58%</td><td>18.12 · 3 гостя</td><td><span class="pill ok">ок, 2 ч назад</span></td><td><span class="pill r">нет номера ЕСТИ</span></td></tr>
+  <tr><td class="nm"><b>Къща, Кошарица</b><a>VAR-20112 · Слънчев бряг</a></td><td>Ivan K.</td><td>€140</td><td>83%</td><td>16.12 · 5 гостей</td><td><span class="pill ok">ок</span></td><td><span class="pill r">3 гостя без данных</span></td></tr>
+  <tr><td class="nm"><b>Апартамент, Стар град</b><a>VAR-20140 · Несебър</a></td><td>Елена Смирнова</td><td>€90</td><td>22%</td><td>—</td><td><span class="pill">не подключено</span></td><td><span class="pill">не зарег.</span></td></tr>
+ </tbody></table>
+ <div class="note">Данные гостей (паспорта, ЕГН) администратор не видит: только сколько гостей заполнено и отправлено в ЕСТИ.</div>
+</main></div>
+<div class="drawer o">
+ <div style="display:flex;justify-content:space-between"><div><h2>Студио, Чайка</h2><div class="mute">VAR-10461 · Варна · Мария Иванова · посуточно с 01.12</div></div><button class="b sm">✕</button></div>
+ <div class="acts" style="margin-top:12px"><button class="b p">Открыть «Посуточно» глазами собственника</button><button class="b">Синхронизировать сейчас</button></div>
+ <div class="sec"><h3>Настройки</h3>
+  <div class="grid2"><label>Цена за ночь, €<input value="55"></label><label>Мин. ночей<input value="2"></label><label>Посуточно<select><option>Включено</option><option>Выключено</option></select></label><label>Рада отвечает гостям<select><option>Да</option><option>Нет</option></select></label></div>
+  <div class="mute" style="font-size:12px;margin-top:6px">Сезоны: лето €70 (15.06–15.09) · выходные +€10 · уборка €20 · предоплата 30%</div>
+  <div class="acts" style="margin-top:8px"><button class="b sm p">Сохранить</button><button class="b sm">Сбросить ошибку синхронизации</button></div></div>
+ <div class="sec"><h3>Брони (30 дней)</h3>
+  <div class="obj"><div class="i"><b>17–20.12 · 3 ночи · €165</b><span>Booking · 2 гостя · оплачено полностью · уборка 20.12 запланирована</span></div><div class="acts"><button class="b sm">Изменить</button></div></div>
+  <div class="obj"><div class="i"><b>23–27.12 · 4 ночи · €280</b><span>Огледко · Рада · предоплата €84 из €280 · данные гостей 0 из 2</span></div><div class="acts"><button class="b sm">Изменить</button><button class="b sm dg">Отменить</button></div></div>
+  <div class="obj"><div class="i"><b>28.12–02.01 · 5 ночей</b><span>Airbnb · импорт iCal · <span class="pill no">пересекается с ручной бронью</span></span></div><div class="acts"><button class="b sm">Изменить</button></div></div></div>
+ <div class="sec"><h3>Уборка и закон</h3>
+  <div class="mute" style="font-size:13px;line-height:1.6">Уборщица: Галя, €20 · последняя уборка 14.12 ✓ с фото<br>ЕСТИ: номер есть · гостей отправлено 6 из 8 · налог за ноябрь €14,40 не оплачен</div></div>
+ <div class="sec log"><h3>Журнал</h3><div>15.12 09:12 · <b>Цена</b> €50 → €55 <em>· вы</em></div></div>
+</div></body></html>
