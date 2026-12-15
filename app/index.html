@@ -69,7 +69,9 @@ h3::before{content:"";width:20px;height:6px;flex:none;background:var(--brand);op
 .ptabs{display:flex;gap:4px;margin:12px 0 14px;background:var(--line);border-radius:12px;padding:4px;position:sticky;top:0;z-index:5}
 .ptabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;border-radius:9px;background:none;color:var(--mute);font-weight:700;font-size:15px}
 .ptabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
-.pbadge{font-size:12px;font-weight:700;background:var(--brand);color:#fff;border-radius:999px;padding:1px 8px}.pbadge.z{background:var(--mute)}
+.ptabs button>span:not(.pbadge){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:520px){.ptabs button{gap:6px;padding:0 6px;font-size:14px}.ptabs button svg{display:none}}
+.pbadge{flex-shrink:0;line-height:18px;font-size:12px;font-weight:700;background:var(--brand);color:#fff;border-radius:999px;padding:1px 8px}.pbadge.z{background:var(--mute)}
 .gbar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0 4px;display:flex}.gbar i{display:block;height:100%}.gbar .g{background:var(--ok)}.gbar .y{background:var(--warn)}
 .gbl{font-size:12px;font-weight:700}.gbl.r{color:var(--brand)}.gbl.y{color:var(--warn)}.gbl.g{color:var(--ok)}
 .gkpi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.gkpi div{background:var(--bg);border-radius:12px;padding:8px;text-align:center}.gkpi b{display:block;font-size:20px}.gkpi span{font-size:11px;color:var(--mute)}
@@ -2101,14 +2103,14 @@ function ogpTips(p){return [[!!(+p.area),'Площ'],[p.lat!=null,'Точка н
 function ogPortalBox(p){const ch=ogpChecks(p),ok=ch.every(x=>x[0]),tips=ogpTips(p).filter(x=>!x[0]);
  if(p.mod_hidden_at)return `<div class="card"><b>Портал Огледко</b><div style="margin-top:6px"><span class="chip n">Свален от администратора</span></div><div class="s" style="margin-top:6px;color:var(--danger);font-weight:700">${esc(p.mod_reason||'')}</div><div class="s" style="margin-top:6px">Обявата не се показва на портала. Ако смятате, че е грешка, пишете на privacy@ogledko.app.</div></div>`;
  const st=!p.on_portal?'<span class="chip n">Изключен</span>':ok?'<span class="chip ok">Ще се показва на портала</span>':'<span class="chip w">Не е готов</span>';
- return `<div class="card"><div class="row"><b>Портал Огледко <span class="soon">отваря се</span></b><button class="link" data-pog>${p.on_portal?'Махни от портала':'Покажи на портала'}</button></div>${st}
+ return `<div class="card"><div class="row"><b>Портал Огледко <span class="soon">отваря се</span></b>${p.on_portal?'':'<button class="link" data-pog>Покажи на портала</button>'}</div>${st}
  <div class="s" style="margin:6px 0 8px">Новите имоти влизат на портала автоматично, щом имат снимки и цена. Купувачите ги виждат на своя език, заявките и огледите идват при вас. Без точния адрес и без данните на собственика.</div>
  ${ch.map(([y,t])=>`<div class="task"><span class="tx">${y?ICM('check'):'<b style="color:var(--danger)">×</b>'} ${t}</span></div>`).join('')}
  ${tips.length?`<div class="s" style="margin-top:8px"><span>Препоръчително:</span> ${tips.map(x=>`<span>${x[1]}</span>`).join(', ')}</div>`:''}
  <div class="s" style="margin-top:8px">Ако същият имот е и при друг брокер или при собственика, на портала се показва една обява, а останалите са отбелязани под нея.</div>
  <div class="s" style="margin-top:8px">Порталът ще се отвори, когато наберем около 300 актуални имота във Варна и Бургас.</div></div>`}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-pog]');if(!b)return;const p=prop(P.open);if(!p)return;b.disabled=true;
- await pUpdate(p.id,p.on_portal?{on_portal:false}:{on_portal:true,portal_at:new Date().toISOString()});toast(p.on_portal?'Имотът няма да се показва на портала':'Имотът ще се показва на портала')});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-pog]');if(!b)return;const p=prop(P.open);if(!p||p.on_portal)return;b.disabled=true;
+ await pUpdate(p.id,{on_portal:true,portal_at:new Date().toISOString()});toast('Имотът ще се показва на портала')});
 let OGP_N=null;
 function homePortal(){const mine=(P.list||[]).filter(p=>p.owner_id===user.id||!p.owner_id),on=mine.filter(p=>p.on_portal),ready=on.filter(p=>ogpChecks(p).every(x=>x[0]));
  if(OGP_N===null){OGP_N=-1;fetch(window.SB_URL+'/functions/v1/telegram?portal=1&n=1').then(r=>r.json()).then(j=>{OGP_N=j.n??0;if(tab==='home')render()}).catch(()=>{})}
