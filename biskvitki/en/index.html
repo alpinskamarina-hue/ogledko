@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cookie Policy · Огледко</title>
-<meta name="description" content="Which cookies and local storage Ogledko uses. Only necessary ones, no advertising and no tracking.">
+<meta name="description" content="Which cookies and local storage Ogledko uses. Necessary cookies, and Google Analytics only with consent.">
 <link rel="canonical" href="https://ogledko.app/biskvitki/en/">
 <link rel="alternate" hreflang="bg" href="https://ogledko.app/biskvitki/">
 <link rel="alternate" hreflang="ru" href="https://ogledko.app/biskvitki/ru/">
@@ -13,12 +13,13 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Огледко">
 <meta property="og:title" content="Cookie Policy · Огледко">
-<meta property="og:description" content="Which cookies and local storage Ogledko uses. Only necessary ones, no advertising and no tracking.">
+<meta property="og:description" content="Which cookies and local storage Ogledko uses. Necessary cookies, and Google Analytics only with consent.">
 <meta property="og:url" content="https://ogledko.app/biskvitki/en/">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="theme-color" content="#c8102e">
 <script src="/assets/og-theme.js?v=1"></script>
+<script src="/assets/og-consent.js?v=1" defer></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -26,7 +27,7 @@
 <link rel="stylesheet" href="/assets/og-stitch.css?v=1">
 <link rel="stylesheet" href="/assets/blog.css?v=1">
 <link rel="stylesheet" href="/assets/legal.css?v=1">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Cookie Policy","description":"Which cookies and local storage Ogledko uses. Only necessary ones, no advertising and no tracking.","inLanguage":"en","url":"https://ogledko.app/biskvitki/en/","dateModified":"2026-12-07","publisher":{"@type":"Organization","name":"Огледко","legalName":"NAVO MOTORS BULGARIA EOOD","url":"https://ogledko.app","taxID":"200117125","email":"privacy@ogledko.app"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Cookie Policy","description":"Which cookies and local storage Ogledko uses. Necessary cookies, and Google Analytics only with consent.","inLanguage":"en","url":"https://ogledko.app/biskvitki/en/","dateModified":"2026-12-15","publisher":{"@type":"Organization","name":"Огледко","legalName":"NAVO MOTORS BULGARIA EOOD","url":"https://ogledko.app","taxID":"200117125","email":"privacy@ogledko.app"}}</script>
 <body class="blog legal">
 <a class="skip" href="#main">Skip to content</a>
 <header class="bh"><div class="w">
@@ -42,16 +43,19 @@
  <header class="phead">
   <nav class="crumbs" aria-label="breadcrumb"><a href="/en/">Home</a><i>/</i><a href="/pravna/en/">Legal information</a><i>/</i><span aria-current="page">Cookies</span></nav>
   <h1>Cookie Policy</h1>
-  <p class="lead">Which cookies and local storage Ogledko uses. Only necessary ones, no advertising and no tracking.</p>
-  <div class="pmeta"><span>Effective from <time datetime="2026-12-07">7 December 2026</time></span><span><button type="button" class="lg-print" onclick="print()">Print</button></span></div>
+  <p class="lead">Which cookies and local storage Ogledko uses. Necessary cookies, and Google Analytics only with consent.</p>
+  <div class="pmeta"><span>Effective from <time datetime="2026-12-15">15 December 2026</time></span><span><button type="button" class="lg-print" onclick="print()">Print</button></span></div>
  </header>
  <div class="pgrid">
   <aside class="side">
-   <details class="toc" open><summary>Contents</summary><ol><li><a href="#h1">What we store</a></li><li><a href="#h2">External services on our pages</a></li><li><a href="#h3">How to delete them</a></li></ol></details>
+   <details class="toc" open><summary>Contents</summary><ol><li><a href="#h1">What we store</a></li><li><a href="#h2">Analytics (only with consent)</a></li><li><a href="#h3">External services on our pages</a></li><li><a href="#h4">How to delete them</a></li></ol></details>
    <nav class="lg-docs" aria-label="Legal information"><b>Legal information</b><ul><li><a href="/pravna/en/">Legal information</a></li><li><a href="/pravila/en/">Terms of Use</a></li><li><a href="/poveritelnost/en/">Privacy</a></li><li><a href="/biskvitki/en/" aria-current="page">Cookies</a></li><li><a href="/obrabotka/en/">Data Processing Agreement</a></li><li><a href="/ii/en/">Artificial intelligence</a></li><li><a href="/podizpalniteli/en/">Sub-processors</a></li></ul></nav>
   </aside>
   <div class="prose">
-<p>Ogledko uses <strong>only necessary</strong> cookies and browser local storage (localStorage). Without them the site cannot sign you in, remember your language or keep the chat. We do not use advertising cookies, do not track visits for advertising and do not sell data. That is why we do not show a consent banner. If we ever add analytics or advertising, we will ask for your consent first.</p>
+<p>Ogledko uses <strong>necessary</strong> cookies and browser local storage (localStorage). Without them the site cannot sign you in, remember your language or keep the chat. Separately, <strong>only if you agree</strong>, we use Google Analytics to see which pages are useful. We do not use advertising cookies and do not sell data.</p>
+<p>On your first visit we show a short banner with “Accept” and “Decline”. Until you press “Accept”, Google Analytics is not loaded and sets no cookies. You can change your choice at any time:</p>
+<p><button type="button" class="og-cc-open" onclick="window.OG_CONSENT&&OG_CONSENT.open()">Cookie settings</button></p>
+
 <h2 id="h1">What we store</h2>
 <div class="tbl"><table>
 <thead>
@@ -105,19 +109,50 @@
 <td>Until you clear them</td>
 </tr>
 <tr>
+<td>og-consent</td>
+<td>localStorage</td>
+<td>Remembers your analytics choice (accept or decline)</td>
+<td>12 months</td>
+</tr>
+<tr>
 <td>Service worker and cache</td>
 <td>browser cache</td>
 <td>Fast loading, working as an app on the phone, push notifications (only if you turn them on)</td>
 <td>Until updated</td>
 </tr>
 </tbody></table></div>
-<h2 id="h2">External services on our pages</h2>
+<h2 id="h2">Analytics (only with consent)</h2>
+<p>If you press “Accept”, we load Google Analytics 4 (Google Ireland Ltd.). It counts visits, pages, where the visit came from (search, ad, link), device type and approximate country and city. Google Analytics 4 does not log your IP address. Google signals and ad personalisation are turned off. Data is kept for up to 14 months.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Purpose</th>
+<th>Duration</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>_ga</td>
+<td>cookie</td>
+<td>Anonymous browser number, so one visit is not counted twice</td>
+<td>13 months</td>
+</tr>
+<tr>
+<td>_ga_EMJB25GF1Q</td>
+<td>cookie</td>
+<td>Session number and count</td>
+<td>13 months</td>
+</tr>
+</tbody></table></div>
+<p>If you decline or withdraw consent, these cookies are deleted and analytics is not loaded.</p>
+<h2 id="h3">External services on our pages</h2>
 <ul>
 <li><strong>Google Fonts</strong> loads the fonts; Google sees your IP address when they load. It sets no cookies.</li>
 <li><strong>Maps</strong>: Google Maps and OpenStreetMap. They load only on pages with a map; the provider sees your IP address and the area you are viewing.</li>
 <li><strong>cdnjs (Cloudflare)</strong> serves libraries for PDF and QR codes in the workspace.</li>
 </ul>
-<h2 id="h3">How to delete them</h2>
+<h2 id="h4">How to delete them</h2>
 <p>You can delete cookies and site data in your browser settings. You will then need to sign in and choose the language again.</p>
 <p>More about personal data: <a href="/poveritelnost/en/">Privacy Policy</a>.</p>
 

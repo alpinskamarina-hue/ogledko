@@ -24,7 +24,7 @@ Questions and requests about personal data: **{{EMAIL}}**. We are not required t
 | Email, password (stored only as a hash), name, phone, profile photo, language, agent business card (messengers, "About me", working hours, @handle) | Creating and running the account, sign-in, showing the business card to clients | Contract, (b) |
 | Listings: properties, photos, location (map point), prices, price history, deal documents | Providing the service, publishing on the portal and channels you choose | Contract, (b) |
 | Portal request: name, contact (WhatsApp, Telegram, Viber or email), what you are looking for | We pass it to up to three agents in the area so they can send you options | Your pre-contract request, (b), and consent, (a) (by submitting the form) |
-| Chat with Rada on the portal, landing pages, a property or project live link | Answering your questions; if you leave a contact, we pass it to the agent, owner or developer | Legitimate interest in answering and pre-contract request, (b), (f) |
+| Chat with Rada on the portal, landing pages, a property or project live link | Answering your questions; if you leave a contact, we pass it to the agent, owner or developer. We keep chats with Rada on the landing pages and the portal to check and improve her answers | Legitimate interest in answering and pre-contract request, (b), (f) |
 | Technical data: IP address, browser, device, sign-in time, visitor ID (in localStorage) | Security, new-device sign-in alerts, team activity log, limits against AI abuse | Legitimate interest, (f) |
 | Opens of live links and selections (when, how often) | The agent sees the client's interest | For the agent: processor; for us: contract |
 | Telegram ID, push subscription, notification settings | Notifications in Telegram, on the phone and by email | Contract, (b) |
@@ -54,6 +54,7 @@ The database is in the EU (Frankfurt, Germany). Some providers (Vercel, Anthropi
 
 - Account and its data: while you have an account. After deletion up to 30 days, and up to 90 days in backups.
 - Portal requests and visitor chats: up to 12 months from the last message, unless the agent saved them in their CRM (then under the agent's rules).
+- Chats with Rada on the landing pages and the portal (to check and improve her answers): up to 90 days.
 - Technical logs, sign-ins and activity log: up to 12 months.
 - Invoices and accounting records: as required by the Bulgarian Accountancy Act (up to 10 years).
 - Correspondence about complaints and disputes: up to 5 years (general limitation period).
@@ -74,7 +75,7 @@ Ogledko is not intended for people under 18 and we do not knowingly collect thei
 
 ## 11. Cookies
 
-We use only necessary cookies and local storage. See the [Cookie Policy](/biskvitki/).
+We use necessary cookies and local storage, and Google Analytics only if you accept it in the banner (legal basis: consent, Art. 6(1)(a) GDPR; you can withdraw it at any time). See the [Cookie Policy](/biskvitki/).
 
 ## 12. Changes
 
