@@ -65,7 +65,8 @@ a{color:var(--brand-strong)}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-tem
 .ga{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mute);font-weight:700}
 .ga i{width:10px;height:10px;border-radius:3px;background:conic-gradient(#f9ab00 0 33%,#e37400 0 66%,#f9ab00 0)}
 /* room */
-.hero{display:flex;gap:16px;align-items:center;margin-bottom:14px}
+.hero{display:flex;gap:16px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+@media(max-width:560px){.hero>.seg{width:100%;display:flex}.hero>.seg button{flex:1;padding:7px 4px}}
 .hero .av{width:72px;height:72px}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:6px 0 16px}
 .tabs a{padding:9px 13px;font:700 13.5px Manrope;color:var(--mute);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
@@ -144,5 +145,5 @@ tr:last-child td{border-bottom:0}
 <div id="toast"></div>
 <script src="/assets/supabase.js"></script>
 <script src="/assets/sb.js?v=5"></script>
-<script src="/shtab/shtab.js?v=2"></script>
+<script src="/shtab/shtab.js?v=3"></script>
 </body></html>

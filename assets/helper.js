@@ -136,7 +136,9 @@
   // Штаб: the visitor pressed the button Рада offered on a landing page (signup, demo, plus…): one beacon, no personal data
   function ctaHit(cta) {
     try {
-      const m = PUB() && location.pathname.match(/^\/(pro|owner|build)\//); if (!m || !navigator.sendBeacon) return;
+      const m = PUB() && location.pathname.match(/^\/(pro|owner|build)\//); if (!m) return;
+      if (window.OG_CONSENT) OG_CONSENT.event('rada_cta', { cta, page: m[1] }); // GA4, только с согласия
+      if (!navigator.sendBeacon) return;
       navigator.sendBeacon('https://grjsklkpunjvkdkelkpl.supabase.co/functions/v1/telegram?pub=1', JSON.stringify({ act: 'rada_cta', page: m[1], cta, v: localStorage.getItem('og-hv') || '' }));
     } catch (_) {}
   }

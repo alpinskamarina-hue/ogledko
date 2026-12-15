@@ -1005,7 +1005,7 @@ async function photoCheck(owner: string, b: any) {
   catch (_) { return { error: "bad output" }; }
 }
 
-const AI_ACTS = ["shtab_test", "shtab_review", "describe", "translate_about", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find"];
+const AI_ACTS = ["shtab_test", "shtab_review", "shtab_stoyan_ask", "shtab_stoyan_week", "describe", "translate_about", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find"];
 async function brokerSend(req: Request) {
   const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   const { data: u } = await db.auth.getUser(jwt);
@@ -1021,6 +1021,16 @@ async function brokerSend(req: Request) {
     const page = String(b.page ?? "pro");
     const r = page === "owner" ? await ownerLandingGuide(t, req) : page === "build" ? await buildLandingGuide(t, req) : page === "portal" ? await portalChat(t, req) : await landingGuide(t, req);
     return json(r);
+  }
+  if (typeof b.action === "string" && b.action.startsWith("shtab_stoyan")) { // Штаб: Стоян — цифры, вопрос, сводка сейчас
+    const pr: any = (await db.from("profiles").select("is_admin").eq("id", u.user.id).maybeSingle()).data;
+    if (!pr?.is_admin) return json({ error: "forbidden" }, 403);
+    try {
+      if (b.action === "shtab_stoyan") return json(await stoyanSnap(+b.days || 7, !!b.force));
+      if (b.action === "shtab_stoyan_ask") return json(await stoyanAsk(String(b.q ?? ""), +b.days || 7, b.msgs));
+      if (b.action === "shtab_stoyan_week") return json(await stoyanWeekly(true));
+    } catch (e) { return json({ error: String((e as any)?.message ?? e) }, e instanceof AiCapError ? 429 : 500); }
+    return json({ error: "action" }, 400);
   }
   if (b.action === "groups_find" || b.action === "groups_check") { // admin only: AI search of groups for one city / check Telegram groups now
     const pr: any = (await db.from("profiles").select("is_admin").eq("id", u.user.id).maybeSingle()).data;
@@ -2083,6 +2093,150 @@ async function shtabDue() {
   const r: any = await shtabReview();
   return r?.reviewed ?? 0;
 }
+// ---------- Стоян: аналитик Штаба (070_stoyan.sql) ----------
+// Google: сервисный аккаунт stoyan-analytics@ogledko-maps.iam.gserviceaccount.com (читатель в GA4 и Search Console).
+// Секрет GOOGLE_SA_JSON = JSON-ключ этого аккаунта. Без него Стоян работает только с цифрами базы.
+const GA_PROPERTY = Deno.env.get("GA4_PROPERTY") ?? "570097468";
+const SC_SITE = Deno.env.get("SC_SITE") ?? "sc-domain:ogledko.app";
+const MODEL_STOYAN = Deno.env.get("ANTHROPIC_MODEL_STOYAN") ?? MODEL;          // ответы в чате: Haiku
+const MODEL_STOYAN_WEEK = Deno.env.get("ANTHROPIC_MODEL_STOYAN_WEEK") ?? MODEL_LANDING; // недельная сводка: Sonnet
+let GTOK: { t: string; exp: number } | null = null;
+const g64u = (b: ArrayBuffer | Uint8Array | string) => {
+  const s = typeof b === "string" ? btoa(unescape(encodeURIComponent(b))) : btoa(String.fromCharCode(...new Uint8Array(b as ArrayBuffer)));
+  return s.replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+};
+async function googleToken(): Promise<string | null> {
+  if (GTOK && GTOK.exp > Date.now() + 60e3) return GTOK.t;
+  const raw = Deno.env.get("GOOGLE_SA_JSON"); if (!raw) return null;
+  const sa = JSON.parse(raw);
+  const pem = String(sa.private_key).replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+  const key = await crypto.subtle.importKey("pkcs8", Uint8Array.from(atob(pem), (c) => c.charCodeAt(0)), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const now = Math.floor(Date.now() / 1000);
+  const head = g64u(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const body = g64u(JSON.stringify({ iss: sa.client_email, scope: "https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/webmasters.readonly", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }));
+  const sig = g64u(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(head + "." + body)));
+  const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: `${head}.${body}.${sig}` }) });
+  const j = await r.json();
+  if (!j.access_token) throw new Error("google auth: " + (j.error_description ?? j.error ?? r.status));
+  GTOK = { t: j.access_token, exp: Date.now() + (j.expires_in ?? 3600) * 1000 };
+  return GTOK.t;
+}
+const ymd = (d: Date) => d.toISOString().slice(0, 10);
+const gaRows = (rep: any) => (rep?.rows ?? []).map((r: any) => ({ d: (r.dimensionValues ?? []).map((x: any) => x.value), m: (r.metricValues ?? []).map((x: any) => Number(x.value)) }));
+async function gaFetch(tok: string, days: number) {
+  const cur = { startDate: `${days}daysAgo`, endDate: "today" }, prev = { startDate: `${2 * days}daysAgo`, endDate: `${days + 1}daysAgo` };
+  const signup = { filter: { fieldName: "eventName", stringFilter: { value: "sign_up" } } };
+  const lands = { filter: { fieldName: "pagePath", stringFilter: { matchType: "PARTIAL_REGEXP", value: "^/(pro|owner|build)(/|$)" } } };
+  const reqs = [
+    { dateRanges: [cur, prev], metrics: [{ name: "activeUsers" }, { name: "sessions" }, { name: "newUsers" }, { name: "engagementRate" }] },
+    { dateRanges: [cur], dimensions: [{ name: "sessionDefaultChannelGroup" }], metrics: [{ name: "sessions" }, { name: "activeUsers" }], limit: 10 },
+    { dateRanges: [cur], dimensions: [{ name: "sessionDefaultChannelGroup" }], metrics: [{ name: "eventCount" }], dimensionFilter: signup, limit: 10 },
+    { dateRanges: [cur], dimensions: [{ name: "landingPage" }], metrics: [{ name: "sessions" }, { name: "averageSessionDuration" }, { name: "engagementRate" }], orderBys: [{ metric: { metricName: "sessions" }, desc: true }], limit: 10 },
+    { dateRanges: [cur, prev], metrics: [{ name: "activeUsers" }], dimensionFilter: lands },
+  ];
+  const r = await fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${GA_PROPERTY}:batchRunReports`, { method: "POST", headers: { authorization: "Bearer " + tok, "content-type": "application/json" }, body: JSON.stringify({ requests: reqs }) });
+  const j = await r.json(); if (!r.ok) throw new Error("GA: " + (j?.error?.message ?? r.status));
+  const [tot, ch, su, lp, ld] = (j.reports ?? []).map(gaRows);
+  // With two date ranges GA adds a dateRange dimension: date_range_0 = current, date_range_1 = previous.
+  const pick = (rows: any[], i: number) => rows.find((x: any) => x.d[x.d.length - 1] === "date_range_" + i)?.m ?? [];
+  const t0 = pick(tot, 0), t1 = pick(tot, 1);
+  const sig: Record<string, number> = {}; for (const x of su) sig[x.d[0]] = x.m[0];
+  return {
+    users: t0[0] ?? 0, users_prev: t1[0] ?? 0, sessions: t0[1] ?? 0, sessions_prev: t1[1] ?? 0, new_users: t0[2] ?? 0, engaged: Math.round((t0[3] ?? 0) * 100),
+    landing_users: pick(ld, 0)[0] ?? 0, landing_users_prev: pick(ld, 1)[0] ?? 0,
+    channels: ch.map((x: any) => ({ name: x.d[0], sessions: x.m[0], users: x.m[1], signups: sig[x.d[0]] ?? 0 })),
+    signups: Object.values(sig).reduce((a, b) => a + b, 0),
+    pages: lp.map((x: any) => ({ path: x.d[0], sessions: x.m[0], dur: Math.round(x.m[1]), engaged: Math.round(x.m[2] * 100) })),
+  };
+}
+async function scFetch(tok: string, days: number) {
+  // Search Console data lags ~2–3 days, so the window ends 2 days ago.
+  const end = new Date(Date.now() - 2 * 864e5), start = new Date(end.getTime() - (days - 1) * 864e5);
+  const q = async (body: any) => {
+    const r = await fetch(`https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(SC_SITE)}/searchAnalytics/query`, { method: "POST", headers: { authorization: "Bearer " + tok, "content-type": "application/json" }, body: JSON.stringify({ startDate: ymd(start), endDate: ymd(end), ...body }) });
+    const j = await r.json(); if (!r.ok) throw new Error("Search Console: " + (j?.error?.message ?? r.status)); return j.rows ?? [];
+  };
+  const [tot, qs, pg] = await Promise.all([q({}), q({ dimensions: ["query"], rowLimit: 15 }), q({ dimensions: ["page"], rowLimit: 10 })]);
+  const t = tot[0] ?? {};
+  const row = (x: any) => ({ key: x.keys?.[0], clicks: x.clicks ?? 0, impr: x.impressions ?? 0, pos: Math.round((x.position ?? 0) * 10) / 10 });
+  return { from: ymd(start), to: ymd(end), clicks: t.clicks ?? 0, impr: t.impressions ?? 0, pos: Math.round((t.position ?? 0) * 10) / 10, queries: qs.map(row), pages: pg.map(row) };
+}
+// One snapshot: Google (if the key is there) + our base. Cached for an hour per period.
+async function stoyanSnap(days = 7, force = false) {
+  days = [1, 7, 30, 90].includes(+days) ? +days : 7;
+  if (!force) {
+    const c: any = (await db.from("stoyan_reports").select("data,created_at").eq("kind", "snap").eq("days", days).gte("created_at", new Date(Date.now() - 3600e3).toISOString()).order("created_at", { ascending: false }).limit(1).maybeSingle()).data;
+    if (c) return { ...c.data, cached_at: c.created_at };
+  }
+  const out: any = { days, at: new Date().toISOString(), errors: [] as string[] };
+  const { data: base, error } = await db.rpc("shtab_stoyan_db", { p_days: days });
+  if (error) out.errors.push("база: " + error.message); else out.db = base;
+  let tok: string | null = null;
+  try { tok = await googleToken(); } catch (e) { out.errors.push(String((e as any)?.message ?? e)); }
+  out.google = !!tok;
+  if (tok) {
+    const [g, s] = await Promise.allSettled([gaFetch(tok, days), scFetch(tok, Math.max(days, 7))]);
+    if (g.status === "fulfilled") out.ga = g.value; else out.errors.push(String((g.reason as any)?.message ?? g.reason));
+    if (s.status === "fulfilled") out.sc = s.value; else out.errors.push(String((s.reason as any)?.message ?? s.reason));
+  }
+  await db.from("stoyan_reports").insert({ kind: "snap", days, data: out });
+  await db.from("stoyan_reports").delete().eq("kind", "snap").lt("created_at", new Date(Date.now() - 7 * 864e5).toISOString());
+  return out;
+}
+const STOYAN_SYS = `You are Стоян, the analyst of Огледко (ogledko.app): an AI secretary + CRM for real estate brokers in Bulgaria (Pro, /pro/), a cabinet for private owners (Owner, /owner/), one for developers (Build, /build/) and a portal for home seekers (main page /). Рада is the AI consultant on those pages; Калина will write blog articles («Наръчник»); Велин will run ads and social media. You speak to the owner, Ильгиз, in Russian, "ты", short and concrete, numbers first, no jargon (say "посетители", not "users"; "переходы из поиска", not "organic"). Never invent numbers: use only the data given; if something is missing say so in one line. The site is new, so numbers are small: be honest about that and do not over-interpret 1–2 events.`;
+async function stoyanAsk(q: string, days: number, hist: any[]) {
+  const snap = await stoyanSnap(days);
+  const res: any = await aiCall({
+    model: MODEL_STOYAN, max_tokens: 900, ...fb(MODEL_STOYAN),
+    system: STOYAN_SYS + `\nAnswer the question in 2–5 short sentences or a short "- " list. Data for the last ${snap.days} days (JSON):\n` + JSON.stringify(snap).slice(0, 24000),
+    messages: [...(Array.isArray(hist) ? hist : []).slice(-8).map((m: any) => ({ role: m?.role === "ai" ? "assistant" : "user", content: String(m?.text ?? "").slice(0, 1500) })).filter((m: any) => m.content), { role: "user", content: q.slice(0, 1500) }],
+  } as any);
+  await logUsage(null, "shtab_stoyan", res);
+  return { reply: res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("").trim() };
+}
+// Monday summary: what changed, where we lose people, up to 3 pieces of advice for the team → cards in «Решить» + Telegram.
+async function stoyanWeekly(force = false) {
+  const ag: any = (await db.from("shtab_agents").select("*").eq("key", "stoyan").maybeSingle()).data;
+  if (!ag || (!ag.on_ && !force)) return { skipped: "off" };
+  if (await shtabSpentToday() >= Number(ag.daily_usd ?? 1.5) * 2) return { skipped: "budget" };
+  const snap = await stoyanSnap(7, true);
+  const schema = { type: "object", additionalProperties: false, required: ["headline", "items"], properties: {
+    headline: { type: "string", description: "One line in Russian: the main thing about the week, with numbers" },
+    items: { type: "array", maxItems: 3, items: { type: "object", additionalProperties: false, required: ["title", "text", "to"], properties: {
+      title: { type: "string", description: "Short title in Russian, max 60 chars" },
+      text: { type: "string", description: "2–3 sentences in Russian: the numbers and what to do" },
+      to: { type: "string", enum: ["rada", "kalina", "velin", "decide", "none"], description: "rada = landing texts/answers/conversion on pages; kalina = article or SEO; velin = ads/social; decide = a decision for Ильгиз; none = just information" } } } },
+  } };
+  const res: any = await aiCall({
+    model: MODEL_STOYAN_WEEK, max_tokens: 2000, ...fb(MODEL_STOYAN_WEEK),
+    output_config: { effort: "medium", format: { type: "json_schema", schema } },
+    system: STOYAN_SYS + `\nWrite the weekly summary: compare with the previous week, find where visitors are lost (site → Pro/Owner/Build → talk to Рада → signup → started working), which channels bring people who start working, and which Google queries show us but give few clicks. At most 3 items, only useful ones; if data is too thin, one item that says so and what to watch.`,
+    messages: [{ role: "user", content: "Данные за 7 дней (JSON):\n" + JSON.stringify(snap).slice(0, 30000) }],
+  } as any);
+  await logUsage(null, "shtab_stoyan_week", res);
+  let o: any; try { o = JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); } catch (_) { return { error: "bad output" }; }
+  const { data: rep } = await db.from("stoyan_reports").insert({ kind: "weekly", days: 7, data: snap, summary: o }).select("id").single();
+  for (const it of (o.items ?? []).slice(0, 3)) {
+    await db.from("shtab_decisions").insert({ agent: "stoyan", kind: "advice", title: String(it.title ?? "").slice(0, 120), body: String(it.text ?? "").slice(0, 1500), payload: { to: it.to, report: rep?.id } });
+  }
+  const admins: any[] = (await db.from("profiles").select("id").eq("is_admin", true)).data ?? [];
+  const msg = `📊 Стоян, сводка недели\n${o.headline ?? ""}\n\n` + (o.items ?? []).map((it: any, i: number) => `${i + 1}. ${it.title}\n${it.text}`).join("\n\n") + "\n\nШтаб: https://ogledko.app/shtab/#stoyan";
+  for (const a of admins) await notify(a.id, msg).catch((e) => console.error("stoyan notify", e));
+  return { ok: true, items: (o.items ?? []).length };
+}
+async function stoyanDue() {
+  const ag: any = (await db.from("shtab_agents").select("on_,review_hour,settings").eq("key", "stoyan").maybeSingle()).data;
+  if (!ag?.on_ || ag.settings?.weekly === "off") return 0;
+  const sofia = new Date(new Date().toLocaleString("en-US", { timeZone: TZ }));
+  const day = sofia.toISOString().slice(0, 10);
+  const dueDay = ag.settings?.weekly === "day" ? true : sofia.getDay() === 1;
+  if (!dueDay || sofia.getHours() < (ag.review_hour ?? 9) || ag.settings?.last_weekly === day) return 0;
+  await db.from("shtab_agents").update({ settings: { ...(ag.settings ?? {}), last_weekly: day } }).eq("key", "stoyan");
+  const r: any = await stoyanWeekly();
+  return r?.items ?? 0;
+}
+
 const L_FACTS = `ОГЛЕДКО (ogledko.app) — AI secretary + CRM for real estate brokers in Bulgaria. Made in Bulgaria. Works in the browser on phone and laptop, installs as an app from the browser (no app store).
 WHAT IT DOES
 - AI secretary in Telegram (WhatsApp next, then Viber; not available yet): answers the broker's clients 24/7 within a minute in Bulgarian, Russian or English (the client's language), knows the broker's properties and prices, asks budget/area/timing, offers only the broker's free hours and books viewings, adds the client to the CRM by itself. It does not invent: on bargaining, legal questions, complaints or when the client wants a human it hands the chat to the broker and notifies them in Telegram; the broker replies from the cabinet and the client sees it in the same chat. The broker can tune tone, languages, what to ask, when to hand over, own rules (commission, areas), ready answers, a test chat, SPIN sales mode. How clients reach it: a personal Telegram link the broker puts in listings, profiles and portal replies; also a chat on every property's live link.
@@ -2723,7 +2877,7 @@ Deno.serve(async (req) => {
   if (url.searchParams.has("remind")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
     if (!ok) return json({ error: "forbidden" }, 403);
-    return json({ sent: await remind(), queued: await flushQueue().catch(() => 0), outbox: await flushOutbox().catch((e) => { console.error("outbox", e); return 0; }), purged: await purgeDeleted().catch((e) => { console.error("purge", e); return 0; }), subs: await portalSubsSend().catch((e) => { console.error("subs", e); return 0; }), stay: await staySyncDue().catch((e) => { console.error("stay", e); return 0; }), clean: await stayCleanWarn().catch((e) => { console.error("clean", e); return 0; }), guests: await stayGuestDue().catch((e) => { console.error("guests", e); return 0; }), shtab: await shtabDue().catch((e) => { console.error("shtab", e); return 0; }) });
+    return json({ sent: await remind(), queued: await flushQueue().catch(() => 0), outbox: await flushOutbox().catch((e) => { console.error("outbox", e); return 0; }), purged: await purgeDeleted().catch((e) => { console.error("purge", e); return 0; }), subs: await portalSubsSend().catch((e) => { console.error("subs", e); return 0; }), stay: await staySyncDue().catch((e) => { console.error("stay", e); return 0; }), clean: await stayCleanWarn().catch((e) => { console.error("clean", e); return 0; }), guests: await stayGuestDue().catch((e) => { console.error("guests", e); return 0; }), shtab: await shtabDue().catch((e) => { console.error("shtab", e); return 0; }), stoyan: await stoyanDue().catch((e) => { console.error("stoyan", e); return 0; }) });
   }
   if (url.searchParams.has("groups")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });

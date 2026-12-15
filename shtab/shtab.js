@@ -71,10 +71,11 @@ function side() {
     OV.agents.map((g) => a(g.key, `${AV(g.key)}<span>${esc(g.name)}</span>`, by(g.key) + (g.key === 'rada' ? 0 : 0))).join('') +
     `<a class="add" href="#today" data-new><span>+ Новый агент</span></a>`;
 }
-function draw() { side(); VIEW === 'today' ? today() : VIEW === 'rada' ? rada() : soon(VIEW); }
+function draw() { side(); VIEW === 'today' ? today() : VIEW === 'rada' ? rada() : VIEW === 'stoyan' ? stoyan() : soon(VIEW); }
 async function go() {
   const [v, t] = (location.hash.slice(1) || 'today').split('/');
   VIEW = ['today', 'rada', 'stoyan', 'kalina', 'velin'].includes(v) ? v : 'today';
+  if (VIEW === 'stoyan') { STAB = ['work', 'weekly', 'search', 'rules'].includes(t) ? t : 'work'; if (!SN) { draw(); loadStoyan().then(() => VIEW === 'stoyan' && draw()).catch((e) => toast('Ошибка: ' + e.message)); return } }
   if (VIEW === 'rada') { TAB = ['work', 'know', 'chats', 'test', 'rules'].includes(t) ? t : 'work'; try { await loadRada() } catch (e) { toast('Ошибка: ' + e.message) } }
   draw(); scrollTo(0, 0);
 }
@@ -83,6 +84,7 @@ addEventListener('hashchange', go);
 // ---------- Сегодня ----------
 function delta(a, b, unit = '') { const d = a - b; return `<span class="d ${d > 0 ? 'up' : d < 0 ? 'dn' : 'mute'}">${d > 0 ? '+' : ''}${d}${unit} к прошлой неделе</span>` }
 function decisionHtml(d) {
+  if (d.kind === 'advice') return adviceHtml(d);
   const acts = d.kind === 'knowledge'
     ? `<button class="b p sm" data-dec="${d.id}" data-ok="1">Запомнить</button><button class="b sm" data-decfix="${d.id}">Поправить</button><button class="b sm" data-dec="${d.id}" data-ok="0">Нет</button>`
     : `<button class="b sm" data-dec="${d.id}" data-ok="1">Понятно</button>`;
@@ -99,7 +101,7 @@ function today() {
     ? `<div class="card kp"><span>Посетители сайта</span><b style="font-size:15px;margin:6px 0">Google Analytics подключён</b><span class="ga"><i></i><a href="https://analytics.google.com/analytics/web/#/p570097468/reports/intelligenthome" target="_blank" rel="noopener">Открыть отчёты</a></span><span class="mute" style="font-size:12px;display:block;margin-top:4px">Цифры здесь покажет Стоян (этап 2).</span></div>`
     : `<div class="card kp"><span>Посетители сайта</span><b style="font-size:15px;margin:6px 0">Ждём Google Analytics</b><span class="mute" style="font-size:12px">Подключаем на этапе 0, потом цифры будут здесь.</span></div>`;
   const team = OV.agents.map((g) => {
-    const st = g.key === 'rada' ? (g.on_ ? `<span class="dot" style="background:var(--ok)"></span>${num(c.today)} разговоров сегодня` : '<span class="dot" style="background:var(--mute)"></span>выключена')
+    const st = g.key === 'stoyan' && g.on_ ? (ds.some((d) => d.agent === 'stoyan') ? '<span class="dot" style="background:var(--warn)"></span>Есть советы' : `<span class="dot" style="background:var(--ok)"></span>Сводка ${(g.settings || {}).weekly === 'day' ? 'каждый день' : 'в пн'} ${g.review_hour ?? 9}:00`) : g.key === 'rada' ? (g.on_ ? `<span class="dot" style="background:var(--ok)"></span>${num(c.today)} разговоров сегодня` : '<span class="dot" style="background:var(--mute)"></span>выключена')
       : ds.some((d) => d.agent === g.key) ? '<span class="dot" style="background:var(--warn)"></span>Ждёт тебя' : '<span class="dot" style="background:var(--mute)"></span>Скоро';
     return `<a class="mem" href="#${g.key}">${AV(g.key)}<b>${esc(g.name)}</b><small>${esc(g.role)}</small><div class="st">${st}</div></a>`;
   }).join('');
@@ -203,6 +205,129 @@ function soon(k) {
    <div class="soon"><b style="color:var(--ink)">Что будет делать.</b> ${esc(a.what)}<br><b style="color:var(--ink)">Когда.</b> ${esc(a.stage)}</div>`;
 }
 
+// ---------- Стоян: аналитик ----------
+const CHN = { 'Organic Search': 'Google поиск', 'Direct': 'Прямые заходы', 'Organic Social': 'Соцсети', 'Paid Social': 'Реклама в соцсетях', 'Referral': 'Ссылки с сайтов', 'Paid Search': 'Реклама в поиске', 'Email': 'Почта', 'Unassigned': 'Не определено', 'Organic Video': 'Видео', 'Cross-network': 'Реклама Google', 'Display': 'Баннеры' };
+const AGN = { rada: 'Раде', kalina: 'Калине', velin: 'Велину' };
+let SN = null, SW = [], SDAYS = 7, STAB = 'work', SQ = [];
+const mmss = (s) => { s = Math.round(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') };
+const chg = (a, b) => { if (!b) return a ? '<span class="d up">новое</span>' : ''; const p = Math.round((a - b) * 100 / b); return `<span class="d ${p > 0 ? 'up' : p < 0 ? 'dn' : 'mute'}">${p > 0 ? '+' : ''}${p}% к прошлому периоду</span>` };
+async function loadStoyan(force) {
+  const [s, l] = await Promise.all([API.fn({ action: 'shtab_stoyan', days: SDAYS, force: !!force }), API.rpc('shtab_stoyan_last')]);
+  SN = s; SW = (l && l.weekly) || [];
+}
+function adviceHtml(d) {
+  const to = d.payload && d.payload.to;
+  const fw = AGN[to] ? `<button class="b p sm" data-fwd="${d.id}" data-to="${to}">Передать ${AGN[to]}</button>` : '';
+  return `<div class="dec">${AV('stoyan')}<div class="t"><b>${esc(d.title)}</b><p>${esc(d.body).replace(/\n/g, '<br>')}</p><div class="acts">${fw}<button class="b sm" data-dec="${d.id}" data-ok="1">Понятно</button></div></div></div>`;
+}
+function stoyan() {
+  const g = OV.agents.find((x) => x.key === 'stoyan') || {};
+  const t = (k, n) => `<a href="#stoyan/${k}" class="${STAB === k ? 'a' : ''}">${n}</a>`;
+  const seg = [[1, 'Сегодня'], [7, '7 дней'], [30, '30 дней'], [90, '3 мес.']].map(([d, n]) => `<button class="${SDAYS === d ? 'a' : ''}" data-sdays="${d}">${n}</button>`).join('');
+  const wk = (g.settings && g.settings.weekly) || 'mon';
+  $('#main').innerHTML = `<div class="hero">${AV('stoyan')}<div><h1>Стоян</h1><div class="mute">Аналитик: Google Analytics, Search Console и база Огледко · сводка ${wk === 'day' ? 'каждый день' : wk === 'off' ? 'выключена' : 'по понедельникам'} в ${g.review_hour ?? 9}:00 · <span class="dot" style="background:${g.on_ ? 'var(--ok)' : 'var(--mute)'}"></span>${g.on_ ? 'работает' : 'выключен'}</div></div><span class="sp"></span><span class="seg">${seg}</span></div>
+  <div class="tabs">${t('work', 'Работа')}${t('weekly', 'Сводки')}${t('search', 'Поиск Google')}${t('rules', 'Правила и модель')}</div><div id="tab"></div>`;
+  if (!SN) { $('#tab').innerHTML = '<div class="soon"><span class="spin"></span> Стоян собирает цифры…</div>'; return }
+  ({ work: sWork, weekly: sWeekly, search: sSearch, rules: sRules })[STAB]();
+}
+function sKpi() {
+  const ga = SN.ga, sc = SN.sc, db = SN.db || {}, r = db.reg || {};
+  const reg = ['broker', 'owner', 'developer'].reduce((a, k) => a + ((r[k] || {}).now || 0), 0), regp = ['broker', 'owner', 'developer'].reduce((a, k) => a + ((r[k] || {}).prev || 0), 0);
+  const act = db.active || {};
+  return `<div class="g g4" style="margin-bottom:14px">
+   <div class="card kp"><span>Посетители</span><b>${ga ? num(ga.users) : '—'}</b>${ga ? chg(ga.users, ga.users_prev) : '<span class="mute" style="font-size:12px">ждём доступ к Google</span>'}</div>
+   <div class="card kp"><span>Из поиска Google</span><b>${sc ? num(sc.clicks) : '—'}</b><span class="mute" style="font-size:12px">${sc ? num(sc.impr) + ' показов · данные до ' + sc.to.slice(8, 10) + '.' + sc.to.slice(5, 7) : 'ждём доступ к Google'}</span></div>
+   <div class="card kp"><span>Регистрации${ga && ga.users ? ' · из визитов' : ''}</span><b>${reg}${ga && ga.users ? ' · ' + (reg * 100 / ga.users).toFixed(1).replace('.', ',') + '%' : ''}</b>${chg(reg, regp)}</div>
+   <div class="card kp"><span>Начали работать</span><b>${act.now || 0} из ${reg}</b><span class="mute" style="font-size:12px">добавили объект, клиента или проект</span></div></div>`;
+}
+function sWork() {
+  const ga = SN.ga, db = SN.db || {}, r = db.reg || {}, rd = db.rada || {};
+  const reg = ['broker', 'owner', 'developer'].reduce((a, k) => a + ((r[k] || {}).now || 0), 0);
+  const steps = [[ga ? ga.users : null, 'Пришли на сайт'], [ga ? ga.landing_users : null, 'Открыли Pro, Owner или Build'], [rd.chats || 0, 'Говорили с Радой'], [reg, 'Зарегистрировались'], [(db.active || {}).now || 0, 'Начали работать']];
+  const mx = Math.max(1, ...steps.map((s) => s[0] || 0));
+  let loss = null; for (let i = 1; i < steps.length; i++) { const a = steps[i - 1][0], b = steps[i][0]; if (a && b != null && a > 2 && (!loss || (a - b) / a > loss.p)) loss = { p: (a - b) / a, a, b, i } }
+  const fun = `<div class="fun" style="align-items:stretch">${steps.map(([n, l]) => `<div style="display:flex;flex-direction:column;justify-content:flex-end"><i style="height:${n == null ? 4 : Math.max(4, Math.round((n || 0) * 100 / mx))}px;${n == null ? 'opacity:.25' : ''}"></i><b>${n == null ? '—' : num(n)}</b><small style="display:block;min-height:2.9em">${l}</small></div>`).join('')}</div>`;
+  const chs = (ga && ga.channels) || [], cmx = Math.max(1, ...chs.map((c) => c.sessions));
+  const src = chs.length ? chs.map((c) => `<div><span>${esc(CHN[c.name] || c.name)}</span><em><i style="width:${Math.round(c.sessions * 100 / cmx)}%"></i></em><b>${num(c.sessions)}</b><span class="mute" style="width:auto;font-size:12px">рег. ${c.signups}</span></div>`).join('') : `<p class="mute">${ga ? 'Пока нет визитов за период.' : 'Появится, когда у Стояна будет доступ к Google Analytics.'}</p>`;
+  const pages = ga && ga.pages && ga.pages.length ? `<table><tr class="mute" style="font-size:11.5px;text-align:left"><th>Страница входа</th><th>Визиты</th><th>Время</th><th>Вовлечены</th></tr>${ga.pages.map((p) => `<tr style="border-top:1px solid var(--line)"><td style="padding:7px 0">${esc(p.path)}</td><td>${num(p.sessions)}</td><td>${mmss(p.dur)}</td><td>${p.engaged}%</td></tr>`).join('')}</table>` : '<p class="mute">Нет данных за период.</p>';
+  const adv = (OV.decisions || []).filter((d) => d.agent === 'stoyan');
+  $('#tab').innerHTML = sKpi() + `<div class="g g2"><div class="g">
+   <div class="card"><h2>Путь посетителя <span class="tag">Analytics + база</span></h2>${fun}
+    <p class="note">${loss ? `Больше всего теряем на шаге «${steps[loss.i][1]}»: <b>${num(loss.a)} → ${num(loss.b)}</b>.` : 'Пока мало данных, чтобы найти, где теряем людей.'}${ga ? '' : ' Первые два шага появятся с доступом к Google.'}</p></div>
+   <div class="card src"><h2>Откуда пришли</h2>${src}<p class="note">«рег.» — регистрации из этого источника (считаются у тех, кто принял cookies).</p></div>
+   <div class="card"><h2>Страницы</h2>${pages}</div></div>
+  <div class="g">
+   <div class="card"><h2 style="display:flex;align-items:center">Сводка недели <span class="sp"></span><button class="b sm" data-sweek>Собрать сейчас</button></h2>
+    ${SW[0] && SW[0].summary ? `<p style="margin:0 0 6px"><b>${esc(SW[0].summary.headline || '')}</b></p><p class="mute" style="font-size:12px;margin:0 0 6px">${dtm(SW[0].created_at)}</p>` : '<p class="mute" style="margin:0 0 6px">Первая сводка придёт в понедельник в 9:00, в Штаб и в Telegram.</p>'}
+    ${adv.length ? adv.map(adviceHtml).join('') : '<p class="mute" style="font-size:13px">Открытых советов нет.</p>'}</div>
+   ${sChat()}
+   ${sConn()}</div></div>`;
+}
+function sChat() {
+  const chips = ['Что изменилось за неделю?', 'Где теряем людей?', 'Какие статьи нужны?', 'Откуда приходят те, кто начал работать?'];
+  return `<div class="card chat"><h2>Спросить Стояна</h2><div class="msgs" id="sm">${SQ.map((m) => `<div class="bub ${m.role === 'ai' ? 'r' : 'v'}">${m.role === 'ai' ? rich(m.text) : esc(m.text)}</div>`).join('') || '<p class="mute" style="font-size:13px">Спроси про цифры своими словами.</p>'}</div>
+   <div class="chips">${chips.map((c) => `<span data-sq="${esc(c)}" style="cursor:pointer">${esc(c)}</span>`).join('')}</div>
+   <div class="in"><input id="si" placeholder="Спроси про цифры…"><button class="b p" data-ssend>Спросить</button></div></div>`;
+}
+function sConn() {
+  const err = (SN.errors || []).join(' · ');
+  const row = (ok, name, tag) => `<div class="rule"><span><span class="dot" style="background:${ok ? 'var(--ok)' : 'var(--warn)'}"></span>${name}</span><span class="tag ${ok ? 'ok' : 'w'}">${tag}</span></div>`;
+  return `<div class="card"><h2>Подключения</h2>
+   ${row(!!SN.ga, 'Google Analytics · G-EMJB25GF1Q', SN.ga ? 'есть' : SN.google ? 'ошибка' : 'нужен ключ')}
+   ${row(!!SN.sc, 'Search Console · ogledko.app', SN.sc ? 'есть' : SN.google ? 'ошибка' : 'нужен ключ')}
+   ${row(!!SN.db, 'База Огледко: регистрации, объекты, Рада', SN.db ? 'есть' : 'ошибка')}
+   ${err ? `<p class="note" style="color:var(--danger)">${esc(err)}</p>` : ''}
+   <p class="note">Цифры обновляются раз в час${SN.cached_at ? ', последний раз ' + dtm(SN.cached_at) : ''}. <a href="#stoyan" data-srefresh>Обновить сейчас</a></p></div>`;
+}
+function sWeekly() {
+  $('#tab').innerHTML = `<div class="g g2"><div class="card"><h2 style="display:flex;align-items:center">Сводки <span class="sp"></span><button class="b sm" data-sweek>Собрать сейчас</button></h2>${SW.length ? SW.map((w) => `<div class="dl"><div class="h"><b>${dtm(w.created_at)}</b></div><p style="margin:0 0 6px"><b>${esc((w.summary || {}).headline || '')}</b></p>${((w.summary || {}).items || []).map((it) => `<p style="margin:4px 0"><b>${esc(it.title)}.</b> <span class="mute">${esc(it.text)}</span></p>`).join('')}</div>`).join('') : '<p class="mute">Сводок ещё не было. Первая придёт в понедельник в 9:00.</p>'}</div>${sChat()}</div>`;
+}
+function sSearch() {
+  const sc = SN.sc;
+  const tb = (rows, h) => rows && rows.length ? `<table><tr class="mute" style="font-size:11.5px;text-align:left"><th>${h}</th><th>Показы</th><th>Клики</th><th>Место</th></tr>${rows.map((q) => `<tr style="border-top:1px solid var(--line)"><td style="padding:7px 0;word-break:break-all">${esc(h === 'Страница' ? q.key.replace('https://ogledko.app', '') || '/' : q.key)}</td><td>${num(q.impr)}</td><td>${num(q.clicks)}</td><td>${q.pos > 10 ? `<b class="dn">${String(q.pos).replace('.', ',')}</b>` : String(q.pos).replace('.', ',')}</td></tr>`).join('')}</table>` : '<p class="mute">Google ещё не показал сайт по запросам за этот период. Первые данные обычно появляются через 2–3 дня.</p>';
+  $('#tab').innerHTML = sc ? `${sKpi()}<div class="g g2"><div class="card"><h2>Что ищут <span class="tag">Search Console · ${sc.from.slice(8, 10)}.${sc.from.slice(5, 7)}–${sc.to.slice(8, 10)}.${sc.to.slice(5, 7)}</span></h2>${tb(sc.queries, 'Запрос')}<p class="note">Место выше 10 — это вторая страница Google и дальше. Такие запросы — темы для Калины.</p></div><div class="card"><h2>Страницы в поиске</h2>${tb(sc.pages, 'Страница')}</div></div>`
+    : `<div class="soon">Поиск Google появится, когда у Стояна будет доступ к Search Console.</div>`;
+}
+function sRules() {
+  const g = OV.agents.find((x) => x.key === 'stoyan') || {}, wk = (g.settings && g.settings.weekly) || 'mon';
+  const hours = Array.from({ length: 15 }, (_, i) => i + 7).map((h) => `<option ${h === (g.review_hour ?? 9) ? 'selected' : ''} value="${h}">${h}:00</option>`).join('');
+  $('#tab').innerHTML = `<div class="g g2"><div class="card"><h2>Правила</h2>
+   <div class="rule"><span>Стоян</span><button class="b sm" data-son>${g.on_ ? 'Выключить' : 'Включить'}</button></div>
+   <div class="rule"><span>Что может делать</span><span class="mute">только смотреть и советовать, сайт не меняет</span></div>
+   <div class="rule"><span>Сводка</span><span class="seg">${[['mon', 'Каждый пн'], ['day', 'Каждый день'], ['off', 'Выкл.']].map(([k, n]) => `<button class="${wk === k ? 'a' : ''}" data-swk="${k}">${n}</button>`).join('')}</span></div>
+   <div class="rule"><span>Время сводки (София)</span><select data-sh>${hours}</select></div>
+   <div class="rule"><span>Куда приходит</span><span class="mute">Штаб и Telegram (как твои уведомления)</span></div>
+   <div class="rule"><span>Советы другим агентам</span><span class="mute">через тебя: кнопка «Передать»</span></div></div>
+   <div class="card"><h2>Модель и расходы</h2>
+   <div class="rule"><span>Ответы в чате</span><span>Claude Haiku · меньше $0,01 за ответ</span></div>
+   <div class="rule"><span>Недельная сводка</span><span>Claude Sonnet · ~$0,03 за сводку</span></div>
+   <div class="rule"><span>Google Analytics и Search Console</span><span>бесплатно</span></div>
+   <div class="rule"><span>Этот месяц, весь Штаб</span><b>${usd(OV.ai.rada_coach)}</b></div></div></div>`;
+}
+async function stoyanSend(q) {
+  q = (q || $('#si').value || '').trim(); if (!q) return;
+  SQ.push({ role: 'user', text: q }); draw(); $('#sm').insertAdjacentHTML('beforeend', '<div class="bub r"><span class="spin"></span></div>');
+  try { const j = await API.fn({ action: 'shtab_stoyan_ask', q, days: SDAYS, msgs: SQ.slice(0, -1) }); SQ.push({ role: 'ai', text: j.reply || '…' }) }
+  catch (er) { SQ.push({ role: 'ai', text: 'Ошибка: ' + er.message }) }
+  draw(); const i = $('#si'); if (i) i.focus();
+}
+document.addEventListener('click', async (e) => {
+  const b = (s) => e.target.closest(s); let x;
+  try {
+    if (x = b('[data-sdays]')) { SDAYS = +x.dataset.sdays; SN = null; draw(); await loadStoyan(); return draw() }
+    if (b('[data-srefresh]')) { e.preventDefault(); SN = null; draw(); await loadStoyan(true); return draw() }
+    if (x = b('[data-sq]')) return stoyanSend(x.dataset.sq);
+    if (b('[data-ssend]')) return stoyanSend();
+    if (x = b('[data-sweek]')) { x.disabled = true; x.innerHTML = '<span class="spin"></span> собираю…'; const r = await API.fn({ action: 'shtab_stoyan_week' }); toast(r.skipped ? 'Сейчас нельзя: ' + r.skipped : 'Сводка готова'); await loadOV(); await loadStoyan(); return draw() }
+    if (x = b('[data-fwd]')) { await API.rpc('shtab_forward', { p_id: x.dataset.fwd, p_to: x.dataset.to }); toast('Передал ' + AGN[x.dataset.to]); await loadOV(); return draw() }
+    if (b('[data-son]')) { const g = OV.agents.find((y) => y.key === 'stoyan'); return saveStoyan({ on_: !g.on_ }) }
+    if (x = b('[data-swk]')) { const g = OV.agents.find((y) => y.key === 'stoyan'); return saveStoyan({ settings: { weekly: x.dataset.swk } }) }
+  } catch (er) { toast('Ошибка: ' + er.message) }
+});
+document.addEventListener('change', (e) => { if (e.target.matches('[data-sh]')) saveStoyan({ review_hour: +e.target.value }).catch((er) => toast('Ошибка: ' + er.message)) });
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'si') stoyanSend() });
+async function saveStoyan(p) { const r = await API.rpc('shtab_agent_set', { p_key: 'stoyan', p }); const i = OV.agents.findIndex((y) => y.key === 'stoyan'); OV.agents[i] = r; toast('Сохранено'); draw() }
+
 // ---------- modal ----------
 function modal(html) { $('#mdl').innerHTML = html; $('#ovl').classList.add('o') }
 function closeModal() { $('#ovl').classList.remove('o') }
@@ -278,8 +403,8 @@ async function testSend() {
 // ---------- demo: sample data in the browser, nothing is saved ----------
 function demoApi() {
   const now = Date.now(), iso = (h) => new Date(now - h * 3600e3).toISOString();
-  const agents = [['rada', 'Рада', 'Продажи и консультации', true], ['stoyan', 'Стоян', 'Аналитик', false], ['kalina', 'Калина', 'Статьи Наръчника', false], ['velin', 'Велин', 'Реклама и соцсети', false]]
-    .map(([key, name, role, on_]) => ({ key, name, role, on_, trust: 'ask', daily_usd: 1.5, review_hour: 21, settings: {} }));
+  const agents = [['rada', 'Рада', 'Продажи и консультации', true], ['stoyan', 'Стоян', 'Аналитик', true], ['kalina', 'Калина', 'Статьи Наръчника', false], ['velin', 'Велин', 'Реклама и соцсети', false]]
+    .map(([key, name, role, on_]) => ({ key, name, role, on_, trust: key === 'stoyan' ? 'report' : 'ask', daily_usd: 1.5, review_hour: key === 'stoyan' ? 9 : 21, settings: key === 'stoyan' ? { weekly: 'mon' } : {} }));
   const kn = [
     { id: 'k1', scope: 'pro', kind: 'objection', q: 'Зачем платить, если есть ChatGPT?', a: 'ChatGPT отвечает вам, Огледко отвечает вашим клиентам: сам, ночью и на показе, по вашим объектам и часам.', status: 'active', source: 'manual', updated_at: iso(30) },
     { id: 'k2', scope: 'all', kind: 'ban', q: 'Сколько стоит?', a: 'Цены не называть. Сейчас ранний доступ бесплатный, первые брокеры получают −30% навсегда.', status: 'active', source: 'manual', updated_at: iso(40) },
@@ -294,6 +419,17 @@ function demoApi() {
     { id: 'd1', agent: 'rada', kind: 'knowledge', title: 'Рада хочет запомнить новый ответ: «Можно перенести объявления с imot.bg?»', body: 'Пока вручную, но быстро: готовый текст и фото в один клик. Покажу, как добавить объект за 2 минуты.\n\nПочему: трое спросили за неделю, после общего ответа ушли.', payload: { kid: 'k3', chat_id: 'c3' }, created_at: iso(2) },
     { id: 'd2', agent: 'rada', kind: 'info', title: 'Разбор за вчера: 38 разговоров, 2 ошибки', body: 'Обе ошибки на /owner/: Рада обещала автоматическую публикацию на imot.bg. Предложено правило: на imot.bg пока вручную, готовый текст в один клик.', payload: { chat_id: 'c1' }, created_at: iso(10) },
   ];
+  dec.push(
+    { id: 'd3', agent: 'stoyan', kind: 'advice', title: 'Поиск растёт, но статей мало', body: '«нотариални такси» показывают нас 1 200 раз, но мы на 18-м месте и кликов почти нет. Статья с калькулятором поднимет нас в первую десятку.', payload: { to: 'kalina' }, created_at: iso(30) },
+    { id: 'd4', agent: 'stoyan', kind: 'advice', title: 'Owner на русском теряет людей', body: '/owner/ru/: 38 секунд на странице и 1,1% регистраций, в 4 раза хуже /pro/. С телефона 72% уходят с первого экрана.', payload: { to: 'rada' }, created_at: iso(30) });
+  const snap = { days: 7, google: true, errors: [], cached_at: iso(0.3),
+    db: { reg: { broker: { now: 23, prev: 19 }, owner: { now: 9, prev: 8 }, developer: { now: 2, prev: 1 } }, active: { now: 21, prev: 15 }, rada: { chats: 312, deep: 148, click: 61, signup: 40 } },
+    ga: { users: 1240, users_prev: 1107, sessions: 1610, sessions_prev: 1420, new_users: 1010, engaged: 58, landing_users: 820, landing_users_prev: 700, signups: 34,
+      channels: [['Organic Search', 310, 14], ['Direct', 240, 9], ['Organic Social', 180, 6], ['Referral', 110, 4], ['Paid Social', 45, 1], ['Unassigned', 35, 0]].map(([name, sessions, signups]) => ({ name, sessions, users: sessions, signups })),
+      pages: [['/pro/', 380, 102, 64], ['/', 290, 130, 61], ['/owner/ru/', 160, 38, 31], ['/pro/ceni/', 95, 51, 55], ['/build/', 70, 65, 52]].map(([path, sessions, dur, engaged]) => ({ path, sessions, dur, engaged })) },
+    sc: { from: new Date(now - 9 * 864e5).toISOString().slice(0, 10), to: new Date(now - 2 * 864e5).toISOString().slice(0, 10), clicks: 310, impr: 9400, pos: 14.2,
+      queries: [['огледко', 420, 96, 1.2], ['нотариални такси при покупка', 1200, 14, 18], ['купить квартиру в болгарии у моря', 860, 22, 11], ['crm за брокери', 40, 6, 4.5]].map(([key, impr, clicks, pos]) => ({ key, impr, clicks, pos })),
+      pages: [['https://ogledko.app/', 3100, 140, 8.1], ['https://ogledko.app/pro/', 1800, 90, 9.4]].map(([key, impr, clicks, pos]) => ({ key, impr, clicks, pos })) } };
   const days = Array.from({ length: 30 }, (_, i) => { const d = new Date(now - (29 - i) * 864e5); const n = Math.round(12 + i * 1.1 + 6 * Math.sin(i / 2)); return { d: d.toISOString().slice(0, 10), n, c: Math.round(n * 0.12) } });
   const F = {
     shtab_overview: () => ({ reg: { broker: { now: 23, prev: 17 }, owner: { now: 9, prev: 6 }, developer: { now: 1, prev: 0 } }, chats: { now: 214, prev: 180, click: 24, clickp: 23, today: 42 }, days, ai: { month: 18.4, rada: 11.2, rada_coach: 0.9, users: 6.3, today: 0.7 }, agents, decisions: dec.filter((d) => !d.done), pending: kn.filter((k) => k.status === 'pending').length }),
@@ -304,10 +440,15 @@ function demoApi() {
     shtab_chats: ({ p_page, p_flag }) => ch.filter((c) => (!p_page || c.page === p_page) && (!p_flag || (p_flag === 'click' ? c.cta_click : c.flag === p_flag))),
     shtab_chat_flag: ({ p_id, p_flag }) => { ch.find((c) => c.id === p_id).flag = p_flag },
     shtab_decide: ({ p_id, p_ok, p_text }) => { const d = dec.find((y) => y.id === p_id); d.done = true; const k = d.payload.kid && kn.find((y) => y.id === d.payload.kid); if (k) { k.status = p_ok ? 'active' : 'off'; if (p_text) k.a = p_text } },
-    shtab_agent_set: ({ p_key, p }) => Object.assign(agents.find((a) => a.key === p_key), p),
+    shtab_agent_set: ({ p_key, p }) => { const a = agents.find((x) => x.key === p_key); const st = Object.assign({}, a.settings, p.settings || {}); Object.assign(a, p, { settings: st }); return a },
+    shtab_stoyan_last: () => ({ weekly: [{ id: 'w1', created_at: iso(30), summary: { headline: 'Посетителей +12%, регистраций 34. Больше всего теряем людей до разговора с Радой.', items: [{ title: 'Поиск растёт, но статей мало', text: 'Запросы про нотариальные таксы показывают нас, но мы на 18-м месте.' }] } }] }),
+    shtab_forward: ({ p_id }) => { dec.find((y) => y.id === p_id).done = true; return {} },
   };
   API.rpc = async (fn, a) => JSON.parse(JSON.stringify(F[fn](a || {}) ?? null));
   API.fn = async (b) => { await new Promise((r) => setTimeout(r, 700)); if (b.action === 'shtab_review') return { reviewed: 12, proposals: 1 };
+    if (b.action === 'shtab_stoyan') return JSON.parse(JSON.stringify(snap));
+    if (b.action === 'shtab_stoyan_week') return { ok: true, items: 2 };
+    if (b.action === 'shtab_stoyan_ask') return { reply: 'За 7 дней **21 из 34** новых аккаунтов начали работать.\n\n- Google поиск: 14 регистраций\n- Прямые заходы: 9\n- Соцсети: 6\n\nЛучше всех по качеству соцсети: 5 из 6 уже добавили объект.' };
     return { reply: 'Сейчас у нас **ранний доступ**: для первых брокеров всё бесплатно, без карты.\n\n- **Секретарь** отвечает клиентам\n- **CRM** заполняется сама\n\nСколько у вас объектов?' } };
 }
 

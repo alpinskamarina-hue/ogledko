@@ -160,6 +160,7 @@
           const p = $('op').value; if ($('ot') && !$('ot').checked) { msg('m', 'err', 'Моля, приемете Общите условия.'); return; } if (p.length < 8) { msg('m', 'err', 'Паролата трябва да е поне 8 знака.'); return; }
           const { data, error } = await sb.auth.signUp({ email, password: p, options: { emailRedirectTo: location.origin + o.app, data: Object.assign({ has_pw: true }, termsMeta()), captchaToken: await captcha() } });
           if (error) { msg('m', 'err', esc(errText(error))); return; }
+          if (window.OG_CONSENT && !(data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0)) OG_CONSENT.event('sign_up', { method: 'password', app: o.app }); // GA4, только с согласия
           if (data.session) return go();
           if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) { msg('m', 'err', 'Този имейл вече има профил. Влезте или възстановете паролата.'); return; }
           return show('confirm');
