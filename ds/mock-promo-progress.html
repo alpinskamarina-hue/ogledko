@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Макет · Прогресс продвижения · Огледко Pro</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<style>
+body{background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;margin:0}
+.wrap{max-width:1500px;margin:0 auto;padding:28px 18px 60px}
+h1.t{font:700 24px Unbounded,sans-serif;margin:0 0 6px}
+.note{font-size:14px;color:var(--mute);margin:0 0 22px;max-width:900px;line-height:1.5}
+.screens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;align-items:start}
+@media(max-width:1200px){.screens{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.screens{grid-template-columns:1fr}}
+.lbl{font:700 12px Manrope,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);margin:0 0 8px}
+.why{font-size:13px;color:var(--mute);margin:10px 4px 0;line-height:1.45}
+.phone{background:var(--bg);border:1px solid var(--line);border-radius:26px;padding:16px 14px;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+.phone h2{font:700 19px Unbounded,sans-serif;margin:2px 0 10px}
+.s{font-size:13px;color:var(--mute)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.chip{font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;border:1px solid var(--line-strong);background:var(--surface);white-space:nowrap}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.red{background:var(--brand-fill);color:#fff;border-color:var(--brand-fill)}
+.pc{display:flex;gap:10px}
+.cov{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,#d9c7a8,#9fb6c9);flex:none}
+.pc b{font-size:14px}.pc .pr{font-weight:800;font-size:14px}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0 4px;display:flex}
+.bar i{display:block;height:100%}
+.g{background:var(--ok)}.y{background:var(--warn)}.r{background:var(--brand-fill)}
+.pl{font-size:12px;font-weight:700}
+.pl.r{color:var(--brand);background:none}.pl.y{color:var(--warn);background:none}.pl.g{color:var(--ok);background:none}
+.b{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:11px 12px;font:700 14px Manrope,system-ui,sans-serif;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);text-align:center}
+.b.p{background:var(--brand-fill);border-color:var(--brand-fill);color:#fff}
+.b.soft{background:var(--brand-soft,#fbe7ea);border-color:transparent;color:var(--brand)}
+.row{display:flex;gap:8px;margin-top:8px}.row .b{flex:1}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.kpi div{background:var(--bg);border-radius:12px;padding:8px;text-align:center}
+.kpi b{display:block;font:700 18px Unbounded,sans-serif}
+.kpi span{font-size:11px;color:var(--mute)}
+.gr{display:flex;gap:10px;align-items:center}
+.nw{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:#fff;font:800 13px Manrope,system-ui,sans-serif;flex:none}
+.fb{background:#1877f2}.tg{background:#2aabee}
+.step{font-size:12px;font-weight:800;color:var(--brand);letter-spacing:.04em;text-transform:uppercase}
+.rada{display:flex;gap:10px;align-items:flex-start}
+.av{width:38px;height:38px;border-radius:50%;background:var(--brand-fill);color:#fff;display:grid;place-items:center;font:700 14px Unbounded;flex:none}
+.li{display:flex;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.li:first-of-type{border-top:0}
+.li .n{margin-left:auto;font-weight:800}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.prog{display:flex;gap:4px;margin:6px 0 10px}.prog i{flex:1;height:5px;border-radius:9px;background:var(--line)}.prog i.d{background:var(--ok)}.prog i.c{background:var(--brand-fill)}
+.tg2{font-size:13px;line-height:1.5;background:#e7f3fb;border-radius:14px;padding:10px 12px;margin-top:10px;color:#1b2a33}
+</style>
+<div class="wrap">
+<h1 class="t">Прогресс продвижения у брокера</h1>
+<p class="note">Как брокер с 20 объектами не теряется, где он уже разместил объект. Есть три уровня. В списке видно, какие объекты отстают. Внутри объекта одна кнопка ведёт по оставшимся группам. На «Сегодня» Рада говорит, что сделать прямо сейчас. Цифры примерные. Это макет, в продукт ещё ничего не внесено.</p>
+<div class="screens">
+
+<div>
+ <div class="lbl">1 · Список «Объекты»</div>
+ <div class="phone">
+  <h2>Объекты</h2>
+  <div class="chips"><span class="chip">Все 20</span><span class="chip red">Нужно продвинуть · 6</span><span class="chip">Активные 17</span></div>
+  <div class="card pc"><div class="cov"></div><div style="flex:1;min-width:0"><b>Двустаен, Чайка</b><div class="pr">€118 000</div>
+   <div class="bar"><i class="g" style="width:17%"></i><i class="y" style="width:7%"></i></div>
+   <div class="pl r">Группы 5/29 · 2 на модерации</div></div></div>
+  <div class="card pc"><div class="cov"></div><div style="flex:1;min-width:0"><b>Тристаен, Левски</b><div class="pr">€159 000</div>
+   <div class="bar"><i class="g" style="width:55%"></i><i class="y" style="width:10%"></i></div>
+   <div class="pl y">Группы 16/29 · 3 на модерации</div></div></div>
+  <div class="card pc"><div class="cov"></div><div style="flex:1;min-width:0"><b>Студио, Несебър</b><div class="pr">€59 000</div>
+   <div class="bar"><i class="g" style="width:100%"></i></div>
+   <div class="pl g">✓ Во всех группах · 18/18</div></div></div>
+  <div class="card pc"><div class="cov"></div><div style="flex:1;min-width:0"><b>Двустаен, Център · аренда</b><div class="pr">€550/мес.</div>
+   <div class="bar"></div>
+   <div class="pl r">Ещё не продвигался · 0/12</div></div></div>
+ </div>
+ <p class="why">Цвет полоски: красный, когда объект размещён меньше чем в трети групп; жёлтый, когда он в работе; зелёный, когда опубликован везде. Жёлтая часть полоски показывает посты на модерации. Фильтр «Нужно продвинуть» оставляет только красные объекты и те, где пора поднять пост.</p>
+</div>
+
+<div>
+ <div class="lbl">2 · Объект → «Реклама»</div>
+ <div class="phone">
+  <div class="s">← Объекты</div>
+  <h2>Двустаен, Чайка</h2>
+  <div class="card">
+   <b>Группы Facebook и Telegram</b>
+   <div class="kpi"><div><b style="color:var(--ok)">5</b><span>опубликовано</span></div><div><b style="color:var(--warn)">2</b><span>на модерации</span></div><div><b style="color:var(--brand)">22</b><span>осталось</span></div></div>
+   <div class="bar" style="margin-top:10px"><i class="g" style="width:17%"></i><i class="y" style="width:7%"></i></div>
+   <div class="b p" style="margin-top:10px">Продолжить · осталось 22 группы</div>
+   <div class="s" style="margin-top:6px">Последняя публикация: 3 дня назад. Пора поднять: 1 группа.</div>
+  </div>
+  <div class="card"><b>Портал Огледко</b><div class="s">Опубликован · 41 просмотр за неделю</div></div>
+  <div class="card"><b>alo.bg</b><div class="s">Идёт в импорт</div></div>
+ </div>
+ <p class="why">Сверху во вкладке «Реклама» показана сводка и одна главная кнопка. Она открывает режим «по очереди», см. экран 3. Полный список групп остаётся ниже, как сейчас.</p>
+</div>
+
+<div>
+ <div class="lbl">3 · Режим «по очереди»</div>
+ <div class="phone">
+  <div class="step">Группа 6 из 29 · Двустаен, Чайка</div>
+  <div class="prog"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="c"></i><i></i><i></i><i></i><i></i></div>
+  <div class="card">
+   <div class="gr"><span class="nw fb">f</span><div><b>Имоти Варна / купи - продай</b><div class="s">Facebook · 23 400 участников</div><div class="s">Язык поста: <b>болгарский</b></div></div></div>
+   <div class="b p" style="margin-top:12px">1. Поделиться: текст + фото</div>
+   <div class="s" style="margin:6px 0 0">или «Копировать и открыть», если удобнее вставить самому</div>
+   <div class="row"><div class="b soft">2. Разместил</div><div class="b soft">На модерации</div></div>
+   <div class="row"><div class="b">Пропустить</div><div class="b">Закончить</div></div>
+  </div>
+  <div class="s" style="margin-top:10px">После «Разместил» или «На модерации» сразу открывается следующая группа. Текст уже на нужном языке, фото те же.</div>
+ </div>
+ <p class="why">Брокер не выбирает и не листает. Он делает два нажатия на группу, и система ведёт его дальше. Если группу пропустить, она остаётся в «Осталось» на следующий раз.</p>
+</div>
+
+<div>
+ <div class="lbl">4 · «Сегодня»</div>
+ <div class="phone">
+  <h2>Сегодня</h2>
+  <div class="card">
+   <div class="rada"><div class="av">Р</div><div><b>Продвижение на сегодня</b><div class="s">Рада выбрала, что важнее всего</div></div></div>
+   <div style="margin-top:8px">
+    <div class="li"><span class="dot r"></span>Объекты без продвижения<span class="n">3</span></div>
+    <div class="li"><span class="dot y"></span>Посты на модерации: проверьте, одобрили ли<span class="n">4</span></div>
+    <div class="li"><span class="dot g"></span>Пора поднять снова (прошло 7 дней)<span class="n">5</span></div>
+   </div>
+   <div class="b p" style="margin-top:10px">10 минут на продвижение · ~8 постов</div>
+   <div class="s" style="margin-top:6px">Начнём с «Двустаен, Център»: новый, 0 из 12 групп, и за неделю его открыли только 3 раза.</div>
+  </div>
+  <div class="tg2"><b>Telegram, по понедельникам</b><br>За неделю вы опубликовали 18 постов в группах. Объект VAR-10457 ещё не продвигался, 4 поста ждут модерации. <u>Открыть продвижение</u></div>
+ </div>
+ <p class="why">«10 минут» запускает тот же режим «по очереди», но сразу по нескольким объектам. Порядок такой:
+  <br>1. новые и непродвинутые объекты;
+  <br>2. дорогие объекты и объекты с малым числом просмотров;
+  <br>3. объекты без заявок больше 2 недель.
+  <br>Посты на модерации и посты, которые пора поднять, Рада вставляет в ту же очередь.</p>
+</div>
+
+</div>
+</div>
