@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Pro">
 <script src="/assets/demo.js?v=6"></script>
 <script src="/assets/og-theme.js?v=2"></script>
-<script src="/assets/i18n.js?v=62"></script>
+<script src="/assets/i18n.js?v=63"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
 <script src="/assets/slug.js?v=1"></script>
@@ -607,7 +607,8 @@ function objCard(p){const lg=P.dl;const cl=(C.list||[]).filter(c=>c.property_id=
  <div class="row"><span class="t" style="font-size:19px">${esc(ptitle(p))}</span><span class="price">${esc(pprice(p))}</span></div>
  <div class="s">${esc(p.code||'')} · ${esc(p.deal)} · ${esc([p.address,p.city].filter(Boolean).join(', '))}</div>
  ${notMine(p)?`<div class="card agn"><span class="s">Имот на колега:</span> <b data-noi18n>${esc(agName(p.owner_id))}</b>${canEditP(p)?'':`<div class="s" style="margin-top:4px">Можете да го предлагате на своите клиенти. Променя го само отговорният брокер.</div>`}</div>`:''}
- <div class="acts"><button class="pri" data-ppdf>PDF</button>${canEditP(p)?'<button class="sec" data-pedit>Промени</button>':''}<button class="sec" data-pcopy>Копирай обявата</button>${myP(p)&&['Активен','Капаро'].includes(p.status)?'<button class="sec" data-pgrp>Публикувай в групи</button>':''}</div>
+ <div class="acts"><button class="pri" data-ppdf>PDF</button>${canEditP(p)?'<button class="sec" data-pedit>Промени</button>':''}<button class="sec" data-pcopy>Копирай обявата</button></div>
+ ${myP(p)&&['Активен','Капаро'].includes(p.status)?`<div class="card" data-pgrp style="display:flex;gap:12px;align-items:center;cursor:pointer;margin:10px 0"><span class="chip" style="background:#1877f2;color:#fff">f</span><span class="chip" style="background:#2aabee;color:#fff;margin-left:-8px">✈</span><div style="flex:1;min-width:0"><b>Публикувай в групи</b><div class="s">Facebook и Telegram групи за града: готов текст и снимки</div></div><button class="pri" type="button">Отвори</button></div>`:''}
  ${p.share_token?`<div class="card live"><div class="lvh"><b>Жива връзка</b><span style="margin-left:auto" class="chip ${['Активен','Капаро'].includes(p.status)?'ok':''}">${['Активен','Капаро'].includes(p.status)?'Активна':'Спряна'}</span></div>
  <div class="s">Снимки, описание на езика на клиента и запис за оглед. Получавате известие в Telegram, когато я отвори.</div>
  <div class="lvu">${esc(liveUrl(p).replace('https://',''))}</div>
