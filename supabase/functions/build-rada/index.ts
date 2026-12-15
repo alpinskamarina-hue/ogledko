@@ -46,6 +46,16 @@ async function allowed(key: string, perHour: number) {
   if (error) { console.error("rl_hit", error.message); return true; }
   return data !== false;
 }
+// Cloudflare Turnstile on the lead form; off until the TURNSTILE_SECRET secret is set, never blocks if Cloudflare is down.
+const TS_SECRET = Deno.env.get("TURNSTILE_SECRET") ?? "";
+async function human(b: any, ip: string) {
+  if (!TS_SECRET) return true;
+  const t = String(b?.ts ?? ""); if (!t || t.length > 4096) return false;
+  try {
+    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: new URLSearchParams({ secret: TS_SECRET, response: t, remoteip: ip }), signal: AbortSignal.timeout(8000) });
+    const j: any = await r.json(); return j?.success === true;
+  } catch (_) { return true; }
+}
 const s = (x: unknown, n: number) => String(x ?? "").trim().slice(0, n);
 const isId = (x: unknown) => typeof x === "string" && /^[0-9a-f-]{36}$/i.test(x);
 
@@ -164,6 +174,7 @@ Deno.serve(async (req) => {
     if (b.act === "lead") {
       const p = await projectBySlug(b.slug);
       if (!p) return json({ error: "not found" }, 404);
+      if (!await human(b, ip)) return json({ error: "captcha" }, 403);
       const name = s(b.name, 120), contact = s(b.contact, 120);
       const k = contact.toLowerCase().replace(/[^0-9a-z@_]/g, "");
       if (!name || k.length < 4) return json({ error: "name and contact required" });

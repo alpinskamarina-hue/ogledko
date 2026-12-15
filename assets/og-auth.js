@@ -2,6 +2,9 @@
 // и блок „Парола“ за профила. Общо за Pro (/login/), Собственик (/owner/login/) и Build (/build/login/).
 // Текстовете са на български; i18n.js ги превежда на RU/EN по речника отдолу.
 (function () {
+  // Turnstile (assets/og-captcha.js): невидима проверка срещу ботове при вход, регистрация и нова парола.
+  if (!window.OGTS && !document.querySelector('script[src*="og-captcha.js"]')) { const cs = document.createElement('script'); cs.src = '/assets/og-captcha.js?v=1'; document.head.appendChild(cs); }
+  const captcha = async () => { try { return (window.OGTS ? await window.OGTS.token() : '') || undefined; } catch (_) { return undefined; } };
   const D = {
     'Вход': ['Вход', 'Sign in'], 'Моля, приемете Общите условия.': ['Пожалуйста, примите Общие условия.', 'Please accept the Terms of Use.'], 'Регистрация': ['Регистрация', 'Sign up'],
     'Парола': ['Пароль', 'Password'], 'Имейл': ['Email', 'Email'],
@@ -28,6 +31,7 @@
     'Този имейл вече има профил. Влезте или възстановете паролата.': ['Этот email уже зарегистрирован. Войдите или восстановите пароль.', 'This email already has an account. Sign in or reset your password.'],
     'Паролата трябва да е поне 8 знака.': ['Пароль должен быть не короче 8 символов.', 'The password must be at least 8 characters.'],
     'Паролите не съвпадат.': ['Пароли не совпадают.', 'The passwords do not match.'],
+    'Проверката срещу ботове не мина. Опреснете страницата и опитайте пак.': ['Проверка от ботов не прошла. Обновите страницу и попробуйте снова.', 'The bot check did not pass. Refresh the page and try again.'],
     'Паролата е твърде лесна. Добавете букви и цифри.': ['Пароль слишком простой. Добавьте буквы и цифры.', 'The password is too weak. Mix letters and digits.'],
     'Имейлът още не е потвърден. Отворете писмото от Огледко.': ['Email ещё не подтверждён. Откройте письмо от Огледко.', 'Your email is not confirmed yet. Open the email from Ogledko.'],
     'Твърде много опити. Опитайте отново след малко.': ['Слишком много попыток. Попробуйте чуть позже.', 'Too many attempts. Try again in a moment.'],
@@ -77,6 +81,7 @@
     if (/email_not_confirmed|not confirmed/i.test(m)) return 'Имейлът още не е потвърден. Отворете писмото от Огледко.';
     if (/weak_password|weak/i.test(m)) return 'Паролата е твърде лесна. Добавете букви и цифри.';
     if (/same_password/i.test(m)) return null;
+    if (/captcha/i.test(m)) return 'Проверката срещу ботове не мина. Опреснете страницата и опитайте пак.';
     return 'Не успяхме: ' + (e && e.message || '');
   }
 
@@ -147,25 +152,25 @@
       try {
         if ($('oe')) { email = $('oe').value.trim(); remember(email); }
         if (mode === 'in') {
-          const { error } = await sb.auth.signInWithPassword({ email, password: $('op').value });
+          const { error } = await sb.auth.signInWithPassword({ email, password: $('op').value, options: { captchaToken: await captcha() } });
           if (error) { const t1 = errText(error); msg('m', 'err', esc(t1) + (/Грешен/.test(t1) ? `<small>Ако досега сте влизали с линк, все още нямате парола: влезте с линк и я задайте в Профил, или натиснете „Забравена парола?“.</small>` : '')); return; }
           return go();
         }
         if (mode === 'up') {
           const p = $('op').value; if ($('ot') && !$('ot').checked) { msg('m', 'err', 'Моля, приемете Общите условия.'); return; } if (p.length < 8) { msg('m', 'err', 'Паролата трябва да е поне 8 знака.'); return; }
-          const { data, error } = await sb.auth.signUp({ email, password: p, options: { emailRedirectTo: location.origin + o.app, data: Object.assign({ has_pw: true }, termsMeta()) } });
+          const { data, error } = await sb.auth.signUp({ email, password: p, options: { emailRedirectTo: location.origin + o.app, data: Object.assign({ has_pw: true }, termsMeta()), captchaToken: await captcha() } });
           if (error) { msg('m', 'err', esc(errText(error))); return; }
           if (data.session) return go();
           if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) { msg('m', 'err', 'Този имейл вече има профил. Влезте или възстановете паролата.'); return; }
           return show('confirm');
         }
         if (mode === 'link') {
-          const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + o.app, data: termsMeta() } });
+          const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + o.app, data: termsMeta(), captchaToken: await captcha() } });
           if (error) { msg('m', 'err', esc(errText(error))); return; }
           recovering = false; return show('code');
         }
         if (mode === 'forgot') {
-          const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: back + '?reset=1' });
+          const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: back + '?reset=1', captchaToken: await captcha() });
           if (error) { msg('m', 'err', esc(errText(error))); return; }
           recovering = true; return show('code');
         }

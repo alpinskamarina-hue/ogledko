@@ -108,7 +108,7 @@
     },
     async radaLead(x, a) {
       if (DEMO || (x && x.preview)) { await new Promise(r => setTimeout(r, 400)); return { ok: true }; }
-      return await RADA.call({ act: 'lead', slug: x.project.slug, lang: LANG, v: visitor(), chat: a.chat, name: a.name, contact: a.contact, channel: a.channel });
+      return await RADA.call({ act: 'lead', ts: (window.OGTS ? await OGTS.token() : ''), slug: x.project.slug, lang: LANG, v: visitor(), chat: a.chat, name: a.name, contact: a.contact, channel: a.channel });
     },
     // Ход на строежа (047_build_updates.sql)
     async updates(x) {
