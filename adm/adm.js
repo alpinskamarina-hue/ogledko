@@ -31,6 +31,7 @@ function side() {
     '<h4>Сервисы</h4>' +
     `<a href="/app/#adm">${SVC}<span>Pro · Брокеры</span><em>${ST.brokers ?? ''}</em></a>` +
     b('owners', 'Owner · Собственники', ST.owners, SVC) +
+    b('stay', 'Посуточно', null, '<i class="svc" style="background:transparent"></i>') +
     b('build', 'Build · Застройщики', ST.developers, SVC) +
     b('portal', 'Портал', null, SVC) +
     '<h4>Модерация</h4>' +
@@ -39,10 +40,10 @@ function side() {
     '<h4>Инструменты</h4>' +
     `<a href="/adm/groups/"><span>Группы и каналы</span><em>${ST.groups ?? ''}</em></a>` +
     b('log', 'Журнал действий');
-  const names = { home: 'Обзор', owners: 'Owner · Собственники', build: 'Build · Застройщики', portal: 'Портал', props: 'Объявления', alo: 'Согласия alo.bg', log: 'Журнал действий' };
+  const names = { home: 'Обзор', owners: 'Owner · Собственники', stay: 'Owner · Посуточно', build: 'Build · Застройщики', portal: 'Портал', props: 'Объявления', alo: 'Согласия alo.bg', log: 'Журнал действий' };
   $('#crumb').innerHTML = `ogledko.app/adm/ › <strong>${names[VIEW] || ''}</strong>`;
 }
-function draw() { side(); ({ home, owners, build, portal, props: propsView, alo: propsView, log: logView })[VIEW](); if (CARD) card(); }
+function draw() { side(); ({ home, owners, stay: stayView, build, portal, props: propsView, alo: propsView, log: logView })[VIEW](); if (CARD) card(); }
 function go(v) { VIEW = v; location.hash = v; PF = v === 'alo' ? 'alo' : ''; draw() }
 
 // ---------- views ----------
@@ -117,7 +118,7 @@ function build() {
 function portal() {
   $('#main').innerHTML = `<h1>Портал</h1><div class="tip">Портал показывает объекты брокеров и собственников. Объявление собственника убирается с портала кнопкой «Снять» в разделе «Объявления собственников». Заявки покупателей и подписки появятся здесь следующим шагом.</div><div style="margin-top:12px"><button class="b" data-v="props">Объявления собственников</button></div>`;
 }
-const ACT = { plan: 'Тариф', gift: 'Подарок Плюс', hide: 'Объект снят', restore: 'Объект возвращён', block: 'Блокировка', unblock: 'Разблокировка', rada_on: 'Рада включена', rada_off: 'Рада выключена', trash: 'В корзину', untrash: 'Из корзины', reset_pw: 'Письмо для сброса пароля', mail: 'Письмо', view_as: 'Просмотр кабинета' };
+const ACT = { plan: 'Тариф', gift: 'Подарок Плюс', hide: 'Объект снят', restore: 'Объект возвращён', block: 'Блокировка', unblock: 'Разблокировка', rada_on: 'Рада включена', rada_off: 'Рада выключена', trash: 'В корзину', untrash: 'Из корзины', reset_pw: 'Письмо для сброса пароля', mail: 'Письмо', view_as: 'Просмотр кабинета', stay_set: 'Посуточно: настройки', stay_booking: 'Посуточно: бронь' };
 const PLN = { free: 'Бесплатный', start: 'Старт', sec: 'Секретарь', ag: 'Агентство', ofree: 'Бесплатно', oplus: 'Плюс', bpilot: 'Пилот' };
 function logLine(l) {
   const d = l.details || {}; let x = '';
@@ -138,7 +139,7 @@ async function logView() {
 // ---------- owner card ----------
 let CD = null;
 async function openCard(id) { CARD = id; CD = null; ASK = null; card(); try { CD = await API.rpc('admin_owner', { uid: id }) } catch (e) { CD = { err: e.message } } if (CARD === id) card() }
-function closeCard() { CARD = null; CD = null; $('#drawer').classList.remove('o'); $('#ovl').classList.remove('o'); if (VIEW === 'owners') owners() }
+function closeCard() { CARD = null; CD = null; if (typeof SY !== 'undefined') SY.card = null; $('#drawer').classList.remove('o'); $('#ovl').classList.remove('o'); if (VIEW === 'owners') owners() }
 function card() {
   const d = $('#drawer'); d.classList.add('o'); $('#ovl').classList.add('o');
   if (!CD) { d.innerHTML = '<p class="mute">Загрузка…</p>'; return }
@@ -207,7 +208,7 @@ document.addEventListener('click', async (e) => {
     return act('admin_note', { uid, act: 'reset_pw', details: { email: em } }, 'Письмо для сброса пароля отправлено');
   }
 });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && CARD) closeCard() });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (CARD || (typeof SY !== 'undefined' && SY.card))) closeCard() });
 $('#gq').oninput = (e) => { F.q = e.target.value; if (VIEW !== 'owners') { VIEW = 'owners'; location.hash = 'owners'; side() } owners() };
 
 // ---------- demo (?demo: example data, nothing is saved) ----------
@@ -269,7 +270,7 @@ function demoApi() {
     ME = p;
   }
   try { await loadAll() } catch (e) { $('#gate').textContent = 'Ошибка: ' + e.message + (/function|schema cache/i.test(e.message) ? ' (нужна миграция 057_superadmin.sql)' : ''); return }
-  const h = location.hash.slice(1); if (['home', 'owners', 'build', 'portal', 'props', 'alo', 'log'].includes(h)) VIEW = h; if (VIEW === 'alo') PF = 'alo';
+  const h = location.hash.slice(1); if (['home', 'owners', 'build', 'stay', 'portal', 'props', 'alo', 'log'].includes(h)) VIEW = h; if (VIEW === 'alo') PF = 'alo';
   $('#gate').style.display = 'none'; $('#app').style.display = 'block'; draw();
   const o = new URLSearchParams(location.search).get('o'); if (o) openCard(o);
 })();
