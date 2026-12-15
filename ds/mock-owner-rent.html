@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Макет · Посуточная аренда · Огледко Owner</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<style>
+body{background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 18px 60px}
+.note{font-size:13px;color:var(--mute);margin:0 0 18px;line-height:1.5}
+h1.t{font:700 24px Unbounded,sans-serif;margin:0 0 6px}
+.tabsbar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 22px}
+.tabsbar a{font:700 13px Manrope;padding:8px 12px;border-radius:99px;border:1px solid var(--line-strong);color:var(--ink);text-decoration:none;background:var(--surface)}
+.tabsbar a.on{background:var(--brand-fill);border-color:var(--brand-fill);color:#fff}
+.blk{margin:0 0 40px}
+.bh{display:flex;align-items:baseline;gap:12px;margin:0 0 12px;flex-wrap:wrap}
+.bh h2{font:700 19px Unbounded,sans-serif;margin:0}
+.bh .n{font:800 13px Manrope;color:#fff;background:var(--brand-fill);border-radius:8px;padding:3px 8px}
+.bh p{margin:0;font-size:13px;color:var(--mute);flex-basis:100%}
+.screens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:start}
+@media(max-width:1000px){.screens{grid-template-columns:1fr}}
+.lbl{font:700 12px Manrope;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);margin:0 0 8px}
+.phone{background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:18px 16px;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+.phone h3{font:700 17px Unbounded,sans-serif;margin:2px 0 4px}
+.s{font-size:13px;color:var(--mute);line-height:1.45}
+.card{border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px;background:var(--surface-2)}
+.card h4{margin:0 0 6px;font-size:14px}
+.hd{display:flex;align-items:center;gap:10px}
+.hd>div{flex:1;min-width:0}
+.lg{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font:800 12px Manrope;flex:none}
+.pill{display:inline-block;white-space:nowrap;font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px}
+.x-on{background:var(--ok-soft);color:var(--ok)}.x-off{background:var(--line);color:var(--mute)}.x-wt{background:var(--warn-soft);color:var(--warn)}.x-br{background:var(--brand-soft);color:var(--brand)}.x-in{background:var(--info-soft);color:var(--info)}
+.soon{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 7px;border-radius:6px;background:var(--warn-soft);color:var(--warn);vertical-align:middle}
+.sw{width:42px;height:24px;border-radius:99px;background:var(--line-strong);position:relative;flex:none}
+.sw:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.sw.on{background:var(--brand-fill)}.sw.on:after{left:auto;right:3px}
+.sw.dis{opacity:.45}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:9px 12px;font:700 14px Manrope;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);text-decoration:none;box-sizing:border-box}
+.b.p{background:var(--brand-fill);border-color:var(--brand-fill);color:#fff}
+.b.w{width:100%}.b.sm{padding:6px 10px;font-size:13px}
+.b.off{opacity:.5}
+.row{display:flex;gap:8px;margin-top:10px;align-items:center}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:13px}
+.kv b{text-align:right}
+.big{font:700 24px Unbounded,sans-serif}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.stats div{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.stats b{display:block;font:700 16px Unbounded,sans-serif}
+.stats span{font-size:11px;color:var(--mute)}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:10px}
+.cal .w{font-size:10px;font-weight:800;color:var(--mute);text-align:center;padding:2px 0}
+.cal .d{height:42px;overflow:hidden;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);font-size:11px;padding:3px 4px;position:relative;box-sizing:border-box}
+.cal .d i{font-style:normal;font-weight:800;display:block}
+.cal .d em{font-style:normal;font-size:10px;color:var(--mute)}
+.cal .d.past{opacity:.45}
+.cal .d.today{outline:2px solid var(--ink);outline-offset:-1px}
+.cal .d.own{background:var(--brand-fill);border-color:var(--brand-fill);color:#fff}.cal .d.own em{color:#ffd9de}
+.cal .d.bk{background:#2f6fb5;border-color:#2f6fb5;color:#fff}.cal .d.bk em{color:#d7e6f7}
+.cal .d.ab{background:#e0565b;border-color:#e0565b;color:#fff}.cal .d.ab em{color:#ffe1e2}
+.cal .d.blk{background:repeating-linear-gradient(45deg,var(--line) 0 4px,var(--surface-2) 4px 8px)}
+.cal .d.sel{box-shadow:inset 0 0 0 2px var(--brand)}
+.cal .d.cln:after{content:"";position:absolute;right:3px;top:3px;width:6px;height:6px;border-radius:50%;background:var(--warn)}
+.cal .x{visibility:hidden}
+.leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;margin-top:8px;color:var(--mute)}
+.leg span{display:inline-flex;align-items:center;gap:5px}
+.leg span:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.mh b{font:700 15px Unbounded,sans-serif}
+.mh span{font-size:18px;color:var(--mute);padding:0 6px}
+.seg{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px;margin-top:10px}
+.seg a{flex:1;text-align:center;font:700 12.5px Manrope;padding:7px 4px;border-radius:9px;color:var(--mute)}
+.seg a.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh-1)}
+.bk-row{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+.bk-row:first-child{border-top:0}
+.bk-row>div{flex:1;min-width:0}.bk-row b{display:block;font-size:14px}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:800 12px Manrope;color:#fff;flex:none}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cmp div{border-radius:12px;padding:10px;font-size:12.5px;line-height:1.4}
+.cmp .us{background:var(--brand-soft);border:1px solid var(--brand)}
+.cmp .th{background:var(--surface-2);border:1px solid var(--line)}
+.cmp b{display:block;font:700 18px Unbounded,sans-serif}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.4}
+.chk:first-child{border-top:0}
+.chk i{width:20px;height:20px;border-radius:6px;border:2px solid var(--line-strong);flex:none;position:relative;box-sizing:border-box}
+.chk.ok i{background:var(--ok);border-color:var(--ok)}
+.chk.ok i:after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.chk>div{flex:1}
+.chk .ph{width:44px;height:44px;border-radius:8px;flex:none;background:linear-gradient(135deg,#d9c7a8,#9fb6c9)}
+.chk .cam{width:44px;height:44px;border-radius:8px;flex:none;border:1.5px dashed var(--line-strong);display:grid;place-items:center;color:var(--mute);font-size:11px;font-weight:700}
+.rec{border:1px solid var(--line);border-radius:14px;padding:11px;margin-top:8px;background:var(--surface-2)}
+.rec .top{display:flex;gap:8px;align-items:center}
+.rec .top b{flex:1;font-size:14px}
+.rec .m{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:6px}
+.rec .m strong{color:var(--ok)}
+.score{display:flex;gap:12px;align-items:center;margin-top:8px}
+.ring{width:66px;height:66px;border-radius:50%;background:conic-gradient(var(--brand-fill) 0 68%,var(--line) 0);display:grid;place-items:center;flex:none}
+.ring b{width:52px;height:52px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font:700 17px Unbounded,sans-serif}
+.law{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
+.law:first-of-type{border-top:0}
+.law .lg{width:30px;height:30px;font-size:13px}
+.law>div{flex:1;min-width:0;font-size:13px;line-height:1.45}
+.law b{display:block;font-size:14px}
+.rada{display:flex;gap:10px;align-items:flex-start;background:var(--brand-soft);border-radius:14px;padding:10px 12px;margin-top:10px;font-size:13px;line-height:1.45}
+.rada .face{width:30px;height:30px;border-radius:50%;background:var(--brand-fill);color:#fff;display:grid;place-items:center;font:800 12px Manrope;flex:none}
+.inp{border:1px solid var(--line-strong);border-radius:10px;padding:8px 10px;font-size:13px;background:var(--surface);margin-top:6px}
+.inp small{display:block;font-size:11px;color:var(--mute)}
+.q{background:var(--warn-soft);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:12.5px;margin-top:10px;line-height:1.45}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:6px}
+@media(max-width:900px){.flow{grid-template-columns:1fr}}
+.flow div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:13px;line-height:1.45}
+.flow b{display:block;font-size:14px;margin-bottom:4px}
+.flow .when{font:800 11px Manrope;color:var(--brand);text-transform:uppercase;letter-spacing:.06em}
+.navm{display:flex;justify-content:space-around;border-top:1px solid var(--line);margin:14px -16px -18px;padding:10px 0 12px;font-size:10.5px;color:var(--mute);font-weight:700}
+.navm span{text-align:center}.navm span.on{color:var(--brand)}
+.navm span:before{content:"";display:block;width:18px;height:18px;margin:0 auto 3px;border:2px solid currentColor;transform:rotate(45deg) scale(.75);border-radius:3px}
+</style>
+<body>
+<div class="wrap">
+ <h1 class="t">Посуточная аренда в кабинете собственника</h1>
+ <p class="note">Макет для согласования · Огледко Owner (/owner/app/), новый раздел «Посуточно» для объекта с типом «Аренда посуточно» · в кабинете будет BG/RU/EN · данные примерные · то, что требует подключения внешних сервисов, помечено <span class="soon">скоро</span></p>
+ <div class="tabsbar">
+  <a class="on" href="#b1">1 · Календарь</a><a href="#b2">2 · Оплата</a><a href="#b3">3 · Уборка</a><a href="#b4">4 · Рекомендации</a><a href="#b5">5 · Закон и налоги</a><a href="#b6">Как это связано</a>
+ </div>
+
+ <!-- ===== 1 КАЛЕНДАРЬ ===== -->
+ <div class="blk" id="b1">
+  <div class="bh"><span class="n">1</span><h2>Календарь и цены</h2><p>Главный экран раздела. Свободные и занятые дни, цена на каждый день, свои правила. Синхронизация с Booking и Airbnb — просто переключатель, по умолчанию выключена.</p></div>
+  <div class="screens">
+   <section>
+    <div class="lbl">Главная «Посуточно»</div>
+    <div class="phone">
+     <h3>Студио у моря</h3>
+     <div class="s">Чайка, Варна · до 3 гостей · от €45/ночь</div>
+     <div class="stats"><div><b>€1 340</b><span>декабрь</span></div><div><b>71%</b><span>загрузка</span></div><div><b>4,9</b><span>оценка</span></div></div>
+     <div class="mh"><span>‹</span><b>Декабрь 2026</b><span>›</span></div>
+     <div class="cal" id="cal1"></div>
+     <div class="leg"><span style="--c:var(--brand-fill)">Огледко</span><span style="--c:#2f6fb5">Booking</span><span style="--c:#e0565b">Airbnb</span><span style="--c:var(--line-strong)">закрыто</span><span style="--c:var(--warn)">уборка</span></div>
+     <div class="card"><div class="hd"><span class="av" style="background:var(--brand-fill)">ЕК</span><div><b style="font-size:14px">Сегодня заезд · Елена К.</b><div class="s">15–18 дек · 3 ночи · 2 гостя · €150</div></div><span class="pill x-on">Оплачено</span></div>
+      <div class="row"><span class="pill x-on">ЕСТИ: данные получены</span><span class="pill x-wt">Уборка 18 дек</span></div></div>
+     <div class="navm"><span class="on">Календарь</span><span>Брони</span><span>Деньги</span><span>Уборка</span><span>Ещё</span></div>
+    </div>
+   </section>
+   <section>
+    <div class="lbl">Нажали на дни: цена и правила</div>
+    <div class="phone">
+     <h3>21–23 декабря</h3>
+     <div class="s">Выбрано 3 ночи · свободно</div>
+     <div class="seg"><a class="on">Цена</a><a>Закрыть дни</a><a>Бронь вручную</a></div>
+     <div class="inp"><small>Цена за ночь</small><b>€55</b> <span class="s">· сейчас €45–55</span></div>
+     <div class="rada"><span class="face">Р</span><div>Рядом похожие студии на эти дни стоят €58–65. Можно поставить <b>€59</b> — загрузка почти не изменится.</div></div>
+     <div class="card"><h4>Сезоны</h4>
+      <div class="kv"><span>Лето (июнь–сентябрь)</span><b>€75</b><span>Межсезонье</span><b>€45</b><span>Выходные</span><b>+€10</b><span>Новый год 28.12–02.01</span><b>€70</b></div></div>
+     <div class="card"><h4>Правила</h4>
+      <div class="kv"><span>Минимум ночей</span><b>2</b><span>Заезд / выезд</span><b>14:00 / 11:00</b><span>Скидка от 7 ночей</span><b>−10%</b><span>Уборка в цене брони</span><b>€15</b></div></div>
+     <a class="b p w" style="margin-top:12px">Сохранить</a>
+    </div>
+   </section>
+   <section>
+    <div class="lbl">Синхронизация и Рада</div>
+    <div class="phone">
+     <h3>Где вас бронируют</h3>
+     <div class="s">Брони с любой площадки сразу закрывают дни везде. Двойных броней не будет.</div>
+     <div class="card"><div class="hd"><span class="lg" style="background:var(--brand-fill)">О</span><div><b>Огледко</b><div class="s">ваша страница брони · комиссия 3%</div></div><span class="sw on"></span></div></div>
+     <div class="card"><div class="hd"><span class="lg" style="background:#2f6fb5">B.</span><div><b>Booking.com</b><div class="s">через iCal · комиссия Booking ~15%</div></div><span class="sw"></span></div>
+      <div class="s" style="margin-top:8px">Вставьте ссылку календаря из Booking (Экстранет → Цены и наличие → Синхронизация), а нашу ссылку — туда.</div>
+      <div class="inp"><small>Ссылка из Booking</small>https://admin.booking.com/…/ical</div></div>
+     <div class="card"><div class="hd"><span class="lg" style="background:#e0565b">A</span><div><b>Airbnb</b><div class="s">через iCal</div></div><span class="sw"></span></div></div>
+     <div class="card"><div class="hd"><span class="lg" style="background:var(--ink)">Р</span><div><b>Рада отвечает гостям</b><div class="s">знает свободные даты и цены, бронирует сама</div></div><span class="sw on"></span></div>
+      <div class="row"><span class="pill x-on">Сайт и Telegram</span><span class="soon">WhatsApp скоро</span></div></div>
+     <div class="q">Совет Рады в кабинете: «Брони через Огледко обходятся вам в 3% вместо 15%. Booking можно оставить для поиска гостей, а постоянным гостям давать ссылку Огледко».</div>
+    </div>
+   </section>
+  </div>
+ </div>
+
+ <!-- ===== 2 ОПЛАТА ===== -->
+ <div class="blk" id="b2">
+  <div class="bh"><span class="n">2</span><h2>Оплата и деньги</h2><p>Кабинет готов сразу: брони, кто сколько заплатил, что пришло. Онлайн-оплата картой появится, когда подключим платёжный сервис — до этого гость платит при заселении или переводом, а собственник отмечает «оплачено».</p></div>
+  <div class="screens">
+   <section>
+    <div class="lbl">Деньги</div>
+    <div class="phone">
+     <h3>Деньги</h3>
+     <div class="s">Декабрь 2026</div>
+     <div class="card"><div class="s">Получено за месяц</div><div class="big">€1 296</div>
+      <div class="kv" style="margin-top:8px"><span>Брони</span><b>€1 340</b><span>Комиссия Огледко 3%</span><b>−€25</b><span>Через Booking (их комиссия)</span><b class="s">не у нас</b><span>Ожидается</span><b>€420</b></div></div>
+     <div class="cmp"><div class="us"><span class="s">Огледко</span><b>3%</b>с брони €150 вы платите €4,50</div><div class="th"><span class="s">Booking / Airbnb</span><b>15%</b>с брони €150 — около €22,50</div></div>
+     <div class="card"><div class="hd"><div><b>Онлайн-оплата картой</b><div class="s">Деньги сразу на ваш счёт, наша комиссия удерживается автоматически. Огледко не держит ваши деньги.</div></div></div>
+      <div class="row"><span class="soon">скоро</span><span class="s">как только подключим платёжный сервис</span></div>
+      <div class="inp"><small>Счёт для выплат (IBAN)</small>BG80 BNBG 9661 1020 3456 78</div></div>
+    </div>
+   </section>
+   <section>
+    <div class="lbl">Брони и статус оплаты</div>
+    <div class="phone">
+     <h3>Брони</h3>
+     <div class="seg"><a class="on">Будущие</a><a>Сейчас</a><a>Прошлые</a></div>
+     <div style="margin-top:6px">
+      <div class="bk-row"><span class="av" style="background:var(--brand-fill)">ЕК</span><div><b>Елена К. · 15–18 дек</b>3 ночи · €150 · Огледко</div><span class="pill x-on">Оплачено</span></div>
+      <div class="bk-row"><span class="av" style="background:#2f6fb5">TM</span><div><b>Thomas M. · 18–21 дек</b>3 ночи · €165 · Booking</div><span class="pill x-in">Через Booking</span></div>
+      <div class="bk-row"><span class="av" style="background:var(--brand-fill)">ИП</span><div><b>Иван П. · 24–27 дек</b>3 ночи · €210 · Огледко</div><span class="pill x-wt">Предоплата 30%</span></div>
+      <div class="bk-row"><span class="av" style="background:var(--brand-fill)">AS</span><div><b>Anna S. · 29 дек–2 янв</b>4 ночи · €280 · Огледко</div><span class="pill x-br">При заселении</span></div>
+     </div>
+     <div class="card"><h4>Иван П. · остаток €147</h4><div class="s">Срок оплаты — до заезда 24 дек</div>
+      <div class="row"><a class="b sm p">Отметить «оплачено»</a><a class="b sm">Напомнить гостю</a></div>
+      <div class="row"><a class="b sm off">Ссылка на оплату картой</a><span class="soon">скоро</span></div></div>
+    </div>
+   </section>
+   <section>
+    <div class="lbl">Правила оплаты и отмены</div>
+    <div class="phone">
+     <h3>Условия брони</h3>
+     <div class="s">Гость видит их на странице брони и в чате с Радой.</div>
+     <div class="card"><h4>Оплата</h4>
+      <div class="seg" style="margin-top:4px"><a>Полностью</a><a class="on">Предоплата</a><a>При заселении</a></div>
+      <div class="kv" style="margin-top:8px"><span>Размер предоплаты</span><b>30%</b><span>Остаток</span><b>до заезда</b></div></div>
+     <div class="card"><h4>Залог</h4><div class="hd"><div class="s">Возвращается после выезда, если всё в порядке</div><span class="sw on"></span></div>
+      <div class="kv" style="margin-top:6px"><span>Сумма</span><b>€100</b></div></div>
+     <div class="card"><h4>Отмена</h4>
+      <div class="seg" style="margin-top:4px"><a>Гибкая</a><a class="on">Умеренная</a><a>Строгая</a></div>
+      <div class="s" style="margin-top:8px">Бесплатно за 5 дней до заезда. Позже — предоплата не возвращается.</div></div>
+     <div class="card"><h4>Счёт гостю</h4><div class="s">Рада формирует подтверждение брони и квитанцию в PDF на имя собственника.</div></div>
+    </div>
+   </section>
+  </div>
+ </div>
+
+ <!-- ===== 3 УБОРКА ===== -->
+ <div class="blk" id="b3">
+  <div class="bh"><span class="n">3</span><h2>Уборка</h2><p>После каждого выезда задача создаётся сама. Уборщику приходит ссылка — без регистрации и без приложения. Он отмечает чек-лист и делает фото, собственник видит «Готово к заселению».</p></div>
+  <div class="screens">
+   <section>
+    <div class="lbl">Уборки у собственника</div>
+    <div class="phone">
+     <h3>Уборка</h3>
+     <div class="card"><div class="hd"><span class="av" style="background:var(--warn)">18</span><div><b>18 дек, 11:00–14:00</b><div class="s">выезд Елены → заезд Thomas в 14:00</div></div><span class="pill x-wt">Назначено</span></div>
+      <div class="s" style="margin-top:6px">Мария · ссылка отправлена в Viber · €20</div></div>
+     <div class="card"><div class="hd"><span class="av" style="background:var(--ok)">15</span><div><b>15 дек · готово 12:40</b><div class="s">Мария · 6 фото · 1 замечание</div></div><span class="pill x-on">Готово</span></div>
+      <div class="q" style="margin-top:8px">Замечание: «Кончаются капсулы для кофе, осталось 4». <a style="color:var(--brand);font-weight:700">Добавить в покупки</a></div></div>
+     <div class="card"><h4>Мои уборщики</h4>
+      <div class="bk-row"><span class="av" style="background:var(--ink-700)">М</span><div><b>Мария</b>+359 88… · €20 за уборку</div><span class="pill x-on">основная</span></div>
+      <div class="bk-row"><span class="av" style="background:var(--ink-400)">Г</span><div><b>Галя</b>подменная</div></div>
+      <a class="b sm w" style="margin-top:6px">+ Добавить уборщика</a></div>
+     <div class="card"><div class="hd"><div><b>Найти уборщика в Варне</b><div class="s">проверенные исполнители рядом</div></div><span class="soon">скоро</span></div></div>
+    </div>
+   </section>
+   <section>
+    <div class="lbl">Что видит уборщик по ссылке</div>
+    <div class="phone">
+     <div class="s">ogledko.app/u/7h2k…</div>
+     <h3>Уборка · Студио у моря</h3>
+     <div class="s">ул. Чайка 12, ап. 7 · 18 дек до 14:00 · код сейфа <b>4821</b></div>
+     <div style="margin-top:8px">
+      <div class="chk ok"><i></i><div><b>Бельё и полотенца сменены</b></div><span class="ph"></span></div>
+      <div class="chk ok"><i></i><div><b>Кухня и посуда</b></div><span class="ph" style="background:linear-gradient(135deg,#c9b38f,#e8dcc6)"></span></div>
+      <div class="chk ok"><i></i><div><b>Ванная</b></div><span class="ph" style="background:linear-gradient(135deg,#8fa9bf,#cfd9e2)"></span></div>
+      <div class="chk"><i></i><div><b>Расходники</b><div class="s">кофе, чай, мыло, туалетная бумага, мешки</div></div><span class="cam">фото</span></div>
+      <div class="chk"><i></i><div><b>Общий вид комнаты</b></div><span class="cam">фото</span></div>
+     </div>
+     <div class="inp"><small>Что-то сломано или закончилось?</small>Пишите или скажите голосом…</div>
+     <a class="b p w" style="margin-top:10px">Готово к заселению</a>
+     <div class="s" style="margin-top:8px;text-align:center">BG / RU / EN · уборщику не нужен аккаунт</div>
+    </div>
+   </section>
+   <section>
+    <div class="lbl">Настройки уборки</div>
+    <div class="phone">
+     <h3>Правила уборки</h3>
+     <div class="card"><div class="hd"><div><b>Создавать уборку после выезда</b><div class="s">в том числе для броней с Booking и Airbnb</div></div><span class="sw on"></span></div></div>
+     <div class="card"><h4>Как отправлять ссылку</h4>
+      <div class="row"><span class="pill x-on">Viber / WhatsApp вручную</span><span class="pill x-on">Telegram</span></div>
+      <div class="row"><span class="pill x-off">SMS и WhatsApp автоматически</span><span class="soon">скоро</span></div></div>
+     <div class="card"><h4>Чек-лист</h4><div class="s">5 пунктов · фото обязательны: бельё, кухня, ванная</div><a class="b sm" style="margin-top:8px">Изменить чек-лист</a></div>
+     <div class="card"><h4>Напоминания</h4><div class="kv"><span>Уборщику</span><b>накануне 19:00</b><span>Мне, если не готово</span><b>за 1 ч до заезда</b></div></div>
+     <div class="card"><h4>Оплата уборщику</h4><div class="s">Учитывается в «Деньгах» как расход. €20 × 9 уборок в декабре = €180.</div></div>
+    </div>
+   </section>
+  </div>
+ </div>
+
+ <!-- ===== 4 РЕКОМЕНДАЦИИ ===== -->
+ <div class="blk" id="b4">
+  <div class="bh"><span class="n">4</span><h2>Рекомендации Рады</h2><p>Рада смотрит фото, описание, отзывы, замечания уборщика и цены похожих квартир рядом. Даёт список: что докупить, что доделать, что поправить в объявлении — с ценой и пользой.</p></div>
+  <div class="screens">
+   <section>
+    <div class="lbl">Оценка готовности</div>
+    <div class="phone">
+     <h3>Готовность к гостям</h3>
+     <div class="score"><span class="ring"><b>68</b></span><div class="s">Хорошо для старта. Если сделать 3 главных пункта, Рада ожидает <b style="color:var(--ink)">+€6–9 к ночи</b> и выше загрузку зимой.</div></div>
+     <div class="card"><div class="kv"><span>Фото</span><b>7/10</b><span>Оснащение</span><b>6/10</b><span>Описание</span><b>8/10</b><span>Отзывы</span><b>9/10</b><span>Цена против соседей</span><b>ниже на 8%</b></div></div>
+     <div class="rada"><span class="face">Р</span><div>Сравнила с 14 похожими студиями в Чайке и Бриз. У 11 из них есть кофемашина и рабочее место — гости на это смотрят зимой.</div></div>
+     <a class="b w" style="margin-top:10px">Пересчитать по новым фото</a>
+    </div>
+   </section>
+   <section>
+    <div class="lbl">Что докупить и доделать</div>
+    <div class="phone">
+     <h3>Список Рады</h3>
+     <div class="seg"><a class="on">Все 7</a><a>Купить</a><a>Сделать</a><a>Объявление</a></div>
+     <div class="rec"><div class="top"><span class="pill x-br">Важно</span><b>Плотные шторы в спальню</b></div><div class="s">2 отзыва: «утром очень светло»</div><div class="m"><span>≈ €40</span><strong>+ оценка</strong></div></div>
+     <div class="rec"><div class="top"><span class="pill x-br">Важно</span><b>Кофемашина на капсулах</b></div><div class="s">есть у 11 из 14 соседей</div><div class="m"><span>≈ €70</span><strong>+€3–4 к ночи</strong></div></div>
+     <div class="rec"><div class="top"><span class="pill x-br">Важно</span><b>Рабочее место у окна</b></div><div class="s">зимой гости — удалённые работники</div><div class="m"><span>≈ €90</span><strong>+ загрузка зимой</strong></div></div>
+     <div class="rec"><div class="top"><span class="pill x-wt">Сделать</span><b>Подтекает смеситель в ванной</b></div><div class="s">замечание уборщика 12 дек</div><div class="m"><span>≈ €25</span><span>до 18 дек</span></div></div>
+     <div class="rec"><div class="top"><span class="pill x-in">Объявление</span><b>Добавить фото балкона с видом</b></div><div class="s">вид на море не показан ни на одном фото</div><div class="m"><span>€0</span><strong>+ просмотры</strong></div></div>
+    </div>
+   </section>
+   <section>
+    <div class="lbl">Пункт подробно</div>
+    <div class="phone">
+     <h3>Кофемашина на капсулах</h3>
+     <div class="s">Рекомендация · кухня</div>
+     <div class="card"><div class="kv"><span>Примерная цена</span><b>€60–80</b><span>Польза</span><b>+€3–4 к ночи</b><span>Окупится</span><b>≈ за 20 ночей</b></div></div>
+     <div class="card"><h4>Почему</h4><div class="s">Есть у 11 из 14 похожих квартир рядом. Гости ищут «кофемашина» в фильтрах Booking и Airbnb. Капсулы — отдельный пункт в чек-листе уборщика.</div></div>
+     <div class="card"><h4>Где купить</h4><div class="s">Варна: Технополис, Зора, eMAG — Рада подберёт модель в бюджете.</div></div>
+     <div class="row"><a class="b p" style="flex:1">Купил, отметить</a><a class="b" style="flex:1">Позже</a></div>
+     <div class="s" style="margin-top:8px">После отметки Рада добавит «кофемашина» в описание и попросит фото.</div>
+    </div>
+   </section>
+  </div>
+ </div>
+
+ <!-- ===== 5 ЗАКОН ===== -->
+ <div class="blk" id="b5">
+  <div class="bh"><span class="n">5</span><h2>Закон и налоги</h2><p>Категоризация, регистрация гостей в ЕСТИ, туристический налог и выписка для НАП в одном месте. Рада ведёт по шагам и напоминает о сроках. Бронь без данных гостя не подтверждается.</p></div>
+  <div class="screens">
+   <section>
+    <div class="lbl">Статус по закону</div>
+    <div class="phone">
+     <h3>Закон и налоги</h3>
+     <div class="s">Студио у моря · Варна</div>
+     <div class="card" style="padding:4px 12px">
+      <div class="law"><span class="lg" style="background:var(--ok)">1</span><div><b>Категоризация в общине</b>Свидетельство № 12345 · действует<div class="row" style="margin-top:6px"><span class="pill x-on">Готово</span></div></div></div>
+      <div class="law"><span class="lg" style="background:var(--ok)">2</span><div><b>Регистрация гостей в ЕСТИ</b>Декабрь: 8 гостей, все поданы<div class="row" style="margin-top:6px"><span class="pill x-on">В порядке</span><span class="pill x-wt">1 гость заезжает сегодня</span></div></div></div>
+      <div class="law"><span class="lg" style="background:var(--warn)">3</span><div><b>Туристический налог</b>Ноябрь: 22 ночи · к оплате до 15 декабря<div class="row" style="margin-top:6px"><span class="pill x-wt">Сегодня срок</span></div></div></div>
+      <div class="law"><span class="lg" style="background:var(--ink-400)">4</span><div><b>Доход для НАП</b>2026 год: €9 860 · декларация до 30 апреля<div class="row" style="margin-top:6px"><span class="pill x-off">В апреле</span></div></div></div>
+     </div>
+     <div class="rada"><span class="face">Р</span><div>Сегодня последний день оплаты налога за ноябрь. Сумму и реквизиты общины я подготовила.</div></div>
+    </div>
+   </section>
+   <section>
+    <div class="lbl">Регистрация гостей (ЕСТИ)</div>
+    <div class="phone">
+     <h3>Регистрация гостей</h3>
+     <div class="s">Закон требует подавать данные каждого гостя в день заселения.</div>
+     <div class="card"><h4>1. Гость заполняет сам</h4><div class="s">После брони гость получает ссылку: имя, документ, номер, дата рождения, гражданство. Фото паспорта — по желанию, Рада распознаёт.</div>
+      <div class="row"><span class="pill x-on">Елена К. — получено</span><span class="pill x-wt">Thomas M. — ждём</span></div></div>
+     <div class="card"><h4>2. Подача в ЕСТИ</h4>
+      <div class="bk-row" style="border:0;padding-top:0"><div><b>Сейчас: файл для ЕСТИ</b>Рада собирает готовый файл, вы прикрепляете его в ЕСТИ в 2 клика</div><span class="pill x-on">есть</span></div>
+      <a class="b sm p w">Скачать файл за сегодня</a>
+      <div class="bk-row"><div><b>Автоматически, без вас</b>Огледко подаёт сам через официальную связь «система — система»</div><span class="soon">скоро</span></div></div>
+     <div class="card"><div class="hd"><div><b>Без данных гостя не заселять</b><div class="s">ключ и код сейфа уходят гостю только после заполнения</div></div><span class="sw on"></span></div></div>
+     <div class="s" style="margin-top:8px">Данные паспорта храним зашифрованно и удаляем по сроку, как требует GDPR.</div>
+    </div>
+   </section>
+   <section>
+    <div class="lbl">Категоризация и налоги</div>
+    <div class="phone">
+     <h3>Документы от Рады</h3>
+     <div class="card"><h4>Категоризация (один раз)</h4><div class="s">Рада заполнит заявление и список документов для общины Варна по вашему объекту.</div>
+      <div class="chk ok"><i></i><div>Заявление о категоризации</div></div>
+      <div class="chk ok"><i></i><div>Документ собственности, план</div></div>
+      <div class="chk"><i></i><div>Подать в общину: лично или с электронной подписью</div></div>
+      <div class="row"><a class="b sm">Скачать пакет</a><span class="soon">«Оформим за вас» скоро</span></div></div>
+     <div class="card"><h4>Туристический налог · ноябрь</h4>
+      <div class="kv"><span>Ночей по ЕСТИ</span><b>22</b><span>Ставка общины × ночи (пример)</span><b>€9,90</b></div>
+      <div class="row"><a class="b sm p">Реквизиты для оплаты</a><a class="b sm">Оплатил</a></div></div>
+     <div class="card"><h4>Выписка для НАП · 2026</h4><div class="s">Все брони, суммы и комиссии за год одним PDF и Excel — для вас или бухгалтера.</div><a class="b sm" style="margin-top:8px">Скачать выписку</a></div>
+     <div class="q">Огледко помогает и напоминает, но ответственность по закону остаётся на собственнике. Так и напишем в условиях.</div>
+    </div>
+   </section>
+  </div>
+ </div>
+
+ <!-- ===== ПОТОК ===== -->
+ <div class="blk" id="b6">
+  <div class="bh"><h2>Как это связано: одна бронь</h2><p>Все 5 блоков работают на одной брони, собственнику почти ничего не нужно делать руками.</p></div>
+  <div class="flow">
+   <div><span class="when">Бронь</span><b>Гость бронирует</b>на странице Огледко или через Раду. Дни закрываются везде, в том числе на Booking.</div>
+   <div><span class="when">После брони</span><b>Оплата и данные</b>Предоплата (пока вручную, картой скоро). Гость сам заполняет данные для ЕСТИ.</div>
+   <div><span class="when">Заезд</span><b>Ключ и ЕСТИ</b>Код сейфа уходит гостю. Данные уходят в ЕСТИ (файл сейчас, автоматически скоро).</div>
+   <div><span class="when">Выезд</span><b>Уборка</b>Задача уборщику, чек-лист с фото, замечания — в рекомендации и покупки.</div>
+   <div><span class="when">Каждый месяц</span><b>Налоги и советы</b>Туристический налог до 15-го, выписка для НАП в конце года, новые советы Рады.</div>
+  </div>
+ </div>
+</div>
+<script>
+(function(){
+ var el=document.getElementById('cal1');
+ ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(function(w){el.insertAdjacentHTML('beforeend','<div class="w">'+w+'</div>')});
+ el.insertAdjacentHTML('beforeend','<div class="d x"></div>'); // 1 дек 2026 = вторник
+ var cls={};function r(a,b,c){for(var i=a;i<=b;i++)cls[i]=c}
+ r(3,6,'own');r(8,11,'bk');r(12,14,'ab');r(15,17,'own');r(18,20,'bk');r(24,26,'own');r(29,31,'own');r(22,22,'blk');
+ var cln={7:1,12:1,15:1,18:1,21:1,27:1};
+ for(var d=1;d<=31;d++){
+  var wk=d%7; var we=(wk===5||wk===6); // 1 дек = вт; 5=сб, 6=вс
+  var p=d>=28?70:(we?55:45);
+  var c=cls[d]||'';var t='<div class="d '+c+(d<15?' past':'')+(d===15?' today':'')+(cln[d]?' cln':'')+'"><i>'+d+'</i><em>'+(c==='blk'?'—':'€'+p)+'</em></div>';
+  el.insertAdjacentHTML('beforeend',t);
+ }
+})();
+</script>
+</body>
+</html>
