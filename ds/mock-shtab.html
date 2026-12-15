@@ -99,6 +99,9 @@ table th{font-weight:700}
 section{display:none}section.on{display:block}
 @media(max-width:900px){.lay{grid-template-columns:1fr}.side{display:none}.g2,.g4,.g3{grid-template-columns:1fr 1fr}.team{grid-template-columns:repeat(3,1fr)}main{padding:14px}}
 @media(max-width:560px){.g2,.g3{grid-template-columns:1fr}.team{grid-template-columns:repeat(2,1fr)}.top .sw{display:none}}
+.kb{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.kb .col{background:var(--surface-2);border-radius:12px;padding:10px;min-width:0}.kb .col.w{outline:2px solid var(--warn)}.kb h3{margin:0 0 8px;font:700 12.5px Manrope;display:flex;justify-content:space-between}.kb h3 em{font-style:normal;color:var(--mute)}.kb .it{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:6px;font-size:12.5px}.kb .it.on{border-color:var(--warn)}.kb .it b{display:block;line-height:1.3}.kb .it small{color:var(--mute);font-size:11.5px}
+.chk{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px;font-size:12px}.chk span{padding:3px 8px;border-radius:99px;background:var(--surface-2)}.chk .ok{color:var(--ok)}.chk .w{color:var(--warn);background:var(--warn-soft)}
+@media(max-width:900px){.kb{grid-template-columns:repeat(5,minmax(170px,1fr));overflow-x:auto}}
 </style>
 <body>
 <div class="top"><div class="logo"><i>ш</i>Штаб Огледко</div>
@@ -112,7 +115,7 @@ section{display:none}section.on{display:block}
 <h4>Команда</h4>
 <a href="#rada" data-n="rada"><i class="av" data-av="rada"></i><span>Рада</span><em>2</em></a>
 <a href="#stoyan" data-n="stoyan"><i class="av" data-av="stoyan"></i><span>Стоян</span><em>3</em></a>
-<a href="#today"><i class="av" data-av="kalina"></i><span>Калина</span><em>1</em></a>
+<a href="#kalina" data-n="kalina"><i class="av" data-av="kalina"></i><span>Калина</span><em>1</em></a>
 <a href="#today"><i class="av" data-av="velin"></i><span>Велин</span><em>1</em></a>
 <a href="#today" class="add"><span>+ Новый агент</span></a>
 </nav>
@@ -160,7 +163,7 @@ section{display:none}section.on{display:block}
 <div class="team">
 <a class="mem" href="#rada"><i class="av" data-av="rada"></i><b>Рада</b><small>Продажи и консультации</small><div class="st"><span class="dot" style="background:var(--ok)"></span>42 разговора сегодня</div></a>
 <a class="mem" href="#stoyan"><i class="av" data-av="stoyan"></i><b>Стоян</b><small>Аналитик</small><div class="st"><span class="dot" style="background:var(--mute)"></span>Сводка в пн 9:00</div></a>
-<a class="mem" href="#today"><i class="av" data-av="kalina"></i><b>Калина</b><small>Статьи Наръчника</small><div class="st"><span class="dot" style="background:var(--warn)"></span>Ждёт тебя</div></a>
+<a class="mem" href="#kalina"><i class="av" data-av="kalina"></i><b>Калина</b><small>Статьи Наръчника</small><div class="st"><span class="dot" style="background:var(--warn)"></span>Ждёт тебя</div></a>
 <a class="mem" href="#today"><i class="av" data-av="velin"></i><b>Велин</b><small>Реклама и соцсети</small><div class="st"><span class="dot" style="background:var(--warn)"></span>Ждёт тебя</div></a>
 <a class="mem new" href="#today"><div><b style="font:700 24px Unbounded">+</b>Новый агент</div></a>
 </div>
@@ -333,6 +336,101 @@ section{display:none}section.on{display:block}
 <div class="rule"><span><span class="dot" style="background:var(--warn)"></span>Доступ Стояна к отчётам Google</span><span class="tag w">нужен ключ</span></div>
 <div class="rule"><span>Модель</span><span>Haiku считает, Sonnet пишет сводку · ~$0,30 в месяц</span></div>
 <p class="note">Цифры на макете примерные. Настоящие появятся, когда Google соберёт первые данные.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="s-kalina">
+<div class="hero"><i class="av" data-av="kalina"></i><div><h1>Калина</h1><div class="mute">Редактор Наръчника: темы, задания для «Огледко SEO GEO», проверка и публикация · <span class="dot" style="background:var(--warn)"></span>ждёт тебя: 1 статья</div></div></div>
+<div class="tabs"><a class="a" href="#kalina">Работа</a><a href="#kalina">План статей</a><a href="#kalina">Проверка <span class="tag r">1</span></a><a href="#kalina">Правила</a><a href="#kalina">Модель и расходы</a></div>
+
+<div class="g g4" style="margin-bottom:14px">
+<div class="card kp"><span>Опубликовано</span><b>0</b><span class="mute" style="font-size:12px">первая статья ждёт тебя</span></div>
+<div class="card kp"><span>В работе</span><b>4</b><span class="mute" style="font-size:12px">1 на проверке · 3 пишутся</span></div>
+<div class="card kp"><span>Из Google в блог · 30 дн.</span><b>—</b><span class="mute" style="font-size:12px">появится после первых статей</span></div>
+<div class="card kp"><span>Из блога в регистрацию</span><b>—</b><span class="mute" style="font-size:12px">считает Стоян</span></div>
+</div>
+
+<div class="card" style="margin-bottom:14px">
+<h2 style="display:flex;align-items:center">Путь статьи <span class="sp"></span><span class="mute" style="font-size:12px;font-weight:600">тексты пишет проект «Огледко SEO GEO», Калина ведёт и проверяет</span></h2>
+<div class="kb">
+<div class="col"><h3>Идеи <em>5</em></h3>
+<div class="it"><b>Договор за наем: образец 2026</b><small>2 600 поисков/мес · от Стояна</small></div>
+<div class="it"><b>Как да стана брокер</b><small>600/мес · рубрика «За брокери»</small></div>
+<div class="it"><b>Купить квартиру в Болгарии у моря</b><small>RU · 2 400/мес</small></div>
+<div class="mute" style="font-size:12px">ещё 2…</div></div>
+<div class="col"><h3>Задание в SEO GEO <em>3</em></h3>
+<div class="it"><b>ЛНЧ за чужденци</b><small>отправлено 12 дек · срок 18 дек</small></div>
+<div class="it"><b>Комисионна на брокера</b><small>отправлено 13 дек</small></div>
+<div class="it"><b>Предварителен договор</b><small>отправлено 14 дек</small></div></div>
+<div class="col"><h3>Проверка Калины <em>0</em></h3><div class="mute" style="font-size:12px;padding:6px 0">сама проверяет факты, ссылки, длину заголовков</div></div>
+<div class="col w"><h3>Ждёт тебя <em>1</em></h3>
+<div class="it on"><b>Нотариални такси 2026 + калькулятор</b><small>проверено · 9 замечаний исправлено</small></div></div>
+<div class="col"><h3>Опубликовано <em>0</em></h3><div class="mute" style="font-size:12px;padding:6px 0">Стоян следит за местом в Google и кликами</div></div>
+</div>
+</div>
+
+<div class="g g2">
+<div class="g">
+<div class="card">
+<h2>Ждёт тебя</h2>
+<div class="dec"><i class="av" data-av="kalina"></i><div class="t"><b>«Нотариални такси 2026: колко струва покупката»</b>
+<p>1 450 слов, калькулятор, 5 вопросов FAQ. Запрос «нотариални такси при покупка»: 1 200 показов, сейчас мы на 18-м месте. Проверила: суммы сходятся с Тарифом нотариусов, цен Огледко нет, кнопка «Изпратете на клиента си» есть.</p>
+<div class="chk"><span class="ok">✓ факты с источником</span><span class="ok">✓ заголовок 58 знаков</span><span class="ok">✓ 3 ссылки на Огледко</span><span class="w">! нет проверки брокером</span></div>
+<div class="acts"><button class="b p sm">Опубликовать</button><button class="b sm">Открыть превью</button><button class="b sm">Вернуть с замечанием</button></div></div></div>
+</div>
+
+<div class="card">
+<h2>Темы от Стояна</h2>
+<div class="dec"><i class="av" data-av="stoyan"></i><div class="t"><b>«купить квартиру в болгарии у моря»: 860 показов, место 11</b><p>Статьи под этот запрос нет, показывают главную. Нужна RU-статья.</p><div class="acts"><button class="b p sm">Сделать задание</button><button class="b sm">В идеи</button><button class="b sm">Нет</button></div></div></div>
+</div>
+
+<div class="card">
+<h2>Задание для SEO GEO <span class="tag">пример</span></h2>
+<div class="rule"><span>Тема</span><span>ЛНЧ за чужденци: как и къде се издава</span></div>
+<div class="rule"><span>Запрос и язык</span><span>«лнч» 1 300/мес · BG, потом RU и EN</span></div>
+<div class="rule"><span>Рубрика</span><span>За чужденци</span></div>
+<div class="rule"><span>Обязательно</span><span class="mute">пошагово, где подать, сроки, ответ в первом абзаце, FAQ</span></div>
+<div class="rule"><span>Нельзя</span><span class="mute">цены Огледко, обещания, советы без источника</span></div>
+<div class="rule"><span>Ссылки</span><span class="mute">портал /imoti/, Owner, «Изпратете на клиента си»</span></div>
+<div style="display:flex;gap:8px;margin-top:10px"><button class="b p sm">Отправить в SEO GEO</button><button class="b sm">Изменить</button></div>
+<p class="note">Как задание попадает в SEO GEO и как статья возвращается, решаем отдельно: сейчас это ты вручную, потом напрямую.</p>
+</div>
+</div>
+
+<div class="g">
+<div class="card chat">
+<h2>Спросить Калину</h2>
+<div class="msgs">
+<div class="bub v">Какие статьи нужны в первую очередь?</div>
+<div class="bub r">Три, которые приведут клиентов брокеров: нотариальные таксы (уже готова), договор аренды и ЛНЧ. По этим темам ищут примерно 7 300 (документы и таксы), 2 600 и 1 300 раз в месяц, и всё это одна аудитория: те, кто покупает или снимает прямо сейчас.</div>
+</div>
+<div class="chips"><span>Что писать дальше?</span><span>Проверь статью</span><span>Переведи на RU</span><span>Какая статья приводит людей?</span></div>
+<div class="in"><input placeholder="Спроси про статьи…"><button class="b p">Спросить</button></div>
+</div>
+
+<div class="card"><h2>Проверка перед публикацией</h2>
+<div class="rule"><span>Факты и суммы</span><span class="mute">у каждой цифры источник (закон, тариф, НАП)</span></div>
+<div class="rule"><span>Цены Огледко</span><span class="mute">не называть, только «ранний доступ»</span></div>
+<div class="rule"><span>Для Google</span><span class="mute">заголовок до 65 знаков, описание до 155, ответ в начале</span></div>
+<div class="rule"><span>Для ИИ-поиска</span><span class="mute">FAQ, таблицы, дата обновления, кто проверил</span></div>
+<div class="rule"><span>Деньги и право</span><span class="mute">просить проверку брокером или юристом</span></div>
+</div>
+
+<div class="card"><h2>Правила</h2>
+<div class="rule"><span>Публикация</span><span class="seg"><button class="a">Только после тебя</button><button>Сама, с отчётом</button></span></div>
+<div class="rule"><span>Задания в SEO GEO</span><span class="seg"><button class="a">Спрашивать</button><button>Сама</button></span></div>
+<div class="rule"><span>Темп</span><span class="seg"><button>1 в неделю</button><button class="a">2 в неделю</button><button>4 в неделю</button></span></div>
+<div class="rule"><span>Языки</span><span>BG сначала, RU и EN переводом</span></div>
+<div class="rule"><span>Старые статьи</span><span class="mute">раз в 3 месяца проверять суммы и даты</span></div>
+</div>
+
+<div class="card"><h2>Модель и расходы</h2>
+<div class="rule"><span>Проверка и задания</span><span>Haiku · ~$0,02 за статью</span></div>
+<div class="rule"><span>Перевод BG → RU/EN</span><span>Sonnet · ~$0,10 за статью</span></div>
+<div class="rule"><span>Сами тексты</span><span class="mute">пишет SEO GEO, не входит сюда</span></div>
+<p class="note">Цифры поиска на макете взяты из нашего исследования блога (3 декабря), остальное примерное.</p>
 </div>
 </div>
 </div>
