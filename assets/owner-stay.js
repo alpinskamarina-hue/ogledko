@@ -1,7 +1,7 @@
 // Огледко Owner · Нощувки (посуточно), блок 1: календар, цени, правила, брони, синхронизация с Booking/Airbnb (061_short_stay.sql).
 // Runs inside /owner/app/ and uses its globals: D, prof, user, sb, fn, T, esc, fmtEur, toast, ptitle, OWN_CITY, isRent, render, VIEW_AS.
 (function () {
-  const S = { v: 'cal', f: 'next', mlang: null, set: {}, days: {}, bk: [], pid: null, ym: null, a: null, b: null, mode: 'price', open: null, err: null };
+  const S = { v: 'cal', f: 'next', mlang: null, set: {}, days: {}, bk: [], pid: null, ym: null, a: null, b: null, mode: 'price', open: null, err: null, cl: null, cls: [], clr: [], urls: {}, cadd: false };
   const iso = d => d.toISOString().slice(0, 10);
   const add = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
   const today = () => { const d = new Date(); return iso(new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))); };
@@ -20,14 +20,17 @@
     const ids = D.props.map(p => p.id); S.set = {}; S.days = {}; S.bk = [];
     if (!ids.length) return;
     const from = add(today(), -120);
-    const [a, b, c] = await Promise.all([
+    const [a, b, c, d, e] = await Promise.all([
       sb.from('stay_settings').select('*').in('property_id', ids),
       sb.from('stay_days').select('*').in('property_id', ids).gte('day', from).limit(5000),
-      sb.from('stay_bookings').select('*').in('property_id', ids).gte('check_out', from).order('check_in').limit(2000)]);
+      sb.from('stay_bookings').select('*').in('property_id', ids).gte('check_out', from).order('check_in').limit(2000),
+      sb.from('stay_cleanings').select('*').in('property_id', ids).gte('day', add(today(), -60)).order('day').limit(1000),
+      sb.from('stay_cleaners').select('*').order('created_at')]);
     if (a.error) { S.err = a.error.message; return }
     for (const x of a.data || []) S.set[x.property_id] = x;
     for (const x of b.data || []) S.days[x.property_id + '|' + x.day] = x;
     S.bk = b.error ? [] : (c.data || []);
+    S.cls = d.error ? [] : (d.data || []); S.clr = e.error ? [] : (e.data || []);
   }
   const show = () => D.props.some(p => isRent(p) || S.set[p.id]);
 
@@ -65,9 +68,9 @@
     if (!st) { m.innerHTML = `<div class="bar2"><h1 style="margin:0;flex:1">${T('Нощувки')}</h1>${pick}</div>` + intro(p); return }
     m.innerHTML = `<div class="bar2"><h1 style="margin:0;flex:1">${T('Нощувки')}</h1>${pick}</div>
      <div class="s" style="margin:-6px 0 14px">${esc(ptitle(p))}, ${esc(OWN_CITY(p.city))}${st.base_price ? ' · ' + T('от') + ' ' + esc(fmtEur(st.base_price)) + T('/нощ') : ''}${st.enabled ? '' : ' · <b>' + T('изключено') + '</b>'}</div>
-     <div class="seg stv">${[['cal', 'Календар'], ['bk', 'Брони'], ['money', 'Пари'], ['terms', 'Условия']].map(([k, l]) => `<button class="${S.v === k ? 'on' : ''}" data-stv="${k}">${T(l)}</button>`).join('')}</div>
+     <div class="seg stv">${[['cal', 'Календар'], ['bk', 'Брони'], ['money', 'Пари'], ['clean', 'Почистване'], ['terms', 'Условия']].map(([k, l]) => `<button class="${S.v === k ? 'on' : ''}" data-stv="${k}">${T(l)}</button>`).join('')}</div>
      ${S.v === 'bk' ? `<div class="stgrid"><div>${bkList(p, st)}</div><div>${S.open ? panel(p, st) : `<div class="card s">${T('Изберете бронь от списъка.')}</div>`}</div></div>`
-      : S.v === 'money' ? money(p, st) : S.v === 'terms' ? terms(p, st)
+      : S.v === 'money' ? money(p, st) : S.v === 'clean' ? clean(p, st) : S.v === 'terms' ? terms(p, st)
       : `<div class="stgrid"><div>${cal(p, st)}${panel(p, st)}</div><div>${upcoming(p, st)}${rules(p, st)}${sync(p, st)}</div></div>`}`;
   }
   function intro(p) {
@@ -242,7 +245,7 @@
     return `<div class="stgrid"><div>
       <div class="card"><div class="stmh" style="margin-top:0"><button class="btn g sm" data-stm="-1" aria-label="‹">‹</button><b>${esc(M[mo - 1])} ${y}</b><button class="btn g sm" data-stm="1" aria-label="›">›</button></div>
        <div class="stbig"><span class="s">${T('Получено')}</span><b>${esc(fmtEur(Math.round(paid)))}</b></div>
-       <div class="kv2"><span>${T('Брони през Огледко и ръчни')}</span><b>${esc(fmtEur(Math.round(tot)))}</b><span>${T('Очаква се още')}</span><b>${esc(fmtEur(Math.round(wait)))}</b><span>${T('Брони от Booking и Airbnb')}</span><b>${X.length}</b><span>${T('Комисиона Огледко 3%')} <span class="tag w">${T('скоро')}</span></span><b>${og ? esc(fmtEur(Math.round(og * 0.03))) : '€0'}</b></div>
+       <div class="kv2"><span>${T('Брони през Огледко и ръчни')}</span><b>${esc(fmtEur(Math.round(tot)))}</b><span>${T('Очаква се още')}</span><b>${esc(fmtEur(Math.round(wait)))}</b><span>${T('Брони от Booking и Airbnb')}</span><b>${X.length}</b>${(() => { const C = S.cls.filter(c => c.property_id === p.id && c.status === 'done' && c.day.slice(0, 7) === ym), f = C.reduce((s, c) => s + Number(c.fee || 0), 0); return C.length ? `<span>${T('Почистване')} (${C.length})</span><b>−${esc(fmtEur(f))}</b>` : '' })()}<span>${T('Комисиона Огледко 3%')} <span class="tag w">${T('скоро')}</span></span><b>${og ? esc(fmtEur(Math.round(og * 0.03))) : '€0'}</b></div>
        <div class="s" style="margin-top:8px">${T('Комисионата се удържа само при онлайн плащане през Огледко. Докато то не е включено, не плащате нищо.')}</div></div>
       <div class="card"><b>${T('Колко спестявате')}</b><div class="stcmp" style="max-width:none"><div class="us"><span class="s">Огледко 3%</span><b>${esc(fmtEur(ours))}</b>${T('от')} ${esc(fmtEur(Math.round(tot)))}</div><div><span class="s">Booking / Airbnb ~15%</span><b>${esc(fmtEur(ex))}</b>${T('от')} ${esc(fmtEur(Math.round(tot)))}</div></div>
        <div class="s">${T('Разлика за месеца')}: <b style="color:var(--ok)">${esc(fmtEur(ex - ours))}</b></div></div>
@@ -286,6 +289,141 @@
   }
 
   async function markReminded() { if (RO()) return; const b = S.bk.find(x => x.id === S.open); if (!b) return; const r = await sb.from('stay_bookings').update({ reminded_at: new Date().toISOString() }).eq('id', b.id).select().single(); if (!r.error && r.data) Object.assign(b, r.data) }
+  // ---------- block 3: cleaning ----------
+  const CST = { planned: ['Планирано', 'w'], sent: ['Изпратено', 'l'], done: ['Готово', 'ok'], cancelled: ['Отменено', 'k'] };
+  const DEF_ITEMS = { linen: 'Спално бельо и кърпи сменени', kitchen: 'Кухня и съдове', bath: 'Баня', supplies: 'Консумативи', room: 'Общ вид на стаята' };
+  const cleanUrl = c => location.origin + '/u/' + c.token;
+  const cleanerOf = c => S.clr.find(x => x.id === c.cleaner_id);
+  const nextIn = c => S.bk.filter(b => b.property_id === c.property_id && b.status === 'confirmed' && b.check_in >= c.day).sort((a, b) => a.check_in < b.check_in ? -1 : 1)[0];
+  const prevOut = c => c.booking_id ? S.bk.find(b => b.id === c.booking_id) : null;
+  const photoN = c => Object.values(c.checks || {}).reduce((n, v) => n + ((v && v.photos) || []).length, 0);
+  const itemT = it => DEF_ITEMS[it.k] === it.t ? T(it.t) : it.t;
+  function cleanWhen(c, st) {
+    const nx = nextIn(c), same = nx && nx.check_in === c.day;
+    return `${fmtD(c.day)}, ${esc(st.checkout)}${same ? '–' + esc(st.checkin) : ''}`;
+  }
+  function cleanSub(c, st) {
+    const pv = prevOut(c), nx = nextIn(c), nm = b => b ? esc(b.guest_name ? b.guest_name.split(' ')[0] : SRC[b.source]) : '';
+    const a = pv ? T('напуска') + ' ' + nm(pv) : T('без бронь');
+    const b = nx ? (nx.check_in === c.day ? T('настаняване') + ' ' + nm(nx) + ' ' + T('в') + ' ' + esc(st.checkin) : T('следващ гост') + ' ' + esc(fmtD(nx.check_in))) : T('няма следващ гост');
+    return a + ' → ' + b;
+  }
+  function cleanMsg(c, st, L) {
+    const p = D.props.find(x => x.id === c.property_id) || {}, cr = cleanerOf(c), nx = nextIn(c), same = nx && nx.check_in === c.day;
+    const d = new Date(c.day + 'T00:00:00Z').toLocaleDateString(L === 'bg' ? 'bg-BG' : L === 'ru' ? 'ru-RU' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' });
+    const nm = cr ? ', ' + cr.name.split(' ')[0] : '', P = ptitle(p) + (p.city ? ', ' + OWN_CITY(p.city) : ''), u = cleanUrl(c);
+    if (L === 'ru') return `Здравствуйте${nm}! Уборка: ${P}, ${d}, с ${st.checkout}${same ? ' до ' + st.checkin + ' (заезд гостей)' : ''}.\nОтметьте пункты и сделайте фото по ссылке: ${u}`;
+    if (L === 'en') return `Hello${nm}! Cleaning: ${P}, ${d}, from ${st.checkout}${same ? ' until ' + st.checkin + ' (guests arrive)' : ''}.\nTick the checklist and add photos here: ${u}`;
+    return `Здравей${nm}! Почистване: ${P}, ${d}, от ${st.checkout}${same ? ' до ' + st.checkin + ' (идват гости)' : ''}.\nОтбележи точките и снимай тук: ${u}`;
+  }
+  function clean(p, st) {
+    const t = today(), L = S.cls.filter(c => c.property_id === p.id);
+    const up = L.filter(c => c.status !== 'cancelled' && c.status !== 'done' && c.day >= add(t, -1)), done = L.filter(c => c.status === 'done').sort((a, b) => a.day < b.day ? 1 : -1).slice(0, 8);
+    const card = c => { const cr = cleanerOf(c), ds = Number(c.day.slice(8)), tg = CST[c.status] || CST.planned, n = photoN(c);
+      return `<button class="strow" data-stcl="${c.id}"><span class="sav" style="background:${c.status === 'done' ? 'var(--ok)' : 'var(--warn)'}">${ds}</span><span style="flex:1;min-width:0"><b>${cleanWhen(c, st)}</b><small>${cleanSub(c, st)}</small><small>${cr ? esc(cr.name) : T('няма почистващ')}${c.fee ? ' · ' + esc(fmtEur(c.fee)) : ''}${c.status === 'done' ? ' · ' + n + ' ' + T('снимки') + (c.note ? ' · ' + T('има забележка') : '') : c.opened_at ? ' · ' + T('отворил връзката') : ''}</small></span><span class="tag ${tg[1]}">${T(tg[0])}</span></button>` };
+    const left = `<div class="card"><div class="bar2" style="margin:0"><b style="flex:1">${T('Почиствания')}</b><button class="btn g sm" data-stcadd>+ ${T('Почистване')}</button></div>
+      ${S.cadd ? `<div class="stf"><label>${T('Дата')}<input id="cl_day" type="date" value="${t}"></label></div><button class="btn p sm" style="margin-top:6px" data-stcnew>${T('Добави')}</button>` : ''}
+      ${up.length ? up.map(card).join('') : `<div class="s" style="margin-top:6px">${T(st.clean_auto ? 'След всяко напускане почистването се създава само.' : 'Автоматичното почистване е изключено. Добавете ръчно или го включете в правилата.')}</div>`}
+      ${done.length ? `<div class="s" style="margin:12px 0 0;font-weight:800">${T('Готови')}</div>${done.map(card).join('')}` : ''}</div>`;
+    const c = S.cl && S.cls.find(x => x.id === S.cl);
+    return `<div class="stgrid"><div>${c ? cleanCard(c, st) : ''}${left}${buyList(st)}</div><div>${cleaners(p)}${cleanRules(st)}</div></div>`;
+  }
+  function cleanCard(c, st) {
+    const cr = cleanerOf(c), L = S.mlang || (cr && cr.lang) || (OG_LANG === 'ru' ? 'ru' : OG_LANG === 'en' ? 'en' : 'bg'), msg = cleanMsg(c, st, L), ph = cr ? phoneDigits(cr.phone) : '', tg = CST[c.status] || CST.planned;
+    const head = `<div class="bar2" style="margin:0"><b style="flex:1;font-size:16px">${T('Почистване')} · ${cleanWhen(c, st)}</b><span class="tag ${tg[1]}">${T(tg[0])}</span><button class="btn g sm" data-stclx aria-label="${esc(T('Затвори'))}">✕</button></div><div class="s" style="margin:4px 0 10px">${cleanSub(c, st)}</div>`;
+    const list = (st.clean_list || []).map(it => { const v = (c.checks || {})[it.k] || {}, ps = v.photos || [];
+      return `<div class="stck ${v.ok ? 'ok' : ''}"><span class="bx">${v.ok ? '✓' : ''}</span><span style="flex:1;min-width:0"><b>${esc(itemT(it))}</b>${it.ph && !ps.length ? ` <small>${T('нужна е снимка')}</small>` : ''}</span></div>
+       ${ps.length ? `<div class="stphs">${ps.map(x => S.urls[x] ? `<a href="${esc(S.urls[x])}" target="_blank" rel="noopener" style="background-image:url('${esc(S.urls[x])}')"></a>` : `<span></span>`).join('')}</div>` : ''}` }).join('');
+    if (c.status === 'done') return `<div class="card stpan">${head}<div class="s" style="color:var(--ok);font-weight:800">${T('Готово за настаняване')} · ${esc(new Date(c.done_at).toLocaleString(OG_LOC, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}${cr ? ' · ' + esc(cr.name) : ''}</div>${list}
+      ${c.note ? `<div class="stnote" style="margin-top:10px"><b>${T('Забележка')}:</b> ${esc(c.note)}<div style="margin-top:6px"><button class="btn s sm" data-stbuyadd="${esc(c.note.slice(0, 120))}">${T('Добави в покупките')}</button></div></div>` : ''}
+      ${c.fee ? `<div class="stch"><div class="hd2"><b style="flex:1">${T('Плащане на почистващия')} ${esc(fmtEur(c.fee))}</b><button class="stsw ${c.fee_paid ? 'on' : ''}" data-stfeep role="switch" aria-checked="${!!c.fee_paid}"></button></div><div class="s">${T(c.fee_paid ? 'Платено' : 'Не е платено')}</div></div>` : ''}</div>`;
+    return `<div class="card stpan">${head}
+      <div class="stf"><label>${T('Почистващ')}<select id="cl_who"><option value="">—</option>${S.clr.map(x => `<option value="${x.id}" ${x.id === c.cleaner_id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label><label>${T('Дата')}<input id="cl_d" type="date" value="${c.day}"></label><label>${T('Плащане, €')}<input id="cl_fee" inputmode="decimal" value="${c.fee ?? ''}"></label></div>
+      <button class="btn s sm" style="margin-top:8px" data-stclsave>${T('Запази')}</button>
+      <div class="stch"><div class="hd2"><b style="flex:1">${T('Връзка за почистващия')}</b><span class="seg sm">${['bg', 'ru', 'en'].map(k => `<button class="${L === k ? 'on' : ''}" data-stml="${k}">${k.toUpperCase()}</button>`).join('')}</span></div>
+       <div class="s">${T('Без регистрация и без приложение: отбелязва точките, снима и натиска «Готово».')}</div>
+       <textarea id="cl_msg" rows="4" style="margin-top:6px">${esc(msg)}</textarea>
+       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${ph ? `<a class="btn s sm" target="_blank" rel="noopener" href="https://wa.me/${esc(ph)}?text=${encodeURIComponent(msg)}" data-stclsent>WhatsApp</a><a class="btn s sm" href="viber://chat?number=%2B${esc(ph)}" data-stclsent>Viber</a>` : ''}<a class="btn s sm" target="_blank" rel="noopener" href="https://t.me/share/url?url=${encodeURIComponent(cleanUrl(c))}&text=${encodeURIComponent(msg.split('\n')[0])}" data-stclsent>Telegram</a><button class="btn s sm" data-stclcopy>${T('Копирай')}</button><a class="btn g sm" href="${esc(cleanUrl(c))}" target="_blank" rel="noopener">${T('Отвори като почистващ')}</a></div>
+       <div class="s" style="margin-top:6px">${c.sent_at ? T('Изпратено') + ': ' + esc(new Date(c.sent_at).toLocaleString(OG_LOC, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) : ''}${c.opened_at ? ' · ' + T('отворил връзката') : ''}</div>
+       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><span class="tag ok">Viber / WhatsApp / Telegram</span><span class="tag w">${T('SMS и WhatsApp автоматично')} · ${T('скоро')}</span></div></div>
+      <div style="margin-top:10px">${list}</div>
+      <button class="btn g sm" style="margin-top:10px;color:var(--danger)" data-stclcancel>${T('Отмени почистването')}</button></div>`;
+  }
+  function cleaners(p) {
+    const row = x => `<div class="strow" style="cursor:default"><span class="sav" style="background:${x.is_main ? 'var(--ink)' : 'var(--line-strong)'}">${esc(x.name.slice(0, 1).toUpperCase())}</span><span style="flex:1;min-width:0"><b>${esc(x.name)}</b><small>${esc(x.phone || '')}${x.fee ? ' · ' + esc(fmtEur(x.fee)) + ' ' + T('на почистване') : ''} · ${x.lang.toUpperCase()}</small></span>${x.is_main ? `<span class="tag ok">${T('основен')}</span>` : `<button class="btn g sm" data-stcrmain="${x.id}">${T('Основен')}</button>`}<button class="btn g sm" data-stcrdel="${x.id}" aria-label="${esc(T('Изтрий'))}">✕</button></div>`;
+    return `<div class="card"><b>${T('Моите почистващи')}</b>${S.clr.length ? S.clr.map(row).join('') : `<div class="s" style="margin-top:6px">${T('Добавете човека, който чисти. Основният получава всяко ново почистване.')}</div>`}
+      <div class="stf" style="margin-top:8px"><label>${T('Име')}<input id="cr_n" maxlength="80"></label><label>${T('Телефон')}<input id="cr_p" type="tel" maxlength="30" placeholder="+359 88…"></label><label>${T('Плащане, €')}<input id="cr_f" inputmode="decimal" placeholder="20"></label><label>${T('Език')}<select id="cr_l"><option value="bg">BG</option><option value="ru">RU</option><option value="en">EN</option></select></label></div>
+      <button class="btn s sm" style="margin-top:8px" data-stcradd>+ ${T('Добави почистващ')}</button></div>
+     <div class="card"><div class="hd2" style="display:flex;gap:8px;align-items:center"><span style="flex:1;min-width:0"><b>${T('Намерете почистващ в')} ${esc(OWN_CITY(p.city) || '')}</b><small class="s" style="display:block">${T('проверени хора наблизо')}</small></span><span class="tag w">${T('скоро')}</span></div></div>`;
+  }
+  function cleanRules(st) {
+    const items = st.clean_list || [];
+    return `<details class="card stdet" ${S.det ? 'open' : ''}><summary><span class="stmore">${T('Промени')} ›</span><b>${T('Правила за почистване')}</b><span class="s">${items.length} ${T('точки')} · ${T('снимки')}: ${items.filter(x => x.ph).length}</span></summary>
+      <div class="stch"><div class="hd2"><span style="flex:1;min-width:0"><b>${T('Почистване след всяко напускане')}</b><small>${T('и за брони от Booking и Airbnb')}</small></span><button class="stsw ${st.clean_auto ? 'on' : ''}" data-stclauto role="switch" aria-checked="${!!st.clean_auto}"></button></div></div>
+      <div class="stf"><label style="grid-column:1/-1">${T('Вход и ключове')}<input id="cl_acc" maxlength="300" value="${esc(st.access_note || '')}" placeholder="${esc(T('вход Б, ет. 3, ап. 7'))}"></label><label>${T('Код на сейфа')}<input id="cl_safe" maxlength="20" value="${esc(st.safe_code || '')}"></label></div>
+      <div class="s">${T('Адресът и кодът се виждат от почистващия само в деня на почистването.')}</div>
+      <b style="display:block;margin-top:12px">${T('Чек-лист')}</b>
+      <div id="cl_items">${items.map(itemRow).join('')}</div><button class="btn g sm" data-stciadd>+ ${T('Точка')}</button>
+      <div class="kv2" style="margin-top:12px"><span>${T('Напомняне на мен, ако не е готово')}</span><b>${T('1 ч преди настаняване')}</b><span>${T('Напомняне на почистващия вечерта преди')}</span><b><span class="tag w">${T('скоро')}</span></b></div>
+      <button class="btn p sm" style="margin-top:12px" data-stclrules>${T('Запази')}</button></details>`;
+  }
+  const itemRow = it => `<div class="stz stci" data-k="${esc(it.k || '')}"><input data-i="t" maxlength="80" value="${esc(it.t ? itemT(it) : '')}" placeholder="${esc(T('Балкон'))}" style="grid-column:span 3"><label class="stphk"><input type="checkbox" data-i="ph" ${it.ph ? 'checked' : ''}> ${T('снимка')}</label><button class="btn g sm" data-stcidel aria-label="✕">✕</button></div>`;
+  function buyList(st) {
+    const L = st.buy_list || [];
+    return `<div class="card"><b>${T('Покупки')}</b><div class="s">${T('Какво да купите или поправите. Забележките на почистващия идват тук с един бутон.')}</div>
+      ${L.map((x, i) => `<div class="stck ${x.done ? 'ok' : ''}"><button class="bx" data-stbuy="${i}">${x.done ? '✓' : ''}</button><span style="flex:1;min-width:0">${esc(x.t)}</span><button class="btn g sm" data-stbuydel="${i}" aria-label="✕">✕</button></div>`).join('')}
+      <div style="display:flex;gap:6px;margin-top:8px"><input id="buy_t" maxlength="120" placeholder="${esc(T('Капсули за кафе'))}" style="flex:1"><button class="btn s sm" data-stbuyadd="">${T('Добави')}</button></div></div>`;
+  }
+  async function loadCl() {
+    const ids = D.props.map(p => p.id); if (!ids.length) return;
+    const [d, e] = await Promise.all([sb.from('stay_cleanings').select('*').in('property_id', ids).gte('day', add(today(), -60)).order('day').limit(1000), sb.from('stay_cleaners').select('*').order('created_at')]);
+    if (!d.error) S.cls = d.data || []; if (!e.error) S.clr = e.data || [];
+  }
+  async function cleanUrls(c) {
+    const ps = Object.values(c.checks || {}).flatMap(v => (v && v.photos) || []).filter(x => !S.urls[x]);
+    if (!ps.length) return;
+    const { data } = await sb.storage.from('stay-clean').createSignedUrls(ps, 3600);
+    for (const x of data || []) if (x.signedUrl && x.path) S.urls[x.path] = x.signedUrl;
+  }
+  async function clUpd(c, patch) { const r = await q(sb.from('stay_cleanings').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', c.id).select().single()); if (r) Object.assign(c, r); return r }
+  document.addEventListener('click', async e => {
+    if (typeof tab === 'undefined' || tab !== 'stay' || S.v !== 'clean' || !e.target.closest) return;
+    const t = e.target.closest('[data-stcl],[data-stclx],[data-stcadd],[data-stcnew],[data-stclsave],[data-stclsent],[data-stclcopy],[data-stclcancel],[data-stfeep],[data-stcradd],[data-stcrmain],[data-stcrdel],[data-stclauto],[data-stciadd],[data-stcidel],[data-stclrules],[data-stbuy],[data-stbuydel],[data-stbuyadd]');
+    if (!t) return;
+    const st = S.set[S.pid], c = S.cl && S.cls.find(x => x.id === S.cl);
+    if (t.dataset.stcl) { S.cl = t.dataset.stcl; S.mlang = null; const cc = S.cls.find(x => x.id === S.cl); if (cc && cc.status === 'done') await cleanUrls(cc).catch(() => null); rerender(); scrollTo(0, 0); return }
+    if (t.hasAttribute('data-stclx')) { S.cl = null; rerender(); return }
+    if (t.hasAttribute('data-stcadd')) { S.cadd = !S.cadd; rerender(); return }
+    if (t.hasAttribute('data-stciadd')) { document.getElementById('cl_items').insertAdjacentHTML('beforeend', itemRow({})); return }
+    if (t.hasAttribute('data-stcidel')) { t.closest('.stci').remove(); return }
+    if (t.hasAttribute('data-stclcopy')) { const v = document.getElementById('cl_msg').value; try { await navigator.clipboard.writeText(v); toast(T('Копирано')) } catch (_) { document.getElementById('cl_msg').select() } }
+    if (RO()) { if (!t.hasAttribute('data-stclcopy')) toast(T('Режим на преглед: промените са изключени')); return }
+    if (t.hasAttribute('data-stclcopy') || t.hasAttribute('data-stclsent')) { if (c && c.status === 'planned') { await clUpd(c, { status: 'sent', sent_at: new Date().toISOString() }); rerender() } return }
+    if (t.hasAttribute('data-stcnew')) { const d = document.getElementById('cl_day').value; if (!d) return; const mn = S.clr.find(x => x.is_main);
+      const r = await q(sb.from('stay_cleanings').insert({ property_id: S.pid, owner_id: user.id, day: d, cleaner_id: mn ? mn.id : null, fee: mn ? mn.fee : null }).select().single());
+      if (r) { S.cls.push(r); S.cls.sort((a, b) => a.day < b.day ? -1 : 1); S.cadd = false; S.cl = r.id; toast(T('Запазено')); rerender() } return }
+    if (t.hasAttribute('data-stclsave') && c) { const who = document.getElementById('cl_who').value || null, cr = S.clr.find(x => x.id === who), fee = num(document.getElementById('cl_fee').value);
+      if (await clUpd(c, { cleaner_id: who, day: document.getElementById('cl_d').value || c.day, fee: fee ?? (who !== c.cleaner_id && cr ? cr.fee : null) })) { toast(T('Запазено')); rerender() } return }
+    if (t.hasAttribute('data-stclcancel') && c) { if (!confirm(T('Да отменим ли почистването?'))) return; if (await clUpd(c, { status: 'cancelled' })) { S.cl = null; rerender() } return }
+    if (t.hasAttribute('data-stfeep') && c) { if (await clUpd(c, { fee_paid: !c.fee_paid })) rerender(); return }
+    if (t.hasAttribute('data-stcradd')) { const n = document.getElementById('cr_n').value.trim(); if (!n) { toast(T('Въведете име')); return }
+      const r = await q(sb.from('stay_cleaners').insert({ owner_id: user.id, name: n, phone: document.getElementById('cr_p').value.trim() || null, fee: num(document.getElementById('cr_f').value), lang: document.getElementById('cr_l').value, is_main: !S.clr.some(x => x.is_main) }).select().single());
+      if (r) { S.clr.push(r); if (r.is_main) { const ids = S.cls.filter(x => !x.cleaner_id && (x.status === 'planned')).map(x => x.id); if (ids.length) { const u = await q(sb.from('stay_cleanings').update({ cleaner_id: r.id, fee: r.fee }).in('id', ids).select()); if (u) for (const x of u) Object.assign(S.cls.find(y => y.id === x.id), x) } } toast(T('Запазено')); rerender() } return }
+    if (t.dataset.stcrmain) { const r = await q(sb.from('stay_cleaners').update({ is_main: true }).eq('id', t.dataset.stcrmain).select().single()); if (r) { S.clr.forEach(x => x.is_main = x.id === r.id); rerender() } return }
+    if (t.dataset.stcrdel) { if (!confirm(T('Да изтрием ли почистващия?'))) return; const r = await q(sb.from('stay_cleaners').delete().eq('id', t.dataset.stcrdel)); if (r) { S.clr = S.clr.filter(x => x.id !== t.dataset.stcrdel); S.cls.forEach(x => { if (x.cleaner_id === t.dataset.stcrdel) x.cleaner_id = null }); rerender() } return }
+    if (t.hasAttribute('data-stclauto')) { if (await saveSet({ clean_auto: !st.clean_auto })) rerender(); return }
+    if (t.hasAttribute('data-stclrules')) {
+      const used = new Set(), slug = s => { let k = (DEF_ITEMS_KEY(s) || 'i' + Math.random().toString(36).slice(2, 7)); while (used.has(k)) k += 'x'; used.add(k); return k };
+      const list = [...document.querySelectorAll('#cl_items .stci')].map(r => { const tt = r.querySelector('[data-i="t"]').value.trim(); if (!tt) return null; const k0 = r.dataset.k, def = (st.clean_list || []).find(x => x.k === k0);
+        const k = k0 && !used.has(k0) ? (used.add(k0), k0) : slug(tt); const t2 = def && itemT(def) === tt ? def.t : tt; return { k, t: t2, ...(def && def.d && def.t === t2 ? { d: def.d } : {}), ph: r.querySelector('[data-i="ph"]').checked } }).filter(Boolean);
+      if (!list.length) { toast(T('Добавете поне една точка')); return }
+      if (await saveSet({ clean_list: list, access_note: document.getElementById('cl_acc').value.trim() || null, safe_code: document.getElementById('cl_safe').value.trim() || null })) { toast(T('Запазено')); rerender() } return }
+    if (t.dataset.stbuy != null && t.hasAttribute('data-stbuy')) { const L = [...(st.buy_list || [])], i = +t.dataset.stbuy; L[i] = { ...L[i], done: !L[i].done }; if (await saveSet({ buy_list: L })) rerender(); return }
+    if (t.dataset.stbuydel != null && t.hasAttribute('data-stbuydel')) { const L = (st.buy_list || []).filter((_, i) => i !== +t.dataset.stbuydel); if (await saveSet({ buy_list: L })) rerender(); return }
+    if (t.hasAttribute('data-stbuyadd')) { const v = (t.dataset.stbuyadd || document.getElementById('buy_t').value).trim(); if (!v) return; const L = [...(st.buy_list || []), { t: v.slice(0, 120), at: new Date().toISOString(), done: false, from: t.dataset.stbuyadd ? 'clean' : 'me' }].slice(-50); if (await saveSet({ buy_list: L })) { toast(T('Добавено в покупките')); rerender() } return }
+  });
+  const DEF_ITEMS_KEY = s => Object.keys(DEF_ITEMS).find(k => DEF_ITEMS[k] === s || T(DEF_ITEMS[k]) === s);
+
   // ---------- actions ----------
   async function q(x) { const r = await x; if (r.error) { toast(r.error.message.includes('stay_overlap') ? T('В този период вече има бронь.') : T('Грешка') + ': ' + r.error.message); return null } return r.data ?? true }
   const rerender = () => render();
@@ -312,7 +450,7 @@
     if (!t) return;
     const st = S.set[S.pid];
     if (t.closest('#tm_mode,#tm_cp')) { t.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === t)); if (t.closest('#tm_cp')) document.getElementById('tm_cpt').textContent = policyText({ ...st, cancel_policy: t.dataset.v }, OG_LANG === 'ru' ? 'ru' : OG_LANG === 'en' ? 'en' : 'bg'); return }
-    if (t.dataset.stv) { S.v = t.dataset.stv; S.a = S.b = null; if (S.v !== 'bk' && S.v !== 'cal') S.open = null; rerender(); return }
+    if (t.dataset.stv) { S.v = t.dataset.stv; S.a = S.b = null; if (S.v !== 'bk' && S.v !== 'cal') S.open = null; if (S.v === 'clean') await loadCl().catch(() => null); rerender(); return }
     if (t.dataset.stf) { S.f = t.dataset.stf; rerender(); return }
     if (t.dataset.stbk2) { S.v = 'bk'; S.f = 'unpaid'; S.open = t.dataset.stbk2; rerender(); scrollTo(0, 0); return }
     if (t.dataset.stpq) { document.getElementById('sp_paid').value = t.dataset.stpq; return }

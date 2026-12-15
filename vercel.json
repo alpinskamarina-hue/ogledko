@@ -790,6 +790,14 @@
       "destination": "https://grjsklkpunjvkdkelkpl.supabase.co/functions/v1/telegram?ical=:t"
     },
     {
+      "source": "/u/:t",
+      "destination": "/u/"
+    },
+    {
+      "source": "/u/:t/",
+      "destination": "/u/"
+    },
+    {
       "source": "/n/:no",
       "destination": "/api/p?no=:no"
     },

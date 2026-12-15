@@ -2093,6 +2093,7 @@ async function pubPost(req: Request) {
     }
     return json({ ok: true });
   }
+  if (typeof b.act === "string" && b.act.startsWith("clean_")) return json(await cleanAct(b, req));
   if (b.act === "guide") return json(await landingGuide(b, req));
   if (b.act === "owner_guide") return json(await ownerLandingGuide(b, req));
   if (b.act === "build_guide") return json(await buildLandingGuide(b, req));
@@ -2275,6 +2276,106 @@ async function staySyncDue() {
   return n;
 }
 
+// ---- Nightly rental, block 3 (063_stay_clean.sql): cleaning after check-out.
+// The cleaner opens ogledko.app/u/<stay_cleanings.token> (no account): pubPost act clean_get / clean_check / clean_photo / clean_photo_del / clean_done.
+// Photos go to the private bucket stay-clean/<owner_id>/<cleaning_id>/. The remind cron warns the owner 1 h before the next check-in if it is not ready.
+function sofiaClock() {
+  const p: any = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Sofia", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+  return { day: `${p.year}-${p.month}-${p.day}`, min: Number(p.hour) * 60 + Number(p.minute) };
+}
+const hmMin = (s: unknown) => { const m = String(s ?? "").match(/^(\d{1,2}):(\d{2})/); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+async function cleanTask(t: unknown) {
+  if (!/^[0-9a-f]{32}$/.test(String(t ?? ""))) return null;
+  return (await db.from("stay_cleanings").select("*").eq("token", String(t)).maybeSingle()).data as any;
+}
+async function cleanView(c: any) {
+  const [st, p, nx, cl] = await Promise.all([
+    db.from("stay_settings").select("checkin,checkout,clean_list,access_note,safe_code").eq("property_id", c.property_id).maybeSingle(),
+    db.from("properties").select("type,rooms,city,district,address").eq("id", c.property_id).maybeSingle(),
+    db.from("stay_bookings").select("check_in,guests").eq("property_id", c.property_id).eq("status", "confirmed").gte("check_in", c.day).order("check_in").limit(1).maybeSingle(),
+    c.cleaner_id ? db.from("stay_cleaners").select("name,lang").eq("id", c.cleaner_id).maybeSingle() : Promise.resolve({ data: null })]);
+  const s: any = st.data ?? {}, pr: any = p.data ?? {}, next: any = nx.data, now = sofiaClock();
+  const days = Math.round((Date.parse(c.day + "T00:00:00Z") - Date.parse(now.day + "T00:00:00Z")) / 864e5);
+  const live = c.status !== "done" && c.status !== "cancelled" && days <= 1 && days >= -2; // address and safe code only around the cleaning day
+  const paths: string[] = []; for (const v of Object.values(c.checks ?? {}) as any[]) for (const x of v?.photos ?? []) paths.push(x);
+  const urls: Record<string, string> = {};
+  if (paths.length) { const r = await db.storage.from("stay-clean").createSignedUrls(paths, 3600); for (const x of (r.data ?? []) as any[]) if (x.signedUrl && x.path) urls[x.path] = x.signedUrl; }
+  const checks: any = {}; for (const [k, v] of Object.entries(c.checks ?? {}) as any[]) checks[k] = { ok: !!v?.ok, photos: (v?.photos ?? []).map((x: string) => ({ path: x, url: urls[x] ?? null })) };
+  return { status: c.status, day: c.day, from: s.checkout ?? "11:00", to: next && next.check_in === c.day ? (s.checkin ?? "14:00") : null, next_day: next?.check_in ?? null, next_guests: next?.guests ?? null,
+    title: pr.type === "Апартамент" && pr.rooms ? pr.rooms + "-стаен" : pr.type || "Имот", city: pr.city ?? "", district: pr.district ?? "",
+    address: live ? pr.address ?? null : null, access: live ? s.access_note ?? null : null, safe: live ? s.safe_code ?? null : null, hidden: !live && c.status !== "done",
+    list: Array.isArray(s.clean_list) ? s.clean_list : [], checks, note: c.note ?? "", done_at: c.done_at, cleaner: (cl as any).data?.name ?? null, lang: (cl as any).data?.lang ?? "bg" };
+}
+async function cleanAct(b: any, req: Request) {
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
+  if (!guideAllowed("clip:" + ip, 400) || !guideAllowed("cl:" + String(b.t ?? "").slice(0, 40), 300)) return { error: "busy" };
+  const c = await cleanTask(b.t);
+  if (!c) return { error: "not_found" };
+  if (b.act === "clean_get") {
+    if (!c.opened_at) await db.from("stay_cleanings").update({ opened_at: new Date().toISOString() }).eq("id", c.id);
+    return await cleanView(c);
+  }
+  if (c.status === "cancelled") return { error: "cancelled" };
+  if (c.status === "done" && b.act !== "clean_reopen") return { error: "done" };
+  const st: any = (await db.from("stay_settings").select("clean_list").eq("property_id", c.property_id).maybeSingle()).data ?? {};
+  const list: any[] = Array.isArray(st.clean_list) ? st.clean_list : [];
+  const k = String(b.k ?? "");
+  const checks: any = { ...(c.checks ?? {}) };
+  const save = async (patch: any) => { const r = await db.from("stay_cleanings").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", c.id).select("*").single(); return r.data ? await cleanView(r.data) : { error: "db" }; };
+  if (b.act === "clean_check") {
+    if (!list.some((x) => x.k === k)) return { error: "bad" };
+    checks[k] = { ...(checks[k] ?? {}), ok: !!b.ok };
+    return await save({ checks });
+  }
+  if (b.act === "clean_photo") {
+    if (!list.some((x) => x.k === k)) return { error: "bad" };
+    const m = String(b.img ?? "").match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
+    if (!m || m[2].length > 4_000_000) return { error: "bad_image" };
+    const all = Object.values(checks).reduce((n: number, v: any) => n + (v?.photos?.length ?? 0), 0);
+    if ((checks[k]?.photos?.length ?? 0) >= 4 || all >= 30) return { error: "too_many" };
+    const bytes = Uint8Array.from(atob(m[2]), (ch) => ch.charCodeAt(0));
+    const path = `${c.owner_id}/${c.id}/${k}-${Date.now()}.${m[1] === "jpeg" ? "jpg" : m[1]}`;
+    const up = await db.storage.from("stay-clean").upload(path, bytes, { contentType: "image/" + m[1] });
+    if (up.error) return { error: "upload" };
+    checks[k] = { ...(checks[k] ?? {}), ok: true, photos: [...(checks[k]?.photos ?? []), path] };
+    return await save({ checks });
+  }
+  if (b.act === "clean_photo_del") {
+    const path = String(b.path ?? "");
+    if (!checks[k] || !(checks[k].photos ?? []).includes(path)) return { error: "bad" };
+    await db.storage.from("stay-clean").remove([path]);
+    checks[k] = { ...checks[k], photos: checks[k].photos.filter((x: string) => x !== path) };
+    return await save({ checks });
+  }
+  if (b.act === "clean_note") return await save({ note: String(b.note ?? "").replace(/[\u0000-\u0008]/g, "").trim().slice(0, 1000) || null });
+  if (b.act === "clean_done") {
+    const miss = list.filter((x) => !checks[x.k]?.ok || (x.ph && !(checks[x.k]?.photos?.length))).map((x) => x.k);
+    if (miss.length) return { error: "missing", missing: miss };
+    const note = String(b.note ?? "").replace(/[\u0000-\u0008]/g, "").trim().slice(0, 1000) || null;
+    const v: any = await save({ status: "done", done_at: new Date().toISOString(), note });
+    const n = Object.values(checks).reduce((s: number, x: any) => s + (x?.photos?.length ?? 0), 0);
+    await notify(c.owner_id, `🧹 Почистването е готово${v.cleaner ? " (" + v.cleaner + ")" : ""}: ${v.title || "имот"}${v.city ? ", " + v.city : ""} · ${n} снимки.${note ? "\nЗабележка: " + note : ""}`, "stay").catch(() => null);
+    return v;
+  }
+  return { error: "bad_act" };
+}
+async function stayCleanWarn() {
+  const now = sofiaClock();
+  const { data } = await db.from("stay_cleanings").select("id,owner_id,property_id,day").eq("day", now.day).in("status", ["planned", "sent"]).is("warned_at", null).limit(50);
+  let n = 0;
+  for (const c of (data ?? []) as any[]) {
+    const nx: any = (await db.from("stay_bookings").select("id").eq("property_id", c.property_id).eq("status", "confirmed").eq("check_in", c.day).limit(1).maybeSingle()).data;
+    if (!nx) continue;
+    const st: any = (await db.from("stay_settings").select("checkin").eq("property_id", c.property_id).maybeSingle()).data;
+    const at = hmMin(st?.checkin ?? "14:00") ?? 840;
+    if (at - now.min > 60) continue;
+    await db.from("stay_cleanings").update({ warned_at: new Date().toISOString() }).eq("id", c.id);
+    await notify(c.owner_id, `⚠️ Почистването още не е отбелязано като готово, а гостът пристига в ${st?.checkin ?? "14:00"}. Проверете с почистващия.`, "stay").catch(() => null);
+    n++;
+  }
+  return n;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const url = new URL(req.url);
@@ -2295,7 +2396,7 @@ Deno.serve(async (req) => {
   if (url.searchParams.has("remind")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
     if (!ok) return json({ error: "forbidden" }, 403);
-    return json({ sent: await remind(), queued: await flushQueue().catch(() => 0), outbox: await flushOutbox().catch((e) => { console.error("outbox", e); return 0; }), purged: await purgeDeleted().catch((e) => { console.error("purge", e); return 0; }), subs: await portalSubsSend().catch((e) => { console.error("subs", e); return 0; }), stay: await staySyncDue().catch((e) => { console.error("stay", e); return 0; }) });
+    return json({ sent: await remind(), queued: await flushQueue().catch(() => 0), outbox: await flushOutbox().catch((e) => { console.error("outbox", e); return 0; }), purged: await purgeDeleted().catch((e) => { console.error("purge", e); return 0; }), subs: await portalSubsSend().catch((e) => { console.error("subs", e); return 0; }), stay: await staySyncDue().catch((e) => { console.error("stay", e); return 0; }), clean: await stayCleanWarn().catch((e) => { console.error("clean", e); return 0; }) });
   }
   if (url.searchParams.has("groups")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
