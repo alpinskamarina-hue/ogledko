@@ -42,5 +42,17 @@
       } catch (_) { end(''); }
     });
   }
-  window.OGTS = { token, preload: () => load().catch(() => {}) };
+  // Токенът се взема предварително (когато човек започне да пише), за да не чака при натискане на бутона.
+  // Важи 5 мин и е еднократен: използваме го до 4 мин и веднага искаме нов.
+  let ready = null, readyAt = 0, warming = null;
+  function warm() {
+    if (warming || (ready && Date.now() - readyAt < 24e4)) return;
+    warming = token().then((t) => { if (t) { ready = t; readyAt = Date.now(); } }).finally(() => { warming = null; });
+  }
+  async function take(timeout) {
+    if (warming) await warming;
+    if (ready && Date.now() - readyAt < 24e4) { const t = ready; ready = null; return t; }
+    return await token(timeout);
+  }
+  window.OGTS = { token: take, warm, preload: () => load().catch(() => {}) };
 })();

@@ -3,7 +3,7 @@
 // Текстовете са на български; i18n.js ги превежда на RU/EN по речника отдолу.
 (function () {
   // Turnstile (assets/og-captcha.js): невидима проверка срещу ботове при вход, регистрация и нова парола.
-  if (!window.OGTS && !document.querySelector('script[src*="og-captcha.js"]')) { const cs = document.createElement('script'); cs.src = '/assets/og-captcha.js?v=1'; document.head.appendChild(cs); }
+  if (!window.OGTS && !document.querySelector('script[src*="og-captcha.js"]')) { const cs = document.createElement('script'); cs.src = '/assets/og-captcha.js?v=2'; document.head.appendChild(cs); }
   const captcha = async () => { try { return (window.OGTS ? await window.OGTS.token() : '') || undefined; } catch (_) { return undefined; } };
   const D = {
     'Вход': ['Вход', 'Sign in'], 'Моля, приемете Общите условия.': ['Пожалуйста, примите Общие условия.', 'Please accept the Terms of Use.'], 'Регистрация': ['Регистрация', 'Sign up'],
@@ -197,6 +197,7 @@
         }
       } finally { if (b) b.disabled = false; }
     }
+    el.addEventListener('focusin', () => { if (window.OGTS && OGTS.warm) OGTS.warm(); });
     el.addEventListener('submit', submit);
     el.addEventListener('click', e => {
       const eye = e.target.closest('[data-eye]'); if (eye) { const i = $(eye.dataset.eye); i.type = i.type === 'password' ? 'text' : 'password'; return; }
