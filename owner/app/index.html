@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-icons.js?v=1"></script>
-<script src="/assets/i18n.js?v=65"></script>
+<script src="/assets/i18n.js?v=66"></script>
 <script src="/assets/i18n-owner.js?v=8"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
 <script src="/assets/social-groups.js?v=3"></script>
@@ -157,7 +157,7 @@ function cardHome(p){const q=quality(p),v=D.views[p.id]||[],ppl=new Set(v.map(x=
  const gs=OGG.forProperty(D.groups,p),gD=gs.filter(g=>D.posts[p.id+'|'+g.id]).length,alo=!!p.alo_consent_at,nOn=[p.on_portal,alo,gD>0].filter(Boolean).length;
  const head=`<div class="obj"><div class="im" style="${cov?`background-image:url('${esc(purl(cov))}')`:''}"></div><div>
   <div style="display:flex;gap:6px;flex-wrap:wrap">${st}<span class="tag l">${isRent(p)?'Наем':'Продажба'}</span>${p.with_broker?'<span class="tag k">С брокер</span>':''}</div>
-  <h3>${esc(ptitle(p))}, ${esc(OWN_CITY(p.city))}</h3>${p.mod_hidden_at?`<div class="s" style="color:var(--danger);font-weight:700;margin:2px 0 6px">${T('Администраторът свали обявата:')} ${esc(p.mod_reason||'')}</div>`:''}<div style="font:700 20px var(--font-display)">${p.price?esc(fmtEur(p.price))+(isRent(p)?' / мес.':''):'<span class="mute" style="font-size:15px">без цена</span>'}</div>
+  <h3>${esc(ptitle(p))}, ${esc(OWN_CITY(p.city))}</h3>${p.code?`<div class="s" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 6px"><span>${T('Обява №')}</span><b data-noi18n style="font-size:15px;letter-spacing:.05em;color:var(--ink)">${esc(p.code)}</b><button type="button" class="btn s sm" data-nocopy="${esc(p.code)}">${T('Копирай')}</button></div>`:''}${p.mod_hidden_at?`<div class="s" style="color:var(--danger);font-weight:700;margin:2px 0 6px">${T('Администраторът свали обявата:')} ${esc(p.mod_reason||'')}</div>`:''}<div style="font:700 20px var(--font-display)">${p.price?esc(fmtEur(p.price))+(isRent(p)?' / мес.':''):'<span class="mute" style="font-size:15px">без цена</span>'}</div>
   ${p.published_at?`<div class="s" style="margin-top:6px">${T('Онлайн от')} ${days} ${T(days===1?'ден':'дни')}</div>`:''}</div></div>`;
  const tabs=`<div class="otabs" role="tablist"><button role="tab" class="${pt==='obj'?'on':''}" data-otab="${p.id}:obj">${ic('edit',18)}<span>Имот</span></button><button role="tab" class="${pt==='promo'?'on':''}" ${on?'':'disabled'} data-otab="${p.id}:promo">${ic('share',18)}<span>Реклама</span>${on?`<span class="obadge${nOn?'':' z'}">${nOn}/3</span>`:''}</button></div>`;
  const objTab=`<div class="hact" style="max-width:none;grid-template-columns:1fr auto;align-items:center"><button class="btn p w" data-wedit="${p.id}">${ic('edit')}<span>${p.published_at?'Промени обявата':'Продължи'}</span></button>
@@ -199,7 +199,8 @@ function postText(p,L){const rent=isRent(p),i=L==='ru'?0:L==='en'?1:-1,city=p.ci
  const facts=[[p.district,city].filter(Boolean).join(', '),p.area?p.area+' m²':'',p.floor?(L==='ru'?'этаж ':L==='en'?'floor ':'етаж ')+p.floor:'',p.price?fmtEur(p.price)+(rent?(L==='ru'?' / мес.':L==='en'?' / month':' / мес.'):''):''].filter(Boolean).join(' · ');
  let d=String((L==='ru'?p.desc_ru:L==='en'?p.desc_en:p.desc_bg)||'').trim();if(d.length>700)d=d.slice(0,700).replace(/\s+\S*$/,'')+'…';
  const tail=L==='ru'?'Фото, карта района и вопросы:':L==='en'?'Photos, area map and questions:':'Снимки, карта на района и въпроси:';
- return `${head}\n${facts}${d?'\n\n'+d:''}\n\n${tail} ${liveUrl(p)}`}
+ const no=p.code?'\n'+(L==='ru'?'Объявление №':L==='en'?'Listing No.':'Обява №')+' '+p.code:'';
+ return `${head}\n${facts}${d?'\n\n'+d:''}\n\n${tail} ${liveUrl(p)}${no}`}
 async function grpPhotos(p){const ph=(p.photos||[]).slice(0,10);if(!ph.length){toast('Няма снимки');return}
  try{const files=await Promise.all(ph.map(async(x,i)=>{const b=await (await fetch(purl(x))).blob();return new File([b],`imot-${i+1}.jpg`,{type:b.type||'image/jpeg'})}));
   if(navigator.canShare&&navigator.canShare({files})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){try{await navigator.share({files,text:postText(p,GRP_LANG)})}catch(_){}return}
@@ -460,7 +461,8 @@ document.addEventListener('click',async e=>{const t=e.target;let b;
     W.p.desc_bg=j.bg;W.p.desc_ru=j.ru;W.p.desc_en=j.en;const ta=$('w_desc');if(ta)ta.value=W.p['desc_'+(W.dlang||'bg')]||'';await wizSave();render();toast('Описанието е готово на 3 езика')}catch(_){toast('Не се получи. Опитайте отново.');b.disabled=false;$('dmsg').textContent=''}return}
  }
  if(b=t.closest('[data-copy]')){const p=D.props.find(x=>x.id===b.dataset.copy);try{await navigator.clipboard.writeText(liveUrl(p));toast('Връзката е копирана')}catch(_){prompt('',liveUrl(p))}return}
- if(b=t.closest('[data-share]')){const p=D.props.find(x=>x.id===b.dataset.share);const text=`${ptitle(p)}, ${OWN_CITY(p.city)} · ${fmtEur(p.price)}`;if(navigator.share){try{await navigator.share({title:text,text,url:liveUrl(p)})}catch(_){}}else{window.open('https://wa.me/?text='+encodeURIComponent(text+' '+liveUrl(p)),'_blank','noopener')}return}
+ if(b=t.closest('[data-nocopy]')){try{await navigator.clipboard.writeText(b.dataset.nocopy);toast(T('Номерът е копиран'))}catch(_){prompt(T('Копирайте номера'),b.dataset.nocopy)}return}
+ if(b=t.closest('[data-share]')){const p=D.props.find(x=>x.id===b.dataset.share);const text=`${ptitle(p)}, ${OWN_CITY(p.city)} · ${fmtEur(p.price)}${p.code?' · '+T('Обява №')+' '+p.code:''}`;if(navigator.share){try{await navigator.share({title:text,text,url:liveUrl(p)})}catch(_){}}else{window.open('https://wa.me/?text='+encodeURIComponent(text+' '+liveUrl(p)),'_blank','noopener')}return}
  if(b=t.closest('[data-sold]')){const p=D.props.find(x=>x.id===b.dataset.sold);if(!confirm(T(isRent(p)?'Имотът е отдаден? Обявата ще спре.':'Имотът е продаден? Обявата ще спре.')))return;await upd(p,{status:isRent(p)?'Отдаден':'Продаден',on_portal:false});toast('Честито!');return}
  if(b=t.closest('[data-arch]')){const p=D.props.find(x=>x.id===b.dataset.arch);await upd(p,{status:'Архив',on_portal:false});toast('Обявата е свалена');return}
  if(b=t.closest('[data-unarch]')){const p=D.props.find(x=>x.id===b.dataset.unarch);await upd(p,{status:'Активен',on_portal:true,checked_at:new Date().toISOString()});return}

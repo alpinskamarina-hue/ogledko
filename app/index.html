@@ -13,12 +13,13 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pro">
-<script src="/assets/demo.js?v=6"></script>
+<script src="/assets/demo.js?v=7"></script>
 <script src="/assets/og-theme.js?v=2"></script>
-<script src="/assets/i18n.js?v=65"></script>
+<script src="/assets/i18n.js?v=66"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
 <script src="/assets/slug.js?v=1"></script>
+<script src="/assets/listing-no.js?v=1"></script>
 <script src="/assets/equip.js?v=1"></script>
 <script src="/assets/photo-ai.js?v=5"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
@@ -135,6 +136,9 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 .shc .tm{font:700 15px var(--font-display);min-width:48px;font-variant-numeric:tabular-nums}.shc .tm small{display:block;font:500 11px var(--font-text);color:var(--mute);margin-top:2px}
 .chip.w{background:var(--warn-soft);color:var(--warn)}
 .chip.x{background:var(--danger-soft);color:var(--danger)}
+.ogno{display:inline-block;font:700 11px/1.5 var(--font-text);letter-spacing:.04em;padding:0 6px;border-radius:6px;background:var(--mist);color:var(--gd);margin-right:4px}
+.nobox{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 4px;padding:8px 12px;border:1px dashed var(--line);border-radius:12px}
+.nobox b{font:700 17px var(--font-text);letter-spacing:.05em;color:var(--ink)}.nobox button{padding:6px 10px;font-size:13px}.nobox .s:last-child{flex-basis:100%}
 #sig{width:100%;height:170px;background:#fff;border:1.5px dashed var(--line-strong);border-radius:14px;touch-action:none;display:block;cursor:crosshair}
 .sheet{font-size:15px;line-height:1.6}
 .sigimg{max-width:100%;height:110px;background:#fff;border-radius:10px;border:1px solid var(--line);display:block;margin-top:8px}
@@ -552,7 +556,7 @@ document.addEventListener('click',async e=>{if(tab!=='sec')return;const t=e.targ
 // ---------- Properties ----------
 const PST={'Активен':'ok','Капаро':'w','Продаден':'n','Отдаден':'n','Архив':'n'};
 const TYPES=['Апартамент','Студио','Мезонет','Къща','Парцел','Офис','Магазин','Гараж'];
-const P={list:null,f:'Всички',open:null,edit:null,pdf:false,lg:'bg',noaddr:true,pc:null,dl:'bg',files:[],rm:[]};
+const P={list:null,q:'',f:'Всички',open:null,edit:null,pdf:false,lg:'bg',noaddr:true,pc:null,dl:'bg',files:[],rm:[]};
 const purl=path=>sb.storage.from('property-photos').getPublicUrl(path).data.publicUrl;
 const ptitle=p=>{if(!p)return'';const t=p.type==='Апартамент'&&p.rooms?p.rooms+'-стаен':p.type;return t+(p.district?', '+p.district:'')};
 const liveUrl=(p,c)=>location.origin+OG_SLUG.prop(p)+(c?`?c=${c}`:'');
@@ -566,12 +570,19 @@ function tplDesc(p,lg){const fl=p.floor?p.floor:'',ex=(p.extra||'').trim(),city=
  if(lg==='ru')return `${RU[p.type]||p.type}${p.area?' '+p.area+' м²':''} в районе ${d}, ${city}. ${fl?'Этаж '+fl+'. ':''}${ex?'Особенности: '+ex+'. ':''}${p.deal==='Наем'?'Сдаётся на длительный срок.':'Документы готовы к сделке.'} Звоните или пишите, покажу в удобное для вас время.`;
  return `${EN[p.type]||p.type}${p.area?' of '+p.area+' m²':''} in ${d}, ${city}. ${fl?'Floor '+fl+'. ':''}${ex?'Features: '+ex+'. ':''}${p.deal==='Наем'?'Available for long-term rent.':'Documents are ready for the deal.'} Call or message me and I will show you the property at a time that suits you.`}
 async function loadProperties(){const {data,error}=await sb.from('properties').select('*').order('updated_at',{ascending:false});P.list=error?[]:data;if(error)toast('Грешка: '+error.message)}
-function pCard(p){const cov=p.photos[0];return `<div class="card pcard" data-pr="${p.id}"><div class="cover" ${cov?`style="background-image:url('${esc(purl(cov))}')"`:''}><span class="chip ${PST[p.status]}">${p.status}</span></div><div class="pb"><div class="row"><span class="t">${esc(ptitle(p))}</span></div>${whoTag(p)}<div class="price">${esc(pprice(p))}</div><div class="s">${esc(p.code||'')} · ${esc(p.deal)}${p.area?' · '+p.area+' м²':''}${p.contract==='Ексклузивен'?' · Ексклузив':''}</div>${cDays(p)}</div></div>`}
-function objList(){const L=P.list.filter(p=>pIn(p)&&(P.f==='Всички'?p.status!=='Архив':p.status===P.f));
+function pCard(p){const cov=p.photos[0];return `<div class="card pcard" data-pr="${p.id}"><div class="cover" ${cov?`style="background-image:url('${esc(purl(cov))}')"`:''}><span class="chip ${PST[p.status]}">${p.status}</span></div><div class="pb"><div class="row"><span class="t">${esc(ptitle(p))}</span></div>${whoTag(p)}<div class="price">${esc(pprice(p))}</div><div class="s">${p.code?`<span class="ogno" data-noi18n>${esc(p.code)}</span> `:''}${esc(p.deal)}${p.area?' · '+p.area+' м²':''}${p.contract==='Ексклузивен'?' · Ексклузив':''}</div>${cDays(p)}</div></div>`}
+// Търсене в имотите: номер на обява (VAR-10457, «10457», «вар-10457», стар код) или текст (квартал, град, адрес, собственик).
+function pMatch(p,q){const no=OGNO.parse(q);if(no)return p.listing_no===no;q=q.toLowerCase();return [p.code,...(p.old_codes||[]),ptitle(p),p.district,p.city,p.address,p.own_name,p.type].join(' ').toLowerCase().includes(q)}
+function objHits(){const q=P.q.trim();const L=P.list.filter(p=>pIn(p));if(q){const no=OGNO.parse(q);return L.filter(p=>pMatch(p,q)&&(no||P.f==='Всички'||p.status===P.f))}return L.filter(p=>P.f==='Всички'?p.status!=='Архив':p.status===P.f)}
+function objHitsHtml(){const L=objHits();return L.length?`<div class="pgrid">${L.map(pCard).join('')}</div>`:P.q.trim()?`<div class="empty">${OGNO.parse(P.q)?'Обява с този номер не е сред вашите имоти.':'Нищо не намерихме. Опитайте номер на обява или квартал.'}</div>`:'<div class="empty">Няма имоти с този статус.</div>'}
+function objList(){
  if(!P.list.length)return `<div class="bar"><h1 style="margin:0">Имоти</h1><button class="sec" data-pown>${IC('cli',16)}Собственици</button><button class="pri" data-pnew>+ Нов имот</button></div><div class="card empty"><b>Още няма имоти</b>Добавете имот със снимки. От него ще направите PDF за клиента, а скоро и обяви в порталите.<div style="margin-top:16px"><button class="pri" data-pnew>+ Добави имот</button></div></div>`;
  return `<div class="bar"><h1 style="margin:0">Имоти</h1><button class="sec" data-pown>${IC('cli',16)}Собственици</button><button class="pri" data-pnew>+ Нов имот</button></div>${scopeBar()}
+ <input class="search" id="pq" type="search" placeholder="Търсене по номер на обява (VAR-10457), квартал или адрес" value="${esc(P.q)}" style="width:100%;margin:0 0 10px">
  <div class="filt">${['Всички',...Object.keys(PST)].map(st=>`<button class="${P.f===st?'on':''}" data-pf="${st}">${st}${st==='Всички'?'':' '+P.list.filter(p=>p.status===st).length}</button>`).join('')}</div>
- ${L.length?`<div class="pgrid">${L.map(pCard).join('')}</div>`:'<div class="empty">Няма имоти с този статус.</div>'}`}
+ <div id="pl">${objHitsHtml()}</div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-nocopy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.nocopy);toast('Номерът е копиран')}catch(_){prompt('Копирайте номера',b.dataset.nocopy)}});
+document.addEventListener('input',e=>{if(e.target.id!=='pq')return;P.q=e.target.value;$('pl').innerHTML=objHitsHtml()});
 function objForm(p){const n=!p;p=p||{deal:'Продажба',type:'Апартамент',city:prof.city||'Варна',photos:[]};const sel=(id,v,list)=>`<select id="${id}">${list.map(o=>`<option value="${o}" ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
  const kept=p.photos.filter(x=>!P.rm.includes(x));const osel=(id,v,list)=>`<select id="${id}"><option value="">—</option>${list.map(o=>`<option value="${o}" ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
  return `<button class="back" data-pback>${IC('back')}${n?'Имоти':'Назад'}</button><h1 style="margin:6px 0 16px">${n?'Нов имот':'Редактиране'}</h1>
@@ -612,7 +623,8 @@ function objCard(p){const lg=P.dl;const cl=(C.list||[]).filter(c=>c.property_id=
  const pt=P.ptab==='promo'?'promo':'obj';
  return `<button class="back" data-pback>${IC('back')}Имоти</button>
  <div class="row"><span class="t" style="font-size:19px">${esc(ptitle(p))}</span><span class="price">${esc(pprice(p))}</span></div>
- <div class="s">${esc(p.code||'')} · ${esc(p.deal)} · ${esc([p.address,p.city].filter(Boolean).join(', '))}</div>
+ <div class="s">${esc(p.deal)} · ${esc([p.address,p.city].filter(Boolean).join(', '))}</div>
+ ${p.code?`<div class="nobox"><span class="s">Обява №</span><b data-noi18n>${esc(p.code)}</b><button type="button" class="sec" data-nocopy="${esc(p.code)}">${IC('copy',16)}Копирай</button>${(p.old_codes||[]).length?`<span class="s"><span>Стар номер, също се намира:</span> <span data-noi18n>${esc(p.old_codes.join(', '))}</span></span>`:''}</div>`:''}
  ${notMine(p)?`<div class="card agn"><span class="s">Имот на колега:</span> <b data-noi18n>${esc(agName(p.owner_id))}</b>${canEditP(p)?'':`<div class="s" style="margin-top:4px">Можете да го предлагате на своите клиенти. Променя го само отговорният брокер.</div>`}</div>`:''}
  <div class="ptabs" role="tablist"><button role="tab" class="${pt==='obj'?'on':''}" data-ptab="obj">${IC('obj',18)}<span>Имот</span></button><button role="tab" class="${pt==='promo'?'on':''}" data-ptab="promo">${IC('send',18)}<span>Реклама</span>${promoBadge(p)}</button></div>
  ${pt==='promo'?objPromo(p):`
@@ -855,7 +867,8 @@ function grpText(p,L){const rent=p.deal==='Наем',lg=L||'bg';
  let d=String(p['desc_'+lg]||tplDesc(p,lg)||'').trim();if(d.length>700)d=d.slice(0,700).replace(/\s+\S*$/,'')+'…';
  const tail=lg==='ru'?'Фото, карта района и запись на просмотр:':lg==='en'?'Photos, area map and viewings:':'Снимки, карта на района и запис за оглед:';
  const who=[prof.full_name,prof.agency].filter(Boolean).join(', '),ph=prof.phone||prof.wa||'';
- return `${head}\n${facts}${d?'\n\n'+d:''}\n\n${tail} ${liveUrl(p)}${who||ph?'\n'+[who,ph].filter(Boolean).join(' · '):''}`}
+ const no=p.code?'\n'+(lg==='ru'?'Объявление №':lg==='en'?'Listing No.':'Обява №')+' '+p.code:'';
+ return `${head}\n${facts}${d?'\n\n'+d:''}\n\n${tail} ${liveUrl(p)}${no}${who||ph?'\n'+[who,ph].filter(Boolean).join(' · '):''}`}
 function objGroups(p){const gs=OGG.forProperty(GRPD.list,p),now=Date.now(),L=P.glang||'bg',done=gs.filter(g=>GRPD.posts[p.id+'|'+g.id]).length;
  const row=g=>{const at=GRPD.posts[p.id+'|'+g.id],N=OGG.NET[g.network]||OGG.NET.other,old=at&&now-new Date(at)>7*864e5;
   const where=g.city&&g.city!==p.city?' · <span data-noi18n>'+esc(g.city)+'</span>':!g.city&&g.area===OGG.ALL?' · <span>цяла България</span>':!g.city?' · <span>цялата област</span>':'';
@@ -1018,7 +1031,7 @@ document.addEventListener('click',async e=>{if(tab!=='obj')return;const t=e.targ
   P.open=null;objRender();toast('Имотът е изтрит')}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='pfm')return;e.preventDefault();const btn=$('p_save'),msg=$('p_msg');btn.disabled=true;msg.className='msg';
  const row=formVals();const isNew=P.edit==='new';let p;
- if(isNew){row.code='OG-'+(101+P.list.length);const r=await sb.from('properties').insert(row).select().single();if(r.error){btn.disabled=false;msg.className='msg err';msg.textContent='Не успяхме да запазим: '+r.error.message;return}p=r.data;P.list.unshift(p)}
+ if(isNew){const r=await sb.from('properties').insert(row).select().single();if(r.error){btn.disabled=false;msg.className='msg err';msg.textContent='Не успяхме да запазим: '+r.error.message;return}p=r.data;P.list.unshift(p)}
  else{p=prop(P.edit);const r=await sb.from('properties').update(row).eq('id',p.id).select().single();if(r.error){btn.disabled=false;msg.className='msg err';msg.textContent='Не успяхме да запазим: '+r.error.message;return}Object.assign(p,r.data)}
  let photos=p.photos.filter(x=>!P.rm.includes(x));let fail=0;
  for(let i=0;i<P.files.length;i++){msg.textContent=`Качване на снимки ${i+1} от ${P.files.length}…`;
