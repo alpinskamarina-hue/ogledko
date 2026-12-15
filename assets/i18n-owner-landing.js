@@ -1,5 +1,6 @@
 // Огледко Owner landing (new version): RU/EN. Source text is Bulgarian. Shared phrases live in i18n-owner.js.
 window.OG_ADD && OG_ADD({
+ "Реклама в соцмрежи и групи без доплата": ["Реклама в соцсетях и группах без доплаты", "Social media and group promotion at no extra cost"],
  // Блок «Реклама без доплата» (2026-12-15)
  "Реклама": ["Реклама", "Promotion"],
  "Реклама без доплата": ["Реклама без доплаты", "Promotion at no extra cost"],
