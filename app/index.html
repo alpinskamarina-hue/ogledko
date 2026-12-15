@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Pro">
 <script src="/assets/demo.js?v=7"></script>
 <script src="/assets/og-theme.js?v=2"></script>
-<script src="/assets/i18n.js?v=68"></script>
+<script src="/assets/i18n.js?v=69"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
 <script src="/assets/slug.js?v=1"></script>
@@ -351,7 +351,7 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 <script src="/assets/gmap.js?v=1"></script>
 <script src="/assets/helper.js?v=11"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
-<script src="/assets/social-groups.js?v=6"></script>
+<script src="/assets/social-groups.js?v=7"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -888,7 +888,9 @@ function objGroups(p){const gs=OGG.forProperty(GRPD.list,p),now=Date.now(),L=P.g
   <textarea id="gtext" data-noi18n style="width:100%;min-height:200px;margin-top:8px">${esc(grpText(p,L))}</textarea>
   ${grpBtns(p,'acts" style="margin:8px 0 0','pri','sec')}</div>
  <div class="s" style="margin:14px 0 8px">${gs.length?`<span>Публикувано</span>: ${done} / ${gs.length}`:''}</div>
- ${gs.length?gs.map(row).join(''):'<div class="card" style="box-shadow:none"><span class="s">Списъкът с групи за този град се подготвя.</span></div>'}`}
+ ${gs.length?(()=>{const sp=OGG.split(gs,p.id,GRPD.posts,GRPD.state);return `${sp.todo.length?`<h3 style="margin:6px 0 8px"><span>Остава да публикувате</span> · ${sp.todo.length}</h3>${sp.todo.map(row).join('')}`:'<div class="card" style="box-shadow:none"><b>Във всички групи е публикувано.</b></div>'}
+  ${sp.pend.length?`<h3 style="margin:16px 0 8px"><span>Чака одобрение</span> · ${sp.pend.length}</h3>${sp.pend.map(row).join('')}`:''}
+  ${sp.done.length?`<details style="margin-top:16px"><summary class="s" style="cursor:pointer;font-weight:700"><span>Публикувано</span> · ${sp.done.length}</summary><div style="margin-top:8px;opacity:.85">${sp.done.map(row).join('')}</div></details>`:''}`})():'<div class="card" style="box-shadow:none"><span class="s">Списъкът с групи за този град се подготвя.</span></div>'}`}
 async function grpCopy(){const t=($('gtext')||{}).value||'';try{await navigator.clipboard.writeText(t);return true}catch(_){const a=$('gtext');if(a){a.select();try{document.execCommand('copy');return true}catch(__){}}return false}}
 const grpUrls=p=>(p.photos||[]).slice(0,10).map(purl);
 function grpBtns(p,cls,pri,sec){const n=grpUrls(p).length;if(n)OGG.files(p.id,grpUrls(p)).catch(()=>{});

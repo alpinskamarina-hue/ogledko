@@ -43,6 +43,13 @@ window.OGG = (() => {
     for (const x of rows || []) { const k = x.property_id + '|' + x.group_id, st = x.status || 'posted'; if (st === 'posted') posts[k] = x.posted_at; else state[k] = { st, at: x.posted_at }; }
     return { posts, state };
   }
+  // Split a property's groups into: still to post, waiting for a group admin, posted in the last 7 days.
+  function split(gs, pid, posts, state) {
+    const now = Date.now(), o = { todo: [], pend: [], done: [] };
+    for (const g of gs) { const k = pid + '|' + g.id, at = posts[k], x = state && state[k];
+      if (at && now - new Date(at) <= 7 * 864e5) o.done.push(g); else if (!at && x && x.st === 'pending') o.pend.push(g); else o.todo.push(g); }
+    return o;
+  }
   const ddmm = (at) => new Date(at).toLocaleDateString('bg-BG', { day: '2-digit', month: '2-digit' });
   // Photos for posting: prefetched as files so the share sheet opens right on tap
   // (the browser forgets the tap if we download first).
@@ -75,5 +82,5 @@ window.OGG = (() => {
     const b = await z.generateAsync({ type: 'blob' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = (name || 'snimki') + '.zip'; document.body.append(a); a.click(); a.remove();
   }
-  return { ALL, areas, areaOf, hubOf, where, label, NET, detect, href, forProperty, langs, langLabel, postMaps, ddmm, files, mobile, canShareFiles, shareAll, saveAll, zipAll, copy };
+  return { ALL, areas, areaOf, hubOf, where, label, NET, detect, href, forProperty, langs, langLabel, postMaps, split, ddmm, files, mobile, canShareFiles, shareAll, saveAll, zipAll, copy };
 })();
