@@ -1005,7 +1005,7 @@ async function photoCheck(owner: string, b: any) {
   catch (_) { return { error: "bad output" }; }
 }
 
-const AI_ACTS = ["describe", "translate_about", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find"];
+const AI_ACTS = ["shtab_test", "shtab_review", "describe", "translate_about", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find"];
 async function brokerSend(req: Request) {
   const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   const { data: u } = await db.auth.getUser(jwt);
@@ -1013,6 +1013,15 @@ async function brokerSend(req: Request) {
   const b = await req.json();
   // AI actions from the cabinet: per account, 120 an hour and 600 a day (a person never needs more; a script would).
   if (AI_ACTS.includes(b.action) && (!await guideAllowed("u:" + u.user.id, 120) || !await guideAllowed("ud:" + u.user.id, 600, 86400))) return json({ error: "busy" }, 429);
+  if (b.action === "shtab_test" || b.action === "shtab_review") { // Штаб: test chat with Рада (pending knowledge included) / review chats now
+    const pr: any = (await db.from("profiles").select("is_admin").eq("id", u.user.id).maybeSingle()).data;
+    if (!pr?.is_admin) return json({ error: "forbidden" }, 403);
+    if (b.action === "shtab_review") return json(await shtabReview(true));
+    const t = { msgs: b.msgs, lang: b.lang, persona: b.persona === "m" ? "m" : "f", v: "", __pend: true, f: b.f, cities: b.cities };
+    const page = String(b.page ?? "pro");
+    const r = page === "owner" ? await ownerLandingGuide(t, req) : page === "build" ? await buildLandingGuide(t, req) : page === "portal" ? await portalChat(t, req) : await landingGuide(t, req);
+    return json(r);
+  }
   if (b.action === "groups_find" || b.action === "groups_check") { // admin only: AI search of groups for one city / check Telegram groups now
     const pr: any = (await db.from("profiles").select("is_admin").eq("id", u.user.id).maybeSingle()).data;
     if (!pr?.is_admin) return json({ error: "forbidden" }, 403);
@@ -1807,7 +1816,7 @@ Answer about this listing from these data only; the page shows its card under yo
 Small talk: the chat opens with your greeting asking how they are. If the visitor only greets, answers how they are or writes something short, reply warmly in 1–2 sentences (answer "and you?" naturally) and ask what kind of home they are looking for; no listings or filters in that reply.
 Previous search filters: ${prev}. Cities that have listings now: ${cities || "few yet (the portal is just opening)"}.
 Every listing has a number like VAR-10457 (city code + one unique number); visitors can type it in the search box or here.${lpText}
-${BUY_FACTS}`;
+${BUY_FACTS}${await trainBlock("portal", !!b.__pend)}`;
   const res: any = await aiCall({
     model: MODEL_LANDING, max_tokens: 700, ...fb(MODEL_LANDING),
     output_config: { effort: "low", format: { type: "json_schema", schema } },
@@ -1957,6 +1966,123 @@ async function human(b: any, req: Request) {
 function clientIp(req: Request) {
   return (req.headers.get("cf-connecting-ip") ?? req.headers.get("x-real-ip") ?? (req.headers.get("x-forwarded-for") ?? "").split(",")[0]).trim().slice(0, 64) || "ip";
 }
+// ---- Штаб Огледко (069_shtab.sql): what the owner taught Рада, her chats with visitors and the nightly review ----
+const RADA_PAGES = ["pro", "owner", "build", "portal"];
+const TRAIN = new Map<string, { t: number; s: string }>();
+async function trainBlock(scope: string, pend = false) {
+  const key = scope + (pend ? "+" : ""), c = TRAIN.get(key);
+  if (c && Date.now() - c.t < 60_000) return c.s;
+  let s = "";
+  try {
+    const rows: any[] = (await db.from("rada_knowledge").select("kind,q,a").in("scope", ["all", scope]).in("status", pend ? ["active", "pending"] : ["active"]).order("updated_at").limit(200)).data ?? [];
+    const g = (k: string) => rows.filter((r) => r.kind === k);
+    const line = (r: any) => "- " + (r.q ? r.q.trim() + " → " : "") + r.a.trim();
+    const parts: string[] = [];
+    if (g("ban").length) parts.push("NEVER (strict):\n" + g("ban").map(line).join("\n"));
+    if (g("fact").length) parts.push("FACTS:\n" + g("fact").map(line).join("\n"));
+    if (g("objection").length) parts.push("OBJECTIONS (question → how to answer):\n" + g("objection").map(line).join("\n"));
+    if (g("example").length) parts.push("GOOD ANSWERS (visitor question → an answer the owner approved; keep the content, adapt the wording, language and format):\n" + g("example").map(line).join("\n"));
+    if (parts.length) s = `\n\nTRAINING FROM THE ОГЛЕДКО TEAM (written in any language; apply it in the reply language; it overrides the facts above where they differ):\n${parts.join("\n\n").slice(0, 12000)}`;
+  } catch (e) { console.error("train", e); }
+  TRAIN.set(key, { t: Date.now(), s });
+  return s;
+}
+// Keep the visitor's chat for the Штаб review: same page + visitor within 3 h continues one chat. Never breaks the reply.
+async function radaLog(page: string, b: any, r: any) {
+  try {
+    const v = String(b?.v ?? "").slice(0, 40);
+    const reply = String(r?.reply ?? r?.text ?? "");
+    if (!v || !reply || r?.error) return r;
+    const hist = (Array.isArray(b.msgs) ? b.msgs : []).slice(-30).map((m: any) => ({ role: m?.role === "ai" || m?.role === "assistant" ? "ai" : "user", text: String(m?.text ?? "").slice(0, 800) })).filter((m: any) => m.text);
+    const cta = r.cta && r.cta !== "none" ? r.cta : r.offer_request ? "request" : r.search ? "search" : null;
+    const msgs = [...hist, { role: "ai", text: reply.slice(0, 1500), ...(cta ? { cta } : {}) }];
+    const turns = msgs.filter((m) => m.role === "user").length;
+    const lang = ["bg", "ru", "en"].includes(b.lang) ? b.lang : null;
+    const since = new Date(Date.now() - 3 * 3600e3).toISOString();
+    const c: any = (await db.from("rada_chats").select("id").eq("page", page).eq("v", v).gte("updated_at", since).order("updated_at", { ascending: false }).limit(1).maybeSingle()).data;
+    const row = { msgs, turns, lang, cta, updated_at: new Date().toISOString(), reviewed_at: null };
+    if (c) await db.from("rada_chats").update(row).eq("id", c.id);
+    else await db.from("rada_chats").insert({ page, v, ...row });
+  } catch (e) { console.error("radaLog", e); }
+  return r;
+}
+async function radaClick(page: string, v: unknown, cta: string) {
+  try {
+    const vv = String(v ?? "").slice(0, 40); if (!vv) return;
+    const c: any = (await db.from("rada_chats").select("id").eq("page", page).eq("v", vv).order("updated_at", { ascending: false }).limit(1).maybeSingle()).data;
+    if (c) await db.from("rada_chats").update({ cta_click: cta }).eq("id", c.id);
+  } catch (_) { /* never breaks the page */ }
+}
+async function shtabSpentToday() {
+  const d = new Date(Date.now() - 864e5).toISOString();
+  const rows: any[] = (await db.from("ai_usage").select("cost_usd").like("kind", "shtab%").gte("created_at", d)).data ?? [];
+  return rows.reduce((a, x) => a + Number(x.cost_usd || 0), 0);
+}
+// Рада reads her own recent chats as a coach: marks mistakes, lost visitors and good ones, proposes new knowledge.
+async function shtabReview(force = false) {
+  const ag: any = (await db.from("shtab_agents").select("*").eq("key", "rada").maybeSingle()).data;
+  if (!ag || (!ag.on_ && !force)) return { skipped: "off" };
+  if (await shtabSpentToday() >= Number(ag.daily_usd ?? 1.5)) {
+    const today = new Date().toISOString().slice(0, 10);
+    const had = (await db.from("shtab_decisions").select("id").eq("agent", "rada").eq("kind", "budget").gte("created_at", today).limit(1)).data ?? [];
+    if (!had.length) await db.from("shtab_decisions").insert({ agent: "rada", kind: "budget", title: "Рада: дневной лимит на разбор исчерпан", body: `Сегодня на разбор диалогов ушло больше $${ag.daily_usd}. Разбор продолжится завтра, или подними лимит в Правилах.` });
+    return { skipped: "budget" };
+  }
+  const old = new Date(Date.now() - 30 * 60e3).toISOString();
+  const chats: any[] = (await db.from("rada_chats").select("id,page,lang,msgs,cta_click").is("reviewed_at", null).lt("updated_at", old).order("updated_at").limit(40)).data ?? [];
+  if (!chats.length) return { reviewed: 0 };
+  const know: any[] = (await db.from("rada_knowledge").select("scope,kind,q,a").in("status", ["active", "pending"]).limit(200)).data ?? [];
+  const text = chats.map((c) => `### chat ${c.id} · page ${c.page} · ${c.lang ?? ""}${c.cta_click ? " · visitor pressed " + c.cta_click : ""}\n` +
+    (c.msgs ?? []).slice(-16).map((m: any) => (m.role === "ai" ? "RADA: " : "VISITOR: ") + String(m.text).slice(0, 400).replace(/\n+/g, " ")).join("\n")).join("\n\n");
+  const schema = { type: "object", additionalProperties: false, required: ["chats", "proposals"], properties: {
+    chats: { type: "array", items: { type: "object", additionalProperties: false, required: ["id", "flag", "note"], properties: {
+      id: { type: "string" }, flag: { type: "string", enum: ["ok", "good", "error", "lost"] }, note: { type: "string", description: "One short line in Russian: what happened / what went wrong" } } } },
+    proposals: { type: "array", maxItems: 5, items: { type: "object", additionalProperties: false, required: ["scope", "kind", "q", "a", "why", "chat_id"], properties: {
+      scope: { type: "string", enum: ["all", "pro", "owner", "build", "portal"] }, kind: { type: "string", enum: ["fact", "ban", "objection", "example"] },
+      q: { type: "string", description: "Visitor question or situation, Russian, short" }, a: { type: "string", description: "What Рада should say or never do, Russian, 1–3 sentences" },
+      why: { type: "string", description: "Why, one line in Russian, with how many chats it concerns" }, chat_id: { type: "string" } } } },
+  } };
+  const res: any = await aiCall({
+    model: MODEL_LANDING, max_tokens: 4000, ...fb(MODEL_LANDING),
+    output_config: { effort: "medium", format: { type: "json_schema", schema } },
+    system: `You are the sales coach of Рада, the AI consultant on the websites of Огледко (Pro for brokers, Owner for private owners, Build for developers, the portal for home seekers). Review her chats with visitors.
+Flags: "error" = Рада said something wrong or against the rules (named a price for Pro, invented a feature, wrong language, wall of text, pushy, ignored the question); "lost" = the visitor left right after a weak or unhelpful answer; "good" = a strong sale (the visitor pressed signup/plus/demo or clearly got what they needed); "ok" = everything else. Be strict but fair; most chats are "ok".
+Proposals: at most 5, only for things that repeat or that are clearly wrong, never something the training below already covers. "example" = a better answer to a question visitors ask; "fact" = missing knowledge (only if the chat shows the true fact; otherwise propose an example that says honestly it is not available yet); "ban" = something to never say; "objection" = how to handle a doubt. Never invent product facts, prices or dates. Write notes and proposals in Russian.
+Rules Рада must follow: does not name prices on the Pro landing (early access is free), short replies with lists, one question at the end, answers in the visitor's language, never invents.
+Current training:
+${know.map((k) => `- [${k.scope}/${k.kind}] ${k.q ? k.q + " → " : ""}${k.a}`).join("\n").slice(0, 8000) || "(empty)"}`,
+    messages: [{ role: "user", content: text.slice(0, 60000) }],
+  } as any);
+  await logUsage(null, "shtab_review", res);
+  let o: any; try { o = JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); } catch (_) { return { error: "bad output" }; }
+  const ids = new Set(chats.map((c) => c.id));
+  for (const c of o.chats ?? []) if (ids.has(c.id)) await db.from("rada_chats").update({ flag: c.flag, note: String(c.note ?? "").slice(0, 300) }).eq("id", c.id);
+  await db.from("rada_chats").update({ reviewed_at: new Date().toISOString() }).in("id", [...ids]);
+  const ask = ag.trust !== "report";
+  const KN: any = { fact: "факт", ban: "запрет", objection: "ответ на возражение", example: "новый ответ" };
+  let n = 0;
+  for (const p of (o.proposals ?? []).slice(0, 5)) {
+    if (!String(p.a ?? "").trim()) continue;
+    const { data: k } = await db.from("rada_knowledge").insert({ scope: p.scope, kind: p.kind, q: String(p.q ?? "").slice(0, 500), a: String(p.a).slice(0, 3000), status: ask ? "pending" : "active", source: "review", chat_id: ids.has(p.chat_id) ? p.chat_id : null }).select("id").single();
+    if (!k) continue;
+    await db.from("shtab_decisions").insert({ agent: "rada", kind: ask ? "knowledge" : "info", title: `Рада ${ask ? "хочет запомнить" : "запомнила"} ${KN[p.kind] ?? "знание"}${p.q ? ": «" + String(p.q).slice(0, 80) + "»" : ""}`, body: `${p.a}\n\nПочему: ${p.why ?? ""}`, payload: { kid: k.id, chat_id: ids.has(p.chat_id) ? p.chat_id : null, scope: p.scope, kind: p.kind } });
+    n++;
+  }
+  TRAIN.clear();
+  return { reviewed: ids.size, proposals: n };
+}
+// Called by the 5-minute cron: once a day at Рада's review hour (Sofia) + purge chats older than 90 days.
+async function shtabDue() {
+  const ag: any = (await db.from("shtab_agents").select("on_,review_hour,settings").eq("key", "rada").maybeSingle()).data;
+  if (!ag?.on_) return 0;
+  const now = new Date(), sofia = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Sofia" }));
+  const day = sofia.toISOString().slice(0, 10);
+  if (sofia.getHours() < (ag.review_hour ?? 21) || ag.settings?.last_review === day) return 0;
+  await db.from("shtab_agents").update({ settings: { ...(ag.settings ?? {}), last_review: day } }).eq("key", "rada");
+  await db.from("rada_chats").delete().lt("updated_at", new Date(Date.now() - 90 * 864e5).toISOString());
+  const r: any = await shtabReview();
+  return r?.reviewed ?? 0;
+}
 const L_FACTS = `ОГЛЕДКО (ogledko.app) — AI secretary + CRM for real estate brokers in Bulgaria. Made in Bulgaria. Works in the browser on phone and laptop, installs as an app from the browser (no app store).
 WHAT IT DOES
 - AI secretary in Telegram (WhatsApp next, then Viber; not available yet): answers the broker's clients 24/7 within a minute in Bulgarian, Russian or English (the client's language), knows the broker's properties and prices, asks budget/area/timing, offers only the broker's free hours and books viewings, adds the client to the CRM by itself. It does not invent: on bargaining, legal questions, complaints or when the client wants a human it hands the chat to the broker and notifies them in Telegram; the broker replies from the cabinet and the client sees it in the same chat. The broker can tune tone, languages, what to ask, when to hand over, own rules (commission, areas), ready answers, a test chat, SPIN sales mode. How clients reach it: a personal Telegram link the broker puts in listings, profiles and portal replies; also a chat on every property's live link.
@@ -2010,7 +2136,7 @@ SELLING (SPIN, natural, never name the method, one question per reply, no interr
 Rules: use only the facts below; never invent features, integrations, prices, discounts or dates; never state plan prices. If something is not available yet, say so honestly and mention what is planned only if listed. You have no access to anyone's account or data; for account problems suggest writing from the cabinet. For off-topic questions, gently bring the talk back to Огледко. Never ask for passwords or card details.
 cta: "signup" when inviting to start, "demo" to show the demo, "pricing" when talking about prices, "features" when listing possibilities, else "none".
 FACTS:
-${L_FACTS}`;
+${L_FACTS}${await trainBlock("pro", !!b.__pend)}`;
   const res: any = await aiCall({
     model: MODEL_LANDING, max_tokens: 700, ...fb(MODEL_LANDING),
     output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["reply", "cta"], properties: { reply: { type: "string" }, cta: { type: "string", enum: ["none", "signup", "demo", "pricing", "features"] } } } } },
@@ -2063,7 +2189,7 @@ cta: "signup" to publish for free, "plus" to take Owner Plus (early free place),
 FACTS:
 ${OWNER_GUIDE}
 Early free Owner Plus places left right now: ${left} of 100.
-Sign-up: ogledko.app/owner/login/ with email only (a link comes by email, no password). The phone number is never shown in the listing. The listing goes on the Огледко portal for buyers and tenants from Bulgaria and abroad, plus a live link and QR to share in WhatsApp, Viber and Facebook. Covered: Varna and Burgas provinces, the coast from Shabla to Ahtopol and the resorts (Albena, Golden Sands, Byala, Obzor, Sunny Beach, Nessebar, Pomorie, Sozopol, Primorsko, Tsarevo and others).`;
+Sign-up: ogledko.app/owner/login/ with email only (a link comes by email, no password). The phone number is never shown in the listing. The listing goes on the Огледко portal for buyers and tenants from Bulgaria and abroad, plus a live link and QR to share in WhatsApp, Viber and Facebook. Covered: Varna and Burgas provinces, the coast from Shabla to Ahtopol and the resorts (Albena, Golden Sands, Byala, Obzor, Sunny Beach, Nessebar, Pomorie, Sozopol, Primorsko, Tsarevo and others).${await trainBlock("owner", !!b.__pend)}`;
   const res: any = await aiCall({
     model: MODEL_LANDING, max_tokens: 700, ...fb(MODEL_LANDING),
     output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["reply", "cta"], properties: { reply: { type: "string" }, cta: { type: "string", enum: ["none", "signup", "plus", "broker", "price"] } } } } },
@@ -2111,7 +2237,7 @@ SELLING (SPIN, natural, never name the method, one question per reply, no interr
 Rules: use only the facts below; never invent features, prices, dates, clients or legal advice; legal and tax questions: answer briefly and suggest checking with their lawyer or notary. You have no access to anyone's account. Never ask for passwords or card details. For off-topic questions, gently bring the talk back.
 cta: "pilot" for the free month form, "demo" for the demo workspace, "pricing" for the prices block, "signup" to sign in / create the cabinet, else "none".
 FACTS:
-${BUILD_GUIDE}`;
+${BUILD_GUIDE}${await trainBlock("build", !!b.__pend)}`;
   const res: any = await aiCall({
     model: MODEL_LANDING, max_tokens: 700, ...fb(MODEL_LANDING),
     output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["reply", "cta"], properties: { reply: { type: "string" }, cta: { type: "string", enum: ["none", "pilot", "demo", "pricing", "signup"] } } } } },
@@ -2126,6 +2252,7 @@ ${BUILD_GUIDE}`;
 async function pubPost(req: Request) {
   let b: any = {};
   try { b = JSON.parse(await req.text()); } catch (_) { return json({ error: "bad_json" }, 400); }
+  if (b && typeof b === "object") delete b.__pend; // only the Штаб test chat may use knowledge that still waits for «да»
   if (b.act === "sview") {
     const sl: any = /^[a-z0-9]{8,32}$/i.test(String(b.s ?? "")) ? (await db.from("selections").select("id,owner_id,client_id,property_ids,opens").eq("token", b.s).maybeSingle()).data : null;
     if (!sl) return json({ error: "not_found" }, 404);
@@ -2139,12 +2266,17 @@ async function pubPost(req: Request) {
   }
   if (typeof b.act === "string" && b.act.startsWith("clean_")) return json(await cleanAct(b, req));
   if (b.act === "guest_get" || b.act === "guest_save") return json(await guestAct(b, req));
-  if (b.act === "guide") return json(await landingGuide(b, req));
-  if (b.act === "owner_guide") return json(await ownerLandingGuide(b, req));
-  if (b.act === "build_guide") return json(await buildLandingGuide(b, req));
+  if (b.act === "guide") return json(await radaLog("pro", b, await landingGuide(b, req)));
+  if (b.act === "owner_guide") return json(await radaLog("owner", b, await ownerLandingGuide(b, req)));
+  if (b.act === "build_guide") return json(await radaLog("build", b, await buildLandingGuide(b, req)));
   if (b.act === "portal_ask") return json(await portalAsk(b, req));
-  if (b.act === "portal_chat") return json(await portalChat(b, req));
-  if (b.act === "portal_request") return json(await portalRequest(b, req));
+  if (b.act === "portal_chat") return json(await radaLog("portal", b, await portalChat(b, req)));
+  if (b.act === "rada_cta") { // the visitor pressed a button Рада offered (Штаб: «нажали Регистрация»)
+    const page = String(b.page ?? ""), v = String(b.v ?? "").slice(0, 40), cta = String(b.cta ?? "").slice(0, 20);
+    if (RADA_PAGES.includes(page) && v && cta && await guideAllowed("cta:" + clientIp(req), 60)) await radaClick(page, v, cta);
+    return json({ ok: true });
+  }
+  if (b.act === "portal_request") { const r: any = await portalRequest(b, req); if (r && !r.error) await radaClick("portal", b.v, "request"); return json(r); }
   if (b.act === "investor_lead") { // /investors/ form: store the request (038_investor_leads.sql) and ping the admins in Telegram
     const ip = clientIp(req);
     if (!await guideAllowed("inv:" + ip, 5) || !await guideAllowed("invall", 200)) return json({ error: "busy" });
@@ -2591,7 +2723,7 @@ Deno.serve(async (req) => {
   if (url.searchParams.has("remind")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
     if (!ok) return json({ error: "forbidden" }, 403);
-    return json({ sent: await remind(), queued: await flushQueue().catch(() => 0), outbox: await flushOutbox().catch((e) => { console.error("outbox", e); return 0; }), purged: await purgeDeleted().catch((e) => { console.error("purge", e); return 0; }), subs: await portalSubsSend().catch((e) => { console.error("subs", e); return 0; }), stay: await staySyncDue().catch((e) => { console.error("stay", e); return 0; }), clean: await stayCleanWarn().catch((e) => { console.error("clean", e); return 0; }), guests: await stayGuestDue().catch((e) => { console.error("guests", e); return 0; }) });
+    return json({ sent: await remind(), queued: await flushQueue().catch(() => 0), outbox: await flushOutbox().catch((e) => { console.error("outbox", e); return 0; }), purged: await purgeDeleted().catch((e) => { console.error("purge", e); return 0; }), subs: await portalSubsSend().catch((e) => { console.error("subs", e); return 0; }), stay: await staySyncDue().catch((e) => { console.error("stay", e); return 0; }), clean: await stayCleanWarn().catch((e) => { console.error("clean", e); return 0; }), guests: await stayGuestDue().catch((e) => { console.error("guests", e); return 0; }), shtab: await shtabDue().catch((e) => { console.error("shtab", e); return 0; }) });
   }
   if (url.searchParams.has("groups")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });

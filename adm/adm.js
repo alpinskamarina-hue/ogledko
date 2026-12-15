@@ -38,6 +38,7 @@ function side() {
     b('props', 'Объявления', PR.length) +
     b('alo', 'Согласия alo.bg', ST.alo_consent) +
     '<h4>Инструменты</h4>' +
+    `<a href="/shtab/${DEMO ? '?demo' : ''}"><span>Штаб: команда ИИ</span></a>` +
     `<a href="/adm/groups/"><span>Группы и каналы</span><em>${ST.groups ?? ''}</em></a>` +
     b('log', 'Журнал действий');
   const names = { home: 'Обзор', owners: 'Owner · Собственники', stay: 'Owner · Посуточно', build: 'Build · Застройщики', portal: 'Портал', props: 'Объявления', alo: 'Согласия alo.bg', log: 'Журнал действий' };

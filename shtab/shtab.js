@@ -1,0 +1,328 @@
+// Штаб Огледко (ogledko.app/shtab/, 069_shtab.sql): место владельца — цифры, команда ИИ-агентов, карточки «Решить».
+// Этап 1: «Сегодня» и комната Рады (обучение из базы, разбор диалогов, проверка-чат, правила). Только для is_admin. Интерфейс на русском.
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const DEMO = new URLSearchParams(location.search).has('demo');
+const usd = (n) => '$' + Number(n || 0).toFixed(2).replace('.', ',');
+const num = (n) => Number(n || 0).toLocaleString('ru-RU');
+const dtm = (s) => s ? new Date(s).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
+function toast(t) { const d = $('#toast'); d.textContent = t; d.style.display = 'block'; clearTimeout(d._t); d._t = setTimeout(() => d.style.display = 'none', 3000) }
+function rich(t) { // the same light markdown Рада writes on the site: paragraphs, "- " lists, **bold**
+  return String(t || '').split(/\n{2,}/).map((p) => {
+    const ls = p.split('\n'); const b = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    if (ls.every((l) => /^\s*-\s/.test(l))) return '<ul>' + ls.map((l) => '<li>' + b(l.replace(/^\s*-\s/, '')) + '</li>').join('') + '</ul>';
+    return '<p>' + ls.map(b).join('<br>') + '</p>';
+  }).join('');
+}
+
+// ---------- avatars: flat portraits in Рада's style, each agent with own background and detail ----------
+function av(k) {
+  const P = { rada: { bg: '#f5c6c4', hair: '#3b2620', f: 1 }, kalina: { bg: '#f4dcb0', hair: '#7a4a2a', f: 1 }, stoyan: { bg: '#c9dbe9', hair: '#2e231c', gl: 1 }, velin: { bg: '#cfe3c9', hair: '#1f1b18', vest: 1 } }[k] || { bg: '#ddd', hair: '#333' };
+  const skin = '#efc8a6', skin2 = '#dcae8a', red = '#c8102e', h = P.hair, id = 'a' + Math.random().toString(36).slice(2);
+  const x = (cx, cy, s) => `M${cx - s} ${cy - s}L${cx + s} ${cy + s}M${cx + s} ${cy - s}L${cx - s} ${cy + s}`;
+  const st = [[38, 79], [42, 83], [46, 87], [62, 79], [58, 83], [54, 87], [50, 91], [34, 84], [66, 84], [30, 90], [70, 90]].map((p) => x(p[0], p[1], 1.6)).join('');
+  const back = P.f ? `<path d="M27 46Q24 74 31 84L69 84Q76 74 73 46Q72 22 50 21Q28 22 27 46Z" fill="${h}"/>` : '';
+  const front = P.f ? (k === 'rada' ? `<circle cx="50" cy="20" r="8" fill="${h}"/><path d="M33 47Q32 25 50 25Q68 25 67 47Q63 33 52 31Q44 36 33 47Z" fill="${h}"/><circle cx="66" cy="39" r="2.2" fill="${red}"/><circle cx="68" cy="35" r="1.8" fill="#fff"/>` : `<path d="M33 47Q32 25 50 25Q68 25 67 47Q60 30 50 31Q40 30 33 47Z" fill="${h}"/><path d="M30 40Q50 24 70 40" stroke="${red}" stroke-width="3" fill="none"/>`)
+    : `<path d="M33 44Q31 23 50 23Q69 23 67 44Q66 34 60 31Q50 35 38 33Q34 37 33 44Z" fill="${h}"/>`;
+  const gl = P.gl ? '<g stroke="#1b1a17" stroke-width="1.4" fill="none"><rect x="38.5" y="43" width="11" height="8" rx="2.5"/><rect x="50.5" y="43" width="11" height="8" rx="2.5"/><path d="M49.5 46.5h1"/></g>' : '';
+  const vest = P.vest ? '<path d="M18 100Q19 80 34 74L44 100Z M82 100Q81 80 66 74L56 100Z" fill="#1b1a17"/>' : '';
+  const beard = k === 'velin' ? `<path d="M35 50Q37 66 50 67Q63 66 65 50Q63 60 50 61Q37 60 35 50Z" fill="${h}" opacity=".3"/>` : '';
+  const my = P.f ? 55 : 57;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#${id})"><circle cx="50" cy="50" r="50" fill="${P.bg}"/>${back}<rect x="43.5" y="58" width="13" height="16" rx="5" fill="${skin2}"/><path d="M14 104Q16 76 50 72Q84 76 86 104Z" fill="#fffdf8"/><path d="${st}" stroke="${red}" stroke-width="1.5" stroke-linecap="round"/>${vest}<ellipse cx="50" cy="46" rx="16.5" ry="19" fill="${skin}"/>${beard}<circle cx="44" cy="47" r="1.9" fill="#1b1a17"/><circle cx="56" cy="47" r="1.9" fill="#1b1a17"/><path d="M41 42.5Q44 41 47 42.5M53 42.5Q56 41 59 42.5" stroke="${h}" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="40" cy="53" r="3" fill="#f19a95" opacity=".55"/><circle cx="60" cy="53" r="3" fill="#f19a95" opacity=".55"/><path d="M45.5 ${my}Q50 ${my + 3.5} 54.5 ${my}" stroke="#7a091c" stroke-width="1.6" fill="none" stroke-linecap="round"/>${gl}${front}</g></svg>`;
+}
+const AV = (k, cls = '') => `<i class="av ${cls}">${av(k)}</i>`;
+
+// ---------- data ----------
+const API = {
+  async rpc(fn, args) { const { data, error } = await sb.rpc(fn, args || {}); if (error) throw new Error(error.message); return data },
+  async fn(body) {
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch(SB_URL + '/functions/v1/telegram', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + session.access_token }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.error || r.status); return j;
+  },
+};
+const AG = {
+  rada: { role: 'Продажи и консультации', what: 'Консультант на /pro/, /owner/, /build/ и портале. Отвечает посетителям, каждый вечер разбирает свои разговоры и предлагает новые ответы.' },
+  stoyan: { role: 'Аналитик', what: 'Каждый понедельник сводка: посетители из Google Analytics, регистрации, воронка, что выросло и упало, и 3 совета команде.', stage: 'Подключим после Google Analytics (этап 2).' },
+  kalina: { role: 'Статьи Наръчника', what: 'Темы по запросам, черновики статей на BG/RU/EN, проверка фактов. Публикация только после твоего «да».', stage: 'Подключим вместе с проектом «Огледко SEO GEO».' },
+  velin: { role: 'Реклама и соцсети', what: 'Посты и объявления для Facebook, Instagram, Threads и Google: текст и картинка. Любой запуск и любые деньги только с твоего «да».', stage: 'Посты готовим на этапе 4, запуск рекламы после верификации Meta.' },
+};
+const PAGES = { pro: 'Pro', owner: 'Owner', build: 'Build', portal: 'Портал' };
+const SCOPES = { all: 'Везде', ...PAGES };
+const KIND = { fact: ['Факт', 'ok'], ban: ['Запрет', 'w'], objection: ['Возражение', ''], example: ['Пример ответа', 'r'] };
+const FLAG = { error: ['Ошибка', 'w'], lost: ['Ушёл', 'w'], good: ['Хорошо', 'ok'], ok: ['Норма', ''] };
+let OV = null, ST = null, KN = [], CH = [], VIEW = 'today', TAB = 'work', DAYS = 7, KS = '', CP = '', CF = '', CUR = null, TEST = { page: 'pro', lang: 'ru', msgs: [] };
+
+async function loadOV() { OV = await API.rpc('shtab_overview') }
+async function loadRada() {
+  const jobs = [];
+  if (TAB === 'work') jobs.push(API.rpc('shtab_rada_stats', { p_days: DAYS }).then((x) => ST = x));
+  if (TAB === 'know') jobs.push(API.rpc('shtab_know_list').then((x) => KN = x));
+  if (TAB === 'chats') jobs.push(API.rpc('shtab_chats', { p_page: CP || null, p_flag: CF || null, p_limit: 80 }).then((x) => CH = x));
+  await Promise.all(jobs);
+}
+
+// ---------- shell ----------
+function side() {
+  const open = (OV.decisions || []).length, by = (k) => (OV.decisions || []).filter((d) => d.agent === k).length;
+  const a = (v, inner, n) => `<a href="#${v}" class="${VIEW === v ? 'a' : ''}">${inner}${n ? `<em>${n}</em>` : ''}</a>`;
+  $('#side').innerHTML = a('today', '<span>Сегодня</span>', open) + '<h4>Команда</h4>' +
+    OV.agents.map((g) => a(g.key, `${AV(g.key)}<span>${esc(g.name)}</span>`, by(g.key) + (g.key === 'rada' ? 0 : 0))).join('') +
+    `<a class="add" href="#today" data-new><span>+ Новый агент</span></a>`;
+}
+function draw() { side(); VIEW === 'today' ? today() : VIEW === 'rada' ? rada() : soon(VIEW); }
+async function go() {
+  const [v, t] = (location.hash.slice(1) || 'today').split('/');
+  VIEW = ['today', 'rada', 'stoyan', 'kalina', 'velin'].includes(v) ? v : 'today';
+  if (VIEW === 'rada') { TAB = ['work', 'know', 'chats', 'test', 'rules'].includes(t) ? t : 'work'; try { await loadRada() } catch (e) { toast('Ошибка: ' + e.message) } }
+  draw(); scrollTo(0, 0);
+}
+addEventListener('hashchange', go);
+
+// ---------- Сегодня ----------
+function delta(a, b, unit = '') { const d = a - b; return `<span class="d ${d > 0 ? 'up' : d < 0 ? 'dn' : 'mute'}">${d > 0 ? '+' : ''}${d}${unit} к прошлой неделе</span>` }
+function decisionHtml(d) {
+  const acts = d.kind === 'knowledge'
+    ? `<button class="b p sm" data-dec="${d.id}" data-ok="1">Запомнить</button><button class="b sm" data-decfix="${d.id}">Поправить</button><button class="b sm" data-dec="${d.id}" data-ok="0">Нет</button>`
+    : `<button class="b sm" data-dec="${d.id}" data-ok="1">Понятно</button>`;
+  const chat = d.payload && d.payload.chat_id ? `<a class="b sm" href="#rada/chats" data-openchat="${d.payload.chat_id}">Разговор</a>` : '';
+  return `<div class="dec">${AV(d.agent)}<div class="t"><b>${esc(d.title)}</b><p>${esc(d.body).replace(/\n/g, '<br>')}</p><div class="acts">${acts}${chat}</div></div></div>`;
+}
+function today() {
+  const r = OV.reg || {}, c = OV.chats || {}, ai = OV.ai || {}, ds = OV.decisions || [];
+  const R = (k) => r[k] || { now: 0, prev: 0 }, regNow = R('broker').now + R('owner').now + R('developer').now, regPrev = R('broker').prev + R('owner').prev + R('developer').prev;
+  const conv = pct(c.click, c.now), convP = pct(c.clickp, c.prev);
+  const h = new Date().getHours(), hi = h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер';
+  const days = OV.days || [], mx = Math.max(1, ...days.map((d) => d.n));
+  const ga = window.OGLEDKO_GA4
+    ? `<div class="card kp"><span>Посетители сайта</span><b style="font-size:15px;margin:6px 0">Google Analytics подключён</b><span class="ga"><i></i><a href="https://analytics.google.com/" target="_blank" rel="noopener">Открыть отчёты</a></span><span class="mute" style="font-size:12px;display:block;margin-top:4px">Цифры здесь покажет Стоян (этап 2).</span></div>`
+    : `<div class="card kp"><span>Посетители сайта</span><b style="font-size:15px;margin:6px 0">Ждём Google Analytics</b><span class="mute" style="font-size:12px">Подключаем на этапе 0, потом цифры будут здесь.</span></div>`;
+  const team = OV.agents.map((g) => {
+    const st = g.key === 'rada' ? (g.on_ ? `<span class="dot" style="background:var(--ok)"></span>${num(c.today)} разговоров сегодня` : '<span class="dot" style="background:var(--mute)"></span>выключена')
+      : ds.some((d) => d.agent === g.key) ? '<span class="dot" style="background:var(--warn)"></span>Ждёт тебя' : '<span class="dot" style="background:var(--mute)"></span>Скоро';
+    return `<a class="mem" href="#${g.key}">${AV(g.key)}<b>${esc(g.name)}</b><small>${esc(g.role)}</small><div class="st">${st}</div></a>`;
+  }).join('');
+  $('#main').innerHTML = `<h1>${hi}, ${esc((window.ME && ME.first) || 'Ильгиз')}</h1>
+  <p class="mute" style="margin:0 0 16px">${ds.length ? `Команда ждёт тебя в ${ds.length} ${ds.length === 1 ? 'деле' : 'делах'}. Остальное идёт само.` : 'Сейчас ничего не ждёт твоего решения.'}</p>
+  <div class="g g4" style="margin-bottom:14px">${ga}
+   <div class="card kp"><span>Регистрации за 7 дней · Pro / Owner / Build</span><b>${R('broker').now} · ${R('owner').now} · ${R('developer').now}</b>${delta(regNow, regPrev)}</div>
+   <div class="card kp"><span>Разговоры с Радой → нажали кнопку</span><b>${conv}%</b><span class="mute" style="font-size:12px">${num(c.now)} разговоров, ${num(c.click)} нажали</span> ${c.prev ? `<span class="d ${conv >= convP ? 'up' : 'dn'}">${conv >= convP ? '+' : ''}${conv - convP} п.п.</span>` : ''}</div>
+   <div class="card kp"><span>Расходы ИИ, этот месяц</span><b>${usd(ai.month)}</b><span class="mute" style="font-size:12px">за сутки ${usd(ai.today)}</span></div>
+  </div>
+  <div class="g g2">
+   <div class="card"><h2>Решить ${ds.length ? `<span class="tag r">${ds.length}</span>` : ''}</h2>${ds.length ? ds.map(decisionHtml).join('') : '<div class="empty">Пусто. Новые карточки приходят после вечернего разбора Рады.</div>'}</div>
+   <div class="g">
+    <div class="card"><h2>Разговоры Рады по дням</h2>
+     <div class="chart">${days.map((d) => `<i style="height:${Math.max(2, d.n * 100 / mx)}%" title="${d.d}: ${d.n} разговоров, ${d.c} нажали"><b style="height:${d.n ? d.c * 100 / d.n : 0}%"></b></i>`).join('')}</div>
+     <div class="axis"><span>${days[0] ? days[0].d.slice(5).split('-').reverse().join('.') : ''}</span><span>тёмное: нажали кнопку</span><span>сегодня</span></div></div>
+    <div class="card cost"><h2>Расходы ИИ, этот месяц</h2>
+     <div>${AV('rada')}<span>Рада: ответы посетителям</span><b>${usd(ai.rada)}</b></div>
+     <div>${AV('rada')}<span>Рада: вечерний разбор</span><b>${usd(ai.rada_coach)}</b></div>
+     <div><i class="av" style="background:var(--bg);border-radius:50%"></i><span>Кабинеты пользователей (секретарь, описания, фото)</span><b>${usd(ai.users)}</b></div>
+     <div><i class="av"></i><span><b>Всего</b></span><b>${usd(ai.month)}</b></div></div>
+   </div>
+  </div>
+  <h2 style="margin:22px 0 10px">Команда</h2><div class="team">${team}<a class="mem new" href="#today" data-new><div><b style="font:700 24px Unbounded">+</b>Новый агент</div></a></div>`;
+}
+
+// ---------- Рада ----------
+function rada() {
+  const g = OV.agents.find((x) => x.key === 'rada') || {};
+  const pend = OV.pending || 0;
+  const t = (k, n, x) => `<a href="#rada/${k}" class="${TAB === k ? 'a' : ''}">${n}${x ? ` <span class="tag r">${x}</span>` : ''}</a>`;
+  $('#main').innerHTML = `<div class="hero">${AV('rada')}<div><h1>Рада</h1><div class="mute">${AG.rada.what} · <span class="dot" style="background:${g.on_ ? 'var(--ok)' : 'var(--mute)'}"></span>${g.on_ ? 'работает' : 'разбор выключен'}</div></div></div>
+  <div class="tabs">${t('work', 'Работа')}${t('know', 'Обучение', pend)}${t('chats', 'Разбор диалогов')}${t('test', 'Проверить Раду')}${t('rules', 'Правила и модель')}</div><div id="tab"></div>`;
+  ({ work: rWork, know: rKnow, chats: rChats, test: rTest, rules: rRules })[TAB]();
+}
+function rWork() {
+  const rows = Object.keys(PAGES).map((p) => [p, (ST || {})[p] || { chats: 0, deep: 0, click: 0, signup: 0, errors: 0 }]);
+  const sum = (k) => rows.reduce((a, [, x]) => a + (x[k] || 0), 0), all = sum('chats') || 1;
+  const bar = (n, l) => `<div><i style="height:${Math.max(4, n * 90 / all)}px"></i><b>${num(n)}</b>${l}</div>`;
+  $('#tab').innerHTML = `<div class="g g2"><div class="card"><h2 class="row">Как продаёт <span class="sp"></span><span class="seg">${[[7, '7 дней'], [30, '30 дней'], [90, '90 дней']].map(([d, l]) => `<button data-days="${d}" class="${DAYS === d ? 'a' : ''}">${l}</button>`).join('')}</span></h2>
+   <div class="fun">${bar(sum('chats'), 'Разговоров')}${bar(sum('deep'), '3+ сообщения')}${bar(sum('click'), 'Нажали кнопку')}${bar(sum('signup'), 'Регистрация')}</div>
+   <div class="tw" style="margin-top:14px"><table><tr><th>Страница</th><th>Разговоры</th><th>3+ сообщения</th><th>Нажали</th><th>Регистрация</th><th>Ошибки</th></tr>
+   ${rows.map(([p, x]) => `<tr><td><b>${PAGES[p]}</b></td><td>${x.chats}</td><td>${x.deep}</td><td>${x.click} <span class="mute">${pct(x.click, x.chats)}%</span></td><td>${x.signup}</td><td>${x.errors ? `<a href="#rada/chats" data-cf="error" data-cp="${p}">${x.errors}</a>` : 0}</td></tr>`).join('')}</table></div>
+   <p class="note">«Регистрация» = посетитель нажал кнопку регистрации или Owner Plus, которую предложила Рада. На портале «нажали» = оставил заявку. Разговоры начали сохраняться с запуском Штаба.</p></div>
+   <div class="card"><h2>Как это работает</h2><ol style="margin:0;padding-left:18px;line-height:1.7;font-size:13.5px">
+    <li>Рада отвечает посетителям по зашитым фактам о продукте и по твоему <a href="#rada/know">обучению</a>.</li>
+    <li>Каждый вечер в ${(OV.agents.find((x) => x.key === 'rada') || {}).review_hour ?? 21}:00 она перечитывает свои разговоры: отмечает ошибки и ушедших посетителей.</li>
+    <li>Если вопрос повторяется или она ошиблась, предлагает новое правило. Оно приходит в «Решить».</li>
+    <li>Твоё «Запомнить» сразу меняет её ответы на сайте, без выкладки.</li></ol></div></div>`;
+}
+function rKnow() {
+  const list = KN.filter((k) => !KS || k.scope === KS || k.scope === 'all');
+  const item = (k) => `<div class="kn ${k.status === 'pending' ? 'pend' : ''}"><div style="flex:1;min-width:0">${k.q ? `<div class="q">${esc(k.q)}</div>` : ''}<div class="a">${esc(k.a)}</div>
+    <div style="margin-top:5px"><span class="tag ${KIND[k.kind][1]}" style="margin:0">${KIND[k.kind][0]}</span><span class="tag">${SCOPES[k.scope]}</span>${k.status === 'pending' ? '<span class="tag w">ждёт «да»</span>' : ''}${k.source !== 'manual' ? `<span class="tag">${k.source === 'review' ? 'из разбора' : 'из диалога'}</span>` : ''}</div></div>
+    <div class="m">${k.status === 'pending' ? `<button class="b p sm" data-kon="${k.id}">Включить</button>` : ''}<button class="b sm" data-kedit="${k.id}">Изменить</button><button class="b sm" data-kdel="${k.id}">Удалить</button></div></div>`;
+  $('#tab').innerHTML = `<div class="card"><h2 class="row">Обучение <span class="sp"></span><span class="seg">${[['', 'Все'], ...Object.entries(PAGES)].map(([k, l]) => `<button data-ks="${k}" class="${KS === k ? 'a' : ''}">${l}</button>`).join('')}</span></h2>
+   <p class="note" style="margin:0 0 8px">Сюда пиши то, что Рада должна знать или никогда не говорить. Можно по-русски: она сама переводит. Изменения работают на сайте в течение минуты.</p>
+   ${list.length ? list.map(item).join('') : '<div class="empty">Пока пусто. Рада знает только базовые факты о продукте.</div>'}
+   <div class="row" style="margin-top:10px"><button class="b p sm" data-kedit="">+ Добавить знание</button></div></div>`;
+}
+function rChats() {
+  const it = (c) => { const last = (c.msgs || []).filter((m) => m.role === 'user').slice(-1)[0];
+    return `<div class="it ${CUR === c.id ? 'a' : ''}" data-chat="${c.id}"><div class="row"><b>${PAGES[c.page]} · ${(c.lang || '').toUpperCase()} · ${dtm(c.updated_at)}</b><span class="sp"></span>${c.flag && c.flag !== 'ok' ? `<span class="tag ${FLAG[c.flag][1]}">${FLAG[c.flag][0]}</span>` : ''}${c.cta_click ? '<span class="tag ok">нажал</span>' : ''}</div><p>${esc(last ? last.text : '')}</p></div>` };
+  const c = CH.find((x) => x.id === CUR);
+  const view = c ? `<div class="card"><div class="row" style="margin-bottom:8px"><b>${PAGES[c.page]} · ${(c.lang || '').toUpperCase()} · ${c.turns} сообщ. посетителя</b><span class="sp"></span>${c.cta_click ? `<span class="tag ok">нажал «${esc(c.cta_click)}»</span>` : ''}</div>
+    ${c.note ? `<div class="fix"><b>Разбор Рады:</b> ${esc(c.note)}</div>` : ''}
+    <div style="margin-top:8px">${(c.msgs || []).map((m, i) => m.role === 'ai' ? `<div class="bub r ${c.flag === 'error' && i === c.msgs.length - 1 ? '' : ''}">${rich(m.text)}<button class="fx" data-fix="${i}">Исправить этот ответ</button></div>` : `<div class="bub v">${esc(m.text)}</div>`).join('')}</div>
+    <div class="row" style="margin-top:10px">${Object.entries(FLAG).map(([k, [l]]) => `<button class="b sm ${c.flag === k ? 'p' : ''}" data-flag="${k}">${l}</button>`).join('')}</div></div>`
+    : '<div class="card empty">Выбери разговор слева.</div>';
+  $('#tab').innerHTML = `<div class="row" style="margin-bottom:12px"><span class="seg">${[['', 'Все'], ...Object.entries(PAGES)].map(([k, l]) => `<button data-cp="${k}" class="${CP === k ? 'a' : ''}">${l}</button>`).join('')}</span>
+    <span class="seg">${[['', 'Все'], ['error', 'Ошибки'], ['lost', 'Ушли'], ['good', 'Хорошие'], ['click', 'Нажали']].map(([k, l]) => `<button data-cf="${k}" class="${CF === k ? 'a' : ''}">${l}</button>`).join('')}</span>
+    <span class="sp"></span><button class="b sm" data-review>Разобрать сейчас</button></div>
+    <div class="chl"><div>${CH.length ? CH.map(it).join('') : '<div class="empty">Разговоров пока нет. Они появятся, когда посетители напишут Раде на сайте.</div>'}</div>${view}</div>`;
+}
+function rTest() {
+  $('#tab').innerHTML = `<div class="g g2"><div class="card chat"><h2 class="row">Проверить Раду <span class="sp"></span>
+    <select id="tp">${Object.entries(PAGES).map(([k, l]) => `<option value="${k}" ${TEST.page === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <select id="tl">${[['ru', 'RU'], ['bg', 'BG'], ['en', 'EN']].map(([k, l]) => `<option value="${k}" ${TEST.lang === k ? 'selected' : ''}>${l}</option>`).join('')}</select></h2>
+    <div class="msgs" id="tm">${TEST.msgs.length ? TEST.msgs.map((m) => `<div class="bub ${m.role === 'ai' ? 'r' : 'v'}">${m.role === 'ai' ? rich(m.text) : esc(m.text)}</div>`).join('') : '<div class="empty">Напиши как посетитель. Ответ такой же, как на сайте, плюс знания, которые ещё ждут «да».</div>'}</div>
+    <div class="chips">${['Сколько стоит?', 'Зачем мне это, если есть ChatGPT?', 'Я собственник, хочу сдать посуточно', 'Дорого'].map((s) => `<span data-tq="${esc(s)}" style="cursor:pointer">${esc(s)}</span>`).join('')}</div>
+    <div class="in"><input id="ti" placeholder="Вопрос как посетитель…"><button class="b p" data-tsend>Спросить</button><button class="b" data-treset>Заново</button></div></div>
+    <div class="card"><h2>Что проверить</h2><ul style="margin:0;padding-left:18px;line-height:1.7;font-size:13.5px"><li>Цены на Pro не называет, говорит про ранний доступ.</li><li>Отвечает на языке вопроса, коротко, со списком.</li><li>Новое знание из «Обучения» уже звучит в ответе.</li><li>Неправильно ответила? Добавь пример ответа и спроси снова.</li></ul></div></div>`;
+}
+function rRules() {
+  const g = OV.agents.find((x) => x.key === 'rada') || {};
+  $('#tab').innerHTML = `<div class="g g2"><div class="card"><h2>Правила</h2>
+   <div class="rule"><span>Вечерний разбор диалогов</span><button class="tog ${g.on_ ? 'on' : ''}" data-ron></button></div>
+   <div class="rule"><span>Новые знания из разбора</span><span class="seg"><button data-trust="ask" class="${g.trust !== 'report' ? 'a' : ''}">Спрашивать меня</button><button data-trust="report" class="${g.trust === 'report' ? 'a' : ''}">Сразу, с отчётом</button></span></div>
+   <div class="rule"><span>Время разбора (София)</span><select data-rh>${Array.from({ length: 24 }, (_, h) => `<option ${h === g.review_hour ? 'selected' : ''} value="${h}">${String(h).padStart(2, '0')}:00</option>`).join('')}</select></div>
+   <div class="rule"><span>Лимит на разбор в день</span><span class="row">$<input data-rl type="number" min="0.2" max="20" step="0.1" value="${g.daily_usd}" style="width:80px"></span></div>
+   <p class="note">Лимит касается только работы самой Рады в Штабе. Ответы посетителям ограничены отдельно, по числу сообщений с одного адреса.</p></div>
+   <div class="card"><h2>Модель и расходы</h2>
+   <div class="rule"><span>Ответы на сайте</span><span>Claude Sonnet · около $0,008 за ответ</span></div>
+   <div class="rule"><span>Вечерний разбор</span><span>Claude Sonnet · ~$0,05–0,15 за 40 разговоров</span></div>
+   <div class="rule"><span>Этот месяц, ответы</span><b>${usd(OV.ai.rada)}</b></div>
+   <div class="rule"><span>Этот месяц, разбор</span><b>${usd(OV.ai.rada_coach)}</b></div></div></div>`;
+}
+function soon(k) {
+  const g = OV.agents.find((x) => x.key === k) || {}, a = AG[k];
+  $('#main').innerHTML = `<div class="hero">${AV(k)}<div><h1>${esc(g.name)}</h1><div class="mute">${esc(a.role)}</div></div></div>
+   <div class="soon"><b style="color:var(--ink)">Что будет делать.</b> ${esc(a.what)}<br><b style="color:var(--ink)">Когда.</b> ${esc(a.stage)}</div>`;
+}
+
+// ---------- modal ----------
+function modal(html) { $('#mdl').innerHTML = html; $('#ovl').classList.add('o') }
+function closeModal() { $('#ovl').classList.remove('o') }
+function knowForm(k) {
+  k = k || { scope: CP || KS || 'all', kind: 'example', q: '', a: '' };
+  modal(`<h3>${k.id ? 'Изменить знание' : 'Новое знание для Рады'}</h3>
+   <div class="row"><label style="flex:1">Где<select id="fs">${Object.entries(SCOPES).map(([v, l]) => `<option value="${v}" ${k.scope === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+   <label style="flex:1">Что это<select id="fk">${Object.entries(KIND).map(([v, [l]]) => `<option value="${v}" ${k.kind === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
+   <label>Вопрос или ситуация (можно пусто)<input id="fq" value="${esc(k.q)}" placeholder="Например: Работает ли с imot.bg?"></label>
+   <label>Что Рада должна сказать или не делать<textarea id="fa" placeholder="Например: Пока вручную: готовый текст и фото в один клик. Автоматический импорт готовим.">${esc(k.a)}</textarea></label>
+   <div class="row" style="margin-top:14px"><button class="b p" data-ksave="${k.id || ''}" data-kchat="${k.chat_id || ''}" data-ksrc="${k.source || 'manual'}">Сохранить</button><button class="b" data-close>Отмена</button></div>`);
+}
+
+// ---------- events ----------
+document.addEventListener('click', async (e) => {
+  const t = e.target, b = (s) => t.closest(s);
+  let x;
+  try {
+    if (b('[data-close]') || t.id === 'ovl') return closeModal();
+    if (b('[data-new]')) { e.preventDefault(); return modal(`<h3>Новый агент</h3><p style="line-height:1.55">Расскажи в чате проекта, какую работу хочешь отдать: я нарисую комнату агента (работа, правила, обучение, модель), покажу макет и после «утверждаю» добавлю его в команду.</p><button class="b p" data-close>Понятно</button>`) }
+    if (x = b('[data-dec]')) { await API.rpc('shtab_decide', { p_id: x.dataset.dec, p_ok: x.dataset.ok === '1', p_text: null }); toast(x.dataset.ok === '1' ? 'Готово' : 'Отклонено'); await loadOV(); return draw() }
+    if (x = b('[data-decfix]')) { const d = OV.decisions.find((y) => y.id === x.dataset.decfix); const a = String(d.body).split('\n\nПочему:')[0];
+      return modal(`<h3>Поправить и запомнить</h3><p class="mute" style="margin:0 0 6px">${esc(d.title)}</p><textarea id="dfa" style="width:100%;min-height:120px">${esc(a)}</textarea><div class="row" style="margin-top:12px"><button class="b p" data-dfsave="${d.id}">Запомнить так</button><button class="b" data-close>Отмена</button></div>`) }
+    if (x = b('[data-dfsave]')) { await API.rpc('shtab_decide', { p_id: x.dataset.dfsave, p_ok: true, p_text: $('#dfa').value }); closeModal(); toast('Запомнила'); await loadOV(); return draw() }
+    if (x = b('[data-openchat]')) { CUR = x.dataset.openchat; CP = ''; CF = ''; return }
+    if (x = b('[data-days]')) { DAYS = +x.dataset.days; await loadRada(); return rWork() }
+    if (x = b('[data-ks]')) { KS = x.dataset.ks; return rKnow() }
+    if (x = b('[data-kedit]')) { return knowForm(x.dataset.kedit ? KN.find((k) => k.id === x.dataset.kedit) : null) }
+    if (x = b('[data-ksave]')) {
+      const p = { id: x.dataset.ksave || null, scope: $('#fs').value, kind: $('#fk').value, q: $('#fq').value.trim(), a: $('#fa').value.trim(), source: x.dataset.ksrc, chat_id: x.dataset.kchat || null };
+      if (!p.a) return toast('Напиши, что сказать');
+      await API.rpc('shtab_know_save', { p }); closeModal(); toast('Сохранено, Рада учтёт в течение минуты');
+      if (TAB === 'know') { KN = await API.rpc('shtab_know_list'); rKnow() } return;
+    }
+    if (x = b('[data-kon]')) { const k = KN.find((y) => y.id === x.dataset.kon); await API.rpc('shtab_know_save', { p: { ...k, status: 'active' } }); const d = (OV.decisions || []).find((y) => y.payload && y.payload.kid === k.id); if (d) await API.rpc('shtab_decide', { p_id: d.id, p_ok: true, p_text: null }); await loadOV(); KN = await API.rpc('shtab_know_list'); side(); return rada() }
+    if (x = b('[data-kdel]')) { if (!confirm('Удалить это знание?')) return; await API.rpc('shtab_know_del', { p_id: x.dataset.kdel }); await loadOV(); KN = await API.rpc('shtab_know_list'); side(); return rada() }
+    if (x = b('a[data-cf]')) { CP = x.dataset.cp || ''; CF = x.dataset.cf; CUR = null; return }
+    if (x = b('[data-chat]')) { CUR = x.dataset.chat; return rChats() }
+    if (x = b('[data-cp]')) { CP = x.dataset.cp; CUR = null; CH = await API.rpc('shtab_chats', { p_page: CP || null, p_flag: CF || null, p_limit: 80 }); return rChats() }
+    if (x = b('[data-cf]')) { CF = x.dataset.cf; CUR = null; CH = await API.rpc('shtab_chats', { p_page: CP || null, p_flag: CF || null, p_limit: 80 }); return rChats() }
+    if (x = b('[data-flag]')) { await API.rpc('shtab_chat_flag', { p_id: CUR, p_flag: x.dataset.flag, p_note: null }); CH.find((c) => c.id === CUR).flag = x.dataset.flag; return rChats() }
+    if (x = b('[data-fix]')) { const c = CH.find((y) => y.id === CUR), i = +x.dataset.fix; const q = (c.msgs.slice(0, i).filter((m) => m.role === 'user').slice(-1)[0] || {}).text || '';
+      return knowForm({ scope: c.page, kind: 'example', q: q.slice(0, 300), a: '', chat_id: c.id, source: 'dialog' }) }
+    if (x = b('[data-review]')) { x.disabled = true; x.innerHTML = '<span class="spin"></span> разбираю…'; const r = await API.fn({ action: 'shtab_review' }); toast(r.skipped === 'budget' ? 'Лимит на сегодня исчерпан' : `Разобрано ${r.reviewed || 0}, предложений ${r.proposals || 0}`); await loadOV(); CH = await API.rpc('shtab_chats', { p_page: CP || null, p_flag: CF || null, p_limit: 80 }); side(); return rada() }
+    if (x = b('[data-tq]')) { $('#ti').value = x.dataset.tq; return testSend() }
+    if (b('[data-tsend]')) return testSend();
+    if (b('[data-treset]')) { TEST.msgs = []; return rTest() }
+    if (b('[data-ron]')) { const g = OV.agents.find((y) => y.key === 'rada'); await saveAgent({ on_: !g.on_ }); return }
+    if (x = b('[data-trust]')) return saveAgent({ trust: x.dataset.trust });
+  } catch (er) { toast('Ошибка: ' + er.message); if (x && x.disabled) { x.disabled = false } }
+});
+document.addEventListener('change', async (e) => {
+  const t = e.target;
+  try {
+    if (t.id === 'tp') { TEST.page = t.value; TEST.msgs = []; return rTest() }
+    if (t.id === 'tl') { TEST.lang = t.value; return }
+    if (t.matches('[data-rh]')) return saveAgent({ review_hour: +t.value });
+    if (t.matches('[data-rl]')) return saveAgent({ daily_usd: Math.max(0.2, Math.min(20, +t.value || 1.5)) });
+  } catch (er) { toast('Ошибка: ' + er.message) }
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'ti') testSend(); if (e.key === 'Escape') closeModal() });
+async function saveAgent(p) { const r = await API.rpc('shtab_agent_set', { p_key: 'rada', p }); const i = OV.agents.findIndex((y) => y.key === 'rada'); OV.agents[i] = r; toast('Сохранено'); side(); rada() }
+async function testSend() {
+  const q = $('#ti').value.trim(); if (!q) return; $('#ti').value = '';
+  TEST.msgs.push({ role: 'user', text: q }); rTest(); $('#tm').insertAdjacentHTML('beforeend', '<div class="bub r"><span class="spin"></span></div>');
+  try {
+    const j = await API.fn({ action: 'shtab_test', page: TEST.page, lang: TEST.lang, msgs: TEST.msgs.map((m) => ({ role: TEST.page === 'portal' ? (m.role === 'ai' ? 'assistant' : 'user') : m.role, text: m.text })) });
+    TEST.msgs.push({ role: 'ai', text: j.reply || j.text || '…' });
+  } catch (er) { TEST.msgs.push({ role: 'ai', text: 'Ошибка: ' + er.message }) }
+  rTest();
+}
+
+// ---------- demo: sample data in the browser, nothing is saved ----------
+function demoApi() {
+  const now = Date.now(), iso = (h) => new Date(now - h * 3600e3).toISOString();
+  const agents = [['rada', 'Рада', 'Продажи и консультации', true], ['stoyan', 'Стоян', 'Аналитик', false], ['kalina', 'Калина', 'Статьи Наръчника', false], ['velin', 'Велин', 'Реклама и соцсети', false]]
+    .map(([key, name, role, on_]) => ({ key, name, role, on_, trust: 'ask', daily_usd: 1.5, review_hour: 21, settings: {} }));
+  const kn = [
+    { id: 'k1', scope: 'pro', kind: 'objection', q: 'Зачем платить, если есть ChatGPT?', a: 'ChatGPT отвечает вам, Огледко отвечает вашим клиентам: сам, ночью и на показе, по вашим объектам и часам.', status: 'active', source: 'manual', updated_at: iso(30) },
+    { id: 'k2', scope: 'all', kind: 'ban', q: 'Сколько стоит?', a: 'Цены не называть. Сейчас ранний доступ бесплатный, первые брокеры получают −30% навсегда.', status: 'active', source: 'manual', updated_at: iso(40) },
+    { id: 'k3', scope: 'pro', kind: 'example', q: 'Можно перенести объявления с imot.bg?', a: 'Пока вручную, но быстро: готовый текст и фото в один клик. Покажу, как добавить объект за 2 минуты.', status: 'pending', source: 'review', chat_id: 'c3', updated_at: iso(2) },
+  ];
+  const ch = [
+    { id: 'c1', page: 'owner', lang: 'ru', turns: 2, cta_click: null, flag: 'error', note: 'Пообещала, что объявление само уйдёт на imot.bg. Такой функции нет, посетитель ушёл.', updated_at: iso(3), msgs: [{ role: 'user', text: 'Здравствуйте, хочу продать квартиру в Варне' }, { role: 'ai', text: 'Здравствуйте! Огледко Owner поможет **продать без агентства**.\n\n- **Фото по комнатам**\n- **Описание на 3 языках**\n\nКакая у вас квартира?' }, { role: 'user', text: 'А на imot.bg оно тоже появится?' }, { role: 'ai', text: 'Да, объявление автоматически появится на imot.bg и OLX.' }] },
+    { id: 'c2', page: 'pro', lang: 'bg', turns: 6, cta_click: 'signup', flag: 'good', note: 'Брокер из Бургаса, дошёл до регистрации после вопроса о ночных сообщениях.', updated_at: iso(5), msgs: [{ role: 'user', text: 'Здравейте, имам агенция в Бургас' }, { role: 'ai', text: 'Здравейте! Колко брокери сте в екипа?' }, { role: 'user', text: 'Трима' }, { role: 'ai', text: 'Чудесно. **Ранен достъп** е безплатен за първите брокери.\n\nИскате ли да опитате?', cta: 'signup' }] },
+    { id: 'c3', page: 'pro', lang: 'ru', turns: 1, cta_click: null, flag: 'lost', note: 'Спросил про imot.bg, ответ общий, ушёл.', updated_at: iso(8), msgs: [{ role: 'user', text: 'Можно перенести объявления с imot.bg?' }, { role: 'ai', text: 'Огледко работает с порталами: alo.bg обновляется автоматически.' }] },
+  ];
+  const dec = [
+    { id: 'd1', agent: 'rada', kind: 'knowledge', title: 'Рада хочет запомнить новый ответ: «Можно перенести объявления с imot.bg?»', body: 'Пока вручную, но быстро: готовый текст и фото в один клик. Покажу, как добавить объект за 2 минуты.\n\nПочему: трое спросили за неделю, после общего ответа ушли.', payload: { kid: 'k3', chat_id: 'c3' }, created_at: iso(2) },
+    { id: 'd2', agent: 'rada', kind: 'info', title: 'Разбор за вчера: 38 разговоров, 2 ошибки', body: 'Обе ошибки на /owner/: Рада обещала автоматическую публикацию на imot.bg. Предложено правило: на imot.bg пока вручную, готовый текст в один клик.', payload: { chat_id: 'c1' }, created_at: iso(10) },
+  ];
+  const days = Array.from({ length: 30 }, (_, i) => { const d = new Date(now - (29 - i) * 864e5); const n = Math.round(12 + i * 1.1 + 6 * Math.sin(i / 2)); return { d: d.toISOString().slice(0, 10), n, c: Math.round(n * 0.12) } });
+  const F = {
+    shtab_overview: () => ({ reg: { broker: { now: 23, prev: 17 }, owner: { now: 9, prev: 6 }, developer: { now: 1, prev: 0 } }, chats: { now: 214, prev: 180, click: 24, clickp: 23, today: 42 }, days, ai: { month: 18.4, rada: 11.2, rada_coach: 0.9, users: 6.3, today: 0.7 }, agents, decisions: dec.filter((d) => !d.done), pending: kn.filter((k) => k.status === 'pending').length }),
+    shtab_rada_stats: () => ({ pro: { chats: 126, deep: 61, click: 18, signup: 14, errors: 1 }, owner: { chats: 58, deep: 30, click: 5, signup: 5, errors: 2 }, build: { chats: 9, deep: 4, click: 1, signup: 0, errors: 0 }, portal: { chats: 21, deep: 12, click: 3, signup: 0, errors: 0 } }),
+    shtab_know_list: () => kn.filter((k) => k.status !== 'off'),
+    shtab_know_save: ({ p }) => { let k = kn.find((y) => y.id === p.id); if (k) Object.assign(k, p); else kn.unshift(k = { ...p, id: 'k' + Math.random(), status: p.status || 'active', updated_at: new Date().toISOString() }); return k },
+    shtab_know_del: ({ p_id }) => { kn.find((k) => k.id === p_id).status = 'off' },
+    shtab_chats: ({ p_page, p_flag }) => ch.filter((c) => (!p_page || c.page === p_page) && (!p_flag || (p_flag === 'click' ? c.cta_click : c.flag === p_flag))),
+    shtab_chat_flag: ({ p_id, p_flag }) => { ch.find((c) => c.id === p_id).flag = p_flag },
+    shtab_decide: ({ p_id, p_ok, p_text }) => { const d = dec.find((y) => y.id === p_id); d.done = true; const k = d.payload.kid && kn.find((y) => y.id === d.payload.kid); if (k) { k.status = p_ok ? 'active' : 'off'; if (p_text) k.a = p_text } },
+    shtab_agent_set: ({ p_key, p }) => Object.assign(agents.find((a) => a.key === p_key), p),
+  };
+  API.rpc = async (fn, a) => JSON.parse(JSON.stringify(F[fn](a || {}) ?? null));
+  API.fn = async (b) => { await new Promise((r) => setTimeout(r, 700)); if (b.action === 'shtab_review') return { reviewed: 12, proposals: 1 };
+    return { reply: 'Сейчас у нас **ранний доступ**: для первых брокеров всё бесплатно, без карты.\n\n- **Секретарь** отвечает клиентам\n- **CRM** заполняется сама\n\nСколько у вас объектов?' } };
+}
+
+// ---------- start ----------
+(async () => {
+  if (DEMO) { demoApi(); window.ME = { first: 'Ильгиз' }; $('#demo').innerHTML = '<div class="demo">Демо: примерные данные, ничего не сохраняется.</div>'; $('#admLink').href = '/adm/?demo' }
+  else {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) { $('#gate').innerHTML = 'Войди в кабинет Огледко (<a href="/login/?next=/shtab/">вход</a>) и открой эту страницу снова.'; return }
+    const { data: p } = await sb.from('profiles').select('is_admin,full_name').eq('id', session.user.id).maybeSingle();
+    if (!p || !p.is_admin) { $('#gate').textContent = 'Только для владельца Огледко.'; return }
+    window.ME = { first: String(p.full_name || '').split(' ')[0] };
+  }
+  try { await loadOV() } catch (e) { $('#gate').textContent = 'Ошибка: ' + e.message + (/function|schema cache/i.test(e.message) ? ' (нужна миграция 069_shtab.sql)' : ''); return }
+  $('#hello').textContent = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('#gate').style.display = 'none'; $('#app').style.display = 'block';
+  await go();
+})();

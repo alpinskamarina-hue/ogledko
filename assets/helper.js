@@ -133,6 +133,13 @@
   // ---- State: the chat lives in this browser (last 40 messages), nothing is stored on the server ----
   const S = { open: false, busy: false, msgs: [], pick: false, rec: null, tour: null };
   const PUB = () => !!(A() && A().public);
+  // Штаб: the visitor pressed the button Рада offered on a landing page (signup, demo, plus…): one beacon, no personal data
+  function ctaHit(cta) {
+    try {
+      const m = PUB() && location.pathname.match(/^\/(pro|owner|build)\//); if (!m || !navigator.sendBeacon) return;
+      navigator.sendBeacon('https://grjsklkpunjvkdkelkpl.supabase.co/functions/v1/telegram?pub=1', JSON.stringify({ act: 'rada_cta', page: m[1], cta, v: localStorage.getItem('og-hv') || '' }));
+    } catch (_) {}
+  }
   const key = () => PUB() ? (A().pubKey || 'og-helper-pub') : 'og-helper-' + (A() && A().user ? A().user.id : '');
   function load() { try { S.msgs = JSON.parse(localStorage.getItem(key()) || '[]'); } catch (_) { S.msgs = []; } }
   function save() { try { localStorage.setItem(key(), JSON.stringify(S.msgs.slice(-40))); } catch (_) {} }
@@ -382,7 +389,7 @@ ${SR ? `<button type="button" class="rb mic" data-hmic aria-label="${T('Глас
     if (!t.closest('#ogh, #ogh-coach')) return;
     if (t.closest('[data-hgo]')) { const k = S.pickTmp || 'f'; await A().setHelper(k); S.pick = false; fab(); paint(); return; }
     if (t.closest('[data-hx]')) { close(); return; }
-    if (b = t.closest('[data-hcta]')) { const u = CTA[b.dataset.hcta][1]; if (u[0] === '#') { if (!matchMedia('(min-width:1200px)').matches) close(); const el = document.querySelector(u); if (el) el.scrollIntoView({ behavior: 'smooth' }); } else location.href = u; return; }
+    if (b = t.closest('[data-hcta]')) { ctaHit(b.dataset.hcta); const u = CTA[b.dataset.hcta][1]; if (u[0] === '#') { if (!matchMedia('(min-width:1200px)').matches) close(); const el = document.querySelector(u); if (el) el.scrollIntoView({ behavior: 'smooth' }); } else location.href = u; return; }
     if (t.closest('[data-hsw]')) { await A().setHelper(pk() === 'f' ? 'm' : 'f'); fab(); paint(); return; }
     if (t.closest('[data-hclr]')) { S.msgs = []; save(); paint(); return; }
     if (b = t.closest('[data-hsug]')) { ask(b.textContent); return; }
