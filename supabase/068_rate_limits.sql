@@ -14,9 +14,9 @@ revoke all on public.rate_hits from anon, authenticated;
 -- One hit on key k; true while the count in the current window is within the limit.
 create or replace function public.rl_hit(p_key text, p_limit int, p_secs int default 3600) returns boolean
 language plpgsql security definer set search_path = '' as $$
-declare w timestamptz := to_timestamp(floor(extract(epoch from now()) / greatest(p_secs, 1)) * greatest(p_secs, 1)); c int;
+declare v_w timestamptz := to_timestamp(floor(extract(epoch from now()) / greatest(p_secs, 1)) * greatest(p_secs, 1)); c int;
 begin
-  insert into public.rate_hits as r (k, w, n) values (left(p_key, 200), w, 1)
+  insert into public.rate_hits as r (k, w, n) values (left(p_key, 200), v_w, 1)
     on conflict (k, w) do update set n = r.n + 1 returning r.n into c;
   if random() < 0.002 then delete from public.rate_hits where rate_hits.w < now() - interval '2 days'; end if;
   return c <= p_limit;
