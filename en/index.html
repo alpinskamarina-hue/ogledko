@@ -26,6 +26,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
 <script src="/assets/og-theme.js?v=1"></script>
+<script src="/assets/og-captcha.js?v=2" defer></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 *{box-sizing:border-box;min-width:0}
@@ -494,7 +495,7 @@ function guideBox(){return `<div class="gd"><div class="gc"><i></i><i></i><i></i
 async function guideSend(){const w=window.open('','_blank');const v=id=>(document.getElementById(id)||{}).value?.trim()||'';RQ.name=v('gdn');RQ.contact=v('gdc');
  if(!RQ.name||RQ.contact.length<3){GD.err=t('rqErr');w&&w.close();render();return}
  GD.busy=true;GD.err='';render();
- try{const r=await fetch(FN+'?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({act:'portal_request',name:RQ.name,channel:RQ.ch,contact:RQ.contact,deal:'Продажба',f:{},q:'',summary:t('gdSum'),lang:lg,v:vis})});const j=await r.json();
+ try{const r=await fetch(FN+'?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({act:'portal_request',ts:(window.OGTS?await OGTS.token():''),name:RQ.name,channel:RQ.ch,contact:RQ.contact,deal:'Продажба',f:{},q:'',summary:t('gdSum'),lang:lg,v:vis})});const j=await r.json();
   if(j&&j.ok){GD.done=true;tr('guide');if(w)w.location.href=GUIDE[lg];else location.href=GUIDE[lg]}else{GD.err=j&&j.error==='contact'?t('rqErrC'):j&&j.error==='fields'?t('rqErr'):t('rqBusy');w&&w.close()}}
  catch(_){GD.err=t('rqBusy');w&&w.close()}
  GD.busy=false;render()}
@@ -506,7 +507,7 @@ const SUB={busy:false,ok:false,err:''};
 function subBox(){return `<div class="sub">${SUB.ok?`<p class="ok">${esc(t('subOk'))}</p>`:`<div><b>${esc(t('subT'))}</b><p>${esc(t('subS'))}</p>${SUB.err?`<p class="err">${esc(SUB.err)}</p>`:''}</div><button data-sub ${SUB.busy?'disabled':''}>${TG_SVG}${esc(t('subGo'))}</button>`}</div>`}
 const TG_SVG='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.4 4.3 2.9 11.4c-1.2.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.8-1.4-1.4zM8.8 14.1l9.4-5.9c.4-.3.8-.1.5.2l-7.9 7.1-.3 3.3-1.7-4.7z"/></svg>';
 async function subGo(f,deal){if(SUB.busy)return;SUB.busy=true;SUB.err='';render();chRender();const w=window.open('','_blank');
- try{const r=await fetch(FN+'?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({act:'portal_sub',f:f||S.f,deal:deal||S.deal,lang:lg,v:vis})});const j=await r.json();
+ try{const r=await fetch(FN+'?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({act:'portal_sub',ts:(window.OGTS?await OGTS.token():''),f:f||S.f,deal:deal||S.deal,lang:lg,v:vis})});const j=await r.json();
   if(j&&j.ok&&j.url){SUB.ok=true;tr('sub',(f||S.f).city);if(w)w.location.href=j.url;else location.href=j.url}else{SUB.err=t('subErr');w&&w.close()}}
  catch(_){SUB.err=t('subErr');w&&w.close()}
  SUB.busy=false;render();chRender()}
@@ -590,7 +591,7 @@ async function sendReq(src){const chat=src&&src.chat,home=!chat&&!!document.quer
  RQ.busy=true;RQ.err='';re();
  const body=chat?{f:src.f||{},q:src.q||'',summary:src.summary||''}:home?{f:{},q:RQ.q,summary:''}:{f:S.f,q:S.q,summary:S.ai&&S.ai.summary||''};
  if(body.f.deal){body.deal=body.f.deal;body.f={...body.f};delete body.f.deal}
- try{const r=await fetch(FN+'?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({act:'portal_request',name:RQ.name,channel:RQ.ch,contact:RQ.contact,deal:body.deal||S.deal,f:body.f,q:body.q,summary:body.summary,lang:lg,v:vis})});const j=await r.json();
+ try{const r=await fetch(FN+'?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({act:'portal_request',ts:(window.OGTS?await OGTS.token():''),name:RQ.name,channel:RQ.ch,contact:RQ.contact,deal:body.deal||S.deal,f:body.f,q:body.q,summary:body.summary,lang:lg,v:vis})});const j=await r.json();
   if(j&&j.ok){RQ.done=true;tr('req',body.f.city)}else RQ.err=j&&j.error==='contact'?t('rqErrC'):j&&j.error==='fields'?t('rqErr'):t('rqBusy')}
  catch(_){RQ.err=t('rqBusy')}
  RQ.busy=false;re()}

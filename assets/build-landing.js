@@ -233,7 +233,7 @@ en: {
   if (!String(d.name || '').trim() || !String(d.phone || '').trim()) { er.textContent = m.err1; er.style.display = 'block'; return }
   if (!d.consent) { er.textContent = m.err2; er.style.display = 'block'; return }
   const b = f.querySelector('button'); b.disabled = true;
-  const body = { act: 'investor_lead', kind: 'developer', name: d.name, phone: d.phone, email: d.email, amount: 'Build · ' + d.units, note: 'Огледко Build, месец безплатно. ' + (d.co || ''), hp: d.hp, consent: true, lang: L };
+  const body = { act: 'investor_lead', ts: (window.OGTS ? await OGTS.token() : ''), kind: 'developer', name: d.name, phone: d.phone, email: d.email, amount: 'Build · ' + d.units, note: 'Огледко Build, месец безплатно. ' + (d.co || ''), hp: d.hp, consent: true, lang: L };
   try {
    const r = await fetch('https://grjsklkpunjvkdkelkpl.supabase.co/functions/v1/telegram?pub=1', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(body) });
    const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw 0;

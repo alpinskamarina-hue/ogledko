@@ -204,7 +204,7 @@ document.addEventListener('click', async (e) => {
   if (ds.trash) return act('admin_trash', { uid, on_: ds.trash === '1' }, ds.trash === '1' ? 'Аккаунт в корзине' : 'Аккаунт возвращён');
   if (ds.reset !== undefined) {
     const em = CD?.profile?.email; if (!em) return;
-    if (!DEMO) { const { error } = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + '/owner/login/?reset=1' }); if (error) { toast('Ошибка: ' + error.message); return } }
+    if (!DEMO) { const { error } = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + '/owner/login/?reset=1', captchaToken: (window.OGTS ? await OGTS.token() : '') || undefined }); if (error) { toast('Ошибка: ' + error.message); return } }
     return act('admin_note', { uid, act: 'reset_pw', details: { email: em } }, 'Письмо для сброса пароля отправлено');
   }
 });

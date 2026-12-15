@@ -1692,6 +1692,7 @@ async function portalRequest(b: any, req: Request) {
   const ip = clientIp(req);
   const v = String(b.v ?? "").slice(0, 40);
   if (!await guideAllowed("prq:" + ip, 6) || !await guideAllowed("prqall", 300) || (v && !await guideAllowed("prqv:" + v, 4))) return { error: "busy" };
+  if (!await human(b, req)) return { error: "captcha" };
   const name = String(b.name ?? "").trim().slice(0, 80);
   const channel = ["whatsapp", "telegram", "viber", "email", "phone"].includes(b.channel) ? b.channel : "";
   const contact = String(b.contact ?? "").trim().slice(0, 120);
@@ -1941,6 +1942,17 @@ async function guideAllowed(key: string, perHour: number, secs = 3600) {
   if (error) { console.error("rl_hit", error.message); return true; }
   return data !== false;
 }
+// Cloudflare Turnstile: forms that create records (portal request/subscription, investor lead, viewing booking).
+// Without the TURNSTILE_SECRET secret the check is off; if Cloudflare itself does not answer, the form is not blocked.
+const TS_SECRET = Deno.env.get("TURNSTILE_SECRET") ?? "";
+async function human(b: any, req: Request) {
+  if (!TS_SECRET) return true;
+  const t = String(b?.ts ?? ""); if (!t || t.length > 4096) return false;
+  try {
+    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: new URLSearchParams({ secret: TS_SECRET, response: t, remoteip: clientIp(req) }), signal: AbortSignal.timeout(8000) });
+    const j: any = await r.json(); return j?.success === true;
+  } catch (_) { return true; }
+}
 // The visitor's IP as the platform saw it. The first x-forwarded-for entry can be typed by the client, so it is the last resort.
 function clientIp(req: Request) {
   return (req.headers.get("cf-connecting-ip") ?? req.headers.get("x-real-ip") ?? (req.headers.get("x-forwarded-for") ?? "").split(",")[0]).trim().slice(0, 64) || "ip";
@@ -2136,6 +2148,7 @@ async function pubPost(req: Request) {
   if (b.act === "investor_lead") { // /investors/ form: store the request (038_investor_leads.sql) and ping the admins in Telegram
     const ip = clientIp(req);
     if (!await guideAllowed("inv:" + ip, 5) || !await guideAllowed("invall", 200)) return json({ error: "busy" });
+    if (!await human(b, req)) return json({ error: "captcha" }, 403);
     const t = (x: unknown, n: number) => String(x ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
     const lead = { kind: ["broker", "developer", "other"].includes(b.kind) ? b.kind : "broker", name: t(b.name, 80), email: t(b.email, 120) || null, phone: t(b.phone, 40) || null,
       city: t(b.city, 60) || null, amount: t(b.amount, 40) || null, note: t(b.note, 1000) || null, lang: ["bg", "ru", "en"].includes(b.lang) ? b.lang : null, consent: b.consent === true };
@@ -2162,6 +2175,7 @@ async function pubPost(req: Request) {
     const ip = clientIp(req);
     const v = String(b.v ?? "").replace(/[^a-z0-9]/gi, "").slice(0, 20);
     if (!await guideAllowed("psub:" + ip, 10) || (v && !await guideAllowed("psubv:" + v, 6)) || !await guideAllowed("psuball", 500)) return json({ error: "busy" });
+    if (!await human(b, req)) return json({ error: "captcha" }, 403);
     const f0 = b.f && typeof b.f === "object" ? b.f : {};
     const f: Record<string, unknown> = {};
     for (const k of ["city", "district", "type"]) if (typeof f0[k] === "string" && f0[k].trim()) f[k] = f0[k].trim().slice(0, 60);
@@ -2212,6 +2226,7 @@ async function pubPost(req: Request) {
     const hourAgo = new Date(Date.now() - 36e5).toISOString();
     const { count: recent } = await db.from("showings").select("id", { count: "exact", head: true }).eq("property_id", p.id).gte("created_at", hourAgo);
     if ((recent ?? 0) >= 6) return json({ error: "busy" }, 429);
+    if (!await human(b, req)) return json({ error: "captcha" }, 403);
     const at = String(b.at ?? "");
     if (!(await freeSlots(p.owner_id)).includes(at)) return json({ error: "slot" }, 409);
     const digits = phone.replace(/\D/g, "").slice(-9);

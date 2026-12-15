@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
 <link rel="stylesheet" href="/assets/og-stitch.css?v=1">
 <script src="/assets/og-icons.js?v=1"></script>
+<script src="/assets/og-captcha.js?v=2" defer></script>
 <script src="/assets/slug.js?v=1"></script>
 <script src="/assets/equip.js?v=1"></script>
 <style>
@@ -357,7 +358,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='bf')return;e.prev
  try{sessionStorage.setItem('og-n',name);sessionStorage.setItem('og-p',phone)}catch(_){}
  if(!pick)return;if(name.length<2||(phone.match(/\d/g)||[]).length<6){document.getElementById('b_err').textContent=t('e_fields');return}
  const go=document.getElementById('b_go');go.disabled=true;
- try{const r=await api({act:'book',name,phone,at:pick,lang:lg,c:cid||undefined,...(vid?{video:1}:{})});const j=await r.json().catch(()=>({}));
+ try{const r=await api({act:'book',ts:(window.OGTS?await OGTS.token():''),name,phone,at:pick,lang:lg,c:cid||undefined,...(vid?{video:1}:{})});const j=await r.json().catch(()=>({}));
   if(r.ok){const w=fD(pick,{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});D.slots=D.slots.filter(x=>x!==pick);pick=null;render();
    sheet(`<div class="ok"><div class="big">${ICM('check',34)}</div><h3 id="sh_t">${esc(t('okT'))}</h3><p class="mute">${esc(t('okS')(w))}</p><button class="btn sec" data-close style="width:100%">${esc(t('close'))}</button></div>`);return}
   if(j.error==='slot'){D.slots=D.slots.filter(x=>x!==pick);pick=null;render();bookForm(t('e_slot'));return}
