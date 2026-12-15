@@ -17,10 +17,10 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-icons.js?v=1"></script>
-<script src="/assets/i18n.js?v=63"></script>
+<script src="/assets/i18n.js?v=64"></script>
 <script src="/assets/i18n-owner.js?v=8"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
-<script src="/assets/social-groups.js?v=3"></script>
+<script src="/assets/social-groups.js?v=5"></script>
 <script src="/assets/slug.js?v=1"></script>
 <script src="/assets/equip.js?v=1"></script>
 <script src="/assets/photo-ai.js?v=5"></script>
@@ -190,11 +190,15 @@ function postText(p,L){const rent=isRent(p),i=L==='ru'?0:L==='en'?1:-1,city=p.ci
  let d=String((L==='ru'?p.desc_ru:L==='en'?p.desc_en:p.desc_bg)||'').trim();if(d.length>700)d=d.slice(0,700).replace(/\s+\S*$/,'')+'…';
  const tail=L==='ru'?'Фото, карта района и вопросы:':L==='en'?'Photos, area map and questions:':'Снимки, карта на района и въпроси:';
  return `${head}\n${facts}${d?'\n\n'+d:''}\n\n${tail} ${liveUrl(p)}`}
-async function grpPhotos(p){const ph=(p.photos||[]).slice(0,10);if(!ph.length){toast('Няма снимки');return}
- try{const files=await Promise.all(ph.map(async(x,i)=>{const b=await (await fetch(purl(x))).blob();return new File([b],`imot-${i+1}.jpg`,{type:b.type||'image/jpeg'})}));
-  if(navigator.canShare&&navigator.canShare({files})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){try{await navigator.share({files,text:postText(p,GRP_LANG)})}catch(_){}return}
-  for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();await new Promise(r=>setTimeout(r,250))}
-  toast('Снимките са свалени')}catch(_){toast('Снимките не можаха да се свалят')}}
+const grpUrls=p=>(p.photos||[]).slice(0,10).map(purl);
+function grpBtns(p){const n=grpUrls(p).length,w='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">';if(n)OGG.files(p.id,grpUrls(p)).catch(()=>{});
+ return OGG.mobile()?`${w}${n?`<button class="btn sm" data-gshare style="flex:1 1 100%">${esc(T('Сподели: текст + снимки'))} (${n})</button>`:''}<button class="btn s sm" data-gcopy>Копирай текста</button>${n?`<button class="btn s sm" data-gsave>${esc(T('Запази снимките'))} (${n})</button>`:''}</div><div class="mute" style="margin-top:6px;font-size:13px">Изберете Facebook или Telegram от менюто. Текстът е копиран: ако не се появи в публикацията, задръжте пръст и „Постави“.</div>`
+ :`${w}<button class="btn s sm" data-gcopy>Копирай текста</button>${n?`<button class="btn s sm" data-gzip>${esc(T('Свали снимките (ZIP)'))} (${n})</button>`:''}</div><div class="mute" style="margin-top:6px;font-size:13px">Разархивирайте и плъзнете снимките в прозореца на публикацията.</div>`}
+async function grpPhotos(p,how){const u=grpUrls(p);if(!u.length){toast('Няма снимки');return}
+ let fs;try{fs=await OGG.files(p.id,u)}catch(_){toast('Снимките не можаха да се свалят');return}
+ if(how==='share'){const r=await OGG.shareAll(fs,($('gtext')||{}).value||'');if(r==='nofiles'){await OGG.saveAll(fs);toast('Снимките са свалени. Текстът е копиран.')}return}
+ if(how==='zip'){await OGG.zipAll(fs,'snimki');toast('Снимките са свалени');return}
+ await OGG.saveAll(fs);toast('Снимките са свалени')}
 function groupsRender(){const m=$('main'),p=D.props.find(x=>x.id===GRP);if(!p){GRP=null;return homeRender()}
  if(!GRP_LANG)GRP_LANG=OG_LANG==='ru'||OG_LANG==='en'?OG_LANG:'bg';
  const gs=OGG.forProperty(D.groups,p),now=Date.now();
@@ -205,7 +209,7 @@ function groupsRender(){const m=$('main'),p=D.props.find(x=>x.id===GRP);if(!p){G
  <p class="mute" style="margin:0 0 14px">Facebook не позволява на ботове да публикуват в групи. Текстът и снимките са готови: натиснете „Копирай и отвори“, поставете текста в групата, добавете снимките и публикувайте. После отбележете „Публикувах“.</p>
  <div class="card" style="box-shadow:none"><div class="seg" id="glang">${[['bg','BG'],['ru','RU'],['en','EN']].map(([k,l])=>`<button class="${GRP_LANG===k?'on':''}" data-glang="${k}">${l}</button>`).join('')}</div>
   <textarea id="gtext" style="width:100%;min-height:190px;margin-top:10px">${esc(postText(p,GRP_LANG))}</textarea>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn s sm" data-gcopy>Копирай текста</button><button class="btn s sm" data-gphotos>${esc(T('Снимки'))} (${Math.min(10,(p.photos||[]).length)})</button></div></div>
+  ${grpBtns(p)}</div>
  <div class="card" style="box-shadow:none;margin-top:14px">${gs.length?gs.map(row).join(''):'<div class="s">Списъкът с групи за вашия град се подготвя.</div>'}</div>`}
 async function copyText(){const t=($('gtext')||{}).value||'';try{await navigator.clipboard.writeText(t);return true}catch(_){const a=$('gtext');if(a){a.select();try{document.execCommand('copy');return true}catch(__){}}return false}}
 function leadRow(c){const n=(c.title||'Купувач').trim();return `<div class="lead" data-conv="${c.id}"><span class="who2">${esc(n.slice(0,1).toUpperCase())}</span><div style="flex:1;min-width:0"><b>${esc(n)}</b><small>${c.status==='wait'?'Чака отговор':c.status==='ai'?'Рада отговаря':c.status==='me'?'Вие отговорихте':'Приключен'} · ${esc(new Date(c.last_at).toLocaleString(OG_LOC,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}</small></div>${c.status==='wait'?'<span class="tag">Нов</span>':''}</div>`}
@@ -407,7 +411,7 @@ document.addEventListener('click',async e=>{const t=e.target;let b;
  if(t.closest('[data-grpback]')){GRP=null;render();scrollTo(0,0);return}
  if(b=t.closest('[data-glang]')){GRP_LANG=b.dataset.glang;render();return}
  if(t.closest('[data-gcopy]')){toast(await copyText()?'Текстът е копиран':'Копирайте текста ръчно');return}
- if(t.closest('[data-gphotos]')){const p=D.props.find(x=>x.id===GRP);if(p)grpPhotos(p);return}
+ {const g=t.closest('[data-gshare],[data-gsave],[data-gzip]');if(g){const p=D.props.find(x=>x.id===GRP);if(p)grpPhotos(p,'gshare' in g.dataset?'share':'gzip' in g.dataset?'zip':'save');return}}
  if(b=t.closest('[data-gopen]')){const g=D.groups.find(x=>x.id===b.dataset.gopen);const ok=await copyText();window.open(OGG.href(g.url),'_blank','noopener');toast(ok?'Текстът е копиран. Поставете го в групата.':'Копирайте текста ръчно');return}
  if(b=t.closest('[data-gdone]')){const g=b.dataset.gdone,at=new Date().toISOString();const {error}=await sb.from('social_posts').upsert({property_id:GRP,group_id:g,owner_id:user.id,posted_at:at});if(error){toast('Грешка: '+error.message);return}D.posts[GRP+'|'+g]=at;render();return}
  if(t.closest('[data-rada]')){radaOpen(!$('rpanel').classList.contains('open'));return}

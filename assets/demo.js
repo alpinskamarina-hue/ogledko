@@ -125,6 +125,7 @@
     const body = init.body ? (() => { try { return JSON.parse(init.body); } catch (_) { return {}; } })() : {};
     const p = u.pathname;
     if (p.startsWith('/auth/v1/')) { if (p.endsWith('/user')) return J({ id: UID, email: 'demo@ogledko.bg', aud: 'authenticated', role: 'authenticated' }); return J({}, 204); }
+    if (p.startsWith('/storage/v1/object/public/') && m === 'GET') return realFetch(url, init);
     if (p.startsWith('/storage/v1/')) return J({ Key: 'demo', path: 'demo' });
     if (p.startsWith('/functions/v1/')) return fn(body);
     if (p.startsWith('/rest/v1/rpc/')) {

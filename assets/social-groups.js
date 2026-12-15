@@ -32,5 +32,36 @@ window.OGG = (() => {
       (g.city ? g.city === p.city || g.city === hub : g.area ? g.area === area || g.area === ALL : true))
       .sort((a, b) => rank(a) - rank(b) || (a.own - b.own) || (b.members || 0) - (a.members || 0));
   }
-  return { ALL, areas, areaOf, hubOf, where, label, NET, detect, href, forProperty };
+  // Photos for posting: prefetched as files so the share sheet opens right on tap
+  // (the browser forgets the tap if we download first).
+  const FILES = {};
+  const mobile = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function files(key, urls) {
+    if (!FILES[key]) FILES[key] = Promise.all(urls.slice(0, 10).map(async (u, i) => {
+      const b = await (await fetch(u)).blob();
+      const ext = /png/.test(b.type) ? 'png' : /webp/.test(b.type) ? 'webp' : 'jpg';
+      return new File([b], `imot-${i + 1}.${ext}`, { type: b.type || 'image/jpeg' });
+    })).catch(e => { delete FILES[key]; throw e; });
+    return FILES[key];
+  }
+  function canShareFiles(fs) { try { return mobile() && !!navigator.canShare && navigator.canShare({ files: fs }); } catch (_) { return false; } }
+  async function copy(text) { try { await navigator.clipboard.writeText(text); return true; } catch (_) { return false; } }
+  // 'shared' | 'cancel' | 'nofiles'
+  async function shareAll(fs, text) {
+    const c = copy(text);
+    if (!canShareFiles(fs)) { await c; return 'nofiles'; }
+    try { await navigator.share({ files: fs, text }); await c; return 'shared'; }
+    catch (e) { await c; return e && e.name === 'AbortError' ? 'cancel' : 'nofiles'; }
+  }
+  async function saveAll(fs) {
+    for (const f of fs) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.append(a); a.click(); a.remove(); await new Promise(r => setTimeout(r, 300)); }
+  }
+  const loadZip = () => window.JSZip ? Promise.resolve() : new Promise((ok, no) => { const x = document.createElement('script'); x.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'; x.onload = ok; x.onerror = no; document.head.appendChild(x); });
+  async function zipAll(fs, name) {
+    try { await loadZip(); } catch (_) { return saveAll(fs); }
+    const z = new JSZip(); fs.forEach(f => z.file(f.name, f));
+    const b = await z.generateAsync({ type: 'blob' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = (name || 'snimki') + '.zip'; document.body.append(a); a.click(); a.remove();
+  }
+  return { ALL, areas, areaOf, hubOf, where, label, NET, detect, href, forProperty, files, mobile, canShareFiles, shareAll, saveAll, zipAll, copy };
 })();
