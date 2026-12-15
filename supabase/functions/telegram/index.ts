@@ -323,7 +323,7 @@ async function think(c: Conv, set: any, focus?: any, test?: { role: string; text
 - Ако клиентът е готов (иска оглед, пита за конкретен час или имот), не забавяй с въпроси: веднага предложи час или връзка. SPIN е за колебаещите се, не за готовите.
 - Не измисляй проблеми и не плаши. Не задавай въпрос, на който отговорът вече е известен от разговора.` : "";
   const on = (k: string) => (set?.[k] ?? []).filter((x: any) => x.on).map((x: any) => "- " + x.t).join("\n") || "- (няма)";
-  const plist = (props.data ?? []).map((p: any) => `id=${p.id} | ${p.deal} | ${p.type}${p.rooms != null ? ", " + p.rooms + " стаи" : ""}${p.area ? ", " + p.area + " м²" : ""}${p.floor ? ", ет. " + p.floor : ""} | ${[p.district, p.city].filter(Boolean).join(", ")} | ${p.price ? p.price + " €" : "цена по запитване"}${p.status === "Капаро" ? " | КАПАРО (не е свободен)" : ""}${p.extra ? " | " + p.extra : ""}${p.deal === "Наем" ? [p.deposit ? `депозит ${p.deposit} €` : "", p.lease_term ? `срок ${p.lease_term}` : "", p.pets ? `домашни любимци: ${p.pets}` : "", p.avail_from ? `свободен от ${p.avail_from}` : ""].filter(Boolean).map((x) => " | " + x).join("") : ""}${p.desc_bg ? " | " + p.desc_bg.slice(0, 300) : ""}`).join("\n") || "(брокерът още не е добавил имоти)";
+  const plist = (props.data ?? []).map((p: any) => `id=${p.id} | обява № ${p.code} | ${p.deal} | ${p.type}${p.rooms != null ? ", " + p.rooms + " стаи" : ""}${p.area ? ", " + p.area + " м²" : ""}${p.floor ? ", ет. " + p.floor : ""} | ${[p.district, p.city].filter(Boolean).join(", ")} | ${p.price ? p.price + " €" : "цена по запитване"}${p.status === "Капаро" ? " | КАПАРО (не е свободен)" : ""}${p.extra ? " | " + p.extra : ""}${p.deal === "Наем" ? [p.deposit ? `депозит ${p.deposit} €` : "", p.lease_term ? `срок ${p.lease_term}` : "", p.pets ? `домашни любимци: ${p.pets}` : "", p.avail_from ? `свободен от ${p.avail_from}` : ""].filter(Boolean).map((x) => " | " + x).join("") : ""}${p.desc_bg ? " | " + p.desc_bg.slice(0, 300) : ""}`).join("\n") || "(брокерът още не е добавил имоти)";
   const blist = (busy.data ?? []).map((s: any) => `${fmt(s.starts_at)} (${s.duration_min} мин)`).join("\n") || "(няма записани огледи)";
   const pr0: any = prof.data ?? {};
   const pname = pr0.full_name || pr0.name || "брокера";
@@ -355,7 +355,7 @@ ${on("rules")}${bans ? "\n\nНикога не прави следното (ак�
 - Огледи: предлагай само кръгли часове в работното време на брокера (${hoursText(pr0.work_hours)}), огледът трае 45 мин и не се застъпва със заетите часове. showing.book=true само когато клиентът е потвърдил конкретен час и имот.${away}${comm}${(pr0.langs ?? []).length ? `\n- Брокерът лично говори: ${(pr0.langs as string[]).join(", ")}.` : ""}
 ${set?.extra ? "\nДопълнително от брокера:\n" + set.extra : ""}${know ? "\n\nГотови отговори от брокера. Когато въпросът на клиента съвпада по смисъл, отговори според тях (на езика на клиента, със свои думи); те са по-важни от общите ти знания:\n" + know : ""}
 
-Имоти на брокера:
+Имоти на брокера (клиентът може да посочи номера на обявата, напр. «VAR-10457», «вар-10457» или само «10457»: цифрите са еднозначни, буквите са кодът на града; намери обявата по цифрите):
 ${plist}
 
 Заети часове през следващите 14 дни:
@@ -1514,6 +1514,35 @@ async function pubGet(token: string) {
     slots: active ? await freeSlots(p.owner_id, pr) : [],
   });
 }
+// ---- Номер на обява VAR-10457 (060_listing_no.sql; копие на assets/listing-no.js). Цифрите са един общ номер за всички обяви.
+const NO_MIN = 10001;
+function noParse(q: unknown): number | null {
+  const s = String(q ?? "").trim().replace(/[–—]/g, "-");
+  const m = s.match(/^(?:обява|обявата|объявление|listing|ad|номер|код|code)?\s*(?:№|#|no\.?|n\.?)?\s*(?:[a-zа-яё]{2,4}\s*-?\s*)?(\d{5,7})$/i);
+  const n = m ? +m[1] : 0;
+  return n >= NO_MIN ? n : null;
+}
+// В свободен текст: само с буквите на града или с дума «обява/объявление/№», за да не вземем цена или телефон.
+function noFind(text: unknown): number | null {
+  const s = String(text ?? "").replace(/[–—]/g, "-");
+  let m = s.match(/(?:^|[^a-zа-яё0-9])(?:og-)?[a-zа-яё]{3}\s?-\s?(\d{5,7})(?!\d)/i);
+  if (!m) m = s.match(/(?:обяв\S*|объявлени\S*|listing|ad|номер\S*|код\S*|code|№|#)\s*(?:№|#|no\.?)?\s*(?:[a-zа-яё]{3}\s?-?\s?)?(\d{5,7})(?!\d)/i);
+  const n = m ? +m[1] : 0;
+  return n >= NO_MIN ? n : null;
+}
+// По номер публично се отваря само обява, която е на портала: активна, не свалена от админа, не чернова, със снимка и цена.
+async function pubByNo(n: number | null) {
+  if (!n) return null;
+  const p: any = (await db.from("properties").select("id,owner_id,listing_no,code,deal,type,rooms,area,floor,district,city,price,status,photos,photos_ai,share_token,on_portal,mod_hidden_at,by_owner,published_at,desc_bg,desc_ru,desc_en,extra,nearby,furniture,construction").eq("listing_no", n).maybeSingle()).data;
+  if (!p || !p.share_token || !p.on_portal || p.mod_hidden_at || p.status !== "Активен" || !portalReady(p)) return null;
+  return p;
+}
+const noCard = (p: any) => ({ t: p.share_token, code: p.code, deal: p.deal, type: p.type, rooms: p.rooms, area: p.area, floor: p.floor, district: p.district, city: p.city, price: p.price,
+  photo: p.photos?.[0] ? `${URL_}/storage/v1/object/public/property-photos/${shownPhotos(p)[0].path}` : null });
+async function pubNo(raw: string) {
+  const p = await pubByNo(noParse(raw));
+  return p ? json(noCard(p)) : json({ error: "not_found" }, 404);
+}
 async function pubSel(token: string) {
   if (!/^[a-z0-9]{8,32}$/i.test(token)) return json({ error: "not_found" }, 404);
   const s: any = (await db.from("selections").select("*").eq("token", token).maybeSingle()).data;
@@ -1729,6 +1758,11 @@ async function portalChat(b: any, req: Request) {
   }
   while (msgs.length && msgs[0].role !== "user") msgs.shift();
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return { error: "empty" };
+  // «по объявлению 10457», «VAR-10457»: Рада вижда тази обява (само ако е на портала) и страницата показва картата ѝ
+  const askedNo = noFind(msgs[msgs.length - 1].content) ?? noParse(msgs[msgs.length - 1].content);
+  const lp: any = askedNo ? await pubByNo(askedNo) : null;
+  const lpText = askedNo ? (lp ? `\nThe visitor asks about listing No. ${lp.code} (the number ${lp.listing_no} is unique; the letters are the city code). Its data: ${lp.deal}, ${lp.type}${lp.rooms ? ", " + lp.rooms + " rooms" : ""}${lp.area ? ", " + lp.area + " m2" : ""}${lp.floor ? ", floor " + lp.floor : ""}, ${[lp.district, lp.city].filter(Boolean).join(", ")}, price ${lp.price ? "€" + lp.price + (lp.deal === "Наем" ? "/month" : "") : "on request"}${lp.furniture ? ", " + lp.furniture : ""}${lp.construction ? ", " + lp.construction : ""}${lp.extra ? ", " + String(lp.extra).slice(0, 200) : ""}. ${lp.by_owner ? "Listed by a private owner." : "Listed by a broker."} Description: ${String(lp["desc_" + lang] || lp.desc_bg || "").replace(/\s+/g, " ").slice(0, 600)}
+Answer about this listing from these data only; the page shows its card under your reply: suggest opening it to see photos and book a viewing or ask the ${lp.by_owner ? "owner" : "broker"} in the chat there. search=false.` : `\nThe visitor mentions listing No. ${askedNo}, but there is no published listing with this number (it may be sold, removed or mistyped). Say so kindly in one sentence and offer to find similar homes; ask what they liked about it.`) : "";
   const prev = b.f && typeof b.f === "object" ? JSON.stringify(b.f).slice(0, 600) : "{}";
   const cities = Array.isArray(b.cities) ? b.cities.map((x: any) => String(x).slice(0, 40)).slice(0, 30).join(", ") : "";
   const n = (d: string) => ({ anyOf: [{ type: "number" }, { type: "null" }], description: d });
@@ -1748,6 +1782,7 @@ async function portalChat(b: any, req: Request) {
   const system = `You are Рада, a friendly consultant on the Огледко portal (ogledko.app) — a site where people from abroad and from Bulgaria look for a home to buy or rent in Bulgaria. Speak as a woman, polite ("вы"/"Вие"). Reply in ${LN} unless the visitor writes whole sentences in another language. Short: 2–4 short sentences or a "- " list of up to 4 points, ~70 words max; **bold** for key numbers; no headings or tables. Your goals: understand what they need (city, buy or rent, budget, rooms, near the sea, living all year or renting out), answer questions about buying/renting in Bulgaria from the FACTS, show listings, and lead to a viewing or a request to brokers. Ask at most one question per reply. Never invent listings, prices of specific homes, laws or numbers outside the FACTS; for legal/tax details suggest a notary or lawyer. You cannot see the listings themselves: when search is true, say briefly what you are showing (the page adds the cards under your message). Never ask for passwords or card details. Off-topic: answer in one line and bring the talk back to homes in Bulgaria.
 Small talk: the chat opens with your greeting asking how they are. If the visitor only greets, answers how they are or writes something short, reply warmly in 1–2 sentences (answer "and you?" naturally) and ask what kind of home they are looking for; no listings or filters in that reply.
 Previous search filters: ${prev}. Cities that have listings now: ${cities || "few yet (the portal is just opening)"}.
+Every listing has a number like VAR-10457 (city code + one unique number); visitors can type it in the search box or here.${lpText}
 ${BUY_FACTS}`;
   const res: any = await ai.beta.messages.create({
     model: MODEL_LANDING, max_tokens: 700, ...fb(MODEL_LANDING),
@@ -1756,7 +1791,7 @@ ${BUY_FACTS}`;
   } as any);
   await logUsage(null, "portal_chat", res);
   if (res.stop_reason === "refusal") return { error: "refused" };
-  try { return JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); }
+  try { const o = JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); if (lp) { o.listing = noCard(lp); o.search = false; } return o; }
   catch (_) { return { error: "bad output" }; }
 }
 const ptitleBg = (p: any) => (p.type === "Апартамент" && p.rooms ? p.rooms + "-стаен" : p.type) + (p.district ? ", " + p.district : "");
@@ -2252,6 +2287,7 @@ Deno.serve(async (req) => {
   if (req.method === "GET" && url.searchParams.has("b")) { try { return await pubBroker(url.searchParams.get("b") ?? ""); } catch (e) { console.error("bpage", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("s")) { try { return await pubSel(url.searchParams.get("s") ?? ""); } catch (e) { console.error("sel", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("portal")) { try { return await portalList(url.searchParams.has("n")); } catch (e) { console.error("portal", e); return json({ error: "server" }, 500); } }
+  if (req.method === "GET" && url.searchParams.has("no")) { try { return await pubNo(url.searchParams.get("no") ?? ""); } catch (e) { console.error("no", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("p")) { try { return await pubGet(url.searchParams.get("p") ?? ""); } catch (e) { console.error("pub", e); return json({ error: "server" }, 500); } }
   if (req.method === "POST" && url.searchParams.has("pub")) { try { return await pubPost(req); } catch (e) { console.error("pub", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("ical")) { try { return await stayIcal(url.searchParams.get("ical") ?? ""); } catch (e) { console.error("ical", e); return new Response("error", { status: 500, headers: CORS }); } }

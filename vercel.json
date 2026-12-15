@@ -790,6 +790,30 @@
       "destination": "https://grjsklkpunjvkdkelkpl.supabase.co/functions/v1/telegram?ical=:t"
     },
     {
+      "source": "/n/:no",
+      "destination": "/api/p?no=:no"
+    },
+    {
+      "source": "/n/:no/",
+      "destination": "/api/p?no=:no"
+    },
+    {
+      "source": "/:lp(ru|en)/n/:no",
+      "destination": "/api/p?no=:no&lp=:lp"
+    },
+    {
+      "source": "/:lp(ru|en)/n/:no/",
+      "destination": "/api/p?no=:no&lp=:lp"
+    },
+    {
+      "source": "/:no([A-Za-z]{2,3}-[0-9]{5,7})",
+      "destination": "/api/p?no=:no"
+    },
+    {
+      "source": "/:no([A-Za-z]{2,3}-[0-9]{5,7})/",
+      "destination": "/api/p?no=:no"
+    },
+    {
       "source": "/imot/:city/:k",
       "destination": "/api/p?k=:k&city=:city"
     },

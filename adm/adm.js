@@ -87,17 +87,18 @@ function propsView() {
   const alo = VIEW === 'alo';
   const seg = (k, v, t, n) => `<button class="${(k === 'a' ? PA : PF) === v ? 'a' : ''}" data-${k === 'a' ? 'pa' : 'pf'}="${v}">${t}${n != null ? ` <span class="mute">${n}</span>` : ''}</button>`;
   const q = PQ.toLowerCase();
-  const base = PR.filter((p) => alo ? isOwn(p) && p.alo_consent_at : (!PA || (PA === 'own' ? isOwn(p) : !isOwn(p))) && (!q || [p.owner, p.agency, p.city, p.district, p.type].some((x) => String(x || '').toLowerCase().includes(q))));
-  const L = alo ? base : base.filter((p) => !PF || pstat(p) === PF);
-  const nb = PR.filter((p) => !isOwn(p)).length, no = PR.length - nb;
+  const no = window.OGNO ? OGNO.parse(PQ) : null; // номер на обява: VAR-10457, «10457», «вар-10457», стар код
+  const base = no ? PR.filter((p) => +p.listing_no === no) : PR.filter((p) => alo ? isOwn(p) && p.alo_consent_at : (!PA || (PA === 'own' ? isOwn(p) : !isOwn(p))) && (!q || [p.code, ...(p.old_codes || []), p.owner, p.agency, p.city, p.district, p.type].some((x) => String(x || '').toLowerCase().includes(q))));
+  const L = alo || no ? base : base.filter((p) => !PF || pstat(p) === PF);
+  const nb = PR.filter((p) => !isOwn(p)).length, nown = PR.length - nb;
   $('#main').innerHTML = `<h1>${alo ? 'Согласия alo.bg' : 'Объявления'}</h1>
   <div class="mute">${alo ? 'Собственники, которые разрешили разместить объявление на alo.bg от учётной записи Огледко, и отметка «объявления нет на alo.bg».' : 'Все объекты брокеров (Pro) и собственников (Owner). «Снять» убирает объявление с портала, а у собственника ещё и из ленты брокеров; автор видит причину и сам вернуть не может. «Вернуть» публикует снова.'}</div>
-  ${alo ? '' : `<div class="bar"><div class="seg">${seg('a', '', 'Все', PR.length)}${seg('a', 'pro', 'Брокеры', nb)}${seg('a', 'own', 'Собственники', no)}</div>
+  ${alo ? '' : `<div class="bar"><div class="seg">${seg('a', '', 'Все', PR.length)}${seg('a', 'pro', 'Брокеры', nb)}${seg('a', 'own', 'Собственники', nown)}</div>
    <div class="seg">${seg('f', '', 'Любой статус')}${seg('f', 'live', 'Активные')}${seg('f', 'draft', 'Черновики и архив')}${seg('f', 'hidden', 'Сняты')}</div>
-   <input id="pq" placeholder="Автор, агентство, город, район" value="${esc(PQ)}" style="flex:1;min-width:180px"></div>`}
+   <input id="pq" placeholder="Номер (VAR-10457), автор, агентство, город, район" value="${esc(PQ)}" style="flex:1;min-width:180px"></div>`}
   <table><thead><tr><th></th><th>Объект</th><th>Автор</th><th>${alo ? 'Согласие' : 'Статус'}</th><th>Просмотры</th><th></th></tr></thead><tbody>
   ${L.map((p) => `<tr><td style="width:64px">${p.photo ? `<img src="${PURL(p.photo)}" style="width:54px;height:40px;object-fit:cover;border-radius:8px">` : ''}</td>
-   <td class="nm"><b>${esc(ptitle(p))}</b><a>${esc(p.deal || '')} · ${esc(p.city || '')}</a></td>
+   <td class="nm"><b>${esc(ptitle(p))}</b><a>${p.code ? `<span class="pill" style="letter-spacing:.04em">${esc(p.code)}</span> ` : ''}${esc(p.deal || '')} · ${esc(p.city || '')}${(p.old_codes || []).length ? ' · раньше ' + esc(p.old_codes.join(', ')) : ''}</a></td>
    <td class="nm">${isOwn(p) ? `<a href="#" data-co="${p.owner_id}" style="color:inherit;font-weight:700">${esc(p.owner || '—')}</a><a>Собственник</a>` : `<b>${esc(p.owner || '—')}</b><a>Брокер${p.agency ? ' · ' + esc(p.agency) : ''}</a>`}</td>
    <td>${alo ? `${dt(p.alo_consent_at)} ${p.alo_nodup ? '<span class="pill ok">нет на alo.bg</span>' : '<span class="pill r">может быть дубль</span>'}` : pstate(p)}
     ${PASK === p.id ? `<div style="display:flex;gap:6px;margin-top:6px"><input id="pask" placeholder="Причина, её увидит автор" maxlength="500" style="flex:1;min-width:160px"><button class="b sm p" data-phide="${p.id}">Снять</button><button class="b sm" data-pask="">Отмена</button></div>` : ''}</td><td>${p.views}</td>
@@ -242,7 +243,7 @@ function demoApi() {
   const F = {
     admin_stats: () => ({ brokers: 14, owners: ow.length, developers: 2, blocked: ow.filter((o) => o.blocked_at).length, trash: ow.filter((o) => o.delete_at).length, new_7d: 6, props: 63, owner_props: pr.length, owner_live: pr.filter((p) => p.published_at && !p.mod_hidden_at).length, hidden: pr.filter((p) => p.mod_hidden_at).length, alo_consent: pr.filter((p) => p.alo_consent_at).length, oplus: ow.filter(plus).length, owner_early_left: 91, groups: 48, dev_projects: 3, ai_month: 4.12, ai_month_owner: 0.61 }),
     admin_owners: () => enrich(),
-    admin_props: () => [...pr.map((p) => ({ ...p, by_owner: true, owner: O(p.owner_id).full_name, kind: 'owner' })), ...bpr],
+    admin_props: () => [...pr.map((p) => ({ ...p, by_owner: true, owner: O(p.owner_id).full_name, kind: 'owner' })), ...bpr].map((p, i) => ({ ...p, listing_no: 10457 + i, code: (window.OGNO && OGNO.cityCode(p.city) || 'BG') + '-' + (10457 + i), old_codes: i === 3 ? ['BUR-' + (10457 + i)] : [] })),
     admin_owner: ({ uid }) => { const e = enrich().find((o) => o.id === uid); return { profile: O(uid), rada_on: e.rada_on, props: pr.filter((p) => p.owner_id === uid), log: log.filter((l) => l.target === uid) } },
     admin_log_list: () => log.map((l) => ({ ...l, target_name: O(l.target)?.full_name })),
     admin_set_plan: ({ uid, new_plan, until }) => { const o = O(uid); note(uid, 'plan', { from: o.plan, to: new_plan, until }); o.plan = new_plan; o.paid_until = until },

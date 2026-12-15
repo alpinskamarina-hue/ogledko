@@ -88,6 +88,7 @@ h2{font:700 24px var(--font-display);margin:34px 0 14px}
 .it:hover,.it.hot{outline:2px solid var(--brand)}
 .it .im{background:#cfc6b6 center/cover;min-height:150px;position:relative}
 .it .im .m{position:absolute;left:8px;top:8px;background:rgba(20,17,13,.65);color:#fff;font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px}
+.it .im .no{position:absolute;left:8px;bottom:8px;background:rgba(255,255,255,.92);color:#14110d;font-size:11px;font-weight:800;letter-spacing:.05em;border-radius:6px;padding:2px 7px}
 .it .tx{padding:12px 14px 12px 0}
 .pr{font:700 20px var(--font-display)}.pr small{font:600 12.5px var(--font-text);color:var(--mute);margin-left:6px}
 .tt{font-weight:700;margin:2px 0}.loc{font-size:13.5px;color:var(--mute)}
@@ -336,6 +337,7 @@ h2{font:700 24px var(--font-display);margin:34px 0 14px}
 <div id="app"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="/assets/slug.js?v=1"></script>
+<script src="/assets/listing-no.js?v=1"></script>
 <script src="/assets/og-flags.js?v=2"></script>
 <script src="/assets/portal-faq.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
@@ -600,7 +602,7 @@ function alsoLine(p){const a=p.also||[];if(!a.length)return '';const n=a.length,
 function card(p,s){const tot=total(p),b=p.b||{};
  const fx=[p.area?p.area+' '+t('m2'):'',p.floor?p.floor+' '+t('fl'):'',p.sea!=null?t('sea')(p.sea):'',p.furn==='Обзаведен'?t('furn'):''].filter(Boolean);
  const ini=(b.name||'?').split(/\s+/).map(x=>x[0]).slice(0,2).join('');
- return `<a class="it ${hot===p.t?'hot':''}" data-t="${esc(p.t)}" href="${esc(OG_SLUG.prop(p,lg==='bg'?'':lg))}?${lg==='bg'?'l=bg&':''}src=portal"><div class="im" style="${p.photo?`background-image:url('${esc(p.photo)}')`:''}">${p.nph?`<span class="m">${esc(t('photos')(p.nph))}</span>`:''}<span class="hrt ${isFav(p.t)?'on':''}" role="button" tabindex="0" data-fav="${esc(p.t)}" aria-label="${esc(t('favAdd'))}">${HEART}</span></div><div class="tx">
+ return `<a class="it ${hot===p.t?'hot':''}" data-t="${esc(p.t)}" href="${esc(OG_SLUG.prop(p,lg==='bg'?'':lg))}?${lg==='bg'?'l=bg&':''}src=portal"><div class="im" style="${p.photo?`background-image:url('${esc(p.photo)}')`:''}">${p.nph?`<span class="m">${esc(t('photos')(p.nph))}</span>`:''}${p.code?`<span class="no">${esc(p.code)}</span>`:''}<span class="hrt ${isFav(p.t)?'on':''}" role="button" tabindex="0" data-fav="${esc(p.t)}" aria-label="${esc(t('favAdd'))}">${HEART}</span></div><div class="tx">
  <div class="pr">${esc(priceTxt(p))}${tot?`<small>${esc(t('withc').replace('{x}',eur(tot)))}</small>`:''}</div><div class="tt">${esc(ttl(p))}</div><div class="loc">${esc([cityName(p.city),p.district].filter(Boolean).join(' · '))}</div>${whyLine(p)}${badges(p)}
  ${fx.length?`<div class="fx">${fx.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
  <div class="ft"><span class="bk"><i style="${b.photo?`background-image:url('${esc(b.photo)}')`:''}">${b.photo?'':esc(ini)}</i><span>${esc(b.owner?b.name+' · '+({bg:'от собственика',ru:'от собственника',en:'direct from owner'}[lg]||'от собственика'):[b.name,b.agency].filter(Boolean).join(' · '))}</span></span>${Object.keys(S.f).length&&s?`<span class="match">${esc(t('fit')(s))}</span>`:''}</div>${alsoLine(p)}<span class="bkb" role="button" tabindex="0" data-bk="${esc(p.t)}">${esc(t('bBook'))}</span></div></a>`}
@@ -641,7 +643,9 @@ function render(){document.documentElement.lang=lg;if(S.view==='list')document.t
  document.getElementById('app').innerHTML=S.view==='list'?list():S.view==='fav'?favPage():home();
  if(S.view==='list'){drawMap();tr('list')}else if(S.view==='home')tr('home');if(S.view==='fav')hintOff();hintArm();if(S.view==='list'&&document.getElementById('reqf'))tr('req_form');save()}
 
-async function ask(q){q=q.trim();if(!q||S.busy)return;S.busy=true;S.q=q;tr('search');render();
+// Номер на обява (VAR-10457, «10457», «вар-10457») → направо обявата; ако не е публикувана, страницата казва това.
+function goNo(q){const n=window.OGNO&&OGNO.parse(q);if(!n)return false;tr('search');location.href=(lg==='bg'?'':'/'+lg)+'/n/'+n+'/?'+(lg==='bg'?'l=bg&':'')+'src=portal';return true}
+async function ask(q){q=q.trim();if(!q||S.busy)return;if(goNo(q))return;S.busy=true;S.q=q;tr('search');render();
  const cs=cities().map(x=>x[0]);
  try{const r=await fetch(FN+'?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({act:'portal_ask',q,lang:lg,v:vis,f:S.view==='list'?{deal:S.deal,...S.f}:{},cities:cs})});const j=await r.json();
   if(j&&!j.error){if(j.deal)S.deal=j.deal;const f={};for(const k of ['city','district','type','rooms_min','rooms_max','price_min','price_max','area_min','sea_max','furnished'])if(j[k]!=null&&j[k]!==''&&j[k]!==false)f[k]=j[k];if((j.features||[]).length)f.features=j.features;S.f=f;S.ai={summary:j.summary,question:j.question,opts:j.opts||[]};chPush({role:'user',text:q},{role:'assistant',text:[j.summary,j.question].filter(Boolean).join(' '),f:{deal:S.deal,...f}})}
@@ -658,7 +662,7 @@ function localParse(q){const s=q.toLowerCase(),f={};
  for(const k in al)if(s.includes(k)){f.city=al[k];break}
  return f}
 
-document.addEventListener('submit',e=>{if(e.target.id==='askf'){e.preventDefault();const v=document.getElementById('q').value;if(S.view==='home'&&S.mode==='ask'){if(v.trim()){chOpen();chSend(v)}}else ask(v)}if(e.target.id==='reqf'){e.preventDefault();sendReq()}if(e.target.id==='gdf'){e.preventDefault();guideSend()}});
+document.addEventListener('submit',e=>{if(e.target.id==='askf'){e.preventDefault();const v=document.getElementById('q').value;if(goNo(v))return;if(S.view==='home'&&S.mode==='ask'){if(v.trim()){chOpen();chSend(v)}}else ask(v)}if(e.target.id==='reqf'){e.preventDefault();sendReq()}if(e.target.id==='gdf'){e.preventDefault();guideSend()}});
 document.addEventListener('input',e=>{const id=e.target.id;
  if(id==='cprice'){CALC.p=+e.target.value.replace(/\D/g,'')||0;const r=document.getElementById('crange');if(r)r.value=Math.min(400000,Math.max(30000,CALC.p));calcUpd()}
  if(id==='crange'){CALC.p=+e.target.value;const i=document.getElementById('cprice');if(i)i.value=CALC.p.toLocaleString(LOC[lg]).replace(/ | /g,' ');calcUpd()}
@@ -737,7 +741,8 @@ function chForm(){if(RQ.done)return `<div class="rqd">${esc(t('rqOk'))}</div>`;
  <input id="rcc" ${RQ.ch==='email'?'type="email" autocomplete="email"':'inputmode="tel" autocomplete="tel"'} placeholder="${esc(t('rqPh')[RQ.ch])}" value="${esc(RQ.contact)}">
  ${RQ.err?`<div class="err">${esc(RQ.err)}</div>`:''}<button class="go" ${RQ.busy?'disabled':''}>${esc(RQ.busy?t('think'):t('rqGo'))}</button><div class="small">${esc(t('rqNote'))} <a href="/poveritelnost/${lg==='bg'?'?lang=bg':lg+'/'}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">${esc(t('lgP'))}</a></div></form>`}
 function chMsg(m,i){if(m.role==='user')return `<div class="me">${esc(m.text)}</div>`;
- let x='';const cost=/налог|нотари|данък|tax|notary/i.test(m.text||'');
+ let x='';const pl=p=>`<a href="${esc(OG_SLUG.prop(p,lg==='bg'?'':lg))}?${lg==='bg'?'l=bg&':''}src=portal" data-t="${esc(p.t)}"><i style="${p.photo?`background-image:url('${esc(p.photo)}')`:''}"></i><b>${esc(priceTxt(p))}</b><br>${esc(ttl(p))}${p.code?`<br><small>${esc(p.code)}</small>`:''}</a>`;
+ if(m.l)x+=`<div class="rmini">${pl(m.l)}</div>`;const cost=/налог|нотари|данък|tax|notary/i.test(m.text||'');
  if(m.f){const r=chMatches(m.f);
   if(r.length)x+=`<div class="rmini">${r.slice(0,4).map(({p})=>`<a href="${esc(OG_SLUG.prop(p,lg==='bg'?'':lg))}?${lg==='bg'?'l=bg&':''}src=portal" data-t="${esc(p.t)}"><i style="${p.photo?`background-image:url('${esc(p.photo)}')`:''}"></i><b>${esc(priceTxt(p))}</b><br>${esc(ttl(p))}</a>`).join('')}</div>`;
   x+=`<div class="racts">${r.length?`<button data-cshow="${i}">${esc(t('cShow')(r.length))}</button>`:''}${r.length<3&&CH.fi!==i?`<button class="${r.length?'o':''}" data-creq="${i}">${esc(t('cReq'))}</button>`:''}</div>`}
@@ -774,7 +779,7 @@ function chRender(){let fab=document.getElementById('rfab'),pan=document.getElem
 async function chSend(q){q=String(q||'').trim();if(!q||CH.busy)return;CH.busy=true;tr('chat');CH.open=true;const inp=document.getElementById('rin');if(inp)inp.value='';chPush({role:'user',text:q});
  try{const r=await fetch(FN+'?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({act:'portal_chat',msgs:CH.msgs.slice(-12).map(m=>({role:m.role,text:m.text})),lang:lg,v:vis,f:{deal:S.deal,...S.f},cities:cities().map(x=>x[0])})});const j=await r.json();
   if(j&&!j.error){let f=null;if(j.search&&j.filters){f={};for(const k in j.filters)if(j.filters[k]!=null&&j.filters[k]!==''&&j.filters[k]!==false)f[k]=j.filters[k]}
-   CH.busy=false;if(j.offer_request)CH.fi=CH.msgs.length;chPush({role:'assistant',text:j.text||'',f,opts:j.opts||[],req:!!j.offer_request})}
+   CH.busy=false;if(j.offer_request)CH.fi=CH.msgs.length;chPush({role:'assistant',text:j.text||'',f,opts:j.opts||[],req:!!j.offer_request,...(j.listing&&j.listing.t?{l:j.listing}:{})})}
   else{CH.busy=false;chPush({role:'assistant',text:t('cErr')})}}
  catch(_){CH.busy=false;chPush({role:'assistant',text:t('cErr')})}}
 function chApply(i){const m=CH.msgs[+i];if(!m)return null;const f={...(m.f||{})};if(f.deal){S.deal=f.deal;delete f.deal}S.f=f;S.ai={summary:m.text.split('\n')[0].slice(0,200),question:'',opts:[]};S.view='list';
