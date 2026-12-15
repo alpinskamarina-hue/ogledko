@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Pro">
 <script src="/assets/demo.js?v=7"></script>
 <script src="/assets/og-theme.js?v=2"></script>
-<script src="/assets/i18n.js?v=69"></script>
+<script src="/assets/i18n.js?v=70"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
 <script src="/assets/slug.js?v=1"></script>
@@ -70,6 +70,10 @@ h3::before{content:"";width:20px;height:6px;flex:none;background:var(--brand);op
 .ptabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;border-radius:9px;background:none;color:var(--mute);font-weight:700;font-size:15px}
 .ptabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .pbadge{font-size:12px;font-weight:700;background:var(--brand);color:#fff;border-radius:999px;padding:1px 8px}.pbadge.z{background:var(--mute)}
+.gbar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0 4px;display:flex}.gbar i{display:block;height:100%}.gbar .g{background:var(--ok)}.gbar .y{background:var(--warn)}
+.gbl{font-size:12px;font-weight:700}.gbl.r{color:var(--brand)}.gbl.y{color:var(--warn)}.gbl.g{color:var(--ok)}
+.gkpi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.gkpi div{background:var(--bg);border-radius:12px;padding:8px;text-align:center}.gkpi b{display:block;font-size:20px}.gkpi span{font-size:11px;color:var(--mute)}
+.qli{display:flex;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.qli:first-child{border-top:0}.qli b{margin-left:auto}.qli i{width:10px;height:10px;border-radius:50%;flex:none}
 .pstrip{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
 .pst{display:flex;gap:8px;align-items:flex-start;padding:8px;border-radius:10px;background:var(--bg)}.pst i{flex:none;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;background:var(--line);color:var(--mute);font-style:normal;font-weight:700}
 .pst.ok i{background:var(--ok,#1a7f4b);color:#fff}.pst.ok i svg{width:14px;height:14px}.pst span{display:grid;min-width:0}.pst small{color:var(--mute);font-size:12px}
@@ -570,16 +574,16 @@ function tplDesc(p,lg){const fl=p.floor?p.floor:'',ex=(p.extra||'').trim(),city=
  if(lg==='ru')return `${RU[p.type]||p.type}${p.area?' '+p.area+' м²':''} в районе ${d}, ${city}. ${fl?'Этаж '+fl+'. ':''}${ex?'Особенности: '+ex+'. ':''}${p.deal==='Наем'?'Сдаётся на длительный срок.':'Документы готовы к сделке.'} Звоните или пишите, покажу в удобное для вас время.`;
  return `${EN[p.type]||p.type}${p.area?' of '+p.area+' m²':''} in ${d}, ${city}. ${fl?'Floor '+fl+'. ':''}${ex?'Features: '+ex+'. ':''}${p.deal==='Наем'?'Available for long-term rent.':'Documents are ready for the deal.'} Call or message me and I will show you the property at a time that suits you.`}
 async function loadProperties(){const {data,error}=await sb.from('properties').select('*').order('updated_at',{ascending:false});P.list=error?[]:data;if(error)toast('Грешка: '+error.message)}
-function pCard(p){const cov=p.photos[0];return `<div class="card pcard" data-pr="${p.id}"><div class="cover" ${cov?`style="background-image:url('${esc(purl(cov))}')"`:''}><span class="chip ${PST[p.status]}">${p.status}</span></div><div class="pb"><div class="row"><span class="t">${esc(ptitle(p))}</span></div>${whoTag(p)}<div class="price">${esc(pprice(p))}</div><div class="s">${p.code?`<span class="ogno" data-noi18n>${esc(p.code)}</span> `:''}${esc(p.deal)}${p.area?' · '+p.area+' м²':''}${p.contract==='Ексклузивен'?' · Ексклузив':''}</div>${cDays(p)}</div></div>`}
+function pCard(p){const cov=p.photos[0];return `<div class="card pcard" data-pr="${p.id}"><div class="cover" ${cov?`style="background-image:url('${esc(purl(cov))}')"`:''}><span class="chip ${PST[p.status]}">${p.status}</span></div><div class="pb"><div class="row"><span class="t">${esc(ptitle(p))}</span></div>${whoTag(p)}<div class="price">${esc(pprice(p))}</div><div class="s">${p.code?`<span class="ogno" data-noi18n>${esc(p.code)}</span> `:''}${esc(p.deal)}${p.area?' · '+p.area+' м²':''}${p.contract==='Ексклузивен'?' · Ексклузив':''}</div>${cDays(p)}${grpBar(p)}</div></div>`}
 // Търсене в имотите: номер на обява (VAR-10457, «10457», «вар-10457», стар код) или текст (квартал, град, адрес, собственик).
 function pMatch(p,q){const no=OGNO.parse(q);if(no)return p.listing_no===no;q=q.toLowerCase();return [p.code,...(p.old_codes||[]),ptitle(p),p.district,p.city,p.address,p.own_name,p.type].join(' ').toLowerCase().includes(q)}
-function objHits(){const q=P.q.trim();const L=P.list.filter(p=>pIn(p));if(q){const no=OGNO.parse(q);return L.filter(p=>pMatch(p,q)&&(no||P.f==='Всички'||p.status===P.f))}return L.filter(p=>P.f==='Всички'?p.status!=='Архив':p.status===P.f)}
+function objHits(){const q=P.q.trim();const L=P.list.filter(p=>pIn(p));if(P.f==='promo'&&!q)return L.filter(p=>grpNeed(grpProg(p)));if(q){const no=OGNO.parse(q);return L.filter(p=>pMatch(p,q)&&(no||P.f==='Всички'||p.status===P.f))}return L.filter(p=>P.f==='Всички'?p.status!=='Архив':p.status===P.f)}
 function objHitsHtml(){const L=objHits();return L.length?`<div class="pgrid">${L.map(pCard).join('')}</div>`:P.q.trim()?`<div class="empty">${OGNO.parse(P.q)?'Обява с този номер не е сред вашите имоти.':'Нищо не намерихме. Опитайте номер на обява или квартал.'}</div>`:'<div class="empty">Няма имоти с този статус.</div>'}
 function objList(){
  if(!P.list.length)return `<div class="bar"><h1 style="margin:0">Имоти</h1><button class="sec" data-pown>${IC('cli',16)}Собственици</button><button class="pri" data-pnew>+ Нов имот</button></div><div class="card empty"><b>Още няма имоти</b>Добавете имот със снимки. От него ще направите PDF за клиента, а скоро и обяви в порталите.<div style="margin-top:16px"><button class="pri" data-pnew>+ Добави имот</button></div></div>`;
  return `<div class="bar"><h1 style="margin:0">Имоти</h1><button class="sec" data-pown>${IC('cli',16)}Собственици</button><button class="pri" data-pnew>+ Нов имот</button></div>${scopeBar()}
  <input class="search" id="pq" type="search" placeholder="Търсене по номер на обява (VAR-10457), квартал или адрес" value="${esc(P.q)}" style="width:100%;margin:0 0 10px">
- <div class="filt">${['Всички',...Object.keys(PST)].map(st=>`<button class="${P.f===st?'on':''}" data-pf="${st}">${st}${st==='Всички'?'':' '+P.list.filter(p=>p.status===st).length}</button>`).join('')}</div>
+ <div class="filt">${['Всички',...Object.keys(PST)].map(st=>`<button class="${P.f===st?'on':''}" data-pf="${st}">${st}${st==='Всички'?'':' '+P.list.filter(p=>p.status===st).length}</button>`).join('')}${(()=>{const n=GRPD.list?P.list.filter(p=>pIn(p)&&grpNeed(grpProg(p))).length:0;return n||P.f==='promo'?`<button class="${P.f==='promo'?'on':''}" data-pf="promo" style="${P.f==='promo'?'':'color:var(--brand);border-color:var(--brand)'}"><span>Да се рекламира</span> ${n}</button>`:''})()}</div>
  <div id="pl">${objHitsHtml()}</div>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-nocopy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.nocopy);toast('Номерът е копиран')}catch(_){prompt('Копирайте номера',b.dataset.nocopy)}});
 document.addEventListener('input',e=>{if(e.target.id!=='pq')return;P.q=e.target.value;$('pl').innerHTML=objHitsHtml()});
@@ -657,7 +661,11 @@ function objPromo(p){const s=promoState(p),mine=myP(p);
   ${pill(s.oD>0,'Други портали',`${s.oD} / ${PORTALS.length}`)}
  </div>`:'';
  const off=!s.on?`<div class="card s">Само активните имоти се рекламират. Сменете статуса в „Имот“.</div>`:'';
- const grpCard=mine&&s.on?`<div class="card" data-pgrp style="display:flex;gap:12px;align-items:center;cursor:pointer"><span class="chip" style="background:#1877f2;color:#fff">f</span><span class="chip" style="background:#2aabee;color:#fff;margin-left:-8px">✈</span><div style="flex:1;min-width:0"><b>Публикувай в групи</b><div class="s">Facebook и Telegram групи за града: готов текст и снимки${s.gN?` · <span>Публикувано</span>: ${s.gD} / ${s.gN}`:''}</div></div><button class="pri" type="button">Отвори</button></div>`:'';
+ const gx=mine&&s.on?grpProg(p):null;
+ const grpCard=mine&&s.on?`<div class="card"><div style="display:flex;gap:12px;align-items:center"><span class="chip" style="background:#1877f2;color:#fff">f</span><span class="chip" style="background:#2aabee;color:#fff;margin-left:-8px">✈</span><div style="flex:1;min-width:0"><b>Публикувай в групи</b><div class="s">Facebook и Telegram групи за града: готов текст и снимки</div></div></div>
+  ${gx?`<div class="gkpi"><div><b style="color:var(--ok)">${gx.done}</b><span>публикувано</span></div><div><b style="color:var(--warn)">${gx.pend}</b><span>чакат одобрение</span></div><div><b style="color:var(--brand)">${gx.todo}</b><span>остават</span></div></div>${grpBar(p).replace(/<div class="gbl[\s\S]*$/,'')}`:''}
+  <div class="acts" style="margin:10px 0 0">${gx&&gx.todo+gx.pend?`<button class="pri" data-qstart="${p.id}" style="grid-column:1/-1;flex:1 1 100%"><span>Продължи</span> · <span>остават</span> ${gx.todo+gx.pend}</button>`:''}<button class="sec" data-pgrp>Всички групи</button></div>
+  ${gx&&gx.due?`<div class="s" style="margin-top:6px"><span>Време е да вдигнете отново</span>: ${gx.due}</div>`:''}</div>`:'';
  return `${sum}${off}
  <h3>Изпратете на клиент</h3>
  ${p.share_token?`<div class="card live"><div class="lvh"><b>Жива връзка</b><span style="margin-left:auto" class="chip ${['Активен','Капаро'].includes(p.status)?'ok':''}">${['Активен','Капаро'].includes(p.status)?'Активна':'Спряна'}</span></div>
@@ -779,7 +787,8 @@ async function objRender(){const m=$('main');
  const p=P.open&&prop(P.open);
  if(p&&P.pdf){m.innerHTML=objPdf(p);pdfFit();fillQr($('pdfv'));return}
  if(p&&P.grp){await grpLoad();if(tab!=='obj'||!P.grp)return;m.innerHTML=objGroups(p);return}
- m.innerHTML=p?objCard(p):objList();if(p&&p.share_token)loadViews(p);if(p&&P.ptab!=='promo')loadPrices(p);
+ if(!p&&P.qm){await grpLoad();if(tab!=='obj'||!P.qm)return;m.innerHTML=objQueue();return}
+ m.innerHTML=p?objCard(p):objList();if(!p&&!GRPD.list)grpLoad().then(()=>{if(tab==='obj'&&!P.open&&!P.edit&&!P.qm)objRender()}).catch(()=>{});if(p&&p.share_token)loadViews(p);if(p&&P.ptab!=='promo')loadPrices(p);
  if(p&&!GRPD.list&&myP(p))grpLoad().then(()=>{if(tab==='obj'&&P.open===p.id&&!P.edit&&!P.grp&&!P.pdf)objRender()}).catch(()=>{})}
 async function loadViews(p){const el=$('pviews');if(!el)return;const lg=(window.OG_LOC||'bg').slice(0,2);
  const W={bg:{none:'Още никой не я е отварял.',op:'Отворена',x1:'път',xn:'пъти',p1:'човек',pn:'души',avg:'средно',min:'мин.',sec:'сек.',last:'последно',cl:'Клиенти'},
@@ -876,6 +885,58 @@ function grpRowActs(p,g,at,old){const k=p.id+'|'+g.id,x=GRPD.state[k],W='<div st
  return `${W}<button class="${at?'sec':'pri'}" data-gopen="${g.id}">${at?'Вдигни отново':'Копирай и отвори'}</button><button class="sec" data-gdone="${g.id}">Публикувах</button></div>`}
 async function grpMark(pid,gid,st){const k=pid+'|'+gid,at=new Date().toISOString();const {error}=await sb.from('social_posts').upsert({property_id:pid,group_id:gid,owner_id:user.id,posted_at:at,status:st});if(error){toast('Грешка: '+error.message);return false}
  if(st==='posted'){GRPD.posts[k]=at;delete GRPD.state[k]}else{GRPD.state[k]={st,at};if(GRPD.posts[k]&&st!=='opened')delete GRPD.posts[k]}return true}
+// Promotion progress across groups: bar on the list, summary in "Реклама", the one-by-one queue, the "Днес" card.
+function grpProg(p){if(!GRPD.list||!p||!myP(p)||!['Активен','Капаро'].includes(p.status))return null;const gs=OGG.forProperty(GRPD.list,p);if(!gs.length)return null;
+ const sp=OGG.split(gs,p.id,GRPD.posts,GRPD.state),due=sp.todo.filter(g=>GRPD.posts[p.id+'|'+g.id]).length;return {n:gs.length,done:sp.done.length,pend:sp.pend.length,todo:sp.todo.length,due,sp}}
+function grpNeed(x){return !!x&&(x.done<x.n/3||x.due>0)}
+function grpBar(p){const x=grpProg(p);if(!x)return '';const c=x.done>=x.n?'g':x.done<x.n/3?'r':'y',W=v=>Math.round(v/x.n*100);
+ return `<div class="gbar"><i class="g" style="width:${W(x.done)}%"></i><i class="y" style="width:${W(x.pend)}%"></i></div><div class="gbl ${c}">${x.done>=x.n?`✓ <span>Във всички групи</span> · ${x.n}/${x.n}`:x.done+x.pend===0?`<span>Още не е рекламиран</span> · 0/${x.n}`:`<span>Групи</span> ${x.done}/${x.n}${x.pend?` · ${x.pend} <span>чакат одобрение</span>`:''}`}</div>`}
+function grpScore(p,x){const age=(Date.now()-new Date(p.created_at||0))/864e5;return (x.done+x.pend===0?1000:0)+(1-x.done/x.n)*300+(age<14?200:0)+Math.min(200,(+p.price||0)/1000)+(x.pend?50:0)}
+function grpPlan(){return (P.list||[]).filter(p=>pIn(p)).map(p=>[p,grpProg(p)]).filter(([p,x])=>x&&(x.todo+x.pend)).sort((a,b)=>grpScore(b[0],b[1])-grpScore(a[0],a[1]))}
+function qNext(){const Q=P.qm;for(const pid of Q.pids){const p=prop(pid),x=grpProg(p);if(!x)continue;
+ for(const g of [...x.sp.pend,...x.sp.todo]){const k=pid+'|'+g.id;if(!Q.skip[k])return {p,g,x,k,pend:!GRPD.posts[k]&&!!GRPD.state[k]&&GRPD.state[k].st==='pending'}}}return null}
+function qStart(pids,o){P.qm=Object.assign({pids,skip:{},done:0,limit:0,from:tab==='home'?'home':P.open||null},o||{});P.open=null;P.grp=false;tab='obj';render();scrollTo(0,0)}
+function objQueue(){const Q=P.qm,it=qNext(),end=!it||(Q.limit&&Q.done>=Q.limit);
+ if(end)return `<h1 style="margin:6px 0 6px">${it?'Готово за днес':'Готово'}</h1><p class="s" style="margin:0 0 14px"><span>Публикации в тази сесия</span>: <b>${Q.done}</b>.${it?'':' <span>Няма повече групи за тези имоти.</span>'}</p>
+  <div class="acts">${it?`<button class="pri" data-qmore>Още 8</button>`:''}<button class="sec" data-qend>Край</button></div>`;
+ const {p,g,x,pend}=it,N=OGG.NET[g.network]||OGG.NET.other,lg=OGG.langs(g)[0]||'bg',n=grpUrls(p).length,mob=OGG.mobile();if(n)OGG.files(p.id,grpUrls(p)).catch(()=>{});
+ const pos=Math.min(x.n,x.done+x.pend+1);
+ return `<button class="back" data-qend>${IC('back')}Край</button>
+ <div class="s" style="font-weight:800;color:var(--brand);text-transform:uppercase;letter-spacing:.04em;margin-top:6px">${pend?`<span>Проверка</span> · ⏳`:`<span>Група</span> ${pos}/${x.n}`} · <span data-noi18n>${esc(ptitle(p))}</span>${Q.limit?` · ${Q.done}/${Q.limit}`:''}</div>
+ ${grpBar(p).replace(/<div class="gbl[\s\S]*$/,'')}
+ <div class="card"><div style="display:flex;gap:10px;align-items:center"><span class="chip" style="min-width:26px;text-align:center;background:${g.network==='tg'?'#2aabee':g.network==='fb'||g.network==='mp'?'#1877f2':'var(--ink)'};color:#fff">${esc(N[1])}</span>
+  <div style="flex:1;min-width:0"><b data-noi18n>${esc(g.name||g.url)}</b><div class="s"><span data-noi18n>${esc(N[0])}</span>${g.members?' · <span data-noi18n>'+Number(g.members).toLocaleString('bg-BG')+'</span> <span>участници</span>':''}</div>${OGG.langs(g).length?`<div class="s"><span>Език на публикацията</span>: <b>${OGG.langs(g).map(l=>`<span>${({bg:'български',ru:'руски',en:'английски'})[l]}</span>`).join(', ')}</b></div>`:''}${g.rules?`<div class="s" data-noi18n>${esc(g.rules)}</div>`:''}</div></div>
+  ${pend?`<div class="s" style="margin-top:10px">⏳ <span>Постът чака одобрение от админа на групата. Проверете дали е публикуван.</span></div>
+  <div class="acts" style="margin:10px 0 0"><button class="pri" data-qdone>Одобриха, публикувано</button><button class="sec" data-qskip>Още чака</button><button class="sec" data-qgo>Отвори групата</button></div>`
+  :`<details style="margin-top:10px"><summary class="s" style="cursor:pointer">Текст на публикацията</summary><textarea id="gtext" data-noi18n style="width:100%;min-height:160px;margin-top:6px">${esc(grpText(p,lg))}</textarea></details>
+  <div class="acts" style="margin:10px 0 0">${mob&&n?`<button class="pri" data-qshare style="grid-column:1/-1;flex:1 1 100%"><span><span>1. Сподели: текст + снимки</span> (${n})</span></button><button class="sec" data-qopen>Копирай и отвори</button>`:`<button class="pri" data-qopen style="grid-column:1/-1;flex:1 1 100%">1. Копирай и отвори</button>${n?`<button class="sec" data-q${mob?'save':'zip'}><span>${mob?'Запази снимките':'Свали снимките (ZIP)'}</span></button>`:''}`}</div>
+  <div class="acts" style="margin:8px 0 0"><button class="pri" data-qdone>2. Публикувах</button><button class="sec" data-qpend>Чака одобрение</button></div>`}
+  <div class="acts" style="margin:8px 0 0"><button class="sec" data-qskip>Пропусни</button><button class="sec" data-qend>Край</button></div></div>
+ <div class="s" style="margin-top:10px">След „Публикувах“ или „Чака одобрение“ веднага се отваря следващата група. Текстът е на езика на групата.</div>`}
+function homePromo(){if(!GRPD.list){grpLoad().then(()=>{if(tab==='home')homeRender()}).catch(()=>{});return ''}
+ const xs=(P.list||[]).filter(p=>pIn(p)).map(p=>[p,grpProg(p)]).filter(a=>a[1]);if(!xs.length)return '';
+ const none=xs.filter(([,x])=>x.done+x.pend===0).length,pend=xs.reduce((a,[,x])=>a+x.pend,0),due=xs.reduce((a,[,x])=>a+x.due,0),plan=grpPlan();
+ if(!plan.length)return `<h3>Реклама в групи</h3><div class="card s">✓ Всички активни имоти са публикувани във всички групи.</div>`;
+ const [p0,x0]=plan[0];
+ return `<h3>Реклама за днес</h3><div class="card">
+  <div style="display:flex;gap:10px;align-items:center"><span class="av" style="width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;flex:none">Р</span><div><b>Рада избра какво е най-важно</b><div class="s">Групи във Facebook и Telegram</div></div></div>
+  <div style="margin-top:8px">${none?`<div class="qli"><i style="background:var(--brand)"></i><span>Имоти без реклама</span><b>${none}</b></div>`:''}${pend?`<div class="qli"><i style="background:var(--warn)"></i><span>Чакат одобрение: проверете дали са публикувани</span><b>${pend}</b></div>`:''}${due?`<div class="qli"><i style="background:var(--ok)"></i><span>Време е да вдигнете отново (минаха 7 дни)</span><b>${due}</b></div>`:''}</div>
+  <div class="acts" style="margin:10px 0 0"><button class="pri" data-q10 style="grid-column:1/-1;flex:1 1 100%"><span>10 минути за реклама</span> · ~8 <span>публикации</span></button></div>
+  <div class="s" style="margin-top:6px"><span>Започваме с</span> „<span data-noi18n>${esc(ptitle(p0))}</span>“: ${x0.done+x0.pend===0?'<span>още не е рекламиран</span>':`${x0.done}/${x0.n}`}.</div></div>`}
+async function qAct(how){const it=qNext();if(!it)return;const {p,g,k}=it,Q=P.qm,lg=OGG.langs(g)[0]||'bg',text=(($('gtext')||{}).value)||grpText(p,lg);
+ if(how==='skip'){Q.skip[k]=1;objRender();scrollTo(0,0);return}
+ if(how==='go'){window.open(OGG.href(g.url),'_blank','noopener');return}
+ if(how==='open'){const ok=await OGG.copy(text);window.open(OGG.href(g.url),'_blank','noopener');toast(ok?'Текстът е копиран. Поставете го в групата.':'Копирайте текста ръчно');if(!GRPD.posts[k]&&!GRPD.state[k])grpMark(p.id,g.id,'opened');return}
+ if(how==='share'||how==='save'||how==='zip'){let fs;try{fs=await OGG.files(p.id,grpUrls(p))}catch(_){toast('Снимките не можаха да се свалят');return}
+  if(how==='share'){const r=await OGG.shareAll(fs,text);if(r==='nofiles'){await OGG.saveAll(fs);toast('Снимките са свалени. Текстът е копиран.')}}else if(how==='zip')await OGG.zipAll(fs,'snimki-'+(p.code||p.id));else await OGG.saveAll(fs);
+  if(!GRPD.posts[k]&&!GRPD.state[k])grpMark(p.id,g.id,'opened');return}
+ if(how==='done'||how==='pend'){if(await grpMark(p.id,g.id,how==='done'?'posted':'pending')){Q.done++;if(how==='pend')Q.skip[k]=1;objRender();scrollTo(0,0)}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-qstart],[data-q10],[data-qmore],[data-qend],[data-qskip],[data-qgo],[data-qopen],[data-qshare],[data-qsave],[data-qzip],[data-qdone],[data-qpend]');if(!b)return;e.preventDefault();const d=b.dataset;
+ if('qstart' in d){qStart([d.qstart]);return}
+ if('q10' in d){qStart(grpPlan().map(a=>a[0].id),{limit:8});return}
+ if('qmore' in d){P.qm.limit=(P.qm.limit||0)+8;objRender();return}
+ if('qend' in d){const f=P.qm&&P.qm.from;P.qm=null;if(f==='home'){tab='home'}else if(f){P.open=f;P.ptab='promo'}render();scrollTo(0,0);return}
+ qAct('qskip' in d?'skip':'qgo' in d?'go':'qopen' in d?'open':'qshare' in d?'share':'qsave' in d?'save':'qzip' in d?'zip':'qdone' in d?'done':'pend')});
 function objGroups(p){const gs=OGG.forProperty(GRPD.list,p),now=Date.now(),L=P.glang||'bg',done=gs.filter(g=>GRPD.posts[p.id+'|'+g.id]).length;
  const row=g=>{const at=GRPD.posts[p.id+'|'+g.id],N=OGG.NET[g.network]||OGG.NET.other,old=at&&now-new Date(at)>7*864e5;
   const where=g.city&&g.city!==p.city?' · <span data-noi18n>'+esc(g.city)+'</span>':!g.city&&g.area===OGG.ALL?' · <span>цяла България</span>':!g.city?' · <span>цялата област</span>':'';
@@ -1480,6 +1541,7 @@ async function homeRender(){const m=$('main');
  ${trialCard()}${joinCard()}${isLead()?scopeBar():''}
  ${wait.length?`<h3 style="margin-top:0">Чакат вас</h3>${wait.map(c=>`<div class="card shc" data-gocv="${c.id}" style="cursor:pointer"><div style="flex:1;min-width:0"><div class="t">${esc(c.title||'Клиент')}</div><div class="s">${esc(c.reason||'Секретарят предаде разговора на вас')}</div></div><span class="chip w">Чака вас</span></div>`).join('')}`:''}
  <h3${wait.length?'':' style="margin-top:0"'}>Огледи днес</h3>${today.length?today.map(shCard).join(''):'<div class="card s">Днес няма огледи. <a href="#" data-t="cal">Запишете оглед</a></div>'}
+ ${homePromo()}
  ${novoCard()}
  ${homeDeals()}
  ${homeLeases()}
