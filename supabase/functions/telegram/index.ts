@@ -2058,7 +2058,7 @@ async function shtabReview(force = false) {
   const schema = { type: "object", additionalProperties: false, required: ["chats", "proposals"], properties: {
     chats: { type: "array", items: { type: "object", additionalProperties: false, required: ["id", "flag", "note"], properties: {
       id: { type: "string" }, flag: { type: "string", enum: ["ok", "good", "error", "lost"] }, note: { type: "string", description: "One short line in Russian: what happened / what went wrong" } } } },
-    proposals: { type: "array", maxItems: 5, items: { type: "object", additionalProperties: false, required: ["scope", "kind", "q", "a", "why", "chat_id"], properties: {
+    proposals: { type: "array", description: "up to 5 items", items: { type: "object", additionalProperties: false, required: ["scope", "kind", "q", "a", "why", "chat_id"], properties: {
       scope: { type: "string", enum: ["all", "pro", "owner", "build", "portal"] }, kind: { type: "string", enum: ["fact", "ban", "objection", "example"] },
       q: { type: "string", description: "Visitor question or situation, Russian, short" }, a: { type: "string", description: "What Рада should say or never do, Russian, 1–3 sentences" },
       why: { type: "string", description: "Why, one line in Russian, with how many chats it concerns" }, chat_id: { type: "string" } } } },
@@ -2214,7 +2214,7 @@ async function stoyanWeekly(force = false) {
   const snap = await stoyanSnap(7, true);
   const schema = { type: "object", additionalProperties: false, required: ["headline", "items"], properties: {
     headline: { type: "string", description: "One line in Russian: the main thing about the week, with numbers" },
-    items: { type: "array", maxItems: 3, items: { type: "object", additionalProperties: false, required: ["title", "text", "to"], properties: {
+    items: { type: "array", description: "up to 3 items", items: { type: "object", additionalProperties: false, required: ["title", "text", "to"], properties: {
       title: { type: "string", description: "Short title in Russian, max 60 chars" },
       text: { type: "string", description: "2–3 sentences in Russian: the numbers and what to do" },
       to: { type: "string", enum: ["rada", "kalina", "velin", "decide", "none"], description: "rada = landing texts/answers/conversion on pages; kalina = article or SEO; velin = ads/social; decide = a decision for Ильгиз; none = just information" } } } },
@@ -2310,7 +2310,7 @@ async function kalinaCheck(id: string) {
   const auto = kAutoCheck(a);
   const schema = { type: "object", additionalProperties: false, required: ["summary", "items"], properties: {
     summary: { type: "string", description: "1–2 sentences in Russian: is the article ready to publish and the main problem if not" },
-    items: { type: "array", maxItems: 10, items: { type: "object", additionalProperties: false, required: ["level", "label", "note"], properties: {
+    items: { type: "array", description: "up to 10 items", items: { type: "object", additionalProperties: false, required: ["level", "label", "note"], properties: {
       level: { type: "string", enum: ["ok", "warn", "bad"] }, label: { type: "string", description: "Short, in Russian, max 50 chars" }, note: { type: "string", description: "In Russian: what exactly is wrong and how to fix it, quote the place" } } } } } };
   const res: any = await aiCall({
     model: MODEL_KALINA_PRO, max_tokens: 3000, ...fb(MODEL_KALINA_PRO),
@@ -2334,14 +2334,14 @@ async function kalinaBrief(id: string) {
   const sc = await kScTopics();
   const schema = { type: "object", additionalProperties: false, required: ["title", "query", "also", "answer_first", "outline", "must", "must_not", "links", "faq", "sources", "words"], properties: {
     title: { type: "string", description: `Working headline in ${K_LANG[a.lang] ?? "Bulgarian"}, ≤65 chars` },
-    query: { type: "string" }, also: { type: "array", maxItems: 6, items: { type: "string" }, description: "Related search phrases in the article language" },
+    query: { type: "string" }, also: { type: "array", items: { type: "string" }, description: "Up to 6. Related search phrases in the article language" },
     answer_first: { type: "string", description: "In Russian: what the first paragraph must answer, with the key number to find" },
-    outline: { type: "array", maxItems: 8, items: { type: "string" }, description: "## section headings in the article language" },
-    must: { type: "array", maxItems: 8, items: { type: "string" }, description: "In Russian: what must be in the article (tables, calculator, steps, examples)" },
-    must_not: { type: "array", maxItems: 5, items: { type: "string" }, description: "In Russian" },
-    links: { type: "array", maxItems: 4, items: { type: "string" }, description: "Which Огледко pages to link and why, in Russian (e.g. /imoti/ — портал)" },
-    faq: { type: "array", maxItems: 6, items: { type: "string" }, description: "FAQ questions in the article language" },
-    sources: { type: "array", maxItems: 6, items: { type: "string" }, description: "Official Bulgarian sources to check facts (law names, institutions)" },
+    outline: { type: "array", items: { type: "string" }, description: "Up to 8. ## section headings in the article language" },
+    must: { type: "array", items: { type: "string" }, description: "Up to 8. In Russian: what must be in the article (tables, calculator, steps, examples)" },
+    must_not: { type: "array", items: { type: "string" }, description: "Up to 5. In Russian" },
+    links: { type: "array", items: { type: "string" }, description: "Up to 4. Which Огледко pages to link and why, in Russian (e.g. /imoti/ — портал)" },
+    faq: { type: "array", items: { type: "string" }, description: "Up to 6. FAQ questions in the article language" },
+    sources: { type: "array", items: { type: "string" }, description: "Up to 6. Official Bulgarian sources to check facts (law names, institutions)" },
     words: { type: "integer", description: "Target length in words" } } };
   const res: any = await aiCall({
     model: MODEL_KALINA_PRO, max_tokens: 2500, ...fb(MODEL_KALINA_PRO),
@@ -2768,7 +2768,7 @@ const ADVICE_TOOL = { name: "save_advice", description: "Save the readiness scor
     rada: { type: "string", description: "1-2 sentences in first person: what you compared, with numbers only if you really saw them" },
     market: { type: "object", additionalProperties: false, required: ["n", "low", "high", "note"], properties: {
       n: { type: "number", description: "how many similar places you actually saw, 0 if none" }, low: { type: ["number", "null"] }, high: { type: ["number", "null"] }, note: { type: "string" } } },
-    items: { type: "array", maxItems: 10, items: { type: "object", additionalProperties: false, required: ["kind", "prio", "title", "why", "cost_min", "cost_max", "gain", "payback", "where"], properties: {
+    items: { type: "array", description: "up to 10 items", items: { type: "object", additionalProperties: false, required: ["kind", "prio", "title", "why", "cost_min", "cost_max", "gain", "payback", "where"], properties: {
       kind: { type: "string", enum: ["buy", "do", "listing"] }, prio: { type: "string", enum: ["high", "mid", "low"] },
       title: { type: "string", description: "≤ 50 characters" }, why: { type: "string", description: "≤ 140 characters, the concrete reason (a photo, a note, what neighbours have)" },
       cost_min: { type: "number" }, cost_max: { type: "number" }, gain: { type: "string", description: "≤ 30 characters: '+€3–4 per night', '+ rating', '+ views', '+ winter bookings'" },
