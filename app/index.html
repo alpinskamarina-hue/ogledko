@@ -318,6 +318,7 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 .abtr{margin:4px 0 0;border:1px solid var(--line);border-radius:12px;padding:8px 12px}.abtr summary{cursor:pointer;font-size:14px;font-weight:600}.abtr label{margin-top:10px}.abtr textarea{min-height:96px}.abtr button{margin-top:8px}.paysoon{background:var(--warn-soft);border-color:transparent;margin-bottom:12px}.paysoon b{color:var(--warn)}
 .nt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.nt .hsel{display:inline-block;width:auto;min-height:32px;padding:2px 6px;margin:0 2px}.dim{opacity:.45;pointer-events:none}
 .peer{display:flex;gap:12px;align-items:flex-start;padding:12px 0 0;margin-top:12px;border-top:1px solid var(--line)}.pacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}.pacts .btn,.pacts button{min-height:32px;padding:4px 10px;font-size:13px}
+.qrow3{display:flex;gap:6px;margin:8px 0 0}.qrow3 button{flex:1 1 0;min-width:0;padding:10px 6px;font-size:13px;line-height:1.2}
 </style>
 <div id="print"></div>
 <div id="load">Зареждане…</div>
@@ -913,8 +914,8 @@ function objQueue(){const Q=P.qm,it=qNext(),end=!it||(Q.limit&&Q.done>=Q.limit);
   <div class="acts" style="margin:10px 0 0"><button class="pri" data-qdone>Одобриха, публикувано</button><button class="sec" data-qskip>Още чака</button><button class="sec" data-qgo>Отвори групата</button></div>`
   :`<details style="margin-top:10px"><summary class="s" style="cursor:pointer">Текст на публикацията</summary><textarea id="gtext" data-noi18n style="width:100%;min-height:160px;margin-top:6px">${esc(grpText(p,lg))}</textarea></details>
   <div class="acts" style="margin:10px 0 0">${mob&&n?`<button class="pri" data-qshare style="grid-column:1/-1;flex:1 1 100%"><span><span>1. Сподели: текст + снимки</span> (${n})</span></button><button class="sec" data-qopen>Копирай и отвори</button>`:`<button class="pri" data-qopen style="grid-column:1/-1;flex:1 1 100%">1. Копирай и отвори</button>${n?`<button class="sec" data-q${mob?'save':'zip'}><span>${mob?'Запази снимките':'Свали снимките (ZIP)'}</span></button>`:''}`}</div>
-  <div class="acts" style="margin:8px 0 0"><button class="pri" data-qdone>2. Публикувах</button><button class="sec" data-qpend>Чака одобрение</button></div>`}
-  <div class="acts" style="margin:8px 0 0"><button class="sec" data-qskip>Пропусни</button><button class="sec" data-qend>Край</button></div></div>
+  <div class="acts" style="margin:8px 0 0"><button class="pri" data-qdone style="grid-column:1/-1;flex:1 1 100%">2. Публикувах</button></div>`}
+  <div class="qrow3">${pend?'':'<button class="sec" data-qpend>Чака одобрение</button>'}<button class="sec" data-qskip>Пропусни</button><button class="sec" data-qend>Край</button></div></div>
  <div class="s" style="margin-top:10px">След „Публикувах“ или „Чака одобрение“ веднага се отваря следващата група. Текстът е на езика на групата.</div>
  <button class="sec" data-rettip style="margin-top:10px;width:100%">${IC('back',16)} <span>Как да се върна тук от Facebook?</span></button>`}
 function homePromo(){if(!GRPD.list){grpLoad().then(()=>{if(tab==='home')homeRender()}).catch(()=>{});return ''}
