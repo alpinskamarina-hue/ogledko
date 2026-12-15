@@ -1,7 +1,7 @@
 // Огледко Owner · Нощувки (посуточно), блок 1: календар, цени, правила, брони, синхронизация с Booking/Airbnb (061_short_stay.sql).
 // Runs inside /owner/app/ and uses its globals: D, prof, user, sb, fn, T, esc, fmtEur, toast, ptitle, OWN_CITY, isRent, render, VIEW_AS.
 (function () {
-  const S = { v: 'cal', f: 'next', mlang: null, set: {}, days: {}, bk: [], pid: null, ym: null, a: null, b: null, mode: 'price', open: null, err: null, cl: null, cls: [], clr: [], urls: {}, cadd: false, adv: {}, af: 'all', ai: null, abusy: false };
+  const S = { v: 'cal', f: 'next', mlang: null, set: {}, days: {}, bk: [], pid: null, ym: null, a: null, b: null, mode: 'price', open: null, err: null, cl: null, cls: [], clr: [], urls: {}, cadd: false, adv: {}, af: 'all', ai: null, abusy: false, gs: [], tax: {}, lp: 'today', ny: null, gopen: null };
   const iso = d => d.toISOString().slice(0, 10);
   const add = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
   const today = () => { const d = new Date(); return iso(new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))); };
@@ -68,9 +68,9 @@
     if (!st) { m.innerHTML = `<div class="bar2"><h1 style="margin:0;flex:1">${T('Нощувки')}</h1>${pick}</div>` + intro(p); return }
     m.innerHTML = `<div class="bar2"><h1 style="margin:0;flex:1">${T('Нощувки')}</h1>${pick}</div>
      <div class="s" style="margin:-6px 0 14px">${esc(ptitle(p))}, ${esc(OWN_CITY(p.city))}${st.base_price ? ' · ' + T('от') + ' ' + esc(fmtEur(st.base_price)) + T('/нощ') : ''}${st.enabled ? '' : ' · <b>' + T('изключено') + '</b>'}</div>
-     <div class="seg stv">${[['cal', 'Календар'], ['bk', 'Брони'], ['money', 'Пари'], ['clean', 'Почистване'], ['adv', 'Съвети'], ['terms', 'Условия']].map(([k, l]) => `<button class="${S.v === k ? 'on' : ''}" data-stv="${k}">${T(l)}</button>`).join('')}</div>
+     <div class="seg stv">${[['cal', 'Календар'], ['bk', 'Брони'], ['money', 'Пари'], ['clean', 'Почистване'], ['adv', 'Съвети'], ['law', 'Закон'], ['terms', 'Условия']].map(([k, l]) => `<button class="${S.v === k ? 'on' : ''}" data-stv="${k}">${T(l)}</button>`).join('')}</div>
      ${S.v === 'bk' ? `<div class="stgrid"><div>${bkList(p, st)}</div><div>${S.open ? panel(p, st) : `<div class="card s">${T('Изберете бронь от списъка.')}</div>`}</div></div>`
-      : S.v === 'money' ? money(p, st) : S.v === 'clean' ? clean(p, st) : S.v === 'adv' ? advice(p, st) : S.v === 'terms' ? terms(p, st)
+      : S.v === 'money' ? money(p, st) : S.v === 'clean' ? clean(p, st) : S.v === 'adv' ? advice(p, st) : S.v === 'law' ? law(p, st) : S.v === 'terms' ? terms(p, st)
       : `<div class="stgrid"><div>${cal(p, st)}${panel(p, st)}</div><div>${upcoming(p, st)}${rules(p, st)}${sync(p, st)}</div></div>`}`;
   }
   function intro(p) {
@@ -186,15 +186,17 @@
       en: { flex: `Free cancellation up to ${d} day before arrival. Later, the first night is charged.`, moderate: `Free cancellation up to ${d} days before arrival. Later, the prepayment is not refunded.`, strict: `Free cancellation up to ${d} days before arrival. Later, the amount paid is not refunded.` } };
     return t[L][st.cancel_policy] || t[L].moderate;
   }
+  const gUrl = b => location.origin + '/g/' + b.guest_token;
+  const gLine = (st, b, L) => !b.guest_token || st.guest_data_req === false ? '' : L === 'ru' ? `\nДля регистрации по закону заполните данные гостей (адрес и код сейфа появятся после этого): ${gUrl(b)}` : L === 'en' ? `\nPlease fill in the guest details required by law (the address and key box code show after that): ${gUrl(b)}` : `\nПо закон попълнете данните на гостите (адресът и кодът на сейфа се показват след това): ${gUrl(b)}`;
   function guestMsg(st, b, L) {
     const p = D.props.find(x => x.id === b.property_id) || {}, rest = left(b), pre = Math.max(0, prepayOf(st, b) - Number(b.paid_amount || 0));
     const due = pre > 0 ? pre : rest, when = pre > 0 ? null : st.balance_days ? balanceDue(st, b) : 'arr';
     const d = s => new Date(s + 'T00:00:00Z').toLocaleDateString(L === 'bg' ? 'bg-BG' : L === 'ru' ? 'ru-RU' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
     const how = st.pay_note ? '\n' + st.pay_note : st.payout_iban ? `\nIBAN: ${st.payout_iban}${st.payout_name ? ' (' + st.payout_name + ')' : ''}` : '';
     const nm = b.guest_name ? ', ' + b.guest_name.split(' ')[0] : '', P = ptitle(p) + (p.city ? ', ' + OWN_CITY(p.city) : '');
-    if (L === 'ru') return `Здравствуйте${nm}! Ваша бронь: ${P}, ${d(b.check_in)} – ${d(b.check_out)}, сумма €${Math.round(b.total || 0)}.` + (due > 0 ? ` ${pre > 0 ? 'Предоплата' : 'Остаток'}: €${due}${when === 'arr' ? ', при заезде' : when ? ', до ' + d(when) : ''}.${how}` : ' Всё оплачено, спасибо!') + `\nЗаезд с ${st.checkin}, выезд до ${st.checkout}.`;
-    if (L === 'en') return `Hello${nm}! Your booking: ${P}, ${d(b.check_in)} – ${d(b.check_out)}, total €${Math.round(b.total || 0)}.` + (due > 0 ? ` ${pre > 0 ? 'Deposit' : 'Balance'}: €${due}${when === 'arr' ? ', on arrival' : when ? ', by ' + d(when) : ''}.${how}` : ' Everything is paid, thank you!') + `\nCheck-in from ${st.checkin}, check-out by ${st.checkout}.`;
-    return `Здравейте${nm}! Вашата резервация: ${P}, ${d(b.check_in)} – ${d(b.check_out)}, сума €${Math.round(b.total || 0)}.` + (due > 0 ? ` ${pre > 0 ? 'Капаро' : 'Остатък'}: €${due}${when === 'arr' ? ', при настаняване' : when ? ', до ' + d(when) : ''}.${how}` : ' Всичко е платено, благодарим!') + `\nНастаняване от ${st.checkin}, напускане до ${st.checkout}.`;
+    if (L === 'ru') return `Здравствуйте${nm}! Ваша бронь: ${P}, ${d(b.check_in)} – ${d(b.check_out)}, сумма €${Math.round(b.total || 0)}.` + (due > 0 ? ` ${pre > 0 ? 'Предоплата' : 'Остаток'}: €${due}${when === 'arr' ? ', при заезде' : when ? ', до ' + d(when) : ''}.${how}` : ' Всё оплачено, спасибо!') + `\nЗаезд с ${st.checkin}, выезд до ${st.checkout}.` + gLine(st, b, 'ru');
+    if (L === 'en') return `Hello${nm}! Your booking: ${P}, ${d(b.check_in)} – ${d(b.check_out)}, total €${Math.round(b.total || 0)}.` + (due > 0 ? ` ${pre > 0 ? 'Deposit' : 'Balance'}: €${due}${when === 'arr' ? ', on arrival' : when ? ', by ' + d(when) : ''}.${how}` : ' Everything is paid, thank you!') + `\nCheck-in from ${st.checkin}, check-out by ${st.checkout}.` + gLine(st, b, 'en');
+    return `Здравейте${nm}! Вашата резервация: ${P}, ${d(b.check_in)} – ${d(b.check_out)}, сума €${Math.round(b.total || 0)}.` + (due > 0 ? ` ${pre > 0 ? 'Капаро' : 'Остатък'}: €${due}${when === 'arr' ? ', при настаняване' : when ? ', до ' + d(when) : ''}.${how}` : ' Всичко е платено, благодарим!') + `\nНастаняване от ${st.checkin}, напускане до ${st.checkout}.` + gLine(st, b, 'bg');
   }
   const phoneDigits = s => String(s || '').replace(/[^\d+]/g, '').replace(/^00/, '+').replace(/^0(?=8)/, '+359').replace(/^\+/, '');
   function bookingCard(b, st) {
@@ -476,6 +478,131 @@
     if (t.hasAttribute('data-stabuy') && it) { const st = S.set[S.pid], Lb = [...(st.buy_list || []), { t: it.title.slice(0, 120), at: new Date().toISOString(), done: false, from: 'rada' }].slice(-50); if (await saveSet({ buy_list: Lb })) toast(T('Добавено в покупките')); return }
   });
 
+  // ---------- block 5: law and taxes ----------
+  const CAT = { none: 'Няма', registered: 'Регистрация', categorized: 'Категория' };
+  const CITY_TAX = { 'Варна': [0.26, 'Варна: 0,26 € за 1–2 звезди, 0,31 € за 3 звезди (наредба на ОбС Варна)'] };
+  const DOCN = { id: 'Лична карта', passport: 'Паспорт', driver: 'Шофьорска книжка' };
+  const EU = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO CH'.split(' ');
+  async function loadLaw() {
+    const ids = D.props.map(p => p.id); if (!ids.length) return;
+    const [g, t] = await Promise.all([sb.from('stay_guests').select('*').in('property_id', ids).limit(2000), sb.from('stay_tax').select('*').in('property_id', ids).limit(500)]);
+    if (!g.error) S.gs = g.data || []; if (!t.error) { S.tax = {}; for (const x of t.data || []) S.tax[x.property_id + '|' + x.ym] = x }
+  }
+  const gOf = b => S.gs.filter(x => x.booking_id === b.id);
+  const need = b => Math.max(1, Number(b.guests || 1));
+  const ymAdd = (ym, n) => { const [y, m] = ym.split('-').map(Number), d = new Date(Date.UTC(y, m - 1 + n, 1)); return iso(d).slice(0, 7) };
+  function guestNights(pid, ym) { // guest-nights in a month: tourist tax is per guest per night
+    const a = ym + '-01', z = ymAdd(ym, 1) + '-01'; let n = 0, ext = 0;
+    for (const b of S.bk) { if (b.property_id !== pid || b.status !== 'confirmed') continue; const i = b.check_in > a ? b.check_in : a, o = b.check_out < z ? b.check_out : z; if (o <= i) continue;
+      const k = nights(i, o) * (gOf(b).length || need(b)); n += k; if (!own(b) && !b.guests) ext++ }
+    return { n, ext };
+  }
+  const rateOf = (st, p) => st.tax_rate != null ? Number(st.tax_rate) : (CITY_TAX[p.city] || [null])[0];
+  const dmy = s => s ? s.slice(8, 10) + '.' + s.slice(5, 7) + '.' + s.slice(0, 4) : '';
+  function law(p, st) {
+    const t = today(), ym = t.slice(0, 7), prev = ymAdd(ym, -1), rate = rateOf(st, p), pv = guestNights(p.id, prev), txp = S.tax[p.id + '|' + prev];
+    const due = ym + '-15', dueIn = nights(t, ym + '-15');
+    const arrivals = S.bk.filter(b => b.property_id === p.id && b.status === 'confirmed' && own(b) && b.check_out >= t).slice(0, 8);
+    const monthB = S.bk.filter(b => b.property_id === p.id && b.status === 'confirmed' && own(b) && b.check_in.slice(0, 7) === ym && b.check_in <= t);
+    const missM = monthB.filter(b => gOf(b).length < need(b)), todayIn = arrivals.filter(b => b.check_in === t);
+    const yr = S.ny || String(new Date().getFullYear()), YB = S.bk.filter(b => b.property_id === p.id && b.status === 'confirmed' && b.check_in.slice(0, 4) === yr);
+    const inc = YB.filter(own).reduce((s, b) => s + Number(b.total || 0), 0), nYr = YB.reduce((s, b) => s + nights(b.check_in, b.check_out), 0);
+    const row = (n, ok, ttl, sub, tags) => `<div class="stlaw"><span class="n" style="background:${ok === 1 ? 'var(--ok)' : ok === 0 ? 'var(--warn)' : 'var(--line-strong)'}">${n}</span><div style="flex:1;min-width:0"><b>${ttl}</b><div class="s">${sub}</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${tags}</div></div></div>`;
+    const tg = (c, x) => `<span class="tag ${c}">${x}</span>`;
+    const taxAmt = rate != null ? Math.round(pv.n * rate * 100) / 100 : null;
+    const status = `<div class="card"><b>${T('Закон и данъци')}</b><div class="s">${esc(ptitle(p))}, ${esc(OWN_CITY(p.city))}</div>
+      ${row(1, st.cat_kind !== 'none' ? 1 : 0, T('Категоризация в общината'), st.cat_kind !== 'none' ? esc(T(CAT[st.cat_kind])) + (st.cat_no ? ' № ' + esc(st.cat_no) : '') + (st.cat_date ? ' · ' + esc(dmy(st.cat_date)) : '') : T('Без нея не може да се отдава посуточно.'), st.cat_kind !== 'none' ? tg('ok', T('Готово')) : tg('w', T('Направете'))) }
+      ${row(2, missM.length || todayIn.some(b => gOf(b).length < need(b)) ? 0 : 1, T('Регистрация на гостите в ЕСТИ'), `${esc(MON()[Number(ym.slice(5)) - 1])}: ${monthB.reduce((s, b) => s + need(b), 0)} ${T('гости')}, ${T('без данни')}: ${missM.length}`, (st.esti_uin ? '' : tg('w', T('Въведете УИН на обекта'))) + (todayIn.length ? tg('w', todayIn.length + ' ' + T('настаняване днес')) : '') + (missM.length ? '' : tg('ok', T('В ред'))))}
+      ${row(3, (txp && txp.paid_at) || !pv.n ? 1 : 0, T('Туристически данък'), `${esc(MON()[Number(prev.slice(5)) - 1])}: ${pv.n} ${T('нощувки')}${taxAmt != null ? ' · ' + esc(fmtEur(taxAmt)) : ''} · ${T('до')} ${esc(dmy(due))}`, txp && txp.paid_at ? tg('ok', T('Платено')) : !pv.n ? tg('ok', T('Няма нощувки')) : dueIn >= 0 && dueIn <= 3 ? tg('w', dueIn === 0 ? T('Днес е срокът') : T('Срок след') + ' ' + dueIn + ' ' + T('дни')) : dueIn < 0 ? tg('k', T('Просрочено')) : tg('l', T('до 15-о число')))}
+      ${row(4, -1, T('Доход за НАП'), `${yr}: ${esc(fmtEur(Math.round(inc)))} · ${T(st.nap_mode === 'patent' ? 'патентен данък' : 'декларация до 30 юни')} ${Number(yr) + 1}`, tg('l', T(st.nap_mode === 'patent' ? 'Патент' : 'ЗДДФЛ')))}</div>`;
+    const urgent = todayIn.find(b => gOf(b).length < need(b)) ? T('Днес пристига гост без данни за ЕСТИ. Изпратете му връзката за регистрация.') : !(txp && txp.paid_at) && dueIn >= 0 && dueIn <= 3 && pv.n ? T('Наближава срокът за туристическия данък. Сумата и данните за плащане са по-долу.') : st.cat_kind === 'none' ? T('Първата стъпка е категоризация или регистрация в общината. Списъкът с документи е по-долу.') : T('Всичко е наред. Ще ви напомня за сроковете.');
+    // ESTI
+    const glist = arrivals.map(b => { const g = gOf(b), ok = g.length >= need(b), op = S.gopen === b.id;
+      return `<div class="strow" style="cursor:default;flex-wrap:wrap"><span class="sav s-${b.source}">${esc((b.guest_name || '?').slice(0, 1).toUpperCase())}</span><span style="flex:1;min-width:0"><b>${esc(b.guest_name || SRC[b.source])} · ${esc(fmtD(b.check_in))}–${esc(fmtD(b.check_out))}</b><small>${g.length} ${T('от')} ${need(b)} ${T('гости')}${g.some(x => x.esti_dirty) ? ' · ' + T('за промяна в ЕСТИ') : g.length && g.every(x => x.esti_at) ? ' · ' + T('във файл') : ''}</small></span>${tg(ok ? 'ok' : 'w', T(ok ? 'Получено' : 'Чакаме'))}
+       <span style="display:flex;gap:6px;flex-wrap:wrap;width:100%;margin-top:6px"><button class="btn s sm" data-stgcopy="${b.id}">${T('Копирай връзката')}</button>${b.guest_phone ? `<a class="btn s sm" target="_blank" rel="noopener" href="https://wa.me/${esc(phoneDigits(b.guest_phone))}?text=${encodeURIComponent(gLine(st, b, OG_LANG === 'ru' ? 'ru' : OG_LANG === 'en' ? 'en' : 'bg').trim())}">WhatsApp</a>` : ''}<a class="btn g sm" target="_blank" rel="noopener" href="${esc(gUrl(b))}">${T('Попълни вместо госта')}</a>${g.length ? `<button class="btn g sm" data-stgopen="${b.id}">${T(op ? 'Скрий' : 'Данни')}</button>` : ''}</span>
+       ${op ? `<div class="s" style="width:100%;margin-top:6px">${g.map(x => `${esc(x.first_name)} ${esc(x.last_name)} · ${esc(x.citizenship || '')} · ${esc(T(DOCN[x.doc_type] || '—'))} ${x.doc_no ? '•••' + esc(x.doc_no.slice(-3)) : ''}${x.is_child ? ' · ' + T('дете') : ''}`).join('<br>')}</div>` : ''}</div>` }).join('');
+    const esti = `<div class="card"><b>${T('Регистрация на гостите (ЕСТИ)')}</b><div class="s">${T('Законът изисква данните на всеки гост при настаняване. Гостът ги попълва сам по връзка, на своя език.')}</div>
+      <div class="stf"><label>${T('УИН на обекта в ЕСТИ')}<input id="lw_uin" maxlength="40" value="${esc(st.esti_uin || '')}"></label></div>
+      <div class="stch"><div class="hd2"><span style="flex:1;min-width:0"><b>${T('Без данни не настаняваме')}</b><small>${T('адресът и кодът на сейфа се показват на госта само след попълване')}</small></span><button class="stsw ${st.guest_data_req ? 'on' : ''}" data-stgreq role="switch" aria-checked="${!!st.guest_data_req}"></button></div></div>
+      ${glist || `<div class="s" style="margin-top:8px">${T('Няма предстоящи брони през Огледко или ръчни.')}</div>`}
+      <div class="s" style="margin-top:6px">${T('Гостите от Booking и Airbnb: изпратете им връзката от тяхната бронь в Огледко или ги впишете в ЕСТИ сами.')}</div>
+      <b style="display:block;margin-top:12px">${T('Файл за ЕСТИ')}</b><div class="seg sm" style="margin-top:6px">${[['today', 'Днес'], ['week', '7 дни'], ['month', 'Този месец'], ['new', 'Само нови']].map(([k, l]) => `<button class="${S.lp === k ? 'on' : ''}" data-stlp="${k}">${T(l)}</button>`).join('')}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn p sm" data-stesti>${T('Свали CSV за ЕСТИ')}</button><a class="btn s sm" href="https://esti.tourism.government.bg/" target="_blank" rel="noopener">${T('Отвори ЕСТИ')}</a><button class="btn s sm" data-stlsave>${T('Запази')}</button></div>
+      <div class="s" style="margin-top:6px">${T('В ЕСТИ: «Прикачи CSV файл». Министерството не публикува образеца на файла: ако ЕСТИ откаже, пратете ни грешката.')}</div>
+      <div class="stch"><div class="hd2"><span style="flex:1;min-width:0"><b>${T('Автоматично подаване, без вас')}</b><small>${T('връзка «система–система» с министерството, заявява се с КЕП за всеки обект')}</small></span><span class="tag w">${T('скоро')}</span></div></div>
+      <div class="s" style="margin-top:6px">${T('Паспортните данни се изтриват автоматично 90 дни след напускане.')}</div></div>`;
+    // tax
+    const ct = CITY_TAX[p.city];
+    const months = [0, -1, -2, -3].map(i => ymAdd(ym, i)).map(m => { const g = guestNights(p.id, m), x = S.tax[p.id + '|' + m], amt = rate != null ? Math.round(g.n * rate * 100) / 100 : null;
+      return `<div class="strow" style="cursor:default"><span style="flex:1;min-width:0"><b>${esc(MON()[Number(m.slice(5)) - 1])} ${m.slice(0, 4)}</b><small>${g.n} ${T('нощувки')} (${T('гости × нощи')})${g.ext ? ' · ' + T('за') + ' ' + g.ext + ' ' + T('брони от Booking/Airbnb броят гости не е известен') : ''} · ${T('до')} ${esc(dmy(ymAdd(m, 1) + '-15'))}</small></span><b>${amt != null ? esc(fmtEur(amt)) : '—'}</b>${m === ym ? tg('l', T('текущ')) : !g.n && !(x && x.paid_at) ? tg('ok', T('Няма нощувки')) : `<button class="btn ${x && x.paid_at ? 's' : 'p'} sm" data-sttax="${m}" data-n="${g.n}" data-a="${amt ?? ''}">${T(x && x.paid_at ? 'Платено' : 'Платих')}</button>`}</div>` }).join('');
+    const tax = `<div class="card"><b>${T('Туристически данък')}</b><div class="s">${T('Общината го изчислява по нощувките в ЕСТИ: гости × нощи × ставката. Плаща се до 15-о число на следващия месец.')}</div>
+      <div class="stf"><label>${T('Ставка, € на нощувка')}<input id="lw_rate" inputmode="decimal" value="${st.tax_rate ?? ''}" placeholder="${ct ? ct[0] : ''}"></label></div>${ct ? `<div class="s">${T(ct[1])}</div>` : `<div class="s">${T('Вижте ставката в наредбата на вашата община.')}</div>`}
+      ${months}
+      ${p.city === 'Варна' ? `<div class="stnote"><b>${T('Плащане към Община Варна')}</b><br>IBAN BG49 CECB 9790 8462 1500 00 · BIC CECBBGSF<br>${T('Код за плащане')} 442800 · ${T('туристически данък')}<br>${T('или на касите: бул. Сливница 191, бул. Ген. Колев 92, пл. Мусала')}</div>` : ''}
+      <div class="s" style="margin-top:8px">${T('Всяка година до 30 януари: декларация по чл. 61р, ал. 5 от ЗМДТ в общината за предходната година.')}</div></div>`;
+    // categorization
+    const cat = `<details class="card stdet" ${S.det ? 'open' : ''}><summary><span class="stmore">${T('Промени')} ›</span><b>${T('Категоризация или регистрация')}</b><span class="s">${esc(T(CAT[st.cat_kind]))}${st.cat_no ? ' · № ' + esc(st.cat_no) : ''}</span></summary>
+      <div class="s" style="margin-top:6px">${T('Апартамент за гости се отдава посуточно само след категоризация или регистрация в общината (Закон за туризма).')}</div>
+      <div class="seg" id="lw_ck" style="margin-top:8px">${Object.entries(CAT).map(([k, l]) => `<button class="${st.cat_kind === k ? 'on' : ''}" data-v="${k}">${T(l)}</button>`).join('')}</div>
+      <div class="stf"><label>${T('Номер на удостоверението')}<input id="lw_no" maxlength="60" value="${esc(st.cat_no || '')}"></label><label>${T('Дата')}<input id="lw_cd" type="date" value="${st.cat_date || ''}"></label><label>${T('Звезди')}<input id="lw_cs" inputmode="numeric" maxlength="1" value="${st.cat_stars ?? ''}"></label></div>
+      <b style="display:block;margin-top:10px">${T('Какво обикновено се иска')}</b>
+      ${['Заявление по образец на общината', 'Документ за собственост или право на ползване', 'Схема или скица на жилището', 'Платена такса за категоризация', 'Подаване: лично в общината или с електронен подпис (КЕП)'].map(x => `<div class="stck"><span class="bx"></span><span>${T(x)}</span></div>`).join('')}
+      <div class="s" style="margin-top:6px">${T('Точният списък и таксата са в общината по адреса на жилището.')}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px"><button class="btn p sm" data-stlsave>${T('Запази')}</button><span class="tag w">${T('«Ще го оформим вместо вас»')} · ${T('скоро')}</span></div></details>`;
+    // NAP
+    const yrs = [...new Set([String(new Date().getFullYear()), ...S.bk.filter(b => b.property_id === p.id).map(b => b.check_in.slice(0, 4))])].sort().reverse().slice(0, 3);
+    const nap = `<div class="card"><b>${T('Доход за НАП')}</b><div class="seg sm" style="margin-top:6px">${yrs.map(y => `<button class="${yr === y ? 'on' : ''}" data-stny="${y}">${y}</button>`).join('')}</div>
+      <div class="kv2"><span>${T('Брони през Огледко и ръчни')}</span><b>${esc(fmtEur(Math.round(inc)))}</b><span>${T('Брони от Booking и Airbnb')}</span><b>${YB.filter(b => !own(b)).length}</b><span>${T('Нощи')}</span><b>${nYr}</b></div>
+      <div class="s" style="margin-top:6px">${T('Сумите от Booking и Airbnb вижте в техните годишни справки.')}</div>
+      <div class="seg" id="lw_nap" style="margin-top:10px">${[['zddfl', 'ЗДДФЛ, годишна декларация'], ['patent', 'Патентен данък']].map(([k, l]) => `<button class="${st.nap_mode === k ? 'on' : ''}" data-v="${k}">${T(l)}</button>`).join('')}</div>
+      <div class="s" style="margin-top:6px">${T(st.nap_mode === 'patent' ? 'Патентен данък: при оборот до 100 000 лв. (51 129 €) за предходната година. Декларация в общината до 31 януари, а годишна декларация по чл. 50 до 30 юни.' : 'НАП приема нощувките като хотелиерска услуга. Физическото лице подава годишна декларация по чл. 50 от ЗДДФЛ (Приложение 2) от 1 март до 30 юни на следващата година.')}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn s sm" data-stnap>${T('Свали справка за годината (CSV)')}</button><button class="btn s sm" data-stlsave>${T('Запази')}</button></div></div>`;
+    return `<div class="stgrid"><div>${status}<div class="card strada"><span class="face">Р</span><div class="s" style="color:var(--ink)">${esc(urgent)}</div></div>${tax}${nap}</div><div>${esti}${cat}
+      <div class="stnote">${T('Огледко помага и напомня, но отговорността по закон остава на собственика. Проверявайте сроковете и сумите в общината и НАП.')}</div></div></div>`;
+  }
+  function dl(name, text) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 500) }
+  const csvq = v => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s };
+  function estiRows(p, st) {
+    const t = today(), from = S.lp === 'today' ? t : S.lp === 'week' ? add(t, -6) : S.lp === 'month' ? t.slice(0, 7) + '-01' : '0000';
+    const B = S.bk.filter(b => b.property_id === p.id && b.status === 'confirmed' && b.check_in >= from && b.check_in <= t);
+    const out = [];
+    for (const b of B) for (const g of gOf(b)) { if (S.lp === 'new' && g.esti_at && !g.esti_dirty) continue;
+      const grp = g.citizenship === 'BG' ? 'Български гражданин' : EU.includes(g.citizenship) ? 'Гражданин на ЕС, ЕИП или Швейцария' : 'Гражданин на трета държава';
+      const avg = b.total ? Math.round(Number(b.total) / Math.max(1, nights(b.check_in, b.check_out)) * 100) / 100 : '';
+      out.push({ g, cells: [st.esti_uin || '', grp, g.citizenship || '', g.first_name, g.middle_name || '', g.last_name, g.sex === 'm' ? 'М' : g.sex === 'f' ? 'Ж' : '', g.egn || '', dmy(g.birth), DOCN[g.doc_type] || '', g.doc_no || '', dmy(g.doc_date), dmy(b.check_in), dmy(b.check_in), dmy(b.check_out), p.floor || '', '1', avg, 'Не'] }) }
+    return out;
+  }
+  document.addEventListener('click', async e => {
+    if (typeof tab === 'undefined' || tab !== 'stay' || S.v !== 'law' || !e.target.closest) return;
+    const t = e.target.closest('[data-stgcopy],[data-stgopen],[data-stlp],[data-stesti],[data-stlsave],[data-stgreq],[data-sttax],[data-stny],[data-stnap],#lw_ck button,#lw_nap button'); if (!t) return;
+    const st = S.set[S.pid], p = D.props.find(x => x.id === S.pid);
+    if (t.closest('#lw_ck,#lw_nap')) { t.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === t)); return }
+    if (t.dataset.stgcopy) { const b = S.bk.find(x => x.id === t.dataset.stgcopy); try { await navigator.clipboard.writeText(gUrl(b)); toast(T('Копирано')) } catch (_) { prompt('', gUrl(b)) } return }
+    if (t.dataset.stgopen) { S.gopen = S.gopen === t.dataset.stgopen ? null : t.dataset.stgopen; rerender(); return }
+    if (t.dataset.stlp) { S.lp = t.dataset.stlp; rerender(); return }
+    if (t.dataset.stny) { S.ny = t.dataset.stny; rerender(); return }
+    if (t.hasAttribute('data-stnap')) { const yr = S.ny || String(new Date().getFullYear()), Y = S.bk.filter(b => b.property_id === p.id && b.status === 'confirmed' && b.check_in.slice(0, 4) === yr);
+      const head = ['Настаняване', 'Напускане', 'Нощи', 'Източник', 'Гост', 'Гости', 'Сума €', 'Платено €', 'Начин на плащане'];
+      dl(`ogledko-nap-${yr}.csv`, '﻿' + [head, ...Y.map(b => [dmy(b.check_in), dmy(b.check_out), nights(b.check_in, b.check_out), SRC[b.source], b.guest_name || '', b.guests || '', b.total ?? '', b.paid_amount ?? '', b.pay_method || ''])].map(r => r.map(csvq).join(';')).join('\r\n')); return }
+    if (RO()) { toast(T('Режим на преглед: промените са изключени')); return }
+    if (t.hasAttribute('data-stesti')) { const R = estiRows(p, st); if (!R.length) { toast(T('Няма гости с данни за този период')); return }
+      if (!st.esti_uin) toast(T('Въведете УИН на обекта в ЕСТИ'));
+      const head = ['УИН на обекта', 'Данни за', 'Гражданство', 'Име', 'Презиме', 'Фамилия', 'Пол', 'ЕГН/ЛНЧ', 'Дата на раждане', 'Вид документ', 'Номер на документ', 'Дата на издаване', 'Дата на регистрация', 'Дата на пристигане', 'Дата на отпътуване', 'Етаж', 'Стая', 'Средна цена на нощувка', 'Туристически пакет'];
+      dl(`esti-${today()}.csv`, [head, ...R.map(r => r.cells)].map(r => r.map(csvq).join(';')).join('\r\n'));
+      const ids = R.map(r => r.g.id), r = await q(sb.from('stay_guests').update({ esti_at: new Date().toISOString(), esti_dirty: false }).in('id', ids).select());
+      if (r) for (const x of r) Object.assign(S.gs.find(y => y.id === x.id) || {}, x); rerender(); return }
+    if (t.hasAttribute('data-stgreq')) { if (await saveSet({ guest_data_req: !st.guest_data_req })) rerender(); return }
+    if (t.hasAttribute('data-stlsave')) { const v = id => (document.getElementById(id) || {}).value, on = id => (document.querySelector('#' + id + ' .on') || {}).dataset?.v, patch = {};
+      if (v('lw_uin') !== undefined) patch.esti_uin = v('lw_uin').trim() || null;
+      if (v('lw_rate') !== undefined) { const r = num(v('lw_rate')); patch.tax_rate = r }
+      if (document.getElementById('lw_ck')) { patch.cat_kind = on('lw_ck') || 'none'; patch.cat_no = v('lw_no').trim() || null; patch.cat_date = v('lw_cd') || null; const cs = num(v('lw_cs')); patch.cat_stars = cs && cs >= 1 && cs <= 5 ? cs : null }
+      if (document.getElementById('lw_nap')) patch.nap_mode = on('lw_nap') || 'zddfl';
+      if (await saveSet(patch)) { toast(T('Запазено')); rerender() } return }
+    if (t.dataset.sttax) { const m = t.dataset.sttax, k = p.id + '|' + m, x = S.tax[k], paid = !(x && x.paid_at);
+      const r = await q(sb.from('stay_tax').upsert({ property_id: p.id, ym: m, owner_id: user.id, nights: +t.dataset.n || 0, amount: num(t.dataset.a), paid_at: paid ? new Date().toISOString() : null }).select().single());
+      if (r) { S.tax[k] = r; rerender() } return }
+  });
+
   // ---------- actions ----------
   async function q(x) { const r = await x; if (r.error) { toast(r.error.message.includes('stay_overlap') ? T('В този период вече има бронь.') : T('Грешка') + ': ' + r.error.message); return null } return r.data ?? true }
   const rerender = () => render();
@@ -502,7 +629,7 @@
     if (!t) return;
     const st = S.set[S.pid];
     if (t.closest('#tm_mode,#tm_cp')) { t.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === t)); if (t.closest('#tm_cp')) document.getElementById('tm_cpt').textContent = policyText({ ...st, cancel_policy: t.dataset.v }, OG_LANG === 'ru' ? 'ru' : OG_LANG === 'en' ? 'en' : 'bg'); return }
-    if (t.dataset.stv) { S.v = t.dataset.stv; S.a = S.b = null; if (S.v !== 'bk' && S.v !== 'cal') S.open = null; if (S.v === 'clean') await loadCl().catch(() => null); if (S.v === 'adv') await loadAdv().catch(() => null); rerender(); return }
+    if (t.dataset.stv) { S.v = t.dataset.stv; S.a = S.b = null; if (S.v !== 'bk' && S.v !== 'cal') S.open = null; if (S.v === 'clean') await loadCl().catch(() => null); if (S.v === 'adv') await loadAdv().catch(() => null); if (S.v === 'law') await loadLaw().catch(() => null); rerender(); return }
     if (t.dataset.stf) { S.f = t.dataset.stf; rerender(); return }
     if (t.dataset.stbk2) { S.v = 'bk'; S.f = 'unpaid'; S.open = t.dataset.stbk2; rerender(); scrollTo(0, 0); return }
     if (t.dataset.stpq) { document.getElementById('sp_paid').value = t.dataset.stpq; return }

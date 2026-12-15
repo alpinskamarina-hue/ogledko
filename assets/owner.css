@@ -373,3 +373,8 @@ button.bx{cursor:pointer}
 .strec .hd{display:flex;gap:8px;align-items:center;background:none;border:0;padding:0;text-align:left;cursor:pointer;width:100%;color:inherit;font:inherit}
 .strec .hd b{font-size:14.5px}
 .strec .m{display:flex;gap:10px;align-items:baseline;margin-top:6px;font-size:13.5px}.strec .m strong{color:var(--ok)}.strec .m .s{margin-left:auto}
+/* Нощувки · закон */
+.stlaw{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.stlaw:first-of-type{border-top:0}
+.stlaw .n{flex:none;width:26px;height:26px;border-radius:8px;color:#fff;display:grid;place-items:center;font:800 13px var(--font-text)}
+.stlaw b{font-size:14.5px}

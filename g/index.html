@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="bg">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Регистрация на гости · Огледко</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<link rel="stylesheet" href="/assets/owner.css?v=11">
+<meta name="theme-color" content="#c8102e">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+<script src="/assets/og-theme.js?v=1"></script>
+<style>
+body{margin:0;background:var(--surface-1,var(--bg));color:var(--ink);font-family:var(--font-body,Manrope,system-ui,sans-serif)}
+.uw{max-width:560px;margin:0 auto;padding:16px 16px 110px}
+.uhd{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.uhd .lg{width:30px;height:30px;border-radius:9px;background:var(--brand-fill);color:#fff;display:grid;place-items:center;font:700 13px var(--font-display,Unbounded)}
+.uhd b{flex:1;font:700 14px var(--font-display,Unbounded);letter-spacing:.02em}
+.ul{display:flex;gap:2px;border:1px solid var(--line);border-radius:10px;padding:2px}
+.ul button{border:0;background:none;padding:5px 8px;border-radius:8px;font:800 12px inherit;color:var(--mute);cursor:pointer}
+.ul button.on{background:var(--brand-soft);color:var(--brand)}
+h1{font:700 21px/1.25 var(--font-display,Unbounded);margin:6px 0 4px}
+.um{color:var(--mute);font-size:14px}
+.ucard{border:1px solid var(--line);border-radius:16px;background:var(--surface-2);padding:14px 16px;margin:12px 0}
+.ukv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14.5px}.ukv span{color:var(--mute)}.ukv b{font-weight:800}
+.usafe{font:700 26px var(--font-display,Unbounded);letter-spacing:.12em;color:var(--brand)}
+.gf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.gf label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:800;color:var(--mute)}
+.gf label.w{grid-column:1/-1}
+.gf input,.gf select{border:1.5px solid var(--line-strong);border-radius:11px;padding:10px 11px;font:15px inherit;background:var(--surface-1,#fff);color:var(--ink);min-width:0;width:100%;box-sizing:border-box}
+.gf .bad{border-color:var(--danger)}
+.gh{display:flex;align-items:center;gap:8px}.gh b{flex:1;font-size:16px}
+.gx{border:0;background:none;color:var(--danger);font-weight:800;cursor:pointer}
+.gck{display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;font-size:13.5px;margin-top:10px;font-weight:600!important;color:var(--ink)!important;text-align:left}.gck input{margin-top:2px;width:20px!important;height:20px;flex:0 0 20px;padding:0!important;accent-color:var(--brand-fill)}
+.ubar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface-2) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+.ubar .btn{width:100%;max-width:560px;margin:0 auto;display:flex;min-height:52px;font-size:16px}
+.uerr{color:var(--danger);font-weight:800;font-size:14px;margin-top:8px}
+.uok{display:flex;gap:10px;align-items:center;color:var(--ok);font-weight:800}
+.uft{text-align:center;color:var(--mute);font-size:12.5px;margin-top:18px}
+.ubusy{opacity:.6;pointer-events:none}
+</style>
+<body>
+<div class="uw" id="app"><div class="um" style="padding:40px 0;text-align:center">…</div></div>
+<script>
+const FN='https://grjsklkpunjvkdkelkpl.supabase.co/functions/v1/telegram';
+const TOK=(location.pathname.match(/\/g\/([0-9a-f]{32})/)||[])[1]||new URLSearchParams(location.search).get('t')||'';
+const TX={
+ bg:{t:'Регистрация на гостите',sub:'По закон всеки гост се вписва в ЕСТИ при настаняване. Попълнете данните веднъж, преди пристигане.',stay:'Престой',when:'от',till:'до',guest:'Гост',add:'+ Добави гост',del:'Премахни',fn:'Име',mn:'Презиме',ln:'Фамилия',sex:'Пол',m:'мъж',f:'жена',birth:'Дата на раждане',cit:'Гражданство',egn:'ЕГН / ЛНЧ',egnh:'само за български граждани и чужденци с ЛНЧ',dt:'Документ',id:'лична карта',passport:'паспорт',driver:'шофьорска книжка',dno:'Номер на документа',dd:'Дата на издаване',child:'Дете (без документ)',consent:'Съгласен/съгласна съм данните да се използват само за регистрацията в ЕСТИ по Закона за туризма. Изтриват се 90 дни след напускане.',save:'Изпрати данните',saved:'Данните са получени, благодарим!',edit:'Можете да ги промените до напускане.',addr:'Адрес',access:'Вход',safe:'Код на сейфа',soon:'Адресът и кодът ще се появят тук в деня преди настаняване.',need:'Попълнете име, фамилия, дата на раждане, гражданство и номер на документа.',nc:'Отбележете съгласието.',err:'Грешка. Опитайте пак.',nf:'Връзката не е намерена.',closed:'Престоят е приключил или е отменен.',foot:'Данните отиват само при домакина · Огледко',busy:'Изпраща се…',of:'от',ppl:'гости'},
+ ru:{t:'Регистрация гостей',sub:'По закону каждого гостя регистрируют в ЕСТИ при заселении. Заполните данные один раз до приезда.',stay:'Проживание',when:'с',till:'до',guest:'Гость',add:'+ Добавить гостя',del:'Убрать',fn:'Имя',mn:'Отчество',ln:'Фамилия',sex:'Пол',m:'муж.',f:'жен.',birth:'Дата рождения',cit:'Гражданство',egn:'ЕГН / ЛНЧ',egnh:'только для граждан Болгарии и иностранцев с ЛНЧ',dt:'Документ',id:'удостоверение личности',passport:'паспорт',driver:'водительские права',dno:'Номер документа',dd:'Дата выдачи',child:'Ребёнок (без документа)',consent:'Я согласен(на), что данные используются только для регистрации в ЕСТИ по Закону о туризме. Они удаляются через 90 дней после выезда.',save:'Отправить данные',saved:'Данные получены, спасибо!',edit:'Их можно изменить до выезда.',addr:'Адрес',access:'Вход',safe:'Код сейфа',soon:'Адрес и код появятся здесь за день до заезда.',need:'Укажите имя, фамилию, дату рождения, гражданство и номер документа.',nc:'Отметьте согласие.',err:'Ошибка. Попробуйте ещё раз.',nf:'Ссылка не найдена.',closed:'Проживание закончилось или отменено.',foot:'Данные получает только хозяин · Огледко',busy:'Отправляется…',of:'из',ppl:'гостей'},
+ en:{t:'Guest registration',sub:'By law every guest is registered in ESTI on arrival. Fill in the details once, before you come.',stay:'Stay',when:'from',till:'until',guest:'Guest',add:'+ Add guest',del:'Remove',fn:'First name',mn:'Middle name',ln:'Last name',sex:'Sex',m:'male',f:'female',birth:'Date of birth',cit:'Citizenship',egn:'EGN / LNCh',egnh:'Bulgarian citizens and foreigners with an LNCh only',dt:'Document',id:'ID card',passport:'passport',driver:'driving licence',dno:'Document number',dd:'Date of issue',child:'Child (no document)',consent:'I agree that the data is used only for the ESTI registration under the Bulgarian Tourism Act. It is deleted 90 days after check-out.',save:'Send details',saved:'Details received, thank you!',edit:'You can change them until check-out.',addr:'Address',access:'Access',safe:'Key box code',soon:'The address and code will show here the day before arrival.',need:'Fill in first and last name, date of birth, citizenship and document number.',nc:'Please tick the consent.',err:'Error. Please try again.',nf:'Link not found.',closed:'The stay has ended or was cancelled.',foot:'Only your host gets the data · Ogledko',busy:'Sending…',of:'of',ppl:'guests'}};
+const CC=['BG','RO','GR','TR','RS','MK','UA','RU','BY','MD','DE','AT','PL','CZ','SK','HU','GB','IE','FR','IT','ES','PT','NL','BE','LU','CH','SE','NO','FI','DK','EE','LV','LT','SI','HR','CY','MT','IL','KZ','GE','AM','AZ','US','CA','AU','CN','IN'];
+let V=null,L='bg',P=[],ERR='',BUSY=false,CONS=false;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const X=()=>TX[L]||TX.bg;
+const loc=()=>L==='ru'?'ru-RU':L==='en'?'en-GB':'bg-BG';
+const fd=s=>new Date(s+'T00:00:00Z').toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'long',timeZone:'UTC'});
+const TYP={ru:{'Студио':'Студия','Къща':'Дом','Апартамент':'Квартира','Имот':'Жильё'},en:{'Студио':'Studio','Къща':'House','Апартамент':'Apartment','Имот':'Home'}};
+function ttlT(t){if(L==='bg')return t;const m=String(t).match(/^(\d)-стаен$/);if(m)return L==='ru'?m[1]+'-комн. квартира':m[1]+'-room flat';return (TYP[L]||{})[t]||t}
+let DN=null;const cname=c=>{try{DN=DN&&DN.l===L?DN:{l:L,d:new Intl.DisplayNames([L],{type:'region'})};return DN.d.of(c)}catch(_){return c}};
+const blank=()=>({first_name:'',middle_name:'',last_name:'',sex:'',birth:'',citizenship:'',egn:'',doc_type:'passport',doc_no:'',doc_date:'',is_child:false});
+async function api(b){const r=await fetch(FN+'?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({t:TOK,...b})});return r.json()}
+function read(){document.querySelectorAll('[data-i]').forEach(el=>{const [i,k]=el.dataset.i.split('.');if(!P[i])return;P[i][k]=el.type==='checkbox'?el.checked:el.value});const c=document.getElementById('gcons');if(c)CONS=c.checked}
+function person(p,i){const x=X(),cs=[...new Set([...CC,p.citizenship].filter(Boolean))].map(c=>[c,cname(c)]).sort((a,b)=>a[0]==='BG'?-1:b[0]==='BG'?1:a[1].localeCompare(b[1],L));
+ const f=(k,lb,type='text',w='')=>`<label class="${w}">${esc(lb)}<input data-i="${i}.${k}" type="${type}" value="${esc(p[k]||'')}" ${type==='text'?'autocomplete="off"':''}></label>`;
+ return `<div class="ucard"><div class="gh"><b>${esc(x.guest)} ${i+1}</b>${P.length>1?`<button class="gx" data-del="${i}">${esc(x.del)}</button>`:''}</div>
+ <div class="gf">${f('first_name',x.fn)}${f('last_name',x.ln)}${f('middle_name',x.mn,'text','w')}
+  <label>${esc(x.sex)}<select data-i="${i}.sex"><option value=""></option><option value="m" ${p.sex==='m'?'selected':''}>${esc(x.m)}</option><option value="f" ${p.sex==='f'?'selected':''}>${esc(x.f)}</option></select></label>${f('birth',x.birth,'date')}
+  <label class="w">${esc(x.cit)}<select data-i="${i}.citizenship"><option value=""></option>${cs.map(([c,n])=>`<option value="${c}" ${p.citizenship===c?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
+  ${p.is_child?'':`<label>${esc(x.dt)}<select data-i="${i}.doc_type">${['passport','id','driver'].map(k=>`<option value="${k}" ${p.doc_type===k?'selected':''}>${esc(x[k])}</option>`).join('')}</select></label>${f('doc_no',x.dno)}${f('doc_date',x.dd,'date')}`}
+  ${p.citizenship==='BG'||p.egn?`<label class="${p.is_child?'w':''}">${esc(x.egn)}<input data-i="${i}.egn" inputmode="numeric" maxlength="10" value="${esc(p.egn||'')}"><small style="font-weight:600">${esc(x.egnh)}</small></label>`:''}
+ </div><label class="gck"><input type="checkbox" data-i="${i}.is_child" data-re ${p.is_child?'checked':''}> ${esc(x.child)}</label></div>`}
+function draw(){
+ const a=document.getElementById('app'),x=X();document.documentElement.lang=L;document.title=x.t+' · '+(L==='en'?'Ogledko':'Огледко');
+ const hd=`<div class="uhd"><span class="lg">О</span><b>${L==='en'?'OGLEDKO':'ОГЛЕДКО'}</b><span class="ul">${['bg','ru','en'].map(k=>`<button class="${k===L?'on':''}" data-l="${k}">${k.toUpperCase()}</button>`).join('')}</span></div>`;
+ if(!V||V.error){a.innerHTML=hd+`<div class="ucard um">${esc(V&&V.error==='busy'?x.err:x.nf)}</div>`;return}
+ const top=`<h1>${esc(x.t)}</h1><div class="um">${esc(ttlT(V.title))}${V.district?', '+esc(V.district):''}, ${esc(V.city)}</div>
+  <div class="ucard"><div class="ukv"><span>${esc(x.stay)}</span><b>${fd(V.check_in)}, ${x.when} ${esc(V.checkin)} — ${fd(V.check_out)}, ${x.till} ${esc(V.checkout)}</b><span>${esc(x.ppl)}</span><b>${V.guests}</b></div>
+  ${V.done?`<div class="uok" style="margin-top:10px">✓ ${esc(x.saved)}</div><div class="um">${esc(x.edit)}</div>`:''}
+  ${V.address||V.safe?`<div class="ukv" style="margin-top:10px">${V.address?`<span>${esc(x.addr)}</span><b>${esc(V.address)}</b>`:''}${V.access?`<span>${esc(x.access)}</span><b>${esc(V.access)}</b>`:''}</div>${V.safe?`<div style="margin-top:8px"><span class="um">${esc(x.safe)}</span><div class="usafe">${esc(V.safe)}</div></div>`:''}`:V.soon?`<div class="um" style="margin-top:8px">${esc(x.soon)}</div>`:''}</div>`;
+ if(V.status!=='confirmed'){a.innerHTML=hd+top+`<div class="ucard">${esc(x.closed)}</div>`;return}
+ a.innerHTML=hd+top+`<div class="um">${esc(x.sub)}</div>`+P.map(person).join('')+`<button class="btn s" data-add style="width:100%">${esc(x.add)}</button>
+  <label class="gck"><input type="checkbox" id="gcons" ${CONS?'checked':''}> ${esc(x.consent)}</label>${ERR?`<div class="uerr">${esc(ERR)}</div>`:''}<div class="uft">${esc(x.foot)}</div>
+  <div class="ubar"><button class="btn p ${BUSY?'ubusy':''}" data-save>${esc(BUSY?x.busy:x.save)}</button></div>`}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-l],[data-add],[data-del],[data-save]');if(!t||BUSY)return;read();
+ if(t.dataset.l){L=t.dataset.l;try{localStorage.setItem('og-gl',L)}catch(_){}draw();return}
+ if(t.hasAttribute('data-add')){P.push(blank());draw();return}
+ if(t.dataset.del){P.splice(+t.dataset.del,1);draw();return}
+ if(t.hasAttribute('data-save')){ERR='';if(!CONS){ERR=X().nc;draw();return}
+  if(P.some(p=>!p.first_name.trim()||!p.last_name.trim()||(!p.is_child&&(!p.doc_no.trim()||!p.birth||!p.citizenship)))){ERR=X().need;draw();return}
+  BUSY=true;draw();try{const j=await api({act:'guest_save',people:P,consent:true});if(j.error)ERR=j.error==='missing'||j.error==='name'?X().need:j.error==='closed'?X().closed:X().err;else{V=j;P=V.people.length?V.people.map(p=>({...p})):P}}catch(_){ERR=X().err}BUSY=false;draw();if(!ERR)scrollTo(0,0)}});
+document.addEventListener('change',e=>{if(e.target.matches('[data-re],select[data-i$=".citizenship"]')){read();draw()}});
+(async()=>{let s=null;try{s=localStorage.getItem('og-gl')}catch(_){}const q=new URLSearchParams(location.search).get('l');
+ try{V=TOK?await api({act:'guest_get'}):{error:'not_found'}}catch(_){V={error:'not_found'}}
+ const nl=(navigator.language||'').slice(0,2);L=['bg','ru','en'].includes(q)?q:['bg','ru','en'].includes(s)?s:['bg','ru','en'].includes(nl)?nl:'en';
+ if(V&&!V.error){P=V.people&&V.people.length?V.people.map(p=>({...p})):[...Array(Math.max(1,V.guests||1))].map(blank);CONS=!!(V.people&&V.people.length)}draw()})();
+</script>
+</body>
+</html>

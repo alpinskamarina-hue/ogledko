@@ -2095,6 +2095,7 @@ async function pubPost(req: Request) {
     return json({ ok: true });
   }
   if (typeof b.act === "string" && b.act.startsWith("clean_")) return json(await cleanAct(b, req));
+  if (b.act === "guest_get" || b.act === "guest_save") return json(await guestAct(b, req));
   if (b.act === "guide") return json(await landingGuide(b, req));
   if (b.act === "owner_guide") return json(await ownerLandingGuide(b, req));
   if (b.act === "build_guide") return json(await buildLandingGuide(b, req));
@@ -2353,6 +2354,77 @@ async function stayAdvice(owner: string, b: any) {
   return ins.data;
 }
 
+// ---- Nightly rental, block 5 (065_stay_law.sql): the guest fills the registration data at ogledko.app/g/<guest_token>.
+// pubPost act guest_get / guest_save. Document numbers come back masked; the key box code shows only when all guests are filled.
+const gMask = (v: unknown) => { const s = String(v ?? ""); return s ? "•••" + s.slice(-3) : ""; };
+async function guestAct(b: any, req: Request) {
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "ip";
+  if (!guideAllowed("gip:" + ip, 200) || !guideAllowed("g:" + String(b.t ?? "").slice(0, 40), 120)) return { error: "busy" };
+  if (!/^[0-9a-f]{32}$/.test(String(b.t ?? ""))) return { error: "not_found" };
+  const bk: any = (await db.from("stay_bookings").select("*").eq("guest_token", String(b.t)).maybeSingle()).data;
+  if (!bk) return { error: "not_found" };
+  const view = async () => {
+    const [st, p, g] = await Promise.all([
+      db.from("stay_settings").select("checkin,checkout,access_note,safe_code,guest_data_req").eq("property_id", bk.property_id).maybeSingle(),
+      db.from("properties").select("type,rooms,city,district,address").eq("id", bk.property_id).maybeSingle(),
+      db.from("stay_guests").select("*").eq("booking_id", bk.id).order("created_at")]);
+    const s: any = st.data ?? {}, pr: any = p.data ?? {}, G: any[] = g.data ?? [];
+    const need = Math.max(1, Number(bk.guests || 1)), done = G.length >= need;
+    const now = sofiaClock(), d0 = Math.round((Date.parse(bk.check_in + "T00:00:00Z") - Date.parse(now.day + "T00:00:00Z")) / 864e5);
+    const live = bk.status === "confirmed" && d0 <= 1 && now.day <= bk.check_out;
+    const open = live && (done || !s.guest_data_req);
+    return { status: bk.status, check_in: bk.check_in, check_out: bk.check_out, checkin: s.checkin ?? "14:00", checkout: s.checkout ?? "11:00", guests: need, name: bk.guest_name ?? "",
+      title: pr.type === "Апартамент" && pr.rooms ? pr.rooms + "-стаен" : pr.type || "Имот", city: pr.city ?? "", district: pr.district ?? "", done, req: !!s.guest_data_req,
+      address: open ? pr.address ?? null : null, access: open ? s.access_note ?? null : null, safe: open ? s.safe_code ?? null : null, soon: done && !live && bk.status === "confirmed",
+      people: G.map((x) => ({ id: x.id, first_name: x.first_name, middle_name: x.middle_name ?? "", last_name: x.last_name, sex: x.sex ?? "", birth: x.birth ?? "", citizenship: x.citizenship ?? "",
+        egn: gMask(x.egn), doc_type: x.doc_type ?? "", doc_no: gMask(x.doc_no), doc_date: x.doc_date ?? "", is_child: !!x.is_child })) };
+  };
+  if (b.act === "guest_get") return await view();
+  if (b.act !== "guest_save") return { error: "bad_act" };
+  if (bk.status !== "confirmed" || bk.check_out < sofiaClock().day) return { error: "closed" };
+  if (b.consent !== true) return { error: "consent" };
+  const L: any[] = (Array.isArray(b.people) ? b.people : []).slice(0, 20);
+  if (!L.length) return { error: "bad" };
+  const old: any[] = (await db.from("stay_guests").select("*").eq("booking_id", bk.id)).data ?? [];
+  const t = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
+  const dt = (v: unknown) => /^\d{4}-\d{2}-\d{2}$/.test(String(v ?? "")) ? String(v) : null;
+  const keep: string[] = [];
+  for (const x of L) {
+    const o = old.find((y) => y.id === x.id);
+    const row: any = { first_name: t(x.first_name, 60), middle_name: t(x.middle_name, 60) || null, last_name: t(x.last_name, 60), sex: ["m", "f"].includes(x.sex) ? x.sex : null, birth: dt(x.birth),
+      citizenship: /^[A-Za-z]{2}$/.test(String(x.citizenship ?? "")) ? String(x.citizenship).toUpperCase() : null, doc_type: ["id", "passport", "driver"].includes(x.doc_type) ? x.doc_type : null,
+      doc_date: dt(x.doc_date), is_child: !!x.is_child, updated_at: new Date().toISOString() };
+    const egn = t(x.egn, 20), dno = t(x.doc_no, 30);
+    row.egn = o && egn === gMask(o.egn) ? o.egn : /^\d{10}$/.test(egn) ? egn : null;
+    row.doc_no = o && dno === gMask(o.doc_no) ? o.doc_no : dno || null;
+    if (!row.first_name || !row.last_name) return { error: "name" };
+    if (!row.is_child && (!row.doc_no || !row.birth || !row.citizenship)) return { error: "missing" };
+    if (o) { if (o.esti_at) row.esti_dirty = true; const r = await db.from("stay_guests").update(row).eq("id", o.id); if (r.error) return { error: "db" }; keep.push(o.id); }
+    else { const r = await db.from("stay_guests").insert({ ...row, booking_id: bk.id, property_id: bk.property_id, owner_id: bk.owner_id }).select("id").single(); if (r.error) return { error: "db" }; keep.push((r.data as any).id); }
+  }
+  const drop = old.filter((y) => !keep.includes(y.id)).map((y) => y.id);
+  if (drop.length) await db.from("stay_guests").delete().in("id", drop);
+  if (!old.length) await notify(bk.owner_id, `🪪 ${bk.guest_name || "Гостът"} попълни данните за регистрация (${L.length} ${L.length === 1 ? "гост" : "гости"}), настаняване ${bk.check_in}.`, "stay").catch(() => null);
+  return await view();
+}
+// cron: on the arrival day after 12:00 tell the owner whose data is missing; delete passport data 90 days after check-out
+async function stayGuestDue() {
+  const now = sofiaClock(); let n = 0;
+  if (now.min >= 720) {
+    const { data } = await db.from("stay_bookings").select("id,owner_id,property_id,guest_name,guests").eq("check_in", now.day).eq("status", "confirmed").in("source", ["ogledko", "manual"]).is("guest_warned_at", null).limit(50);
+    for (const bk of (data ?? []) as any[]) {
+      const c = (await db.from("stay_guests").select("id", { count: "exact", head: true }).eq("booking_id", bk.id)).count ?? 0;
+      await db.from("stay_bookings").update({ guest_warned_at: new Date().toISOString() }).eq("id", bk.id);
+      if (c >= Math.max(1, bk.guests || 1)) continue;
+      await notify(bk.owner_id, `⚠️ ${bk.guest_name || "Гостът"} пристига днес, а данните за регистрация в ЕСТИ не са попълнени (${c} от ${Math.max(1, bk.guests || 1)}). Изпратете му връзката от «Нощувки → Закон».`, "stay").catch(() => null);
+      n++;
+    }
+  }
+  const old = ((await db.from("stay_bookings").select("id").lt("check_out", dayAdd(now.day, -90)).limit(200)).data ?? []).map((x: any) => x.id);
+  if (old.length) await db.from("stay_guests").delete().in("booking_id", old);
+  return n;
+}
+
 // ---- Nightly rental, block 3 (063_stay_clean.sql): cleaning after check-out.
 // The cleaner opens ogledko.app/u/<stay_cleanings.token> (no account): pubPost act clean_get / clean_check / clean_photo / clean_photo_del / clean_done.
 // Photos go to the private bucket stay-clean/<owner_id>/<cleaning_id>/. The remind cron warns the owner 1 h before the next check-in if it is not ready.
@@ -2473,7 +2545,7 @@ Deno.serve(async (req) => {
   if (url.searchParams.has("remind")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
     if (!ok) return json({ error: "forbidden" }, 403);
-    return json({ sent: await remind(), queued: await flushQueue().catch(() => 0), outbox: await flushOutbox().catch((e) => { console.error("outbox", e); return 0; }), purged: await purgeDeleted().catch((e) => { console.error("purge", e); return 0; }), subs: await portalSubsSend().catch((e) => { console.error("subs", e); return 0; }), stay: await staySyncDue().catch((e) => { console.error("stay", e); return 0; }), clean: await stayCleanWarn().catch((e) => { console.error("clean", e); return 0; }) });
+    return json({ sent: await remind(), queued: await flushQueue().catch(() => 0), outbox: await flushOutbox().catch((e) => { console.error("outbox", e); return 0; }), purged: await purgeDeleted().catch((e) => { console.error("purge", e); return 0; }), subs: await portalSubsSend().catch((e) => { console.error("subs", e); return 0; }), stay: await staySyncDue().catch((e) => { console.error("stay", e); return 0; }), clean: await stayCleanWarn().catch((e) => { console.error("clean", e); return 0; }), guests: await stayGuestDue().catch((e) => { console.error("guests", e); return 0; }) });
   }
   if (url.searchParams.has("groups")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
