@@ -64,7 +64,8 @@ a{color:var(--brand-strong)}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-tem
 .ga{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mute);font-weight:700}
 .ga i{width:10px;height:10px;border-radius:3px;background:conic-gradient(#f9ab00 0 33%,#e37400 0 66%,#f9ab00 0)}
 /* room */
-.hero{display:flex;gap:16px;align-items:center;margin-bottom:14px}
+.hero{display:flex;gap:16px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+table th{font-weight:700}
 .hero .av{width:72px;height:72px}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:6px 0 16px}
 .tabs a{padding:9px 13px;font:700 13.5px Manrope;color:var(--mute);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
@@ -110,7 +111,7 @@ section{display:none}section.on{display:block}
 <a href="#today"><span>Расходы ИИ</span></a>
 <h4>Команда</h4>
 <a href="#rada" data-n="rada"><i class="av" data-av="rada"></i><span>Рада</span><em>2</em></a>
-<a href="#today"><i class="av" data-av="stoyan"></i><span>Стоян</span></a>
+<a href="#stoyan" data-n="stoyan"><i class="av" data-av="stoyan"></i><span>Стоян</span><em>3</em></a>
 <a href="#today"><i class="av" data-av="kalina"></i><span>Калина</span><em>1</em></a>
 <a href="#today"><i class="av" data-av="velin"></i><span>Велин</span><em>1</em></a>
 <a href="#today" class="add"><span>+ Новый агент</span></a>
@@ -158,7 +159,7 @@ section{display:none}section.on{display:block}
 <h2 style="margin:22px 0 10px">Команда</h2>
 <div class="team">
 <a class="mem" href="#rada"><i class="av" data-av="rada"></i><b>Рада</b><small>Продажи и консультации</small><div class="st"><span class="dot" style="background:var(--ok)"></span>42 разговора сегодня</div></a>
-<a class="mem" href="#today"><i class="av" data-av="stoyan"></i><b>Стоян</b><small>Аналитик</small><div class="st"><span class="dot" style="background:var(--mute)"></span>Сводка в пн 9:00</div></a>
+<a class="mem" href="#stoyan"><i class="av" data-av="stoyan"></i><b>Стоян</b><small>Аналитик</small><div class="st"><span class="dot" style="background:var(--mute)"></span>Сводка в пн 9:00</div></a>
 <a class="mem" href="#today"><i class="av" data-av="kalina"></i><b>Калина</b><small>Статьи Наръчника</small><div class="st"><span class="dot" style="background:var(--warn)"></span>Ждёт тебя</div></a>
 <a class="mem" href="#today"><i class="av" data-av="velin"></i><b>Велин</b><small>Реклама и соцсети</small><div class="st"><span class="dot" style="background:var(--warn)"></span>Ждёт тебя</div></a>
 <a class="mem new" href="#today"><div><b style="font:700 24px Unbounded">+</b>Новый агент</div></a>
@@ -236,6 +237,102 @@ section{display:none}section.on{display:block}
 <div class="rule"><span>Разбор диалогов</span><span class="mute">каждый вечер, 21:00</span></div>
 <div class="rule"><span>Модель</span><span>Sonnet · $0,008 за ответ</span></div>
 <div class="rule"><span>Лимит в день</span><span>$1,50</span></div>
+</div>
+</div>
+</div>
+</section>
+<section id="s-stoyan">
+<div class="hero"><i class="av" data-av="stoyan"></i><div><h1>Стоян</h1><div class="mute">Аналитик: Google Analytics, Search Console и база Огледко · сводка по понедельникам в 9:00 · <span class="dot" style="background:var(--ok)"></span>работает</div></div><span class="sp"></span><span class="seg"><button>Сегодня</button><button class="a">7 дней</button><button>30 дней</button><button>3 мес.</button></span></div>
+<div class="tabs"><a class="a" href="#stoyan">Работа</a><a href="#stoyan">Сводки</a><a href="#stoyan">Поиск Google</a><a href="#stoyan">Правила</a><a href="#stoyan">Модель и расходы</a></div>
+
+<div class="g g4" style="margin-bottom:14px">
+<div class="card kp"><span>Посетители</span><b>1 240</b><span class="d up">+12% к прошлой неделе</span></div>
+<div class="card kp"><span>Из поиска Google</span><b>310</b><span class="d up">+41%</span> <span class="mute" style="font-size:12px">· 9 400 показов</span></div>
+<div class="card kp"><span>Регистрации · из визитов</span><b>34 · 2,7%</b><span class="d dn">−0,4 п.п.</span></div>
+<div class="card kp"><span>Активны через 7 дней</span><b>21 из 34</b><span class="mute" style="font-size:12px">добавили объект или клиента</span></div>
+</div>
+
+<div class="g g2">
+<div class="g">
+<div class="card">
+<h2>Путь посетителя <span class="tag">Analytics + база</span></h2>
+<div class="fun">
+<div><i style="height:100px"></i><b>1 240</b>Пришли на сайт</div>
+<div><i style="height:66px"></i><b>820</b>Открыли Pro, Owner или Build</div>
+<div><i style="height:30px"></i><b>312</b>Говорили с Радой</div>
+<div><i style="height:12px"></i><b>61</b>Нажали «Регистрация»</div>
+<div><i style="height:8px"></i><b>34</b>Зарегистрировались</div>
+<div><i style="height:5px"></i><b>21</b>Начали работать</div>
+</div>
+<p class="note">Самая большая потеря: <b>820 → 312</b>. Две трети уходят, не задав вопроса.</p>
+</div>
+
+<div class="card src">
+<h2>Откуда пришли</h2>
+<div><span>Google поиск</span><em><i style="width:62%"></i></em><b>310</b><span class="mute" style="width:auto;font-size:12px">рег. 14</span></div>
+<div><span>Прямые заходы</span><em><i style="width:48%"></i></em><b>240</b><span class="mute" style="width:auto;font-size:12px">рег. 9</span></div>
+<div><span>Facebook</span><em><i style="width:36%"></i></em><b>180</b><span class="mute" style="width:auto;font-size:12px">рег. 6</span></div>
+<div><span>Telegram</span><em><i style="width:22%"></i></em><b>110</b><span class="mute" style="width:auto;font-size:12px">рег. 4</span></div>
+<div><span>alo.bg</span><em><i style="width:9%"></i></em><b>45</b><span class="mute" style="width:auto;font-size:12px">рег. 1</span></div>
+<div><span>Другие</span><em><i style="width:7%"></i></em><b>35</b><span class="mute" style="width:auto;font-size:12px">рег. 0</span></div>
+</div>
+
+<div class="card">
+<h2>Страницы</h2>
+<table style="width:100%;border-collapse:collapse;font-size:13px">
+<tr class="mute" style="font-size:11.5px;text-align:left"><th style="font-weight:700;padding:4px 0">Страница</th><th>Визиты</th><th>Время</th><th>→ рег.</th></tr>
+<tr style="border-top:1px solid var(--line)"><td style="padding:7px 0">/pro/ · BG</td><td>380</td><td>1:42</td><td><b class="up">4,2%</b></td></tr>
+<tr style="border-top:1px solid var(--line)"><td style="padding:7px 0">/ портал</td><td>290</td><td>2:10</td><td>—</td></tr>
+<tr style="border-top:1px solid var(--line)"><td style="padding:7px 0">/owner/ru/</td><td>160</td><td>0:38</td><td><b class="dn">1,1%</b></td></tr>
+<tr style="border-top:1px solid var(--line)"><td style="padding:7px 0">/pro/ceni/</td><td>95</td><td>0:51</td><td>3,0%</td></tr>
+<tr style="border-top:1px solid var(--line)"><td style="padding:7px 0">/build/</td><td>70</td><td>1:05</td><td>2,8%</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h2>Поиск Google: что ищут <span class="tag">Search Console</span></h2>
+<table style="width:100%;border-collapse:collapse;font-size:13px">
+<tr class="mute" style="font-size:11.5px;text-align:left"><th style="font-weight:700;padding:4px 0">Запрос</th><th>Показы</th><th>Клики</th><th>Место</th></tr>
+<tr style="border-top:1px solid var(--line)"><td style="padding:7px 0">огледко</td><td>420</td><td>96</td><td>1,2</td></tr>
+<tr style="border-top:1px solid var(--line)"><td style="padding:7px 0">нотариални такси при покупка</td><td>1 200</td><td>14</td><td><b class="dn">18</b></td></tr>
+<tr style="border-top:1px solid var(--line)"><td style="padding:7px 0">купить квартиру в болгарии у моря</td><td>860</td><td>22</td><td>11</td></tr>
+<tr style="border-top:1px solid var(--line)"><td style="padding:7px 0">crm за брокери</td><td>40</td><td>6</td><td>4,5</td></tr>
+</table>
+</div>
+</div>
+
+<div class="g">
+<div class="card">
+<h2 style="display:flex;align-items:center">Сводка недели <span class="sp"></span><span class="mute" style="font-size:12px;font-weight:600">пн 9:00 · в Штабе и в Telegram</span></h2>
+<div class="dec"><i class="av" data-av="stoyan"></i><div class="t"><b>Поиск растёт, но статей мало</b><p>«нотариални такси» показывают нас 1 200 раз, но мы на 18-м месте и кликов почти нет. Статья с калькулятором поднимет нас в первую десятку.</p><div class="acts"><button class="b p sm">Передать Калине</button><button class="b sm">Позже</button></div></div></div>
+<div class="dec"><i class="av" data-av="stoyan"></i><div class="t"><b>Owner на русском теряет людей</b><p>/owner/ru/: 38 секунд на странице и 1,1% регистраций, в 4 раза хуже /pro/. С телефона 72% уходят с первого экрана.</p><div class="acts"><button class="b p sm">Передать Раде</button><button class="b sm">В «Решить»</button><button class="b sm">Нет</button></div></div></div>
+<div class="dec"><i class="av" data-av="stoyan"></i><div class="t"><b>Facebook приводит активных брокеров</b><p>Из 6 регистраций с Facebook 5 уже работают. Это лучший источник по качеству.</p><div class="acts"><button class="b p sm">Передать Велину</button><button class="b sm">Понятно</button></div></div></div>
+</div>
+
+<div class="card chat">
+<h2>Спросить Стояна</h2>
+<div class="msgs">
+<div class="bub v">Откуда пришли брокеры, которые реально работают?</div>
+<div class="bub r">За 30 дней 52 брокера добавили хотя бы один объект. Больше всего из Google (19) и Facebook (14). Из Telegram 6, но они самые активные: в среднем 8 объектов.</div>
+</div>
+<div class="chips"><span>Что изменилось за неделю?</span><span>Где теряем людей?</span><span>Какие статьи нужны?</span><span>Сравни с прошлым месяцем</span></div>
+<div class="in"><input placeholder="Спроси про цифры…"><button class="b p">Спросить</button></div>
+</div>
+
+<div class="card"><h2>Правила</h2>
+<div class="rule"><span>Что может делать</span><span class="mute">только смотреть и советовать, сайт не меняет</span></div>
+<div class="rule"><span>Сводка</span><span class="seg"><button class="a">Каждый пн</button><button>Каждый день</button><button>Выкл.</button></span></div>
+<div class="rule"><span>Тревога сразу</span><span class="mute">визиты −40%, регистраций 0 за сутки, ошибки сайта</span></div>
+<div class="rule"><span>Советы другим агентам</span><span class="seg"><button class="a">Через меня</button><button>Напрямую</button></span></div>
+</div>
+
+<div class="card"><h2>Подключения</h2>
+<div class="rule"><span><span class="dot" style="background:var(--ok)"></span>Google Analytics · G-EMJB25GF1Q</span><span class="tag ok">есть</span></div>
+<div class="rule"><span><span class="dot" style="background:var(--ok)"></span>Search Console · ogledko.app</span><span class="tag ok">есть</span></div>
+<div class="rule"><span><span class="dot" style="background:var(--ok)"></span>База Огледко: регистрации, объекты, Рада</span><span class="tag ok">есть</span></div>
+<div class="rule"><span><span class="dot" style="background:var(--warn)"></span>Доступ Стояна к отчётам Google</span><span class="tag w">нужен ключ</span></div>
+<div class="rule"><span>Модель</span><span>Haiku считает, Sonnet пишет сводку · ~$0,30 в месяц</span></div>
+<p class="note">Цифры на макете примерные. Настоящие появятся, когда Google соберёт первые данные.</p>
 </div>
 </div>
 </div>
