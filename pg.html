@@ -144,6 +144,7 @@ section.s{padding:52px 0 6px}
 .rada .bub{background:var(--surface);border:1px solid var(--line);border-radius:16px 16px 4px 16px;padding:11px 14px;font-size:14px;max-width:260px;box-shadow:var(--sh-3)}
 .rada .bub b{display:block;font-size:12px;color:var(--brand);margin-bottom:2px}
 .rada .fa{width:60px;height:60px;border-radius:50%;background:var(--brand-fill);display:grid;place-items:center;color:#fff;font:700 20px var(--font-display);box-shadow:var(--sh-3);position:relative;flex:none}
+.rada .fa svg,.av.rv svg{width:100%;height:100%;display:block;border-radius:50%}.rada .fa{padding:3px}.av.rv{padding:2px}
 .rada .fa:after{content:"";position:absolute;right:2px;bottom:2px;width:14px;height:14px;border-radius:50%;background:var(--ok);border:3px solid var(--surface)}
 /* broker */
 .bhead{background:var(--surface);border-bottom:1px solid var(--line)}
@@ -341,7 +342,28 @@ function leadBox(agency){return `<form class="box" id="lf"><h3>${esc(t('nf'))}</
 function soldHtml(list){return list.map(s=>`<div class="sd"><div class="ph" ${s.photo?`style="background-image:url('${esc(s.photo)}')"`:''}></div><div><span class="k">✓ ${esc(s.rent?t('rentK'):t('soldK'))}</span><b>${esc(ttl(s))}</b><span>${esc([s.price?'€'+num(s.price):'',t('inDays',s.days),new Date(s.at+'-01').toLocaleDateString(LOC[lg],{month:'long',year:'numeric'})].filter(Boolean).join(' · '))}</span></div></div>`).join('')}
 function revHtml(list){return list.map(r=>`<div class="rv"><div class="st" aria-label="${r.rating}/5">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>${r.text?`<p>${esc(r.text)}</p>`:'<p></p>'}<div class="by">${avatar({name:r.name},34)}<div><b>${esc(r.name)}</b><span class="mute">${esc(r.what||'')}</span></div></div><span class="ok">${IC('check',14)} ${esc(t('revOk'))}</span></div>`).join('')}
 function stars(avg){const f=Math.round(avg);return '★'.repeat(f)+'☆'.repeat(5-f)}
-function radaFab(name,hi){return `<button class="rada" data-chat aria-label="${esc(t('chatT'))}"><span class="bub"><b>${esc(name)}</b>${esc(hi)}</span><span class="fa">Р</span></button>`}
+// Rada's drawn avatar (same as assets/helper.js avatar())
+let uid = 0;
+  function radaSvg(k) {
+    const id = 'rav' + (++uid), skin = '#efc8a6', skin2 = '#dcae8a', hair = k === 'f' ? '#3b2620' : '#2e231c', red = '#c8102e';
+    const x = (cx, cy, s) => `M${cx - s} ${cy - s}L${cx + s} ${cy + s}M${cx + s} ${cy - s}L${cx - s} ${cy + s}`;
+    const st = [[38, 79], [42, 83], [46, 87], [62, 79], [58, 83], [54, 87], [50, 91], [34, 84], [66, 84], [30, 90], [70, 90]].map(p => x(p[0], p[1], 1.6)).join('');
+    const back = k === 'f' ? `<path d="M27 46Q24 74 31 84L69 84Q76 74 73 46Q72 22 50 21Q28 22 27 46Z" fill="${hair}"/>` : '';
+    const front = k === 'f'
+      ? `<circle cx="50" cy="20" r="8" fill="${hair}"/><path d="M33 47Q32 25 50 25Q68 25 67 47Q63 33 52 31Q44 36 33 47Z" fill="${hair}"/><circle cx="66" cy="39" r="2.2" fill="${red}"/><circle cx="68" cy="35" r="1.8" fill="#fff"/>`
+      : `<path d="M33 44Q31 23 50 23Q69 23 67 44Q66 34 60 31Q50 35 38 33Q34 37 33 44Z" fill="${hair}"/><path d="M35 50Q37 66 50 67Q63 66 65 50Q63 60 50 61Q37 60 35 50Z" fill="${hair}" opacity=".28"/><path d="M45 57Q50 55 55 57" stroke="${hair}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+    const vest = k === 'm' ? `<path d="M18 100Q19 80 34 74L44 100Z M82 100Q81 80 66 74L56 100Z" fill="#1b1a17"/>` : '';
+    const my = k === 'm' ? 59.5 : 55;
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#${id})">
+<circle cx="50" cy="50" r="50" fill="#f5c6c4"/>${back}<rect x="43.5" y="58" width="13" height="16" rx="5" fill="${skin2}"/>
+<path d="M14 104Q16 76 50 72Q84 76 86 104Z" fill="#fffdf8"/><path d="${st}" stroke="${red}" stroke-width="1.5" stroke-linecap="round"/>${vest}
+<ellipse cx="50" cy="46" rx="16.5" ry="19" fill="${skin}"/><circle cx="44" cy="47" r="1.9" fill="#1b1a17"/><circle cx="56" cy="47" r="1.9" fill="#1b1a17"/>
+<path d="M41 42.5Q44 41 47 42.5M53 42.5Q56 41 59 42.5" stroke="${hair}" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+<circle cx="40" cy="53" r="3" fill="#f19a95" opacity=".55"/><circle cx="60" cy="53" r="3" fill="#f19a95" opacity=".55"/>
+<path d="M45.5 ${my}Q50 ${my + 3.5} 54.5 ${my}" stroke="#7a091c" stroke-width="1.6" fill="none" stroke-linecap="round"/>${front}</g></svg>`;
+  }
+
+function radaFab(name,hi){return `<button class="rada" data-chat aria-label="${esc(t('chatT'))}"><span class="bub"><b>${esc(name)}</b>${esc(hi)}</span><span class="fa">${radaSvg('f')}</span></button>`}
 function foot(){return `<p class="foot"><a href="/pro/${lg==='bg'?'':lg+'/'}" target="_blank" rel="noopener">${esc(t('by'))}</a> · <a href="/poveritelnost/${lg==='bg'?'?lang=bg':lg+'/'}" target="_blank" rel="noopener">${esc(t('priv'))}</a></p>`}
 let TEAM={};
 // ---------- Agency ----------
@@ -458,7 +480,7 @@ function chDraw(){const l=document.getElementById('cm');if(!l)return;
 function sheet(html,cls){const s=document.getElementById('sheet'),i=document.getElementById('sheet_in');i.innerHTML=html;i.className='in '+(cls||'');s.classList.add('open')}
 function closeSheet(){document.getElementById('sheet').classList.remove('open');CH.open=false;clearTimeout(CH.timer)}
 function chatOpen(){CH.open=true;
- sheet(`<div class="chh"><span class="av" style="background-color:var(--brand-fill)">Р</span><div style="flex:1"><h3 id="sh_t">${esc(t('chatT'))}</h3><div class="mute" style="font-size:13px">${esc(t('chatS'))}</div></div><button class="x" data-close aria-label="${esc(t('close'))}">${IC('close',20)}</button></div>
+ sheet(`<div class="chh"><span class="av rv">${radaSvg('f')}</span><div style="flex:1"><h3 id="sh_t">${esc(t('chatT'))}</h3><div class="mute" style="font-size:13px">${esc(t('chatS'))}</div></div><button class="x" data-close aria-label="${esc(t('close'))}">${IC('close',20)}</button></div>
  <div class="cm" id="cm" aria-live="polite"></div><div class="cq" id="cq">${t('q').map(x=>`<button type="button" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div>
  <form id="cf" class="cf"><textarea id="ct" rows="1" maxlength="1000" placeholder="${esc(t('chatPh'))}" aria-label="${esc(t('chatPh'))}"></textarea><button class="btn pri" aria-label="OK">${IC('send',20)}</button></form>`);
  chDraw();if(matchMedia('(pointer:fine)').matches)document.getElementById('ct').focus();if(CH.key)chPoll(true)}

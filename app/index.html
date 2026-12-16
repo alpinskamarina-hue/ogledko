@@ -314,9 +314,10 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 .agwz h2{font-size:19px;margin:8px 0 4px}.agwf{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.agwf .pri{flex:1}.sec.ghost{border-color:transparent;background:none;color:var(--mute)}
 #ogwm{position:fixed;inset:0;z-index:90}.wmd{position:absolute;inset:0;background:#0b1a2a73}.wms{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(480px,100%);max-height:92vh;overflow:auto;background:var(--surface);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px #0003}
 @media(min-width:861px){.wms{bottom:auto;top:50%;transform:translate(-50%,-50%);border-radius:22px}}
-.wmr{display:flex;gap:10px;align-items:flex-start}.wmav{width:38px;height:38px;border-radius:50%;background:var(--brand-fill);color:#fff;display:grid;place-items:center;font:800 15px var(--font-display,var(--font-text));flex:none}.wmb{background:var(--surface-2);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:10px 12px;font-size:14px}
+.wmr{display:flex;gap:10px;align-items:flex-start}.wmav{width:42px;height:42px;border-radius:50%;background:var(--brand-fill);color:#fff;display:grid;place-items:center;font:800 15px var(--font-display,var(--font-text));flex:none;padding:2px}.wmav svg{width:100%;height:100%;border-radius:50%;display:block}.wmb{background:var(--surface-2);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:10px 12px;font-size:14px}
 .wmo{display:grid;gap:8px;margin-top:12px}.wmo button{display:flex;gap:12px;align-items:center;justify-content:flex-start;width:100%;border:1.5px solid var(--line);border-radius:14px;padding:11px 12px;background:var(--surface);color:inherit;text-align:left;cursor:pointer;font:inherit}.wmo button:hover{border-color:var(--brand)}.wmo i{width:34px;height:34px;border-radius:10px;background:var(--surface-2);display:grid;place-items:center;font-style:normal;font-weight:800;flex:none}.wmo b{display:block;font-size:14px}.wmo small{color:var(--mute);font-size:12px}
 .wmf{display:flex;gap:8px;margin-top:14px;justify-content:flex-end}.wmf .pri{flex:1}
+span.av>svg{width:100%;height:100%;border-radius:50%;display:block}
 .okt{color:var(--ok)!important}.errt{color:var(--danger)!important}.warnt{color:var(--warn)}
 .mi{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;color:#fff;font-size:10px;font-weight:700;vertical-align:-3px}.mi.wa{background:#1fa855}.mi.vb{background:var(--viber)}.mi.tg{background:#1f8fc7}
 .whd{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.whd:last-of-type{border:0}.whd.off b{color:var(--faint)}
@@ -942,7 +943,7 @@ function homePromo(){if(!GRPD.list){grpLoad().then(()=>{if(tab==='home')homeRend
  if(!plan.length)return `<h3>Реклама в групи</h3><div class="card s">✓ Всички активни имоти са публикувани във всички групи.</div>`;
  const [p0,x0]=plan[0];
  return `<h3>Реклама за днес</h3><div class="card">
-  <div style="display:flex;gap:10px;align-items:center"><span class="av" style="width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;flex:none">Р</span><div><b>Рада избра какво е най-важно</b><div class="s">Групи във Facebook и Telegram</div></div></div>
+  <div style="display:flex;gap:10px;align-items:center"><span class="av" style="width:36px;height:36px;border-radius:50%;background:var(--brand-fill);color:#fff;display:grid;place-items:center;font-weight:800;flex:none;padding:2px">${window.OGH?OGH.avatar(prof&&prof.helper==='m'?'m':'f'):'Р'}</span><div><b>Рада избра какво е най-важно</b><div class="s">Групи във Facebook и Telegram</div></div></div>
   <div style="margin-top:8px">${none?`<div class="qli"><i style="background:var(--brand)"></i><span>Имоти без реклама</span><b>${none}</b></div>`:''}${pend?`<div class="qli"><i style="background:var(--warn)"></i><span>Чакат одобрение: проверете дали са публикувани</span><b>${pend}</b></div>`:''}${due?`<div class="qli"><i style="background:var(--ok)"></i><span>Време е да вдигнете отново (минаха 7 дни)</span><b>${due}</b></div>`:''}</div>
   <div class="acts" style="margin:10px 0 0"><button class="pri" data-q10 style="grid-column:1/-1;flex:1 1 100%"><span>10 минути за реклама</span> · ~8 <span>публикации</span></button></div>
   <div class="s" style="margin-top:6px"><span>Започваме с</span> „<span data-noi18n>${esc(ptitle(p0))}</span>“: ${x0.done+x0.pend===0?'<span>още не е рекламиран</span>':`${x0.done}/${x0.n}`}.</div></div>`}
@@ -1623,7 +1624,7 @@ function wmMaybe(){if(!prof||prof.work_mode||document.getElementById('ogwm'))ret
  if(AG.st){wmSet(isLead()?'lead':'agent');return}
  if(wmSnoozed())return;WM.st='q';wmDraw()}
 function wmDraw(){let el=document.getElementById('ogwm');if(!el){el=document.createElement('div');el.id='ogwm';document.body.appendChild(el)}
- const rada=x=>`<div class="wmr"><span class="wmav">${esc((prof.helper==='m'?'Радо':'Рада')[0])}</span><div class="wmb">${x}</div></div>`;let h='';
+ const rada=x=>`<div class="wmr"><span class="wmav">${window.OGH?OGH.avatar(prof.helper==='m'?'m':'f'):'Р'}</span><div class="wmb">${x}</div></div>`;let h='';
  if(WM.st==='q')h=rada(`Аз съм ${prof.helper==='m'?'Радо':'Рада'}, ще ви помогна да настроите всичко. Първо един въпрос: <b>как работите?</b>`)+`<div class="wmo">
    <button data-wm="solo"><i>1</i><span><b>Сам</b><small>Свои имоти и клиенти</small></span></button>
    <button data-wm="lead"><i>А</i><span><b>Ръководя агенция</b><small>Ще създам агенция и ще поканя агентите</small></span></button>
