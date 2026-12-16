@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Макет · Страница агентства и брокера · Огледко Pro</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<link rel="stylesheet" href="/assets/og-stitch.css">
+<script src="/assets/og-icons.js"></script>
+<style>
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;margin:0;line-height:1.45}
+a{color:inherit}
+.mk{position:sticky;top:0;z-index:50;background:var(--ink-950);color:#fff;font:600 13px Manrope;display:flex;gap:6px;align-items:center;padding:8px 14px;flex-wrap:wrap}
+.mk b{font-weight:800;margin-right:8px}
+.mk a{padding:6px 11px;border-radius:99px;text-decoration:none;border:1px solid #ffffff40}
+.mk a.on{background:var(--brand-fill);border-color:var(--brand-fill)}
+.mk .lg{margin-left:auto;opacity:.75;font-weight:500}
+.view{display:none}.view.on{display:block}
+.w{max-width:1180px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:Unbounded,sans-serif;font-weight:700;margin:0;line-height:1.15}
+.mute{color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;padding:12px 18px;font:700 15px Manrope;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);text-decoration:none;white-space:nowrap;cursor:pointer}
+.btn.pri{background:var(--brand-fill);border-color:var(--brand-fill);color:#fff}
+.btn.pri .ogi .a{stroke:currentColor}
+.btn.gh{background:#ffffff1a;border-color:#ffffff59;color:#fff}
+.btn.gh .ogi .a{stroke:currentColor}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:11px}
+.wa{color:var(--whatsapp)}.vb{color:var(--viber)}.tgc{color:var(--telegram)}
+/* notes: what fills itself vs what the agency fills */
+.src{display:inline-flex;gap:6px;align-items:center;font:700 11px Manrope;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:6px;vertical-align:middle;margin-left:8px}
+.src.auto{background:var(--ok-soft);color:var(--ok)}
+.src.fill{background:var(--warn-soft);color:var(--warn)}
+.legend{max-width:1180px;margin:14px auto 0;padding:0 20px;font-size:13px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+
+/* agency top */
+.top{position:absolute;left:0;right:0;top:0;z-index:5}
+.top .w{display:flex;align-items:center;gap:18px;padding-top:16px;padding-bottom:16px;color:#fff}
+.alogo{width:44px;height:44px;border-radius:12px;background:#fff;color:var(--red-600);display:grid;place-items:center;font:800 15px Unbounded;flex:none;position:relative}
+.alogo:after{content:"";position:absolute;inset:3px;border:1px dashed currentColor;border-radius:9px;opacity:.45}
+.aname{font:700 16px Unbounded;line-height:1.1}
+.aname small{display:block;font:500 12px Manrope;opacity:.8;margin-top:3px}
+.nav{display:flex;gap:18px;margin-left:auto;font:600 14px Manrope}
+.nav a{text-decoration:none;opacity:.9}
+.lsel{border:1px solid #ffffff59;border-radius:10px;padding:6px 10px;font:700 12px Manrope}
+.hero{position:relative;min-height:640px;color:#fff;background:linear-gradient(180deg,#0b1a2acc 0%,#0b1a2a66 45%,#0b1a2ae6 100%),url(/assets/hero/sea.jpg) center/cover;display:flex;align-items:flex-end}
+.hero .w{width:100%;padding-top:150px;padding-bottom:36px}
+.hero .top .w{padding-top:16px;padding-bottom:16px}
+.hero .kick{display:inline-flex;gap:8px;align-items:center;font:700 12px Manrope;letter-spacing:.08em;text-transform:uppercase;background:#ffffff1f;border:1px solid #ffffff40;border-radius:99px;padding:6px 12px}
+.hero h1{font-size:52px;margin:16px 0 12px;max-width:760px}
+.hero p.lead{font-size:19px;max-width:640px;margin:0 0 24px;opacity:.92}
+.hero .cta{display:flex;gap:10px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:36px;border-top:1px solid #ffffff33;padding-top:20px}
+.stats div{padding-right:16px}
+.stats b{display:block;font:700 30px Unbounded;line-height:1}
+.stats span{font-size:13px;opacity:.85}
+.ver{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-size:13px;background:#0b1a2a99;border-radius:10px;padding:7px 11px}
+.ver .ogi{color:#7ee2a8}
+
+section.s{padding:56px 0 8px}
+.sh{display:flex;align-items:flex-end;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.sh h2{font-size:28px}
+.sh p{margin:6px 0 0;color:var(--mute);flex-basis:100%}
+.sh .r{margin-left:auto}
+.flt{display:flex;gap:8px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:10px;margin-bottom:18px;box-shadow:var(--sh-1)}
+.chip{padding:9px 14px;border-radius:12px;border:1px solid var(--line-strong);font:700 14px Manrope;background:var(--surface);display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.flt .sel{padding:9px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font:600 14px Manrope;display:inline-flex;gap:8px;align-items:center;color:var(--ink)}
+.flt .sel:after{content:"▾";opacity:.5}
+.flt .sp{flex:1}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.it{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;display:block;box-shadow:var(--sh-1)}
+.it .ph{aspect-ratio:4/3;background:#ccc center/cover;position:relative}
+.it .pill{position:absolute;left:10px;top:10px;background:#000000a6;color:#fff;font:700 11px Manrope;padding:4px 8px;border-radius:7px;letter-spacing:.04em}
+.it .new{position:absolute;right:10px;top:10px;background:var(--brand-fill);color:#fff;font:700 11px Manrope;padding:4px 8px;border-radius:7px}
+.it .b{padding:13px 14px 14px}
+.it .p{font:700 19px Unbounded}
+.it .t{font-weight:700;margin:4px 0 2px}
+.it .m{font-size:13px;color:var(--mute)}
+.it .who{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line-strong);font-size:12.5px;color:var(--mute)}
+.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 11px Manrope;flex:none}
+.more{text-align:center;margin-top:20px}
+.mapbox{display:grid;grid-template-columns:1fr 330px;gap:18px;margin-top:18px}
+.map{border-radius:18px;border:1px solid var(--line);min-height:250px;position:relative;overflow:hidden;background:
+ linear-gradient(170deg,transparent 0 68%,#a9cbe0 68.3%),repeating-linear-gradient(35deg,transparent 0 46px,#d6cfbe 46px 48px),repeating-linear-gradient(-55deg,transparent 0 70px,#d6cfbe 70px 72px),linear-gradient(135deg,#ece6d8,#e1dccd)}
+[data-theme=dark] .map{filter:brightness(.55)}
+.map i{position:absolute;width:64px;height:64px;border-radius:50%;background:#c8102e2e;border:2px solid #c8102e99;display:grid;place-items:center;font:800 13px Manrope;color:var(--red-700);font-style:normal}
+.map .lb{position:absolute;font:700 12px Manrope;color:#5b5446}
+
+.team{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.mem{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center;box-shadow:var(--sh-1)}
+.mem .av{width:84px;height:84px;font-size:26px;margin:0 auto 12px;position:relative}
+.mem .av .on{position:absolute;right:4px;bottom:4px;width:16px;height:16px;border-radius:50%;background:var(--ok);border:3px solid var(--surface)}
+.mem h3{font-size:16px}
+.mem .rl{font-size:13px;color:var(--brand);font-weight:700;margin:4px 0 8px}
+.mem .tg{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin:8px 0 12px}
+.mem .tg span{font:700 11px Manrope;padding:3px 7px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line)}
+.mem .ct{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);border-top:1px dashed var(--line-strong);padding-top:10px}
+
+.serv{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.sv{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px}
+.sv .ic{width:46px;height:46px;border-radius:13px;background:var(--brand-soft);display:grid;place-items:center;margin-bottom:12px}
+.sv h3{font-size:16px;margin-bottom:6px}
+.sv p{margin:0;font-size:14px;color:var(--mute)}
+
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;counter-reset:s;position:relative}
+.steps div{padding:0 18px 0 0;position:relative}
+.steps div:before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--brand-fill);color:#fff;font:700 17px Unbounded;margin-bottom:14px;position:relative;z-index:1}
+.steps div:after{content:"";position:absolute;left:50px;right:8px;top:20px;height:2px;background:repeating-linear-gradient(90deg,var(--brand) 0 7px,transparent 7px 12px);opacity:.5}
+.steps div:last-child:after{display:none}
+.steps h3{font-size:15px;margin-bottom:6px}
+.steps p{margin:0;font-size:14px;color:var(--mute)}
+
+.sold{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.sd{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px}
+.sd .ph{width:64px;height:64px;border-radius:12px;background:#ccc center/cover;flex:none;filter:grayscale(.3)}
+.sd b{display:block;font-size:14px}
+.sd .k{font:800 11px Manrope;letter-spacing:.05em;text-transform:uppercase;color:var(--ok)}
+.sd span{font-size:12.5px;color:var(--mute)}
+
+.revs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.rv{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;position:relative}
+.rv .st{color:#e0a100;letter-spacing:2px;font-size:16px}
+.rv p{margin:10px 0 14px;font-size:15px}
+.rv .by{display:flex;gap:10px;align-items:center;font-size:13px}
+.rv .by b{display:block;font-size:14px}
+.rv .ok{display:inline-flex;gap:5px;align-items:center;font:700 11.5px Manrope;color:var(--ok);margin-top:12px}
+.score{display:flex;align-items:center;gap:14px}
+.score b{font:700 34px Unbounded}
+
+.office{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}
+.ofc{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px}
+.ofc dl{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;margin:14px 0 0;font-size:14.5px}
+.ofc dt{color:var(--mute)}
+.ofc dd{margin:0;font-weight:600}
+.soc{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.cta2{background:var(--ink-950);color:#fff;border-radius:24px;padding:34px;display:flex;gap:24px;align-items:center;margin:56px 0 0;position:relative;overflow:hidden}
+.cta2:before{content:"";position:absolute;inset:0;background:var(--orn-band) left bottom/auto 22px repeat-x;opacity:.25}
+.cta2 h2{font-size:26px}
+.cta2 p{margin:8px 0 0;opacity:.8}
+.cta2 .r{margin-left:auto;display:flex;gap:10px;position:relative}
+.foot{text-align:center;font-size:13px;color:var(--mute);padding:28px 0 40px}
+.foot b{color:var(--brand)}
+
+/* Rada bubble */
+.rada{position:fixed;right:22px;bottom:22px;z-index:40;display:flex;align-items:flex-end;gap:10px}
+.rada .bub{background:var(--surface);border:1px solid var(--line);border-radius:16px 16px 4px 16px;padding:11px 14px;font-size:14px;max-width:260px;box-shadow:var(--sh-3)}
+.rada .bub b{display:block;font-size:12px;color:var(--brand);margin-bottom:2px}
+.rada .fa{width:60px;height:60px;border-radius:50%;background:var(--brand-fill);display:grid;place-items:center;color:#fff;font:800 20px Unbounded;box-shadow:var(--sh-3);position:relative;flex:none}
+.rada .fa:after{content:"";position:absolute;right:2px;bottom:2px;width:14px;height:14px;border-radius:50%;background:var(--ok);border:3px solid var(--surface)}
+
+/* broker page */
+.bhead{background:var(--surface);border-bottom:1px solid var(--line)}
+.bhead .bar{display:flex;align-items:center;gap:10px;padding-top:14px;padding-bottom:14px;font-size:13px;color:var(--mute)}
+.bhead .bar .lsel{border-color:var(--line-strong);color:var(--ink)}
+.bcard{display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center;padding:18px 0 30px}
+.bph{width:150px;height:150px;border-radius:28px;background:linear-gradient(140deg,#c8102e,#7d0a1d);display:grid;place-items:center;color:#fff;font:700 48px Unbounded;position:relative}
+.bph:after{content:"";position:absolute;inset:6px;border:1.5px dashed #ffffff80;border-radius:22px}
+.bcard h1{font-size:36px}
+.ag{display:inline-flex;align-items:center;gap:8px;margin:10px 0 12px;font-weight:700;text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:5px 10px 5px 5px;background:var(--surface-2)}
+.ag .alogo{width:28px;height:28px;font-size:10px;border-radius:8px;background:var(--red-600);color:#fff}
+.ag .alogo:after{inset:2px;border-radius:6px}
+.bmeta{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.bmeta span{display:inline-flex;align-items:center;gap:6px}
+.bmeta .live{color:var(--ok);font-weight:700}
+.bact{display:grid;gap:8px;min-width:250px}
+.bact .row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bact .row .btn{padding:10px 8px}
+.bstat{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:18px;background:var(--surface);margin-top:26px}
+.bstat div{padding:16px 18px;border-right:1px dashed var(--line-strong)}
+.bstat div:last-child{border-right:0}
+.bstat b{display:block;font:700 24px Unbounded}
+.bstat span{font-size:13px;color:var(--mute)}
+.blay{display:grid;grid-template-columns:1fr 340px;gap:24px;align-items:start}
+.blay .grid{grid-template-columns:repeat(2,1fr)}
+.side{display:grid;gap:16px;position:sticky;top:56px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.box h3{font-size:15px;margin-bottom:8px}
+.box p{margin:0;font-size:14px}
+.box .in{display:block;width:100%;border:1px solid var(--line-strong);border-radius:11px;padding:10px 12px;font:500 14px Manrope;margin-top:8px;background:var(--surface-2);color:var(--mute)}
+.tr{font-size:12px;color:var(--mute);margin-top:8px;display:flex;gap:6px;align-items:center}
+.qr{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center}
+.qr .q{width:96px;height:96px;border-radius:12px;background:
+ conic-gradient(from 90deg at 30% 30%,#000 25%,#0000 0) 0 0/16px 16px,
+ conic-gradient(from 0deg at 70% 70%,#000 25%,#0000 0) 0 0/12px 12px,#fff;border:6px solid #fff;outline:1px solid var(--line)}
+.lnk{font:700 13px Manrope;color:var(--brand);word-break:break-all}
+
+/* cabinet */
+.cab{display:grid;grid-template-columns:240px 1fr;gap:0;max-width:1180px;margin:22px auto;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--surface);box-shadow:var(--sh-2)}
+.cab nav{background:var(--surface-2);border-right:1px solid var(--line);padding:18px 12px}
+.cab nav .h{font:700 12px Manrope;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:6px 10px 10px}
+.cab nav a{display:flex;gap:10px;align-items:center;padding:10px;border-radius:11px;text-decoration:none;font-weight:600;font-size:14px}
+.cab nav a.on{background:var(--brand-soft);color:var(--brand-strong)}
+.cab main{padding:24px 28px 30px}
+.cab main h2{font-size:22px}
+.tabs{display:flex;gap:6px;margin:16px 0 20px;border-bottom:1px solid var(--line)}
+.tabs span{padding:10px 14px;font-weight:700;font-size:14px;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs span.on{color:var(--ink);border-color:var(--brand)}
+.c2{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:start}
+.fld{margin-bottom:14px}
+.fld label{display:block;font:700 13px Manrope;margin-bottom:6px}
+.fld .v{border:1px solid var(--line-strong);border-radius:12px;padding:11px 13px;font-size:14.5px;background:var(--surface)}
+.fld .v.ta{min-height:76px}
+.fld .h{font-size:12px;color:var(--mute);margin-top:5px}
+.url{display:flex;align-items:center;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;font-size:14.5px}
+.url span{padding:11px 0 11px 13px;color:var(--mute);background:var(--surface-2)}
+.url b{padding:11px 13px 11px 2px;background:var(--surface-2);flex:1}
+.url .ok{padding:0 12px;color:var(--ok);font:700 12px Manrope;background:var(--surface-2);align-self:stretch;display:flex;align-items:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ups{display:grid;grid-template-columns:88px 1fr;gap:12px}
+.up{border:1.5px dashed var(--line-strong);border-radius:14px;display:grid;place-items:center;font-size:12px;color:var(--mute);min-height:88px;text-align:center;padding:6px}
+.up.cov{background:linear-gradient(#0b1a2a66,#0b1a2a66),url(/assets/hero/sea.jpg) center/cover;color:#fff;font-weight:700;border-style:solid;border-color:transparent}
+.tgl{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.tgl:last-child{border-bottom:0}
+.tgl div{flex:1;font-size:14px}
+.tgl div small{display:block;color:var(--mute);font-size:12.5px}
+.sw{width:42px;height:24px;border-radius:99px;background:var(--line-strong);position:relative;flex:none}
+.sw:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.sw.on{background:var(--brand-fill)}.sw.on:after{left:auto;right:3px}
+.rad{display:grid;gap:8px}
+.rad div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
+.rad div:before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid var(--line-strong);flex:none;margin-top:2px}
+.rad div.on{border-color:var(--brand);background:var(--brand-soft)}
+.rad div.on:before{border:5px solid var(--brand-fill)}
+.rad small{display:block;color:var(--mute);font-size:12.5px}
+.pv{border:1px solid var(--line);border-radius:18px;overflow:hidden;position:sticky;top:60px}
+.pv .mini{height:150px;background:linear-gradient(180deg,#0b1a2a99,#0b1a2ae6),url(/assets/hero/sea.jpg) center/cover;color:#fff;padding:14px;display:flex;flex-direction:column;justify-content:flex-end}
+.pv .mini b{font:700 18px Unbounded}
+.pv .bd{padding:14px}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.kp div{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px}
+.kp b{display:block;font:700 18px Unbounded}
+.kp span{font-size:12px;color:var(--mute)}
+.chk{display:grid;gap:6px;font-size:13.5px;margin-top:10px}
+.chk div{display:flex;gap:8px;align-items:center}
+.chk .y{color:var(--ok)}.chk .n{color:var(--warn)}
+.bar2{display:flex;gap:10px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+
+/* phone frames for mobile screenshots */
+@media(max-width:760px){
+ .nav,.top .btn{display:none}
+ .hero{min-height:0}
+ .hero h1{font-size:34px}
+ .hero p.lead{font-size:16px}
+ .hero .w{padding-top:96px}
+ .stats{grid-template-columns:repeat(2,1fr);gap:14px}
+ .stats b{font-size:24px}
+ .grid,.team,.serv,.revs,.sold,.office,.mapbox,.blay,.blay .grid,.c2{grid-template-columns:1fr}
+ .grid{display:flex;overflow-x:auto;gap:12px;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px 6px}
+ .grid .it{flex:0 0 80%;scroll-snap-align:start}
+ .sold{display:flex;overflow-x:auto;margin:0 -20px;padding:0 20px 6px}.sold .sd{flex:0 0 80%}
+ .revs{display:flex;overflow-x:auto;margin:0 -20px;padding:0 20px 6px}.revs .rv{flex:0 0 85%}
+ .team{grid-template-columns:1fr 1fr;gap:10px}
+ .mem{padding:14px 10px}.mem .av{width:64px;height:64px;font-size:20px}
+ .steps{grid-template-columns:1fr;gap:18px}.steps div:after{display:none}
+ .sh h2{font-size:22px}
+ .cta2{flex-direction:column;align-items:flex-start;padding:24px}.cta2 .r{margin:0;flex-wrap:wrap}
+ .bcard{grid-template-columns:1fr;text-align:left;gap:16px}
+ .bph{width:96px;height:96px;font-size:30px;border-radius:22px}
+ .bcard h1{font-size:28px}
+ .bstat{grid-template-columns:1fr 1fr}.bstat div:nth-child(2){border-right:0}.bstat div:nth-child(-n+2){border-bottom:1px dashed var(--line-strong)}
+ .side{position:static}
+ .rada .bub{display:none}
+ .flt .sp{display:none}
+ .map{min-height:200px}
+ .cab{grid-template-columns:1fr;border-radius:0;margin:0}.cab nav{display:none}.cab main{padding:18px 16px}
+}
+</style>
+<body>
+<div class="mk"><b>Макет</b>
+ <a href="#agency" data-v="agency">1 · Страница агентства</a>
+ <a href="#broker" data-v="broker">2 · Страница брокера</a>
+ <a href="#setup" data-v="setup">3 · В кабинете</a>
+ <span class="lg">Пример: выдуманное агентство, цифры для примера</span>
+</div>
+
+<!-- ============ 1. AGENCY ============ -->
+<div class="view" id="v-agency">
+ <div class="hero">
+  <div class="top"><div class="w">
+   <div class="alogo">МД</div>
+   <div class="aname">Морски дом Имоти<small>Агентство недвижимости · Варна</small></div>
+   <nav class="nav"><a href="#">Объекты</a><a href="#">Команда</a><a href="#">Услуги</a><a href="#">Отзывы</a><a href="#">Контакты</a></nav>
+   <span class="lsel">RU ▾</span>
+   <a class="btn pri sm" href="#"><i data-i="phone"></i> Связаться</a>
+  </div></div>
+  <div class="w">
+   <span class="kick"><i data-i="pin" data-s="15"></i> Варна · Златни пясъци · Бяла</span>
+   <h1>Жильё у моря — без сюрпризов</h1>
+   <p class="lead">Помогаем купить и снять квартиру или дом на побережье. Говорим на болгарском, русском, английском и немецком. Ведём сделку до ключей и регистрации.</p>
+   <div class="cta"><a class="btn pri" href="#"><i data-i="search"></i> Подобрать жильё</a><a class="btn gh" href="#"><i data-i="chat"></i> Спросить Раду</a><a class="btn gh" href="#"><span class="wa">●</span> WhatsApp</a></div>
+   <div class="stats">
+    <div><b>14 лет</b><span>на рынке, с 2012 года</span></div>
+    <div><b>86</b><span>объектов сейчас</span></div>
+    <div><b>7</b><span>брокеров в команде</span></div>
+    <div><b>320+</b><span>сделок</span></div>
+    <div><b>4,9 ★</b><span>38 отзывов после сделки</span></div>
+   </div>
+   <span class="ver"><i data-i="check" data-s="16"></i> Проверено Огледко: фирма «Морски дом» ЕООД, ЕИК 203456789</span>
+  </div>
+ </div>
+ <div class="legend"><span class="src auto">авто</span> берётся из кабинета само <span class="src fill">заполняет</span> владелец или менеджер один раз</div>
+
+ <section class="s"><div class="w">
+  <div class="sh"><div><h2>Наши объекты <span class="src auto">авто</span></h2><p>Все объекты всех брокеров агентства в одном поиске. Обновляются сами, как только брокер меняет цену или статус.</p></div></div>
+  <div class="flt"><span class="chip on">Все 86</span><span class="chip">Продажа 61</span><span class="chip">Аренда 25</span><span class="sel">Город: Варна</span><span class="sel">Тип: любой</span><span class="sel">Цена до</span><span class="sp"></span><span class="chip"><i data-i="pin" data-s="16"></i> На карте</span></div>
+  <div class="grid" id="agGrid"></div>
+  <div class="mapbox">
+   <div class="map">
+    <span class="lb" style="left:8%;top:10%">Варна, центр</span><i style="left:12%;top:22%">14</i>
+    <span class="lb" style="left:40%;top:8%">Чайка</span><i style="left:42%;top:18%">9</i>
+    <span class="lb" style="left:63%;top:30%">Бриз</span><i style="left:64%;top:40%">11</i>
+    <span class="lb" style="left:20%;top:62%">Аспарухово</span><i style="left:24%;top:72%;width:50px;height:50px">5</i>
+    <span class="lb" style="left:78%;top:6%">Златни пясъци</span><i style="left:82%;top:15%">18</i>
+   </div>
+   <div class="box"><h3>Не нашли подходящее?</h3><p class="mute">Опишите, что ищете, и брокер агентства пришлёт подборку в течение дня.</p><span class="in">2-комн. у моря, до €120 000</span><span class="in">Телефон или WhatsApp</span><a class="btn pri" style="width:100%;margin-top:10px" href="#">Получить подборку</a><div class="tr"><i data-i="lock" data-s="14"></i> Заявка уходит руководителю агентства</div></div>
+  </div>
+  <div class="more"><a class="btn" href="#">Показать все 86 объектов</a></div>
+ </div></section>
+
+ <section class="s"><div class="w">
+  <div class="sh"><div><h2>Команда <span class="src auto">авто</span></h2><p>Каждый брокер ведёт свои районы. Нажмите на карточку, чтобы открыть его страницу и объекты.</p></div></div>
+  <div class="team" id="team"></div>
+ </div></section>
+
+ <section class="s"><div class="w">
+  <div class="sh"><div><h2>Чем поможем <span class="src fill">заполняет</span></h2><p>Агентство отмечает свои услуги галочками, тексты готовы и переведены.</p></div></div>
+  <div class="serv" id="serv"></div>
+ </div></section>
+
+ <section class="s"><div class="w">
+  <div class="sh"><div><h2>Как мы работаем <span class="src fill">заполняет</span></h2></div></div>
+  <div class="steps">
+   <div><h3>Заявка и подборка</h3><p>Рада или брокер уточняют, что вы ищете, и за день присылают живые ссылки.</p></div>
+   <div><h3>Показы</h3><p>Онлайн по видео или вживую. Запись на удобное время прямо со страницы объекта.</p></div>
+   <div><h3>Проверка и договор</h3><p>Проверяем документы, готовим предварительный договор и задаток.</p></div>
+   <div><h3>Нотариус и ключи</h3><p>Сопровождаем у нотариуса, помогаем с переводом, ЛНЧ и счетами.</p></div>
+  </div>
+ </div></section>
+
+ <section class="s"><div class="w">
+  <div class="sh"><div><h2>Недавно продано и сдано <span class="src auto">авто</span></h2><p>Из закрытых сделок в кабинете. Без адресов и цен, если агентство их скрыло.</p></div></div>
+  <div class="sold" id="sold"></div>
+ </div></section>
+
+ <section class="s"><div class="w">
+  <div class="sh"><div><h2>Отзывы клиентов <span class="src auto">авто</span></h2><p>Только от клиентов с закрытой сделкой: после ключей секретарь сам просит оставить отзыв.</p></div><div class="r score"><b>4,9</b><div><div style="color:#e0a100;letter-spacing:2px">★★★★★</div><span class="mute" style="font-size:13px">38 отзывов</span></div></div></div>
+  <div class="revs" id="revs"></div>
+ </div></section>
+
+ <section class="s"><div class="w">
+  <div class="sh"><div><h2>Офис и контакты <span class="src fill">заполняет</span></h2></div></div>
+  <div class="office">
+   <div class="map" style="min-height:300px"><span class="lb" style="left:10%;top:12%">бул. Сливница</span><i style="left:44%;top:38%;width:44px;height:44px;background:var(--brand-fill);color:#fff;border-color:#fff"><span data-i="home" data-s="20"></span></i><span class="lb" style="left:52%;top:62%">Морска градина</span></div>
+   <div class="ofc">
+    <h3 style="font-size:18px">Морски дом Имоти</h3>
+    <dl>
+     <dt>Адрес</dt><dd>Варна, бул. Сливница 12, офис 3</dd>
+     <dt>Часы</dt><dd>Пн–Пт 9:00–19:00, Сб 10:00–14:00<br><span class="mute" style="font-weight:500">Рада отвечает 24/7</span></dd>
+     <dt>Телефон</dt><dd>+359 88 123 4567</dd>
+     <dt>Фирма</dt><dd>«Морски дом» ЕООД, ЕИК 203456789</dd>
+     <dt>Членство</dt><dd>Национално сдружение «Недвижими имоти»</dd>
+     <dt>Языки</dt><dd>BG · RU · EN · DE</dd>
+    </dl>
+    <div class="soc"><a class="btn sm" href="#"><span class="wa">●</span> WhatsApp</a><a class="btn sm" href="#"><span class="vb">●</span> Viber</a><a class="btn sm" href="#"><span class="tgc">●</span> Telegram</a><a class="btn sm" href="#">Facebook</a><a class="btn sm" href="#">Instagram</a></div>
+   </div>
+  </div>
+  <div class="cta2"><div><h2>Расскажите, что ищете</h2><p>Ответим в течение 15 минут в рабочее время. Ночью и в выходные отвечает Рада.</p></div><div class="r"><a class="btn pri" href="#">Получить подборку</a><a class="btn gh" href="#"><i data-i="chat"></i> Чат</a></div></div>
+  <p class="foot">ogledko.app/a/morski-dom · Страница на <b>Огледко Pro</b></p>
+ </div></section>
+ <div class="rada"><div class="bub"><b>Рада · Морски дом Имоти</b>Здравейте! Подскажу по любому из 86 объектов и запишу на показ. Что ищете?</div><div class="fa">Р</div></div>
+</div>
+
+<!-- ============ 2. BROKER ============ -->
+<div class="view" id="v-broker">
+ <div class="bhead">
+  <div class="w bar"><span>ogledko.app/b/elena</span><span style="margin-left:auto" class="lsel">RU ▾</span></div>
+  <div class="w">
+   <div class="bcard">
+    <div class="bph">ЕГ</div>
+    <div>
+     <h1>Елена Георгиева</h1>
+     <a class="ag" href="#agency"><span class="alogo">МД</span> Морски дом Имоти · руководитель →</a>
+     <div class="bmeta"><span class="live">● Сейчас на связи</span><span><i data-i="pin" data-s="16"></i> Варна: Чайка, Бриз, Златни пясъци</span><span><i data-i="globe" data-s="16"></i> BG · RU · EN</span><span><i data-i="clock" data-s="16"></i> Пн–Пт 9–19</span></div>
+    </div>
+    <div class="bact">
+     <a class="btn pri" href="#"><i data-i="date"></i> Записаться на показ</a>
+     <div class="row"><a class="btn" href="#"><span class="wa">●</span> WhatsApp</a><a class="btn" href="#"><span class="vb">●</span> Viber</a><a class="btn" href="#"><span class="tgc">●</span> Telegram</a></div>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="w">
+  <div class="bstat"><div><b>24</b><span>объекта сейчас</span></div><div><b>9 лет</b><span>в недвижимости</span></div><div><b>~5 мин</b><span>отвечает, ночью Рада</span></div><div><b>4,9 ★</b><span>14 отзывов</span></div></div>
+  <section class="s" style="padding-top:30px"><div class="blay">
+   <div>
+    <div class="sh"><div><h2>Мои объекты</h2></div></div>
+    <div class="flt"><span class="chip on">Все 24</span><span class="chip">Продажа 17</span><span class="chip">Аренда 7</span><span class="sel">Тип</span><span class="sel">Цена до</span><span class="sp"></span><span class="chip"><i data-i="pin" data-s="16"></i> Карта</span></div>
+    <div class="grid" id="brGrid"></div>
+    <div class="sh" style="margin-top:40px"><div><h2>Недавно продано</h2></div></div>
+    <div class="sold" id="brSold" style="grid-template-columns:repeat(2,1fr)"></div>
+    <div class="sh" style="margin-top:40px"><div><h2>Отзывы</h2></div></div>
+    <div class="revs" id="brRevs" style="grid-template-columns:repeat(2,1fr)"></div>
+   </div>
+   <aside class="side">
+    <div class="box"><h3>Обо мне</h3><p>Живу в Варне 20 лет, 9 из них продаю квартиры у моря. Помогаю покупателям из-за рубежа пройти сделку удалённо: видеопоказ, доверенность, нотариус.</p><div class="tr"><i data-i="ai" data-s="14"></i> Переведено автоматически с болгарского</div></div>
+    <div class="box"><h3>Не нашли подходящее?</h3><p class="mute">Опишите, что ищете. Я пришлю подборку сегодня.</p><span class="in">Что ищете, бюджет</span><span class="in">Телефон или WhatsApp</span><a class="btn pri" style="width:100%;margin-top:10px" href="#">Получить подборку</a></div>
+    <div class="box qr"><div class="q"></div><div><h3>Моя ссылка</h3><span class="lnk">ogledko.app/b/elena</span><p class="mute" style="font-size:12.5px;margin-top:6px">QR для визитки, Instagram и подписи в Viber</p></div></div>
+   </aside>
+  </div></section>
+  <p class="foot">Страница на <b>Огледко Pro</b></p>
+ </div>
+ <div class="rada"><div class="bub"><b>Рада · помощник Елены</b>Здравейте! Елена сейчас на показе. Подскажу по её объектам и запишу на удобное время.</div><div class="fa">Р</div></div>
+</div>
+
+<!-- ============ 3. CABINET ============ -->
+<div class="view" id="v-setup">
+ <div class="cab">
+  <nav><div class="h">Профиль</div>
+   <a href="#"><i data-i="user"></i> Я и визитка</a>
+   <a href="#"><i data-i="clock"></i> Работа</a>
+   <a class="on" href="#"><i data-i="home"></i> Агентство</a>
+   <a href="#"><i data-i="chat"></i> Мой секретарь</a>
+   <a href="#"><i data-i="card"></i> Тариф</a>
+   <a href="#"><i data-i="globe"></i> Портали</a>
+   <a href="#"><i data-i="bell"></i> Уведомления</a>
+  </nav>
+  <main>
+   <h2>Агентство «Морски дом Имоти»</h2>
+   <div class="tabs"><span>Команда · 7</span><span class="on">Страница агентства</span><span>Приглашения</span></div>
+   <div class="c2">
+    <div>
+     <div class="fld"><label>Адрес страницы</label><div class="url"><span>ogledko.app/a/</span><b>morski-dom</b><span class="ok">свободно ✓</span></div></div>
+     <div class="fld"><label>Логотип и обложка</label><div class="ups"><div class="up" style="background:var(--red-600);color:#fff;font:800 20px Unbounded;border-style:solid">МД</div><div class="up cov">Фото офиса, команды или моря</div></div></div>
+     <div class="two">
+      <div class="fld"><label>Работаем с</label><div class="v">2012</div><div class="h">Покажем «14 лет на рынке»</div></div>
+      <div class="fld"><label>Сделок всего</label><div class="v">320</div><div class="h">До Огледко, по желанию. Новые считаются сами</div></div>
+     </div>
+     <div class="fld"><label>Слоган</label><div class="v">Жильё у моря — без сюрпризов</div></div>
+     <div class="fld"><label>О нас</label><div class="v ta">Помогаем купить и снять квартиру или дом на побережье. Ведём сделку до ключей…</div><div class="h">Пишите на любом языке, переведём на BG/RU/EN</div></div>
+     <div class="fld"><label>Фирма и доверие</label><div class="two"><div class="v">ЕИК 203456789</div><div class="v">НСНИ (член)</div></div><div class="h">ЕИК проверяем по Търговския регистър и ставим отметку «Проверено»</div></div>
+     <div class="fld"><label>Что показывать</label>
+      <div class="tgl"><div>Недавно продано и сдано<small>Из закрытых сделок, без адресов</small></div><span class="sw on"></span></div>
+      <div class="tgl"><div>Цены в «Недавно продано»<small>Можно скрыть</small></div><span class="sw"></span></div>
+      <div class="tgl"><div>Отзывы клиентов<small>Секретарь просит отзыв после сделки</small></div><span class="sw on"></span></div>
+      <div class="tgl"><div>Открыть страницу для Google<small>Агентство находят по «агенция имоти Варна»</small></div><span class="sw on"></span></div>
+     </div>
+     <div class="fld"><label>Куда уходят заявки со страницы</label>
+      <div class="rad">
+       <div class="on"><span>По объекту — его брокеру, общие — руководителю<small>Рекомендуем</small></span></div>
+       <div><span>Общие — брокерам по очереди<small>Честно распределяет между агентами</small></span></div>
+       <div><span>Общие — по району и языку клиента<small>Рада сама выбирает подходящего брокера</small></span></div>
+      </div>
+     </div>
+    </div>
+    <div class="pv">
+     <div class="mini"><span style="font-size:12px;opacity:.8">Превью</span><b>Морски дом Имоти</b><span style="font-size:13px;opacity:.85">Жильё у моря — без сюрпризов</span></div>
+     <div class="bd">
+      <div class="kp"><div><b>412</b><span>просмотров за 30 дн.</span></div><div><b>19</b><span>заявок</span></div><div><b>6</b><span>показов</span></div></div>
+      <div class="chk">
+       <div><span class="y">✓</span> Логотип и обложка</div>
+       <div><span class="y">✓</span> 86 объектов, 7 брокеров</div>
+       <div><span class="y">✓</span> ЕИК проверен</div>
+       <div><span class="n">!</span> У 2 брокеров нет фото</div>
+       <div><span class="n">!</span> Нет видео офиса (по желанию)</div>
+      </div>
+      <div class="bar2"><a class="btn" href="#agency">Открыть превью</a><a class="btn pri" href="#">Опубликовать</a></div>
+      <div class="tr" style="margin-top:12px"><i data-i="share" data-s="14"></i> Поделиться: ссылка, QR, текст для Facebook</div>
+     </div>
+    </div>
+   </div>
+  </main>
+ </div>
+</div>
+
+<script>
+const I=(n,s)=>OGI.svg(n,{size:s||18});
+const P=['/assets/img/aiph-after.jpg','/ds/img/photo-ai-after.jpg','/assets/hero/sea.jpg','/ds/img/photo-ai-after-gpt.jpg','/tools/guide/cover-beach.jpg','/assets/img/aiph-before.jpg'];
+const BR=[['Елена Георгиева','ЕГ','#c8102e'],['Мартин Илиев','МИ','#1f5f8b'],['Ирина Петрова','ИП','#6b3fa0'],['Стефан Колев','СК','#2f7d4f']];
+const OBJ=[
+ ['VAR-10457','€118 000','2-комн., Чайка','68 м² · 4 эт. · 600 м до моря',0,1],
+ ['VAR-10461','€650 / мес','Студия, Бриз','42 м² · с мебелью · новый дом',1,0],
+ ['VAR-10470','€245 000','3-комн., Морска градина','104 м² · вид на море',2,1],
+ ['ZLP-10482','€89 000','Студия, Златни пясъци','38 м² · комплекс с бассейном',3,0],
+ ['VAR-10488','€390 000','Дом, Виница','180 м² · участок 600 м²',0,0],
+ ['BYA-10491','€134 000','2-комн., Бяла','74 м² · 2 мин до пляжа',1,1]];
+const card=(o,i,who)=>`<a class="it" href="#"><div class="ph" style="background-image:url('${P[i%P.length]}')"><span class="pill">${o[0]}</span>${o[5]?'<span class="new">Новое</span>':''}</div><div class="b"><div class="p">${o[1]}</div><div class="t">${o[2]}</div><div class="m">${o[3]}</div>${who?`<div class="who"><span class="av" style="background:${BR[o[4]][2]}">${BR[o[4]][1]}</span>${BR[o[4]][0]} · ${I('chat',14)} отвечает Рада 24/7</div>`:''}</div></a>`;
+agGrid.innerHTML=OBJ.map((o,i)=>card(o,i,1)).join('');
+brGrid.innerHTML=OBJ.filter((o,i)=>i!==1&&i!==3).map((o,i)=>card(o,i,0)).join('');
+const TEAM=[[0,'Руководитель','Чайка, Бриз',['BG','RU','EN'],24,'@elena'],[1,'Брокер','Центр, Виница',['BG','EN','DE'],18,'@martin'],[2,'Брокер · аренда','Вся Варна',['BG','RU'],15,'@irina'],[3,'Брокер · новостройки','Златни пясъци, Бяла',['BG','EN'],29,'@stefan']];
+team.innerHTML=TEAM.map(t=>`<a class="mem" href="#broker" style="text-decoration:none"><div class="av" style="background:${BR[t[0]][2]}">${BR[t[0]][1]}${t[0]!==1?'<i class="on"></i>':''}</div><h3>${BR[t[0]][0]}</h3><div class="rl">${t[1]}</div><div class="mute" style="font-size:13px">${t[2]}</div><div class="tg">${t[3].map(l=>`<span>${l}</span>`).join('')}</div><div class="ct"><span>${t[4]} объектов</span><span>${t[5]}</span></div></a>`).join('');
+const SV=[['sale','deal','Продажа','Оценим цену, сделаем фото и описание, покажем объект покупателям из Болгарии и из-за рубежа.'],['','key','Аренда','Долгосрочная аренда: проверка арендатора, договор, передача по описи.'],['','globe','Для иностранцев','Удалённая покупка: видеопоказ, доверенность, переводчик, ЛНЧ, счета.'],['','home','Новостройки','Квартиры от застройщиков по цене застройщика, контроль графика платежей.'],['','cal','Управление арендой','Ищем жильцов, собираем оплату, решаем бытовые вопросы.'],['','doc','Проверка документов','Нотариальный акт, тяжести, акт 16 — до задатка.']];
+serv.innerHTML=SV.map(s=>`<div class="sv"><div class="ic">${I(s[1],24)}</div><h3>${s[2]}</h3><p>${s[3]}</p></div>`).join('');
+const SOLD=[['Продано','2-комн., Чайка','за 34 дня',0],['Сдано','Студия, Бриз','за 6 дней',1],['Продано','3-комн., Левски','за 51 день',3],['Продано','Дом, Галата','за 72 дня',5]];
+const sd=s=>`<div class="sd"><div class="ph" style="background-image:url('${P[s[3]]}')"></div><div><span class="k">✓ ${s[0]}</span><b>${s[1]}</b><span>${s[2]} · декабрь 2026</span></div></div>`;
+sold.innerHTML=SOLD.map(sd).join('');brSold.innerHTML=SOLD.slice(0,2).map(sd).join('');
+const RV=[['Купили квартиру из Германии, ни разу не прилетая до нотариуса. Елена провела всё по видео и объясняла каждый шаг.','Анна и Томас','Купили 2-комн., Чайка','АТ','#1f5f8b'],['Сдали квартиру за неделю, арендатора проверили. Ответы приходили даже ночью — это Рада.','Георги Д.','Сдал студию, Бриз','ГД','#2f7d4f'],['Честно сказали, что первая квартира с проблемой в документах. Нашли другую, без рисков.','Ольга М.','Купила 3-комн., центр','ОМ','#6b3fa0']];
+const rv=r=>`<div class="rv"><div class="st">★★★★★</div><p>${r[0]}</p><div class="by"><span class="av" style="background:${r[4]}">${r[3]}</span><div><b>${r[1]}</b><span class="mute">${r[2]}</span></div></div><span class="ok">${I('check',14)} Сделка подтверждена в Огледко</span></div>`;
+revs.innerHTML=RV.map(rv).join('');brRevs.innerHTML=RV.slice(0,2).map(rv).join('');
+document.querySelectorAll('[data-i]').forEach(e=>e.outerHTML=I(e.dataset.i,+e.dataset.s||18));
+function go(){const v=(location.hash||'#agency').slice(1);document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('.mk a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));scrollTo(0,0)}
+addEventListener('hashchange',go);go();
+</script>
+</body>
+</html>
