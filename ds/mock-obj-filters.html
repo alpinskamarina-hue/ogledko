@@ -63,11 +63,51 @@ h1.t{font:700 24px Unbounded,sans-serif;margin:0 0 6px}
 .lap .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .lap .cov{height:150px}
 .ok{--c:var(--ok)}.w{--c:var(--warn)}.n{--c:var(--mute)}.r{--c:var(--info)}.a{--c:var(--line-strong)}
+
+/* C: компактная строка-сегменты */
+.seg{display:grid;grid-template-columns:repeat(6,1fr);margin:10px 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.sg{text-align:center;padding:5px 0 4px;border-left:1px solid var(--line);position:relative}
+.sg:first-child{border-left:0}
+.sg b{display:block;font:700 15px Manrope;line-height:1.15}
+.sg span{display:block;font-size:10.5px;color:var(--mute);font-weight:600;white-space:nowrap}
+.sg:after{content:"";position:absolute;left:30%;right:30%;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--c,transparent)}
+.sg.on{background:var(--ink)}.sg.on b,.sg.on span{color:var(--bg)}
+.sg.zero b,.sg.zero span{opacity:.4}
+.hd .pbadge{font:800 12px Manrope;color:var(--brand);border:1px solid var(--brand);border-radius:99px;padding:6px 10px;background:var(--brand-soft)}
+.lap .seg{max-width:720px}.lap .sg b{font-size:18px}.lap .sg span{font-size:12px}.lap .sg{padding:7px 0 6px}
 </style>
 <body><div class="wrap">
 <h1 class="t">Фильтры статусов в «Объектах»</h1>
 <p class="note">Сейчас 7 кнопок в одной строке, на телефоне видно 3–4, остальные надо листать вбок. Ниже два способа уместить всё на экране без прокрутки. Количество у каждой стадии видно сразу, нажатие фильтрует список, как и сейчас.</p>
 
+<div class="screens" id="c" style="margin-bottom:30px">
+ <div>
+  <div class="lbl">Сейчас</div>
+  <div class="phone" style="min-height:430px">
+   <div class="hd"><h2>Объекты</h2><span class="btn pri">+ Новый</span></div>
+   <div class="search">Поиск по номеру объявления (VAR-10457)…</div>
+   <div class="scroll"><span class="ch">Задаток 0</span><span class="ch">Продан 0</span><span class="ch">Сдан 0</span><span class="ch">Архив 0</span><span class="ch red">Рекламировать 3</span></div>
+   <div class="card"><div class="cov"></div><div class="cb"><b>1-комн.</b><div class="pr">€53 000</div><span class="tag">BYA-10004</span><span style="font-size:12px;color:var(--mute)">Продажа · 38.9 м²</span></div></div>
+  </div>
+ </div>
+ <div>
+  <div class="lbl">Вариант C · одна строка без прокрутки (новый)</div>
+  <div class="phone" style="min-height:430px">
+   <div class="hd"><h2>Объекты</h2><span class="pbadge">◆ Реклама 3</span><span class="btn pri">+ Новый</span></div>
+   <div class="search">Поиск по номеру, району, адресу</div>
+   <div class="seg">
+    <div class="sg on"><b>14</b><span>Все</span></div>
+    <div class="sg ok"><b>12</b><span>Активен</span></div>
+    <div class="sg w"><b>2</b><span>Задаток</span></div>
+    <div class="sg r zero"><b>0</b><span>Продан</span></div>
+    <div class="sg r zero"><b>0</b><span>Сдан</span></div>
+    <div class="sg a"><b>3</b><span>Архив</span></div>
+   </div>
+   <div class="card"><div class="cov"></div><div class="cb"><b>1-комн.</b><div class="pr">€53 000</div><span class="tag">BYA-10004</span><span style="font-size:12px;color:var(--mute)">Продажа · 38.9 м²</span></div></div>
+  </div>
+  <p class="why">Высота строки как у нынешних кнопок (~44 px), все 6 стадий влезают даже на узком телефоне. «Реклама» переехала к заголовку и видна только когда есть что рекламировать.</p>
+ </div>
+</div>
 <div class="screens">
  <div>
   <div class="lbl">Сейчас</div>
@@ -122,6 +162,21 @@ h1.t{font:700 24px Unbounded,sans-serif;margin:0 0 6px}
  </div>
 </div>
 
+<div class="lap" id="clap">
+ <div class="lbl">Вариант C на ноутбуке</div>
+ <div class="screen">
+  <div class="hd"><h2>Объекты</h2><span class="pbadge">◆ Реклама 3</span><span class="btn">Собственники</span><span class="btn pri">+ Новый объект</span></div>
+  <div class="search">Поиск по номеру объявления (VAR-10457), району или адресу</div>
+  <div class="seg">
+   <div class="sg on"><b>14</b><span>Все</span></div><div class="sg ok"><b>12</b><span>Активен</span></div><div class="sg w"><b>2</b><span>Задаток</span></div><div class="sg r zero"><b>0</b><span>Продан</span></div><div class="sg r zero"><b>0</b><span>Сдан</span></div><div class="sg a"><b>3</b><span>Архив</span></div>
+  </div>
+  <div class="grid">
+   <div class="card"><div class="cov"></div><div class="cb"><b>1-комн.</b><div class="pr">€53 000</div><span class="tag">BYA-10004</span></div></div>
+   <div class="card"><div class="cov" style="background:linear-gradient(135deg,#d7c9b5,#c9b4a0)"></div><div class="cb"><b>2-комн.</b><div class="pr">€89 000</div><span class="tag">BYA-10005</span></div></div>
+   <div class="card"><div class="cov" style="background:linear-gradient(135deg,#c8d3dc,#e6dccb)"></div><div class="cb"><b>Студия</b><div class="pr">€450 / мес</div><span class="tag">BYA-10006</span></div></div>
+  </div>
+ </div>
+</div>
 <div class="lap">
  <div class="lbl">Вариант A на ноутбуке</div>
  <div class="screen">
