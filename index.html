@@ -337,6 +337,7 @@ h2{font:700 24px var(--font-display);margin:34px 0 14px}
 <div id="app"></div>
 <script src="/assets/slug.js?v=1"></script>
 <script src="/assets/listing-no.js?v=1"></script>
+<script src="/assets/og-quality.js?v=2"></script>
 <script src="/assets/og-flags.js?v=2"></script>
 <script src="/assets/portal-faq.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
@@ -545,8 +546,12 @@ function score(p,f){let s=100;
  for(const x of f.features||[])if(!(p.feat||[]).includes(x))s-=8;
  if(!p.photo)s-=10;
  return Math.max(40,s)}
+// Listing strength (same rules as the broker cabinet, assets/og-quality.js): up to +10 to the match score, so complete listings come first among equal matches.
+function lq(p){if(p._q!=null)return p._q;if(!window.OGQ)return 0;const d=p.desc||{},full=x=>(x||'').length>=200?(x||'').padEnd(300,'.'):x;
+ const q=OGQ.score({deal:p.deal,type:p.type,price:p.price,area:p.area,rooms:p.rooms,floor:p.floor,construction:p.constr,furniture:p.furn,district:p.district,lat:p.loc?p.loc.lat:null,address:'-',desc_bg:full(d.bg),desc_ru:d.ru,desc_en:d.en,features:p.feat,equipment:p.eq},{photos:p.nph||0,eqGo:1});
+ return p._q=Math.round(q.pct/10)}
 function results(){const f={deal:S.deal,...S.f};let r=(ALL||[]).map(p=>({p,s:score(p,f)})).filter(x=>x.s>=0);
- if(S.sort==='cheap')r.sort((a,b)=>(a.p.price??1e12)-(b.p.price??1e12));else if(S.sort==='new')r.sort((a,b)=>Date.parse(b.p.at||0)-Date.parse(a.p.at||0));else r.sort((a,b)=>b.s-a.s||(b.p.up||0)-(a.p.up||0)||(a.p.price??0)-(b.p.price??0));
+ if(S.sort==='cheap')r.sort((a,b)=>(a.p.price??1e12)-(b.p.price??1e12));else if(S.sort==='new')r.sort((a,b)=>Date.parse(b.p.at||0)-Date.parse(a.p.at||0));else r.sort((a,b)=>(b.s+lq(b.p))-(a.s+lq(a.p))||(b.p.up||0)-(a.p.up||0)||(a.p.price??0)-(b.p.price??0));
  return r}
 function chips(){const f=S.f,c=[];
  if(f.city)c.push(['city',cityName(f.city)]);if(f.district)c.push(['district',f.district]);

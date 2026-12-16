@@ -16,14 +16,14 @@
 <script src="/assets/demo.js?v=9"></script>
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=1" defer></script>
-<script src="/assets/i18n.js?v=75"></script>
+<script src="/assets/i18n.js?v=76"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
 <script src="/assets/slug.js?v=1"></script>
 <script src="/assets/listing-no.js?v=1"></script>
 <script src="/assets/equip.js?v=1"></script>
 <script src="/assets/photo-ai.js?v=5"></script>
-<script src="/assets/og-quality.js?v=1"></script>
+<script src="/assets/og-quality.js?v=2"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 
 <style>
@@ -964,6 +964,16 @@ function homePromo(){if(!GRPD.list){grpLoad().then(()=>{if(tab==='home')homeRend
   <div style="margin-top:8px">${none?`<div class="qli"><i style="background:var(--brand)"></i><span>Имоти без реклама</span><b>${none}</b></div>`:''}${pend?`<div class="qli"><i style="background:var(--warn)"></i><span>Чакат одобрение: проверете дали са публикувани</span><b>${pend}</b></div>`:''}${due?`<div class="qli"><i style="background:var(--ok)"></i><span>Време е да вдигнете отново (минаха 7 дни)</span><b>${due}</b></div>`:''}</div>
   <div class="acts" style="margin:10px 0 0"><button class="pri" data-q10 style="grid-column:1/-1;flex:1 1 100%"><span>10 минути за реклама</span> · ~8 <span>публикации</span></button></div>
   <div class="s" style="margin-top:6px"><span>Започваме с</span> „<span data-noi18n>${esc(ptitle(p0))}</span>“: ${x0.done+x0.pend===0?'<span>още не е рекламиран</span>':`${x0.done}/${x0.n}`}.</div></div>`}
+// «Днес»: Рада points at the weakest active listings (listing strength < 80%) and opens the first missing field.
+function homeQuality(){const L=(P.list||[]).filter(p=>myP(p)&&['Активен','Капаро'].includes(p.status)).map(p=>[p,OGQ.score(p,{eqGo:'eq'})]).filter(([,q])=>q.pct<80).sort((a,b)=>a[1].pct-b[1].pct);
+ if(!L.length)return '';const top=L.slice(0,3);
+ return `<h3>${OG_T('Слаби обяви')}</h3><div class="card">
+  <div style="display:flex;gap:10px;align-items:center"><span class="av" style="width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;flex:none">Р</span><div><b>${OG_T('Рада: тези обяви губят обаждания')}</b><div class="s">${OG_T('Пълните обяви стоят по-високо на портала Огледко.')}</div></div></div>
+  <div style="margin-top:10px;display:grid;gap:8px">${top.map(([p,q])=>{const m=q.miss[0];return `<button type="button" class="ogq-it m hq" data-hqp="${p.id}" data-hqgo="${m&&m.go&&m.go!=='eq'?m.go:''}"><span class="tx"><b data-noi18n>${esc(ptitle(p))}</b><small><span>${OG_T('Липсва:')}</span> <span data-noi18n>${esc(q.must.concat(q.miss.filter(x=>!x.must)).slice(0,3).map(x=>OG_T(x.l)).join(', '))}</span></small>${OGQ.mini(q)}</span><em>${OG_T('Допълни')}</em></button>`}).join('')}</div>
+  ${L.length>3?`<div class="s" style="margin-top:8px"><span>${OG_T('Още слаби обяви:')}</span> <span data-noi18n>${L.length-3}</span></div>`:''}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hqp]');if(!b)return;const id=b.dataset.hqp,go=b.dataset.hqgo;
+ tab='obj';P.open=id;P.edit=go?id:null;P.files=[];P.rm=[];P.qtry=!!go;P.qall=false;P.qok=false;P.ptab='obj';render();scrollTo(0,0);
+ setTimeout(()=>{if(go)qGo(go);else if($('eq'))qGo('eq')},400)});
 async function qAct(how){const it=qNext();if(!it)return;const {p,g,k}=it,Q=P.qm,lg=OGG.langs(g)[0]||'bg',text=(($('gtext')||{}).value)||grpText(p,lg);
  if(how==='skip'){Q.skip[k]=1;objRender();scrollTo(0,0);return}
  const out={pid:p.id,gid:g.id,group:g.name||g.url,net:(OGG.NET[g.network]||OGG.NET.other)[0],title:ptitle(p)};
@@ -1817,7 +1827,8 @@ async function homeRender(){const m=$('main');
  ${trialCard()}${joinCard()}${agTodayCard()}${isLead()?scopeBar():''}
  ${wait.length?`<h3 style="margin-top:0">Чакат вас</h3>${wait.map(c=>`<div class="card shc" data-gocv="${c.id}" style="cursor:pointer"><div style="flex:1;min-width:0"><div class="t">${esc(c.title||'Клиент')}</div><div class="s">${esc(c.reason||'Секретарят предаде разговора на вас')}</div></div><span class="chip w">Чака вас</span></div>`).join('')}`:''}
  <h3${wait.length?'':' style="margin-top:0"'}>Огледи днес</h3>${today.length?today.map(shCard).join(''):'<div class="card s">Днес няма огледи. <a href="#" data-t="cal">Запишете оглед</a></div>'}
- ${homePromo()}
+ ${homeQuality()}
+${homePromo()}
  ${novoCard()}
  ${homeDeals()}
  ${homeLeases()}

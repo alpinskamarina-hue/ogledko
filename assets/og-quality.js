@@ -84,8 +84,8 @@
 .ogq-l{display:grid;gap:6px}
 .ogq-it{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;color:inherit;font:inherit;min-height:0}
 .ogq-it:disabled{cursor:default;opacity:1}
-.ogq-it i{flex:none;width:9px;height:9px;margin-top:5px;transform:rotate(45deg);border:1.75px solid var(--mute);border-radius:2px}
-.ogq-it.m i{border-color:var(--brand);background:var(--brand)}
+.ogq-it>i{flex:none;width:9px;height:9px;margin-top:5px;transform:rotate(45deg);border:1.75px solid var(--mute);border-radius:2px}
+.ogq-it.m>i{border-color:var(--brand);background:var(--brand)}
 .ogq-it .tx{flex:1;min-width:0}.ogq-it b{font-size:14px}.ogq-it .c{font-size:12px;color:var(--mute);font-weight:700}
 .ogq-it small{display:block;font-size:12.5px;color:var(--mute);line-height:1.35;margin-top:1px}
 .ogq-it em{flex:none;font-style:normal;font-weight:800;font-size:13px;color:var(--q);margin-top:1px}
@@ -95,6 +95,7 @@
 .ogq-need>input,.ogq-need>select,.ogq-need>textarea,#p_map.ogq-need{border-color:var(--brand)!important;box-shadow:0 0 0 3px var(--brand-soft)}
 .ogq-flash{animation:ogqf 1.2s}@keyframes ogqf{0%,60%{box-shadow:0 0 0 4px var(--brand)}100%{box-shadow:none}}
 .ogq-stkw{position:sticky;top:0;z-index:5;height:0;transition:opacity .2s}.ogq-stkw.off{opacity:0;pointer-events:none}.ogq-stk{display:flex;align-items:center;gap:8px;margin:-6px -6px 10px;padding:8px 10px;border-radius:10px;background:var(--card,#fff);box-shadow:0 2px 10px rgba(0,0,0,.08);font-size:13px;font-weight:700;--q:var(--brand)}.ogq-stk.mid,.ogq-stk.good{--q:var(--warn)}.ogq-stk.top{--q:var(--ok)}.ogq-stk b{color:var(--q);font-size:15px}.ogq-stk span{white-space:nowrap}.ogq-stk .ogq-bar{flex:1;margin:0;height:6px}
+.ogq-it.hq{align-items:center;padding:10px 12px}.ogq-it.hq em{color:var(--brand)}.ogq-it.hq .ogq-mini{margin-top:4px;max-width:220px}
 .ogq-save{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}`;
   if (!document.getElementById('ogq-css')) { const st = document.createElement('style'); st.id = 'ogq-css'; st.textContent = CSS; document.head.appendChild(st); }
   window.OGQ = { score, items, box, mini, stick, LV, on: p => !['Продаден', 'Отдаден', 'Архив'].includes(p.status) };
