@@ -16,7 +16,7 @@
 <script src="/assets/demo.js?v=9"></script>
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=1" defer></script>
-<script src="/assets/i18n.js?v=73"></script>
+<script src="/assets/i18n.js?v=74"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
 <script src="/assets/slug.js?v=1"></script>
@@ -1109,6 +1109,11 @@ function osmStatic(lat,lng,w,h,z,rM){const n=2**z,xt=(lng+180)/360*n,yt=(1-Math.
 function pdfShareLinks(msg,link){const box=$('pshare');if(!box)return;const e=encodeURIComponent;
  const L=[['WhatsApp','https://wa.me/?text='+e(msg)],['Viber','viber://forward?text='+e(msg)],['Telegram','https://t.me/share/url?url='+e(link||'')+'&text='+e(msg.split('\n')[0])],['Facebook','https://www.facebook.com/sharer/sharer.php?u='+e(link||'')]].filter(x=>link||x[0]!=='Facebook');
  box.innerHTML=`<div class="card" style="margin:0 0 12px"><div class="s" style="margin-bottom:8px">PDF файлът е свален: прикачете го в чата. Или изпратете връзката към имота:</div><div style="display:flex;gap:8px;flex-wrap:wrap">${L.map(([n,u])=>`<a class="btn sec" href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join('')}${link?'<button class="sec" data-plink>Копирай връзката</button>':''}</div></div>`}
+// Network hiccups (Wi-Fi drop, antivirus, sleeping laptop) surface as "TypeError: Failed to fetch": retry a few times before giving up
+const netErr=e=>!!e&&/failed to fetch|networkerror|network request failed|load failed|fetch failed/i.test(String(e.message||e));
+async function sbRetry(fn,msg,tries=3){let r;for(let i=1;i<=tries;i++){try{r=await fn()}catch(e){r={error:e}}
+ if(!r||!netErr(r.error)||i===tries)return r;if(msg){msg.className='msg';msg.textContent=`Няма връзка, опитваме пак (${i+1} от ${tries})…`}
+ await new Promise(ok=>setTimeout(ok,1500*i))}return r}
 async function shrink(file){const img=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.82))}
 async function pUpdate(id,patch){const p=prop(id);const old={...p};Object.assign(p,patch);if(tab==='obj')objRender();const {error}=await sb.from('properties').update(patch).eq('id',id);if(error){Object.assign(p,old);if(tab==='obj')objRender();toast('Грешка: '+error.message)}}
 function keepForm(fn){const v=$('pfm')?formVals():null;fn();objRender().then(()=>{if(v){for(const[k,x]of Object.entries(v)){const el=$('p_'+k);if(el)el.value=x??''}document.querySelectorAll('input[name="pf_feat"]').forEach(i=>i.checked=v.features.includes(i.value))}})}
@@ -1118,7 +1123,7 @@ document.addEventListener('click',async e=>{if(tab!=='obj')return;const t=e.targ
  if(t.closest('[data-pnew]')){P.edit='new';P.files=[];P.rm=[];objRender();scrollTo(0,0);return}
  if(b=t.closest('[data-pf]')){P.f=b.dataset.pf;objRender();return}
  if(b=t.closest('[data-pr]')){P.open=b.dataset.pr;P.pdf=false;P.grp=false;P.ptab='obj';objRender();scrollTo(0,0);return}
- if(t.closest('[data-pback]')){P.grp=false;if(P.edit&&P.edit!=='new')P.edit=null;else{P.edit=null;P.open=null}P.files=[];P.rm=[];objRender();scrollTo(0,0);return}
+ if(t.closest('[data-pback]')){P.grp=false;if(P.edit&&P.edit!=='new')P.edit=null;else{P.edit=null;P.open=null}P.files=[];P.rm=[];P.newId=null;objRender();scrollTo(0,0);return}
  if(t.closest('[data-pedit]')){P.edit=P.open;P.files=[];P.rm=[];objRender();scrollTo(0,0);return}
  if(b=t.closest('[data-prm]')){keepForm(()=>P.rm.push(b.dataset.prm));return}
  if(b=t.closest('[data-pfrm]')){keepForm(()=>P.files.splice(+b.dataset.pfrm,1));return}
@@ -1146,13 +1151,17 @@ document.addEventListener('click',async e=>{if(tab!=='obj')return;const t=e.targ
   P.open=null;objRender();toast('Имотът е изтрит')}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='pfm')return;e.preventDefault();const btn=$('p_save'),msg=$('p_msg');btn.disabled=true;msg.className='msg';
  const row=formVals();const isNew=P.edit==='new';let p;
- if(isNew){const r=await sb.from('properties').insert(row).select().single();if(r.error){btn.disabled=false;msg.className='msg err';msg.textContent='Не успяхме да запазим: '+r.error.message;return}p=r.data;P.list.unshift(p)}
- else{p=prop(P.edit);const r=await sb.from('properties').update(row).eq('id',p.id).select().single();if(r.error){btn.disabled=false;msg.className='msg err';msg.textContent='Не успяхме да запазим: '+r.error.message;return}Object.assign(p,r.data)}
+ const saveErr=e=>{btn.disabled=false;msg.className='msg err';msg.textContent=netErr(e)?'Няма връзка със сървъра. Данните във формата са запазени: проверете интернета и натиснете „Запази“ отново.':'Не успяхме да запазим: '+e.message};
+ if(isNew){if(!P.newId)P.newId=crypto.randomUUID();row.id=P.newId;
+  let r=await sbRetry(()=>sb.from('properties').insert(row).select().single(),msg);
+  if(r.error&&r.error.code==='23505')r=await sbRetry(()=>sb.from('properties').select('*').eq('id',row.id).single(),msg);
+  if(r.error){saveErr(r.error);return}p=r.data;P.newId=null;P.list.unshift(p)}
+ else{p=prop(P.edit);const r=await sbRetry(()=>sb.from('properties').update(row).eq('id',p.id).select().single(),msg);if(r.error){saveErr(r.error);return}Object.assign(p,r.data)}
  let photos=p.photos.filter(x=>!P.rm.includes(x));let fail=0;
  for(let i=0;i<P.files.length;i++){msg.textContent=`Качване на снимки ${i+1} от ${P.files.length}…`;
-  try{const blob=await shrink(P.files[i].f);const path=`${user.id}/${p.id}/${Date.now()}-${i}.jpg`;const {error}=await sb.storage.from('property-photos').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;photos.push(path)}catch(err){fail++}}
+  try{const blob=await shrink(P.files[i].f);const path=`${user.id}/${p.id}/${Date.now()}-${i}.jpg`;const {error}=await sbRetry(()=>sb.storage.from('property-photos').upload(path,blob,{contentType:'image/jpeg',upsert:true}));if(error)throw error;photos.push(path)}catch(err){fail++}}
  if(P.rm.length)await sb.storage.from('property-photos').remove(P.rm);
- if(P.files.length||P.rm.length){const r=await sb.from('properties').update({photos}).eq('id',p.id);if(!r.error)p.photos=photos}
+ if(P.files.length||P.rm.length){const r=await sbRetry(()=>sb.from('properties').update({photos}).eq('id',p.id));if(!r.error)p.photos=photos}
  if(p.lat!=null&&(!p.nearby||p.nearby.lat!==p.lat||p.nearby.lng!==p.lng)){const id=p.id,la=p.lat,ln=p.lng;findNearby(la,ln).then(async nb=>{if(!nb)return;const r=await sb.from('properties').update({nearby:nb}).eq('id',id);const q=prop(id);if(!r.error&&q&&q.lat===la){q.nearby=nb;if(tab==='obj'&&P.open===id&&!P.edit)objRender()}})}
  btn.disabled=false;P.files=[];P.rm=[];P.edit=null;P.open=p.id;P.ptab='obj';P.justNew=isNew?p.id:null;objRender();scrollTo(0,0);
  const nm=isNew&&p.status==='Активен'?clientMatches(p).filter(x=>!x.off).length:0;
