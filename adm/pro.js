@@ -40,9 +40,16 @@ function pvRows() {
   return out;
 }
 
+const ONE = () => PV.from === PV.to;
+function pvHourRows(H, one) {
+  const by = {}; for (const x of H || []) (by[x.h] = by[x.h] || {})[x.k] = { n: x.n, u: x.u };
+  return Array.from({ length: 24 }, (_, h) => { const o = by[h] || {}; const hh = String(h).padStart(2, '0');
+    return { d: PV.from, wd: '', lab: hh, t: hh + ':00–' + hh + ':59', hour: true, u: one ? (ACTK.some((k) => o[k]) ? 1 : 0) : Math.max(0, ...ACTK.map((k) => o[k]?.u || 0)), ...Object.fromEntries(Object.keys(PK).map((k) => [k, o[k]?.n || 0])) } });
+}
 // ---------- load ----------
 function pvPreset(k) {
   const t = today(); PV.preset = k;
+  if (k === 'today' || k === 'yest') { PV.from = PV.to = k === 'today' ? t : addD(t, -1); return }
   if (k === 'month') { PV.from = t.slice(0, 8) + '01'; PV.to = t }
   else if (k === 'year') { PV.from = t.slice(0, 5) + '01-01'; PV.to = t }
   else { PV.from = addD(t, -(+k - 1)); PV.to = t }
@@ -64,18 +71,20 @@ function proView() {
   if (!PV.from) { pvPreset('30'); pvLoad(); return }
   const m = $('#main'), seg = (k, t) => `<button class="${PV.preset === k ? 'a' : ''}" data-pp="${k}">${t}</button>`;
   const head = `<h1>Pro · Брокеры</h1><div class="mute">Все брокеры: доступ и тариф, на каком этапе работы, что делают по дням, клиенты, объекты, показы, сделки, секретарь и входы.</div>
-   <div class="bar" style="margin-top:12px"><div class="seg">${seg('7', '7 дн.')}${seg('30', '30 дн.')}${seg('90', '90 дн.')}${seg('month', 'Этот месяц')}${seg('year', 'Год')}</div>
-   <input type="date" id="pfrom" value="${PV.from}"> — <input type="date" id="pto" value="${PV.to}"><button class="b sm" data-papply>Показать</button></div>`;
+   <div class="bar" style="margin-top:12px"><div class="seg">${seg('today', 'Сегодня')}${seg('yest', 'Вчера')}${seg('7', '7 дн.')}${seg('30', '30 дн.')}${seg('90', '90 дн.')}${seg('month', 'Этот месяц')}${seg('year', 'Год')}</div>
+   <span style="display:inline-flex;gap:4px;align-items:center"><button class="b sm" data-pday="-1" title="День назад">‹</button><input type="date" id="pone" value="${PV.to}" title="Один день"><button class="b sm" data-pday="1" title="День вперёд"${PV.to >= today() ? ' disabled' : ''}>›</button></span>
+   <span class="mute">или период</span> <input type="date" id="pfrom" value="${PV.from}"> — <input type="date" id="pto" value="${PV.to}"><button class="b sm" data-papply>Показать</button></div>
+   ${ONE() ? `<div class="tip" style="margin-top:0">Статистика за один день: <b>${ddm(PV.from)} ${WD[new Date(PV.from + 'T00:00:00Z').getUTCDay()]}</b>${PV.from === today() ? ' (сегодня)' : ''}. Графики и таблица ниже разбиты по часам.</div>` : '<div class="mute" style="font-size:12px;margin-top:-4px">Нажмите на день в графике или таблице, чтобы открыть статистику только за этот день.</div>'}`;
   if (PV.err) { m.innerHTML = head + `<p class="bad">${esc(PV.err)}${/function|schema/i.test(PV.err) ? ' (нужна миграция 072_admin_pro.sql)' : ''}</p>`; return }
   if (!PV.D) { m.innerHTML = head + '<p class="mute">Загрузка…</p>'; return }
-  const B = PV.D.brokers, R = pvRows(), sum = (k) => R.reduce((a, r) => a + r[k], 0);
-  const act = B.filter((b) => b.active_days > 0).length, avgU = R.length ? (R.reduce((a, r) => a + r.u, 0) / R.length) : 0;
+  const B = PV.D.brokers, R = ONE() ? pvHourRows(PV.D.hours) : pvRows(), sum = (k) => R.reduce((a, r) => a + r[k], 0);
+  const act = B.filter((b) => b.active_days > 0).length, avgU = ONE() ? ((PV.D.active[0] || {}).u || 0) : R.length ? (R.reduce((a, r) => a + r.u, 0) / R.length) : 0;
   const ai = Object.values(PV.D.ai_kinds || {}).reduce((a, b) => a + +b, 0);
   const steps = PSTEP.map(([k, t]) => [t, B.filter((b) => pvSteps(b)[k]).length]);
   const secTg = B.filter((b) => b.sec_on && b.tg).length;
   const hp = {}; B.forEach((b) => { const h = pvHealth(b)[1]; hp[h] = (hp[h] || 0) + 1 });
   m.innerHTML = head + `
-  <div class="kp">${[[B.length, 'брокеров всего'], [sum('signup'), 'новых за период'], [act, 'работали в период'], [avgU.toFixed(1), 'активных в день'], [sum('client'), 'клиентов добавлено'], [sum('prop'), 'объектов добавлено'], [sum('showing_held'), 'показов'], [sum('deal'), 'сделок открыто'], [sum('paid'), 'комиссий получено'], [sum('ai'), 'ответов секретаря'], ['$' + ai.toFixed(2), 'расход ИИ']].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('')}</div>
+  <div class="kp">${[[B.length, 'брокеров всего'], [sum('signup'), ONE() ? 'новых за день' : 'новых за период'], [act, ONE() ? 'работали в этот день' : 'работали в период'], [ONE() ? avgU : avgU.toFixed(1), ONE() ? 'активных за день' : 'активных в день'], [sum('client'), 'клиентов добавлено'], [sum('prop'), 'объектов добавлено'], [sum('showing_held'), 'показов'], [sum('deal'), 'сделок открыто'], [sum('paid'), 'комиссий получено'], [sum('ai'), 'ответов секретаря'], ['$' + ai.toFixed(2), 'расход ИИ']].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('')}</div>
   <div class="cards" style="grid-template-columns:1.4fr 1fr;margin-top:0">
    <div class="card"><h3>Путь брокера: сколько дошли до этапа</h3>
     <div style="display:grid;gap:7px;margin-top:8px;font-size:13px">${steps.map(([t, n], i) => `<div style="display:grid;grid-template-columns:130px 1fr 90px;gap:10px;align-items:center"><span>${t}</span><div style="height:16px;border-radius:6px;background:var(--bg)"><div style="width:${B.length ? Math.round(n / B.length * 100) : 0}%;height:16px;border-radius:6px;background:var(--brand-fill);opacity:${1 - i * 0.1}"></div></div><b style="text-align:right">${n} <span class="mute" style="font-weight:600">${pct(n, B.length)}</span></b></div>`).join('')}
@@ -84,15 +93,16 @@ function proView() {
     <h3>Доступ</h3><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${[['early', 'Ранний доступ'], ['trial', 'Пробный'], ['paid', 'Платный'], ['free', 'Бесплатный']].map(([k, t]) => `<button class="b sm${PV.pl === k ? ' p' : ''}" data-ppl="${k}">${t} <b>${B.filter((b) => pvAccess(b)[2] === k).length}</b></button>`).join('')}</div>
     <div class="mute" style="font-size:12px;margin-top:12px">Активен: что-то делал за 7 дней. Остывает: 8–30 дней. Пропал: больше 30 дней без действий.</div></div>
   </div>
-  <div class="card" style="margin-top:12px"><div style="display:flex;align-items:center;gap:10px"><h3 style="flex:1;margin:0">По дням</h3><div class="seg">${[['chart', 'График'], ['table', 'Таблица']].map(([k, t]) => `<button class="${PV.dtab === k ? 'a' : ''}" data-pdt="${k}">${t}</button>`).join('')}</div></div>
+  <div class="card" style="margin-top:12px"><div style="display:flex;align-items:center;gap:10px"><h3 style="flex:1;margin:0">${ONE() ? 'По часам' : 'По дням'}</h3><div class="seg">${[['chart', 'График'], ['table', 'Таблица']].map(([k, t]) => `<button class="${PV.dtab === k ? 'a' : ''}" data-pdt="${k}">${t}</button>`).join('')}</div></div>
    ${PV.dtab === 'chart' ? pvChart(R) : pvDayTable(R)}</div>
   <div class="bar" style="margin-top:16px"><input id="pq" placeholder="Имя, email, телефон, агентство, город" value="${esc(PV.q)}" style="flex:1;min-width:200px">
    <select id="pstage"><option value="">Все этапы</option>${PSTEP.map(([k, t], i) => `<option value="s:${i}"${PV.st === 's:' + i ? ' selected' : ''}>Дошёл до: ${t}</option>`).join('')}</select>
    <select id="psort">${[['last', 'Сначала недавно активные'], ['new', 'Сначала новые'], ['days', 'Больше активных дней'], ['clients', 'Больше клиентов'], ['deals', 'Больше сделок'], ['ai', 'Больше расход ИИ']].map(([k, t]) => `<option value="${k}"${PV.sort === k ? ' selected' : ''}>${t}</option>`).join('')}</select>
    ${PV.st || PV.pl || PV.q ? '<button class="b sm" data-preset>Сбросить</button>' : ''}</div>
-  ${pvTable(B)}
+  <div style="overflow:auto">${pvTable(B)}</div>
   <div class="note">Действия брокера считаются по датам создания записей (клиенты, объекты, показы, сделки, задачи, ответы, подборки) и по входам. Подробный журнал правок пишется для всех брокеров с момента выкладки этой версии; раньше он был только у агентств.</div>`;
   const q = $('#pq'); q.oninput = (e) => { PV.q = e.target.value; const pos = e.target.selectionStart; proView(); const n = $('#pq'); n.focus(); n.setSelectionRange(pos, pos) };
+  $('#pone').onchange = (e) => { const d = e.target.value; if (!d || d > today()) return; PV.from = PV.to = d; PV.preset = d === today() ? 'today' : d === addD(today(), -1) ? 'yest' : ''; pvLoad() };
   $('#pstage').onchange = (e) => { PV.st = e.target.value; proView() };
   $('#psort').onchange = (e) => { PV.sort = e.target.value; proView() };
   if (PV.card) pvCard();
@@ -100,18 +110,18 @@ function proView() {
 function pvChart(R, one) {
   const W = 1000, H = 210, n = R.length, bw = W / n, ks = ['client', 'prop', 'showing_held', 'deal', 'reply', 'task', 'sel'];
   const tot = (r) => ks.reduce((a, k) => a + r[k], 0), mx = Math.max(1, ...R.map(tot)), mu = Math.max(1, ...R.map((r) => r.u));
-  const bars = R.map((r, i) => { let y = H - 20; return ks.map((k) => { const h = r[k] / mx * (H - 34); y -= h; return h ? `<rect x="${(i * bw + 1).toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1, bw - 2).toFixed(1)}" height="${h.toFixed(1)}" fill="${PC[k]}"><title>${ddm(r.d)} ${r.wd}: ${PK[k]} ${r[k]}</title></rect>` : '' }).join('') +
-    `<rect x="${(i * bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H - 20}" fill="transparent"><title>${ddm(r.d)} ${r.wd}\nАктивных брокеров: ${r.u}\n${ks.map((k) => PK[k] + ': ' + r[k]).join('\n')}\nОтветов секретаря: ${r.ai}\nВходов: ${r.login}</title></rect>` }).join('');
+  const bars = R.map((r, i) => { let y = H - 20; return ks.map((k) => { const h = r[k] / mx * (H - 34); y -= h; return h ? `<rect x="${(i * bw + 1).toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1, bw - 2).toFixed(1)}" height="${h.toFixed(1)}" fill="${PC[k]}"><title>${r.t || ddm(r.d) + ' ' + r.wd}: ${PK[k]} ${r[k]}</title></rect>` : '' }).join('') +
+    `<rect x="${(i * bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H - 20}" fill="transparent"${r.hour ? '' : ` data-pdd="${r.d}" style="cursor:pointer"`}><title>${r.t || ddm(r.d) + ' ' + r.wd}${r.hour ? '' : ' (нажмите, чтобы открыть день)'}\nАктивных брокеров: ${r.u}\n${ks.map((k) => PK[k] + ': ' + r[k]).join('\n')}\nОтветов секретаря: ${r.ai}\nВходов: ${r.login}</title></rect>` }).join('');
   const line = R.map((r, i) => `${(i * bw + bw / 2).toFixed(1)},${(H - 20 - r.u / mu * (H - 34)).toFixed(1)}`).join(' ');
-  const lab = R.map((r, i) => (n <= 31 || i % Math.ceil(n / 31) === 0) ? `<text x="${(i * bw + bw / 2).toFixed(1)}" y="${H - 6}" font-size="${n > 40 ? 8 : 10}" text-anchor="middle" fill="${r.wd === 'Сб' || r.wd === 'Вс' ? 'var(--brand-strong)' : 'var(--mute)'}">${r.d.slice(8, 10)}</text>` : '').join('');
+  const lab = R.map((r, i) => (n <= 31 || i % Math.ceil(n / 31) === 0) ? `<text x="${(i * bw + bw / 2).toFixed(1)}" y="${H - 6}" font-size="${n > 40 ? 8 : 10}" text-anchor="middle" fill="${r.wd === 'Сб' || r.wd === 'Вс' ? 'var(--brand-strong)' : 'var(--mute)'}">${r.lab || r.d.slice(8, 10)}</text>` : '').join('');
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;margin-top:8px">${bars}${one ? '' : `<polyline points="${line}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`}${lab}</svg>
    <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:12px;margin-top:6px">${ks.map((k) => `<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${PC[k]};vertical-align:-1px"></i> ${PK[k]}</span>`).join('')}${one ? '' : `<span><i style="display:inline-block;width:14px;height:2px;background:var(--ink);vertical-align:3px"></i> активных брокеров (макс. ${mu})</span>`}</div>`;
 }
 function pvDayTable(R, one) {
   const cols = (one ? [] : ['u']).concat(['login'], one ? [] : ['signup'], [ 'client', 'prop', 'showing', 'showing_held', 'deal', 'paid', 'task', 'in', 'ai', 'reply', 'sel', 'view']);
   const nm = { u: 'Активных', ...PK }, sum = (k) => R.reduce((a, r) => a + r[k], 0);
-  return `<div style="overflow:auto;margin-top:8px"><table><thead><tr><th>День</th>${cols.map((k) => `<th style="white-space:normal">${nm[k]}</th>`).join('')}</tr></thead><tbody>
-  ${R.slice().reverse().map((r) => `<tr${r.d === today() ? ' style="background:var(--brand-soft)"' : ''}><td style="white-space:nowrap"><b>${ddm(r.d)}</b> <span class="mute">${r.wd}</span></td>${cols.map((k) => `<td>${r[k] || '<span class="mute">·</span>'}</td>`).join('')}</tr>`).join('')}
+  return `<div style="overflow:auto;margin-top:8px"><table><thead><tr><th>${R[0] && R[0].hour ? 'Час' : 'День'}</th>${cols.map((k) => `<th style="white-space:normal">${nm[k]}</th>`).join('')}</tr></thead><tbody>
+  ${(R[0] && R[0].hour ? R : R.slice().reverse()).map((r) => `<tr${r.hour ? '' : ` data-pdd="${r.d}" style="cursor:pointer${r.d === today() ? ';background:var(--brand-soft)' : ''}"`}><td style="white-space:nowrap">${r.hour ? `<b>${r.t}</b>` : `<b>${ddm(r.d)}</b> <span class="mute">${r.wd}</span>`}</td>${cols.map((k) => `<td>${r[k] || '<span class="mute">·</span>'}</td>`).join('')}</tr>`).join('')}
   <tr style="font-weight:800"><td>Итого</td>${cols.map((k) => `<td>${k === 'u' ? (R.reduce((a, r) => a + r.u, 0) / (R.length || 1)).toFixed(1) + ' ср.' : sum(k)}</td>`).join('')}</tr></tbody></table></div>`;
 }
 function pvTable(B) {
@@ -156,7 +166,7 @@ function pvCard() {
 function pvOver(b, C) {
   const s = pvSteps(b), si = pvStage(b), R = {}, by = {};
   for (const x of C.days) (by[x.d] = by[x.d] || {})[x.k] = x.n;
-  const rows = []; for (let d = PV.from; d <= PV.to; d = addD(d, 1)) rows.push({ d, wd: WD[new Date(d + 'T00:00:00Z').getUTCDay()], u: ACTK.some((k) => (by[d] || {})[k]) ? 1 : 0, ...Object.fromEntries(Object.keys(PK).map((k) => [k, (by[d] || {})[k] || 0])) });
+  const rows = []; if (ONE()) rows.push(...pvHourRows(C.hours, 1)); else for (let d = PV.from; d <= PV.to; d = addD(d, 1)) rows.push({ d, wd: WD[new Date(d + 'T00:00:00Z').getUTCDay()], u: ACTK.some((k) => (by[d] || {})[k]) ? 1 : 0, ...Object.fromEntries(Object.keys(PK).map((k) => [k, (by[d] || {})[k] || 0])) });
   const st = {}; C.clients.forEach((c) => st[c.stage] = (st[c.stage] || 0) + 1);
   const won = C.deals.filter((x) => x.paid_at), com = won.reduce((a, x) => a + (+x.price || 0) * ((+x.com_buyer_pct || 0) + (+x.com_seller_pct || 0)) / 100, 0);
   const pipe = C.deals.filter((x) => !x.paid_at && !x.lost_reason);
@@ -166,7 +176,7 @@ function pvOver(b, C) {
     <div class="card"><h3>Клиенты по этапам</h3><div style="display:grid;gap:6px;margin-top:6px;font-size:13px">${Object.keys(PST).map((k) => `<div style="display:grid;grid-template-columns:120px 1fr 30px;gap:8px;align-items:center"><span>${PST[k]}</span><div style="height:10px;border-radius:5px;background:var(--bg)"><div style="width:${C.clients.length ? Math.round((st[k] || 0) / C.clients.length * 100) : 0}%;height:10px;border-radius:5px;background:${k === 'Отказ' ? 'var(--line-strong)' : 'var(--brand-fill)'}"></div></div><b style="text-align:right">${st[k] || 0}</b></div>`).join('')}</div>
      <div class="mute" style="font-size:12px;margin-top:10px">Конверсия: клиент → показ ${pct(C.clients.filter((c) => c.showings).length, C.clients.length)}, показ → сделка ${pct(C.deals.length, b.showings_done)}, сделка → комиссия ${pct(won.length, C.deals.length)}</div></div>
    </div>
-   <div class="card" style="margin-top:12px"><h3>Что делал по дням</h3>${pvChart(rows, 1)}</div>
+   <div class="card" style="margin-top:12px"><h3>${ONE() ? 'Что делал по часам' : 'Что делал по дням'}</h3>${pvChart(rows, 1)}</div>
    <div style="margin-top:12px">${pvDayTable(rows, 1)}</div>`;
 }
 const pvNone = (t) => `<p class="mute">${t}</p>`;
@@ -243,9 +253,11 @@ function pvLog(b, C) {
 // ---------- events ----------
 function pvClose() { PV.card = null; PV.C = null; PV.conv = null; PV.msgs = null; PV.ask = null; const d = $('#drawer'); d.classList.remove('o', 'wide'); $('#ovl').classList.remove('o') }
 document.addEventListener('click', async (e) => {
-  const t = e.target.closest('[data-pp],[data-papply],[data-pdt],[data-pst],[data-ppl],[data-preset],[data-pb],[data-pclose],[data-ptab],[data-pconv],[data-prada],[data-pplan],[data-ptrial],[data-preset-pw],[data-pblock],[data-pblockok],[data-punblock],[data-pask]');
+  const t = e.target.closest('[data-pp],[data-papply],[data-pday],[data-pdd],[data-pdt],[data-pst],[data-ppl],[data-preset],[data-pb],[data-pclose],[data-ptab],[data-pconv],[data-prada],[data-pplan],[data-ptrial],[data-preset-pw],[data-pblock],[data-pblockok],[data-punblock],[data-pask]');
   if (!t) return; const ds = t.dataset; e.preventDefault(); e.stopPropagation();
   if (ds.pp) { pvPreset(ds.pp); return pvLoad() }
+  if (ds.pday) { const d = addD(PV.to, +ds.pday); if (d > today()) return; PV.from = PV.to = d; PV.preset = d === today() ? 'today' : d === addD(today(), -1) ? 'yest' : ''; return pvLoad() }
+  if (ds.pdd) { if (PV.card && !t.closest('#drawer')) return; const d = ds.pdd; PV.from = PV.to = d; PV.preset = d === today() ? 'today' : d === addD(today(), -1) ? 'yest' : ''; return pvLoad() }
   if (ds.papply !== undefined) { const f = $('#pfrom').value, to = $('#pto').value; if (!f || !to || to < f) { toast('Проверьте даты'); return } PV.from = f; PV.to = to; PV.preset = ''; return pvLoad() }
   if (ds.pdt) { PV.dtab = ds.pdt; return proView() }
   if (ds.pst) { PV.st = PV.st === ds.pst ? '' : ds.pst; return proView() }
@@ -317,7 +329,8 @@ function pvDemoApi(fn, a) {
   const X = pvDemo(), inP = (d) => d >= PV.from && d <= PV.to;
   if (fn === 'admin_pro') {
     const brokers = X.B.map((b) => { const ev = {}; let ad = 0; for (const [d, o] of Object.entries(X.perB[b.id] || {})) if (inP(d)) { ad++; for (const [k, n] of Object.entries(o)) ev[k] = (ev[k] || 0) + n } return { ...b, ev, active_days: ad } });
-    return { brokers, days: X.days.filter((x) => inP(x.d)), active: X.active.filter((x) => inP(x.d)), ai_kinds: { chat: 6.4, helper: 0.8, describe: 1.2, photo_enhance: 2.7 } };
+    const hours = pvDemoHours(X.days.filter((x) => inP(x.d)));
+    return { brokers, hours, days: X.days.filter((x) => inP(x.d)), active: X.active.filter((x) => inP(x.d)), ai_kinds: { chat: 6.4, helper: 0.8, describe: 1.2, photo_enhance: 2.7 } };
   }
   if (fn === 'admin_pro_broker') {
     const b = X.B.find((x) => x.id === a.uid), { ri, pick, dago } = X, CN = ['Петър', 'Олга', 'John', 'Мартин', 'Anna', 'Сергей', 'Ирина', 'Klaus', 'Даниела', 'Тодор', 'Наталья', 'Ахмед'];
@@ -329,7 +342,8 @@ function pvDemoApi(fn, a) {
     const convs = Array.from({ length: Math.min(b.convs, 12) }, (_, i) => ({ id: 'v' + i, channel: pick(['telegram', 'web', 'telegram']), title: null, status: pick(['ai', 'ai', 'wait', 'me', 'done']), lang: pick(['bg', 'ru', 'en']), last_at: dago(ri(0, 20)), client: pick(CN), n: ri(3, 40), ai: ri(1, 20) }));
     const days = []; for (const [d, o] of Object.entries(X.perB[b.id] || {})) if (inP(d)) for (const [k, n] of Object.entries(o)) days.push({ d, k, n });
     const activity = days.filter((x) => ['client', 'prop', 'deal', 'showing'].includes(x.k)).slice(0, 40).map((x) => ({ at: x.d + 'T' + String(ri(9, 19)).padStart(2, '0') + ':' + String(ri(10, 59)) + ':00Z', entity: { client: 'client', prop: 'property', deal: 'deal', showing: 'showing' }[x.k], action: pick(['add', 'edit', 'edit']), label: x.k === 'prop' ? 'VAR-' + ri(10400, 10420) + ' · Апартамент Чайка · Варна' : pick(CN), detail: ri(0, 1) ? { stage: ['Нов', 'Оглед'] } : null, by_me: ri(0, 4) > 0, by_ai: false })).sort((x, y) => y.at.localeCompare(x.at));
-    return { profile: { ...b, email_confirmed_at: b.created_at, wa: b._lvl >= 2, viber: false, tg_pub: b._lvl >= 3, com_buyer_pct: 3, com_seller_pct: null }, agency: b.agency ? { name: b.agency, role: b.role, members: [{}, {}, {}] } : null,
+    const hours = pvDemoHours(days);
+    return { hours, profile: { ...b, email_confirmed_at: b.created_at, wa: b._lvl >= 2, viber: false, tg_pub: b._lvl >= 3, com_buyer_pct: 3, com_seller_pct: null }, agency: b.agency ? { name: b.agency, role: b.role, members: [{}, {}, {}] } : null,
       sec: { enabled: b.sec_on, tg: b.tg, sales_model: 'spin', knowledge: b._lvl >= 3 ? ri(2, 14) : 0 }, clients, props, showings, deals, tasks: { open: ri(0, 12), overdue: b.tasks_overdue, done_period: ri(0, 30) }, convs,
       ai: b.sec_on ? [{ kind: 'chat', n: ri(20, 300), cost: +(b.ai_cost * 0.7).toFixed(2) }, { kind: 'helper', n: ri(5, 40), cost: +(b.ai_cost * 0.1).toFixed(2) }, { kind: 'describe', n: ri(1, 10), cost: +(b.ai_cost * 0.2).toFixed(2) }] : [],
       devices: Array.from({ length: b.devices }, (_, i) => ({ name: ['iPhone', 'MacBook', 'Android'][i], app: 'pro', ip: '85.130.' + ri(1, 250) + '.' + ri(1, 250), ua: ['iPhone', 'Macintosh', 'Android'][i], created_at: dago(b._age - i), last_at: dago(b._idle + i * 3) })),
@@ -343,4 +357,12 @@ function pvDemoApi(fn, a) {
   if (fn === 'admin_block') b.blocked_at = new Date().toISOString();
   if (fn === 'admin_unblock') b.blocked_at = null;
   return null;
+}
+
+function pvDemoHours(days) {
+  const H = {}, W = [0, 0, 0, 0, 0, 0, 0, 1, 3, 6, 8, 8, 6, 5, 7, 8, 7, 6, 5, 4, 3, 2, 1, 0], tot = W.reduce((a, b) => a + b, 0);
+  let sd = 11; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const pickH = () => { let v = r() * tot; for (let h = 0; h < 24; h++) { v -= W[h]; if (v <= 0) return h } return 12 };
+  for (const x of days) for (let i = 0; i < x.n; i++) { const h = pickH(), k = h + ':' + x.k; H[k] = H[k] || { h, k: x.k, n: 0, u: 0 }; H[k].n++; H[k].u = Math.min(H[k].n, Math.max(H[k].u, 1 + Math.floor(r() * 3))) }
+  return Object.values(H);
 }

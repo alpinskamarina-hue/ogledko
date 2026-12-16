@@ -129,6 +129,8 @@ begin
     'active', coalesce((select jsonb_agg(jsonb_build_object('d', d, 'u', u) order by d) from (
       select (e.at at time zone 'Europe/Sofia')::date d, count(distinct e.owner_id) u from private.pro_events(f, t) e
       where e.k in ('client','prop','showing','deal','task','reply','sel','login') group by 1) s), '[]'::jsonb),
+    'hours', coalesce((select jsonb_agg(jsonb_build_object('h', h, 'k', k, 'n', n, 'u', u) order by h, k) from (
+      select extract(hour from e.at at time zone 'Europe/Sofia')::int h, e.k, count(*) n, count(distinct e.owner_id) u from private.pro_events(f, t) e group by 1, 2) s), '[]'::jsonb),
     'ai_kinds', coalesce((select jsonb_object_agg(kind, c) from (select a.kind, round(sum(a.cost_usd)::numeric, 2) c from public.ai_usage a
       join public.profiles p on p.id = a.owner_id and p.kind = 'broker' where a.created_at >= f and a.created_at < t group by 1) s), '{}'::jsonb)
   );
@@ -188,6 +190,8 @@ begin
       from public.login_devices l where l.user_id = uid), '[]'::jsonb),
     'days', coalesce((select jsonb_agg(jsonb_build_object('d', d, 'k', k, 'n', n) order by d) from (
         select (e.at at time zone 'Europe/Sofia')::date d, e.k, count(*) n from private.pro_events(f, t) e where e.owner_id = uid group by 1, 2) s), '[]'::jsonb),
+    'hours', coalesce((select jsonb_agg(jsonb_build_object('h', h, 'k', k, 'n', n) order by h) from (
+        select extract(hour from e.at at time zone 'Europe/Sofia')::int h, e.k, count(*) n from private.pro_events(f, t) e where e.owner_id = uid group by 1, 2) s), '[]'::jsonb),
     'activity', coalesce((select jsonb_agg(jsonb_build_object('at', l.created_at, 'entity', l.entity, 'action', l.action, 'label', l.label, 'detail', l.detail,
         'by_me', l.actor = uid, 'by_ai', l.actor is null) order by l.created_at desc)
       from (select * from public.activity_log
