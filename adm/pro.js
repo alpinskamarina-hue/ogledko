@@ -152,7 +152,7 @@ function pvCard() {
   const b = PV.D && PV.D.brokers.find((x) => x.id === PV.card);
   if (!b) { d.innerHTML = '<p class="mute">Брокер не найден.</p>'; return }
   const [hc, ht] = pvHealth(b), [ac, at] = pvAccess(b);
-  const tabs = [['over', 'Обзор'], ['clients', 'Клиенты'], ['props', 'Объекты'], ['shows', 'Показы'], ['deals', 'Сделки'], ['chats', 'Секретарь и чаты'], ['access', 'Доступ и входы'], ['log', 'Журнал']];
+  const tabs = [['over', 'Обзор'], ['clients', 'Клиенты'], ['props', 'Объекты'], ['shows', 'Показы'], ['deals', 'Сделки'], ['chats', 'Секретарь и чаты'], ['access', 'Доступ и входы'], ['agency', 'Агентство'], ['log', 'Журнал']];
   const top = `<div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1"><h2>${esc(b.full_name || '—')}</h2>
     <div class="mute">${esc([b.email, b.phone, b.handle && '@' + b.handle, b.agency, b.city].filter(Boolean).join(' · '))}</div>
     <div style="margin-top:6px"><span class="pill ${ac}">${at}</span><span class="pill ${hc}">${ht}</span><span class="pill">с ${dt(b.created_at)}</span><span class="pill">период ${ddm(PV.from)}–${ddm(PV.to)}</span></div></div>
@@ -160,7 +160,7 @@ function pvCard() {
    <div class="seg" style="margin-top:12px;flex-wrap:wrap">${tabs.map(([k, t]) => `<button class="${PV.tab === k ? 'a' : ''}" data-ptab="${k}">${t}</button>`).join('')}</div>`;
   if (PV.cerr) { d.innerHTML = top + `<p class="bad">${esc(PV.cerr)}</p>`; return }
   if (!PV.C) { d.innerHTML = top + '<p class="mute">Загрузка…</p>'; return }
-  const C = PV.C, body = ({ over: pvOver, clients: pvClients, props: pvProps, shows: pvShows, deals: pvDeals, chats: pvChats, access: pvAccessTab, log: pvLog })[PV.tab](b, C);
+  const C = PV.C, body = ({ over: pvOver, clients: pvClients, props: pvProps, shows: pvShows, deals: pvDeals, chats: pvChats, access: pvAccessTab, agency: pvAgency, log: pvLog })[PV.tab](b, C);
   d.innerHTML = top + `<div style="margin-top:14px">${body}</div>`;
 }
 function pvOver(b, C) {
@@ -250,6 +250,79 @@ function pvLog(b, C) {
   ${C.log.length ? `<div class="log">${C.log.map((l) => `<div>${dtm(l.at)} · ${typeof logLine === 'function' ? logLine({ ...l, service: 'pro' }) : esc(l.action)} <em>${esc(l.admin || '')}</em></div>`).join('')}</div>` : pvNone('Пока не было.')}`;
 }
 
+
+// ---------- agency tab: create an agency for the broker, invite brokers, roles, EIK ----------
+const AROLE = { owner: 'Руководитель', manager: 'Менеджер', agent: 'Агент' };
+async function pvAgCall(fn, args) { return DEMO ? pvDemoApi(fn, args) : API.rpc(fn, args) }
+async function pvAgLoad() { const uid = PV.card; try { const r = await pvAgCall('admin_agency_get', { uid }); if (PV.card === uid) PV.AG = r } catch (e) { PV.AG = { err: e.message } } if (PV.tab === 'agency') pvCard() }
+async function pvAgNotify(user_id, agency_id, kind) {
+  if (DEMO) return; try { const { data: { session } } = await sb.auth.getSession(); await fetch(window.SB_URL + '/functions/v1/telegram', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + session.access_token }, body: JSON.stringify({ action: 'admin_agency_notify', user_id, agency_id, kind }) }) } catch (_) {}
+}
+function pvAgency(b) {
+  const G = PV.AG;
+  if (!G) return '<p class="mute">Загрузка…</p>';
+  if (G.err) return `<p class="bad">${esc(G.err)}</p>`;
+  if (!G.agency) return `<div class="cards" style="grid-template-columns:1fr 1fr;margin-top:0">
+   <div class="card" style="border:1.5px solid var(--brand)"><h3>Создать агентство</h3><div class="mute" style="font-size:13px">${esc(b.full_name || 'Брокер')} станет руководителем. Делайте это, только если брокер сам попросил. Ему придёт сообщение в Telegram и пуш, если они подключены.</div>
+    <label>Название<input id="agn" value="${esc(b.agency || '')}" placeholder="Морски дом Имоти"></label>
+    <label>Город<input id="agc" value="${esc(b.city || '')}" placeholder="Варна"></label>
+    <label>ЕИК (по желанию)<input id="age" inputmode="numeric" maxlength="13" placeholder="9 или 13 цифр"></label>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="ago" style="width:auto"> ЕИК проверен в Търговския регистър (знак «Проверено от Огледко»)</label>
+    <div class="acts" style="margin-top:10px"><button class="b p" data-pagnew>Создать агентство</button></div></div>
+   <div class="card"><h3>Сейчас</h3><div style="font-size:13px">Брокер не в агентстве.${(G.invites || []).length ? '<br>Ждут ответа приглашения: ' + G.invites.map((i) => '«' + esc(i.agency) + '»').join(', ') : ''}</div>
+    <div class="mute" style="font-size:12.5px;margin-top:10px">Брокер может создать агентство и сам: в кабинете Рада спрашивает «Как вы работаете?», а в Профиле есть пункт «Агентство».</div></div></div>`;
+  const a = G.agency, F = PV.AF;
+  return `<div class="cards" style="grid-template-columns:1fr 1fr;margin-top:0">
+   <div class="card"><h3>${esc(a.name)} <span class="pill ${G.role === 'agent' ? '' : 'ok'}">${esc(AROLE[G.role] || G.role)}</span></h3>
+    <div style="font-size:13px;line-height:1.9">Город: ${esc(a.city || '—')} · создано ${dt(a.created_at)}<br>
+     Страница: ${a.slug ? `<a href="/a/${esc(a.slug)}/${a.published ? '' : '?pv=' + a.id}" target="_blank" rel="noopener">ogledko.app/a/${esc(a.slug)}</a> ${a.published ? '<span class="pill ok">опубликована</span>' : '<span class="pill r">черновик</span>'}` : '<span class="mute">ещё не настроена</span>'}<br>
+     Ссылка для агентов: <span class="mute">ogledko.app/app/?join=${esc(a.invite_code || '')}</span></div>
+    <div style="font-size:12.5px;font-weight:700;color:var(--mute);margin-top:12px">ЕИК и знак «Проверено от Огледко»</div>
+    <div class="grid2" style="margin-top:6px;align-items:end"><label>ЕИК<input id="pae" inputmode="numeric" maxlength="13" value="${esc(a.eik || '')}"></label>
+     <label style="display:flex;gap:8px;align-items:center;font-weight:600;margin-bottom:10px"><input type="checkbox" id="pao" style="width:auto"${a.eik_ok ? ' checked' : ''}> ЕИК проверен</label></div>
+    ${a.firm ? `<div class="mute" style="font-size:12.5px">Фирма на странице: ${esc(a.firm)}</div>` : ''}
+    <div class="mute" style="font-size:12px;margin-top:4px">Сверьте ЕИК и название фирмы в Търговския регистър (portal.registryagency.bg), потом отметьте.</div>
+    <div class="acts" style="margin-top:8px"><button class="b sm p" data-pageik="${a.id}">Сохранить ЕИК</button></div></div>
+   <div class="card"><h3>Команда (${G.members.length})</h3>
+    ${G.members.map((m) => `<div style="display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13px"><div style="flex:1"><b>${esc(m.name || '—')}</b><div class="mute" style="font-size:11.5px">${esc([m.handle && '@' + m.handle, m.city].filter(Boolean).join(' · '))}</div></div>
+     <select data-pagrole="${m.user_id}" data-ag="${a.id}">${Object.entries(AROLE).map(([k, t]) => `<option value="${k}"${m.role === k ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`).join('')}
+    ${(G.invited || []).map((i) => `<div style="display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13px"><div style="flex:1"><b>${esc(i.name || '—')}</b><div class="mute" style="font-size:11.5px">${i.handle ? '@' + esc(i.handle) + ' · ' : ''}приглашён ${dt(i.at)}, ждём ответа</div></div><button class="b sm" data-paguninv="${i.user_id}" data-ag="${a.id}">Отменить</button></div>`).join('')}
+    <div style="font-size:12.5px;font-weight:700;color:var(--mute);margin-top:12px">Пригласить брокера</div>
+    <div style="display:flex;gap:6px;margin-top:6px"><input id="pagq" placeholder="Имя, @ник, email или телефон" value="${esc((F && F.q) || '')}" style="flex:1"><button class="b sm" data-pagfind>Найти</button></div>
+    ${F && F.res ? (F.res.length ? F.res.filter((x) => x.id !== PV.card).map((x) => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;font-size:13px"><div style="flex:1"><b>${esc(x.name || '—')}</b><div class="mute" style="font-size:11.5px">${esc([x.handle && '@' + x.handle, x.city].filter(Boolean).join(' · '))}${x.agency ? ` · <span class="bad">в агентстве «${esc(x.agency)}»</span>` : ''}</div></div>${x.agency ? '' : (G.invited || []).some((i) => i.user_id === x.id) ? '<span class="pill">приглашён</span>' : `<button class="b sm p" data-paginv="${x.id}" data-ag="${a.id}">Пригласить</button>`}</div>`).join('') : '<div class="mute" style="font-size:12.5px;margin-top:6px">Никого не нашлось.</div>') : ''}
+    <div class="mute" style="font-size:12px;margin-top:8px">Брокер получает приглашение от имени руководителя и сам принимает его в кабинете: после этого руководитель видит его клиентов и сделки.</div></div></div>`;
+}
+document.addEventListener('click', async (e) => {
+  const t = e.target.closest('[data-pagnew],[data-pageik],[data-paginv],[data-paguninv],[data-pagfind]'); if (!t || !PV.card) return;
+  e.preventDefault(); e.stopPropagation(); const ds = t.dataset, uid = PV.card; t.disabled = true;
+  try {
+    if (ds.pagnew !== undefined) {
+      const n = $('#agn').value.trim(); if (!n) { toast('Укажите название'); $('#agn').focus(); return }
+      const eik = $('#age').value.replace(/\D/g, ''); if (eik && !/^\d{9}(\d{4})?$/.test(eik)) { toast('ЕИК: 9 или 13 цифр'); return }
+      PV.AG = await pvAgCall('admin_agency_create', { uid, p_name: n, p_city: $('#agc').value.trim(), p_eik: eik, p_eik_ok: $('#ago').checked });
+      toast('Агентство создано'); pvAgNotify(uid, PV.AG.agency.id, 'created');
+    } else if (ds.pageik) {
+      const eik = $('#pae').value.replace(/\D/g, ''); if (eik && !/^\d{9}(\d{4})?$/.test(eik)) { toast('ЕИК: 9 или 13 цифр'); return }
+      PV.AG = await pvAgCall('admin_agency_eik', { p_agency: ds.pageik, p_eik: eik, p_ok: $('#pao').checked }); toast(PV.AG.agency.eik_ok ? 'ЕИК проверен, знак на странице' : 'ЕИК сохранён');
+    } else if (ds.pagfind !== undefined) {
+      const q = $('#pagq').value.trim(); PV.AF = { q, res: await pvAgCall('admin_find_brokers', { q }) };
+    } else if (ds.paginv) {
+      await pvAgCall('admin_agency_invite', { p_agency: ds.ag, p_user: ds.paginv }); pvAgNotify(ds.paginv, ds.ag, 'invite'); toast('Приглашение отправлено'); PV.AG = await pvAgCall('admin_agency_get', { uid });
+    } else if (ds.paguninv) {
+      await pvAgCall('admin_agency_uninvite', { p_agency: ds.ag, p_user: ds.paguninv }); toast('Приглашение отменено'); PV.AG = await pvAgCall('admin_agency_get', { uid });
+    }
+    pvCard();
+  } catch (er) { toast('Ошибка: ' + er.message) } finally { t.disabled = false }
+}, true);
+document.addEventListener('change', async (e) => {
+  const s = e.target.closest('[data-pagrole]'); if (!s || !PV.card) return;
+  if (s.value === 'owner' && !confirmOwner(s)) return;
+  try { await pvAgCall('admin_agency_role', { p_agency: s.dataset.ag, p_user: s.dataset.pagrole, p_role: s.value }); toast(s.value === 'owner' ? 'Руководство передано' : 'Роль изменена'); PV.AG = await pvAgCall('admin_agency_get', { uid: PV.card }) } catch (er) { toast('Ошибка: ' + er.message) }
+  pvCard();
+});
+// handing over the lead needs a second choice of the same option (no browser dialogs)
+function confirmOwner(s) { if (s.dataset.sure === s.dataset.pagrole) return true; s.dataset.sure = s.dataset.pagrole; toast('Передать руководство? Выберите «Руководитель» ещё раз'); s.value = (PV.AG.members.find((m) => m.user_id === s.dataset.pagrole) || {}).role || 'agent'; return false }
+
 // ---------- events ----------
 function pvClose() { PV.card = null; PV.C = null; PV.conv = null; PV.msgs = null; PV.ask = null; const d = $('#drawer'); d.classList.remove('o', 'wide'); $('#ovl').classList.remove('o') }
 document.addEventListener('click', async (e) => {
@@ -263,9 +336,9 @@ document.addEventListener('click', async (e) => {
   if (ds.pst) { PV.st = PV.st === ds.pst ? '' : ds.pst; return proView() }
   if (ds.ppl) { PV.pl = PV.pl === ds.ppl ? '' : ds.ppl; return proView() }
   if (ds.preset !== undefined) { PV.st = ''; PV.pl = ''; PV.q = ''; return proView() }
-  if (ds.pb) { PV.card = ds.pb; PV.tab = 'over'; PV.conv = null; PV.ask = null; return pvLoadCard() }
+  if (ds.pb) { PV.AG = null; PV.AF = null; PV.card = ds.pb; PV.tab = 'over'; PV.conv = null; PV.ask = null; return pvLoadCard() }
   if (ds.pclose !== undefined) return pvClose();
-  if (ds.ptab) { PV.tab = ds.ptab; return pvCard() }
+  if (ds.ptab) { PV.tab = ds.ptab; if (ds.ptab === 'agency') { PV.AG = null; PV.AF = null; pvCard(); return pvAgLoad() } return pvCard() }
   if (ds.pask !== undefined) { PV.ask = null; return pvCard() }
   if (ds.pblock !== undefined) { PV.ask = 'block'; pvCard(); const i = $('#pbr'); if (i) i.focus(); return }
   if (ds.pconv) {
@@ -327,6 +400,18 @@ function pvDemo() {
 }
 function pvDemoApi(fn, a) {
   const X = pvDemo(), inP = (d) => d >= PV.from && d <= PV.to;
+  if (fn.startsWith('admin_agency') || fn === 'admin_find_brokers') {
+    const AGD = (window.PVAGD = window.PVAGD || {});
+    const b = X.B.find((x) => x.id === (a.uid || PV.card)) || {};
+    if (fn === 'admin_find_brokers') return X.B.filter((x) => (x.full_name || '').toLowerCase().includes(String(a.q || '').toLowerCase())).slice(0, 8).map((x) => ({ id: x.id, name: x.full_name, handle: x.handle, city: x.city, agency: AGD[x.id] ? null : x.agency }));
+    const g = AGD[PV.card];
+    if (fn === 'admin_agency_get') return g || { agency: null, invites: [] };
+    if (fn === 'admin_agency_create') { AGD[PV.card] = { role: 'owner', agency: { id: 'ag-demo', name: a.p_name, city: a.p_city, eik: a.p_eik || null, eik_ok: !!(a.p_eik && a.p_eik_ok), slug: null, published: false, created_at: new Date().toISOString(), invite_code: 'k3m9q2' }, members: [{ user_id: PV.card, name: b.full_name, handle: b.handle, city: b.city, role: 'owner' }], invited: [] }; return AGD[PV.card] }
+    if (fn === 'admin_agency_eik') { g.agency.eik = a.p_eik || null; g.agency.eik_ok = !!(a.p_eik && a.p_ok); return g }
+    if (fn === 'admin_agency_invite') { const x = X.B.find((y) => y.id === a.p_user) || {}; g.invited.unshift({ user_id: a.p_user, name: x.full_name, handle: x.handle, at: new Date().toISOString() }); return g }
+    if (fn === 'admin_agency_uninvite') { g.invited = g.invited.filter((i) => i.user_id !== a.p_user); return g }
+    if (fn === 'admin_agency_role') { if (a.p_role === 'owner') g.members.forEach((m) => { if (m.role === 'owner') m.role = 'manager' }); g.members.find((m) => m.user_id === a.p_user).role = a.p_role; return g }
+  }
   if (fn === 'admin_pro') {
     const brokers = X.B.map((b) => { const ev = {}; let ad = 0; for (const [d, o] of Object.entries(X.perB[b.id] || {})) if (inP(d)) { ad++; for (const [k, n] of Object.entries(o)) ev[k] = (ev[k] || 0) + n } return { ...b, ev, active_days: ad } });
     const hours = pvDemoHours(X.days.filter((x) => inP(x.d)));

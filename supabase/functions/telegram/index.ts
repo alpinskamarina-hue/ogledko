@@ -1117,6 +1117,24 @@ async function brokerSend(req: Request) {
     const txt = res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("");
     return json(JSON.parse(txt));
   }
+  if (b.action === "admin_agency_notify") { // the admin created an agency for a broker or invited one on its behalf
+    const pr: any = (await db.from("profiles").select("is_admin").eq("id", u.user.id).maybeSingle()).data;
+    if (!pr?.is_admin) return json({ error: "forbidden" }, 403);
+    const uid = String(b.user_id ?? ""), aid = String(b.agency_id ?? "");
+    const ag: any = (await db.from("agencies").select("name").eq("id", aid).maybeSingle()).data;
+    if (!ag) return json({ error: "not found" }, 404);
+    if (b.kind === "created") {
+      const m: any = (await db.from("agency_members").select("role").eq("agency_id", aid).eq("user_id", uid).maybeSingle()).data;
+      if (m?.role !== "owner") return json({ error: "not found" }, 404);
+      await notify(uid, `Създадохме агенция „${ag.name}“ в Огледко, вие сте ръководител. Отворете кабинета: на „Днес“ ще ви чака настройката на страницата и поканите за агентите.`, "agency", "/app/");
+    } else {
+      const inv: any = (await db.from("agency_invites").select("invited_by").eq("agency_id", aid).eq("user_id", uid).maybeSingle()).data;
+      if (!inv) return json({ error: "not found" }, 404);
+      const by: any = (await db.from("profiles").select("full_name").eq("id", inv.invited_by).maybeSingle()).data;
+      await notify(uid, `${by?.full_name || "Колега"} ви кани в агенция „${ag.name}“. Отворете кабинета, за да приемете или откажете.`, "agency", "/app/");
+    }
+    return json({ ok: true });
+  }
   if (b.action === "agency_invited") { // tell the invited broker in Telegram, if they connected it
     const inv: any = (await db.from("agency_invites").select("agency_id").eq("user_id", String(b.user_id ?? "")).eq("invited_by", u.user.id).maybeSingle()).data;
     if (!inv) return json({ error: "not found" }, 404);

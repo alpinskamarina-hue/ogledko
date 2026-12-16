@@ -19,7 +19,7 @@
   const cl = o => Object.assign({ owner_id: UID, phone: '', email: '', source: 'Telegram', hot: false, interest: '', budget: '', payment: '', timing: '', lang: 'BG', notes: '', property_id: null, want_deal: 'Продажба', want_types: [], want_city: 'Варна', want_districts: [], budget_min: null, budget_max: null, rooms_min: null, rooms_max: null, floor_not_first: false, floor_not_last: false, want_constr: [], must: [], updated_at: ago(1), created_at: ago(6) }, o);
   const pr = o => Object.assign({ owner_id: UID, city: 'Варна', deal: 'Продажба', status: 'Активен', photos: [], features: [], floor: '', rooms: null, construction: 'Тухла', desc_bg: '', desc_ru: '', desc_en: '', on_portal: true, portal_at: ago(20), checked_at: ago(2), updated_at: ago(3), created_at: ago(20) }, o);
   const DB = {
-    profiles: [{ id: UID, full_name: 'Иван Петров', agency: 'Имоти Варна', city: 'Варна', phone: '+359 88 123 4567', plan: 'sec', helper: (() => { try { return localStorage.getItem('og-helper-persona') === 'm' ? 'm' : 'f'; } catch (_) { return 'f'; } })(), trial_ends_at: at(6, 12), created_at: ago(1), langs: ['BG', 'RU', 'EN'], handle: 'ivan.petrov', about: 'Брокер във Варна от 2014 г. Апартаменти до морето, работя с купувачи от чужбина.', com_buyer_pct: 3, com_seller_pct: 2, com_rent_pct: 50, notify_on: true, is_admin: false }],
+    profiles: [{ id: UID, work_mode: 'solo', full_name: 'Иван Петров', agency: 'Имоти Варна', city: 'Варна', phone: '+359 88 123 4567', plan: 'sec', helper: (() => { try { return localStorage.getItem('og-helper-persona') === 'm' ? 'm' : 'f'; } catch (_) { return 'f'; } })(), trial_ends_at: at(6, 12), created_at: ago(1), langs: ['BG', 'RU', 'EN'], handle: 'ivan.petrov', about: 'Брокер във Варна от 2014 г. Апартаменти до морето, работя с купувачи от чужбина.', com_buyer_pct: 3, com_seller_pct: 2, com_rent_pct: 50, notify_on: true, is_admin: false }],
     clients: [
       cl({ id: 'c1', name: 'Мария Иванова', stage: 'Оглед', phone: '+359 87 111 2233', hot: true, interest: '2-стаен до морето', budget: 'до 130 000 €', payment: 'Кредит, одобрен', timing: 'До 2 месеца', want_types: ['Двустаен'], want_districts: ['Чайка', 'Бриз'], budget_max: 130000, rooms_min: 2, rooms_max: 2, property_id: 'p1', updated_at: ago(0.1) }),
       cl({ id: 'c2', name: 'Георги Димитров', stage: 'Квалифициран', phone: '+359 88 222 3344', source: 'imot.bg', interest: 'Студио за инвестиция', budget: '60–75 000 €', payment: 'Собствени средства', timing: 'Веднага', want_types: ['Едностаен'], want_districts: ['Морска градина', 'Център'], budget_min: 60000, budget_max: 75000, property_id: 'p2' }),
@@ -118,7 +118,7 @@
     own({ id: 'o5', city: 'Бургас', district: 'Лазур', area: 71, floor: '5/7', price: 132000, photos: [], created_at: ago(1), owner_first: 'Иван', call_broker: true }),
   ];
   const realFetch = window.fetch.bind(window);
-  let helperN = 0;
+  let helperN = 0, DEMO_AG = null;
   async function api(url, init) {
     const u = new URL(url), m = (init.method || 'GET').toUpperCase(), H = new Headers(init.headers || {});
     const acc = H.get('accept') || '', prefer = H.get('prefer') || '';
@@ -134,7 +134,11 @@
       if (r === 'handle_free') return J(true);
       if (r === 'find_brokers') return J([]);
       if (r === 'page_stats') return J({ b: { views: 46, leads: 3, reviews: 0 } });
-      if (r === 'agency_page_get') return J(null);
+      if (r === 'create_agency') { DEMO_AG = { st: { id: 'ag-demo', name: body.p_name, role: 'owner', invite_code: 'demo42', members: [{ user_id: UID, name: 'Иван Петров', email: 'demo@ogledko.bg', role: 'owner' }], invited: [] }, page: { id: 'ag-demo', name: body.p_name, slug: null, services: [], langs: ['BG'], lead_mode: 'lead', published: false, show_sold: true, show_reviews: true, indexable: true } }; return J(DEMO_AG.st); }
+      if (r === 'agency_state') return J(DEMO_AG ? DEMO_AG.st : null);
+      if (r === 'agency_update' && DEMO_AG) { if (body.p_name) { DEMO_AG.st.name = body.p_name; DEMO_AG.page.name = body.p_name; } return J(DEMO_AG.st); }
+      if (r === 'agency_page_save' && DEMO_AG) { const p2 = Object.assign({}, body.p); if (p2.since_year) p2.since_year = +p2.since_year; Object.assign(DEMO_AG.page, p2); return J(DEMO_AG.page); }
+      if (r === 'agency_page_get') return J(DEMO_AG ? DEMO_AG.page : null);
       if (r === 'agency_slug_free') return J(true);
       if (r === 'owner_feed') return J(OWNF);
       if (r === 'broker_offer') { const x = OWNF.find(o => o.id === body.pid); if (x) { x.my_offers = x.my_offers.filter(o => o.kind !== body.k).concat([{ kind: body.k, status: 'new' }]); x.offers_n++; } return J(uid()); }

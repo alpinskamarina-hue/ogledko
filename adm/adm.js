@@ -119,12 +119,13 @@ function build() {
 function portal() {
   $('#main').innerHTML = `<h1>Портал</h1><div class="tip">Портал показывает объекты брокеров и собственников. Объявление собственника убирается с портала кнопкой «Снять» в разделе «Объявления собственников». Заявки покупателей и подписки появятся здесь следующим шагом.</div><div style="margin-top:12px"><button class="b" data-v="props">Объявления собственников</button></div>`;
 }
-const ACT = { plan: 'Тариф', gift: 'Подарок Плюс', hide: 'Объект снят', restore: 'Объект возвращён', block: 'Блокировка', unblock: 'Разблокировка', rada_on: 'Рада включена', rada_off: 'Рада выключена', trash: 'В корзину', untrash: 'Из корзины', reset_pw: 'Письмо для сброса пароля', mail: 'Письмо', view_as: 'Просмотр кабинета', stay_set: 'Посуточно: настройки', stay_booking: 'Посуточно: бронь' };
+const ACT = { plan: 'Тариф', gift: 'Подарок Плюс', hide: 'Объект снят', restore: 'Объект возвращён', block: 'Блокировка', unblock: 'Разблокировка', rada_on: 'Рада включена', rada_off: 'Рада выключена', trash: 'В корзину', untrash: 'Из корзины', reset_pw: 'Письмо для сброса пароля', mail: 'Письмо', view_as: 'Просмотр кабинета', stay_set: 'Посуточно: настройки', stay_booking: 'Посуточно: бронь', agency_create: 'Создано агентство', agency_invite: 'Приглашение в агентство', agency_role: 'Роль в агентстве', agency_eik: 'ЕИК агентства' };
 const PLN = { free: 'Бесплатный', start: 'Старт', sec: 'Секретарь', ag: 'Агентство', ofree: 'Бесплатно', oplus: 'Плюс', bpilot: 'Пилот' };
 function logLine(l) {
   const d = l.details || {}; let x = '';
   if (l.action === 'plan') x = `${PLN[d.from] || d.from || ''} → ${PLN[d.to] || d.to}${d.until ? ' до ' + dt(d.until) : ''}`;
   else if (l.action === 'gift') x = `+${d.days} дн., до ${dt(d.until)}`;
+  else if (l.action && l.action.startsWith('agency_')) x = '«' + esc(d.agency || '') + '»' + (d.role ? ' · ' + ({ owner: 'руководитель', manager: 'менеджер', agent: 'агент' }[d.role] || d.role) : '') + (d.eik ? ' · ЕИК ' + esc(d.eik) : '') + ((d.ok || d.eik_ok) ? ' · проверен' : '');
   else if (d.reason) x = '«' + esc(d.reason) + '»';
   return `<b>${ACT[l.action] || esc(l.action)}</b> ${x}`;
 }
