@@ -16,7 +16,7 @@
 <script src="/assets/demo.js?v=9"></script>
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=1" defer></script>
-<script src="/assets/i18n.js?v=73"></script>
+<script src="/assets/i18n.js?v=74"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
 <script src="/assets/slug.js?v=1"></script>
@@ -374,7 +374,7 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 <script src="/assets/og-install.js?v=2"></script>
 <script src="/assets/og-return.js?v=1"></script>
 <script src="/assets/og-settings.js?v=7"></script>
-<script src="/assets/gmap.js?v=1"></script>
+<script src="/assets/gmap.js?v=2"></script>
 <script src="/assets/helper.js?v=13"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
 <script src="/assets/social-groups.js?v=7"></script>
@@ -1037,31 +1037,22 @@ async function pdfDownload(p,btn,mode){const lbl=btn.textContent;btn.disabled=tr
   else if(mode==='share'){save();pdfShareLinks(msg,link);toast('PDF е свален')}
   else{save();toast('PDF е свален')}
  }catch(err){console.error(err);toast('PDF не се получи. Опитайте „Печат“.')}finally{btn.disabled=false;btn.textContent=lbl}}
-// ---- location: map picker (Leaflet + OpenStreetMap), nearby places (Overpass), static map for pages and PDF ----
+// ---- location: map picker (Google Maps), nearby places (Overpass), static Google map for pages and PDF ----
 let PMAP=null;
 async function initPMap(){const el=$('p_map');if(!el)return;
  const lat=parseFloat($('p_lat').value),lng=parseFloat($('p_lng').value),has=!isNaN(lat)&&!isNaN(lng);
  const placed=()=>{const s=$('p_maps');if(s)s.textContent='Точката е поставена. Можете да я плъзнете или да докоснете друго място.'};
  const save=(la,ln)=>{$('p_lat').value=la.toFixed(6);$('p_lng').value=ln.toFixed(6);placed()};
- // Google Maps first (address suggestions, satellite, drag); OpenStreetMap if Google is unavailable
- if(window.OGMAP&&OGMAP.ok()){try{const g=await OGMAP.picker(el,{lat:has?lat:null,lng:has?lng:null,center:[43.2141,27.9147],zoom:12,onPut:save});
+ // Google Maps: address suggestions, satellite, drag
+ try{const g=await OGMAP.picker(el,{lat:has?lat:null,lng:has?lng:null,center:[43.2141,27.9147],zoom:12,onPut:save});
   if(!$('p_map'))return;
   PMAP={g:1,_put:(la,ln)=>g.put(la,ln),setView:([la,ln],z)=>g.view(la,ln,z),center:()=>g.center()};
   OGMAP.autocomplete($('p_address'),{center:()=>g.center(),suffix:()=>{const c=val('p_city');return c?', '+c:''},onPick:r=>{g.put(r.lat,r.lng,r.precise?18:16);
    if(r.district&&!val('p_district'))$('p_district').value=r.district;if(r.city&&!val('p_city'))$('p_city').value=r.city;
    toast(r.precise?'Проверете точката и я преместете, ако трябва':'Намерихме улицата. Плъзнете точката до сградата.')}});
-  return}catch(_){}}
- try{if(!document.querySelector('link[href*="leaflet"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.append(l)}
-  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js')}catch(_){el.innerHTML='<div class="s" style="padding:12px">Картата не се зареди.</div>';return}
- await new Promise(r=>setTimeout(r,0));if(!$('p_map'))return;el.innerHTML='';
- PMAP=L.map('p_map',{scrollWheelZoom:false}).setView(has?[lat,lng]:[43.2141,27.9147],has?16:12);
- L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(PMAP);
- let mk=has?L.marker([lat,lng],{draggable:true}).addTo(PMAP):null;
- const put=(la,ln)=>{save(la,ln);if(mk)mk.setLatLng([la,ln]);else{mk=L.marker([la,ln],{draggable:true}).addTo(PMAP);mk.on('dragend',()=>{const q=mk.getLatLng();save(q.lat,q.lng)})}};
- if(mk)mk.on('dragend',()=>{const q=mk.getLatLng();save(q.lat,q.lng)});
- PMAP.on('click',e=>put(e.latlng.lat,e.latlng.lng));PMAP._put=put}
-// Google refused the key after the map was drawn: redraw the picker with OpenStreetMap
-addEventListener('ogmap-fail',()=>{if($('p_map')&&PMAP&&PMAP.g){PMAP=null;initPMap()}});
+  }catch(_){PMAP=null;if($('p_map'))OGMAP.off(el,'Google Картите не се заредиха. Опреснете страницата.')}}
+// Google refused the key after the map was drawn
+addEventListener('ogmap-fail',()=>{if($('p_map')){PMAP=null;OGMAP.off($('p_map'),'Google Картите не се заредиха. Опреснете страницата.')}});
 // "I am at the property": phone GPS
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pgps]');if(!b||!PMAP)return;b.disabled=true;const s=$('p_maps');if(s)s.textContent='Определям местоположението…';
  try{const r=await OGMAP.locate();PMAP.setView([r.lat,r.lng],18);PMAP._put(r.lat,r.lng);toast(r.acc>60?'Точността е ниска. Проверете точката на картата.':'Точката е по GPS. Проверете я на картата.')}
@@ -1070,11 +1061,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-pnb]
  const nb=await findNearby(p.lat,p.lng);if(nb){await pUpdate(p.id,{nearby:nb});toast('Готово')}else{toast('Услугата не отговори. Опитайте по-късно.');b.disabled=false;b.textContent='Обнови'}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pgeo]');if(!b||!PMAP)return;
  const q=[val('p_address'),val('p_district'),val('p_city')||'Варна','България'].filter(Boolean).join(', ');b.disabled=true;
- if(PMAP.g){try{const r=await OGMAP.geocode(q);if(r){PMAP.setView([r.lat,r.lng],r.precise?18:16);PMAP._put(r.lat,r.lng);toast(r.precise?'Проверете точката и я преместете, ако трябва':'Намерихме улицата. Плъзнете точката до сградата.')}else toast('Не намерихме адреса. Докоснете картата.')}catch(_){toast('Търсенето не проработи. Докоснете картата.')}finally{b.disabled=false}return}
- try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));const j=await r.json();
-  if(j[0]){const la=+j[0].lat,ln=+j[0].lon;PMAP.setView([la,ln],17);PMAP._put(la,ln);toast('Проверете точката и я преместете, ако трябва')}
-  else{const r2=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent([val('p_district'),val('p_city')||'Варна','България'].filter(Boolean).join(', ')));const j2=await r2.json();if(j2[0]){PMAP.setView([+j2[0].lat,+j2[0].lon],15);toast('Намерихме квартала. Докоснете точното място.')}else toast('Не намерихме адреса. Докоснете картата.')}}
- catch(_){toast('Търсенето не проработи. Докоснете картата.')}finally{b.disabled=false}});
+ try{const r=await OGMAP.geocode(q);if(r){PMAP.setView([r.lat,r.lng],r.precise?18:16);PMAP._put(r.lat,r.lng);toast(r.precise?'Проверете точката и я преместете, ако трябва':'Намерихме улицата. Плъзнете точката до сградата.')}else toast('Не намерихме адреса. Докоснете картата.')}catch(_){toast('Търсенето не проработи. Докоснете картата.')}finally{b.disabled=false}});
 const NB=[['sea','natural~"^(beach|coastline)$"',3000],['school','amenity~"^(school|kindergarten)$"',2000],['shop','shop~"^(supermarket|convenience)$"',1500],['bus','highway=bus_stop',1000],['park','leisure=park',1500],['med','amenity~"^(hospital|clinic|doctors)$"',3000]];
 // shortest distance from a point to a polyline (beach edge, coastline, park border)
 function segMin(lat,lng,pts){const k=Math.PI/180,R=6371e3,cx=Math.cos(lat*k),P=pts.map(([a,b])=>[(b-lng)*k*cx*R,(a-lat)*k*R]);let m=Infinity;
@@ -1098,13 +1085,8 @@ const walkMin=m=>Math.max(1,Math.round(m*1.25/80));
 const NBSRC={bg:'Разстояния по права линия, OpenStreetMap',ru:'Расстояния по прямой, OpenStreetMap',en:'Straight-line distances, OpenStreetMap'};
 function nbList(p,lg){const it=p.nearby&&p.nearby.items||[];if(!it.length)return '<div></div>';const T=NBL[lg]||NBL.bg;
  return `<div><ul class="nb">${it.map(x=>`<li><i>${NBI[x.k]}</i><span>${esc(T[x.k])}${x.n?`<small>${esc(x.n)}</small>`:''}</span><b>${esc(fmtM(x.m,lg))}${x.m<=2000?`<small style="text-align:right">${walkMin(x.m)} ${esc(T.min)}</small>`:''}</b></li>`).join('')}</ul><div class="src">${esc(NBSRC[lg]||NBSRC.bg)}</div></div>`}
-// Static map from OSM tiles: no library, works in html2canvas. Shows a circle for the area, never the exact point.
-function osmStatic(lat,lng,w,h,z,rM){const n=2**z,xt=(lng+180)/360*n,yt=(1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*n;
- const px=xt*256,py=yt*256,x0=px-w/2,y0=py-h/2;let t='';
- for(let tx=Math.floor(x0/256);tx<=Math.floor((x0+w)/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor((y0+h)/256);ty++)
-  t+=`<img src="https://tile.openstreetmap.org/${z}/${tx}/${ty}.png" crossorigin="anonymous" alt="" style="position:absolute;left:${Math.round(tx*256-x0)}px;top:${Math.round(ty*256-y0)}px;width:256px;height:256px">`;
- const mpp=156543.03*Math.cos(lat*Math.PI/180)/n,r=Math.round(rM/mpp);
- return `<div class="osm" style="position:relative;overflow:hidden;width:${w}px;height:${h}px;background:#e8efe9">${t}<i style="position:absolute;left:${w/2-r}px;top:${h/2-r}px;width:${2*r}px;height:${2*r}px;border-radius:50%;background:rgba(200,16,46,.18);border:3px solid #c8102e"></i><span style="position:absolute;right:0;bottom:0;background:rgba(255,255,255,.85);font:11px Manrope,sans-serif;color:#333;padding:2px 6px">© OpenStreetMap</span></div>`}
+// Static Google map (Maps Static API): a picture, works in html2canvas. Shows a circle for the area, never the exact point.
+function osmStatic(lat,lng,w,h,z,rM){return `<div class="osm" style="position:relative;overflow:hidden;width:${w}px;height:${h}px;background:#e8efe9"><img src="${esc(OGMAP.staticUrl(lat,lng,w,h,z,rM))}" crossorigin="anonymous" alt="" style="display:block;width:${w}px;height:${h}px;object-fit:cover"></div>`}
 // Where the browser cannot share a file (most computers): the PDF is saved, and these buttons share the text and the live link.
 function pdfShareLinks(msg,link){const box=$('pshare');if(!box)return;const e=encodeURIComponent;
  const L=[['WhatsApp','https://wa.me/?text='+e(msg)],['Viber','viber://forward?text='+e(msg)],['Telegram','https://t.me/share/url?url='+e(link||'')+'&text='+e(msg.split('\n')[0])],['Facebook','https://www.facebook.com/sharer/sharer.php?u='+e(link||'')]].filter(x=>link||x[0]!=='Facebook');

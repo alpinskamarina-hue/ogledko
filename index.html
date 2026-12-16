@@ -27,7 +27,6 @@
 <script src="/assets/og-theme.js?v=1"></script>
 <script src="/assets/og-consent.js?v=1" defer></script>
 <script src="/assets/og-captcha.js?v=2" defer></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--font-text);-webkit-font-smoothing:antialiased}
@@ -101,7 +100,7 @@ h2{font:700 24px var(--font-display);margin:34px 0 14px}
 #map{height:100%;background:#e8e3d6}
 .pin{background:#fff;border:1.5px solid var(--ink-700);border-radius:999px;padding:2px 8px;font:800 12.5px var(--font-text);color:#14110d;white-space:nowrap;box-shadow:0 4px 10px -4px rgba(0,0,0,.4);transform:translate(-50%,-50%);display:inline-block}
 .pin.on{background:var(--brand-fill);border-color:var(--brand-fill);color:#fff}
-.leaflet-div-icon{background:none;border:0}
+
 .mapnote{position:absolute;right:12px;bottom:22px;z-index:500;background:#fff;color:#14110d;border-radius:10px;padding:5px 10px;font-size:12px;font-weight:700}
 .mapbox{position:relative}
 .beta{background:var(--warn-soft,#fff4e0);color:var(--ink);border-bottom:1px solid var(--line);font-size:13px;text-align:center;padding:6px 12px}
@@ -336,14 +335,13 @@ h2{font:700 24px var(--font-display);margin:34px 0 14px}
 </head>
 <body>
 <div id="app"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="/assets/slug.js?v=1"></script>
 <script src="/assets/listing-no.js?v=1"></script>
 <script src="/assets/og-flags.js?v=2"></script>
 <script src="/assets/portal-faq.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
 <script>window.OGLEDKO_GMAPS_KEY='AIzaSyBtt3IKjf76uqz1I6jAdjlyX67mevh9Doo';</script>
-<script src="/assets/gmap.js?v=1"></script>
+<script src="/assets/gmap.js?v=2"></script>
 <script>
 // Огледко: portal for buyers and tenants on the main page ogledko.app (/ru/, /en/ are the same page with a fixed language). Data: public listings brokers put on the portal (function telegram ?portal=1).
 // Rада turns a request in plain words into filters (act portal_ask). A property opens the live page /p/<token>/?src=portal,
@@ -608,7 +606,7 @@ function card(p,s){const tot=total(p),b=p.b||{};
  ${fx.length?`<div class="fx">${fx.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
  <div class="ft"><span class="bk"><i style="${b.photo?`background-image:url('${esc(b.photo)}')`:''}">${b.photo?'':esc(ini)}</i><span>${esc(b.owner?b.name+' · '+({bg:'от собственика',ru:'от собственника',en:'direct from owner'}[lg]||'от собственика'):[b.name,b.agency].filter(Boolean).join(' · '))}</span></span>${Object.keys(S.f).length&&s?`<span class="match">${esc(t('fit')(s))}</span>`:''}</div>${alsoLine(p)}<span class="bkb" role="button" tabindex="0" data-bk="${esc(p.t)}">${esc(t('bBook'))}</span></div></a>`}
 
-// Google Maps with price pins (the key is restricted to ogledko.app and Vercel previews); OpenStreetMap if Google fails
+// Google Maps with price pins (the key is restricted to ogledko.app and Vercel previews)
 let gSeq=0;
 const openProp=p=>{if(p.t!=='demo')location.href=OG_SLUG.prop(p,lg==='bg'?'':lg)+(lg==='bg'?'?l=bg&':'?')+'src=portal'};
 async function drawGMap(el,pts){const my=++gSeq;await OGMAP.load();if(window.OGMAP_FAILED)throw new Error('auth');
@@ -628,15 +626,7 @@ async function drawGMap(el,pts){const my=++gSeq;await OGMAP.load();if(window.OGM
  await new Promise(r=>setTimeout(r,400));if(window.OGMAP_FAILED)throw new Error('auth')}
 function drawMap(){const el=document.getElementById('map');if(!el)return;
  const pts=results().map(x=>x.p).filter(p=>p.loc);
- if(window.OGMAP&&OGMAP.ok()){drawGMap(el,pts).catch(()=>{if(el.isConnected)drawLMap(el)});return}
- drawLMap(el)}
-function drawLMap(el){if(!window.L)return;
- if(map){map.remove();map=null}el.innerHTML='';
- map=L.map(el,{scrollWheelZoom:true,zoomControl:true});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
- const pts=results().map(x=>x.p).filter(p=>p.loc);const ll=[];
- for(const p of pts){const m=L.marker([p.loc.lat,p.loc.lng],{icon:L.divIcon({className:'',html:`<span class="pin ${hot===p.t?'on':''}" data-pin="${esc(p.t)}">${p.price?esc(kEur(p.price)):'•'}</span>`,iconSize:[0,0]})}).addTo(map);m.on('click',()=>{if(p.t!=='demo')location.href=OG_SLUG.prop(p,lg==='bg'?'':lg)+(lg==='bg'?'?l=bg&':'?')+'src=portal'});ll.push([p.loc.lat,p.loc.lng])}
- const fb=S.f.bounds;if(fb)map.fitBounds([[fb.s,fb.w],[fb.n,fb.e]]);else if(ll.length)map.fitBounds(ll,{padding:[40,40],maxZoom:14});else map.setView([42.7,25.3],7)
- setTimeout(()=>{if(!map)return;map.on('moveend',()=>{const g=map.getBounds();areaOffer({n:g.getNorth(),e:g.getEast(),s:g.getSouth(),w:g.getWest()})})},800)}
+ drawGMap(el,pts).catch(()=>{if(el.isConnected)OGMAP.off(el,{bg:'Картата не се зареди.',ru:'Карта не загрузилась.',en:'The map did not load.'}[lg]||'')})}
 let AREA=null;const r4=x=>Math.round(x*1e4)/1e4;
 function areaOffer(b){AREA={n:r4(b.n),e:r4(b.e),s:r4(b.s),w:r4(b.w)};const x=document.getElementById('area');if(x)x.hidden=false}
 
