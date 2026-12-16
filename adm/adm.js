@@ -29,7 +29,7 @@ function side() {
   const b = (v, t, n, z) => `<button class="${VIEW === v ? 'a' : ''}" data-v="${v}">${z || ''}<span>${t}</span>${n != null ? `<em${v === 'props' && ST.hidden ? ' class="z"' : ''}>${n}</em>` : ''}</button>`;
   $('#side').innerHTML = b('home', 'Обзор') +
     '<h4>Сервисы</h4>' +
-    `<a href="/app/#adm">${SVC}<span>Pro · Брокеры</span><em>${ST.brokers ?? ''}</em></a>` +
+    b('pro', 'Pro · Брокеры', ST.brokers, SVC) +
     b('owners', 'Owner · Собственники', ST.owners, SVC) +
     b('stay', 'Посуточно', null, '<i class="svc" style="background:transparent"></i>') +
     b('build', 'Build · Застройщики', ST.developers, SVC) +
@@ -41,10 +41,10 @@ function side() {
     `<a href="/shtab/${DEMO ? '?demo' : ''}"><span>Штаб: команда ИИ</span></a>` +
     `<a href="/adm/groups/"><span>Группы и каналы</span><em>${ST.groups ?? ''}</em></a>` +
     b('log', 'Журнал действий');
-  const names = { home: 'Обзор', owners: 'Owner · Собственники', stay: 'Owner · Посуточно', build: 'Build · Застройщики', portal: 'Портал', props: 'Объявления', alo: 'Согласия alo.bg', log: 'Журнал действий' };
+  const names = { home: 'Обзор', pro: 'Pro · Брокеры', owners: 'Owner · Собственники', stay: 'Owner · Посуточно', build: 'Build · Застройщики', portal: 'Портал', props: 'Объявления', alo: 'Согласия alo.bg', log: 'Журнал действий' };
   $('#crumb').innerHTML = `ogledko.app/adm/ › <strong>${names[VIEW] || ''}</strong>`;
 }
-function draw() { side(); ({ home, owners, stay: stayView, build, portal, props: propsView, alo: propsView, log: logView })[VIEW](); if (CARD) card(); }
+function draw() { side(); ({ home, pro: proView, owners, stay: stayView, build, portal, props: propsView, alo: propsView, log: logView })[VIEW](); if (CARD) card(); }
 function go(v) { VIEW = v; location.hash = v; PF = v === 'alo' ? 'alo' : ''; draw() }
 
 // ---------- views ----------
@@ -53,7 +53,7 @@ function home() {
   $('#main').innerHTML = `<h1>Обзор</h1><div class="mute">Все сервисы Огледко в одном месте. Здесь видно всех пользователей, и каждое ваше действие попадает в журнал.</div>
   ${kp([[ST.brokers + ST.owners + ST.developers, 'аккаунтов'], [ST.new_7d, 'новых за 7 дней'], [ST.props, 'объектов всего'], [ST.blocked, 'заблокировано'], [ST.trash, 'в корзине'], ['$' + Number(ST.ai_month || 0).toFixed(2), 'ИИ за месяц']])}
   <div class="cards">
-   <div class="card"><h3>${SVC}Pro · Брокеры</h3><div class="n"><div><b>${ST.brokers}</b><span>брокеров</span></div></div><a class="b sm" href="/app/#adm">Открыть админку Pro</a><div class="mute" style="font-size:12px;margin-top:8px">Тарифы, секретарь, расходы. Перенос сюда следующим шагом.</div></div>
+   <div class="card"><h3>${SVC}Pro · Брокеры</h3><div class="n"><div><b>${ST.brokers}</b><span>брокеров</span></div></div><button class="b sm" data-v="pro">Открыть</button><div class="mute" style="font-size:12px;margin-top:8px">Доступ, этапы, активность по дням, клиенты, сделки, секретарь.</div></div>
    <div class="card"><h3>${SVC}Owner · Собственники</h3><div class="n"><div><b>${ST.owners}</b><span>собственников</span></div><div><b>${ST.owner_live}</b><span>опубликовано</span></div><div><b>${ST.oplus}</b><span>на Плюс</span></div><div><b>${ST.owner_early_left}</b><span>ранних Плюс осталось</span></div></div><button class="b sm p" data-v="owners">Открыть</button></div>
    <div class="card"><h3>${SVC}Build · Застройщики</h3><div class="n"><div><b>${ST.developers}</b><span>застройщиков</span></div><div><b>${ST.dev_projects}</b><span>проектов</span></div></div><div class="mute" style="font-size:12px">Управление переносим следующим шагом.</div></div>
    <div class="card"><h3>Модерация</h3><div class="n"><div><b>${ST.hidden}</b><span>снято админом</span></div><div><b>${ST.alo_consent}</b><span>согласий alo.bg</span></div></div><button class="b sm" data-v="props">Объявления</button> <button class="b sm" data-v="alo">alo.bg</button></div>
@@ -271,7 +271,7 @@ function demoApi() {
     ME = p;
   }
   try { await loadAll() } catch (e) { $('#gate').textContent = 'Ошибка: ' + e.message + (/function|schema cache/i.test(e.message) ? ' (нужна миграция 057_superadmin.sql)' : ''); return }
-  const h = location.hash.slice(1); if (['home', 'owners', 'build', 'stay', 'portal', 'props', 'alo', 'log'].includes(h)) VIEW = h; if (VIEW === 'alo') PF = 'alo';
+  const h = location.hash.slice(1); if (['home', 'pro', 'owners', 'build', 'stay', 'portal', 'props', 'alo', 'log'].includes(h)) VIEW = h; if (VIEW === 'alo') PF = 'alo';
   $('#gate').style.display = 'none'; $('#app').style.display = 'block'; draw();
   const o = new URLSearchParams(location.search).get('o'); if (o) openCard(o);
 })();
