@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Макет · Фильтры статусов в «Объектах» · Огледко Pro</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<style>
+body{background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;margin:0}
+.wrap{max-width:1500px;margin:0 auto;padding:28px 18px 60px}
+h1.t{font:700 24px Unbounded,sans-serif;margin:0 0 6px}
+.note{font-size:14px;color:var(--mute);margin:0 0 22px;max-width:900px;line-height:1.5}
+.screens{display:grid;grid-template-columns:repeat(3,minmax(0,380px));gap:24px;align-items:start}
+.lbl{font:700 12px Manrope,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);margin:0 0 8px}
+.why{font-size:13px;color:var(--mute);margin:10px 4px 0;line-height:1.45}
+.phone{background:var(--bg);border:1px solid var(--line);border-radius:26px;padding:16px 14px;box-shadow:0 10px 30px rgba(0,0,0,.06);overflow:hidden;position:relative;min-height:560px}
+.hd{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.hd h2{font:700 19px Unbounded,sans-serif;margin:0;flex:1}
+.btn{font:700 12px Manrope;padding:8px 12px;border-radius:99px;border:1px solid var(--line-strong);background:var(--surface);white-space:nowrap}
+.btn.pri{background:var(--brand-fill);color:#fff;border-color:var(--brand-fill)}
+.search{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:11px 12px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden}
+/* сейчас */
+.scroll{display:flex;gap:6px;overflow:hidden;padding:12px 0 6px;margin-right:-14px}
+.ch{flex:none;font-size:13px;font-weight:500;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface);white-space:nowrap}
+.ch.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ch.red{color:var(--brand);border-color:var(--brand)}
+/* A: плитки */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 8px}
+.tl{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:7px 8px 6px;text-align:left;position:relative}
+.tl b{display:block;font:700 17px Unbounded,sans-serif;line-height:1.1}
+.tl span{font-size:11.5px;color:var(--mute);font-weight:600}
+.tl:before{content:"";position:absolute;left:8px;right:8px;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--c,transparent)}
+.tl.on{background:var(--ink);border-color:var(--ink)}.tl.on b,.tl.on span{color:var(--bg)}
+.tl.zero{opacity:.45}
+.promo{display:flex;align-items:center;gap:8px;border:1px dashed var(--brand);color:var(--brand);background:var(--brand-soft);border-radius:12px;padding:8px 10px;font-size:12.5px;font-weight:700;margin-bottom:6px}
+.promo i{font-style:normal;margin-left:auto;font-size:12px}
+/* B: статус-список */
+.row{display:flex;gap:6px;margin:12px 0 8px}
+.sel{flex:1;display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line-strong);background:var(--surface);border-radius:12px;padding:9px 12px;font-size:13px;font-weight:700}
+.sel small{color:var(--mute);font-weight:600}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:22px 22px 0 0;box-shadow:0 -12px 30px rgba(0,0,0,.15);padding:10px 14px 16px}
+.dim{position:absolute;inset:0;background:rgba(20,10,10,.28)}
+.grab{width:40px;height:4px;border-radius:4px;background:var(--line-strong);margin:0 auto 10px}
+.sheet h4{margin:0 0 6px;font-size:14px}
+.it{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600}
+.it:last-child{border:0}
+.dot{width:10px;height:10px;border-radius:3px;transform:rotate(45deg);background:var(--c)}
+.it em{margin-left:auto;font-style:normal;font-weight:800}
+.it.on{color:var(--brand)}
+.grp{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:10px 4px 0;font-weight:700}
+/* карточки */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:8px}
+.cov{height:110px;background:linear-gradient(135deg,#e8dcc6,#b8c7d3)}
+.cb{padding:10px 12px}.cb b{display:block;font-size:13px}.cb .pr{font:800 17px Manrope}
+.tag{display:inline-block;font-size:11px;font-weight:800;color:var(--brand);background:var(--brand-soft);border-radius:6px;padding:2px 6px;margin-right:6px}
+/* ноутбук */
+.lap{margin-top:34px;max-width:1240px}
+.screen{border:1px solid var(--line);border-radius:18px;background:var(--bg);padding:22px 26px;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+.lap .hd h2{font-size:24px}
+.lap .tiles{grid-template-columns:repeat(6,1fr);gap:10px}
+.lap .tl{padding:10px 14px 9px}.lap .tl b{font-size:22px}.lap .tl span{font-size:13px}
+.lap .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.lap .cov{height:150px}
+.ok{--c:var(--ok)}.w{--c:var(--warn)}.n{--c:var(--mute)}.r{--c:var(--info)}.a{--c:var(--line-strong)}
+</style>
+<body><div class="wrap">
+<h1 class="t">Фильтры статусов в «Объектах»</h1>
+<p class="note">Сейчас 7 кнопок в одной строке, на телефоне видно 3–4, остальные надо листать вбок. Ниже два способа уместить всё на экране без прокрутки. Количество у каждой стадии видно сразу, нажатие фильтрует список, как и сейчас.</p>
+
+<div class="screens">
+ <div>
+  <div class="lbl">Сейчас</div>
+  <div class="phone">
+   <div class="hd"><h2>Объекты</h2><span class="btn pri">+ Новый</span></div>
+   <div class="search">Поиск по номеру объявления (VAR-10457)…</div>
+   <div class="scroll"><span class="ch">Задаток 0</span><span class="ch">Продан 0</span><span class="ch">Сдан 0</span><span class="ch">Архив 0</span><span class="ch red">Рекламировать 3</span></div>
+   <div class="card"><div class="cov"></div><div class="cb"><b>1-комн.</b><div class="pr">€53 000</div><span class="tag">BYA-10004</span><span style="font-size:12px;color:var(--mute)">Продажа · 38.9 м²</span></div></div>
+  </div>
+  <p class="why">«Все» и «Активен» уехали влево, «Рекламировать» обрезано справа. Не видно, сколько объектов на какой стадии.</p>
+ </div>
+
+ <div>
+  <div class="lbl">Вариант A · плитки стадий (советую)</div>
+  <div class="phone">
+   <div class="hd"><h2>Объекты</h2><span class="btn pri">+ Новый</span></div>
+   <div class="search">Поиск по номеру, району, адресу</div>
+   <div class="tiles">
+    <div class="tl on"><b>14</b><span>Все</span></div>
+    <div class="tl ok"><b>12</b><span>Активен</span></div>
+    <div class="tl w"><b>2</b><span>Задаток</span></div>
+    <div class="tl r zero"><b>0</b><span>Продан</span></div>
+    <div class="tl r zero"><b>0</b><span>Сдан</span></div>
+    <div class="tl a"><b>3</b><span>Архив</span></div>
+   </div>
+   <div class="promo">◆ 3 объекта ждут рекламы<i>Показать →</i></div>
+   <div class="card"><div class="cov"></div><div class="cb"><b>1-комн.</b><div class="pr">€53 000</div><span class="tag">BYA-10004</span><span style="font-size:12px;color:var(--mute)">Продажа · 38.9 м²</span></div></div>
+  </div>
+  <p class="why">Все 6 стадий в сетке 3×2, крупная цифра и цветная полоска стадии. Пустые стадии бледнее. «Рекламировать» стало отдельной строкой-подсказкой, а не ещё одной кнопкой. Высота почти как сейчас (+40 px).</p>
+ </div>
+
+ <div>
+  <div class="lbl">Вариант B · одна кнопка «Статус» + список</div>
+  <div class="phone">
+   <div class="hd"><h2>Объекты</h2><span class="btn pri">+ Новый</span></div>
+   <div class="search">Поиск по номеру, району, адресу</div>
+   <div class="row"><div class="sel">Статус: Все <small>14 ▾</small></div><span class="btn" style="color:var(--brand);border-color:var(--brand)">◆ Реклама 3</span></div>
+   <div class="card"><div class="cov"></div><div class="cb"><b>1-комн.</b><div class="pr">€53 000</div></div></div>
+   <div class="dim"></div>
+   <div class="sheet"><div class="grab"></div><h4>Статус объекта</h4>
+    <div class="it on"><span class="dot" style="--c:var(--ink)"></span>Все<em>14</em></div>
+    <div class="grp">В работе</div>
+    <div class="it ok"><span class="dot"></span>Активен<em>12</em></div>
+    <div class="it w"><span class="dot"></span>Задаток<em>2</em></div>
+    <div class="grp">Закрыты</div>
+    <div class="it r"><span class="dot"></span>Продан<em>0</em></div>
+    <div class="it r"><span class="dot"></span>Сдан<em>0</em></div>
+    <div class="it a"><span class="dot"></span>Архив<em>3</em></div>
+   </div>
+  </div>
+  <p class="why">Самый компактный: одна строка. Но стадии видно только после нажатия, на один тап больше. Удобно, если стадий станет ещё больше.</p>
+ </div>
+</div>
+
+<div class="lap">
+ <div class="lbl">Вариант A на ноутбуке</div>
+ <div class="screen">
+  <div class="hd"><h2>Объекты</h2><span class="btn">Собственники</span><span class="btn pri">+ Новый объект</span></div>
+  <div class="search">Поиск по номеру объявления (VAR-10457), району или адресу</div>
+  <div class="tiles">
+   <div class="tl on"><b>14</b><span>Все</span></div>
+   <div class="tl ok"><b>12</b><span>Активен</span></div>
+   <div class="tl w"><b>2</b><span>Задаток</span></div>
+   <div class="tl r zero"><b>0</b><span>Продан</span></div>
+   <div class="tl r zero"><b>0</b><span>Сдан</span></div>
+   <div class="tl a"><b>3</b><span>Архив</span></div>
+  </div>
+  <div class="promo" style="max-width:420px">◆ 3 объекта ждут рекламы<i>Показать →</i></div>
+  <div class="grid">
+   <div class="card"><div class="cov"></div><div class="cb"><b>1-комн.</b><div class="pr">€53 000</div><span class="tag">BYA-10004</span></div></div>
+   <div class="card"><div class="cov" style="background:linear-gradient(135deg,#d7c9b5,#c9b4a0)"></div><div class="cb"><b>2-комн.</b><div class="pr">€89 000</div><span class="tag">BYA-10005</span></div></div>
+   <div class="card"><div class="cov" style="background:linear-gradient(135deg,#c8d3dc,#e6dccb)"></div><div class="cb"><b>Студия</b><div class="pr">€450 / мес</div><span class="tag">BYA-10006</span></div></div>
+  </div>
+ </div>
+ <p class="why">На широком экране те же плитки в одну строку из 6, всё видно сразу. Если объектов «на рекламу» нет, строка-подсказка исчезает.</p>
+</div>
+</div></body></html>
