@@ -13,10 +13,10 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pro">
-<script src="/assets/demo.js?v=7"></script>
+<script src="/assets/demo.js?v=8"></script>
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=1" defer></script>
-<script src="/assets/i18n.js?v=71"></script>
+<script src="/assets/i18n.js?v=72"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
 <script src="/assets/slug.js?v=1"></script>
@@ -300,6 +300,13 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 .upav{position:relative;margin:0;cursor:pointer}.upav i{position:absolute;right:-2px;bottom:0;width:28px;height:28px;border-radius:50%;background:var(--brand-fill);display:grid;place-items:center;font-style:normal;font-size:13px;border:2px solid var(--surface-2)}
 .uplg{width:84px;height:84px;margin:0;border-radius:14px;border:1.5px dashed var(--line-strong);display:grid;place-items:center;text-align:center;font-size:11px;background:var(--surface-2);cursor:pointer;overflow:hidden;padding:4px}.uplg img{width:100%;height:100%;object-fit:contain}
 .nick{display:flex;align-items:center;gap:4px;margin-top:6px;background:var(--surface-2);border:1.5px solid var(--line);border-radius:var(--r-md);padding:0 6px 0 12px}.nick input{border:0;margin:0;padding-left:0;background:none;box-shadow:none!important}.nick span{font-weight:700;color:var(--mute)}.nick .link{min-height:30px;font-size:13px;white-space:nowrap}
+.pgq{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.qrb{width:104px;height:104px;background:#fff;border-radius:10px;padding:5px;flex:none;border:1px solid var(--line)}.qrb img,.qrb canvas,.qrb svg{width:100%;height:100%;display:block}
+.kp3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.kp3>div{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px}.kp3 b{display:block;font:700 20px var(--font-display,var(--font-text))}.kp3 span{display:block;color:var(--mute);font-size:12px;line-height:1.3}
+.agp{display:flex;flex-direction:column-reverse;gap:14px}.agside{display:grid;gap:12px}.agbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.nick.lng span{flex:none}.nick.lng input{flex:1;min-width:0}
+.agimg{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}.agcov{flex:1;min-width:180px;height:96px;margin:0;border-radius:14px;border:1.5px dashed var(--line-strong);background:var(--surface-2) center/cover no-repeat;display:grid;place-items:center;font-size:12px;cursor:pointer;color:var(--mute)}.agcov.has{border-style:solid;color:#fff;text-shadow:0 1px 3px #0008}
+.agrad{display:flex;flex-direction:column;gap:6px}.agrad button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:var(--r-md);border:1.5px solid var(--line);background:var(--surface-2);color:inherit;cursor:pointer;font:inherit}.agrad button.on{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset}.agrad button .s{display:block;font-size:12px;margin-top:2px}
+.agpv{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface-2)}.agmini{padding:16px 14px 14px;min-height:92px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;color:#fff;background:linear-gradient(135deg,#1d3557,#0f6b7a) center/cover no-repeat}.agmini b{font-size:17px}.agmini span{font-size:13px;color:#fffd}
+.agchk{display:grid;gap:6px;font-size:13px;margin-top:12px}.agchk>div{display:flex;gap:8px;align-items:center}.agchk span{width:18px;height:18px;border-radius:5px;display:grid;place-items:center;font-size:11px;font-weight:700;flex:none;color:#fff}.agchk .y{background:var(--ok)}.agchk .n{background:var(--warn,#d98a00)}
 .okt{color:var(--ok)!important}.errt{color:var(--danger)!important}.warnt{color:var(--warn)}
 .mi{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;color:#fff;font-size:10px;font-weight:700;vertical-align:-3px}.mi.wa{background:#1fa855}.mi.vb{background:var(--viber)}.mi.tg{background:#1f8fc7}
 .whd{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.whd:last-of-type{border:0}.whd.off b{color:var(--faint)}
@@ -1181,6 +1188,7 @@ function dealCard(d){const {c,p,title}=dName(d),k=dCom(d),rent=p&&p.deal==='На
  ${kv('Получена',d.paid_at?fd(d.paid_at):'')}</div>
  ${d.stage!=='Комисиона получена'&&d.stage!=='Провалена'?`<div class="acts" style="margin:10px 0 0"><button class="pri" data-dpaid>Комисионата е получена ${ICM('check')}</button></div>`:''}</div>
  ${docsBox(d)}
+ ${reviewBox(d)}
  ${rent?`<h3>Наем</h3><div class="card"><div class="kv">${kv('Депозит',d.deposit!=null?eur(d.deposit):'')}${kv('Договор',d.lease_from||d.lease_to?`${fd(d.lease_from)}–${fd(d.lease_to)}`:'')}${d.lease_to&&!d.lease_done?`<span>Остават</span><b>${dLeft(d.lease_to)<0?'изтекъл':dLeft(d.lease_to)+' дни'}</b>`:''}${kv('Решение',d.lease_done==='renewed'?'Продължен':d.lease_done==='relisted'?'Отдава се отново':'')}${!d.deposit&&!d.lease_to?'<span>Дати</span><b class="s">още няма</b>':''}</div>${leaseActs(d)}</div>`
  :`<h3>Суми и дати</h3><div class="card"><div class="kv">${kv('Капаро',d.deposit!=null?eur(d.deposit)+(d.deposit_at?` <small>${fd(d.deposit_at)}</small>`:''):'')}${kv('Предварителен договор',fd(d.prelim_at))}${kv('Нотариус',fd(d.notary_at))}${!d.deposit&&!d.prelim_at&&!d.notary_at?'<span>Дати</span><b class="s">още няма</b>':''}</div></div>`}
  ${d.note?`<h3>Бележка</h3><div class="card" style="white-space:pre-wrap">${esc(d.note)}</div>`:''}
@@ -1221,7 +1229,7 @@ document.addEventListener('click',async e=>{const t=e.target;let b;
  if(b=t.closest('[data-lren]')){const d=dealOf(b.dataset.lren);if(!d)return;DL.edit='new';DL.from={renew:d.id};DL.open=null;tab='deal';render();scrollTo(0,0);return}
  if(b=t.closest('[data-lrel]')){const d=dealOf(b.dataset.lrel);if(!d)return;b.disabled=true;await dPatch(d,{lease_done:'relisted'});const p=d.property_id&&prop(d.property_id);
   if(p){await pUpdate(p.id,{status:'Активен',checked_at:new Date().toISOString()});P.open=p.id;P.edit=null;P.pdf=false;tab='obj';render();scrollTo(0,0);toast('Имотът отново е активен. Обновете цената и снимките, ако трябва.')}else render();return}});
-async function dealRender(){const m=$('main');
+async function dealRender(){const m=$('main');if(RVW.list===null)loadRvw().then(()=>{if(tab==='deal'&&DL.open&&!DL.edit)dealRender()});
  if(needData()||DL.list===null){m.innerHTML='<h1>Сделки</h1><p class="mute">Зареждане…</p>';await Promise.all([ensureData(),DL.list===null?loadDeals():null]);if(tab!=='deal')return}
  if(DL.edit){m.innerHTML=dealForm(DL.edit==='new'?dDraft(DL.from&&DL.from.c,DL.from&&DL.from.p):dealOf(DL.edit));return}
  const d=DL.open&&dealOf(DL.open);m.innerHTML=d?dealCard(d):dealList()}
@@ -1354,6 +1362,7 @@ function cardTab(){const n=pDone(),pc=Math.round(n/PCHK.length*100),miss=PCHK.fi
   <label>Име и фамилия<input id="e_name" required value="${esc(prof.full_name)}"></label>
   <label>Ник в Огледко<div class="nick"><span>@</span><input id="e_handle" value="${esc(prof.handle)}" placeholder="ivan_varna" maxlength="24" autocapitalize="off" autocomplete="off" spellcheck="false" data-noi18n></div><span class="s" id="e_hmsg" style="font-weight:500">Латински букви, цифри и _. По ника колегите ви намират в Огледко.</span></label>
   <div class="grid2"><label>Агенция<input id="e_agency" value="${esc(prof.agency)}"></label><label>Град<input id="e_city" value="${esc(prof.city)}"></label></div>
+  <label>В имотите от година<input id="e_since" inputmode="numeric" maxlength="4" value="${esc(prof.since_year??'')}" placeholder="2015" style="max-width:160px"><span class="s" style="font-weight:500">На вашата страница: „9 години в имотите“.</span></label>
   <h3 style="margin-top:4px">Как да се свържат с вас</h3>
   <label>Телефон<input id="e_phone" type="tel" value="${esc(prof.phone)}" placeholder="+359 88 123 4567"></label>
   <div class="grid2"><label><span class="mi wa">W</span> WhatsApp<div class="nick"><input id="e_wa" type="tel" value="${esc(prof.wa)}" placeholder="+359…"><button type="button" class="link" data-same="e_wa">= тел.</button></div></label>
@@ -1369,8 +1378,7 @@ function cardTab(){const n=pDone(),pc=Math.round(n/PCHK.length*100),miss=PCHK.fi
    <button type="button" class="sec" data-abtr>${IC('globe',16)}Преведи отново</button></details>`:''}
   <div style="height:12px"></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" id="e_save">Запази</button><button type="button" class="sec" data-bprev>${IC('eye',16)}Как ви виждат клиентите</button></div><div class="msg" id="e_msg"></div></form>
- <h3>Вашата страница</h3><div class="card">${prof.handle?`<div class="s" style="margin:0 0 10px">Визитката и всички активни обяви на една страница. Сложете връзката в Instagram, Facebook, Viber или на визитката си.</div>
-  <div class="row" style="gap:8px"><input readonly value="${esc(bpageUrl())}" data-noi18n style="flex:1;font-size:13px"><button class="sec" data-bcopy>Копирай</button></div><div class="s" style="margin-top:8px"><a href="${esc(bpageUrl())}" target="_blank" rel="noopener">Отвори страницата</a></div>`:'<div class="s">Изберете ник по-горе и запазете: ще получите своя страница ogledko.vercel.app/b/ник с визитката и всички обяви.</div>'}</div>
+ ${myPageBox()}
  ${ME.prev?`<h3>Как ви виждат клиентите</h3>${brokerPreview()}<div class="s">Така изглежда карта „Вашият брокер“ на страницата на имота и в подборката. Същите данни отиват на 4-та страница на PDF.</div>`:''}`}
 const hopt=(sel,from,to)=>Array.from({length:to-from+1},(_,i)=>from+i).map(h=>`<option value="${h}" ${h===sel?'selected':''}>${String(h).padStart(2,'0')}:00</option>`).join('');
 function workTab(){const wh=WH(),pct=x=>x==null?'':String(x).replace('.',',');
@@ -1411,6 +1419,112 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='pntf')return;e.pr
  $('n_save').disabled=true;const {error}=await sb.from('secretary_settings').update(upd).eq('owner_id',user.id);$('n_save').disabled=false;
  if(error){$('n_msg').className='msg err';$('n_msg').textContent='Грешка: '+error.message;return}$('n_msg').className='msg';$('n_msg').textContent='Запазено.'});
 const bpageUrl=()=>prof.handle?location.origin+'/b/'+prof.handle+'/':'';
+// ---------- Pages: my page /b/<nick>/, agency page /a/<slug>/ (072_agency_page.sql), reviews after a deal ----------
+const PS={st:undefined},RVW={list:null};
+async function loadPs(){PS.st=null;const r=await sb.rpc('page_stats');PS.st=r.error?{}:r.data||{};if(tab==='me'&&(ME.t==='card'||ME.t==='agpage'))meRender()}
+async function loadRvw(){const r=await sb.from('reviews').select('*').eq('broker_id',user.id).order('created_at',{ascending:false}).limit(200);RVW.list=r.error?[]:r.data||[]}
+const rvwUrl=r=>location.origin+'/otziv/'+r.token+'/';
+const stars=n=>'★'.repeat(n||0)+'☆'.repeat(5-(n||0));
+async function qrInto(sel){const els=[...document.querySelectorAll(sel)];if(!els.length)return;try{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js');els.forEach(el=>{const q=qrcode(0,'M');q.addData(el.dataset.qr);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:1,scalable:true})})}catch(_){}}
+function myPageBox(){const st=(PS.st||{}).b,u=bpageUrl();if(RVW.list===null)loadRvw().then(()=>{if(tab==='me'&&ME.t==='card')meRender()});
+ const pub=(RVW.list||[]).filter(r=>r.status!=='asked');setTimeout(()=>qrInto('[data-qr]'),0);
+ return `<h3>Вашата страница</h3><div class="card">${prof.handle?`<div class="s" style="margin:0 0 10px">Визитката, всички активни обяви, наскоро продадените и отзивите на една страница. Клиентът може да пише на Рада или да остави заявка: идва при вас в CRM.</div>
+  <div class="pgq"><div class="qrb" data-qr="${esc(u)}"></div><div style="flex:1;min-width:0"><div class="row" style="gap:8px"><input readonly value="${esc(u)}" data-noi18n style="flex:1;font-size:13px"><button class="sec" data-bcopy>Копирай</button></div>
+  <div class="s" style="margin-top:8px"><a href="${esc(u)}" target="_blank" rel="noopener">Отвори страницата</a> · QR кодът е за визитка, Instagram и подпис във Viber</div></div></div>
+  ${st?`<div class="kp3"><div><b>${st.views||0}</b><span>отваряния за 30 дни</span></div><div><b>${st.leads||0}</b><span>заявки за 30 дни</span></div><div><b>${st.reviews||0}</b><span>отзива</span></div></div>`:''}`
+  :'<div class="s">Изберете ник по-горе и запазете: ще получите своя страница ogledko.app/b/ник с визитката и всички обяви.</div>'}</div>
+ ${pub.length?`<h3>Отзиви</h3><div class="card">${pub.map(r=>`<div class="task"><div style="flex:1;min-width:0"><div><span style="color:#e0a100">${stars(r.rating)}</span> <b data-noi18n>${esc(r.name||'')}</b> <span class="s">${esc(r.what||'')}</span></div>${r.text?`<div class="s" data-noi18n style="white-space:pre-line">${esc(r.text)}</div>`:''}</div><button class="sec sm" data-rvhide="${r.id}">${r.status==='pub'?'Скрий':'Покажи'}</button></div>`).join('')}<div class="s" style="margin-top:8px">Отзив идва само от клиент със сделка: в сделката натиснете „Поискайте отзив“.</div></div>`:''}`}
+function reviewBox(d){if(!['Комисиона получена','Договор за наем','Нотариален акт'].includes(d.stage))return '';const r=(RVW.list||[]).find(x=>x.deal_id===d.id);
+ if(RVW.list===null)return '';
+ if(!r)return `<h3>Отзив от клиента</h3><div class="card"><div class="s" style="margin:0 0 10px">Сделката е приключена: добър момент да поискате отзив. Клиентът получава връзка, поставя оценка и няколко думи. Отзивът се вижда на вашата страница${AG.st?' и на страницата на агенцията':''}.</div><button class="pri" data-rvask="${d.id}">${IC('star',16)} Поискайте отзив</button></div>`;
+ if(r.status==='asked'){const u=rvwUrl(r),c=d.client_id&&cli(d.client_id),wa=c&&digitsP(c.phone).replace(/^\+/,''),msg=`Здравейте! Благодаря за доверието. Ще ми помогнете ли с кратък отзив? Отнема минута: ${u}`;
+  return `<h3>Отзив от клиента</h3><div class="card"><div class="s" style="margin:0 0 10px">Изпратете връзката на клиента. Когато остави отзив, ще ви известим.</div><div class="row" style="gap:8px"><input readonly value="${esc(u)}" data-noi18n style="flex:1;font-size:13px"><button class="sec" data-rvcopy="${esc(msg)}">Копирай текста</button></div>
+  <div class="acts" style="margin:10px 0 0">${wa?`<a class="btn sec" href="https://wa.me/${esc(wa)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a>`:''}<a class="btn sec" href="viber://forward?text=${encodeURIComponent(msg)}">Viber</a><a class="btn sec" href="https://t.me/share/url?url=${encodeURIComponent(u)}&text=${encodeURIComponent('Ще ми помогнете ли с кратък отзив?')}" target="_blank" rel="noopener">Telegram</a></div></div>`}
+ return `<h3>Отзив от клиента</h3><div class="card"><div><span style="color:#e0a100;font-size:18px">${stars(r.rating)}</span> <b data-noi18n>${esc(r.name||'')}</b></div>${r.text?`<div class="s" data-noi18n style="margin-top:6px;white-space:pre-line">${esc(r.text)}</div>`:''}<div class="acts" style="margin:10px 0 0"><button class="sec" data-rvhide="${r.id}">${r.status==='pub'?'Скрий от страницата':'Покажи на страницата'}</button></div></div>`}
+document.addEventListener('click',async e=>{const t=e.target;let b;if(!t.closest)return;
+ if(b=t.closest('[data-rvask]')){const d=dealOf(b.dataset.rvask);if(!d)return;b.disabled=true;const {title}=dName(d),p=d.property_id&&prop(d.property_id);
+  const what=p?(p.deal==='Наем'?'Нае ':'Купи ')+ptitle(p):title;
+  const r=await sb.from('reviews').insert({deal_id:d.id,client_id:d.client_id||null,what:what.slice(0,120)}).select().single();b.disabled=false;if(r.error){toast('Грешка: '+r.error.message);return}RVW.list=[r.data,...(RVW.list||[])];dealRender();return}
+ if(b=t.closest('[data-rvcopy]')){navigator.clipboard.writeText(b.dataset.rvcopy).then(()=>toast('Текстът е копиран'),()=>toast('Браузърът не позволи копиране'));return}
+ if(b=t.closest('[data-rvhide]')){const r=(RVW.list||[]).find(x=>x.id===b.dataset.rvhide);if(!r)return;const st=r.status==='pub'?'hidden':'pub';const q=await sb.from('reviews').update({status:st}).eq('id',r.id);if(q.error){toast('Грешка: '+q.error.message);return}r.status=st;toast(st==='pub'?'Отзивът се вижда':'Отзивът е скрит');tab==='deal'?dealRender():meRender();return}});
+// Agency page editor (owner and manager)
+const AGP={d:undefined,slugOk:null};
+const AG_SVC=[['sale','Продажба'],['rent','Наеми'],['foreign','За чужденци'],['novo','Ново строителство'],['manage','Управление на наем'],['docs','Проверка на документи'],['credit','Кредит'],['invest','Инвестиции']];
+const slugify=x=>String(x||'').toLowerCase().replace(/[а-я]/g,c=>({а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sht',ъ:'a',ь:'y',ю:'yu',я:'ya'}[c]||'')).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
+async function loadAgp(){const r=await sb.rpc('agency_page_get');AGP.d=r.error?null:r.data;if(AGP.d&&!AGP.d.slug)AGP.d.slug_draft=slugify(AGP.d.name);if(PS.st===undefined)await loadPs()}
+const agpUrl=a=>location.origin+'/a/'+(a.slug||a.slug_draft||'')+'/';
+function agPageCta(){const a=AG.st;return `<h3>Страница на агенцията</h3><div class="card"><div class="s" style="margin:0 0 10px">Мини-сайт на агенцията: всички обяви на екипа, брокерите, услуги, отзиви, офис и Рада, която отговаря на клиентите денонощно. Адрес ogledko.app/a/име.</div><button class="pri" data-mt="agpage">${IC('home',16)} Настрой страницата</button></div>`}
+function agPageTab(){const a=AGP.d;if(!a)return `<div class="card"><div class="s">Страницата е за собственика и мениджъра на агенцията.</div></div>`;
+ const v=x=>esc(a[x]??''),st=(PS.st||{}).a||{},on=k=>a[k]?'on':'',slug=a.slug||a.slug_draft||'';
+ const chk=[[!!a.logo_path,'Лого'],[!!a.cover_path,'Снимка за корицата'],[!!a.about,'Текст „За нас“'],[!!(a.phone||a.wa),'Телефон или WhatsApp'],[!!a.addr,'Адрес на офиса'],[(st.no_photo||0)===0,st.no_photo?st.no_photo+' брокери без снимка':'Снимки на брокерите']];
+ setTimeout(()=>qrInto('[data-qr]'),0);
+ return `<button class="back" data-mt="work">${IC('back')}Работа</button><h3 style="margin-top:6px"><span>Страница на агенцията</span> · <span data-noi18n>${esc(a.name)}</span></h3>
+ <div class="agp"><form class="card" id="agpf">
+  <label>Адрес на страницата<div class="nick lng"><span data-noi18n>ogledko.app/a/</span><input id="ap_slug" value="${esc(slug)}" maxlength="40" autocapitalize="off" spellcheck="false" data-noi18n></div><span class="s" id="ap_slugm" style="font-weight:500">Латински букви, цифри и тире.</span></label>
+  <div class="s" style="font-weight:600;margin:12px 0 6px">Лого и снимка за корицата</div>
+  <div class="agimg"><label class="uplg">${a.logo_path?`<img src="${esc(bpub(a.logo_path))}" alt="">`:'<span>Лого</span>'}<input type="file" accept="image/png,image/jpeg,image/webp" data-agupl="logo" style="display:none"></label>
+   <label class="agcov" ${a.cover_path?`style="background-image:url('${esc(bpub(a.cover_path))}')"`:''}><span>${a.cover_path?'Смени корицата':'Снимка на офиса, екипа или морето'}</span><input type="file" accept="image/*" data-agupl="cover" style="display:none"></label></div>
+  <div class="grid2"><label>Работим от година<input id="ap_since_year" inputmode="numeric" maxlength="4" value="${v('since_year')}" placeholder="2012"></label><label>Сделки преди Огледко<input id="ap_deals_before" inputmode="numeric" value="${v('deals_before')}" placeholder="300"><span class="s" style="font-weight:500">По желание. Новите се броят сами.</span></label></div>
+  <label>Слоган<input id="ap_slogan" maxlength="120" value="${v('slogan')}" placeholder="Жилище до морето без изненади"></label>
+  <label>За нас<textarea id="ap_about" maxlength="1500" rows="4" placeholder="Колко години работите, в кои райони, на какви езици, с какво помагате на купувачите.">${v('about')}</textarea><span class="s" style="font-weight:500">Пишете на удобен език: при запазване ИИ превежда слогана и текста на български, руски и английски.</span></label>
+  <div class="grid2"><label>Град<input id="ap_city" maxlength="80" value="${v('city')}" placeholder="Варна"></label><label>Райони<input id="ap_areas" maxlength="160" value="${v('areas')}" placeholder="Варна · Златни пясъци · Бяла"></label></div>
+  <div class="s" style="font-weight:600;margin:12px 0 6px">Услуги</div>
+  <div class="stages" id="ap_services">${AG_SVC.map(([k,l])=>`<button type="button" class="${(a.services||[]).includes(k)?'on':''}" data-agsvc="${k}">${l}</button>`).join('')}</div>
+  <div class="s" style="font-weight:600;margin:12px 0 6px">Езици</div>
+  <div class="stages" id="ap_langs">${LANGS.map(l=>`<button type="button" class="${(a.langs||[]).includes(l)?'on':''}" data-aglang="${l}">${l}</button>`).join('')}</div>
+  <h3>Офис и контакти</h3>
+  <label>Адрес на офиса<input id="ap_addr" maxlength="200" value="${v('addr')}" placeholder="Варна, бул. Сливница 12"></label>
+  <label>Работно време<input id="ap_hours" maxlength="160" value="${v('hours')}" placeholder="Пн–Пт 9:00–19:00, Сб 10:00–14:00"></label>
+  <div class="grid2"><label>Телефон<input id="ap_phone" type="tel" maxlength="40" value="${v('phone')}"></label><label>Имейл<input id="ap_email" type="email" maxlength="120" value="${v('email')}"></label></div>
+  <div class="grid2"><label>WhatsApp<input id="ap_wa" type="tel" maxlength="40" value="${v('wa')}"></label><label>Viber<input id="ap_viber" type="tel" maxlength="40" value="${v('viber')}"></label></div>
+  <div class="grid2"><label>Telegram<input id="ap_tg" maxlength="60" value="${v('tg')}" placeholder="@agency"></label><label>Сайт<input id="ap_web" maxlength="200" value="${v('web')}"></label></div>
+  <div class="grid2"><label>Facebook<input id="ap_fb" maxlength="200" value="${v('fb')}"></label><label>Instagram<input id="ap_ig" maxlength="200" value="${v('ig')}"></label></div>
+  <h3>Фирма и доверие</h3>
+  <div class="grid2"><label>Фирма<input id="ap_firm" maxlength="120" value="${v('firm')}" placeholder="„Морски дом“ ЕООД"></label><label>ЕИК<input id="ap_eik" inputmode="numeric" maxlength="13" value="${v('eik')}" data-noi18n></label></div>
+  <div class="s" style="margin:-6px 0 10px">${a.eik_ok?`<span class="chip ok">${ICM('check',12)} ЕИК е проверен</span>`:'Проверяваме ЕИК в Търговския регистър и слагаме знак „Проверено от Огледко“.'}</div>
+  <label>Членство (по желание)<input id="ap_member" maxlength="120" value="${v('member')}" placeholder="НСНИ, БАРН"></label>
+  <h3>Какво да се вижда</h3>
+  ${[['show_sold','Наскоро продадени и отдадени','От приключените сделки, без адреси'],['show_prices','Цени при продадените','Може да ги скриете'],['show_reviews','Отзиви на клиенти','Само от клиенти със сделка'],['indexable','Страницата в Google','Клиентите ви намират по „агенция имоти '+esc(a.city||'Варна')+'“']].map(([k,l,h])=>`<div class="nt"><span>${l}<small class="s" style="display:block">${h}</small></span><button type="button" class="sw ${on(k)}" data-agsw="${k}" aria-pressed="${!!a[k]}" aria-label="${l}"></button></div>`).join('')}
+  <h3>Къде отиват заявките от страницата</h3>
+  <div class="agrad">${[['lead','Към ръководителя','Заявка за конкретен имот винаги отива при брокера на имота. Общите: при собственика на агенцията.'],['round','Към брокерите поред','Общите заявки и чатове се разпределят по ред между агентите.'],['smart','По език и район','Рада избира брокера по езика на клиента и по това, което търси.']].map(([k,l,h])=>`<button type="button" class="${a.lead_mode===k?'on':''}" data-aglm="${k}"><b>${l}</b><span class="s">${h}</span></button>`).join('')}</div>
+  <div class="msg" id="ap_msg"></div>
+  <div class="agbtns"><button class="sec" id="ap_save">Запази</button>${a.published?`<button type="button" class="sec" data-agpub="0">Скрий страницата</button>`:`<button type="button" class="pri" data-agpub="1">Публикувай</button>`}</div>
+ </form>
+ <div class="agside"><div class="card agpv"><div class="agmini" ${a.cover_path?`style="background-image:linear-gradient(180deg,#0b1a2a66,#0b1a2ae6),url('${esc(bpub(a.cover_path))}')"`:''}><span class="s" style="color:#fffc">${a.published?'Публикувана':'Чернова'}</span><b data-noi18n>${esc(a.name)}</b><span data-noi18n>${esc(a.slogan||'')}</span></div>
+  <div style="padding:14px">${a.slug?`<div class="kp3"><div><b>${st.views||0}</b><span>отваряния за 30 дни</span></div><div><b>${st.leads||0}</b><span>заявки</span></div><div><b>${st.showings||0}</b><span>огледа</span></div></div>`:''}
+  <div class="agchk">${chk.map(([ok,l])=>`<div>${ok?`<span class="y">✓</span>`:'<span class="n">!</span>'} ${l}</div>`).join('')}</div>
+  ${a.slug?`<div class="acts" style="margin:12px 0 0"><a class="btn sec" href="${esc(agpUrl(a))}${a.published?'':'?pv='+a.id}" target="_blank" rel="noopener">${IC('eye',16)} ${a.published?'Отвори страницата':'Прегледай черновата'}</a></div>
+  ${a.published?`<div class="pgq" style="margin-top:12px"><div class="qrb" data-qr="${esc(agpUrl(a))}"></div><div style="flex:1;min-width:0"><input readonly value="${esc(agpUrl(a))}" data-noi18n style="width:100%;font-size:12px"><button class="sec sm" style="margin-top:6px" data-agcopyurl>Копирай връзката</button></div></div>`:''}`:'<div class="s" style="margin-top:10px">Запазете, за да видите черновата.</div>'}
+  </div></div></div></div>`}
+function agpVals(){const a=AGP.d,g=id=>($('ap_'+id)||{}).value??'';const o={};
+ for(const k of ['slogan','about','city','areas','addr','hours','phone','email','wa','viber','web','fb','ig','firm','member'])o[k]=g(k).trim();
+ o.tg=g('tg').trim().replace(/^https?:\/\/t\.me\//,'').replace(/^@/,'');o.eik=g('eik').replace(/\D/g,'');o.since_year=g('since_year').replace(/\D/g,'');o.deals_before=g('deals_before').replace(/\D/g,'');
+ o.slug=g('slug').trim().toLowerCase();o.services=[...document.querySelectorAll('[data-agsvc].on')].map(x=>x.dataset.agsvc);o.langs=[...document.querySelectorAll('[data-aglang].on')].map(x=>x.dataset.aglang);
+ for(const k of ['show_sold','show_prices','show_reviews','indexable'])o[k]=!!a[k];o.lead_mode=a.lead_mode||'lead';return o}
+function agpKeep(){const o=agpVals();Object.assign(AGP.d,o,{slug:AGP.d.slug,slug_draft:o.slug})}
+async function agpSave(extra){const a=AGP.d,o={...agpVals(),...(extra||{})},msg=$('ap_msg');
+ if(!/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(o.slug)){msg.className='msg err';msg.textContent='Адресът: от 3 до 40 латински букви, цифри и тире.';return false}
+ if(o.since_year&&(+o.since_year<1950||+o.since_year>new Date().getFullYear())){msg.className='msg err';msg.textContent='Годината: от 1950 до '+new Date().getFullYear()+'.';return false}
+ if(o.eik&&!/^\d{9}(\d{4})?$/.test(o.eik)){msg.className='msg err';msg.textContent='ЕИК: 9 или 13 цифри.';return false}
+ if(o.slug!==a.slug){const f=await sb.rpc('agency_slug_free',{p_slug:o.slug});if(!f.data){msg.className='msg err';msg.textContent='Този адрес е зает. Изберете друг.';return false}}
+ const tr=a.about_tr||{};if(o.about!==(tr.src||'')||o.slogan!==(tr.ssrc||'')){msg.className='msg';msg.textContent='Превеждаме слогана и текста…';
+  try{const nt={...tr};if(o.about&&o.about!==tr.src){Object.assign(nt,await aboutTranslate(o.about),{src:o.about})}else if(!o.about){delete nt.src;delete nt.bg;delete nt.ru;delete nt.en}
+   if(o.slogan&&o.slogan!==tr.ssrc){nt.s=await aboutTranslate(o.slogan);nt.ssrc=o.slogan}else if(!o.slogan){delete nt.s;delete nt.ssrc}o.about_tr=nt}catch(_){toast('Преводът не успя, ще опитаме при следващо запазване.')}}
+ const r=await sb.rpc('agency_page_save',{p:o});if(r.error){msg.className='msg err';msg.textContent='Грешка: '+r.error.message;return false}
+ AGP.d=r.data;meRender();toast(extra&&'published' in extra?(extra.published?'Страницата е публикувана':'Страницата е скрита'):'Запазено');return true}
+async function agUpl(kind,file){if(!file||!file.type.startsWith('image/'))return;const png=kind==='logo'&&file.type==='image/png';let blob;
+ try{const img=await createImageBitmap(file);const max=kind==='cover'?1920:400;const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);blob=await new Promise(r=>c.toBlob(r,png?'image/png':'image/jpeg',.85))}catch(_){toast('Не успяхме да прочетем снимката');return}
+ agpKeep();const path=`${user.id}/agency-${kind}-${Date.now()}.${png?'png':'jpg'}`;toast('Качване…');
+ const up=await sb.storage.from('brokers').upload(path,blob,{contentType:png?'image/png':'image/jpeg'});if(up.error){toast('Грешка: '+up.error.message);return}
+ const r=await sb.rpc('agency_page_save',{p:{[kind+'_path']:path}});if(r.error){toast('Грешка: '+r.error.message);return}const keep=AGP.d;AGP.d={...r.data,...Object.fromEntries(Object.entries(keep).filter(([k])=>!['logo_path','cover_path','slug'].includes(k)))};meRender();toast('Запазено')}
+document.addEventListener('change',e=>{const i=e.target.closest('[data-agupl]');if(i&&tab==='me')agUpl(i.dataset.agupl,i.files[0])});
+document.addEventListener('click',async e=>{if(tab!=='me'||ME.t!=='agpage'||!AGP.d)return;const t=e.target;let b;
+ if(b=t.closest('[data-agsvc],[data-aglang]')){b.classList.toggle('on');return}
+ if(b=t.closest('[data-agsw]')){agpKeep();AGP.d[b.dataset.agsw]=!AGP.d[b.dataset.agsw];meRender();return}
+ if(b=t.closest('[data-aglm]')){agpKeep();AGP.d.lead_mode=b.dataset.aglm;meRender();return}
+ if(b=t.closest('[data-agpub]')){b.disabled=true;await agpSave({published:b.dataset.agpub==='1'});b.disabled=false;return}
+ if(t.closest('[data-agcopyurl]')){navigator.clipboard.writeText(agpUrl(AGP.d)).then(()=>toast('Връзката е копирана'),()=>{});return}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='agpf')return;e.preventDefault();$('ap_save').disabled=true;await agpSave();if($('ap_save'))$('ap_save').disabled=false});
 const PEER={q:'',res:null};
 function peersBox(){const r=PEER.res;
  return `<h3>Колеги в Огледко</h3><div class="card"><div class="s" style="margin:0 0 10px">Намерете брокер по ник, за да се свържете с него${AG.st&&isLead()?' или да го поканите в агенцията':''}.</div>
@@ -1463,6 +1577,8 @@ async function loadMe(){const ms=new Date();ms.setDate(1);ms.setHours(0,0,0,0);
  const [inv,ai]=await Promise.all([sb.from('invoices').select('*').order('issued_at',{ascending:false}),sb.from('messages').select('id',{count:'exact',head:true}).eq('role','ai').gte('created_at',ms.toISOString())]);
  ME.inv=inv.error?[]:inv.data;ME.ai=ai.count||0}
 async function meRender(){const m=$('main');
+ if(ME.t==='agpage'&&AGP.d===undefined){m.innerHTML='<h1>Профил</h1><p class="mute">Зареждане…</p>';await loadAgp();if(tab!=='me')return}
+ if(ME.t==='card'){if(PS.st===undefined)loadPs()}
  if(ME.inv===null||needData()||((ME.t==='work'||ME.t==='sec')&&SEC.set===null)||(ME.t==='sec'&&KN.list===null)){m.innerHTML='<h1>Профил</h1><p class="mute">Зареждане…</p>';await Promise.all([ensureData(),ME.inv===null?loadMe():null,(ME.t==='work'||ME.t==='sec')&&SEC.set===null?loadSec():null,ME.t==='sec'&&KN.list===null?loadKn():null]);if(tab!=='me')return}
  const ps=planState(),cur=ps.k==='trial'?(ps.early?EARLY:TRIAL):PLANS.find(x=>x.k===ps.k)||PLANS[0];
  const btn=x=>{if(x.soon)return '<span class="soon">скоро</span>';if(x.team&&x.k!==ps.k)return AG.st?`<button class="sec" data-mt="work" style="width:100%">Вашата агенция · ${AG.st.members.length}</button>`:`<button class="pri" data-mt="work" data-agfocus style="width:100%">Създай агенция</button>`;if(x.k===ps.k)return '<span class="chip n">Текущ</span>';
@@ -1478,7 +1594,8 @@ async function meRender(){const m=$('main');
  <div class="filt mtabs">${tabs.map(([k,l])=>`<button class="${T===k?'on':''}" data-mt="${k}">${l}</button>`).join('')}</div>`;
  let html='';
  if(T==='card')html=cardTab();
- else if(T==='work')html=workTab()+agBox()+peersBox();
+ else if(T==='work')html=workTab()+agBox()+(isLead()?agPageCta():'')+peersBox();
+ else if(T==='agpage')html=isLead()?agPageTab():workTab();
  else if(T==='notify')html=window.OGSET?OGSET.notify({app:'pro',digest:true,btn:'pri',sec:'sec',onSet:x=>{SEC.set=x}}):'';
  else if(T==='safe')html=window.OGSET?OGSET.security({user,btn:'pri',sec:'sec',login:'/login/'}):'';
  else if(T==='look')html=`
@@ -2199,10 +2316,11 @@ $('pf').onsubmit=async e=>{e.preventDefault();$('f_save').disabled=true;
  if(error){$('f_msg').className='msg err';$('f_msg').textContent='Не успяхме да запазим: '+error.message;return}
  prof=data||{...row,plan:'free'};show('shell');render();window.OGH&&OGH.mount();{const ps0=planState();if(ps0.early)toast('Добре дошли! В ранния достъп всичко е безплатно.');else if(ps0.trial)toast('Добре дошли! 7 дни всичко е включено безплатно.')}};
 const peVals=()=>$('e_name')?{full_name:val('e_name'),handle:(val('e_handle')||'').replace(/^@/,'').toLowerCase()||null,agency:val('e_agency'),city:val('e_city'),phone:val('e_phone'),wa:val('e_wa'),viber:val('e_viber'),
- tg:(val('e_tg')||'').replace(/^https?:\/\/t\.me\//,'').replace(/^@/,'')||null,email_pub:val('e_email_pub'),about:val('e_about'),langs:[...document.querySelectorAll('[data-plang].on')].map(x=>x.dataset.plang)}:null;
-function peFill(v){if(!v||!$('e_name'))return;for(const k of ['name','handle','agency','city','phone','wa','viber','tg','email_pub','about'])if($('e_'+k))$('e_'+k).value=v[k==='name'?'full_name':k]??'';document.querySelectorAll('[data-plang]').forEach(b=>b.classList.toggle('on',v.langs.includes(b.dataset.plang)))}
+ tg:(val('e_tg')||'').replace(/^https?:\/\/t\.me\//,'').replace(/^@/,'')||null,email_pub:val('e_email_pub'),about:val('e_about'),since_year:+(val('e_since')||'').replace(/\D/g,'')||null,langs:[...document.querySelectorAll('[data-plang].on')].map(x=>x.dataset.plang)}:null;
+function peFill(v){if(!v||!$('e_name'))return;for(const k of ['name','handle','agency','city','phone','wa','viber','tg','email_pub','about'])if($('e_'+k))$('e_'+k).value=v[k==='name'?'full_name':k]??'';if($('e_since'))$('e_since').value=v.since_year??'';document.querySelectorAll('[data-plang]').forEach(b=>b.classList.toggle('on',v.langs.includes(b.dataset.plang)))}
 document.addEventListener('submit',async e=>{if(e.target.id!=='pe')return;e.preventDefault();const upd=peVals();
  if(upd.handle&&!/^[a-z0-9_]{3,24}$/.test(upd.handle)){$('e_msg').className='msg err';$('e_msg').textContent='Никът: от 3 до 24 латински букви, цифри или _.';return}
+ if(upd.since_year&&(upd.since_year<1950||upd.since_year>new Date().getFullYear())){$('e_msg').className='msg err';$('e_msg').textContent='Годината: от 1950 до '+new Date().getFullYear()+'.';return}
  if(upd.email_pub&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(upd.email_pub)){$('e_msg').className='msg err';$('e_msg').textContent='Проверете имейла за клиенти.';return}
  $('e_save').disabled=true;
  if(!upd.about)upd.about_tr=null;
