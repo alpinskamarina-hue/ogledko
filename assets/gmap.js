@@ -3,7 +3,7 @@
 // The key is a public browser key, restricted in Google Cloud to ogledko.app and to these 3 APIs.
 // If Google does not load (no key, blocked, quota), callers fall back to the old Leaflet/OSM picker.
 (function(){
-const KEY = window.OGLEDKO_GMAPS_KEY || '';
+const KEY = window.OGLEDKO_GMAPS_KEY || 'AIzaSyBtt3IKjf76uqz1I6jAdjlyX67mevh9Doo';
 let loading = null;
 function lang(){ const l = (window.OG_LANG || document.documentElement.lang || 'bg').slice(0,2); return ['bg','ru','en'].includes(l) ? l : 'bg'; }
 function load(){
@@ -141,5 +141,66 @@ function locate(){
   });
 }
 
-window.OGMAP = { ok: () => !!KEY && !window.OGMAP_FAILED, load, picker, autocomplete, geocode, locate };
+const RED = '#c8102e';
+const baseOpts = (c, z) => ({ center: c, zoom: z, gestureHandling: 'cooperative', streetViewControl: false, clickableIcons: false, fullscreenControl: true,
+  mapTypeControl: true, mapTypeControlOptions: { mapTypeIds: ['roadmap', 'hybrid'], position: google.maps.ControlPosition.TOP_LEFT } });
+async function ready(){ await load(); if (window.OGMAP_FAILED) throw new Error('auth'); return (await google.maps.importLibrary('maps')).Map; }
+async function settle(){ await new Promise(r => setTimeout(r, 400)); if (window.OGMAP_FAILED) throw new Error('auth'); }
+// Label pinned to a point (district name and count, price), centered on it. onClick optional.
+function label(map, pos, html, cls, onClick){
+  class L extends google.maps.OverlayView {
+    onAdd(){ const d = document.createElement('div'); d.className = cls || 'ogmap-lab'; d.innerHTML = html; d.style.position = 'absolute'; d.style.transform = 'translate(-50%,-50%)';
+      if (onClick){ d.style.cursor = 'pointer'; d.addEventListener('click', e => { e.stopPropagation(); onClick(); }); }
+      this.d = d; this.getPanes().overlayMouseTarget.appendChild(d); }
+    draw(){ const q = this.getProjection().fromLatLngToDivPixel(new google.maps.LatLng(pos.lat, pos.lng)); if (q){ this.d.style.left = q.x + 'px'; this.d.style.top = q.y + 'px'; } }
+    onRemove(){ this.d && this.d.remove(); }
+  }
+  const o = new L(); o.setMap(map); return o;
+}
+// The area of a property: a red circle around a rounded point, never a pin on the house. opts {lat,lng,r,zoom}
+async function area(el, opts){
+  const Map = await ready();
+  const c = { lat: +opts.lat, lng: +opts.lng };
+  el.innerHTML = '';
+  const map = new Map(el, { ...baseOpts(c, opts.zoom || 15), maxZoom: 17 });
+  new google.maps.Circle({ map, center: c, radius: opts.r || 280, strokeColor: RED, strokeWeight: 3, strokeOpacity: 1, fillColor: RED, fillOpacity: .16, clickable: false });
+  await settle();
+  return map;
+}
+// Several areas with a label each: list [{lat,lng,label,r}]
+async function areas(el, list, opts){
+  opts = opts || {};
+  const Map = await ready();
+  el.innerHTML = '';
+  const map = new Map(el, { ...baseOpts({ lat: 42.7, lng: 25.3 }, 7), maxZoom: 17 });
+  const b = new google.maps.LatLngBounds();
+  for (const x of list){
+    const c = { lat: x.lat, lng: x.lng };
+    new google.maps.Circle({ map, center: c, radius: x.r || 450, strokeColor: RED, strokeWeight: 1.5, fillColor: RED, fillOpacity: .18, clickable: false });
+    if (x.label) label(map, c, x.label, opts.cls);
+    b.extend(c);
+  }
+  if (list.length === 1){ map.setCenter(list[0]); map.setZoom(opts.zoom || 13); }
+  else if (list.length){ map.fitBounds(b, 40); google.maps.event.addListenerOnce(map, 'idle', () => { if (map.getZoom() > 13) map.setZoom(13); }); }
+  await settle();
+  return map;
+}
+// Static picture of the area (Maps Static API) for the PDF and previews: same red circle. Works in html2canvas (CORS *).
+function staticUrl(lat, lng, w, h, zoom, r){
+  const k = Math.PI / 180, R = 6378137, pts = [];
+  for (let i = 0; i <= 36; i++){ const a = i * 10 * k; pts.push((lat + (r / R) * Math.cos(a) / k).toFixed(5) + ',' + (lng + (r / R) * Math.sin(a) / (k * Math.cos(lat * k))).toFixed(5)); }
+  const sc = Math.max(w, h) > 640 ? 1 : 2, f = Math.min(1, 640 / Math.max(w, h));
+  return 'https://maps.googleapis.com/maps/api/staticmap?size=' + Math.round(w * f) + 'x' + Math.round(h * f) + '&scale=' + sc + '&zoom=' + zoom
+    + '&center=' + lat.toFixed(5) + ',' + lng.toFixed(5) + '&language=' + lang() + '&region=BG'
+    + '&path=' + encodeURIComponent('color:0xc8102eff|weight:3|fillcolor:0xc8102e2e|' + pts.join('|')) + '&key=' + encodeURIComponent(KEY);
+}
+// Link that opens the area in Google Maps (the rounded point, not the address)
+const link = (lat, lng, z) => 'https://www.google.com/maps/@?api=1&map_action=map&center=' + lat + ',' + lng + '&zoom=' + (z || 15);
+st.textContent += '.ogmap-lab{background:var(--brand-fill,#c8102e);color:#fff;font:800 12px var(--font-text,inherit);border-radius:99px;padding:3px 8px;white-space:nowrap;box-shadow:0 2px 6px #0004}'
+  + '.ogmap-off{display:flex;align-items:center;justify-content:center;height:100%;min-height:120px;padding:16px;text-align:center;color:var(--mute,#666);font:500 14px var(--font-text,inherit)}'
+  + '.ogmap-off a{color:var(--brand,#c8102e);font-weight:700}';
+// Shown in place of a map when Google Maps cannot load
+function off(el, text, href){ el.innerHTML = '<div class="ogmap-off"><span>' + text + (href ? ' <a href="' + href + '" target="_blank" rel="noopener">Google Maps ↗</a>' : '') + '</span></div>'; }
+
+window.OGMAP = { ok: () => !!KEY && !window.OGMAP_FAILED, load, picker, autocomplete, geocode, locate, area, areas, label, staticUrl, link, off };
 })();

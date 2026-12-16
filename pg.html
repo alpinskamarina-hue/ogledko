@@ -9,9 +9,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
 <link rel="stylesheet" href="/assets/og-stitch.css?v=1">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="/assets/og-theme.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
+<script src="/assets/og-founder.js?v=1"></script>
 <script src="/assets/og-captcha.js?v=2" defer></script>
 <script src="/assets/slug.js?v=1"></script>
 <style>
@@ -82,7 +82,7 @@ section.s{padding:52px 0 6px}
 .mapbox{display:grid;grid-template-columns:1fr 340px;gap:18px;margin-top:18px}
 .map{border-radius:18px;border:1px solid var(--line);min-height:300px;overflow:hidden;background:var(--surface-2);z-index:0}
 .mlab{background:var(--brand-fill);color:#fff;font:800 12px var(--font-text);border-radius:99px;padding:3px 8px;white-space:nowrap;box-shadow:0 2px 6px #0004;text-align:center}
-.leaflet-div-icon{background:none;border:0}
+
 .box{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
 .box h3{font-size:16px;margin-bottom:6px}
 .box p{margin:0;font-size:14px}
@@ -235,7 +235,7 @@ section.s{padding:52px 0 6px}
 <body>
 <div id="root"><div class="msg mute">…</div></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh_t"><div class="in" id="sheet_in"></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+<script src="/assets/gmap.js?v=2"></script>
 <script>
 (function(){
 const FN='https://grjsklkpunjvkdkelkpl.supabase.co/functions/v1/telegram';
@@ -429,7 +429,7 @@ function renderBroker(){
  const url=location.origin+'/b/'+(b.handle||ID)+'/';
  document.getElementById('root').innerHTML=`<header class="bhead"><div class="w"><div class="bar"><span>${esc(url.replace(/^https?:\/\//,''))}</span>${langSel('lt')}</div>
   <div class="bcard"><div class="bph ${b.photo?'':'ini'}" ${b.photo?`style="background-image:url('${esc(b.photo)}');color:transparent"`:''}>${b.photo?'':esc(ini(b.name))}</div>
-   <div><h1>${esc(b.name)}</h1>${agName?(ag&&ag.slug?`<a class="ag" href="/a/${esc(ag.slug)}/${lg!=='bg'?'?l='+lg:''}">${agLogo} ${esc(agName)}${ag.role?' · '+esc(t('role')[ag.role]):''} →</a>`:`<span class="ag">${agLogo} ${esc(agName)}</span>`):'<div style="height:10px"></div>'}
+   <div><h1>${esc(b.name)}</h1>${b.founder&&window.OGF?`<div style="margin:-4px 0 8px">${OGF.chip(b.founder,lg)}</div>`:''}${agName?(ag&&ag.slug?`<a class="ag" href="/a/${esc(ag.slug)}/${lg!=='bg'?'?l='+lg:''}">${agLogo} ${esc(agName)}${ag.role?' · '+esc(t('role')[ag.role]):''} →</a>`:`<span class="ag">${agLogo} ${esc(agName)}</span>`):'<div style="height:10px"></div>'}
     <div class="bmeta">${b.wh?`<span class="${on?'live':''}">${on?'● '+esc(t('online')):esc(t('later'))}</span>`:''}${b.city?`<span>${IC('pin',16)} ${esc(b.city)}</span>`:''}${(b.langs||[]).length?`<span>${IC('globe',16)} ${esc(b.langs.join(' · '))}</span>`:''}${b.hours&&b.hours!=='по договаряне'?`<span>${IC('clock',16)} ${esc(b.hours)}</span>`:''}</div></div>
    <div class="bact">${b.ai?`<button class="btn pri" data-chat>${IC('chat',18)} ${esc(t('write'))}</button>`:b.phone?`<a class="btn pri" href="tel:${esc(phoneD(b.phone))}">${IC('phone',18)} ${esc(t('call'))}</a>`:''}
     <div class="row">${b.wa?`<a class="btn" href="${esc(waL(b.wa))}" target="_blank" rel="noopener"><i class="dt d-wa"></i> WhatsApp</a>`:''}${b.viber?`<a class="btn" href="${esc(vbL(b.viber))}"><i class="dt d-vb"></i> Viber</a>`:''}${b.tgu?`<a class="btn" href="${esc(tgL(b.tgu))}" target="_blank" rel="noopener"><i class="dt d-tg"></i> Telegram</a>`:''}${b.ai&&b.phone?`<a class="btn" href="tel:${esc(phoneD(b.phone))}">${IC('phone',16)}</a>`:''}</div></div></div></div></header>
@@ -449,13 +449,11 @@ function renderBroker(){
 async function qr(url){const el=document.getElementById('qr');if(!el)return;try{if(!window.qrcode)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});const q=qrcode(0,'M');q.addData(url);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(_){el.parentNode.style.gridTemplateColumns='1fr';el.remove()}}
 // The map shows areas (rounded to ~500 m) with the number of listings, never a house.
 let MAP=null;
-function drawMap(items){const el=document.getElementById('map');if(!el)return;
- const go=()=>{if(!window.L){setTimeout(go,200);return}if(MAP){MAP.remove();MAP=null}
-  const g=new Map();for(const it of items){if(it.lat==null)continue;const k=(it.district||it.city||'')+'|'+(it.city||'');const x=g.get(k)||{n:0,la:0,ln:0,name:it.district||it.city};x.n++;x.la+=it.lat;x.ln+=it.lng;g.set(k,x)}
-  if(!g.size){el.remove();return}
-  MAP=L.map(el,{scrollWheelZoom:false,zoomControl:true,attributionControl:true});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap'}).addTo(MAP);
-  const pts=[];for(const x of g.values()){const p=[x.la/x.n,x.ln/x.n];pts.push(p);L.circle(p,{radius:450,color:'#c8102e',weight:1.5,fillOpacity:.18}).addTo(MAP);L.marker(p,{icon:L.divIcon({className:'',html:`<div class="mlab">${esc(x.name||'')} · ${x.n}</div>`,iconSize:[120,22],iconAnchor:[60,11]})}).addTo(MAP)}
-  if(pts.length===1)MAP.setView(pts[0],13);else MAP.fitBounds(pts,{padding:[40,40],maxZoom:13})};go()}
+async function drawMap(items){const el=document.getElementById('map');if(!el)return;
+ const g=new Map();for(const it of items){if(it.lat==null)continue;const k=(it.district||it.city||'')+'|'+(it.city||'');const x=g.get(k)||{n:0,la:0,ln:0,name:it.district||it.city};x.n++;x.la+=it.lat;x.ln+=it.lng;g.set(k,x)}
+ if(!g.size){el.remove();return}
+ const list=[...g.values()].map(x=>({lat:x.la/x.n,lng:x.ln/x.n,r:450,label:esc(x.name||'')+' · '+x.n}));
+ try{MAP=await OGMAP.areas(el,list,{cls:'mlab',zoom:13})}catch(_){if(el.isConnected)OGMAP.off(el,'',OGMAP.link(list[0].lat,list[0].lng,12))}}
 // ---------- Review ----------
 let RV={r:0,d:null};
 async function renderReview(){document.documentElement.lang=lg;

@@ -523,7 +523,7 @@ button.ogm-bk{all:unset;cursor:pointer;display:inline-flex;align-items:center;ga
     d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;background:var(--danger,#b42318);color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);max-width:calc(100% - 24px);font-size:14px';
     d.innerHTML = `<span>${T('Акаунтът ще бъде изтрит на')} <b>${new Date(prof.delete_at).toLocaleDateString()}</b></span><button type="button" style="border:0;border-radius:10px;background:#fff;color:#b42318;font-weight:800;padding:8px 12px;cursor:pointer;white-space:nowrap">${T('Върни акаунта')}</button>`;
     d.querySelector('button').onclick = async () => {
-      const { error } = await sb.from('profiles').update({ delete_at: null }).eq('id', prof.id);
+      const { error } = await sb.rpc('account_restore');
       if (error) { alert(error.message); return; }
       prof.delete_at = null; d.remove(); (window.toast || alert)(T('Акаунтът е върнат. Включете секретаря отново, ако ви трябва.'));
     };

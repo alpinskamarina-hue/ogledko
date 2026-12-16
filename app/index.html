@@ -16,16 +16,25 @@
 <script src="/assets/demo.js?v=9"></script>
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=1" defer></script>
-<script src="/assets/i18n.js?v=73"></script>
+<script src="/assets/i18n.js?v=76"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
+<script src="/assets/og-founder.js?v=1"></script>
 <script src="/assets/slug.js?v=1"></script>
 <script src="/assets/listing-no.js?v=1"></script>
 <script src="/assets/equip.js?v=1"></script>
 <script src="/assets/photo-ai.js?v=5"></script>
+<script src="/assets/og-quality.js?v=2"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 
 <style>
+.ogf-card{display:flex;gap:16px;align-items:flex-start;background:#1b1a17;color:#fff;border-radius:18px;padding:18px 18px 24px;margin:0 0 14px;position:relative;overflow:hidden}
+.ogf-card .ogf-b{width:96px;height:100px;flex:none}.ogf-card .ogf-from{font:800 11px Manrope,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ec948f}
+.ogf-card .ogf-t{font:700 17px/1.3 Unbounded,Manrope,sans-serif;margin:2px 0 8px}.ogf-card p{margin:0 0 8px;color:#efe6d6;font-size:14px;line-height:1.5}
+.ogf-card .ogf-st{position:absolute;left:0;right:0;bottom:0;height:7px;background:repeating-linear-gradient(90deg,#c8102e 0 8px,transparent 8px 12px)}
+@media (max-width:520px){.ogf-card{flex-direction:column}.ogf-card .ogf-b{width:84px;height:88px}}
+.ogf-plan{display:flex;gap:14px;align-items:center;margin:0 0 16px;border:1.5px solid var(--brand,#c8102e)}
+
 #load{display:grid;place-items:center;min-height:100vh;color:var(--mute)}
 #onb,#shell{display:none}
 #onb main{max-width:460px;margin:0 auto;padding:40px 16px}
@@ -364,7 +373,7 @@ span.av>svg{width:100%;height:100%;border-radius:50%;display:block}
     <nav id="nav"></nav>
     <div class="who" id="who"></div>
   </aside>
-  <header class="ptop"><a class="logo" href="/pro/"><i><svg width="20" height="20" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></i>Огледко<em>Pro</em></a><span class="sp"></span><a id="padm" href="/adm/" style="display:none;margin-right:8px;background:var(--brand-fill,#c8102e);color:#fff;font:800 12px Manrope,sans-serif;padding:7px 11px;border-radius:99px;text-decoration:none">Админ</a><span id="pth"></span></header>
+  <header class="ptop"><a class="logo" href="/pro/"><i><svg width="20" height="20" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></i>Огледко<em>Pro</em></a><span class="sp"></span><span id="pfnd" style="margin-right:8px;display:none"></span><a id="padm" href="/adm/" style="display:none;margin-right:8px;background:var(--brand-fill,#c8102e);color:#fff;font:800 12px Manrope,sans-serif;padding:7px 11px;border-radius:99px;text-decoration:none">Админ</a><span id="pth"></span></header>
   <div class="content" id="main"></div>
 </div>
 <script>document.getElementById('pth').outerHTML=OG_THEMESEL()</script>
@@ -374,8 +383,8 @@ span.av>svg{width:100%;height:100%;border-radius:50%;display:block}
 <script src="/assets/og-auth.js?v=6"></script>
 <script src="/assets/og-install.js?v=2"></script>
 <script src="/assets/og-return.js?v=1"></script>
-<script src="/assets/og-settings.js?v=7"></script>
-<script src="/assets/gmap.js?v=1"></script>
+<script src="/assets/og-settings.js?v=8"></script>
+<script src="/assets/gmap.js?v=2"></script>
 <script src="/assets/helper.js?v=13"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
 <script src="/assets/social-groups.js?v=7"></script>
@@ -597,7 +606,7 @@ function tplDesc(p,lg){const fl=p.floor?p.floor:'',ex=(p.extra||'').trim(),city=
  if(lg==='ru')return `${RU[p.type]||p.type}${p.area?' '+p.area+' м²':''} в районе ${d}, ${city}. ${fl?'Этаж '+fl+'. ':''}${ex?'Особенности: '+ex+'. ':''}${p.deal==='Наем'?'Сдаётся на длительный срок.':'Документы готовы к сделке.'} Звоните или пишите, покажу в удобное для вас время.`;
  return `${EN[p.type]||p.type}${p.area?' of '+p.area+' m²':''} in ${d}, ${city}. ${fl?'Floor '+fl+'. ':''}${ex?'Features: '+ex+'. ':''}${p.deal==='Наем'?'Available for long-term rent.':'Documents are ready for the deal.'} Call or message me and I will show you the property at a time that suits you.`}
 async function loadProperties(){const {data,error}=await sb.from('properties').select('*').order('updated_at',{ascending:false});P.list=error?[]:data;if(error)toast('Грешка: '+error.message)}
-function pCard(p){const cov=p.photos[0];return `<div class="card pcard" data-pr="${p.id}"><div class="cover" ${cov?`style="background-image:url('${esc(purl(cov))}')"`:''}><span class="chip ${PST[p.status]}">${p.status}</span></div><div class="pb"><div class="row"><span class="t">${esc(ptitle(p))}</span></div>${whoTag(p)}<div class="price">${esc(pprice(p))}</div><div class="s">${p.code?`<span class="ogno" data-noi18n>${esc(p.code)}</span> `:''}${esc(p.deal)}${p.area?' · '+p.area+' м²':''}${p.contract==='Ексклузивен'?' · Ексклузив':''}</div>${cDays(p)}${grpBar(p)}</div></div>`}
+function pCard(p){const cov=p.photos[0];return `<div class="card pcard" data-pr="${p.id}"><div class="cover" ${cov?`style="background-image:url('${esc(purl(cov))}')"`:''}><span class="chip ${PST[p.status]}">${p.status}</span></div><div class="pb"><div class="row"><span class="t">${esc(ptitle(p))}</span></div>${whoTag(p)}<div class="price">${esc(pprice(p))}</div><div class="s">${p.code?`<span class="ogno" data-noi18n>${esc(p.code)}</span> `:''}${esc(p.deal)}${p.area?' · '+p.area+' м²':''}${p.contract==='Ексклузивен'?' · Ексклузив':''}</div>${cDays(p)}${myP(p)&&OGQ.on(p)?OGQ.mini(OGQ.score(p)):''}${grpBar(p)}</div></div>`}
 // Търсене в имотите: номер на обява (VAR-10457, «10457», «вар-10457», стар код) или текст (квартал, град, адрес, собственик).
 function pMatch(p,q){const no=OGNO.parse(q);if(no)return p.listing_no===no;q=q.toLowerCase();return [p.code,...(p.old_codes||[]),ptitle(p),p.district,p.city,p.address,p.own_name,p.type].join(' ').toLowerCase().includes(q)}
 function objHits(){const q=P.q.trim();const L=P.list.filter(p=>pIn(p));if(P.f==='promo'&&!q)return L.filter(p=>grpNeed(grpProg(p)));if(q){const no=OGNO.parse(q);return L.filter(p=>pMatch(p,q)&&(no||P.f==='Всички'||p.status===P.f))}return L.filter(p=>P.f==='Всички'?p.status!=='Архив':p.status===P.f)}
@@ -614,6 +623,7 @@ function objForm(p){const n=!p;p=p||{deal:'Продажба',type:'Апарта�
  const kept=p.photos.filter(x=>!P.rm.includes(x));const osel=(id,v,list)=>`<select id="${id}"><option value="">—</option>${list.map(o=>`<option value="${o}" ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
  return `<button class="back" data-pback>${IC('back')}${n?'Имоти':'Назад'}</button><h1 style="margin:6px 0 16px">${n?'Нов имот':'Редактиране'}</h1>
  <form class="card" id="pfm" style="max-width:680px">
+  <div id="ogq_t" class="ogq-stkw">${OGQ.stick(fq(p))}</div><div id="ogq_f">${OGQ.box(fq(p),{max:P.qall?99:4})}</div>
   <div class="grid2"><label>Сделка${sel('p_deal',p.deal,['Продажба','Наем'])}</label><label>Вид${sel('p_type',p.type,TYPES)}</label></div>
   <div class="grid2"><label>Стаи<input id="p_rooms" inputmode="numeric" value="${esc(p.rooms)}" placeholder="2"></label><label>Площ, м²<input id="p_area" inputmode="decimal" value="${esc(p.area)}" placeholder="68"></label></div>
   <div class="grid2"><label>Етаж<input id="p_floor" value="${esc(p.floor)}" placeholder="5/8"></label><label>Цена, €${p.deal==='Наем'?' на месец':''}<input id="p_price" inputmode="numeric" value="${esc(p.price)}" placeholder="145000"></label></div>
@@ -639,12 +649,27 @@ function objForm(p){const n=!p;p=p||{deal:'Продажба',type:'Апарта�
   <label>Български<textarea id="p_desc_bg" maxlength="3000">${esc(p.desc_bg)}</textarea></label>
   <label>Руски<textarea id="p_desc_ru" maxlength="3000">${esc(p.desc_ru)}</textarea></label>
   <label>Английски<textarea id="p_desc_en" maxlength="3000">${esc(p.desc_en)}</textarea></label>
+  <div id="ogq_s"></div>
   <button class="pri" id="p_save">${n?'Запази имота':'Запази'}</button><div class="msg" id="p_msg"></div>
  </form>`}
 function formVals(){const num=id=>{const v=$(id).value.replace(/[^\d.,]/g,'').replace(',','.');return v===''?null:+v};
  return {deal:$('p_deal').value,type:$('p_type').value,rooms:num('p_rooms'),area:num('p_area'),floor:val('p_floor'),price:num('p_price'),district:val('p_district'),city:val('p_city'),address:val('p_address'),extra:val('p_extra'),desc_bg:val('p_desc_bg'),desc_ru:val('p_desc_ru'),desc_en:val('p_desc_en'),construction:$('p_constr').value||null,furniture:$('p_furn').value||null,house_floors:$('p_type').value==='Къща'?($('p_hfl').value||null):null,lat:$('p_lat').value===''?null:+$('p_lat').value,lng:$('p_lng').value===''?null:+$('p_lng').value,features:[...document.querySelectorAll('input[name="pf_feat"]:checked')].map(x=>x.value),
   own_name:val('p_own_name'),own_phone:val('p_own_phone'),own_lang:$('p_own_lang').value||null,contract:$('p_contract').value||null,contract_from:$('p_contract_from').value||null,contract_to:$('p_contract_to').value||null,commission_pct:num('p_commission_pct'),own_price:num('p_own_price'),min_price:num('p_min_price'),keys:val('p_keys')}}
 const PFEAT=['Паркинг','Асансьор','Морска гледка','Ново строителство'];
+// Listing strength in the form: live score from the fields, photos (kept + new) and the saved furniture list.
+function fq(p){const e=P.edit&&P.edit!=='new'?prop(P.edit):null;const v=$('pfm')?formVals():p;
+ const n=e?e.photos.filter(x=>!P.rm.includes(x)).length+P.files.length:P.files.length;return OGQ.score({...v,equipment:e?e.equipment:[]},{photos:n,eqSaved:!!e})}
+function fqMark(q){document.querySelectorAll('#pfm .ogq-need').forEach(x=>x.classList.remove('ogq-need'));
+ if(!P.qtry)return;q.must.forEach(x=>{const el=x.go&&$(x.go);if(!el)return;(x.go==='p_map'?el:el.closest('label')||el).classList.add('ogq-need')})}
+function fqUpd(){if(!$('ogq_f'))return;const q=fq();$('ogq_f').innerHTML=OGQ.box(q,{max:P.qall?99:4});$('ogq_t').innerHTML=OGQ.stick(q);$('ogq_t').style.top=(($('ogdemo')||{}).offsetHeight||0)+'px';fqStk();if(window.OG_WALK)OG_WALK($('ogq_t'));fqMark(q);if($('ogq_s')&&$('ogq_s').innerHTML&&!q.must.length)$('ogq_s').innerHTML='';if(window.OG_WALK)OG_WALK($('ogq_f'));return q}
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#pfm'))fqUpd()});
+function fqStk(){const t=$('ogq_t'),f=$('ogq_f');if(!t||!f)return;t.classList.toggle('off',f.getBoundingClientRect().bottom>(parseFloat(t.style.top)||0)+60)}addEventListener('scroll',fqStk,{passive:true});
+document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#pfm'))setTimeout(fqUpd,0)});
+function qGo(id){const el=$(id);if(!el)return;const w=id==='p_map'||id==='eq'?el:el.closest('label')||el;w.scrollIntoView({behavior:'smooth',block:'center'});w.classList.remove('ogq-flash');void w.offsetWidth;w.classList.add('ogq-flash');if(id!=='p_map'&&id!=='p_files'&&id!=='eq')setTimeout(()=>el.focus({preventScroll:true}),350)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-ogqsave]')){$('ogq_s').innerHTML='';$('pfm').requestSubmit();return}const b=e.target.closest('[data-ogqgo],[data-ogqall]');if(!b||tab!=='obj')return;
+ if(b.dataset.ogqall!=null){P.qall=true;if($('ogq_f'))fqUpd();else objRender();return}
+ const id=b.dataset.ogqgo;if($(id)){qGo(id);return}
+ if(P.open&&!P.edit){P.edit=P.open;P.files=[];P.rm=[];P.qtry=true;P.qall=false;P.qok=false;objRender().then(()=>setTimeout(()=>qGo(id),80))}});
 document.addEventListener('change',e=>{if(e.target.id==='p_type'&&$('p_hfl_w'))$('p_hfl_w').style.display=e.target.value==='Къща'?'block':'none'});
 function objCard(p){const lg=P.dl;const cl=(C.list||[]).filter(c=>c.property_id===p.id);const sv=(V.list||[]).filter(v=>v.property_id===p.id&&v.status!=='cancelled'&&new Date(v.starts_at)>Date.now()-36e5);const d=p['desc_'+lg];
  const pt=P.ptab==='promo'?'promo':'obj';
@@ -657,12 +682,13 @@ function objCard(p){const lg=P.dl;const cl=(C.list||[]).filter(c=>c.property_id=
  ${pt==='promo'?objPromo(p):`
  ${p.photos.length?`<div class="gal">${p.photos.map((x,i)=>myP(p)?`<div class="gw"><img src="${esc(purl(x))}" alt="" loading="lazy">${PHAI.tag(p,x)}${PHAI.state.busy[x]||PHAI.state.batch?'':`<button type="button" class="sec" data-phai="${i}">${PHAI.btnText(p,x)}</button>`}</div>`:`<img src="${esc(purl(x))}" alt="" loading="lazy">`).join('')}</div>`:`<div class="cover" style="border-radius:14px;margin:6px 0 12px;display:grid;place-items:center;color:#fff">Няма снимки</div>`}
  ${myP(p)&&p.photos.length?PHAI.proCard(p):''}
+ ${canEditP(p)&&OGQ.on(p)?(q=>q.pct<100?OGQ.box(q,{max:P.qall?99:3,btn:`<button type="button" class="pri" data-pedit style="flex:none">${OG_T('Допълни')}</button>`}):'')(OGQ.score(p,{eqGo:'eq'})):''}
  ${canEditP(p)?'<div class="acts"><button class="pri" data-pedit>Промени</button></div>':''}
  ${P.justNew===p.id&&myP(p)?`<div class="card nudge" data-ptab="promo"><div style="flex:1;min-width:0"><b>Имотът е запазен. Какво следва?</b><div class="s">Покажете го на купувачите: портал, alo.bg, групи, жива връзка и PDF.</div></div><button class="pri" type="button">Към „Реклама“</button></div>`:''}
  ${canEditP(p)?'':`<h3>Статус</h3><div class="card"><span class="chip ${PST[p.status]}" style="margin:0">${esc(p.status)}</span></div>`}<h3${canEditP(p)?'':' hidden'}>Статус</h3><div class="stages" ${canEditP(p)?'':'hidden'}>${Object.keys(PST).filter(st=>st!=='Отдаден'||p.deal==='Наем'||p.status==='Отдаден').filter(st=>st!=='Продаден'||p.deal!=='Наем'||p.status==='Продаден').map(st=>`<button class="${p.status===st?'on':''}" data-pst="${st}">${st}</button>`).join('')}</div>${rentInfo(p)}
  ${canEditP(p)?ownerBox(p):''}
  <h3>Параметри</h3><div class="card"><div class="kv"><span>Вид</span><b>${esc(p.type)}</b>${p.rooms!=null?`<span>Стаи</span><b>${p.rooms}</b>`:''}${p.area!=null?`<span>Площ</span><b>${p.area} м²</b>`:''}${p.floor?`<span>Етаж</span><b>${esc(p.floor)}</b>`:''}<span>Квартал</span><b>${esc([p.district,p.city].filter(Boolean).join(', ')||'—')}</b>${p.extra?`<span>Особености</span><b>${esc(p.extra)}</b>`:''}</div></div>
- ${myP(p)?`<h3>Мебел и техника</h3>`+PHAI.eqCard(p,{btn:'sec'}):(p.equipment||[]).length?`<h3>Мебел и техника</h3><div class="card"><div class="phai-chips" data-noi18n>${p.equipment.map(k=>`<span class="phai-chip">${esc(OGEQ.label(k))}</span>`).join('')}</div></div>`:''}
+ ${myP(p)?`<h3 id="eq">Мебел и техника</h3>`+PHAI.eqCard(p,{btn:'sec'}):(p.equipment||[]).length?`<h3>Мебел и техника</h3><div class="card"><div class="phai-chips" data-noi18n>${p.equipment.map(k=>`<span class="phai-chip">${esc(OGEQ.label(k))}</span>`).join('')}</div></div>`:''}
  ${p.lat!=null?`<h3>Наблизо</h3><div class="card nbc">${p.nearby&&p.nearby.items&&p.nearby.items.length?`<div class="kv">${p.nearby.items.map(x=>`<span>${NBI[x.k]} ${esc(NBL.bg[x.k])}</span><b>${esc(fmtM(x.m,'bg'))}${x.n?` <small class="s" data-noi18n>${esc(x.n)}</small>`:''}</b>`).join('')}</div>`:'<div class="s">Разстоянията се изчисляват до минута. Ако не се появят, натиснете „Обнови“.</div>'}<div class="acts" style="margin:8px 0 0"><button class="sec" data-pnb>Обнови</button></div></div>`:''}
  <h3>Описание</h3><div class="filt" style="padding-top:0">${[['bg','BG'],['ru','RU'],['en','EN']].map(([k,l])=>`<button class="${lg===k?'on':''}" data-pdl="${k}">${l}</button>`).join('')}</div><div class="card" style="white-space:pre-wrap;font-size:15px">${d?esc(d):'<span class="s">Няма описание на този език. Натиснете „Промени“.</span>'}</div>
  <h3>Клиенти за имота · ${cl.length}</h3>${cl.map(c=>`<div class="card lead" data-gocli="${c.id}" style="margin-top:8px"><div class="av">${esc(ini(c.name))}</div><div style="flex:1"><div class="t">${esc(c.name)}</div><div class="s">${esc(c.stage)}${c.budget?' · '+esc(c.budget):''}</div></div></div>`).join('')||'<div class="card s">Засега никой. Изберете имота в картата на клиента.</div>'}
@@ -806,7 +832,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='ownform')return;e
 async function objRender(){const m=$('main');
  if(needData()){m.innerHTML='<h1>Имоти</h1><p class="mute">Зареждане…</p>';await ensureData();if(tab!=='obj')return}
  if(P.own){ownFeedRender();return}
- if(P.edit){m.innerHTML=objForm(P.edit==='new'?null:prop(P.edit));initPMap();return}
+ if(P.edit){m.innerHTML=objForm(P.edit==='new'?null:prop(P.edit));initPMap();fqUpd();return}
  const p=P.open&&prop(P.open);
  if(p&&P.pdf){m.innerHTML=objPdf(p);pdfFit();fillQr($('pdfv'));return}
  if(p&&P.grp){await grpLoad();if(tab!=='obj'||!P.grp)return;m.innerHTML=objGroups(p);return}
@@ -947,6 +973,16 @@ function homePromo(){if(!GRPD.list){grpLoad().then(()=>{if(tab==='home')homeRend
   <div style="margin-top:8px">${none?`<div class="qli"><i style="background:var(--brand)"></i><span>Имоти без реклама</span><b>${none}</b></div>`:''}${pend?`<div class="qli"><i style="background:var(--warn)"></i><span>Чакат одобрение: проверете дали са публикувани</span><b>${pend}</b></div>`:''}${due?`<div class="qli"><i style="background:var(--ok)"></i><span>Време е да вдигнете отново (минаха 7 дни)</span><b>${due}</b></div>`:''}</div>
   <div class="acts" style="margin:10px 0 0"><button class="pri" data-q10 style="grid-column:1/-1;flex:1 1 100%"><span>10 минути за реклама</span> · ~8 <span>публикации</span></button></div>
   <div class="s" style="margin-top:6px"><span>Започваме с</span> „<span data-noi18n>${esc(ptitle(p0))}</span>“: ${x0.done+x0.pend===0?'<span>още не е рекламиран</span>':`${x0.done}/${x0.n}`}.</div></div>`}
+// «Днес»: Рада points at the weakest active listings (listing strength < 80%) and opens the first missing field.
+function homeQuality(){const L=(P.list||[]).filter(p=>myP(p)&&['Активен','Капаро'].includes(p.status)).map(p=>[p,OGQ.score(p,{eqGo:'eq'})]).filter(([,q])=>q.pct<80).sort((a,b)=>a[1].pct-b[1].pct);
+ if(!L.length)return '';const top=L.slice(0,3);
+ return `<h3>${OG_T('Слаби обяви')}</h3><div class="card">
+  <div style="display:flex;gap:10px;align-items:center"><span class="av" style="width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;flex:none">Р</span><div><b>${OG_T('Рада: тези обяви губят обаждания')}</b><div class="s">${OG_T('Пълните обяви стоят по-високо на портала Огледко.')}</div></div></div>
+  <div style="margin-top:10px;display:grid;gap:8px">${top.map(([p,q])=>{const m=q.miss[0];return `<button type="button" class="ogq-it m hq" data-hqp="${p.id}" data-hqgo="${m&&m.go&&m.go!=='eq'?m.go:''}"><span class="tx"><b data-noi18n>${esc(ptitle(p))}</b><small><span>${OG_T('Липсва:')}</span> <span data-noi18n>${esc(q.must.concat(q.miss.filter(x=>!x.must)).slice(0,3).map(x=>OG_T(x.l)).join(', '))}</span></small>${OGQ.mini(q)}</span><em>${OG_T('Допълни')}</em></button>`}).join('')}</div>
+  ${L.length>3?`<div class="s" style="margin-top:8px"><span>${OG_T('Още слаби обяви:')}</span> <span data-noi18n>${L.length-3}</span></div>`:''}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hqp]');if(!b)return;const id=b.dataset.hqp,go=b.dataset.hqgo;
+ tab='obj';P.open=id;P.edit=go?id:null;P.files=[];P.rm=[];P.qtry=!!go;P.qall=false;P.qok=false;P.ptab='obj';render();scrollTo(0,0);
+ setTimeout(()=>{if(go)qGo(go);else if($('eq'))qGo('eq')},400)});
 async function qAct(how){const it=qNext();if(!it)return;const {p,g,k}=it,Q=P.qm,lg=OGG.langs(g)[0]||'bg',text=(($('gtext')||{}).value)||grpText(p,lg);
  if(how==='skip'){Q.skip[k]=1;objRender();scrollTo(0,0);return}
  const out={pid:p.id,gid:g.id,group:g.name||g.url,net:(OGG.NET[g.network]||OGG.NET.other)[0],title:ptitle(p)};
@@ -1038,31 +1074,22 @@ async function pdfDownload(p,btn,mode){const lbl=btn.textContent;btn.disabled=tr
   else if(mode==='share'){save();pdfShareLinks(msg,link);toast('PDF е свален')}
   else{save();toast('PDF е свален')}
  }catch(err){console.error(err);toast('PDF не се получи. Опитайте „Печат“.')}finally{btn.disabled=false;btn.textContent=lbl}}
-// ---- location: map picker (Leaflet + OpenStreetMap), nearby places (Overpass), static map for pages and PDF ----
+// ---- location: map picker (Google Maps), nearby places (Overpass), static Google map for pages and PDF ----
 let PMAP=null;
 async function initPMap(){const el=$('p_map');if(!el)return;
  const lat=parseFloat($('p_lat').value),lng=parseFloat($('p_lng').value),has=!isNaN(lat)&&!isNaN(lng);
  const placed=()=>{const s=$('p_maps');if(s)s.textContent='Точката е поставена. Можете да я плъзнете или да докоснете друго място.'};
  const save=(la,ln)=>{$('p_lat').value=la.toFixed(6);$('p_lng').value=ln.toFixed(6);placed()};
- // Google Maps first (address suggestions, satellite, drag); OpenStreetMap if Google is unavailable
- if(window.OGMAP&&OGMAP.ok()){try{const g=await OGMAP.picker(el,{lat:has?lat:null,lng:has?lng:null,center:[43.2141,27.9147],zoom:12,onPut:save});
+ // Google Maps: address suggestions, satellite, drag
+ try{const g=await OGMAP.picker(el,{lat:has?lat:null,lng:has?lng:null,center:[43.2141,27.9147],zoom:12,onPut:save});
   if(!$('p_map'))return;
   PMAP={g:1,_put:(la,ln)=>g.put(la,ln),setView:([la,ln],z)=>g.view(la,ln,z),center:()=>g.center()};
   OGMAP.autocomplete($('p_address'),{center:()=>g.center(),suffix:()=>{const c=val('p_city');return c?', '+c:''},onPick:r=>{g.put(r.lat,r.lng,r.precise?18:16);
    if(r.district&&!val('p_district'))$('p_district').value=r.district;if(r.city&&!val('p_city'))$('p_city').value=r.city;
    toast(r.precise?'Проверете точката и я преместете, ако трябва':'Намерихме улицата. Плъзнете точката до сградата.')}});
-  return}catch(_){}}
- try{if(!document.querySelector('link[href*="leaflet"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.append(l)}
-  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js')}catch(_){el.innerHTML='<div class="s" style="padding:12px">Картата не се зареди.</div>';return}
- await new Promise(r=>setTimeout(r,0));if(!$('p_map'))return;el.innerHTML='';
- PMAP=L.map('p_map',{scrollWheelZoom:false}).setView(has?[lat,lng]:[43.2141,27.9147],has?16:12);
- L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(PMAP);
- let mk=has?L.marker([lat,lng],{draggable:true}).addTo(PMAP):null;
- const put=(la,ln)=>{save(la,ln);if(mk)mk.setLatLng([la,ln]);else{mk=L.marker([la,ln],{draggable:true}).addTo(PMAP);mk.on('dragend',()=>{const q=mk.getLatLng();save(q.lat,q.lng)})}};
- if(mk)mk.on('dragend',()=>{const q=mk.getLatLng();save(q.lat,q.lng)});
- PMAP.on('click',e=>put(e.latlng.lat,e.latlng.lng));PMAP._put=put}
-// Google refused the key after the map was drawn: redraw the picker with OpenStreetMap
-addEventListener('ogmap-fail',()=>{if($('p_map')&&PMAP&&PMAP.g){PMAP=null;initPMap()}});
+  }catch(_){PMAP=null;if($('p_map'))OGMAP.off(el,'Google Картите не се заредиха. Опреснете страницата.')}}
+// Google refused the key after the map was drawn
+addEventListener('ogmap-fail',()=>{if($('p_map')){PMAP=null;OGMAP.off($('p_map'),'Google Картите не се заредиха. Опреснете страницата.')}});
 // "I am at the property": phone GPS
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pgps]');if(!b||!PMAP)return;b.disabled=true;const s=$('p_maps');if(s)s.textContent='Определям местоположението…';
  try{const r=await OGMAP.locate();PMAP.setView([r.lat,r.lng],18);PMAP._put(r.lat,r.lng);toast(r.acc>60?'Точността е ниска. Проверете точката на картата.':'Точката е по GPS. Проверете я на картата.')}
@@ -1071,11 +1098,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-pnb]
  const nb=await findNearby(p.lat,p.lng);if(nb){await pUpdate(p.id,{nearby:nb});toast('Готово')}else{toast('Услугата не отговори. Опитайте по-късно.');b.disabled=false;b.textContent='Обнови'}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pgeo]');if(!b||!PMAP)return;
  const q=[val('p_address'),val('p_district'),val('p_city')||'Варна','България'].filter(Boolean).join(', ');b.disabled=true;
- if(PMAP.g){try{const r=await OGMAP.geocode(q);if(r){PMAP.setView([r.lat,r.lng],r.precise?18:16);PMAP._put(r.lat,r.lng);toast(r.precise?'Проверете точката и я преместете, ако трябва':'Намерихме улицата. Плъзнете точката до сградата.')}else toast('Не намерихме адреса. Докоснете картата.')}catch(_){toast('Търсенето не проработи. Докоснете картата.')}finally{b.disabled=false}return}
- try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));const j=await r.json();
-  if(j[0]){const la=+j[0].lat,ln=+j[0].lon;PMAP.setView([la,ln],17);PMAP._put(la,ln);toast('Проверете точката и я преместете, ако трябва')}
-  else{const r2=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent([val('p_district'),val('p_city')||'Варна','България'].filter(Boolean).join(', ')));const j2=await r2.json();if(j2[0]){PMAP.setView([+j2[0].lat,+j2[0].lon],15);toast('Намерихме квартала. Докоснете точното място.')}else toast('Не намерихме адреса. Докоснете картата.')}}
- catch(_){toast('Търсенето не проработи. Докоснете картата.')}finally{b.disabled=false}});
+ try{const r=await OGMAP.geocode(q);if(r){PMAP.setView([r.lat,r.lng],r.precise?18:16);PMAP._put(r.lat,r.lng);toast(r.precise?'Проверете точката и я преместете, ако трябва':'Намерихме улицата. Плъзнете точката до сградата.')}else toast('Не намерихме адреса. Докоснете картата.')}catch(_){toast('Търсенето не проработи. Докоснете картата.')}finally{b.disabled=false}});
 const NB=[['sea','natural~"^(beach|coastline)$"',3000],['school','amenity~"^(school|kindergarten)$"',2000],['shop','shop~"^(supermarket|convenience)$"',1500],['bus','highway=bus_stop',1000],['park','leisure=park',1500],['med','amenity~"^(hospital|clinic|doctors)$"',3000]];
 // shortest distance from a point to a polyline (beach edge, coastline, park border)
 function segMin(lat,lng,pts){const k=Math.PI/180,R=6371e3,cx=Math.cos(lat*k),P=pts.map(([a,b])=>[(b-lng)*k*cx*R,(a-lat)*k*R]);let m=Infinity;
@@ -1099,28 +1122,28 @@ const walkMin=m=>Math.max(1,Math.round(m*1.25/80));
 const NBSRC={bg:'Разстояния по права линия, OpenStreetMap',ru:'Расстояния по прямой, OpenStreetMap',en:'Straight-line distances, OpenStreetMap'};
 function nbList(p,lg){const it=p.nearby&&p.nearby.items||[];if(!it.length)return '<div></div>';const T=NBL[lg]||NBL.bg;
  return `<div><ul class="nb">${it.map(x=>`<li><i>${NBI[x.k]}</i><span>${esc(T[x.k])}${x.n?`<small>${esc(x.n)}</small>`:''}</span><b>${esc(fmtM(x.m,lg))}${x.m<=2000?`<small style="text-align:right">${walkMin(x.m)} ${esc(T.min)}</small>`:''}</b></li>`).join('')}</ul><div class="src">${esc(NBSRC[lg]||NBSRC.bg)}</div></div>`}
-// Static map from OSM tiles: no library, works in html2canvas. Shows a circle for the area, never the exact point.
-function osmStatic(lat,lng,w,h,z,rM){const n=2**z,xt=(lng+180)/360*n,yt=(1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*n;
- const px=xt*256,py=yt*256,x0=px-w/2,y0=py-h/2;let t='';
- for(let tx=Math.floor(x0/256);tx<=Math.floor((x0+w)/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor((y0+h)/256);ty++)
-  t+=`<img src="https://tile.openstreetmap.org/${z}/${tx}/${ty}.png" crossorigin="anonymous" alt="" style="position:absolute;left:${Math.round(tx*256-x0)}px;top:${Math.round(ty*256-y0)}px;width:256px;height:256px">`;
- const mpp=156543.03*Math.cos(lat*Math.PI/180)/n,r=Math.round(rM/mpp);
- return `<div class="osm" style="position:relative;overflow:hidden;width:${w}px;height:${h}px;background:#e8efe9">${t}<i style="position:absolute;left:${w/2-r}px;top:${h/2-r}px;width:${2*r}px;height:${2*r}px;border-radius:50%;background:rgba(200,16,46,.18);border:3px solid #c8102e"></i><span style="position:absolute;right:0;bottom:0;background:rgba(255,255,255,.85);font:11px Manrope,sans-serif;color:#333;padding:2px 6px">© OpenStreetMap</span></div>`}
+// Static Google map (Maps Static API): a picture, works in html2canvas. Shows a circle for the area, never the exact point.
+function osmStatic(lat,lng,w,h,z,rM){return `<div class="osm" style="position:relative;overflow:hidden;width:${w}px;height:${h}px;background:#e8efe9"><img src="${esc(OGMAP.staticUrl(lat,lng,w,h,z,rM))}" crossorigin="anonymous" alt="" onerror="this.remove()" style="display:block;width:${w}px;height:${h}px;object-fit:cover"></div>`}
 // Where the browser cannot share a file (most computers): the PDF is saved, and these buttons share the text and the live link.
 function pdfShareLinks(msg,link){const box=$('pshare');if(!box)return;const e=encodeURIComponent;
  const L=[['WhatsApp','https://wa.me/?text='+e(msg)],['Viber','viber://forward?text='+e(msg)],['Telegram','https://t.me/share/url?url='+e(link||'')+'&text='+e(msg.split('\n')[0])],['Facebook','https://www.facebook.com/sharer/sharer.php?u='+e(link||'')]].filter(x=>link||x[0]!=='Facebook');
  box.innerHTML=`<div class="card" style="margin:0 0 12px"><div class="s" style="margin-bottom:8px">PDF файлът е свален: прикачете го в чата. Или изпратете връзката към имота:</div><div style="display:flex;gap:8px;flex-wrap:wrap">${L.map(([n,u])=>`<a class="btn sec" href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join('')}${link?'<button class="sec" data-plink>Копирай връзката</button>':''}</div></div>`}
+// Network hiccups (Wi-Fi drop, antivirus, sleeping laptop) surface as "TypeError: Failed to fetch": retry a few times before giving up
+const netErr=e=>!!e&&/failed to fetch|networkerror|network request failed|load failed|fetch failed/i.test(String(e.message||e));
+async function sbRetry(fn,msg,tries=3){let r;for(let i=1;i<=tries;i++){try{r=await fn()}catch(e){r={error:e}}
+ if(!r||!netErr(r.error)||i===tries)return r;if(msg){msg.className='msg';msg.textContent=`Няма връзка, опитваме пак (${i+1} от ${tries})…`}
+ await new Promise(ok=>setTimeout(ok,1500*i))}return r}
 async function shrink(file){const img=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.82))}
 async function pUpdate(id,patch){const p=prop(id);const old={...p};Object.assign(p,patch);if(tab==='obj')objRender();const {error}=await sb.from('properties').update(patch).eq('id',id);if(error){Object.assign(p,old);if(tab==='obj')objRender();toast('Грешка: '+error.message)}}
 function keepForm(fn){const v=$('pfm')?formVals():null;fn();objRender().then(()=>{if(v){for(const[k,x]of Object.entries(v)){const el=$('p_'+k);if(el)el.value=x??''}document.querySelectorAll('input[name="pf_feat"]').forEach(i=>i.checked=v.features.includes(i.value))}})}
 document.addEventListener('change',e=>{if(e.target.id!=='p_files')return;const fs=[...e.target.files].filter(f=>f.type.startsWith('image/'));const room=20-((prop(P.edit)||{photos:[]}).photos.length-P.rm.length)-P.files.length;
  fs.slice(0,Math.max(0,room)).forEach(f=>P.files.push({f,url:URL.createObjectURL(f)}));if(fs.length>room)toast('Най-много 20 снимки');keepForm(()=>{})});
 document.addEventListener('click',async e=>{if(tab!=='obj')return;const t=e.target;let b;
- if(t.closest('[data-pnew]')){P.edit='new';P.files=[];P.rm=[];objRender();scrollTo(0,0);return}
+ if(t.closest('[data-pnew]')){P.edit='new';P.files=[];P.rm=[];P.qtry=P.qall=P.qok=false;objRender();scrollTo(0,0);return}
  if(b=t.closest('[data-pf]')){P.f=b.dataset.pf;objRender();return}
  if(b=t.closest('[data-pr]')){P.open=b.dataset.pr;P.pdf=false;P.grp=false;P.ptab='obj';objRender();scrollTo(0,0);return}
- if(t.closest('[data-pback]')){P.grp=false;if(P.edit&&P.edit!=='new')P.edit=null;else{P.edit=null;P.open=null}P.files=[];P.rm=[];objRender();scrollTo(0,0);return}
- if(t.closest('[data-pedit]')){P.edit=P.open;P.files=[];P.rm=[];objRender();scrollTo(0,0);return}
+ if(t.closest('[data-pback]')){P.grp=false;if(P.edit&&P.edit!=='new')P.edit=null;else{P.edit=null;P.open=null}P.files=[];P.rm=[];P.newId=null;objRender();scrollTo(0,0);return}
+ if(t.closest('[data-pedit]')){P.edit=P.open;P.files=[];P.rm=[];P.qtry=P.qall=P.qok=false;objRender();scrollTo(0,0);return}
  if(b=t.closest('[data-prm]')){keepForm(()=>P.rm.push(b.dataset.prm));return}
  if(b=t.closest('[data-pfrm]')){keepForm(()=>P.files.splice(+b.dataset.pfrm,1));return}
  if(t.closest('[data-pai]')){const b=t.closest('[data-pai]');if(b.disabled)return;b.disabled=true;const old=b.textContent;b.textContent='ИИ пише…';
@@ -1145,15 +1168,23 @@ document.addEventListener('click',async e=>{if(tab!=='obj')return;const t=e.targ
   if(p.photos.length)await sb.storage.from('property-photos').remove(p.photos);
   P.list=P.list.filter(x=>x.id!==p.id);(C.list||[]).forEach(c=>{if(c.property_id===p.id)c.property_id=null});(V.list||[]).forEach(v=>{if(v.property_id===p.id)v.property_id=null});
   P.open=null;objRender();toast('Имотът е изтрит')}});
-document.addEventListener('submit',async e=>{if(e.target.id!=='pfm')return;e.preventDefault();const btn=$('p_save'),msg=$('p_msg');btn.disabled=true;msg.className='msg';
+document.addEventListener('submit',async e=>{if(e.target.id!=='pfm')return;e.preventDefault();
+ {const q=fq();if(q.must.length&&!P.qok){P.qtry=true;P.qok=true;fqMark(q);const box=$('ogq_s');
+  box.innerHTML=`<div class="ogq ${q.lvl}" style="margin:6px 0 10px"><div class="ogq-h"><div class="ogq-n" data-noi18n>${q.pct}%</div><div style="flex:1;min-width:0"><b>${OG_T('Ще запазим, но обявата е непълна')}</b><div class="ogq-bar"><i style="width:${q.pct}%"></i></div></div></div><span class="s">${OG_T('Без тези данни купувачите рядко се обаждат:')} <span data-noi18n>${esc(q.must.map(x=>OG_T(x.l)).join(', '))}</span></span><div class="ogq-save"><button type="button" class="pri" data-ogqgo="${q.must[0].go||''}">${OG_T('Допълни сега')}</button><button type="button" class="sec" data-ogqsave>${OG_T('Запази така')}</button></div></div>`;
+  box.scrollIntoView({behavior:'smooth',block:'center'});return}}
+ const btn=$('p_save'),msg=$('p_msg');btn.disabled=true;msg.className='msg';
  const row=formVals();const isNew=P.edit==='new';let p;
- if(isNew){const r=await sb.from('properties').insert(row).select().single();if(r.error){btn.disabled=false;msg.className='msg err';msg.textContent='Не успяхме да запазим: '+r.error.message;return}p=r.data;P.list.unshift(p)}
- else{p=prop(P.edit);const r=await sb.from('properties').update(row).eq('id',p.id).select().single();if(r.error){btn.disabled=false;msg.className='msg err';msg.textContent='Не успяхме да запазим: '+r.error.message;return}Object.assign(p,r.data)}
+ const saveErr=e=>{btn.disabled=false;msg.className='msg err';msg.textContent=netErr(e)?'Няма връзка със сървъра. Данните във формата са запазени: проверете интернета и натиснете „Запази“ отново.':'Не успяхме да запазим: '+e.message};
+ if(isNew){if(!P.newId)P.newId=crypto.randomUUID();row.id=P.newId;
+  let r=await sbRetry(()=>sb.from('properties').insert(row).select().single(),msg);
+  if(r.error&&r.error.code==='23505')r=await sbRetry(()=>sb.from('properties').select('*').eq('id',row.id).single(),msg);
+  if(r.error){saveErr(r.error);return}p=r.data;P.newId=null;P.list.unshift(p)}
+ else{p=prop(P.edit);const r=await sbRetry(()=>sb.from('properties').update(row).eq('id',p.id).select().single(),msg);if(r.error){saveErr(r.error);return}Object.assign(p,r.data)}
  let photos=p.photos.filter(x=>!P.rm.includes(x));let fail=0;
  for(let i=0;i<P.files.length;i++){msg.textContent=`Качване на снимки ${i+1} от ${P.files.length}…`;
-  try{const blob=await shrink(P.files[i].f);const path=`${user.id}/${p.id}/${Date.now()}-${i}.jpg`;const {error}=await sb.storage.from('property-photos').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;photos.push(path)}catch(err){fail++}}
+  try{const blob=await shrink(P.files[i].f);const path=`${user.id}/${p.id}/${Date.now()}-${i}.jpg`;const {error}=await sbRetry(()=>sb.storage.from('property-photos').upload(path,blob,{contentType:'image/jpeg',upsert:true}));if(error)throw error;photos.push(path)}catch(err){fail++}}
  if(P.rm.length)await sb.storage.from('property-photos').remove(P.rm);
- if(P.files.length||P.rm.length){const r=await sb.from('properties').update({photos}).eq('id',p.id);if(!r.error)p.photos=photos}
+ if(P.files.length||P.rm.length){const r=await sbRetry(()=>sb.from('properties').update({photos}).eq('id',p.id));if(!r.error)p.photos=photos}
  if(p.lat!=null&&(!p.nearby||p.nearby.lat!==p.lat||p.nearby.lng!==p.lng)){const id=p.id,la=p.lat,ln=p.lng;findNearby(la,ln).then(async nb=>{if(!nb)return;const r=await sb.from('properties').update({nearby:nb}).eq('id',id);const q=prop(id);if(!r.error&&q&&q.lat===la){q.nearby=nb;if(tab==='obj'&&P.open===id&&!P.edit)objRender()}})}
  btn.disabled=false;P.files=[];P.rm=[];P.edit=null;P.open=p.id;P.ptab='obj';P.justNew=isNew?p.id:null;objRender();scrollTo(0,0);
  const nm=isNew&&p.status==='Активен'?clientMatches(p).filter(x=>!x.off).length:0;
@@ -1329,6 +1360,16 @@ const PLANS=[
 const ME={inv:null,ai:null,del:false};
 const EARLY_ALL='Вие сте в ранния достъп: всичко е включено безплатно, без карта. В ранния достъп ИИ фотографът подобрява до 50 снимки на месец. Ще ви пишем поне 30 дни преди първото плащане, а като ранен брокер запазвате отстъпка 30% завинаги.';
 const TRIAL_ALL='Всичко е включено: ИИ секретар, порталите, ИИ описанията, имоти без лимит, агенция. После изберете тариф. Ако не изберете, оставате на Безплатния, а секретарят спира.';
+// ---------- Брокер-основател (първите 10, 075_founders.sql) ----------
+const FT={bg:{t:n=>`Поздравления, ${n}! Вие сте основател №`,p1:'Вие сте сред първите 10 брокери, с които започва Огледко. Отключихме ви всичко и без срок: секретар, портали, ИИ фотограф без ограничение, функциите на агенция.',p2:'Основателите получават новите функции първи, а ние питаме за мнението ви, преди да пуснем нещо.',b:'Благодаря, да започваме',pl:'от 10',ps:d=>`Тариф „Агенция“, без срок. Основател от ${d}.`,from:'Рада'},
+ ru:{t:n=>`Поздравляю, ${n}! Вы основатель №`,p1:'Вы среди первых 10 брокеров, с кого начинается Огледко. Для вас открыто всё и без срока: секретарь, порталы, ИИ-фотограф без ограничений, функции агентства.',p2:'Основатели первыми получают новые функции, и мы спрашиваем их мнение, прежде чем что-то запускать.',b:'Спасибо, начнём',pl:'из 10',ps:d=>`Тариф «Агентство», без срока. Основатель с ${d}.`,from:'Рада'},
+ en:{t:n=>`Congratulations, ${n}! You are founder No. `,p1:'You are one of the first 10 brokers Ogledko starts with. Everything is unlocked for you with no end date: the secretary, portals, the AI photographer without limits, agency features.',p2:'Founders get new features first, and we ask for your opinion before we launch anything.',b:'Thank you, let’s start',pl:'of 10',ps:d=>`Agency plan, no end date. Founder since ${d}.`,from:'Rada'}};
+const fl=()=>FT[window.OG_LANG]||FT.bg,isFnd=()=>!!(prof&&prof.founder_no&&window.OGF);
+function fndHead(){const e=$('pfnd');if(!e)return;if(isFnd()){e.innerHTML=OGF.chip(prof.founder_no);e.style.display=''}else e.style.display='none'}
+function founderCard(){if(!isFnd()||prof.founder_seen_at)return '';const f=fl(),n=OGF.nn(prof.founder_no),first=esc(String(prof.full_name||'').split(' ')[0]);
+ return `<div class="ogf-card" data-noi18n><div class="ogf-b">${OGF.seal(prof.founder_no)}</div><div style="flex:1;min-width:0"><div class="ogf-from">${esc(f.from)}</div><div class="ogf-t">${f.t(first)}${n}</div><p>${esc(f.p1)}</p><p>${esc(f.p2)}</p><button class="pri" data-fseen>${esc(f.b)}</button></div><i class="ogf-st"></i></div>`}
+function founderPlan(){if(!isFnd())return '';const f=fl();return `<div class="card ogf-plan" data-noi18n><div style="width:64px;height:62px;flex:none">${OGF.seal(prof.founder_no,{bare:1})}</div><div><div class="t" style="font:700 16px Unbounded,Manrope,sans-serif">${esc(OGF.t().n)} №${OGF.nn(prof.founder_no)} ${esc(f.pl)}</div><div class="s">${esc(f.ps(dfull(prof.founder_at||Date.now()).replace(/\.$/,'')))}</div></div></div>`}
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-fseen]'))return;prof.founder_seen_at=new Date().toISOString();render();if(!window.OG_DEMO)try{await sb.rpc('founder_seen')}catch(_){}});
 function trialCard(){const ps=planState();
  if(ps.early)return '';
  if(ps.trial)return `<div class="card lead" data-goplan style="cursor:pointer;margin:0 0 14px"><div style="flex:1"><div class="t">Пробен период: още ${ps.d} ${ps.d===1?'ден':'дни'}</div><div class="s">Всичко е включено. После изберете тариф.</div></div><span class="chip">Тарифи</span></div>`;
@@ -1735,8 +1776,8 @@ async function meRender(){const m=$('main');
   <div class="card"><div class="s" style="margin:0 0 10px">Подсказва в приложението и върши рутината по ваша молба. Изберете образ.</div>${window.OGH?OGH.pickHtml():''}</div>`;
  else if(T==='sec')html=mySecTab();
  else if(T==='plan')html=`
-  <h3 style="margin-top:0">Вашият план</h3>
-  <div class="card"><div class="row"><span class="t" style="font-size:19px">${esc(cur.n)}</span><b class="price">${cur.p}${cur.k==='free'||cur.k==='trial'?'':'/мес.'}</b></div>
+  ${founderPlan()}<h3 style="margin-top:0">Вашият план</h3>
+  <div class="card"><div class="row"><span class="t" style="font-size:19px">${esc(cur.n)}</span><b class="price">${isFnd()?'€0':cur.p}${cur.k==='free'||cur.k==='trial'||isFnd()?'':'/мес.'}</b></div>
    <div class="s" style="margin-top:4px">${esc(ps.txt)}</div>${ps.trial?`<div class="s" style="margin-top:6px">${esc(ps.early?EARLY_ALL:TRIAL_ALL)}</div>`:''}
    <div class="kv" style="margin-top:12px"><span>Отговори на секретаря този месец</span><b>${ME.ai}</b><span>Имоти</span><b>${P.list.length}${ps.k==='free'?' от 10':''}</b><span>Клиенти</span><b>${C.list.length}</b></div></div>
   <h3>${ps.early?'Цени след ранния достъп':ps.trial?'Изберете тариф след пробния период':'Планове'}</h3>
@@ -1802,10 +1843,11 @@ async function homeRender(){const m=$('main');
   :nlink?`<div class="card"><b>Известия в Telegram</b><div class="s" style="margin:6px 0 10px">Секретарят ще ви пише, когато клиент чака вас или е записан оглед, а всяка сутрин в 8:00 ще идва сводка за деня. Отворете връзката от телефона и натиснете „Старт“.</div><a class="btn pri" href="${nlink}" target="_blank" rel="noopener">Включи известия</a> <button class="sec" data-nrefresh style="min-height:36px;padding:6px 12px;margin-left:6px">Включих ги</button></div>`:'';
  const step=(done,txt,t,soon)=>`<div class="step ${done?'done':''}" ${t&&!done?`data-t="${t}" style="cursor:pointer"`:''}><span class="dot">${done?ICM('check'):''}</span>${txt}${soon?'<span class="soon">скоро</span>':''}</div>`;
  m.innerHTML=`<h1>Здравейте, ${esc(prof.full_name.split(' ')[0])}</h1><p class="mute" style="margin:0 0 20px;text-transform:capitalize">${esc(dlong(now))}</p>
- ${trialCard()}${joinCard()}${agTodayCard()}${isLead()?scopeBar():''}
+ ${founderCard()}${trialCard()}${joinCard()}${agTodayCard()}${isLead()?scopeBar():''}
  ${wait.length?`<h3 style="margin-top:0">Чакат вас</h3>${wait.map(c=>`<div class="card shc" data-gocv="${c.id}" style="cursor:pointer"><div style="flex:1;min-width:0"><div class="t">${esc(c.title||'Клиент')}</div><div class="s">${esc(c.reason||'Секретарят предаде разговора на вас')}</div></div><span class="chip w">Чака вас</span></div>`).join('')}`:''}
  <h3${wait.length?'':' style="margin-top:0"'}>Огледи днес</h3>${today.length?today.map(shCard).join(''):'<div class="card s">Днес няма огледи. <a href="#" data-t="cal">Запишете оглед</a></div>'}
- ${homePromo()}
+ ${homeQuality()}
+${homePromo()}
  ${novoCard()}
  ${homeDeals()}
  ${homeLeases()}
@@ -2463,7 +2505,7 @@ window.OGAPP={get user(){return user},get prof(){return prof},fnCall,toast,ensur
   const t=TABS.find(x=>x[0]===tab);return t?OG_T(t[1]):tab==='deal'?OG_T('Сделки'):tab==='stat'?OG_T('Анализ'):''},
  ctx(){const w=this.where(),now=Date.now(),eod=new Date();eod.setHours(23,59,59,999);const loc=d=>new Date(d).toLocaleString('sv-SE').slice(0,16);
   const scr={tab,label:this.ctxLabel()};if(w.client)scr.client_id=w.client;if(w.property)scr.property_id=w.property;if(tab==='me')scr.profile_tab=ME.t||'card';
-  return {screen:scr,broker:{name:prof.full_name,city:prof.city,plan:planState().k,trial_ends_at:prof.trial_ends_at},
+  return {screen:scr,broker:{name:prof.full_name,city:prof.city,plan:planState().k,trial_ends_at:prof.trial_ends_at,founder_no:prof.founder_no||null},
    clients:(C.list||[]).slice(0,150).map(c=>[c.id,c.name,c.stage,c.phone||'']),
    properties:(P.list||[]).filter(p=>p.status!=='Архив').slice(0,150).map(p=>[p.id,p.code||'',ptitle(p),p.status,p.deal,p.price]),
    viewings_next_7d:(V.list||[]).filter(v=>v.status!=='cancelled'&&+new Date(v.starts_at)>now-3*36e5&&+new Date(v.starts_at)<now+7*864e5).slice(0,30).map(v=>[loc(v.starts_at),cli(v.client_id).name,(prop(v.property_id)||{}).code||v.place||'',v.status]),
@@ -2502,6 +2544,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-t]')
  if(p.kind==='owner'){location.replace('/owner/app/');return}
  if(p.kind==='developer'){location.replace('/build/app/');return}
  try{const nx=localStorage.getItem('og-next');if(nx&&/^\/app\/novo\//.test(nx)){localStorage.removeItem('og-next');location.replace(nx);return}}catch(_){}
- prof=p;if(p.is_admin&&$('padm'))$('padm').style.display='';window.OGSET&&OGSET.pending(p);await loadAg();const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h)||h==='deal'||h==='stat'||(h==='adm'&&p.is_admin))tab=h;else if(['notify','safe','look'].includes(h)){tab='me';ME.t=h}else if(!h&&!window.OG_DEMO){const rs=OGRET.restore();if(navApply(rs)&&rs.tab==='obj'&&(rs.open||rs.qm))setTimeout(()=>{const p=rs.open&&prop(rs.open);toast(OG_T('Върнахте се към')+' „'+(p?ptitle(p):OG_T('Реклама'))+'“')},1200)}show('shell');render();OGRET.init({state:()=>window.OG_DEMO?null:navState(),back:navBack});window.OGH&&OGH.mount();if(window.OG_DEMO_OPEN&&window.OGH)setTimeout(()=>OGH.open(),700)})();
+ prof=p;if(p.is_admin&&$('padm'))$('padm').style.display='';fndHead();window.OGSET&&OGSET.pending(p);await loadAg();const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h)||h==='deal'||h==='stat'||(h==='adm'&&p.is_admin))tab=h;else if(['notify','safe','look'].includes(h)){tab='me';ME.t=h}else if(!h&&!window.OG_DEMO){const rs=OGRET.restore();if(navApply(rs)&&rs.tab==='obj'&&(rs.open||rs.qm))setTimeout(()=>{const p=rs.open&&prop(rs.open);toast(OG_T('Върнахте се към')+' „'+(p?ptitle(p):OG_T('Реклама'))+'“')},1200)}show('shell');render();OGRET.init({state:()=>window.OG_DEMO?null:navState(),back:navBack});window.OGH&&OGH.mount();if(window.OG_DEMO_OPEN&&window.OGH)setTimeout(()=>OGH.open(),700)})();
 }
 </script>
