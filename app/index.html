@@ -90,6 +90,20 @@ h3::before{content:"";width:20px;height:6px;flex:none;background:var(--brand);op
 .pst{display:flex;gap:8px;align-items:flex-start;padding:8px;border-radius:10px;background:var(--bg)}.pst i{flex:none;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;background:var(--line);color:var(--mute);font-style:normal;font-weight:700}
 .pst.ok i{background:var(--ok,#1a7f4b);color:#fff}.pst.ok i svg{width:14px;height:14px}.pst span{display:grid;min-width:0}.pst small{color:var(--mute);font-size:12px}
 .nudge{display:flex;gap:12px;align-items:center;cursor:pointer;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.pseg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:2px 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;max-width:760px;--pst-all:transparent;--pst-ok:var(--ok);--pst-w:var(--warn);--pst-done:var(--info);--pst-arch:var(--line-strong)}
+.pseg button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:46px;padding:5px 2px 6px;border:0;border-left:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font:inherit;cursor:pointer;min-width:0}
+.pseg button:first-child{border-left:0}
+.pseg b{font-size:15px;font-weight:700;line-height:1.15}
+.pseg span{font-size:11px;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pseg button:after{content:"";position:absolute;left:30%;right:30%;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--c)}
+.pseg button.on{background:var(--ink)}.pseg button.on b,.pseg button.on span{color:var(--bg)}
+.pseg button.z:not(.on) b,.pseg button.z:not(.on) span{opacity:.45}
+@media(max-width:380px){.pseg span{font-size:10.5px;letter-spacing:-.01em}}
+@media(min-width:700px){.pseg b{font-size:18px}.pseg span{font-size:12px}.pseg button{min-height:54px}}
+.ppromo{display:inline-flex;align-items:center;gap:5px;margin-left:auto;min-height:36px;padding:6px 12px;border-radius:var(--r-pill);border:1px solid var(--brand);background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:13px}
+.ppromo.on{background:var(--brand-fill);color:var(--on-brand);border-color:var(--brand-fill)}
+@media(max-width:560px){.bar .pown-t{display:none}}
+@media(max-width:420px){.ppromo>span{display:none}.ppromo{padding:6px 10px}}
 .filt{display:flex;gap:6px;overflow-x:auto;padding:12px 0 6px;scrollbar-width:none}
 .filt button,.stages button{flex:none;min-height:36px;padding:6px 14px;font-size:13px;border-radius:var(--r-pill);background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}
 .filt button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -591,6 +605,7 @@ document.addEventListener('click',async e=>{if(tab!=='sec')return;const t=e.targ
 
 // ---------- Properties ----------
 const PST={'Активен':'ok','Капаро':'w','Продаден':'n','Отдаден':'n','Архив':'n'};
+const PSTC={'Всички':'all','Активен':'ok','Капаро':'w','Продаден':'done','Отдаден':'done','Архив':'arch'};
 const TYPES=['Апартамент','Студио','Мезонет','Къща','Парцел','Офис','Магазин','Гараж'];
 const P={list:null,q:'',f:'Всички',open:null,edit:null,pdf:false,lg:'bg',noaddr:true,pc:null,dl:'bg',files:[],rm:[]};
 const purl=path=>sb.storage.from('property-photos').getPublicUrl(path).data.publicUrl;
@@ -613,9 +628,10 @@ function objHits(){const q=P.q.trim();const L=P.list.filter(p=>pIn(p));if(P.f===
 function objHitsHtml(){const L=objHits();return L.length?`<div class="pgrid">${L.map(pCard).join('')}</div>`:P.q.trim()?`<div class="empty">${OGNO.parse(P.q)?'Обява с този номер не е сред вашите имоти.':'Нищо не намерихме. Опитайте номер на обява или квартал.'}</div>`:'<div class="empty">Няма имоти с този статус.</div>'}
 function objList(){
  if(!P.list.length)return `<div class="bar"><h1 style="margin:0">Имоти</h1><button class="sec" data-pown>${IC('cli',16)}Собственици</button><button class="pri" data-pnew>+ Нов имот</button></div><div class="card empty"><b>Още няма имоти</b>Добавете имот със снимки. От него ще направите PDF за клиента, а скоро и обяви в порталите.<div style="margin-top:16px"><button class="pri" data-pnew>+ Добави имот</button></div></div>`;
- return `<div class="bar"><h1 style="margin:0">Имоти</h1><button class="sec" data-pown>${IC('cli',16)}Собственици</button><button class="pri" data-pnew>+ Нов имот</button></div>${scopeBar()}
+ const pn=GRPD.list?P.list.filter(p=>pIn(p)&&grpNeed(grpProg(p))).length:0;
+ return `<div class="bar"><h1 style="margin:0">Имоти</h1>${pn||P.f==='promo'?`<button class="ppromo${P.f==='promo'?' on':''}" data-pf="${P.f==='promo'?'Всички':'promo'}" title="Да се рекламира">${IC('send',15)}<span>Реклама</span> <b data-noi18n>${pn}</b></button>`:''}<button class="sec" data-pown>${IC('cli',16)}<span class="pown-t">Собственици</span></button><button class="pri" data-pnew>+ Нов имот</button></div>${scopeBar()}
  <input class="search" id="pq" type="search" placeholder="Търсене по номер на обява (VAR-10457), квартал или адрес" value="${esc(P.q)}" style="width:100%;margin:0 0 10px">
- <div class="filt">${['Всички',...Object.keys(PST)].map(st=>`<button class="${P.f===st?'on':''}" data-pf="${st}">${st}${st==='Всички'?'':' '+P.list.filter(p=>p.status===st).length}</button>`).join('')}${(()=>{const n=GRPD.list?P.list.filter(p=>pIn(p)&&grpNeed(grpProg(p))).length:0;return n||P.f==='promo'?`<button class="${P.f==='promo'?'on':''}" data-pf="promo" style="${P.f==='promo'?'':'color:var(--brand);border-color:var(--brand)'}"><span>Да се рекламира</span> ${n}</button>`:''})()}</div>
+ <div class="pseg" role="tablist">${['Всички',...Object.keys(PST)].map(st=>{const n=st==='Всички'?P.list.filter(p=>p.status!=='Архив').length:P.list.filter(p=>p.status===st).length;return `<button role="tab" aria-selected="${P.f===st}" class="${P.f===st?'on':''}${n?'':' z'}" data-pf="${st}" style="--c:var(--pst-${PSTC[st]})"><b data-noi18n>${n}</b><span>${st}</span></button>`}).join('')}</div>
  <div id="pl">${objHitsHtml()}</div>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-nocopy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.nocopy);toast('Номерът е копиран')}catch(_){prompt('Копирайте номера',b.dataset.nocopy)}});
 document.addEventListener('input',e=>{if(e.target.id!=='pq')return;P.q=e.target.value;$('pl').innerHTML=objHitsHtml()});
