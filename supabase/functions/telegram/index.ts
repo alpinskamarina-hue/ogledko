@@ -1029,6 +1029,22 @@ async function brokerSend(req: Request) {
       if (b.action === "shtab_stoyan") return json(await stoyanSnap(+b.days || 7, !!b.force));
       if (b.action === "shtab_stoyan_ask") return json(await stoyanAsk(String(b.q ?? ""), +b.days || 7, b.msgs));
       if (b.action === "shtab_stoyan_week") return json(await stoyanWeekly(true));
+      if (b.action === "shtab_stoyan_scverify") { // Search Console через подтверждение домена DNS TXT от имени сервисного аккаунта
+        const tok = await googleToken(); if (!tok) return json({ error: "no GOOGLE_SA_JSON" }, 400);
+        const H = { authorization: "Bearer " + tok, "content-type": "application/json" };
+        const site = { type: "INET_DOMAIN", identifier: SC_SITE.replace(/^sc-domain:/, "") };
+        if (b.step === "token") {
+          const r = await fetch("https://www.googleapis.com/siteVerification/v1/token", { method: "POST", headers: H, body: JSON.stringify({ site, verificationMethod: "DNS_TXT" }) });
+          return json({ status: r.status, ...(await r.json()) });
+        }
+        if (b.step === "verify") {
+          const r = await fetch("https://www.googleapis.com/siteVerification/v1/webResource?verificationMethod=DNS_TXT", { method: "POST", headers: H, body: JSON.stringify({ site }) });
+          const v = await r.json();
+          const a = await fetch("https://www.googleapis.com/webmasters/v3/sites/" + encodeURIComponent(SC_SITE), { method: "PUT", headers: H });
+          return json({ verify: { status: r.status, ...v }, add: a.status });
+        }
+        return json({ error: "step" }, 400);
+      }
     } catch (e) { return json({ error: String((e as any)?.message ?? e) }, e instanceof AiCapError ? 429 : 500); }
     return json({ error: "action" }, 400);
   }
@@ -2124,7 +2140,7 @@ async function googleToken(): Promise<string | null> {
   const key = await crypto.subtle.importKey("pkcs8", Uint8Array.from(atob(pem), (c) => c.charCodeAt(0)), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
   const now = Math.floor(Date.now() / 1000);
   const head = g64u(JSON.stringify({ alg: "RS256", typ: "JWT" }));
-  const body = g64u(JSON.stringify({ iss: sa.client_email, scope: "https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/webmasters.readonly", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }));
+  const body = g64u(JSON.stringify({ iss: sa.client_email, scope: "https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/webmasters https://www.googleapis.com/auth/siteverification", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }));
   const sig = g64u(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(head + "." + body)));
   const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: `${head}.${body}.${sig}` }) });
