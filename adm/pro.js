@@ -57,6 +57,7 @@ function pvPreset(k) {
 async function pvLoad() {
   PV.D = null; PV.err = null; if (VIEW === 'pro') proView();
   try { PV.D = DEMO ? pvDemoApi('admin_pro', {}) : await API.rpc('admin_pro', { p_from: PV.from, p_to: PV.to }) } catch (e) { PV.err = e.message }
+  try { PV.F = {}; (DEMO ? (PV.FD || []) : (await API.rpc('admin_founders', {})) || []).forEach((f) => { PV.F[f.id] = f }) } catch (_) { PV.F = {} } // нужна 075_founders.sql
   if (VIEW === 'pro') proView();
   if (PV.card) pvLoadCard();
 }
@@ -133,7 +134,7 @@ function pvTable(B) {
   L = L.slice().sort((a, b) => sk(a) - sk(b));
   return `<table><thead><tr><th>Брокер</th><th>Доступ</th><th>Этап</th><th>Активность</th><th>Клиенты</th><th>Объекты</th><th>Показы</th><th>Сделки</th><th>Секретарь</th><th>ИИ</th></tr></thead><tbody>
   ${L.map((b) => { const [hc, ht] = pvHealth(b), [ac, at] = pvAccess(b), si = pvStage(b), e = b.ev || {};
-    return `<tr data-pb="${b.id}" style="cursor:pointer"><td style="min-width:210px"><b>${esc(b.full_name || '—')}</b>${b.is_admin ? ' <span class="pill s">админ</span>' : ''}<div class="pvs">${esc(b.email || '')}</div><div class="pvs">${esc([b.agency && (b.agency + (b.role ? ' · ' + ({ owner: 'руководитель', manager: 'менеджер', agent: 'агент' })[b.role] : '')), b.city].filter(Boolean).join(' · '))}</div></td>
+    return `<tr data-pb="${b.id}" style="cursor:pointer"><td style="min-width:210px"><b>${esc(b.full_name || '—')}</b>${b.is_admin ? ' <span class="pill s">админ</span>' : ''}${PV.F && PV.F[b.id] ? ` <span class="pill fd" title="Брокер-основатель">Основатель №${PV.F[b.id].no}</span>` : ''}<div class="pvs">${esc(b.email || '')}</div><div class="pvs">${esc([b.agency && (b.agency + (b.role ? ' · ' + ({ owner: 'руководитель', manager: 'менеджер', agent: 'агент' })[b.role] : '')), b.city].filter(Boolean).join(' · '))}</div></td>
      <td><span class="pill ${ac}">${at}</span><div class="mute" style="font-size:12px">с ${dt(b.created_at)}</div></td>
      <td style="min-width:150px"><b>${PSTEP[si][1]}</b> <span class="mute">${si + 1}/${PSTEP.length}</span>${si + 1 < PSTEP.length ? `<div class="pvs">дальше: ${PSTEP[si + 1][1].toLowerCase()}</div>` : ''}</td>
      <td><span class="pill ${hc}">${ht}</span><div class="pvs">был: ${b.last_active ? ago(b.last_active) : '—'}</div><div class="pvs">${b.active_days} дн. активен</div></td>
@@ -232,6 +233,10 @@ function pvAccessTab(b, C) {
    <div class="card"><h3>Тариф и доступ <span class="pill ${ac}">${at}</span></h3>
     <div class="grid2" style="margin-top:6px"><label>Тариф<select id="ppl">${Object.entries(PPLN).map(([k, t]) => `<option value="${k}"${p.plan === k ? ' selected' : ''}>${t}</option>`).join('')}</select></label><label>Оплачен до<input type="date" id="ppu" value="${p.paid_until ? p.paid_until.slice(0, 10) : ''}"></label></div>
     <div class="acts" style="margin-top:8px"><button class="b sm p" data-pplan>Сохранить тариф</button></div>
+    <div style="font-size:12.5px;font-weight:700;color:var(--mute);margin-top:12px">Основатель (первые 10 брокеров)</div>
+    ${(() => { const f = PV.F && PV.F[b.id], left = 10 - Object.keys(PV.F || {}).length; return f
+      ? `<div class="acts" style="margin-top:6px;align-items:center"><span class="pill fd">Основатель №${f.no}</span><span class="mute" style="font-size:12.5px">с ${dt(f.at)}${f.seen ? ', поздравление видел' : ', поздравление ещё не видел'}</span><button class="b sm" data-pfounder="0">Снять статус</button></div>`
+      : `<div class="acts" style="margin-top:6px;align-items:center"><button class="b sm p" data-pfounder="1">Сделать основателем</button><span class="mute" style="font-size:12.5px">Получит следующий номер и «Агентство» без срока. Свободно мест: ${left}</span></div>` })()}
     <div style="font-size:12.5px;font-weight:700;color:var(--mute);margin-top:12px">Пробный период</div>
     <div class="acts" style="margin-top:6px"><button class="b sm" data-ptrial="7">+7 дней</button><button class="b sm" data-ptrial="30">+30 дней</button><button class="b sm" data-ptrial="early">Ранний доступ</button><button class="b sm" data-ptrial="end">Закончить пробный</button></div>
     <div style="font-size:12.5px;font-weight:700;color:var(--mute);margin-top:12px">Действия</div>
@@ -326,7 +331,7 @@ function confirmOwner(s) { if (s.dataset.sure === s.dataset.pagrole) return true
 // ---------- events ----------
 function pvClose() { PV.card = null; PV.C = null; PV.conv = null; PV.msgs = null; PV.ask = null; const d = $('#drawer'); d.classList.remove('o', 'wide'); $('#ovl').classList.remove('o') }
 document.addEventListener('click', async (e) => {
-  const t = e.target.closest('[data-pp],[data-papply],[data-pday],[data-pdd],[data-pdt],[data-pst],[data-ppl],[data-preset],[data-pb],[data-pclose],[data-ptab],[data-pconv],[data-prada],[data-pplan],[data-ptrial],[data-preset-pw],[data-pblock],[data-pblockok],[data-punblock],[data-pask]');
+  const t = e.target.closest('[data-pp],[data-papply],[data-pday],[data-pdd],[data-pdt],[data-pst],[data-ppl],[data-preset],[data-pb],[data-pclose],[data-ptab],[data-pconv],[data-prada],[data-pplan],[data-ptrial],[data-pfounder],[data-preset-pw],[data-pblock],[data-pblockok],[data-punblock],[data-pask]');
   if (!t) return; const ds = t.dataset; e.preventDefault(); e.stopPropagation();
   if (ds.pp) { pvPreset(ds.pp); return pvLoad() }
   if (ds.pday) { const d = addD(PV.to, +ds.pday); if (d > today()) return; PV.from = PV.to = d; PV.preset = d === today() ? 'today' : d === addD(today(), -1) ? 'yest' : ''; return pvLoad() }
@@ -351,6 +356,7 @@ document.addEventListener('click', async (e) => {
   const run = async (fn, args, ok) => { try { await (DEMO ? pvDemoApi(fn, args) : API.rpc(fn, args)); toast(ok); PV.ask = null; await pvLoad() } catch (er) { toast('Ошибка: ' + er.message) } };
   if (ds.prada) return run('admin_set_rada', { uid, on_: ds.prada === '1' }, ds.prada === '1' ? 'Секретарь включён' : 'Секретарь выключен');
   if (ds.pplan !== undefined) { const pl = $('#ppl').value, u = $('#ppu').value; if (pl !== 'free' && !u) { toast('Укажите, до какой даты оплачен тариф'); return } return run('admin_set_plan', { uid, new_plan: pl, until: pl === 'free' ? null : new Date(u + 'T23:59:59').toISOString() }, 'Тариф сохранён') }
+  if (ds.pfounder !== undefined) return run('admin_set_founder', { uid, on_: ds.pfounder === '1' }, ds.pfounder === '1' ? 'Брокер стал основателем' : 'Статус основателя снят');
   if (ds.ptrial) {
     const base = Math.max(Date.now(), Date.parse(b.trial_ends_at || 0) || 0);
     const until = ds.ptrial === 'early' ? '2099-12-31T00:00:00Z' : ds.ptrial === 'end' ? new Date().toISOString() : new Date((new Date(base).getFullYear() > 2090 ? Date.now() : base) + +ds.ptrial * 864e5).toISOString();
@@ -439,6 +445,7 @@ function pvDemoApi(fn, a) {
   if (fn === 'admin_set_rada') b.sec_on = a.on_;
   if (fn === 'admin_set_plan') { b.plan = a.new_plan; b.paid_until = a.until }
   if (fn === 'admin_pro_trial') b.trial_ends_at = a.until;
+  if (fn === 'admin_set_founder') { PV.FD = PV.FD || []; if (a.on_) { if (!PV.FD.some((f) => f.id === a.uid)) { let n = 1; while (PV.FD.some((f) => f.no === n)) n++; PV.FD.push({ id: a.uid, no: n, at: new Date().toISOString(), seen: false, name: b.full_name }) } b.plan = 'ag'; b.paid_until = '2099-12-31T00:00:00Z' } else PV.FD = PV.FD.filter((f) => f.id !== a.uid) }
   if (fn === 'admin_block') b.blocked_at = new Date().toISOString();
   if (fn === 'admin_unblock') b.blocked_at = null;
   return null;

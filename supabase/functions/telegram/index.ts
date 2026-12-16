@@ -771,10 +771,12 @@ async function helper(owner: string | null, b: any, demo = false) {
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return { error: "empty" };
   const ctx = JSON.stringify(b.ctx ?? {}).slice(0, 14000);
   const LN = { bg: "Bulgarian", ru: "Russian", en: "English" }[lang];
+  const fno = demo ? null : Number(b.ctx?.broker?.founder_no) || null;
+  const FOUNDER = fno ? `\n\nFOUNDER: this broker is Founder No. ${String(fno).padStart(2, "0")} of Огледко ("Основател" in Bulgarian, "Основатель" in Russian, "Founder" in English): one of the first 10 brokers who believed in Огледко from the very start. Everything is unlocked for them with no end date (plan "Агенция": AI secretary, portals, the AI photographer without limits, agency features). Treat them as a co-creator: be especially warm and grateful, now and then (not in every reply) thank them for being with Огледко from the start, offer new features to them first, and ask for their opinion; when they share feedback or a wish, thank them and say you will pass it to the team. If they greet you, open the chat, or ask about their status or plan for the first time in this chat, congratulate them on becoming a founder. Never mention payments, prices, trial periods or limits to them; if they ask about the plan, say everything is open for them with no end date as a founder.` : "";
   const system = `You are ${who}, the friendly built-in helper of Огледко Pro, a CRM app for real estate brokers in Bulgaria. ${BRANDS} You talk to the BROKER (the app's user), never to their clients; the AI secretary is a different assistant that talks to clients. Speak ${LN}, in the grammatical gender of ${who}. Be warm, brief and concrete: 1–5 short sentences, no markdown headings, no tables; a numbered list only for steps. Use "вы" in Russian and "Вие" in Bulgarian. Name screens and buttons exactly as the broker sees them in ${LN}: in Russian say Сегодня, Секретарь, Клиенты, Показы, Объекты, Профиль, объект (not имот), уведомления (not известия); in English Today, Secretary, Clients, Viewings, Properties, Profile. Never use Bulgarian words in a Russian or English reply.
 Now: ${sofiaNow()} (Europe/Sofia).
 
-${H_GUIDE}
+${H_GUIDE}${FOUNDER}
 
 ANSWER FORMAT (JSON):
 - reply: your message.
@@ -1559,13 +1561,13 @@ async function freeSlots(owner: string, prof?: any) {
   return out;
 }
 // Public card of the broker for the live link and selections. Only what the broker chose to show.
-const BROKER_COLS = "full_name,agency,phone,city,photo_path,logo_path,wa,viber,tg,email_pub,langs,about,about_tr,work_hours,away_from,away_to,handle";
+const BROKER_COLS = "full_name,agency,phone,city,photo_path,logo_path,wa,viber,tg,email_pub,langs,about,about_tr,work_hours,away_from,away_to,handle,founder_no";
 const brokerPub = (pr: any, tgBot = "") => {
   const st = (x: string | null) => x ? `${URL_}/storage/v1/object/public/brokers/${x}` : "";
   return {
     name: pr.full_name ?? "", agency: pr.agency ?? "", phone: pr.phone ?? "", city: pr.city ?? "", tg: tgBot,
     photo: st(pr.photo_path), logo: st(pr.logo_path), wa: pr.wa ?? "", viber: pr.viber ?? "", tgu: pr.tg ?? "", email: pr.email_pub ?? "",
-    langs: pr.langs ?? [], about: pr.about ?? "", about_tr: pr.about_tr?.src === pr.about ? { bg: pr.about_tr.bg ?? "", ru: pr.about_tr.ru ?? "", en: pr.about_tr.en ?? "" } : null, hours: hoursText(pr.work_hours), wh: pr.work_hours ?? null, handle: pr.handle ?? "",
+    langs: pr.langs ?? [], about: pr.about ?? "", about_tr: pr.about_tr?.src === pr.about ? { bg: pr.about_tr.bg ?? "", ru: pr.about_tr.ru ?? "", en: pr.about_tr.en ?? "" } : null, hours: hoursText(pr.work_hours), wh: pr.work_hours ?? null, handle: pr.handle ?? "", founder: pr.founder_no ?? null,
   };
 };
 const ownerPub = (pr: any) => ({ owner: true, name: String(pr.full_name ?? "").split(" ")[0], agency: "", phone: "", city: pr.city ?? "", tg: "", photo: "", logo: "", wa: "", viber: "", tgu: "", email: "", langs: pr.langs ?? [], about: "", about_tr: null, hours: hoursText(pr.work_hours), wh: pr.work_hours ?? null, handle: "", ai: ownerPlus(pr) });

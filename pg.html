@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/assets/og-stitch.css?v=1">
 <script src="/assets/og-theme.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
+<script src="/assets/og-founder.js?v=1"></script>
 <script src="/assets/og-captcha.js?v=2" defer></script>
 <script src="/assets/slug.js?v=1"></script>
 <style>
@@ -406,7 +407,7 @@ function renderBroker(){
  const url=location.origin+'/b/'+(b.handle||ID)+'/';
  document.getElementById('root').innerHTML=`<header class="bhead"><div class="w"><div class="bar"><span>${esc(url.replace(/^https?:\/\//,''))}</span>${langSel('lt')}</div>
   <div class="bcard"><div class="bph ${b.photo?'':'ini'}" ${b.photo?`style="background-image:url('${esc(b.photo)}');color:transparent"`:''}>${b.photo?'':esc(ini(b.name))}</div>
-   <div><h1>${esc(b.name)}</h1>${agName?(ag&&ag.slug?`<a class="ag" href="/a/${esc(ag.slug)}/${lg!=='bg'?'?l='+lg:''}">${agLogo} ${esc(agName)}${ag.role?' · '+esc(t('role')[ag.role]):''} →</a>`:`<span class="ag">${agLogo} ${esc(agName)}</span>`):'<div style="height:10px"></div>'}
+   <div><h1>${esc(b.name)}</h1>${b.founder&&window.OGF?`<div style="margin:-4px 0 8px">${OGF.chip(b.founder,lg)}</div>`:''}${agName?(ag&&ag.slug?`<a class="ag" href="/a/${esc(ag.slug)}/${lg!=='bg'?'?l='+lg:''}">${agLogo} ${esc(agName)}${ag.role?' · '+esc(t('role')[ag.role]):''} →</a>`:`<span class="ag">${agLogo} ${esc(agName)}</span>`):'<div style="height:10px"></div>'}
     <div class="bmeta">${b.wh?`<span class="${on?'live':''}">${on?'● '+esc(t('online')):esc(t('later'))}</span>`:''}${b.city?`<span>${IC('pin',16)} ${esc(b.city)}</span>`:''}${(b.langs||[]).length?`<span>${IC('globe',16)} ${esc(b.langs.join(' · '))}</span>`:''}${b.hours&&b.hours!=='по договаряне'?`<span>${IC('clock',16)} ${esc(b.hours)}</span>`:''}</div></div>
    <div class="bact">${b.ai?`<button class="btn pri" data-chat>${IC('chat',18)} ${esc(t('write'))}</button>`:b.phone?`<a class="btn pri" href="tel:${esc(phoneD(b.phone))}">${IC('phone',18)} ${esc(t('call'))}</a>`:''}
     <div class="row">${b.wa?`<a class="btn" href="${esc(waL(b.wa))}" target="_blank" rel="noopener"><i class="dt d-wa"></i> WhatsApp</a>`:''}${b.viber?`<a class="btn" href="${esc(vbL(b.viber))}"><i class="dt d-vb"></i> Viber</a>`:''}${b.tgu?`<a class="btn" href="${esc(tgL(b.tgu))}" target="_blank" rel="noopener"><i class="dt d-tg"></i> Telegram</a>`:''}${b.ai&&b.phone?`<a class="btn" href="tel:${esc(phoneD(b.phone))}">${IC('phone',16)}</a>`:''}</div></div></div></div></header>

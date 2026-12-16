@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
 <link rel="stylesheet" href="/assets/og-stitch.css?v=1">
 <script src="/assets/og-icons.js?v=1"></script>
+<script src="/assets/og-founder.js?v=1"></script>
 <script src="/assets/og-captcha.js?v=2" defer></script>
 <script src="/assets/slug.js?v=1"></script>
 <script src="/assets/equip.js?v=1"></script>
@@ -209,7 +210,7 @@ function avatar(b,sz){return b.photo?`<span class="av ph" role="img" aria-label=
 function brokerCard(b){if(b.owner)return `<div class="card"><div class="broker"><span class="av">${esc(ini(b.name))}</span><div style="flex:1;min-width:0"><div class="n">${esc(b.name)}</div><div class="a">${esc(t('ownT'))}${b.city?', '+esc(b.city):''}</div></div></div><div class="babout">${esc(t('ownCard'))}</div></div>`;
  const wa=digits(b.wa),vb=digits(b.viber),ph=digits(b.phone),tg=String(b.tgu||'').replace(/^@/,'').replace(/^https?:\/\/t\.me\//,''),hr=hoursT(b.wh);
  const ms=[ph?`<a class="m-call" href="tel:${esc(ph)}"><i>${ICM('phone')}</i>${esc(t('call'))}</a>`:'',wa?`<a class="m-wa" href="https://wa.me/${esc(wa.replace(/^\+/,''))}" target="_blank" rel="noopener"><i>${ICM('chat')}</i>WhatsApp</a>`:'',vb?`<a class="m-vb" href="viber://chat?number=${encodeURIComponent(vb.startsWith('+')?vb:'+'+vb)}"><i>${ICM('chat')}</i>Viber</a>`:'',tg?`<a class="m-tg" href="https://t.me/${esc(tg)}" target="_blank" rel="noopener"><i>${ICM('send')}</i>Telegram</a>`:'',b.email?`<a class="m-mail" href="mailto:${esc(b.email)}"><i>${ICM('mail')}</i>Email</a>`:''].filter(Boolean);
- return `<div class="card"><div class="broker">${avatar(b)}<div style="flex:1;min-width:0"><div class="n">${esc(b.name)}</div><div class="a">${esc([b.agency,b.city].filter(Boolean).join(', '))}</div></div>${b.logo?`<img class="blogo" src="${esc(b.logo)}" alt="${esc(b.agency||'')}">`:''}</div>
+ return `<div class="card"><div class="broker">${avatar(b)}<div style="flex:1;min-width:0"><div class="n">${esc(b.name)}${b.founder&&window.OGF?' '+OGF.chip(b.founder,lg):''}</div><div class="a">${esc([b.agency,b.city].filter(Boolean).join(', '))}</div></div>${b.logo?`<img class="blogo" src="${esc(b.logo)}" alt="${esc(b.agency||'')}">`:''}</div>
   ${(b.langs||[]).length?`<div class="blangs">${b.langs.map(l=>`<b>${esc(l)}</b>`).join('')}<span>${esc(t('speaks'))}</span></div>`:''}
   ${b.about?`<div class="babout">${esc((b.about_tr&&b.about_tr[lg])||b.about)}</div>`:''}
   ${ms.length?`<div class="bms">${ms.join('')}</div>`:''}
