@@ -885,6 +885,22 @@
       "destination": "/api/p?t=:t"
     },
     {
+      "source": "/a/:t",
+      "destination": "/api/p?a=:t"
+    },
+    {
+      "source": "/a/:t/",
+      "destination": "/api/p?a=:t"
+    },
+    {
+      "source": "/otziv/:t",
+      "destination": "/api/p?r=:t"
+    },
+    {
+      "source": "/otziv/:t/",
+      "destination": "/api/p?r=:t"
+    },
+    {
       "source": "/b/:t",
       "destination": "/api/p?b=:t"
     },
@@ -911,7 +927,7 @@
   ],
   "functions": {
     "api/p.js": {
-      "includeFiles": "live.html"
+      "includeFiles": "{live.html,pg.html}"
     }
   }
 }

@@ -133,6 +133,9 @@
       if (r === 'my_invites') return J([]);
       if (r === 'handle_free') return J(true);
       if (r === 'find_brokers') return J([]);
+      if (r === 'page_stats') return J({ b: { views: 46, leads: 3, reviews: 0 } });
+      if (r === 'agency_page_get') return J(null);
+      if (r === 'agency_slug_free') return J(true);
       if (r === 'owner_feed') return J(OWNF);
       if (r === 'broker_offer') { const x = OWNF.find(o => o.id === body.pid); if (x) { x.my_offers = x.my_offers.filter(o => o.kind !== body.k).concat([{ kind: body.k, status: 'new' }]); x.offers_n++; } return J(uid()); }
       return J(null);

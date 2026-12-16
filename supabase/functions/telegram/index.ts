@@ -282,7 +282,7 @@ const OUT = {
   },
 };
 
-type Conv = { id: string; owner_id: string; client_id: string | null; chat_id: number; status: string; title: string | null; channel?: string };
+type Conv = { id: string; owner_id: string; client_id: string | null; chat_id: number; status: string; title: string | null; channel?: string; agency_id?: string | null };
 const isWeb = (c: Conv) => c.channel === "web";
 // Telegram chats get the message sent; web chats read it from the database (the page polls).
 async function deliver(c: Conv, text: string) { if (!isWeb(c)) return await send(c.chat_id, text); return { ok: true }; }
@@ -310,12 +310,18 @@ function focusFacts(p: any) {
   if (p.desc_bg) out.push("Описание: " + String(p.desc_bg).slice(0, 1200));
   return out.length ? "\n" + out.join("\n") + "\nКогато използваш тези данни, преведи всички думи на езика на клиента (без български термини в руски или английски отговор)." : "";
 }
+// A chat from the agency page (conversations.agency_id) sees the listings of every broker in that agency.
+async function agencyOwners(c: Conv): Promise<string[]> {
+  if (!c.agency_id) return [c.owner_id];
+  const ids = ((await db.from("agency_members").select("user_id").eq("agency_id", c.agency_id)).data ?? []).map((x: any) => x.user_id);
+  return ids.length ? ids : [c.owner_id];
+}
 async function think(c: Conv, set: any, focus?: any, test?: { role: string; text: string }[]) {
   const owner = c.owner_id;
   const now = new Date();
   const until = new Date(now.getTime() + 14 * 864e5).toISOString();
   const [props, busy, hist, prof, cli, kn] = await Promise.all([
-    db.from("properties").select("id,code,deal,type,rooms,area,floor,district,city,price,extra,status,desc_bg,deposit,lease_term,pets,avail_from").eq("owner_id", owner).in("status", ["Активен", "Капаро"]).order("updated_at", { ascending: false }).limit(40),
+    agencyOwners(c).then((ids) => db.from("properties").select("id,owner_id,code,deal,type,rooms,area,floor,district,city,price,extra,status,desc_bg,deposit,lease_term,pets,avail_from").in("owner_id", ids).in("status", ["Активен", "Капаро"]).order("updated_at", { ascending: false }).limit(c.agency_id ? 80 : 40)),
     db.from("showings").select("starts_at,duration_min").eq("owner_id", owner).neq("status", "cancelled").gte("starts_at", now.toISOString()).lte("starts_at", until).order("starts_at"),
     test ? Promise.resolve({ data: test.slice(-30).reverse() }) : db.from("messages").select("role,text").eq("conversation_id", c.id).order("created_at", { ascending: false }).limit(30),
     db.from("profiles").select("*").eq("id", owner).maybeSingle(),
@@ -379,7 +385,9 @@ ${plist}
 Заети часове през следващите 14 дни:
 ${blist}
 
-Какво вече знаем за клиента: ${JSON.stringify(cli.data ?? {})}${focus ? `
+Какво вече знаем за клиента: ${JSON.stringify(cli.data ?? {})}${focus?._page ? `
+
+${focus._page === "agency" ? `Клиентът пише от страницата на агенция „${focus._name ?? ""}“ (ogledko.app/a/...): там вижда всички имоти на агенцията, екипа и офиса. Ти отговаряш от името на агенцията (брокерът ${pname} получава разговора). Имотите в списъка по-горе са на различни брокери от агенцията: огледите се записват при брокера на имота, затова за конкретен имот предложи да се запише от неговата страница (изпрати връзката) или вземи телефона.` : `Клиентът пише от личната страница на брокера (ogledko.app/b/...): вижда визитката и всички негови имоти.`} Предложи подходящи имоти от списъка (send_props), ако клиентът описва какво търси.${focus._lang ? ` Страницата е отворена на език ${focus._lang}: отговаряй на този език, освен ако клиентът сам пише на друг.` : ""}` : focus ? `
 
 Клиентът пише от страницата на имот id=${focus.id} (${focus.code ?? ""}, ${ptitleBg(focus)}). Той вече вижда снимките, описанието и бутона за запис на оглед: не изпращай връзка към този имот. Ако пита „този апартамент“ или „тук“, става дума за него. Точния адрес не казвай преди записан оглед.${focusFacts(focus)}${focus._lang ? ` Страницата е отворена на език ${focus._lang}: отговаряй на този език, освен ако клиентът сам пише на друг.` : ""}` : ""}`;
   const msgs: { role: "user" | "assistant"; content: string }[] = [];
@@ -492,7 +500,7 @@ async function freshMatches(owner: string, p: any) {
 async function sendProps(conv: Conv, ids: unknown) {
   const want = (Array.isArray(ids) ? ids : []).filter((x) => typeof x === "string" && /^[0-9a-f-]{36}$/i.test(x)).slice(0, 3) as string[];
   if (!want.length) return [];
-  const props = (await db.from("properties").select("id,code,deal,type,rooms,district,city,price,share_token,status").eq("owner_id", conv.owner_id).in("id", want).in("status", ["Активен", "Капаро"])).data ?? [];
+  const props = (await db.from("properties").select("id,code,deal,type,rooms,district,city,price,share_token,status").in("owner_id", await agencyOwners(conv)).in("id", want).in("status", ["Активен", "Капаро"])).data ?? [];
   const sent = ((await db.from("messages").select("text").eq("conversation_id", conv.id).eq("role", "ai").like("text", "%ogledko.app/%").limit(200)).data ?? []).map((m: any) => m.text).join("\n");
   const sentIds: string[] = [];
   for (const p of props as any[]) {
@@ -501,7 +509,7 @@ async function sendProps(conv: Conv, ids: unknown) {
     const text = `${ptitleBg(p)}${p.price ? " · €" + Number(p.price).toLocaleString("bg-BG").replace(/\u202f|\u00a0/g, " ") + (p.deal === "Наем" ? "/мес." : "") : ""}\n${url}`;
     await deliver(conv, text);
     await db.from("messages").insert({ conversation_id: conv.id, owner_id: conv.owner_id, role: "ai", text });
-    if (conv.client_id) await db.from("offers").insert({ owner_id: conv.owner_id, client_id: conv.client_id, property_id: p.id, channel: isWeb(conv) ? "web" : "telegram" });
+    if (conv.client_id && !conv.agency_id) await db.from("offers").insert({ owner_id: conv.owner_id, client_id: conv.client_id, property_id: p.id, channel: isWeb(conv) ? "web" : "telegram" });
     sentIds.push(p.id);
   }
   return sentIds;
@@ -1093,7 +1101,7 @@ async function brokerSend(req: Request) {
     return json(JSON.parse(txt));
   }
   if (b.action === "translate_about") { // broker's "about me": same text in Bulgarian, Russian and English
-    const text = String(b.text ?? "").trim().slice(0, 600);
+    const text = String(b.text ?? "").trim().slice(0, 1500);
     if (!text) return json({ error: "empty" }, 400);
     const res: any = await aiCall({
       model: MODEL_TRANSLATE, max_tokens: 2000,
@@ -1630,21 +1638,201 @@ async function pubSel(token: string) {
   return json({ sel: true, title: s.title, client: (cl as any).data?.name?.split(" ")[0] ?? "", c: s.client_id, items, broker: brokerPub(pr) });
 }
 // Public broker page /b/<nick>: the card and all active listings with live links.
+// ---- Public pages: broker /b/<nick>/ and agency /a/<slug>/ (072_agency_page.sql) ----
+const pubPhoto = (p: any) => p.photos?.[0] ? `${URL_}/storage/v1/object/public/property-photos/${shownPhotos(p)[0].path}` : null;
+const pubItem = (p: any) => ({
+  active: p.status === "Активен", code: p.code, deal: p.deal, type: p.type, rooms: p.rooms, area: p.area, floor: p.floor, district: p.district, city: p.city, price: p.price,
+  photo: pubPhoto(p), token: p.share_token, o: p.owner_id, fresh: Date.now() - Date.parse(p.created_at ?? 0) < 14 * 864e5,
+  lat: p.lat != null ? Math.round(p.lat * 200) / 200 : null, lng: p.lng != null ? Math.round(p.lng * 200) / 200 : null, // ~500 m: the area, never the house
+});
+const ITEM_COLS = "owner_id,code,deal,type,rooms,area,floor,district,city,price,status,photos,photos_ai,share_token,updated_at,created_at,lat,lng";
+const brokerFile = (x: string | null) => x ? `${URL_}/storage/v1/object/public/brokers/${x}` : "";
+// Sold / rented in the last 12 months: no address, the price only when the agency allows it.
+async function pubSold(ids: string[], prices: boolean) {
+  const since = new Date(Date.now() - 365 * 864e5).toISOString();
+  const r = (await db.from("properties").select("deal,type,rooms,district,city,price,status,photos,photos_ai,created_at,updated_at").in("owner_id", ids).in("status", ["Продаден", "Отдаден"]).gte("updated_at", since).order("updated_at", { ascending: false }).limit(8)).data ?? [];
+  return (r as any[]).map((p) => ({ rent: p.status === "Отдаден", type: p.type, rooms: p.rooms, district: p.district, city: p.city, price: prices ? p.price : null, photo: pubPhoto(p),
+    days: Math.max(1, Math.round((Date.parse(p.updated_at) - Date.parse(p.created_at)) / 864e5)), at: String(p.updated_at).slice(0, 7) }));
+}
+async function pubReviews(ids: string[]) {
+  const r = ((await db.from("reviews").select("broker_id,what,name,rating,text,lang,answered_at").in("broker_id", ids).eq("status", "pub").order("answered_at", { ascending: false }).limit(60)).data ?? []) as any[];
+  const n = r.length, avg = n ? Math.round(r.reduce((a, x) => a + x.rating, 0) / n * 10) / 10 : null;
+  return { n, avg, list: r.slice(0, 12).map((x) => ({ o: x.broker_id, what: x.what, name: x.name, rating: x.rating, text: x.text, lang: x.lang, at: String(x.answered_at).slice(0, 10) })) };
+}
+async function closedDeals(ids: string[]) {
+  const { count } = await db.from("deals").select("id", { count: "exact", head: true }).in("owner_id", ids).in("stage", ["Комисиона получена", "Договор за наем"]);
+  return count ?? 0;
+}
+async function pubAgencyOf(uid: string) {
+  const m: any = (await db.from("agency_members").select("role,agency_id").eq("user_id", uid).maybeSingle()).data;
+  if (!m) return null;
+  const a: any = (await db.from("agencies").select("name,slug,logo_path,published").eq("id", m.agency_id).maybeSingle()).data;
+  if (!a) return null;
+  return { name: a.name, slug: a.published ? a.slug : null, logo: brokerFile(a.logo_path), role: m.role };
+}
 async function pubBroker(handle: string) {
   const h = handle.toLowerCase().replace(/^@/, "");
   if (!/^[a-z0-9_]{3,24}$/.test(h)) return json({ error: "not_found" }, 404);
-  const pr: any = (await db.from("profiles").select("id," + BROKER_COLS).eq("handle", h).maybeSingle()).data;
+  const pr: any = (await db.from("profiles").select("id,since_year," + BROKER_COLS).eq("handle", h).maybeSingle()).data;
   if (!pr) return json({ error: "not_found" }, 404);
-  const [props, sec] = await Promise.all([
-    db.from("properties").select("code,deal,type,rooms,area,floor,district,city,price,status,photos,photos_ai,share_token,updated_at").eq("owner_id", pr.id).in("status", PUB_STATUS).not("share_token", "is", null).order("updated_at", { ascending: false }).limit(60),
+  const [props, sec, ag, sold, rev, deals] = await Promise.all([
+    db.from("properties").select(ITEM_COLS).eq("owner_id", pr.id).in("status", PUB_STATUS).not("share_token", "is", null).order("updated_at", { ascending: false }).limit(60),
     db.from("secretary_settings").select("slug,enabled").eq("owner_id", pr.id).maybeSingle(),
+    pubAgencyOf(pr.id), pubSold([pr.id], false), pubReviews([pr.id]), closedDeals([pr.id]),
   ]);
   const bot = sec.data?.slug && sec.data?.enabled ? await botName() : "";
-  const items = ((props.data ?? []) as any[]).map((p) => ({
-    active: p.status === "Активен", code: p.code, deal: p.deal, type: p.type, rooms: p.rooms, area: p.area, floor: p.floor, district: p.district, city: p.city, price: p.price,
-    photo: p.photos?.[0] ? `${URL_}/storage/v1/object/public/property-photos/${shownPhotos(p)[0].path}` : null, token: p.share_token,
-  }));
-  return json({ bpage: true, items, broker: brokerPub(pr, bot ? `https://t.me/${bot}?start=${sec.data!.slug}` : "") });
+  const items = ((props.data ?? []) as any[]).map(pubItem);
+  const broker = { ...brokerPub(pr, bot ? `https://t.me/${bot}?start=${sec.data!.slug}` : ""), since: pr.since_year ?? null, ai: !!sec.data?.enabled, deals };
+  return json({ bpage: true, items, broker, agency: ag, sold, reviews: rev });
+}
+const AG_PUB = "id,name,slug,logo_path,cover_path,since_year,deals_before,slogan,about,about_tr,city,areas,firm,eik,eik_ok,member,services,langs,addr,hours,phone,email,wa,viber,tg,fb,ig,web,show_sold,show_prices,show_reviews,indexable,lead_mode,published";
+async function pubAgency(slug: string, pv: string) {
+  const sl = slug.toLowerCase();
+  if (!/^[a-z0-9-]{3,40}$/.test(sl)) return json({ error: "not_found" }, 404);
+  const a: any = (await db.from("agencies").select(AG_PUB).eq("slug", sl).maybeSingle()).data;
+  if (!a || (!a.published && pv !== a.id)) return json({ error: "not_found" }, 404);
+  const mem = ((await db.from("agency_members").select("user_id,role").eq("agency_id", a.id)).data ?? []) as any[];
+  const ids = mem.map((m) => m.user_id);
+  const [profs, props, secs, sold, rev, deals] = await Promise.all([
+    db.from("profiles").select("id,since_year," + BROKER_COLS).in("id", ids),
+    db.from("properties").select(ITEM_COLS).in("owner_id", ids).in("status", PUB_STATUS).not("share_token", "is", null).order("updated_at", { ascending: false }).limit(240),
+    db.from("secretary_settings").select("owner_id,enabled").in("owner_id", ids),
+    a.show_sold ? pubSold(ids, a.show_prices) : Promise.resolve([]), a.show_reviews ? pubReviews(ids) : Promise.resolve({ n: 0, avg: null, list: [] }), closedDeals(ids),
+  ]);
+  const items = ((props.data ?? []) as any[]).map(pubItem);
+  const cnt = new Map<string, number>(); for (const it of items) cnt.set(it.o, (cnt.get(it.o) ?? 0) + 1);
+  const ord: Record<string, number> = { owner: 0, manager: 1, agent: 2 };
+  const team = ((profs.data ?? []) as any[]).map((p) => { const m = mem.find((x) => x.user_id === p.id); const b = brokerPub(p);
+    return { id: p.id, role: m?.role ?? "agent", name: b.name, photo: b.photo, handle: b.handle, langs: b.langs, city: b.city, about: b.about, about_tr: b.about_tr, since: p.since_year ?? null, n: cnt.get(p.id) ?? 0 }; })
+    .sort((x, y) => (ord[x.role] - ord[y.role]) || (y.n - x.n));
+  const ai = ((secs.data ?? []) as any[]).some((x) => x.enabled);
+  const tr = a.about_tr && a.about_tr.src === a.about ? { bg: a.about_tr.bg ?? "", ru: a.about_tr.ru ?? "", en: a.about_tr.en ?? "" } : null;
+  const str = a.about_tr && a.about_tr.ssrc === a.slogan && a.about_tr.s ? { bg: a.about_tr.s.bg ?? "", ru: a.about_tr.s.ru ?? "", en: a.about_tr.s.en ?? "" } : null;
+  const ag = { id: a.published ? undefined : a.id, name: a.name, slug: a.slug, logo: brokerFile(a.logo_path), cover: brokerFile(a.cover_path), since: a.since_year, slogan: a.slogan ?? "", slogan_tr: str, about: a.about ?? "", about_tr: tr,
+    city: a.city ?? "", areas: a.areas ?? "", firm: a.firm ?? "", eik: a.eik ?? "", eik_ok: !!a.eik_ok, member: a.member ?? "", services: a.services ?? [], langs: a.langs?.length ? a.langs : [...new Set(team.flatMap((x) => x.langs ?? []))],
+    addr: a.addr ?? "", hours: a.hours ?? "", phone: a.phone ?? "", email: a.email ?? "", wa: a.wa ?? "", viber: a.viber ?? "", tg: a.tg ?? "", fb: a.fb ?? "", ig: a.ig ?? "", web: a.web ?? "",
+    deals: (a.deals_before ?? 0) + deals, ai, index: !!(a.indexable && a.published), draft: !a.published, lead_mode: a.lead_mode };
+  return json({ apage: true, agency: ag, team, items, sold, reviews: rev });
+}
+// Who gets a request or a chat from the agency page: the listing's broker, else by the agency's rule
+// (lead = the owner, then a manager; round = the next broker in turn; smart = the broker whose language and area fit best).
+async function agencyTarget(a: any, lang: string, text: string) {
+  const mem = ((await db.from("agency_members").select("user_id,role,joined_at").eq("agency_id", a.id).order("joined_at")).data ?? []) as any[];
+  if (!mem.length) return null;
+  const lead = mem.find((m) => m.role === "owner") ?? mem.find((m) => m.role === "manager") ?? mem[0];
+  if (a.lead_mode === "round") {
+    const i = (a.lead_rr ?? 0) % mem.length;
+    await db.from("agencies").update({ lead_rr: (a.lead_rr ?? 0) + 1 }).eq("id", a.id);
+    return mem[i].user_id as string;
+  }
+  if (a.lead_mode === "smart") {
+    const profs = ((await db.from("profiles").select("id,langs,city,about").in("id", mem.map((m) => m.user_id))).data ?? []) as any[];
+    const L = lang.toUpperCase(), low = text.toLowerCase();
+    let best = lead.user_id, sc = -1;
+    for (const p of profs) {
+      let x = (p.langs ?? []).includes(L) ? 2 : 0;
+      for (const w of String(p.about ?? "").toLowerCase().split(/[^a-zа-я0-9]+/).filter((w: string) => w.length > 4)) if (low.includes(w)) { x += 1; break; }
+      if (x > sc) { sc = x; best = p.id; }
+    }
+    return best as string;
+  }
+  return lead.user_id as string;
+}
+async function pageTarget(b: any) {
+  if (typeof b.a === "string") {
+    const a: any = (await db.from("agencies").select("id,name,published,lead_mode,lead_rr").eq("slug", b.a.toLowerCase()).maybeSingle()).data;
+    if (!a || !a.published) return null;
+    return { kind: "a" as const, ref: a.id as string, agency: a, name: a.name as string };
+  }
+  const h = String(b.b ?? "").toLowerCase();
+  if (!/^[a-z0-9_]{3,24}$/.test(h)) return null;
+  const pr: any = (await db.from("profiles").select("id,full_name").eq("handle", h).maybeSingle()).data;
+  return pr ? { kind: "b" as const, ref: pr.id as string, owner: pr.id as string, name: pr.full_name as string } : null;
+}
+async function pageAct(b: any, req: Request) {
+  const ip = clientIp(req), v = String(b.v ?? "").replace(/[^a-z0-9]/gi, "").slice(0, 20);
+  const lang = ["bg", "ru", "en"].includes(b.lang) ? b.lang : null;
+  if (b.act === "review_get" || b.act === "review_save") {
+    const t = String(b.t ?? "");
+    if (!/^[0-9a-f]{16}$/.test(t)) return json({ error: "not_found" }, 404);
+    const r: any = (await db.from("reviews").select("id,broker_id,what,status,rating").eq("token", t).maybeSingle()).data;
+    if (!r) return json({ error: "not_found" }, 404);
+    const pr: any = (await db.from("profiles").select(BROKER_COLS).eq("id", r.broker_id).maybeSingle()).data ?? {};
+    const ag = await pubAgencyOf(r.broker_id);
+    const who = { name: pr.full_name ?? "", photo: brokerFile(pr.photo_path), handle: pr.handle ?? "", agency: ag?.name ?? pr.agency ?? "" };
+    if (b.act === "review_get") return json({ review: true, broker: who, what: r.what ?? "", done: r.status !== "asked" });
+    if (r.status !== "asked") return json({ error: "done" }, 409);
+    if (!await guideAllowed("rev:" + ip, 10)) return json({ error: "busy" }, 429);
+    const rating = Math.round(Number(b.rating));
+    const text = String(b.text ?? "").replace(/[\u0000-\u0008\u000b-\u001f]/g, " ").trim().slice(0, 1500), name = String(b.name ?? "").trim().slice(0, 80);
+    if (!(rating >= 1 && rating <= 5) || name.length < 2) return json({ error: "fields" }, 400);
+    await db.from("reviews").update({ rating, text: text || null, name, lang, status: "pub", answered_at: new Date().toISOString() }).eq("id", r.id).eq("status", "asked");
+    await notify(r.broker_id, `⭐ Нов отзив: ${rating}/5 от ${name}${text ? ": „" + text.slice(0, 200) + "“" : ""}. Вижда се на вашата страница; може да го скриете от Профил → Аз и визитка.`, "views");
+    return json({ ok: true });
+  }
+  const tg = await pageTarget(b);
+  if (!tg) return json({ error: "not_found" }, 404);
+  if (b.act === "page_view") {
+    if (v && await guideAllowed("pv:" + ip, 120) && await guideAllowed(`pvv:${v}:${tg.ref}`, 3)) await db.from("page_views").insert({ kind: tg.kind, ref: tg.ref, v, lang });
+    return json({ ok: true });
+  }
+  if (b.act === "page_lead") {
+    if (!await guideAllowed("pl:" + ip, 6) || !await guideAllowed("plr:" + tg.ref, 40)) return json({ error: "busy" }, 429);
+    if (!await human(b, req)) return json({ error: "captcha" }, 403);
+    const want = String(b.text ?? "").trim().slice(0, 600), contact = String(b.contact ?? "").trim().slice(0, 80), name = String(b.name ?? "").trim().slice(0, 80);
+    if (want.length < 3 || (contact.match(/\d/g) ?? []).length < 6 && !/@/.test(contact)) return json({ error: "fields" }, 400);
+    const owner = tg.kind === "b" ? tg.owner! : await agencyTarget(tg.agency, lang ?? "bg", want);
+    if (!owner) return json({ error: "not_found" }, 404);
+    const phone = /@/.test(contact) ? null : contact, email = /@/.test(contact) ? contact : null;
+    const ins = await db.from("clients").insert({ owner_id: owner, name: name || "Клиент от страницата", phone, email, source: tg.kind === "a" ? "Страница на агенцията" : "Страница", lang: lang ? lang.toUpperCase() : null, stage: "Нов", interest: want.slice(0, 200), note: want }).select("id").single();
+    if (ins.error) { console.error("page_lead", ins.error); return json({ error: "db" }, 500); }
+    await db.from("client_tasks").insert({ owner_id: owner, client_id: ins.data.id, text: "Изпратете подборка по заявката от страницата", due_at: new Date(Date.now() + 4 * 36e5).toISOString(), kind: "send", auto: true }).then(() => {}, () => {});
+    await notify(owner, `📩 Заявка от ${tg.kind === "a" ? "страницата на агенция „" + tg.name + "“" : "вашата страница"}: ${name || "клиент"}, ${contact}\n„${want.slice(0, 300)}“\nКлиентът е в CRM, пратете му подборка.`, "new_client");
+    return json({ ok: true });
+  }
+  if (b.act === "page_chat" || b.act === "page_chat_get") {
+    const key = String(b.k ?? "");
+    if (!/^[a-z0-9]{20,40}$/i.test(key)) return json({ error: "key" }, 400);
+    const chatId = await webChatId(key + ":" + tg.kind + tg.ref);
+    let conv: any = tg.kind === "a"
+      ? (await db.from("conversations").select("*").eq("agency_id", tg.ref).eq("channel", "web").eq("chat_id", chatId).maybeSingle()).data
+      : (await db.from("conversations").select("*").eq("owner_id", tg.ref).eq("channel", "web").eq("chat_id", chatId).maybeSingle()).data;
+    if (b.act === "page_chat_get") return json(conv ? { msgs: await webMsgs(conv, b.after), status: conv.status } : { msgs: [], status: null });
+    const text = String(b.text ?? "").trim().slice(0, 1000);
+    if (!text) return json({ error: "empty" }, 400);
+    if (!await guideAllowed("pc:" + ip, 40)) return json({ error: "busy" }, 429);
+    const hourAgo = new Date(Date.now() - 36e5).toISOString();
+    let isNew = false;
+    if (!conv) {
+      const owner = tg.kind === "b" ? tg.owner! : await agencyTarget(tg.agency, lang ?? "bg", text);
+      if (!owner) return json({ error: "not_found" }, 404);
+      const { count } = await db.from("conversations").select("id", { count: "exact", head: true }).eq("owner_id", owner).eq("channel", "web").gte("created_at", hourAgo);
+      if ((count ?? 0) >= 30) return json({ error: "busy" }, 429);
+      const set0: any = (await db.from("secretary_settings").select("enabled").eq("owner_id", owner).maybeSingle()).data;
+      const ins = await db.from("conversations").insert({ owner_id: owner, channel: "web", chat_id: chatId, agency_id: tg.kind === "a" ? tg.ref : null, title: tg.kind === "a" ? "Клиент от страницата на агенцията" : "Клиент от вашата страница", status: set0?.enabled ? "ai" : "wait", reason: set0?.enabled ? null : "Клиент пише от страницата" }).select("*").single();
+      if (ins.error) return json({ error: ins.error.message }, 500);
+      conv = ins.data; isNew = true;
+    } else {
+      const { count } = await db.from("messages").select("id", { count: "exact", head: true }).eq("conversation_id", conv.id).eq("role", "client").gte("created_at", hourAgo);
+      if ((count ?? 0) >= 25) return json({ error: "busy" }, 429);
+    }
+    const set: any = (await db.from("secretary_settings").select("*").eq("owner_id", conv.owner_id).maybeSingle()).data;
+    const aiOn = !!set?.enabled;
+    const L = lang ? lang.toUpperCase() : undefined;
+    await ensureClient(conv, "", L, { source: tg.kind === "a" ? "Страница на агенцията" : "Страница" });
+    const mine = await db.from("messages").insert({ conversation_id: conv.id, owner_id: conv.owner_id, role: "client", text }).select("id,role,text,created_at").single();
+    const patch: Record<string, unknown> = { last_at: new Date().toISOString() };
+    if (conv.status === "done") { patch.status = aiOn ? "ai" : "wait"; conv.status = patch.status; }
+    await db.from("conversations").update(patch).eq("id", conv.id);
+    const from = tg.kind === "a" ? `страницата на агенция „${tg.name}“` : "вашата страница";
+    if (conv.status === "ai" && aiOn) {
+      if (isNew) await notify(conv.owner_id, `💬 Нов клиент пише от ${from}. Секретарят вече отговаря.`, "new_client");
+      await respond(conv, set, "", text, { _page: tg.kind === "a" ? "agency" : "broker", _name: tg.name, _lang: L });
+    } else await notify(conv.owner_id, `💬 Клиент пише от ${from}: „${text.slice(0, 200)}“. Отговорете от кабинета.`, "chat");
+    const st = (await db.from("conversations").select("status").eq("id", conv.id).maybeSingle()).data as any;
+    return json({ msgs: await webMsgs(conv, mine.data?.created_at ? new Date(Date.parse(mine.data.created_at) - 1).toISOString() : b.after), status: st?.status ?? conv.status, ai: aiOn });
+  }
+  return json({ error: "act" }, 400);
 }
 // ---- Portal for buyers from abroad (on the main page ogledko.app): only properties the broker put on the portal,
 // active, and confirmed (checked, edited or published) within the last 30 days. Same safe fields as the live link.
@@ -2647,6 +2835,7 @@ async function pubPost(req: Request) {
     if (!await guideAllowed("ip:" + ip, 40) || !await guideAllowed("all", 600) || (v && !await guideAllowed("v:" + v, 30))) return json({ error: "busy" });
     return json(await helper(null, b, true));
   }
+  if (typeof b.act === "string" && (b.act.startsWith("page_") || b.act.startsWith("review_"))) return await pageAct(b, req);
   const p: any = await pubProperty(String(b.p ?? ""));
   if (!p) return json({ error: "not_found" }, 404);
   const visitor = String(b.v ?? "").slice(0, 40) || "anon";
@@ -3028,6 +3217,7 @@ Deno.serve(async (req) => {
     const hook = await tg("setWebhook", { url: `${URL_}/functions/v1/telegram`, secret_token: await hookSecret(), allowed_updates: ["message"], drop_pending_updates: true });
     return json({ bot: me.result?.username ?? null, webhook: hook.ok, info: hook.description, ai_key: !!Deno.env.get("ANTHROPIC_API_KEY"), model: MODEL, model_chat: MODEL_CHAT, model_landing: MODEL_LANDING, model_helper: MODEL_HELPER, model_describe: MODEL_DESCRIBE });
   }
+  if (req.method === "GET" && url.searchParams.has("a")) { try { return await pubAgency(url.searchParams.get("a") ?? "", url.searchParams.get("pv") ?? ""); } catch (e) { console.error("apage", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("b")) { try { return await pubBroker(url.searchParams.get("b") ?? ""); } catch (e) { console.error("bpage", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("s")) { try { return await pubSel(url.searchParams.get("s") ?? ""); } catch (e) { console.error("sel", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("portal")) { try { return await portalList(url.searchParams.has("n")); } catch (e) { console.error("portal", e); return json({ error: "server" }, 500); } }

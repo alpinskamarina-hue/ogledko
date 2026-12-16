@@ -25,6 +25,8 @@ module.exports = async (req, res) => {
     res.setHeader('content-type', 'text/html; charset=utf-8');
     return res.status(404).send(TPL.replace('<!--OG-->', '<meta name="robots" content="noindex"><script>window.OG_NF=1</script>'));
   }
+  // Agency page /a/<slug>/, broker page /b/<nick>/ and review form /otziv/<token>/ → pg.html
+  if (q.a != null || q.b != null || q.r != null) return page(req, res, q);
   const sel = !!q.s, bp = !!q.b;
   const token = bp ? String(q.b).replace(/[^a-z0-9_]/gi, '').slice(0, 32) : sel ? String(q.s).replace(/[^a-z0-9]/gi, '').slice(0, 32) : SLUG.token(q.k || q.t);
   const lang = ['ru', 'en'].includes(q.lp) ? q.lp : '';
@@ -83,3 +85,39 @@ module.exports = async (req, res) => {
   res.setHeader('cache-control', 'no-store');
   res.status(d || !token ? 200 : 404).send(TPL.replace('<!--OG-->', head));
 };
+
+let PG = null;
+async function page(req, res, q) {
+  if (!PG) PG = fs.readFileSync(path.join(process.cwd(), 'pg.html'), 'utf8');
+  const kind = q.a != null ? 'a' : q.b != null ? 'b' : 'r';
+  const id = kind === 'a' ? String(q.a).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40) : kind === 'b' ? String(q.b).toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 24) : String(q.r).replace(/[^0-9a-f]/g, '').slice(0, 16);
+  const pv = kind === 'a' && q.pv ? '&pv=' + encodeURIComponent(String(q.pv).replace(/[^0-9a-f-]/gi, '').slice(0, 36)) : '';
+  const host = req.headers['x-forwarded-host'] || req.headers.host || 'ogledko.app';
+  let d = null;
+  if (id && kind !== 'r') { try { const r = await fetch(FN + '?' + kind + '=' + id + pv, { signal: AbortSignal.timeout(6000) }); if (r.ok) d = await r.json(); } catch (_) { /* client fetch */ } }
+  let head = '<meta name="robots" content="noindex">';
+  if (d && kind === 'a' && d.apage) {
+    const a = d.agency || {};
+    const title = a.name + (a.city ? ' · ' + a.city : '');
+    const sub = a.slogan || [(d.items || []).length + ' обяви', (d.team || []).length + ' брокери', (a.langs || []).join(' ')].join(' · ');
+    const img = a.cover || a.logo || (d.items || []).map(i => i.photo).find(Boolean);
+    const url = 'https://ogledko.app/a/' + id + '/';
+    head = (a.index ? '<meta name="robots" content="index,follow">' : '<meta name="robots" content="noindex">')
+      + `<title>${esc(title)}</title><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Огледко"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(sub)}"><meta property="og:url" content="${url}">`
+      + (img ? `<meta property="og:image" content="${esc(img)}"><meta name="twitter:card" content="summary_large_image">` : '') + `<meta name="description" content="${esc(sub)}">`
+      + `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'RealEstateAgent', name: a.name, url, logo: a.logo || undefined, image: img || undefined, telephone: a.phone || undefined, address: a.addr ? { '@type': 'PostalAddress', streetAddress: a.addr, addressLocality: a.city || undefined, addressCountry: 'BG' } : undefined, aggregateRating: d.reviews && d.reviews.n ? { '@type': 'AggregateRating', ratingValue: d.reviews.avg, reviewCount: d.reviews.n } : undefined }).replace(/</g, '\\u003c')}</script>`
+      + `<script>window.OG_P=${JSON.stringify(d).replace(/</g, '\\u003c')}</script>`;
+  } else if (d && kind === 'b' && d.bpage) {
+    const b = d.broker || {};
+    const title = [b.name, (d.agency && d.agency.name) || b.agency].filter(Boolean).join(' · ') || 'Огледко';
+    const sub = ['Брокер' + (b.city ? ', ' + b.city : ''), (d.items || []).length + ' обяви', (b.langs || []).join(' ')].filter(Boolean).join(' · ');
+    const img = b.photo || (d.items || []).map(i => i.photo).find(Boolean);
+    head += `<title>${esc(title)}</title><meta property="og:type" content="profile"><meta property="og:site_name" content="Огледко"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(sub)}"><meta property="og:url" content="https://${esc(host)}/b/${id}/">`
+      + (img ? `<meta property="og:image" content="${esc(img)}">` : '') + `<meta name="description" content="${esc(sub)}">`
+      + `<script>window.OG_P=${JSON.stringify(d).replace(/</g, '\\u003c')}</script>`;
+  }
+  head += `<script>window.OG_K=${JSON.stringify(kind)};window.OG_ID=${JSON.stringify(id)}</script>`;
+  res.setHeader('content-type', 'text/html; charset=utf-8');
+  res.setHeader('cache-control', 'no-store');
+  res.status(d || kind === 'r' || !id ? 200 : 404).send(PG.replace('<!--OG-->', head));
+}
