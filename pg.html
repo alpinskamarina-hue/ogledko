@@ -18,6 +18,10 @@
 /* Публичните страници: агенция /a/<slug>/, брокер /b/<ник>/, отзив /otziv/<token>/ (макет ds/mock-agency.html). */
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--font-text);-webkit-font-smoothing:antialiased}
+/* Телефоны: страница никогда не шире экрана; длинные слова, ники и email переносятся */
+html{overflow-x:hidden}@supports(overflow:clip){html,body{overflow-x:clip}}
+h1,h2,h3,p,dd,.lead,.about{overflow-wrap:break-word}
+h1{hyphens:manual}
 a{color:inherit}
 h1,h2,h3{font-family:var(--font-display);font-weight:700;margin:0;line-height:1.15}
 .w{max-width:1180px;margin:0 auto;padding:0 20px}
@@ -100,7 +104,9 @@ section.s{padding:52px 0 6px}
 .mem .rl{font-size:13px;color:var(--brand);font-weight:700;margin:4px 0 6px}
 .tgs{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin:8px 0 12px}
 .tgs span{font:700 11px var(--font-text);padding:3px 7px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line)}
-.mem .ct{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);border-top:1px dashed var(--line-strong);padding-top:10px}
+.mem .ct{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 10px;font-size:12.5px;color:var(--mute);border-top:1px dashed var(--line-strong);padding-top:10px}
+.mem .ct span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mem h3{overflow-wrap:anywhere}
 .serv{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .sv{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px}
 .sv .ic{width:46px;height:46px;border-radius:13px;background:var(--brand-soft);display:grid;place-items:center;margin-bottom:12px}
@@ -140,8 +146,8 @@ section.s{padding:52px 0 6px}
 .goff{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
 .office{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .ofc{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px}
-.ofc dl{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;margin:14px 0 0;font-size:14.5px}
-.ofc dt{color:var(--mute)}.ofc dd{margin:0;font-weight:600}
+.ofc dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px;margin:14px 0 0;font-size:14.5px}
+.ofc dt{color:var(--mute)}.ofc dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 .soc{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .cta2{background:var(--ink-950);color:#fff;border-radius:24px;padding:34px;display:flex;gap:24px;align-items:center;margin:52px 0 0;position:relative;overflow:hidden}
 .cta2:before{content:"";position:absolute;inset:0;background:url(/assets/orn/band-d.svg) left bottom/auto 22px repeat-x;opacity:.25;pointer-events:none}
@@ -216,11 +222,13 @@ section.s{padding:52px 0 6px}
 .stars button{border:0;background:none;font-size:38px;line-height:1;color:var(--line-strong);cursor:pointer;padding:0 2px}
 .stars button.on{color:#e0a100}
 .msg{padding:80px 20px;text-align:center}
+@media(max-width:420px){.ofc dl{grid-template-columns:1fr;gap:0}.ofc dt{font-size:13px}.ofc dd{margin-bottom:10px}}
 @media(max-width:900px){.team{grid-template-columns:repeat(2,1fr)}.serv{grid-template-columns:1fr 1fr}.sold{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){
  .nav,.top .btn{display:none}
  .hin{padding:30px 0 26px}
  .hero h1{font-size:32px}.lead{font-size:16px}
+ .cta .btn{flex:1 1 auto}
  .stats{grid-template-columns:1fr 1fr}.stats b{font-size:24px}
  .mapbox,.office,.blay,.serv{grid-template-columns:1fr}
  .grid,.sold,.revs{display:flex;overflow-x:auto;gap:12px;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px 6px;scrollbar-width:none}
@@ -228,6 +236,7 @@ section.s{padding:52px 0 6px}
  .grid .it{flex:0 0 80%;scroll-snap-align:start}.sold .sd{flex:0 0 80%}.revs .rv{flex:0 0 85%}
  .grid.all{display:grid;grid-template-columns:1fr;overflow:visible;margin:0;padding:0}
  .team{gap:10px}.mem{padding:14px 10px}.mem .av{width:64px;height:64px;font-size:20px}
+ .mem h3{font-size:15px}.mem .ct{flex-direction:column;align-items:center;text-align:center}.mem .ct span{max-width:100%}
  .steps{grid-template-columns:1fr;gap:18px}.steps div:after{display:none}
  .sh h2{font-size:22px}
  .cta2{flex-direction:column;align-items:flex-start;padding:24px}.cta2 .r{margin:0}
@@ -237,6 +246,11 @@ section.s{padding:52px 0 6px}
  .bstat{grid-template-columns:1fr 1fr}.bstat div{border-bottom:1px dashed var(--line-strong)}.bstat div:nth-child(2n){border-right:0}
  .side{position:static}
  .rada .bub{display:none}
+ .ofc{padding:18px 16px}
+ .rada{right:max(12px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));transition:transform .25s,opacity .25s}
+ .rada .fa{width:52px;height:52px}
+ .rada.away{transform:translateX(calc(100% + 16px));opacity:0;pointer-events:none}
+ .foot{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
  .flt .sp{display:none}
  .map{min-height:220px}
 }
@@ -255,11 +269,13 @@ const ID=window.OG_ID||(location.pathname.match(/^\/(?:a|b|otziv)\/([^/]+)/)||[]
 const qs=new URLSearchParams(location.search);
 const PV=qs.get('pv')||'';
 let D=window.OG_P||null;
+// Руски множествено число: 1 объект, 2 объекта, 5 объектов
+const ruPl=(n,a,b,c)=>{n=Math.abs(n)%100;const d=n%10;return n>10&&n<20?c:d===1?a:d>=2&&d<=4?b:c};
 const T={
- bg:{nav:['Имоти','Екип','Услуги','Отзиви','Контакти'],contact:'Свържете се',pick:'Подберете ми имот',askRada:'Попитайте Рада',years:n=>n===1?'година':'години',yOn:y=>'на пазара, от '+y+' г.',objs:'обяви сега',brokers:n=>n===1?'брокер в екипа':'брокери в екипа',deals:'сделки',revs:n=>n+' '+(n===1?'отзив':'отзива')+' след сделка',ver:(f,e)=>'Проверено от Огледко: '+(f?f+', ':'')+'ЕИК '+e,
+ bg:{nav:['Имоти','Екип','Услуги','Отзиви','Контакти'],contact:'Свържете се',pick:'Подберете ми имот',askRada:'Попитайте Рада',years:n=>n===1?'година':'години',yOn:y=>'на пазара, от '+y+' г.',objs:n=>n===1?'обява сега':'обяви сега',brokers:n=>n===1?'брокер в екипа':'брокери в екипа',deals:'сделки',revs:n=>n+' '+(n===1?'отзив':'отзива')+' след сделка',ver:(f,e)=>'Проверено от Огледко: '+(f?f+', ':'')+'ЕИК '+e,
   objT:'Нашите имоти',objS:'Всички обяви на брокерите от агенцията на едно място.',myObj:'Моите имоти',all:'Всички',sale:'Продажба',rent:'Наем',city:'Град',type:'Тип',anyType:'Всеки тип',anyCity:'Всички градове',pmax:'Цена до',any:'Без значение',showAll:n=>'Покажи всички '+n,none:'Няма имоти по този избор.',noneAll:'В момента няма публикувани имоти.',fresh:'Ново',dep:'Капаро',per:'/мес.',onreq:'Цена при запитване',m2:'м²',floor:'ет.',rooms:n=>n+'-стаен',
   nf:'Не намерихте подходящ имот?',nfS:'Опишете какво търсите и брокер от агенцията ще ви изпрати подборка до един ден.',nfSb:'Опишете какво търсите и ще ви изпратя подборка днес.',want:'Какво търсите',wantPh:'Напр.: двустаен до морето до €120 000',yname:'Име',ycontact:'Телефон, WhatsApp или имейл',getSel:'Получете подборка',sent:'Изпратено! Ще ви се обадим скоро.',toLead:'Заявката отива при ръководителя на агенцията',toAg:'Заявката отива при брокер от агенцията',
-  team:'Екип',teamS:'Натиснете картата на брокер, за да видите неговата страница и имоти.',role:{owner:'Ръководител',manager:'Мениджър',agent:'Брокер'},nObj:n=>n+' обяви',
+  team:'Екип',teamS:'Натиснете картата на брокер, за да видите неговата страница и имоти.',role:{owner:'Ръководител',manager:'Мениджър',agent:'Брокер'},nObj:n=>n+' '+(n===1?'обява':'обяви'),
   servT:'С какво помагаме',aboutT:'За нас',how:'Как работим',steps:[['Заявка и подборка','Рада или брокер уточняват какво търсите и до един ден ви пращат имоти.'],['Огледи','На живо или по видео. Записвате се за удобен час направо от страницата на имота.'],['Проверка и договор','Проверяваме документите, подготвяме предварителния договор и капарото.'],['Нотариус и ключове','Придружаваме ви при нотариуса, помагаме с превод, документи и сметки.']],
   soldT:'Наскоро продадени и отдадени',soldS:'От приключени сделки, без адреси.',soldK:'Продаден',rentK:'Отдаден',inDays:n=>'за '+n+' '+(n===1?'ден':'дни'),
   gT:'Отзиви в Google',gN:n=>n+' '+(n===1?'отзив':'отзива')+' в Google',gStat:'в Google',gOrd:'До 5 отзива, подредени от Google по полезност. Текстовете са от Google Карти, без промени.',gAll:n=>'Всички '+n+' отзива',gWrite:'Напишете отзив',gTr:'Преведено от Google',gOrig:'Оригинал',gTrBack:'Превод',gMore:'Още',gOn:'в Google Карти',gRep:'Сигнализиране',gOff:'Вижте рейтинга и отзивите на агенцията в Google Карти.',gOffB:'Отзиви в Google',gLoad:'Зареждаме отзивите от Google…',
@@ -272,14 +288,14 @@ const T={
   online:'На линия сега',later:'Отговаря в работно време',areas:'Райони',exp:'в имотите',deals2:'приключени сделки',reply:'Рада отговаря денонощно',about:'За мен',autoTr:'Автоматичен превод',myLink:'Моята връзка',qrS:'QR за визитка, Instagram и подпис във Viber',soldB:'Наскоро продадени',revB:'Отзиви',write:'Пишете ми',call:'Обадете се',
   svc:{sale:['Продажба','Оценка, снимки и описание, показваме имота на купувачи от България и чужбина.'],rent:['Наеми','Дългосрочен наем: проверка на наемателя, договор, предаване с опис.'],foreign:['За чужденци','Покупка от разстояние: видео оглед, пълномощно, преводач, документи, сметки.'],novo:['Ново строителство','Апартаменти от строителя на неговата цена, контрол на плащанията по акт 14/15/16.'],manage:['Управление на наем','Намираме наематели, събираме наема, решаваме ежедневните въпроси.'],docs:['Проверка на документи','Нотариален акт, тежести, скица, акт 16: преди капарото.'],credit:['Кредит','Помагаме с ипотечен кредит и банките.'],invest:['Инвестиции','Имоти за отдаване и препродажба: доходност и рискове.']},
   rvT:'Как ви помогна',rvS:'Оценете работата. Отзивът ще се вижда на страницата на брокера.',rvName:'Вашето име',rvText:'Няколко думи (по желание)',rvGo:'Изпратете отзива',rvOk:'Благодарим! Отзивът е публикуван.',rvDone:'Този отзив вече е изпратен. Благодарим!',rvBad:'Връзката не е валидна.',rvPick:'Изберете оценка от 1 до 5 и напишете името си.'},
- ru:{nav:['Объекты','Команда','Услуги','Отзывы','Контакты'],contact:'Связаться',pick:'Подобрать жильё',askRada:'Спросить Раду',years:n=>n%10===1&&n%100!==11?'год':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'года':'лет',yOn:y=>'на рынке, с '+y+' года',objs:'объектов сейчас',brokers:n=>n===1?'брокер в команде':'брокеров в команде',deals:'сделок',revs:n=>n+' отзывов после сделки',ver:(f,e)=>'Проверено Огледко: '+(f?f+', ':'')+'ЕИК '+e,
+ ru:{nav:['Объекты','Команда','Услуги','Отзывы','Контакты'],contact:'Связаться',pick:'Подобрать жильё',askRada:'Спросить Раду',years:n=>n%10===1&&n%100!==11?'год':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'года':'лет',yOn:y=>'на рынке, с '+y+' года',objs:n=>ruPl(n,'объект','объекта','объектов')+' сейчас',brokers:n=>ruPl(n,'брокер','брокера','брокеров')+' в команде',deals:'сделок',revs:n=>n+' '+ruPl(n,'отзыв','отзыва','отзывов')+' после сделки',ver:(f,e)=>'Проверено Огледко: '+(f?f+', ':'')+'ЕИК '+e,
   objT:'Наши объекты',objS:'Все объекты брокеров агентства в одном поиске.',myObj:'Мои объекты',all:'Все',sale:'Продажа',rent:'Аренда',city:'Город',type:'Тип',anyType:'Любой тип',anyCity:'Все города',pmax:'Цена до',any:'Любая',showAll:n=>'Показать все '+n,none:'По этому выбору объектов нет.',noneAll:'Сейчас нет опубликованных объектов.',fresh:'Новое',dep:'Задаток',per:'/мес',onreq:'Цена по запросу',m2:'м²',floor:'эт.',rooms:n=>n+'-комн.',
   nf:'Не нашли подходящее?',nfS:'Опишите, что ищете, и брокер агентства пришлёт подборку в течение дня.',nfSb:'Опишите, что ищете, и я пришлю подборку сегодня.',want:'Что ищете',wantPh:'Например: 2-комн. у моря до €120 000',yname:'Имя',ycontact:'Телефон, WhatsApp или email',getSel:'Получить подборку',sent:'Отправлено! Скоро свяжемся.',toLead:'Заявка уходит руководителю агентства',toAg:'Заявка уходит брокеру агентства',
-  team:'Команда',teamS:'Нажмите на карточку брокера, чтобы открыть его страницу и объекты.',role:{owner:'Руководитель',manager:'Менеджер',agent:'Брокер'},nObj:n=>n+' объектов',
+  team:'Команда',teamS:'Нажмите на карточку брокера, чтобы открыть его страницу и объекты.',role:{owner:'Руководитель',manager:'Менеджер',agent:'Брокер'},nObj:n=>n+' '+ruPl(n,'объект','объекта','объектов'),
   servT:'Чем поможем',aboutT:'О нас',how:'Как мы работаем',steps:[['Заявка и подборка','Рада или брокер уточняют, что вы ищете, и в течение дня присылают объекты.'],['Показы','Вживую или по видео. Запись на удобное время прямо со страницы объекта.'],['Проверка и договор','Проверяем документы, готовим предварительный договор и задаток.'],['Нотариус и ключи','Сопровождаем у нотариуса, помогаем с переводом, документами и счетами.']],
   soldT:'Недавно продано и сдано',soldS:'Из закрытых сделок, без адресов.',soldK:'Продано',rentK:'Сдано',inDays:n=>'за '+n+' дн.',
   gT:'Отзывы в Google',gN:n=>n+' '+(n%10===1&&n%100!==11?'отзыв':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'отзыва':'отзывов')+' в Google',gStat:'в Google',gOrd:'До 5 отзывов в порядке полезности по оценке Google. Тексты из Google Карт, без изменений.',gAll:n=>'Все '+n+' '+(n%10===1&&n%100!==11?'отзыв':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'отзыва':'отзывов'),gWrite:'Оставить отзыв',gTr:'Переведено Google',gOrig:'Оригинал',gTrBack:'Перевод',gMore:'Ещё',gOn:'в Google Картах',gRep:'Пожаловаться',gOff:'Посмотрите рейтинг и отзывы агентства в Google Картах.',gOffB:'Отзывы в Google',gLoad:'Загружаем отзывы из Google…',
-  revT:'Отзывы клиентов',revS:'Только от клиентов с закрытой сделкой.',revOk:'Сделка подтверждена в Огледко',revN:n=>n+' отзывов',
+  revT:'Отзывы клиентов',revS:'Только от клиентов с закрытой сделкой.',revOk:'Сделка подтверждена в Огледко',revN:n=>n+' '+ruPl(n,'отзыв','отзыва','отзывов'),
   offT:'Офис и контакты',addr:'Адрес',hours:'Часы работы',phone:'Телефон',firm:'Фирма',member:'Членство',langs:'Языки',radaH:'Рада отвечает 24/7',map:'Карта',
   ctaT:'Расскажите, что ищете',ctaS:'В рабочее время отвечаем быстро. Вечером и в выходные отвечает Рада.',chat:'Чат',
   by:'Страница на Огледко Pro',priv:'Конфиденциальность',draft:'Черновик: страница ещё не опубликована, её видите только вы.',nfPage:'Страница не найдена.',
@@ -288,14 +304,14 @@ const T={
   online:'Сейчас на связи',later:'Ответит в рабочее время',areas:'Районы',exp:'в недвижимости',deals2:'закрытых сделок',reply:'Рада отвечает 24/7',about:'Обо мне',autoTr:'Переведено автоматически',myLink:'Моя ссылка',qrS:'QR для визитки, Instagram и подписи в Viber',soldB:'Недавно продано',revB:'Отзывы',write:'Написать',call:'Позвонить',
   svc:{sale:['Продажа','Оценка, фото и описание, показываем объект покупателям из Болгарии и из-за рубежа.'],rent:['Аренда','Долгосрочная аренда: проверка арендатора, договор, передача по описи.'],foreign:['Для иностранцев','Покупка удалённо: видеопоказ, доверенность, переводчик, документы, счета.'],novo:['Новостройки','Квартиры от застройщика по его цене, контроль платежей по актам 14/15/16.'],manage:['Управление арендой','Ищем жильцов, собираем оплату, решаем бытовые вопросы.'],docs:['Проверка документов','Нотариальный акт, обременения, схема, акт 16 — до задатка.'],credit:['Кредит','Помогаем с ипотекой и банками.'],invest:['Инвестиции','Объекты под аренду и перепродажу: доходность и риски.']},
   rvT:'Как вам помогли',rvS:'Оцените работу. Отзыв появится на странице брокера.',rvName:'Ваше имя',rvText:'Пара слов (по желанию)',rvGo:'Отправить отзыв',rvOk:'Спасибо! Отзыв опубликован.',rvDone:'Этот отзыв уже отправлен. Спасибо!',rvBad:'Ссылка недействительна.',rvPick:'Выберите оценку от 1 до 5 и напишите имя.'},
- en:{nav:['Listings','Team','Services','Reviews','Contact'],contact:'Contact us',pick:'Find me a home',askRada:'Ask Rada',years:n=>n===1?'year':'years',yOn:y=>'in business since '+y,objs:'listings now',brokers:n=>n===1?'agent on the team':'agents on the team',deals:'deals',revs:n=>n+' reviews after a deal',ver:(f,e)=>'Verified by Ogledko: '+(f?f+', ':'')+'UIC '+e,
+ en:{nav:['Listings','Team','Services','Reviews','Contact'],contact:'Contact us',pick:'Find me a home',askRada:'Ask Rada',years:n=>n===1?'year':'years',yOn:y=>'in business since '+y,objs:n=>(n===1?'listing':'listings')+' now',brokers:n=>n===1?'agent on the team':'agents on the team',deals:'deals',revs:n=>n+' '+(n===1?'review':'reviews')+' after a deal',ver:(f,e)=>'Verified by Ogledko: '+(f?f+', ':'')+'UIC '+e,
   objT:'Our listings',objS:'Every listing of the agency’s agents in one search.',myObj:'My listings',all:'All',sale:'For sale',rent:'For rent',city:'City',type:'Type',anyType:'Any type',anyCity:'All cities',pmax:'Price up to',any:'Any',showAll:n=>'Show all '+n,none:'No listings for this choice.',noneAll:'No published listings right now.',fresh:'New',dep:'Reserved',per:'/mo',onreq:'Price on request',m2:'m²',floor:'fl.',rooms:n=>n+'-room',
   nf:'Didn’t find the right one?',nfS:'Tell us what you are looking for and an agent will send you a selection within a day.',nfSb:'Tell me what you are looking for and I will send a selection today.',want:'What are you looking for',wantPh:'E.g.: 2-room near the sea up to €120,000',yname:'Name',ycontact:'Phone, WhatsApp or email',getSel:'Get a selection',sent:'Sent! We will contact you soon.',toLead:'The request goes to the head of the agency',toAg:'The request goes to an agent of the agency',
-  team:'Team',teamS:'Open an agent’s card to see their page and listings.',role:{owner:'Head of agency',manager:'Manager',agent:'Agent'},nObj:n=>n+' listings',
+  team:'Team',teamS:'Open an agent’s card to see their page and listings.',role:{owner:'Head of agency',manager:'Manager',agent:'Agent'},nObj:n=>n+' '+(n===1?'listing':'listings'),
   servT:'How we help',aboutT:'About us',how:'How we work',steps:[['Request and selection','Rada or an agent asks what you need and sends homes within a day.'],['Viewings','In person or by video. Book a time right from the listing page.'],['Checks and contract','We check the documents and prepare the preliminary contract and deposit.'],['Notary and keys','We go with you to the notary and help with translation, documents and utilities.']],
   soldT:'Recently sold and rented',soldS:'From closed deals, without addresses.',soldK:'Sold',rentK:'Rented',inDays:n=>'in '+n+' '+(n===1?'day':'days'),
   gT:'Google reviews',gN:n=>n+' '+(n===1?'review':'reviews')+' on Google',gStat:'on Google',gOrd:'Up to 5 reviews, ordered by Google by relevance. Texts come from Google Maps, unchanged.',gAll:n=>'All '+n+' reviews',gWrite:'Write a review',gTr:'Translated by Google',gOrig:'Original',gTrBack:'Translation',gMore:'More',gOn:'on Google Maps',gRep:'Report',gOff:'See the agency’s rating and reviews on Google Maps.',gOffB:'Google reviews',gLoad:'Loading reviews from Google…',
-  revT:'Client reviews',revS:'Only from clients with a closed deal.',revOk:'Deal confirmed in Ogledko',revN:n=>n+' reviews',
+  revT:'Client reviews',revS:'Only from clients with a closed deal.',revOk:'Deal confirmed in Ogledko',revN:n=>n+' '+(n===1?'review':'reviews'),
   offT:'Office and contact',addr:'Address',hours:'Opening hours',phone:'Phone',firm:'Company',member:'Membership',langs:'Languages',radaH:'Rada answers 24/7',map:'Map',
   ctaT:'Tell us what you are looking for',ctaS:'We answer fast in office hours. In the evening and at weekends Rada answers.',chat:'Chat',
   by:'Page on Ogledko Pro',priv:'Privacy',draft:'Draft: the page is not published yet, only you can see it.',nfPage:'Page not found.',
@@ -387,7 +403,7 @@ function renderAgency(){
  document.documentElement.lang=lg;document.title=a.name+(a.city?' · '+a.city:'');
  const yrs=a.since?new Date().getFullYear()-a.since:0;
  const cn=a.phone?`tel:${phoneD(a.phone)}`:a.wa?waL(a.wa):'#lfbox';
- const stats=[yrs>0?[yrs+' '+t('years',yrs),t('yOn',a.since)]:null,[items.length,t('objs')],[team.length,t('brokers',team.length)],a.deals>0?[a.deals+(a.deals>=20?'+':''),t('deals')]:null,rv.n?[String(rv.avg).replace('.',lg==='en'?'.':',')+' ★',t('revs',rv.n)]:null,GR&&GR.google&&GR.google.n?[String(GR.google.rating).replace('.',lg==='en'?'.':',')+' ★',t('gN',GR.google.n)]:null].filter(Boolean);
+ const stats=[yrs>0?[yrs+' '+t('years',yrs),t('yOn',a.since)]:null,[items.length,t('objs',items.length)],[team.length,t('brokers',team.length)],a.deals>0?[a.deals+(a.deals>=20?'+':''),t('deals')]:null,rv.n?[String(rv.avg).replace('.',lg==='en'?'.':',')+' ★',t('revs',rv.n)]:null,GR&&GR.google&&GR.google.n?[String(GR.google.rating).replace('.',lg==='en'?'.':',')+' ★',t('gN',GR.google.n)]:null].filter(Boolean);
  const nav=t('nav'),anc=['obj','team',(a.services||[]).length?'serv':null,rv.n||a.google?'rev':null,'office'];
  const about=trd(a.about,a.about_tr);
  const logo=a.logo?`<span class="alogo" style="background-image:url('${esc(a.logo)}')"></span>`:`<span class="alogo txt">${esc(ini(a.name))}</span>`;
@@ -457,7 +473,7 @@ function renderBroker(){
  TEAM={};document.documentElement.lang=lg;document.title=(b.name||'Огледко')+(ag?' · '+ag.name:b.agency?' · '+b.agency:'');
  const yrs=b.since?new Date().getFullYear()-b.since:0,on=onlineNow(b.wh);
  const about=trd(b.about,b.about_tr);
- const stats=[[items.length,t('objs')],yrs>0?[yrs+' '+t('years',yrs),t('exp')]:null,b.deals>0?[b.deals,t('deals2')]:null,rv.n?[String(rv.avg).replace('.',lg==='en'?'.':',')+' ★',t('revN',rv.n)]:b.ai?['24/7',t('reply')]:null].filter(Boolean);
+ const stats=[[items.length,t('objs',items.length)],yrs>0?[yrs+' '+t('years',yrs),t('exp')]:null,b.deals>0?[b.deals,t('deals2')]:null,rv.n?[String(rv.avg).replace('.',lg==='en'?'.':',')+' ★',t('revN',rv.n)]:b.ai?['24/7',t('reply')]:null].filter(Boolean);
  const agName=ag?ag.name:b.agency;
  const agLogo=ag&&ag.logo?`<span class="alogo" style="background-image:url('${esc(ag.logo)}')"></span>`:`<span class="alogo txt" style="background:var(--brand-fill);color:#fff">${esc(ini(agName))}</span>`;
  const url=location.origin+'/b/'+(b.handle||ID)+'/';
@@ -560,6 +576,14 @@ async function start(){
  rerender();
  if(location.hash){const el=document.getElementById(location.hash.slice(1));if(el)setTimeout(()=>el.scrollIntoView(),50)}
  if(!PV&&!qs.has('preview'))try{api({act:'page_view'})}catch(_){}}
+// Телефоны: заголовок уменьшается, пока самое длинное слово не влезет в ширину; Рада прячется, пока листают.
+function fitHead(){document.querySelectorAll('.hero h1,.bcard h1').forEach(h=>{h.style.fontSize='';h.style.overflowWrap='normal';let fs=parseFloat(getComputedStyle(h).fontSize);const min=20;
+ const over=()=>{const rg=document.createRange();rg.selectNodeContents(h);const R=h.getBoundingClientRect().right;return [...rg.getClientRects()].some(x=>x.right>R-2)||h.scrollWidth>h.clientWidth};
+ while(fs>min&&over()){fs-=1;h.style.fontSize=fs+'px'}h.style.overflowWrap=''})}
+let fitQ=0;const fitSoon=()=>{cancelAnimationFrame(fitQ);fitQ=requestAnimationFrame(fitHead)};
+new MutationObserver(fitSoon).observe(document.getElementById('root'),{childList:true});
+addEventListener('resize',fitSoon);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitSoon);
+let radaT=0,lastY=scrollY;addEventListener('scroll',()=>{const r=document.querySelector('.rada');if(!r||innerWidth>760)return;const y=scrollY;if(Math.abs(y-lastY)>4)r.classList.add('away');lastY=y;clearTimeout(radaT);radaT=setTimeout(()=>r.classList.remove('away'),700)},{passive:true});
 start();
 })();
 </script>
