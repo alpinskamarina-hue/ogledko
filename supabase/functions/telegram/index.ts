@@ -1102,6 +1102,12 @@ async function brokerSend(req: Request) {
     const txt = res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("");
     return json(JSON.parse(txt));
   }
+  if (b.action === "gplace_find") { // Профил → Агенция → Страница: find the agency's Google place from a Maps link
+    if (!await guideAllowed("gf:" + u.user.id, 20)) return json({ error: "busy" }, 429);
+    const m: any = (await db.from("agency_members").select("role,perms").eq("user_id", u.user.id).maybeSingle()).data;
+    if (!m || !(m.role === "owner" || m.role === "manager" || (m.perms ?? []).includes("page"))) return json({ error: "forbidden" }, 403);
+    return json(await gFind(String(b.url ?? "")));
+  }
   if (b.action === "translate_about") { // broker's "about me": same text in Bulgarian, Russian and English
     const text = String(b.text ?? "").trim().slice(0, 1500);
     if (!text) return json({ error: "empty" }, 400);
@@ -1708,7 +1714,52 @@ async function pubBroker(handle: string) {
   const broker = { ...brokerPub(pr, bot ? `https://t.me/${bot}?start=${sec.data!.slug}` : ""), since: pr.since_year ?? null, ai: !!sec.data?.enabled, deals };
   return json({ bpage: true, items, broker, agency: ag, sold, reviews: rev });
 }
-const AG_PUB = "id,name,slug,logo_path,cover_path,since_year,deals_before,slogan,about,about_tr,city,areas,firm,eik,eik_ok,member,services,langs,addr,hours,phone,email,wa,viber,tg,fb,ig,web,show_sold,show_prices,show_reviews,indexable,lead_mode,published";
+// ---------- Google reviews on the agency page ----------
+// Places API (New). Key: secret GOOGLE_PLACES_KEY, else the site's public browser key (restricted to ogledko.app, so we send that Referer).
+// Google's terms: only the place_id may be stored; rating and reviews are fetched when the page opens, never cached.
+// Budget: Place Details with reviews is the "Enterprise + Atmosphere" SKU, 1000 free a month, then about $25 per 1000.
+// G_CAP keeps us inside the free tier; above it the page shows only the link to Google Maps.
+const G_KEY = Deno.env.get("GOOGLE_PLACES_KEY") ?? "AIzaSyBtt3IKjf76uqz1I6jAdjlyX67mevh9Doo";
+const G_CAP = Number(Deno.env.get("GOOGLE_REVIEWS_CAP") ?? "900");
+function gHead(mask: string) { return { "X-Goog-Api-Key": G_KEY, "X-Goog-FieldMask": mask, "Referer": "https://ogledko.app/", "content-type": "application/json" }; }
+// A Google Maps link (maps.app.goo.gl short link, google.com/maps/place/..., ?cid=...) -> name to search and the place's cid to match.
+async function gLinkParse(raw: string) {
+  let u = raw.trim().slice(0, 600);
+  if (!/^https:\/\/([a-z0-9-]+\.)*(google\.[a-z.]+|goo\.gl|maps\.app\.goo\.gl|g\.co)\//i.test(u)) return null;
+  for (let i = 0; i < 4 && /(^https:\/\/(maps\.app\.)?goo\.gl\/|^https:\/\/g\.co\/)/i.test(u); i++) {
+    const r = await fetch(u, { redirect: "manual" }).catch(() => null);
+    const loc = r?.headers.get("location"); if (!loc) break; u = new URL(loc, u).toString();
+  }
+  let name = "", cid = "";
+  const m = u.match(/\/maps\/place\/([^/?#]+)/); if (m) name = decodeURIComponent(m[1].replace(/\+/g, " "));
+  const f = u.match(/!1s0x[0-9a-f]+:0x([0-9a-f]+)/i) ?? u.match(/[?&]ftid=0x[0-9a-f]+:0x([0-9a-f]+)/i); if (f) cid = BigInt("0x" + f[1]).toString();
+  const c = u.match(/[?&]cid=(\d+)/); if (c) cid = c[1];
+  const q = new URL(u).searchParams.get("q"); if (!name && q) name = q;
+  return { url: u, name, cid };
+}
+async function gFind(raw: string) {
+  const L = await gLinkParse(raw);
+  if (!L) return { error: "link" };
+  if (!L.name) return { error: "noname" };
+  if (!await db.rpc("g_api_hit", { p_sku: "find", p_cap: 3000 }).then((r) => r.data !== false)) return { error: "busy" };
+  const r = await fetch("https://places.googleapis.com/v1/places:searchText", { method: "POST", headers: gHead("places.id,places.displayName,places.formattedAddress,places.googleMapsUri,places.rating,places.userRatingCount"), body: JSON.stringify({ textQuery: L.name, pageSize: 5 }) });
+  const j: any = await r.json().catch(() => ({}));
+  if (!r.ok) { console.error("gfind", r.status, JSON.stringify(j).slice(0, 300)); return { error: "google" }; }
+  const list = ((j.places ?? []) as any[]).map((p) => ({ id: p.id, name: p.displayName?.text ?? "", addr: p.formattedAddress ?? "", rating: p.rating ?? null, n: p.userRatingCount ?? 0, cid: (String(p.googleMapsUri ?? "").match(/cid=(\d+)/) ?? [])[1] ?? "" }));
+  const exact = L.cid ? list.find((p) => p.cid === L.cid) : null;
+  const pick = exact ?? (list.length === 1 ? list[0] : null);
+  return { place: pick ? { id: pick.id, name: pick.name, addr: pick.addr, rating: pick.rating, n: pick.n } : null, others: pick ? [] : list.slice(0, 5).map(({ cid: _c, ...x }) => x), url: L.cid ? `https://maps.google.com/?cid=${L.cid}` : raw.trim().slice(0, 600) };
+}
+async function gReviews(place: string, lang: string) {
+  const r = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(place)}?languageCode=${lang}`, { headers: gHead("displayName,rating,userRatingCount,googleMapsUri,googleMapsLinks,reviews") });
+  const j: any = await r.json().catch(() => ({}));
+  if (!r.ok) { console.error("grev", r.status, JSON.stringify(j).slice(0, 300)); return null; }
+  const links = j.googleMapsLinks ?? {};
+  return { name: j.displayName?.text ?? "", rating: j.rating ?? null, n: j.userRatingCount ?? 0, url: j.googleMapsUri ?? "", all: links.reviewsUri ?? j.googleMapsUri ?? "", write: links.writeAReviewUri ?? "",
+    list: ((j.reviews ?? []) as any[]).map((v) => ({ rating: v.rating ?? 0, when: v.relativePublishTimeDescription ?? "", at: v.publishTime ?? "", text: v.text?.text ?? "", tl: v.text?.languageCode ?? "", orig: v.originalText?.text ?? "", ol: v.originalText?.languageCode ?? "",
+      author: v.authorAttribution?.displayName ?? "", aurl: v.authorAttribution?.uri ?? "", photo: v.authorAttribution?.photoUri ?? "", url: v.googleMapsUri ?? "", flag: v.flagContentUri ?? "", visit: v.visitDate ?? null })) };
+}
+const AG_PUB = "id,name,slug,logo_path,cover_path,since_year,deals_before,slogan,about,about_tr,city,areas,firm,eik,eik_ok,member,services,langs,addr,hours,phone,email,wa,viber,tg,fb,ig,web,show_sold,show_prices,show_reviews,indexable,lead_mode,published,g_place,g_url,show_greviews";
 async function pubAgency(slug: string, pv: string) {
   const sl = slug.toLowerCase();
   if (!/^[a-z0-9-]{3,40}$/.test(sl)) return json({ error: "not_found" }, 404);
@@ -1734,7 +1785,7 @@ async function pubAgency(slug: string, pv: string) {
   const ag = { id: a.published ? undefined : a.id, name: a.name, slug: a.slug, logo: brokerFile(a.logo_path), cover: brokerFile(a.cover_path), since: a.since_year, slogan: a.slogan ?? "", slogan_tr: str, about: a.about ?? "", about_tr: tr,
     city: a.city ?? "", areas: a.areas ?? "", firm: a.firm ?? "", eik: a.eik ?? "", eik_ok: !!a.eik_ok, member: a.member ?? "", services: a.services ?? [], langs: a.langs?.length ? a.langs : [...new Set(team.flatMap((x) => x.langs ?? []))],
     addr: a.addr ?? "", hours: a.hours ?? "", phone: a.phone ?? "", email: a.email ?? "", wa: a.wa ?? "", viber: a.viber ?? "", tg: a.tg ?? "", fb: a.fb ?? "", ig: a.ig ?? "", web: a.web ?? "",
-    deals: (a.deals_before ?? 0) + deals, ai, index: !!(a.indexable && a.published), draft: !a.published, lead_mode: a.lead_mode };
+    deals: (a.deals_before ?? 0) + deals, ai, index: !!(a.indexable && a.published), draft: !a.published, lead_mode: a.lead_mode, google: a.g_place && a.show_greviews ? { url: a.g_url ?? "" } : null };
   return json({ apage: true, agency: ag, team, items, sold, reviews: rev });
 }
 // Who gets a request or a chat from the agency page: the listing's broker, else by the agency's rule
@@ -1792,6 +1843,17 @@ async function pageAct(b: any, req: Request) {
     await db.from("reviews").update({ rating, text: text || null, name, lang, status: "pub", answered_at: new Date().toISOString() }).eq("id", r.id).eq("status", "asked");
     await notify(r.broker_id, `⭐ Нов отзив: ${rating}/5 от ${name}${text ? ": „" + text.slice(0, 200) + "“" : ""}. Вижда се на вашата страница; може да го скриете от Профил → Аз и визитка.`, "views");
     return json({ ok: true });
+  }
+  if (b.act === "page_greviews") { // Google rating + 5 reviews for the agency page (also the owner's draft preview with pv)
+    const sl = String(b.a ?? "").toLowerCase();
+    if (!/^[a-z0-9-]{3,40}$/.test(sl)) return json({ error: "not_found" }, 404);
+    const a: any = (await db.from("agencies").select("id,published,g_place,g_url,show_greviews").eq("slug", sl).maybeSingle()).data;
+    if (!a || (!a.published && String(b.pv ?? "") !== a.id) || !a.g_place || !a.show_greviews) return json({ error: "not_found" }, 404);
+    const off = { off: true, url: a.g_url ?? "" };
+    if (/bot|crawl|spider|slurp|preview|headless|lighthouse/i.test(req.headers.get("user-agent") ?? "")) return json(off);
+    if (!await guideAllowed("gr:" + ip, 30) || !await db.rpc("g_api_hit", { p_sku: "details_reviews", p_cap: G_CAP }).then((r) => r.data !== false)) return json(off);
+    const g = await gReviews(a.g_place, lang ?? "bg");
+    return json(g ? { google: g } : off);
   }
   const tg = await pageTarget(b);
   if (!tg) return json({ error: "not_found" }, 404);
