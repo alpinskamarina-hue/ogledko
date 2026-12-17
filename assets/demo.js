@@ -184,6 +184,7 @@
     if (b.action === 'describe') return J({ bg: 'Светъл апартамент в търсен квартал, близо до морето и градския транспорт. Разпределението е удобно, а терасата гледа на юг.', ru: 'Светлая квартира в востребованном районе, рядом с морем и транспортом. Удобная планировка, терраса на юг.', en: 'A bright apartment in a sought-after area, close to the sea and public transport. Practical layout and a south-facing terrace.' });
     if (b.action === 'translate_about') return J({ src: L, bg: b.text, ru: b.text, en: b.text });
     if (b.action === 'test_secretary') return J({ reply: L === 'ru' ? 'В демо секретарь не подключён. Зарегистрируйтесь: 7 дней бесплатно, и проверьте его на своих объектах.' : L === 'en' ? 'The secretary is not connected in the demo. Start your 7 free days to test it on your own listings.' : 'В демото секретарят не е свързан. Започнете 7 безплатни дни и го пробвайте с вашите имоти.' });
+    if (b.action === 'gplace_find') { await new Promise(r => setTimeout(r, 700)); return J({ place: { id: 'demo-place-0000001', name: (DEMO_AG && DEMO_AG.page.name) || 'Морски дом Имоти', addr: 'бул. Сливница 12, 9000 Варна', rating: 4.8, n: 36 }, others: [], url: 'https://maps.google.com/' }); }
     if (b.action === 'push_prop') return J({ sent: [] });
     // ИИ-фотограф в демо: снимката не се променя наистина, само се отбелязва като подобрена
     if (b.action === 'photo_quota') return J({ plan: 'trial', per: null, month: 50, open: false, left: 46 });

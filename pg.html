@@ -128,6 +128,16 @@ section.s{padding:52px 0 6px}
 .rv .by b{display:block;font-size:14px}
 .rv .ok{display:inline-flex;gap:5px;align-items:center;font:700 11.5px var(--font-text);color:var(--ok);margin-top:12px}
 .score{display:flex;align-items:center;gap:14px}.score b{font:700 34px var(--font-display)}
+.gsub{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:30px 0 14px}.gsub:first-child{margin-top:0}
+.gsub h3{font:700 19px var(--font-display);margin:0}.gsub .r{display:flex;gap:8px;flex-wrap:wrap}
+.gattr{font:500 12.5px var(--font-text);color:var(--mute)}.gattr .gbrand{font-weight:600;color:var(--ink,inherit)}
+.grv .gh{display:flex;gap:10px;align-items:center}.grv .gh img,.grv .gh .av{width:38px;height:38px;border-radius:50%;flex:0 0 38px;object-fit:cover}
+.grv .gh a{color:inherit;text-decoration:none;font-weight:700;font-size:14px}.grv .gh a:hover{text-decoration:underline}
+.grv .gh span{display:block;font-size:12.5px;color:var(--mute)}
+.grv p{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}.grv p.open{display:block}
+.grv .gm{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-top:4px}.grv .gm a,.grv .gm button{color:var(--mute);background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline}
+.gnote{font-size:12.5px;color:var(--mute);margin:12px 0 0}
+.goff{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
 .office{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .ofc{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px}
 .ofc dl{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;margin:14px 0 0;font-size:14.5px}
@@ -252,6 +262,7 @@ const T={
   team:'Екип',teamS:'Натиснете картата на брокер, за да видите неговата страница и имоти.',role:{owner:'Ръководител',manager:'Мениджър',agent:'Брокер'},nObj:n=>n+' обяви',
   servT:'С какво помагаме',aboutT:'За нас',how:'Как работим',steps:[['Заявка и подборка','Рада или брокер уточняват какво търсите и до един ден ви пращат имоти.'],['Огледи','На живо или по видео. Записвате се за удобен час направо от страницата на имота.'],['Проверка и договор','Проверяваме документите, подготвяме предварителния договор и капарото.'],['Нотариус и ключове','Придружаваме ви при нотариуса, помагаме с превод, документи и сметки.']],
   soldT:'Наскоро продадени и отдадени',soldS:'От приключени сделки, без адреси.',soldK:'Продаден',rentK:'Отдаден',inDays:n=>'за '+n+' '+(n===1?'ден':'дни'),
+  gT:'Отзиви в Google',gN:n=>n+' '+(n===1?'отзив':'отзива')+' в Google',gStat:'в Google',gOrd:'До 5 отзива, подредени от Google по полезност. Текстовете са от Google Карти, без промени.',gAll:n=>'Всички '+n+' отзива',gWrite:'Напишете отзив',gTr:'Преведено от Google',gOrig:'Оригинал',gTrBack:'Превод',gMore:'Още',gOn:'в Google Карти',gRep:'Сигнализиране',gOff:'Вижте рейтинга и отзивите на агенцията в Google Карти.',gOffB:'Отзиви в Google',gLoad:'Зареждаме отзивите от Google…',
   revT:'Отзиви на клиенти',revS:'Само от клиенти с приключила сделка.',revOk:'Сделката е потвърдена в Огледко',revN:n=>n+' '+(n===1?'отзив':'отзива'),
   offT:'Офис и контакти',addr:'Адрес',hours:'Работно време',phone:'Телефон',firm:'Фирма',member:'Членство',langs:'Езици',radaH:'Рада отговаря денонощно',map:'Карта',
   ctaT:'Разкажете какво търсите',ctaS:'Отговаряме бързо в работно време. Вечер и в почивните дни отговаря Рада.',chat:'Чат',
@@ -267,6 +278,7 @@ const T={
   team:'Команда',teamS:'Нажмите на карточку брокера, чтобы открыть его страницу и объекты.',role:{owner:'Руководитель',manager:'Менеджер',agent:'Брокер'},nObj:n=>n+' объектов',
   servT:'Чем поможем',aboutT:'О нас',how:'Как мы работаем',steps:[['Заявка и подборка','Рада или брокер уточняют, что вы ищете, и в течение дня присылают объекты.'],['Показы','Вживую или по видео. Запись на удобное время прямо со страницы объекта.'],['Проверка и договор','Проверяем документы, готовим предварительный договор и задаток.'],['Нотариус и ключи','Сопровождаем у нотариуса, помогаем с переводом, документами и счетами.']],
   soldT:'Недавно продано и сдано',soldS:'Из закрытых сделок, без адресов.',soldK:'Продано',rentK:'Сдано',inDays:n=>'за '+n+' дн.',
+  gT:'Отзывы в Google',gN:n=>n+' '+(n%10===1&&n%100!==11?'отзыв':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'отзыва':'отзывов')+' в Google',gStat:'в Google',gOrd:'До 5 отзывов в порядке полезности по оценке Google. Тексты из Google Карт, без изменений.',gAll:n=>'Все '+n+' '+(n%10===1&&n%100!==11?'отзыв':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'отзыва':'отзывов'),gWrite:'Оставить отзыв',gTr:'Переведено Google',gOrig:'Оригинал',gTrBack:'Перевод',gMore:'Ещё',gOn:'в Google Картах',gRep:'Пожаловаться',gOff:'Посмотрите рейтинг и отзывы агентства в Google Картах.',gOffB:'Отзывы в Google',gLoad:'Загружаем отзывы из Google…',
   revT:'Отзывы клиентов',revS:'Только от клиентов с закрытой сделкой.',revOk:'Сделка подтверждена в Огледко',revN:n=>n+' отзывов',
   offT:'Офис и контакты',addr:'Адрес',hours:'Часы работы',phone:'Телефон',firm:'Фирма',member:'Членство',langs:'Языки',radaH:'Рада отвечает 24/7',map:'Карта',
   ctaT:'Расскажите, что ищете',ctaS:'В рабочее время отвечаем быстро. Вечером и в выходные отвечает Рада.',chat:'Чат',
@@ -282,6 +294,7 @@ const T={
   team:'Team',teamS:'Open an agent’s card to see their page and listings.',role:{owner:'Head of agency',manager:'Manager',agent:'Agent'},nObj:n=>n+' listings',
   servT:'How we help',aboutT:'About us',how:'How we work',steps:[['Request and selection','Rada or an agent asks what you need and sends homes within a day.'],['Viewings','In person or by video. Book a time right from the listing page.'],['Checks and contract','We check the documents and prepare the preliminary contract and deposit.'],['Notary and keys','We go with you to the notary and help with translation, documents and utilities.']],
   soldT:'Recently sold and rented',soldS:'From closed deals, without addresses.',soldK:'Sold',rentK:'Rented',inDays:n=>'in '+n+' '+(n===1?'day':'days'),
+  gT:'Google reviews',gN:n=>n+' '+(n===1?'review':'reviews')+' on Google',gStat:'on Google',gOrd:'Up to 5 reviews, ordered by Google by relevance. Texts come from Google Maps, unchanged.',gAll:n=>'All '+n+' reviews',gWrite:'Write a review',gTr:'Translated by Google',gOrig:'Original',gTrBack:'Translation',gMore:'More',gOn:'on Google Maps',gRep:'Report',gOff:'See the agency’s rating and reviews on Google Maps.',gOffB:'Google reviews',gLoad:'Loading reviews from Google…',
   revT:'Client reviews',revS:'Only from clients with a closed deal.',revOk:'Deal confirmed in Ogledko',revN:n=>n+' reviews',
   offT:'Office and contact',addr:'Address',hours:'Opening hours',phone:'Phone',firm:'Company',member:'Membership',langs:'Languages',radaH:'Rada answers 24/7',map:'Map',
   ctaT:'Tell us what you are looking for',ctaS:'We answer fast in office hours. In the evening and at weekends Rada answers.',chat:'Chat',
@@ -366,6 +379,7 @@ let uid = 0;
 function radaFab(name,hi){return `<button class="rada" data-chat aria-label="${esc(t('chatT'))}"><span class="bub"><b>${esc(name)}</b>${esc(hi)}</span><span class="fa">${radaSvg('f')}</span></button>`}
 function foot(){return `<p class="foot"><a href="/pro/${lg==='bg'?'':lg+'/'}" target="_blank" rel="noopener">${esc(t('by'))}</a> · <a href="/poveritelnost/${lg==='bg'?'?lang=bg':lg+'/'}" target="_blank" rel="noopener">${esc(t('priv'))}</a></p>`}
 let TEAM={};
+let GR=null; // Google reviews for the agency page: null = not asked yet, {loading}, {google}, {off,url}
 // ---------- Agency ----------
 function renderAgency(){
  const a=D.agency,items=D.items||[],team=D.team||[],rv=D.reviews||{n:0,list:[]},sold=D.sold||[];
@@ -373,8 +387,8 @@ function renderAgency(){
  document.documentElement.lang=lg;document.title=a.name+(a.city?' · '+a.city:'');
  const yrs=a.since?new Date().getFullYear()-a.since:0;
  const cn=a.phone?`tel:${phoneD(a.phone)}`:a.wa?waL(a.wa):'#lfbox';
- const stats=[yrs>0?[yrs+' '+t('years',yrs),t('yOn',a.since)]:null,[items.length,t('objs')],[team.length,t('brokers',team.length)],a.deals>0?[a.deals+(a.deals>=20?'+':''),t('deals')]:null,rv.n?[String(rv.avg).replace('.',lg==='en'?'.':',')+' ★',t('revs',rv.n)]:null].filter(Boolean);
- const nav=t('nav'),anc=['obj','team',(a.services||[]).length?'serv':null,rv.n?'rev':null,'office'];
+ const stats=[yrs>0?[yrs+' '+t('years',yrs),t('yOn',a.since)]:null,[items.length,t('objs')],[team.length,t('brokers',team.length)],a.deals>0?[a.deals+(a.deals>=20?'+':''),t('deals')]:null,rv.n?[String(rv.avg).replace('.',lg==='en'?'.':',')+' ★',t('revs',rv.n)]:null,GR&&GR.google&&GR.google.n?[String(GR.google.rating).replace('.',lg==='en'?'.':',')+' ★',t('gN',GR.google.n)]:null].filter(Boolean);
+ const nav=t('nav'),anc=['obj','team',(a.services||[]).length?'serv':null,rv.n||a.google?'rev':null,'office'];
  const about=trd(a.about,a.about_tr);
  const logo=a.logo?`<span class="alogo" style="background-image:url('${esc(a.logo)}')"></span>`:`<span class="alogo txt">${esc(ini(a.name))}</span>`;
  document.getElementById('root').innerHTML=`${a.draft?`<div class="draft">${esc(t('draft'))}</div>`:''}
@@ -398,7 +412,7 @@ function renderAgency(){
  ${(a.services||[]).length?`<section class="s" id="serv"><div class="w"><div class="sh"><div><h2>${esc(t('servT'))}</h2></div></div><div class="serv">${a.services.filter(k=>t('svc')[k]).map(k=>`<div class="sv"><div class="ic">${IC(SVI[k]||'check',24)}</div><h3>${esc(t('svc')[k][0])}</h3><p>${esc(t('svc')[k][1])}</p></div>`).join('')}</div></div></section>`:''}
  <section class="s"><div class="w"><div class="sh"><div><h2>${esc(t('how'))}</h2></div></div><div class="steps">${t('steps').map(([h,p])=>`<div><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('')}</div></div></section>
  ${sold.length?`<section class="s"><div class="w"><div class="sh"><div><h2>${esc(t('soldT'))}</h2><p>${esc(t('soldS'))}</p></div></div><div class="sold">${soldHtml(sold)}</div></div></section>`:''}
- ${rv.n?`<section class="s" id="rev"><div class="w"><div class="sh"><div><h2>${esc(t('revT'))}</h2><p>${esc(t('revS'))}</p></div><div class="r score"><b>${esc(String(rv.avg).replace('.',lg==='en'?'.':','))}</b><div><div class="st">${stars(rv.avg)}</div><span class="mute" style="font-size:13px">${esc(t('revN',rv.n))}</span></div></div></div><div class="revs">${revHtml(rv.list)}</div></div></section>`:''}
+ ${rv.n||a.google?`<section class="s" id="rev"><div class="w">${rv.n?`<div class="sh"><div><h2>${esc(t('revT'))}</h2><p>${esc(t('revS'))}</p></div><div class="r score"><b>${esc(String(rv.avg).replace('.',lg==='en'?'.':','))}</b><div><div class="st">${stars(rv.avg)}</div><span class="mute" style="font-size:13px">${esc(t('revN',rv.n))}</span></div></div></div><div class="revs">${revHtml(rv.list)}</div>`:`<div class="sh"><div><h2>${esc(t('gT'))}</h2></div></div>`}${a.google?`<div id="grev">${gRevHtml()}</div>`:''}</div></section>`:''}
  <section class="s" id="office"><div class="w"><div class="sh"><div><h2>${esc(t('offT'))}</h2></div></div>
   <div class="office">${a.addr?`<iframe class="map" title="${esc(t('map'))}" loading="lazy" style="border:0;width:100%;min-height:300px" src="https://maps.google.com/maps?q=${encodeURIComponent(a.addr+(a.city&&!a.addr.includes(a.city)?', '+a.city:''))}&z=15&output=embed"></iframe>`:''}
    <div class="ofc"><h3 style="font-size:18px">${esc(a.name)}</h3><dl>
@@ -413,7 +427,27 @@ function renderAgency(){
   <div class="cta2"><div><h2>${esc(t('ctaT'))}</h2><p>${esc(t('ctaS'))}</p></div><div class="r"><a class="btn pri" href="#lfbox">${esc(t('getSel'))}</a>${a.ai?`<button class="btn gh" data-chat>${IC('chat',18)} ${esc(t('chat'))}</button>`:''}</div></div>
   ${foot()}</div></section>
  ${a.ai?radaFab(t('radaA',a.name),t('radaHi',items.length)):''}`;
- drawMap(items)}
+ drawMap(items);gRevLoad()}
+
+// ---------- Google reviews (agency page) ----------
+// Fetched from Google every time the page opens (Google does not allow storing them); attribution "Google Maps" stays next to them.
+function gRevCard(r,i){const tr=r.orig&&r.ol&&r.tl&&r.ol!==r.tl;
+ return `<div class="rv grv"><div class="gh">${r.photo?`<img src="${esc(r.photo)}" alt="" referrerpolicy="no-referrer" loading="lazy">`:avatar({name:r.author},38)}<div>${r.aurl?`<a href="${esc(r.aurl)}" target="_blank" rel="noopener nofollow">${esc(r.author)}</a>`:`<b>${esc(r.author)}</b>`}<span>${esc(r.when)}</span></div></div>
+  <div class="st" aria-label="${r.rating}/5" style="margin-top:10px">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+  ${r.text?`<p data-gtx="${i}">${esc(r.text)}</p>`:'<p></p>'}
+  <div class="gm">${r.text&&r.text.length>260?`<button data-gmore="${i}">${esc(t('gMore'))}</button>`:''}${tr?`<span>${esc(t('gTr'))}</span><button data-gorig="${i}">${esc(t('gOrig'))}</button>`:''}${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener nofollow">${esc(t('gOn'))}</a>`:''}${r.flag?`<a href="${esc(r.flag)}" target="_blank" rel="noopener nofollow">${esc(t('gRep'))}</a>`:''}</div></div>`}
+function gRevHtml(){const a=D.agency;if(!a||!a.google)return '';
+ if(!GR||GR.loading)return `<div class="gsub"><h3>${esc(t('gT'))}</h3></div><p class="mute">${esc(t('gLoad'))}</p>`;
+ const g=GR.google;
+ if(!g||!g.n){const u=(GR.url||a.google.url||'');return u?`<div class="goff"><span>${esc(t('gOff'))}</span><a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">${esc(t('gOffB'))}</a></div><p class="gnote">Google Maps</p>`:''}
+ const avg=String(g.rating).replace('.',lg==='en'?'.':',');
+ return `<div class="gsub"><div class="score"><b>${esc(avg)}</b><div><div class="st">${stars(g.rating)}</div><span class="gattr">${esc(t('gN',g.n))} · <span class="gbrand">Google Maps</span></span></div></div>
+  <div class="r">${g.all?`<a class="btn sm" href="${esc(g.all)}" target="_blank" rel="noopener">${esc(t('gAll',g.n))}</a>`:''}${g.write?`<a class="btn sm" href="${esc(g.write)}" target="_blank" rel="noopener">${esc(t('gWrite'))}</a>`:''}</div></div>
+  <div class="revs">${g.list.map(gRevCard).join('')}</div><p class="gnote">${esc(t('gOrd'))}</p>`}
+async function gRevLoad(){const a=D.agency;if(!a||!a.google||GR)return;GR={loading:true};
+ try{const r=await api({act:'page_greviews',pv:PV||undefined});const j=r.ok?await r.json():{off:true};GR=j.google?{google:j.google}:{off:true,url:j.url||''}}catch(_){GR={off:true}}
+ if(K==='a')renderAgency()}
+
 const SVI={sale:'deal',rent:'key',foreign:'globe',novo:'home',manage:'cal',docs:'doc',credit:'coin',invest:'stat'};
 // ---------- Broker ----------
 function sofiaNow(){const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Sofia',weekday:'short',hour:'numeric',hour12:false}).formatToParts(new Date());const wd=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.find(x=>x.type==='weekday').value);return [wd,+p.find(x=>x.type==='hour').value%24]}
@@ -495,11 +529,13 @@ function chErr(m){const l=document.getElementById('cm');if(l){l.insertAdjacentHT
 // ---------- events ----------
 function rerender(){K==='a'?renderAgency():K==='b'?renderBroker():renderReview()}
 function regrid(){const g=document.getElementById('og_grid');if(!g)return;const items=D.items||[];g.innerHTML=gridHtml(items,K==='a',K==='a'?9:8);const f=g.previousElementSibling;if(f&&f.classList.contains('flt'))f.outerHTML=filterBar(items)}
-document.addEventListener('change',e=>{const l=e.target.closest('[data-lang]');if(l){lg=l.value;try{localStorage.setItem('og-pl',lg);const q=new URLSearchParams(location.search);q.set('l',lg);history.replaceState(null,'','?'+q+location.hash)}catch(_){}rerender();return}
+document.addEventListener('change',e=>{const l=e.target.closest('[data-lang]');if(l){lg=l.value;if(GR&&!GR.loading)GR=null;try{localStorage.setItem('og-pl',lg);const q=new URLSearchParams(location.search);q.set('l',lg);history.replaceState(null,'','?'+q+location.hash)}catch(_){}rerender();return}
  const f=e.target.closest('[data-f]');if(f){F[f.dataset.f]=f.value;F.all=false;regrid()}});
 document.addEventListener('click',e=>{let b;
  if(b=e.target.closest('[data-deal]')){F.deal=b.dataset.deal;F.all=false;if(F.deal==='rent')F.pmax='';regrid();return}
  if(e.target.closest('[data-all]')){F.all=true;regrid();return}
+ if(b=e.target.closest('[data-gmore]')){const p=document.querySelector(`[data-gtx="${b.dataset.gmore}"]`);if(p){p.classList.toggle('open');b.textContent=p.classList.contains('open')?'–':t('gMore')}return}
+ if(b=e.target.closest('[data-gorig]')){const i=+b.dataset.gorig,r=GR&&GR.google&&GR.google.list[i],p=document.querySelector(`[data-gtx="${i}"]`);if(r&&p){const o=b.dataset.on!=='1';p.textContent=o?r.orig:r.text;b.dataset.on=o?'1':'';b.textContent=o?t('gTrBack'):t('gOrig')}return}
  if(e.target.closest('[data-chat]')){chatOpen();return}
  if(b=e.target.closest('[data-q]')){chSend(b.dataset.q);return}
  if(e.target.closest('[data-close]')||e.target.id==='sheet'){closeSheet();return}
