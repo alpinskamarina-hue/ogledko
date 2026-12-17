@@ -809,6 +809,10 @@
   ],
   "rewrites": [
     {
+      "source": "/og/:k(a|b)/:id",
+      "destination": "/api/og?k=:k&id=:id"
+    },
+    {
       "source": "/ical/:t.ics",
       "destination": "https://grjsklkpunjvkdkelkpl.supabase.co/functions/v1/telegram?ical=:t"
     },
@@ -928,6 +932,11 @@
   "functions": {
     "api/p.js": {
       "includeFiles": "{live.html,pg.html}"
+    },
+    "api/og.js": {
+      "includeFiles": "api/_og/**",
+      "memory": 1024,
+      "maxDuration": 15
     }
   }
 }

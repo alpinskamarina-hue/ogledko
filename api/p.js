@@ -5,6 +5,20 @@ const fs = require('fs');
 const path = require('path');
 const SLUG = require('../assets/slug.js');
 const NO = require('../assets/listing-no.js');
+const crypto = require('crypto');
+// Texts of the link-preview card (api/og.js) and helpers for its tags. The card's own module (resvg) is not loaded here.
+const OGC = {
+  L: {
+    bg: { objs: n => n + ' ' + (n === 1 ? 'обява' : 'обяви'), brokers: n => n + ' ' + (n === 1 ? 'брокер' : 'брокери'), since: y => 'от ' + y + ' г.', agency: 'агенция за недвижими имоти', broker: 'Брокер на недвижими имоти' },
+    ru: { objs: n => n + ' ' + ru(n, 'объект', 'объекта', 'объектов'), brokers: n => n + ' ' + ru(n, 'брокер', 'брокера', 'брокеров'), since: y => 'с ' + y + ' года', agency: 'агентство недвижимости', broker: 'Брокер по недвижимости' },
+    en: { objs: n => n + (n === 1 ? ' listing' : ' listings'), brokers: n => n + (n === 1 ? ' agent' : ' agents'), since: y => 'since ' + y, agency: 'real estate agency', broker: 'Real estate agent' },
+  },
+  LOC: { bg: 'bg_BG', ru: 'ru_RU', en: 'en_GB' },
+  city: (c, lg) => lg === 'en' && c ? SLUG.lat(c).split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ') : c || '',
+  ver: parts => crypto.createHash('sha1').update(JSON.stringify(parts)).digest('hex').slice(0, 8),
+  imgTags: (u, alt) => `<meta property="og:image" content="${esc(u)}"><meta property="og:image:secure_url" content="${esc(u)}"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${esc(u)}">`,
+};
+function ru(n, a, b, c) { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; }
 const FN = 'https://grjsklkpunjvkdkelkpl.supabase.co/functions/v1/telegram';
 let TPL = null;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -96,24 +110,31 @@ async function page(req, res, q) {
   let d = null;
   if (id && kind !== 'r') { try { const r = await fetch(FN + '?' + kind + '=' + id + pv, { signal: AbortSignal.timeout(6000) }); if (r.ok) d = await r.json(); } catch (_) { /* client fetch */ } }
   let head = '<meta name="robots" content="noindex">';
+  const lg = ['ru', 'en'].includes(String(q.l || '').toLowerCase()) ? String(q.l).toLowerCase() : 'bg';
   if (d && kind === 'a' && d.apage) {
     const a = d.agency || {};
-    const title = a.name + (a.city ? ' · ' + a.city : '');
-    const sub = a.slogan || [(d.items || []).length + ' обяви', (d.team || []).length + ' брокери', (a.langs || []).join(' ')].join(' · ');
+    const C = OGC.L[lg], team = d.team || [];
+    const slogan = (a.slogan_tr && a.slogan_tr[lg]) || a.slogan || '';
+    const cityL = OGC.city(a.city, lg);
+    const title = a.name + ' · ' + C.agency + (cityL ? ', ' + cityL : '');
+    const sub = [slogan, C.objs((d.items || []).length) + (team.length > 1 ? ', ' + C.brokers(team.length) : ''), a.since ? C.since(a.since) : '', (a.langs || []).join(' ')].filter(Boolean).join(' · ');
     const img = a.cover || a.logo || (d.items || []).map(i => i.photo).find(Boolean);
     const url = 'https://ogledko.app/a/' + id + '/';
+    const card = a.draft ? '' : `https://ogledko.app/og/a/${id}.jpg?l=${lg}&v=${OGC.ver([a.name, a.logo, a.cover, slogan, a.city, a.since, (d.items || []).length, team.length, !!a.google, d.reviews && d.reviews.n])}`;
     head = (a.index ? '<meta name="robots" content="index,follow">' : '<meta name="robots" content="noindex">')
-      + `<title>${esc(title)}</title><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Огледко"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(sub)}"><meta property="og:url" content="${url}">`
-      + (img ? `<meta property="og:image" content="${esc(img)}"><meta name="twitter:card" content="summary_large_image">` : '') + `<meta name="description" content="${esc(sub)}">`
+      + `<title>${esc(title)}</title><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Огледко"><meta property="og:locale" content="${OGC.LOC[lg]}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(sub)}"><meta property="og:url" content="${url}${lg !== 'bg' ? '?l=' + lg : ''}">`
+      + (card ? OGC.imgTags(card, title) : img ? `<meta property="og:image" content="${esc(img)}"><meta name="twitter:card" content="summary_large_image">` : '') + `<meta name="description" content="${esc(sub)}">`
       + `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'RealEstateAgent', name: a.name, url, logo: a.logo || undefined, image: img || undefined, telephone: a.phone || undefined, address: a.addr ? { '@type': 'PostalAddress', streetAddress: a.addr, addressLocality: a.city || undefined, addressCountry: 'BG' } : undefined, aggregateRating: d.reviews && d.reviews.n ? { '@type': 'AggregateRating', ratingValue: d.reviews.avg, reviewCount: d.reviews.n } : undefined }).replace(/</g, '\\u003c')}</script>`
       + `<script>window.OG_P=${JSON.stringify(d).replace(/</g, '\\u003c')}</script>`;
   } else if (d && kind === 'b' && d.bpage) {
     const b = d.broker || {};
-    const title = [b.name, (d.agency && d.agency.name) || b.agency].filter(Boolean).join(' · ') || 'Огледко';
-    const sub = ['Брокер' + (b.city ? ', ' + b.city : ''), (d.items || []).length + ' обяви', (b.langs || []).join(' ')].filter(Boolean).join(' · ');
-    const img = b.photo || (d.items || []).map(i => i.photo).find(Boolean);
-    head += `<title>${esc(title)}</title><meta property="og:type" content="profile"><meta property="og:site_name" content="Огледко"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(sub)}"><meta property="og:url" content="https://${esc(host)}/b/${id}/">`
-      + (img ? `<meta property="og:image" content="${esc(img)}">` : '') + `<meta name="description" content="${esc(sub)}">`
+    const C = OGC.L[lg], items = d.items || [];
+    const agName = (d.agency && d.agency.name) || b.agency || '';
+    const title = [b.name, agName].filter(Boolean).join(' · ') || 'Огледко';
+    const sub = [C.broker + (b.city ? ', ' + OGC.city(b.city, lg) : ''), C.objs(items.length), (b.langs || []).join(' ')].filter(Boolean).join(' · ');
+    const card = `https://ogledko.app/og/b/${id}.jpg?l=${lg}&v=${OGC.ver([b.name, b.photo, agName, b.city, b.since, (b.langs || []).join(), items.length, items.slice(0, 3).map(i => i.photo).join(), d.reviews && d.reviews.n, d.reviews && d.reviews.avg])}`;
+    head += `<title>${esc(title)}</title><meta property="og:type" content="profile"><meta property="og:site_name" content="Огледко"><meta property="og:locale" content="${OGC.LOC[lg]}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(sub)}"><meta property="og:url" content="https://${esc(host)}/b/${id}/${lg !== 'bg' ? '?l=' + lg : ''}">`
+      + OGC.imgTags(card, title) + `<meta name="description" content="${esc(sub)}">`
       + `<script>window.OG_P=${JSON.stringify(d).replace(/</g, '\\u003c')}</script>`;
   }
   head += `<script>window.OG_K=${JSON.stringify(kind)};window.OG_ID=${JSON.stringify(id)}</script>`;

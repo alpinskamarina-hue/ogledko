@@ -1,0 +1,10 @@
+{
+  "name": "ogledko",
+  "private": true,
+  "description": "ogledko.app — static site; npm packages are only for the serverless functions in api/ (api/og.js draws link-preview cards).",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "jpeg-js": "0.4.4"
+  }
+}
