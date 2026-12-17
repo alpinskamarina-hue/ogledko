@@ -13,10 +13,10 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pro">
-<script src="/assets/demo.js?v=10"></script>
+<script src="/assets/demo.js?v=11"></script>
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=1" defer></script>
-<script src="/assets/i18n.js?v=78"></script>
+<script src="/assets/i18n.js?v=79"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
 <script src="/assets/og-founder.js?v=1"></script>
@@ -167,6 +167,7 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 .chip.w{background:var(--warn-soft);color:var(--warn)}
 .chip.x{background:var(--danger-soft);color:var(--danger)}
 .ogno{display:inline-block;font:700 11px/1.5 var(--font-text);letter-spacing:.04em;padding:0 6px;border-radius:6px;background:var(--mist);color:var(--gd);margin-right:4px}
+.ogin{display:inline-block;font:600 11px/1.5 var(--font-text);padding:0 6px;border-radius:6px;border:1px dashed var(--line);color:var(--ink);margin-right:4px}.nobox .inb{font:700 15px var(--font-text);color:var(--ink)}.nobox .ins{font-size:12px}
 .nobox{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 4px;padding:8px 12px;border:1px dashed var(--line);border-radius:12px}
 .nobox b{font:700 17px var(--font-text);letter-spacing:.05em;color:var(--ink)}.nobox button{padding:6px 10px;font-size:13px}.nobox .s:last-child{flex-basis:100%}
 #sig{width:100%;height:170px;background:#fff;border:1.5px dashed var(--line-strong);border-radius:14px;touch-action:none;display:block;cursor:crosshair}
@@ -655,16 +656,16 @@ function tplDesc(p,lg){const fl=p.floor?p.floor:'',ex=(p.extra||'').trim(),city=
  if(lg==='ru')return `${RU[p.type]||p.type}${p.area?' '+p.area+' м²':''} в районе ${d}, ${city}. ${fl?'Этаж '+fl+'. ':''}${ex?'Особенности: '+ex+'. ':''}${p.deal==='Наем'?'Сдаётся на длительный срок.':'Документы готовы к сделке.'} Звоните или пишите, покажу в удобное для вас время.`;
  return `${EN[p.type]||p.type}${p.area?' of '+p.area+' m²':''} in ${d}, ${city}. ${fl?'Floor '+fl+'. ':''}${ex?'Features: '+ex+'. ':''}${p.deal==='Наем'?'Available for long-term rent.':'Documents are ready for the deal.'} Call or message me and I will show you the property at a time that suits you.`}
 async function loadProperties(){const {data,error}=await sb.from('properties').select('*').order('updated_at',{ascending:false});P.list=error?[]:data;if(error)toast('Грешка: '+error.message)}
-function pCard(p){const cov=p.photos[0];return `<div class="card pcard" data-pr="${p.id}"><div class="cover" ${cov?`style="background-image:url('${esc(purl(cov))}')"`:''}><span class="chip ${PST[p.status]}">${p.status}</span></div><div class="pb"><div class="row"><span class="t">${esc(ptitle(p))}</span></div>${whoTag(p)}<div class="price">${esc(pprice(p))}</div><div class="s">${p.code?`<span class="ogno" data-noi18n>${esc(p.code)}</span> `:''}${esc(p.deal)}${p.area?' · '+p.area+' м²':''}${p.contract==='Ексклузивен'?' · Ексклузив':''}</div>${cDays(p)}${myP(p)&&OGQ.on(p)?OGQ.mini(OGQ.score(p)):''}${grpBar(p)}</div></div>`}
+function pCard(p){const cov=p.photos[0];return `<div class="card pcard" data-pr="${p.id}"><div class="cover" ${cov?`style="background-image:url('${esc(purl(cov))}')"`:''}><span class="chip ${PST[p.status]}">${p.status}</span></div><div class="pb"><div class="row"><span class="t">${esc(ptitle(p))}</span></div>${whoTag(p)}<div class="price">${esc(pprice(p))}</div><div class="s">${p.code?`<span class="ogno" data-noi18n>${esc(p.code)}</span> `:''}${p.internal_no?`<span class="ogin" title="${esc(OG_T('Вътрешен номер'))}" data-noi18n>${esc(p.internal_no)}</span> `:''}${esc(p.deal)}${p.area?' · '+p.area+' м²':''}${p.contract==='Ексклузивен'?' · Ексклузив':''}</div>${cDays(p)}${myP(p)&&OGQ.on(p)?OGQ.mini(OGQ.score(p)):''}${grpBar(p)}</div></div>`}
 // Търсене в имотите: номер на обява (VAR-10457, «10457», «вар-10457», стар код) или текст (квартал, град, адрес, собственик).
-function pMatch(p,q){const no=OGNO.parse(q);if(no)return p.listing_no===no;q=q.toLowerCase();return [p.code,...(p.old_codes||[]),ptitle(p),p.district,p.city,p.address,p.own_name,p.type].join(' ').toLowerCase().includes(q)}
+function pMatch(p,q){const iq=q.trim().toLowerCase();if(p.internal_no&&p.internal_no.toLowerCase().includes(iq))return true;const no=OGNO.parse(q);if(no)return p.listing_no===no;q=q.toLowerCase();return [p.code,...(p.old_codes||[]),ptitle(p),p.district,p.city,p.address,p.own_name,p.type].join(' ').toLowerCase().includes(q)}
 function objHits(){const q=P.q.trim();const L=P.list.filter(p=>pIn(p));if(P.f==='promo'&&!q)return L.filter(p=>grpNeed(grpProg(p)));if(q){const no=OGNO.parse(q);return L.filter(p=>pMatch(p,q)&&(no||P.f==='Всички'||p.status===P.f))}return L.filter(p=>P.f==='Всички'?p.status!=='Архив':p.status===P.f)}
 function objHitsHtml(){const L=objHits();return L.length?`<div class="pgrid">${L.map(pCard).join('')}</div>`:P.q.trim()?`<div class="empty">${OGNO.parse(P.q)?'Обява с този номер не е сред вашите имоти.':'Нищо не намерихме. Опитайте номер на обява или квартал.'}</div>`:'<div class="empty">Няма имоти с този статус.</div>'}
 function objList(){
  if(!P.list.length)return `<div class="bar"><h1 style="margin:0">Имоти</h1><button class="sec" data-pown>${IC('cli',16)}Собственици</button><button class="pri" data-pnew>+ Нов имот</button></div><div class="card empty"><b>Още няма имоти</b>Добавете имот със снимки. От него ще направите PDF за клиента, а скоро и обяви в порталите.<div style="margin-top:16px"><button class="pri" data-pnew>+ Добави имот</button></div></div>`;
  const pn=GRPD.list?P.list.filter(p=>pIn(p)&&grpNeed(grpProg(p))).length:0;
  return `<div class="bar"><h1 style="margin:0">Имоти</h1>${pn||P.f==='promo'?`<button class="ppromo${P.f==='promo'?' on':''}" data-pf="${P.f==='promo'?'Всички':'promo'}" title="Да се рекламира">${IC('send',15)}<span>Реклама</span> <b data-noi18n>${pn}</b></button>`:''}<button class="sec" data-pown>${IC('cli',16)}<span class="pown-t">Собственици</span></button><button class="pri" data-pnew>+ Нов имот</button></div>${scopeBar()}
- <input class="search" id="pq" type="search" placeholder="Търсене по номер на обява (VAR-10457), квартал или адрес" value="${esc(P.q)}" style="width:100%;margin:0 0 10px">
+ <input class="search" id="pq" type="search" placeholder="Търсене по номер на обява (VAR-10457), ваш номер, квартал или адрес" value="${esc(P.q)}" style="width:100%;margin:0 0 10px">
  <div class="pseg" role="tablist">${['Всички',...Object.keys(PST)].map(st=>{const n=st==='Всички'?P.list.filter(p=>p.status!=='Архив').length:P.list.filter(p=>p.status===st).length;return `<button role="tab" aria-selected="${P.f===st}" class="${P.f===st?'on':''}${n?'':' z'}" data-pf="${st}" style="--c:var(--pst-${PSTC[st]})"><b data-noi18n>${n}</b><span>${st}</span></button>`}).join('')}</div>
  <div id="pl">${objHitsHtml()}</div>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-nocopy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.nocopy);toast('Номерът е копиран')}catch(_){prompt('Копирайте номера',b.dataset.nocopy)}});
@@ -674,6 +675,7 @@ function objForm(p){const n=!p;p=p||{deal:'Продажба',type:'Апарта�
  return `<button class="back" data-pback>${IC('back')}${n?'Имоти':'Назад'}</button><h1 style="margin:6px 0 16px">${n?'Нов имот':'Редактиране'}</h1>
  <form class="card" id="pfm" style="max-width:680px">
   <div id="ogq_t" class="ogq-stkw">${OGQ.stick(fq(p))}</div><div id="ogq_f">${OGQ.box(fq(p),{max:P.qall?99:4})}</div>
+  <label>Вътрешен номер<input id="p_internal_no" maxlength="40" value="${esc(p.internal_no)}" placeholder="по вашата система, напр. А-125"></label><div class="s" style="margin:-6px 0 12px">Вижда го само вие и колегите от агенцията. Клиентите, порталът, живата връзка и PDF виждат само номера на обявата<span data-noi18n>${p.code?': '+esc(p.code):''}</span>.</div>
   <div class="grid2"><label>Сделка${sel('p_deal',p.deal,['Продажба','Наем'])}</label><label>Вид${sel('p_type',p.type,TYPES)}</label></div>
   <div class="grid2"><label>Стаи<input id="p_rooms" inputmode="numeric" value="${esc(p.rooms)}" placeholder="2"></label><label>Площ, м²<input id="p_area" inputmode="decimal" value="${esc(p.area)}" placeholder="68"></label></div>
   <div class="grid2"><label>Етаж<input id="p_floor" value="${esc(p.floor)}" placeholder="5/8"></label><label>Цена, €${p.deal==='Наем'?' на месец':''}<input id="p_price" inputmode="numeric" value="${esc(p.price)}" placeholder="145000"></label></div>
@@ -704,7 +706,7 @@ function objForm(p){const n=!p;p=p||{deal:'Продажба',type:'Апарта�
  </form>`}
 function formVals(){const num=id=>{const v=$(id).value.replace(/[^\d.,]/g,'').replace(',','.');return v===''?null:+v};
  return {deal:$('p_deal').value,type:$('p_type').value,rooms:num('p_rooms'),area:num('p_area'),floor:val('p_floor'),price:num('p_price'),district:val('p_district'),city:val('p_city'),address:val('p_address'),extra:val('p_extra'),desc_bg:val('p_desc_bg'),desc_ru:val('p_desc_ru'),desc_en:val('p_desc_en'),construction:$('p_constr').value||null,furniture:$('p_furn').value||null,house_floors:$('p_type').value==='Къща'?($('p_hfl').value||null):null,lat:$('p_lat').value===''?null:+$('p_lat').value,lng:$('p_lng').value===''?null:+$('p_lng').value,features:[...document.querySelectorAll('input[name="pf_feat"]:checked')].map(x=>x.value),
-  own_name:val('p_own_name'),own_phone:val('p_own_phone'),own_lang:$('p_own_lang').value||null,contract:$('p_contract').value||null,contract_from:$('p_contract_from').value||null,contract_to:$('p_contract_to').value||null,commission_pct:num('p_commission_pct'),own_price:num('p_own_price'),min_price:num('p_min_price'),keys:val('p_keys')}}
+  internal_no:val('p_internal_no'),own_name:val('p_own_name'),own_phone:val('p_own_phone'),own_lang:$('p_own_lang').value||null,contract:$('p_contract').value||null,contract_from:$('p_contract_from').value||null,contract_to:$('p_contract_to').value||null,commission_pct:num('p_commission_pct'),own_price:num('p_own_price'),min_price:num('p_min_price'),keys:val('p_keys')}}
 const PFEAT=['Паркинг','Асансьор','Морска гледка','Ново строителство'];
 // Listing strength in the form: live score from the fields, photos (kept + new) and the saved furniture list.
 function fq(p){const e=P.edit&&P.edit!=='new'?prop(P.edit):null;const v=$('pfm')?formVals():p;
@@ -726,7 +728,7 @@ function objCard(p){const lg=P.dl;const cl=(C.list||[]).filter(c=>c.property_id=
  return `<button class="back" data-pback>${IC('back')}Имоти</button>
  <div class="row"><span class="t" style="font-size:19px">${esc(ptitle(p))}</span><span class="price">${esc(pprice(p))}</span></div>
  <div class="s">${esc(p.deal)} · ${esc([p.address,p.city].filter(Boolean).join(', '))}</div>
- ${p.code?`<div class="nobox"><span class="s">Обява №</span><b data-noi18n>${esc(p.code)}</b><button type="button" class="sec" data-nocopy="${esc(p.code)}">${IC('copy',16)}Копирай</button>${(p.old_codes||[]).length?`<span class="s"><span>Стар номер, също се намира:</span> <span data-noi18n>${esc(p.old_codes.join(', '))}</span></span>`:''}</div>`:''}
+ ${p.code||p.internal_no?`<div class="nobox">${p.code?`<span class="s">Обява №</span><b data-noi18n>${esc(p.code)}</b><button type="button" class="sec" data-nocopy="${esc(p.code)}">${IC('copy',16)}Копирай</button>`:''}${p.internal_no?`<span class="s">Вътрешен №</span><b class="inb" data-noi18n>${esc(p.internal_no)}</b><span class="s ins">Само за вас и агенцията</span>`:''}${(p.old_codes||[]).length?`<span class="s"><span>Стар номер, също се намира:</span> <span data-noi18n>${esc(p.old_codes.join(', '))}</span></span>`:''}</div>`:''}
  ${notMine(p)?`<div class="card agn"><span class="s">Имот на колега:</span> <b data-noi18n>${esc(agName(p.owner_id))}</b>${canEditP(p)?'':`<div class="s" style="margin-top:4px">Можете да го предлагате на своите клиенти. Променя го само отговорният брокер.</div>`}</div>`:''}
  <div class="ptabs" role="tablist"><button role="tab" class="${pt==='obj'?'on':''}" data-ptab="obj">${IC('obj',18)}<span>Имот</span></button><button role="tab" class="${pt==='promo'?'on':''}" data-ptab="promo">${IC('send',18)}<span>Реклама</span>${promoBadge(p)}</button></div>
  ${pt==='promo'?objPromo(p):`
