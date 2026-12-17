@@ -1592,7 +1592,7 @@ async function pubGet(token: string) {
   ]);
   const pr: any = prof.data ?? {};
   const isOwner = pr.kind === "owner";
-  const bot = sec.data?.slug && !isOwner ? await botName() : "";
+  const [bot, ag] = await Promise.all([sec.data?.slug && !isOwner ? botName() : Promise.resolve(""), isOwner ? Promise.resolve(null) : pubAgencyOf(p.owner_id).catch(() => null)]);
   const active = PUB_STATUS.includes(p.status);
   const photo = (x: string) => `${URL_}/storage/v1/object/public/property-photos/${x}`;
   return json({
@@ -1606,7 +1606,8 @@ async function pubGet(token: string) {
     loc: p.lat != null && p.lng != null ? { lat: Math.round(p.lat * 1e3) / 1e3, lng: Math.round(p.lng * 1e3) / 1e3 } : null,
     nearby: Array.isArray(p.nearby?.items) ? p.nearby.items.slice(0, 8) : [],
     // a private owner: first name only, no phone or messengers; buyers write in the page chat
-    broker: isOwner ? ownerPub(pr) : brokerPub(pr, bot && sec.data?.slug ? `https://t.me/${bot}?start=${sec.data.slug}` : ""),
+    // ag: the broker's agency (name, slug only when its page is published) so the card can link to /a/<slug>/
+    broker: isOwner ? ownerPub(pr) : { ...brokerPub(pr, bot && sec.data?.slug ? `https://t.me/${bot}?start=${sec.data.slug}` : ""), ag: ag ? { name: ag.name, slug: ag.slug } : null },
     by_owner: isOwner, rent: p.deal === "Наем" ? { deposit: p.deposit ?? null, term: p.lease_term ?? null, pets: p.pets ?? null, from: p.avail_from ?? null } : null,
     slots: active ? await freeSlots(p.owner_id, pr) : [],
   });
@@ -1655,7 +1656,7 @@ async function pubSel(token: string) {
     photo: p.photos?.[0] ? `${URL_}/storage/v1/object/public/property-photos/${shownPhotos(p)[0].path}` : null, token: p.share_token,
   }));
   const pr: any = prof.data ?? {};
-  return json({ sel: true, title: s.title, client: (cl as any).data?.name?.split(" ")[0] ?? "", c: s.client_id, items, broker: brokerPub(pr) });
+  return json({ sel: true, title: s.title, client: (cl as any).data?.name?.split(" ")[0] ?? "", c: s.client_id, items, broker: { ...brokerPub(pr), ag: await pubAgencyOf(s.owner_id).then((g) => g ? { name: g.name, slug: g.slug } : null).catch(() => null) } });
 }
 // Public broker page /b/<nick>: the card and all active listings with live links.
 // ---- Public pages: broker /b/<nick>/ and agency /a/<slug>/ (072_agency_page.sql) ----
