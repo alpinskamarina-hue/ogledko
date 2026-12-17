@@ -90,6 +90,69 @@
     for (const v of have) out.push({ k: null, bg: v, label: v, icon: '' });
     return out;
   }
+
+  /* ── стили (свои, чтобы работало в Pro, Owner, живой ссылке и портале) ── */
+  function css() {
+    if (document.getElementById('oginf-css')) return;
+    const st = document.createElement('style'); st.id = 'oginf-css';
+    st.textContent = `.oginf-f{margin:0 0 14px}.oginf-f summary{list-style:none;cursor:pointer}.oginf-f summary::-webkit-details-marker{display:none}
+.oginf-gl{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--mute,#6b6b6b);margin:10px 0 6px}.oginf-gl em{font-style:normal;margin-left:auto;color:var(--brand,#c8102e)}
+.oginf-gl:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 2px 3px 6px}details[open]>summary .oginf-gl:after{transform:rotate(-135deg);margin-bottom:-2px}
+.oginf-ch{display:flex;flex-wrap:wrap;gap:6px}
+.oginf-c{position:relative;margin:0!important;cursor:pointer;display:inline-flex}
+.oginf-c input{position:absolute;opacity:0;width:1px;height:1px;margin:0;min-height:0}
+.oginf-c span{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;line-height:1.2;color:var(--ink,#1a1a1a);padding:6px 11px 6px 8px;border-radius:999px;border:1px solid var(--line-strong,var(--line,#ddd));background:var(--surface,#fff);transition:background .15s,border-color .15s}
+.oginf-c .ogi{width:18px;height:18px}
+.oginf-c input:checked+span{background:var(--brand-soft,#fbe7ea);border-color:var(--brand,#c8102e);color:var(--brand,#c8102e)}
+.oginf-c input:focus-visible+span{outline:2px solid var(--brand,#c8102e);outline-offset:2px}
+.oginf-v{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px}
+@media(min-width:980px){.oginf-v.w3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.oginf-v div{display:flex;gap:9px;align-items:center;font-size:14px;font-weight:600;line-height:1.2;min-width:0}
+.oginf-v .ogi{width:24px;height:24px}
+.oginf-v .gt{grid-column:1/-1;font-size:11px;font-weight:700;color:var(--mute,#6b6b6b);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
+.oginf-v .gt:first-child{margin-top:0}
+.oginf-p{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:3px 8px 3px 5px;border-radius:999px;background:var(--bg,#f6f1e8);border:1px solid var(--line,#ddd);white-space:nowrap}
+.oginf-p .ogi{width:15px;height:15px}`;
+    document.head.appendChild(st);
+  }
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const NOCPX = /Къща|Вила|Парцел|Земя|Гараж|Паркомясто/;
+  /* форма: отметки по группам. name — имя чекбоксов; свои старые значения сохраняются скрыто */
+  function form(name, features, type) {
+    css();
+    const have = new Set(features || []);
+    let h = GROUPS.map(([id, t, items]) => {
+      const on = items.filter(([, bg]) => have.has(bg)).length;
+      const chips = `<div class="oginf-ch">${items.map(([k, bg]) => `<label class="oginf-c"><input type="checkbox" name="${name}" value="${esc(bg)}"${have.has(bg) ? ' checked' : ''}><span>${svg(k)}${esc(bg)}</span></label>`).join('')}</div>`;
+      const open = !(id === 'cpx' && NOCPX.test(type || '') && !on);
+      return `<details class="oginf-f"${open ? ' open' : ''}><summary><div class="oginf-gl">${t.bg}${on ? `<em>${on}</em>` : ''}</div></summary>${chips}</details>`;
+    }).join('');
+    for (const v of have) if (!BYBG[v]) h += `<input type="checkbox" name="${name}" value="${esc(v)}" checked hidden>`;
+    return h;
+  }
+  const read = name => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(x => x.value);
+  /* просмотр: сетка с иконками по группам */
+  function view(features, lg, o = {}) {
+    css();
+    const have = new Set(features || []); if (!have.size) return '';
+    let h = '';
+    for (const [, t, items] of GROUPS) {
+      const its = items.filter(([, bg]) => have.has(bg)); if (!its.length) continue;
+      if (o.groups !== false) h += `<div class="gt">${esc(t[L(lg)])}</div>`;
+      h += its.map(([k]) => `<div>${svg(k)}<span>${esc(BY[k][L(lg)])}</span></div>`).join('');
+    }
+    for (const v of have) if (!BYBG[v]) h += `<div><span>${esc(v)}</span></div>`;
+    return `<div class="oginf-v${o.w3 ? ' w3' : ''}">${h}</div>`;
+  }
+  /* плашки для карточки портала: n главных + «+N» */
+  const PRI = ['beach', 'seaview', 'pool', 'gated', 'security', 'parking', 'garage', 'lift', 'newbuild', 'act16', 'gym', 'spa', 'kids', 'garden', 'balcony', 'mtnview', 'heat', 'gas', 'cctv', 'reception', 'storage', 'bbq'];
+  function pills(features, lg, n = 4) {
+    css();
+    const have = new Set(features || []);
+    const ks = PRI.filter(k => have.has(BY[k].bg));
+    if (!ks.length) return '';
+    return ks.slice(0, n).map(k => `<span class="oginf-p">${svg(k)}${esc(BY[k][L(lg)])}</span>`).join('') + (ks.length > n ? `<span class="oginf-p" style="padding:3px 8px">+${ks.length - n}</span>` : '');
+  }
   if (window.OGI && window.OGI.list) for (const k in ICON) if (!window.OGI.list['inf_' + k]) window.OGI.list['inf_' + k] = [BY[k].bg, ICON[k]];
-  window.OGINF = { svg, label, key, groups, list, icons: ICON, all: BY };
+  window.OGINF = { svg, label, key, groups, list, form, read, view, pills, css, icons: ICON, all: BY, BG: Object.keys(BYBG) };
 })();

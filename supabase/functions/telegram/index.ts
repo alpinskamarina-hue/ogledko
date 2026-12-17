@@ -1602,6 +1602,8 @@ async function pubGet(token: string) {
     // подобрена от ИИ снимка → адрес на оригинала (купувачът вижда метка и може да го отвори); иначе null
     orig: shownPhotos(p).map((x) => x.orig ? photo(x.orig) : null),
     equipment: (p.equipment ?? []).slice(0, 60),
+    // инфраструктура (assets/og-infra.js): болгарски подписи, страницата ги превежда и рисува иконите
+    features: (p.features ?? []).map((x: any) => String(x).slice(0, 40)).slice(0, 40),
     // area only: rounded to ~100 m so the exact address stays private
     loc: p.lat != null && p.lng != null ? { lat: Math.round(p.lat * 1e3) / 1e3, lng: Math.round(p.lng * 1e3) / 1e3 } : null,
     nearby: Array.isArray(p.nearby?.items) ? p.nearby.items.slice(0, 8) : [],
@@ -1958,7 +1960,7 @@ async function portalRequest(b: any, req: Request) {
   for (const k of ["district", "type"]) if (typeof f0[k] === "string") f[k] = f0[k].slice(0, 60);
   for (const k of ["rooms_min", "rooms_max", "price_min", "price_max", "area_min", "sea_max"]) if (Number.isFinite(+f0[k]) && f0[k] !== null && f0[k] !== "") f[k] = Math.round(+f0[k]);
   if (f0.furnished === true) f.furnished = true;
-  if (Array.isArray(f0.features)) f.features = f0.features.map((x: any) => String(x).slice(0, 40)).slice(0, 6);
+  if (Array.isArray(f0.features)) f.features = f0.features.map((x: any) => String(x).slice(0, 40)).slice(0, 8);
   const city = typeof f0.city === "string" && f0.city.trim() ? f0.city.trim().slice(0, 60) : null;
   const deal = ["Продажба", "Наем"].includes(b.deal) ? b.deal : null;
   const lang = ["bg", "ru", "en"].includes(b.lang) ? b.lang : "en";
@@ -1995,7 +1997,7 @@ async function portalAsk(b: any, req: Request) {
     type: sOrN("Property type", ["Апартамент", "Студио", "Къща", "Мезонет", "Парцел", "Офис", "Магазин", "Гараж"]),
     rooms_min: n("Rooms min. A studio is 1, a 'двушка'/two-room flat is 2 (Bulgarian 'двустаен' = 2)"), rooms_max: n("Rooms max"), price_min: n("EUR"), price_max: n("EUR; for rent per month"), area_min: n("m2"),
     sea_max: n("Max distance to the sea in metres if they want it near the sea ('у моря' ≈ 1000, 'first line' ≈ 300)"), furnished: { anyOf: [{ type: "boolean" }, { type: "null" }] },
-    features: { type: "array", items: { type: "string", enum: ["Паркинг", "Асансьор", "Морска гледка", "Ново строителство"] } },
+    features: { type: "array", items: { type: "string", enum: ["Паркинг", "Асансьор", "Морска гледка", "Ново строителство", "Басейн", "Охрана 24/7", "Затворен комплекс", "Първа линия", "Подземен гараж", "Тераса", "Детска площадка", "Фитнес"] } },
     summary: { type: "string", description: `One short line in ${LN} restating what is searched, e.g. 'Ищу: 2 комнаты в Варне до €90 000, до моря до 1 км'` },
     question: { type: "string", description: `One short friendly clarifying question in ${LN} that would most improve the search (e.g. living all year or renting out in summer?), or empty` },
     opts: { type: "array", items: { type: "string" }, description: `2–3 very short answers to the question in ${LN} (1–3 words each) the visitor can tap, e.g. ["К морю", "К школе", "Неважно"]; empty if no question` },

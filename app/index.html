@@ -13,16 +13,17 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pro">
-<script src="/assets/demo.js?v=12"></script>
+<script src="/assets/demo.js?v=13"></script>
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=1" defer></script>
-<script src="/assets/i18n.js?v=81"></script>
+<script src="/assets/i18n.js?v=82"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
 <script src="/assets/og-founder.js?v=1"></script>
 <script src="/assets/slug.js?v=1"></script>
 <script src="/assets/listing-no.js?v=1"></script>
 <script src="/assets/equip.js?v=1"></script>
+<script src="/assets/og-infra.js?v=1"></script>
 <script src="/assets/photo-ai.js?v=5"></script>
 <script src="/assets/og-quality.js?v=2"></script>
 <script src="/assets/og-sort.js?v=1"></script>
@@ -220,6 +221,7 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 .pp h2{font:700 32px/1.2 Unbounded,Manrope,sans-serif;margin:0 0 8px}
 .pp h3{font:700 16px Manrope,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#c8102e;margin:0 0 10px}
 .pp .in{padding:30px 42px 0}
+.pp .pinf .oginf-v{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px 12px}.pp .pinf .oginf-v div{font-size:15px}.pp .pinf .ogi{width:22px;height:22px}
 .pp ul{margin:0;padding-left:26px;line-height:1.75}
 .pp table{width:100%;border-collapse:collapse;font-size:16px}.pp td{padding:6px 0;border-bottom:1px solid #efe6d6;vertical-align:top}.pp td:last-child{text-align:right;font-weight:700;padding-left:20px}
 .pp .ft{margin-top:auto;display:flex;justify-content:space-between;gap:20px;padding:18px 42px;border-top:1px solid #e7dcc8;color:#6b6458;font-size:15px}.pp .ft b{color:#1b1a17}
@@ -693,7 +695,7 @@ function objForm(p){const n=!p;p=p||{deal:'Продажба',type:'Апарта�
   <div class="mapf"><div class="row" style="align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px 0"><b style="font-size:13px;color:var(--mute)">Точка на картата</b><button type="button" class="sec" data-pgps style="margin-left:auto;min-height:34px;padding:5px 12px;font-size:13px">Аз съм в имота</button><button type="button" class="sec" data-pgeo style="margin-left:6px;min-height:34px;padding:5px 12px;font-size:13px">Намери по адреса</button></div>
   <div id="p_map"></div><input type="hidden" id="p_lat" value="${p.lat??''}"><input type="hidden" id="p_lng" value="${p.lng??''}">
   <div class="s" id="p_maps" style="margin-top:6px">${p.lat!=null?'Точката е поставена. Можете да я плъзнете или да докоснете друго място.':'Започнете да пишете адреса и изберете от списъка, или докоснете картата там, където е имотът. Клиентите виждат само района, не точния адрес.'}</div></div>
-  <div class="cwl" style="margin-top:0">Удобства (за подбора на клиенти)</div><div class="cwg" style="margin-bottom:14px">${PFEAT.map(f=>`<label class="cwc"><input type="checkbox" name="pf_feat" value="${f}" ${(p.features||[]).includes(f)?'checked':''}><span>${f}</span></label>`).join('')}</div>
+  <div class="cwl" style="margin-top:0">Инфраструктура (за подбора на клиенти)</div><div style="margin-bottom:14px">${OGINF.form('pf_feat',p.features,p.type)}</div>
   <div class="ownf"><div class="cwl">Собственик и договор</div><div class="s" style="margin:-4px 0 10px">Вижда само вие. Не се показва в живата връзка, PDF и порталите.</div>
   <div class="grid2"><label>Собственик<input id="p_own_name" value="${esc(p.own_name)}" placeholder="Мария Петрова"></label><label>Телефон<input id="p_own_phone" inputmode="tel" value="${esc(p.own_phone)}" placeholder="+359888123456"></label></div>
   <div class="grid2"><label>Език на собственика${osel('p_own_lang',p.own_lang,['BG','RU','EN','DE'])}</label><label>Договор${osel('p_contract',p.contract,['Ексклузивен','Неексклузивен','Без договор'])}</label></div>
@@ -748,6 +750,7 @@ function objCard(p){const lg=P.dl;const cl=(C.list||[]).filter(c=>c.property_id=
  ${canEditP(p)?'':`<h3>Статус</h3><div class="card"><span class="chip ${PST[p.status]}" style="margin:0">${esc(p.status)}</span></div>`}<h3${canEditP(p)?'':' hidden'}>Статус</h3><div class="stages" ${canEditP(p)?'':'hidden'}>${Object.keys(PST).filter(st=>st!=='Отдаден'||p.deal==='Наем'||p.status==='Отдаден').filter(st=>st!=='Продаден'||p.deal!=='Наем'||p.status==='Продаден').map(st=>`<button class="${p.status===st?'on':''}" data-pst="${st}">${st}</button>`).join('')}</div>${rentInfo(p)}
  ${canEditP(p)?ownerBox(p):''}
  <h3>Параметри</h3><div class="card"><div class="kv"><span>Вид</span><b>${esc(p.type)}</b>${p.rooms!=null?`<span>Стаи</span><b>${p.rooms}</b>`:''}${p.area!=null?`<span>Площ</span><b>${p.area} м²</b>`:''}${p.floor?`<span>Етаж</span><b>${esc(p.floor)}</b>`:''}<span>Квартал</span><b>${esc([p.district,p.city].filter(Boolean).join(', ')||'—')}</b>${p.extra?`<span>Особености</span><b>${esc(p.extra)}</b>`:''}</div></div>
+ ${(p.features||[]).length?`<h3>Инфраструктура</h3><div class="card">${OGINF.view(p.features,'bg',{w3:1})}</div>`:''}
  ${myP(p)?`<h3 id="eq">Мебел и техника</h3>`+PHAI.eqCard(p,{btn:'sec'}):(p.equipment||[]).length?`<h3>Мебел и техника</h3><div class="card"><div class="phai-chips" data-noi18n>${p.equipment.map(k=>`<span class="phai-chip">${esc(OGEQ.label(k))}</span>`).join('')}</div></div>`:''}
  ${p.lat!=null?`<h3>Наблизо</h3><div class="card nbc">${p.nearby&&p.nearby.items&&p.nearby.items.length?`<div class="kv">${p.nearby.items.map(x=>`<span>${NBI[x.k]} ${esc(NBL.bg[x.k])}</span><b>${esc(fmtM(x.m,'bg'))}${x.n?` <small class="s" data-noi18n>${esc(x.n)}</small>`:''}</b>`).join('')}</div>`:'<div class="s">Разстоянията се изчисляват до минута. Ако не се появят, натиснете „Обнови“.</div>'}<div class="acts" style="margin:8px 0 0"><button class="sec" data-pnb>Обнови</button></div></div>`:''}
  <h3>Описание</h3><div class="filt" style="padding-top:0">${[['bg','BG'],['ru','RU'],['en','EN']].map(([k,l])=>`<button class="${lg===k?'on':''}" data-pdl="${k}">${l}</button>`).join('')}</div><div class="card" style="white-space:pre-wrap;font-size:15px">${d?esc(d):'<span class="s">Няма описание на този език. Натиснете „Промени“.</span>'}</div>
@@ -954,6 +957,7 @@ function pdfHtml(p){const lg=P.lg,L=PL[lg];const ph=(window.PHAI?PHAI.shown(p):p
   ${wm}${ft(2,esc(shortUrl))}</div>`;
  const area=`<div class="pp"><div class="in"><h3>${esc(L.area_h)}</h3><h2>${esc(loc||'—')}</h2>
   ${p.lat!=null&&p.lng!=null?`<div class="ar mp">${osmStatic(Math.round(p.lat*1e3)/1e3,Math.round(p.lng*1e3)/1e3,400,280,15,280)}${nbList(p,lg)}</div>`:`<div class="ar">${ph.slice(-2).map(u=>`<div style="background-image:url('${esc(u)}')"></div>`).join('')}</div>`}
+  ${(p.features||[]).length&&window.OGINF?`<h3 style="margin-top:16px">${esc({bg:'Инфраструктура',ru:'Инфраструктура',en:'Amenities'}[lg]||'Инфраструктура')}</h3><div class="pinf">${OGINF.view(p.features.filter(x=>OGINF.key(x)).slice(0,9),lg,{groups:false,w3:1})}</div>`:''}
   ${sale?`<h3 style="margin-top:18px">${esc(L.costs)}</h3><table class="cost"><tr><td>${esc(L.price)}</td><td>${eur(p.price)}</td></tr><tr><td>${esc(L.tax)}</td><td>${eur(tax)}</td></tr><tr><td>${esc(L.notary)}</td><td>${eur(nt)}</td></tr><tr><td>${esc(L.transl)}</td><td>${eur(tr)}</td></tr><tr class="tot"><td>${esc(L.total)}</td><td>${eur(p.price+tax+nt+tr)}</td></tr></table><div class="note">${esc(L.costnote)}</div>`
    :`<h3 style="margin-top:18px">${esc(L.rentT)}</h3><table class="cost"><tr><td>${esc(L.rentM)}</td><td>${esc(pPriceL(p,lg))}</td></tr><tr><td>${esc(L.dep)}</td><td>${esc(L.depV)}</td></tr><tr><td>${esc(L.min)}</td><td>${esc(L.minV)}</td></tr></table>`}
   <h3 style="margin-top:26px">${esc(sale?L.stepsS:L.stepsR)}</h3><ol class="st">${(sale?L.stS:L.stR).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>

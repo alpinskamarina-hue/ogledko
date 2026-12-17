@@ -82,6 +82,8 @@ h2{font:700 24px var(--font-display);margin:34px 0 14px}
 .tools select,.tools .flt{border:1px solid var(--line-strong,var(--line));border-radius:10px;padding:6px 10px;font:700 13px var(--font-text);background:var(--surface);color:var(--ink)}
 .fpanel{display:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 .fpanel.on{display:grid}
+.finf{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}.finf .ch{display:inline-flex;align-items:center;gap:5px;padding:5px 11px 5px 7px}
+.finfp{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
 .fpanel label{font-size:12px;font-weight:700;color:var(--mute);display:flex;flex-direction:column;gap:4px}
 .fpanel input,.fpanel select{border:1.5px solid var(--line);border-radius:9px;padding:7px 8px;font:500 14px var(--font-text);background:var(--surface-2,var(--surface));color:var(--ink)}
 .it{display:grid;grid-template-columns:210px 1fr;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:12px;text-decoration:none;color:inherit}
@@ -341,6 +343,7 @@ h2{font:700 24px var(--font-display);margin:34px 0 14px}
 <script src="/assets/og-flags.js?v=2"></script>
 <script src="/assets/portal-faq.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
+<script src="/assets/og-infra.js?v=1"></script>
 <script>window.OGLEDKO_GMAPS_KEY='AIzaSyBtt3IKjf76uqz1I6jAdjlyX67mevh9Doo';</script>
 <script src="/assets/gmap.js?v=2"></script>
 <script>
@@ -558,7 +561,7 @@ function chips(){const f=S.f,c=[];
  if(f.type)c.push(['type',lg==='bg'?f.type:(TYPE[lg][f.type]||f.type)]);
  if(f.rooms_min)c.push(['rooms_min',t('chipRooms')(f.rooms_min)]);if(f.price_max)c.push(['price_max',t('chipMax')(eur(f.price_max))]);
  if(f.sea_max)c.push(['sea_max',t('chipSea')(f.sea_max)]);if(f.furnished)c.push(['furnished',t('furn')]);
- for(const x of f.features||[])c.push(['feat:'+x,x]);
+ for(const x of f.features||[])c.push(['feat:'+x,window.OGINF?OGINF.label(x,lg):x]);
  if(f.bounds)c.push(['bounds',t('arChip')]);
  return c}
 function list(){
@@ -576,7 +579,8 @@ function list(){
   <label>${esc(t('f_city'))}<select data-f="city"><option value="">${esc(t('all'))}</option>${cs.map(c=>`<option value="${esc(c)}" ${f.city===c?'selected':''}>${esc(cityName(c))}</option>`).join('')}</select></label>
   <label>${esc(t('f_rooms'))}<select data-f="rooms_min"><option value="">${esc(t('any'))}</option>${[1,2,3,4].map(n=>`<option ${f.rooms_min==n?'selected':''}>${n}</option>`).join('')}</select></label>
   <label>${esc(t('f_pmax'))}<input data-f="price_max" inputmode="numeric" value="${f.price_max||''}"></label>
-  <label>${esc(t('f_sea'))}<input data-f="sea_max" inputmode="numeric" value="${f.sea_max||''}"></label></div>
+  <label>${esc(t('f_sea'))}<input data-f="sea_max" inputmode="numeric" value="${f.sea_max||''}"></label>
+  ${window.OGINF?`<div class="finf">${FTG.map(k=>{const bg=OGINF.all[k].bg,on=(f.features||[]).includes(bg);return `<button type="button" class="ch${on?' on':''}" data-ftg="${esc(bg)}" aria-pressed="${on}">${OGINF.svg(k,{size:16,mono:on})}${esc(OGINF.label(k,lg))}</button>`}).join('')}</div>`:''}</div>
  ${r.length?r.map(({p,s})=>card(p,s)).join(''):''}${r.length<3?reqForm(r.length):''}${subBox()}
  </div><div class="mapbox"><div id="map"></div><button class="area" id="area" data-area hidden>${esc(t('arGo'))}</button><span class="mapnote">${esc(t('mapn'))}</span></div></div>`}
 function reqForm(n,home){const c=!home&&S.f.city?cityName(S.f.city):'';
@@ -608,7 +612,7 @@ function card(p,s){const tot=total(p),b=p.b||{};
  const ini=(b.name||'?').split(/\s+/).map(x=>x[0]).slice(0,2).join('');
  return `<a class="it ${hot===p.t?'hot':''}" data-t="${esc(p.t)}" href="${esc(OG_SLUG.prop(p,lg==='bg'?'':lg))}?${lg==='bg'?'l=bg&':''}src=portal"><div class="im" style="${p.photo?`background-image:url('${esc(p.photo)}')`:''}">${p.nph?`<span class="m">${esc(t('photos')(p.nph))}</span>`:''}${p.code?`<span class="no">${esc(p.code)}</span>`:''}<span class="hrt ${isFav(p.t)?'on':''}" role="button" tabindex="0" data-fav="${esc(p.t)}" aria-label="${esc(t('favAdd'))}">${HEART}</span></div><div class="tx">
  <div class="pr">${esc(priceTxt(p))}${tot?`<small>${esc(t('withc').replace('{x}',eur(tot)))}</small>`:''}</div><div class="tt">${esc(ttl(p))}</div><div class="loc">${esc([cityName(p.city),p.district].filter(Boolean).join(' · '))}</div>${whyLine(p)}${badges(p)}
- ${fx.length?`<div class="fx">${fx.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
+ ${fx.length?`<div class="fx">${fx.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}${window.OGINF&&(p.feat||[]).length?`<div class="finfp">${OGINF.pills(p.feat,lg,4)}</div>`:''}
  <div class="ft"><span class="bk"><i style="${b.photo?`background-image:url('${esc(b.photo)}')`:''}">${b.photo?'':esc(ini)}</i><span>${esc(b.owner?b.name+' · '+({bg:'от собственика',ru:'от собственника',en:'direct from owner'}[lg]||'от собственика'):[b.name,b.agency].filter(Boolean).join(' · '))}</span></span>${Object.keys(S.f).length&&s?`<span class="match">${esc(t('fit')(s))}</span>`:''}</div>${alsoLine(p)}<span class="bkb" role="button" tabindex="0" data-bk="${esc(p.t)}">${esc(t('bBook'))}</span></div></a>`}
 
 // Google Maps with price pins (the key is restricted to ogledko.app and Vercel previews)
@@ -688,6 +692,7 @@ document.addEventListener('click',e=>{const x=e.target.closest('[data-deal],[dat
  if(x.dataset.city){S.f={city:x.dataset.city};tr('search',x.dataset.city);S.ai=null;S.view='list';render();scrollTo(0,0);return}
  if(x.dataset.rm){const k=x.dataset.rm;if(k.startsWith('feat:'))S.f.features=(S.f.features||[]).filter(v=>v!==k.slice(5));else delete S.f[k];render();return}
  if(x.dataset.flt!==undefined){S.fopen=!S.fopen;render();return}});
+document.addEventListener('click',e=>{const x=e.target.closest('[data-ftg]');if(!x)return;const v=x.dataset.ftg,a=S.f.features||[];S.f.features=a.includes(v)?a.filter(y=>y!==v):[...a,v];if(!S.f.features.length)delete S.f.features;save&&save();render()});
 document.addEventListener('change',e=>{if(e.target.id==='lsel'){const l=e.target.value;document.cookie='og_lang='+l+';path=/;max-age=31536000;samesite=lax';try{localStorage.setItem('ogledko-lang',l)}catch(_){}S.ai=null;save();location.href=LANG_URL[l]+(qs.has('demo')?'?demo':'');return}
  if(e.target.id==='sort'){S.sort=e.target.value;render();return}
  const k=e.target.dataset.f;if(!k)return;const v=e.target.value.trim();
@@ -708,9 +713,10 @@ function whyLine(p){const f=S.f||{},r=[];if(!Object.keys(f).length)return '';
  if(p.sea!=null&&(f.sea_max||p.sea<=800))r.push(t('wSea')(Math.max(1,Math.round(p.sea/80))));
  if(f.price_max&&p.price&&p.price<=f.price_max*.95)r.push(t('wCheap')(eur(f.price_max-p.price)));
  if(p.furn==='Обзаведен'&&(f.furnished||p.deal==='Наем'))r.push(t('furn'));
- for(const x of f.features||[])if((p.feat||[]).includes(x)&&r.length<2)r.push(FEAT[lg]&&FEAT[lg][x]||x);
+ for(const x of f.features||[])if((p.feat||[]).includes(x)&&r.length<2)r.push(window.OGINF?OGINF.label(x,lg).toLowerCase():(FEAT[lg]&&FEAT[lg][x]||x));
  if(f.rooms_min&&p.rooms>f.rooms_min&&r.length<2)r.push(t('wRooms'));
  return r.length?`<div class="rwhy">${esc(t('radaSays')+r.slice(0,2).join(', '))}</div>`:''}
+const FTG=['pool','security','gated','beach','seaview','parking','lift','newbuild'];
 const FEAT={bg:{},ru:{'Паркинг':'парковка','Асансьор':'лифт','Морска гледка':'вид на море','Ново строителство':'новостройка'},en:{'Паркинг':'parking','Асансьор':'lift','Морска гледка':'sea view','Ново строителство':'new build'}};
 // voice: Web Speech API where the browser has it
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;

@@ -18,13 +18,14 @@
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=1" defer></script>
 <script src="/assets/og-icons.js?v=1"></script>
-<script src="/assets/i18n.js?v=81"></script>
+<script src="/assets/i18n.js?v=82"></script>
 <script src="/assets/i18n-owner.js?v=14"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
 <script src="/assets/social-groups.js?v=8"></script>
 <script src="/assets/og-suggest.js?v=1"></script>
 <script src="/assets/slug.js?v=1"></script>
 <script src="/assets/equip.js?v=1"></script>
+<script src="/assets/og-infra.js?v=1"></script>
 <script src="/assets/photo-ai.js?v=5"></script>
 <script src="/assets/og-sort.js?v=1"></script>
 <script src="/assets/owner-stay.js?v=5"></script>
@@ -337,7 +338,7 @@ const w1=p=>`<h2 style="font-size:22px">Адрес и карта</h2><p class="m
 const w2=p=>`<h2 style="font-size:22px">Параметри</h2><p class="mute" style="margin:4px 0 16px">Купувачите търсят по тези полета.</p>
  <div class="grid3"><label>Стаи<input id="w_rooms" inputmode="numeric" value="${esc(p.rooms??'')}" placeholder="2"></label><label>Площ, м²<input id="w_area" inputmode="decimal" value="${esc(p.area??'')}" placeholder="68"></label><label>Етаж<input id="w_floor" value="${esc(p.floor||'')}" placeholder="5/8"></label></div>
  <div class="grid2"><label>Строителство${osel('w_constr',p.construction,['Тухла','Панел','ЕПК','ПК','Гредоред'])}</label><label>Обзавеждане${osel('w_furn',p.furniture,['Необзаведен','Обзаведен','Частично обзаведен'])}</label></div>
- <div style="margin:0 0 12px"><b style="font-size:14px">Особености</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${FEATS.map(f=>`<label style="display:flex;gap:6px;align-items:center;margin:0;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:6px 12px"><input type="checkbox" name="w_feat" value="${f}" style="width:18px;height:18px;min-height:0;margin:0" ${(p.features||[]).includes(f)?'checked':''}>${f}</label>`).join('')}</div></div>
+ <div style="margin:0 0 12px"><b style="font-size:14px">Инфраструктура</b>${OGINF.form('w_feat',p.features,p.type)}</div>
  <label>Какво още е важно <small>(тераса, мазе, гледка, ремонт…)</small><input id="w_extra" maxlength="300" value="${esc(p.extra||'')}" placeholder="Южно изложение, ремонт 2023, мазе"></label>
  ${isRent(p)?`<h3 style="font-size:17px;margin:10px 0 10px">Условия за наем</h3><div class="grid2"><label>Депозит, €<input id="w_dep" inputmode="numeric" value="${esc(p.deposit??'')}" placeholder="600"></label><label>Минимален срок${osel('w_term',p.lease_term,['от 1 месец','от 6 месеца','от 1 година','по договаряне'])}</label></div>
  <div class="grid2"><label>Домашни любимци${osel('w_pets',p.pets,['Да','Не','По договаряне'])}</label><label>Свободен от<input id="w_from" type="date" value="${esc(p.avail_from||'')}"></label></div>`:''}`;
