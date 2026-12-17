@@ -134,8 +134,11 @@
       if (r === 'handle_free') return J(true);
       if (r === 'find_brokers') return J([]);
       if (r === 'page_stats') return J({ b: { views: 46, leads: 3, reviews: 0 } });
-      if (r === 'create_agency') { DEMO_AG = { st: { id: 'ag-demo', name: body.p_name, role: 'owner', invite_code: 'demo42', members: [{ user_id: UID, name: 'Иван Петров', email: 'demo@ogledko.bg', role: 'owner' }], invited: [] }, page: { id: 'ag-demo', name: body.p_name, slug: null, services: [], langs: ['BG'], lead_mode: 'lead', published: false, show_sold: true, show_reviews: true, indexable: true } }; return J(DEMO_AG.st); }
+      if (r === 'create_agency') { DEMO_AG = { st: { id: 'ag-demo', name: body.p_name, role: 'owner', invite_code: 'demo42', perms: ['clients','deals','props','invite','page'], members: [{ user_id: UID, name: 'Иван Петров', email: 'demo@ogledko.bg', role: 'owner', perms: [] }, { user_id: 'demo-ag-1', name: 'Мария Колева', email: 'maria@demo.bg', role: 'agent', perms: ['clients'] }, { user_id: 'demo-ag-2', name: 'Георги Димитров', email: 'georgi@demo.bg', role: 'agent', perms: [] }], invited: [] }, page: { id: 'ag-demo', name: body.p_name, slug: null, services: [], langs: ['BG'], lead_mode: 'lead', published: false, show_sold: true, show_reviews: true, indexable: true } }; return J(DEMO_AG.st); }
       if (r === 'agency_state') return J(DEMO_AG ? DEMO_AG.st : null);
+      if (r === 'set_member_perms' && DEMO_AG) { const x = DEMO_AG.st.members.find(m => m.user_id === body.p_user); if (x) x.perms = (body.p_perms || []).slice().sort(); return J(DEMO_AG.st); }
+      if (r === 'set_member_role' && DEMO_AG) { const x = DEMO_AG.st.members.find(m => m.user_id === body.p_user); if (x && x.role !== body.p_role) { x.role = body.p_role; x.perms = []; } return J(DEMO_AG.st); }
+      if (r === 'remove_member' && DEMO_AG) { DEMO_AG.st.members = DEMO_AG.st.members.filter(m => m.user_id !== body.p_user); return J(DEMO_AG.st); }
       if (r === 'agency_update' && DEMO_AG) { if (body.p_name) { DEMO_AG.st.name = body.p_name; DEMO_AG.page.name = body.p_name; } return J(DEMO_AG.st); }
       if (r === 'agency_page_save' && DEMO_AG) { const p2 = Object.assign({}, body.p); if (p2.since_year) p2.since_year = +p2.since_year; Object.assign(DEMO_AG.page, p2); return J(DEMO_AG.page); }
       if (r === 'agency_page_get') return J(DEMO_AG ? DEMO_AG.page : null);
