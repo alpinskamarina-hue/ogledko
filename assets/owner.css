@@ -211,6 +211,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--focus);outline-o
 .shot.empty .im{background:repeating-linear-gradient(45deg,var(--bg) 0 8px,var(--surface) 8px 16px);color:var(--faint);font-weight:800;font-size:28px;cursor:pointer}
 .shot.bad{border-color:var(--warn)}
 .shot .rm{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;font-size:15px;line-height:1}
+.shot .im{cursor:grab;touch-action:pan-y}
+.shot .oar{display:flex;gap:6px;margin-top:6px}.shot .oar button{flex:1;min-height:28px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:17px;line-height:1;cursor:pointer}
 .shot select{margin:0;min-height:32px;padding:4px 8px;font-size:13px;border-radius:8px}
 .tip{display:flex;gap:12px;background:var(--warn-soft);border-radius:14px;padding:12px 14px;margin-top:14px;font-size:14.5px}
 .tip.ok{background:var(--ok-soft)}

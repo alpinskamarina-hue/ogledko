@@ -16,7 +16,7 @@
 <script src="/assets/demo.js?v=10"></script>
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=1" defer></script>
-<script src="/assets/i18n.js?v=78"></script>
+<script src="/assets/i18n.js?v=79"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
 <script src="/assets/og-founder.js?v=1"></script>
@@ -25,6 +25,7 @@
 <script src="/assets/equip.js?v=1"></script>
 <script src="/assets/photo-ai.js?v=5"></script>
 <script src="/assets/og-quality.js?v=2"></script>
+<script src="/assets/og-sort.js?v=1"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 
 <style>
@@ -207,6 +208,11 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
 .thumbs div{position:relative;width:72px;height:72px;border-radius:10px;background:var(--line) center/cover}
 .thumbs button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;min-height:0;padding:0;border-radius:50%;background:var(--ink);color:var(--bg);font-size:14px}
+.thumbs div{cursor:grab;touch-action:pan-y}
+.thumbs .cov{position:absolute;left:4px;top:4px;background:var(--brand,#c8102e);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:5px}
+.thumbs .ogs-ar{position:absolute;left:0;right:0;bottom:3px;display:flex;justify-content:space-between;padding:0 3px;pointer-events:none}
+.thumbs .ogs-ar button{position:static;pointer-events:auto;width:22px;height:22px;font-size:16px;line-height:1;border-radius:6px;background:rgba(0,0,0,.55);color:#fff}
+.thumbs .ogs-ar button[data-ogsmv$=":1"]{margin-left:auto}
 /* 4-page PDF (A4 at 96dpi: 794x1123). Fixed light colours: paper looks the same in dark mode. */
 .pdf4{display:flex;flex-direction:column;gap:18px;width:794px;transform-origin:0 0}
 .pp{width:794px;height:1123px;background:#fffdf8;color:#1b1a17;position:relative;overflow:hidden;display:flex;flex-direction:column;font:400 19px/1.5 Manrope,system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.18)}
@@ -693,7 +699,7 @@ function objForm(p){const n=!p;p=p||{deal:'Продажба',type:'Апарта�
   <div class="grid2"><label>Минимална цена, €<input id="p_min_price" inputmode="numeric" value="${esc(p.min_price)}" placeholder="142000"></label><label>Ключове<input id="p_keys" value="${esc(p.keys)}" placeholder="у собственика, в офиса…"></label></div></div>
   <label>Особености<input id="p_extra" value="${esc(p.extra)}" placeholder="изглед към морето, асансьор, паркинг"></label>
   <label>Снимки, до 20<input type="file" id="p_files" accept="image/*" multiple style="padding:9px"></label>
-  <div class="thumbs" id="p_thumbs">${kept.map(x=>`<div style="background-image:url('${esc(purl(x))}')"><button type="button" data-prm="${esc(x)}" aria-label="Махни">×</button></div>`).join('')}${P.files.map((f,i)=>`<div style="background-image:url('${f.url}')"><button type="button" data-pfrm="${i}" aria-label="Махни">×</button></div>`).join('')}</div>
+  ${(()=>{const o=pOrd(p.id?p:null),n=o.length;return `${n>1?`<div class="s" style="margin:2px 0 0">Плъзнете снимките, за да ги подредите. Първата е корица.</div>`:''}<div class="thumbs" id="p_thumbs" data-ogsort="pph">${o.map((t,i)=>{const nf=t.startsWith('n:')?P.files.find(f=>'n:'+f.id===t):null;const u=nf?nf.url:esc(purl(t));return `<div data-ogsi="${i}" style="background-image:url('${u}')">${i===0?'<span class="cov">Корица</span>':''}<button type="button" ${nf?`data-pfrm="${P.files.indexOf(nf)}"`:`data-prm="${esc(t)}"`} aria-label="Махни">×</button>${n>1?OGS.arrows('pph',i,n):''}</div>`}).join('')}</div>`})()}
   <div class="row" style="margin:6px 0 4px"><b>Описание</b><span><button type="button" class="link" data-pai>${IC('ai',16)}Напиши с ИИ</button> · <button type="button" class="link" data-ptpl>По шаблон</button></span></div>
   <div class="s" style="margin-bottom:8px">ИИ пише на три езика от параметрите и особеностите. Ако вече има текст на български, го подобрява. Прегледайте преди да запазите.</div>
   <label>Български<textarea id="p_desc_bg" maxlength="3000">${esc(p.desc_bg)}</textarea></label>
@@ -719,7 +725,7 @@ function qGo(id){const el=$(id);if(!el)return;const w=id==='p_map'||id==='eq'?el
 document.addEventListener('click',e=>{if(e.target.closest('[data-ogqsave]')){$('ogq_s').innerHTML='';$('pfm').requestSubmit();return}const b=e.target.closest('[data-ogqgo],[data-ogqall]');if(!b||tab!=='obj')return;
  if(b.dataset.ogqall!=null){P.qall=true;if($('ogq_f'))fqUpd();else objRender();return}
  const id=b.dataset.ogqgo;if($(id)){qGo(id);return}
- if(P.open&&!P.edit){P.edit=P.open;P.files=[];P.rm=[];P.qtry=true;P.qall=false;P.qok=false;objRender().then(()=>setTimeout(()=>qGo(id),80))}});
+ if(P.open&&!P.edit){P.edit=P.open;P.files=[];P.rm=[];P.ord=null;P.qtry=true;P.qall=false;P.qok=false;objRender().then(()=>setTimeout(()=>qGo(id),80))}});
 document.addEventListener('change',e=>{if(e.target.id==='p_type'&&$('p_hfl_w'))$('p_hfl_w').style.display=e.target.value==='Къща'?'block':'none'});
 function objCard(p){const lg=P.dl;const cl=(C.list||[]).filter(c=>c.property_id===p.id);const sv=(V.list||[]).filter(v=>v.property_id===p.id&&v.status!=='cancelled'&&new Date(v.starts_at)>Date.now()-36e5);const d=p['desc_'+lg];
  const pt=P.ptab==='promo'?'promo':'obj';
@@ -731,6 +737,7 @@ function objCard(p){const lg=P.dl;const cl=(C.list||[]).filter(c=>c.property_id=
  <div class="ptabs" role="tablist"><button role="tab" class="${pt==='obj'?'on':''}" data-ptab="obj">${IC('obj',18)}<span>Имот</span></button><button role="tab" class="${pt==='promo'?'on':''}" data-ptab="promo">${IC('send',18)}<span>Реклама</span>${promoBadge(p)}</button></div>
  ${pt==='promo'?objPromo(p):`
  ${p.photos.length?`<div class="gal">${p.photos.map((x,i)=>myP(p)?`<div class="gw"><img src="${esc(purl(x))}" alt="" loading="lazy">${PHAI.tag(p,x)}${PHAI.state.busy[x]||PHAI.state.batch?'':`<button type="button" class="sec" data-phai="${i}">${PHAI.btnText(p,x)}</button>`}</div>`:`<img src="${esc(purl(x))}" alt="" loading="lazy">`).join('')}</div>`:`<div class="cover" style="border-radius:14px;margin:6px 0 12px;display:grid;place-items:center;color:#fff">Няма снимки</div>`}
+ ${myP(p)&&p.photos.length>1?`<div style="margin:-4px 0 10px"><button type="button" class="link" data-pedit data-psort>Подреди снимките</button></div>`:''}
  ${myP(p)&&p.photos.length?PHAI.proCard(p):''}
  ${canEditP(p)&&OGQ.on(p)?(q=>q.pct<100?OGQ.box(q,{max:P.qall?99:3,btn:`<button type="button" class="pri" data-pedit style="flex:none">${OG_T('Допълни')}</button>`}):'')(OGQ.score(p,{eqGo:'eq'})):''}
  ${canEditP(p)?'<div class="acts"><button class="pri" data-pedit>Промени</button></div>':''}
@@ -1031,7 +1038,7 @@ function homeQuality(){const L=(P.list||[]).filter(p=>myP(p)&&['Активен',
   <div style="margin-top:10px;display:grid;gap:8px">${top.map(([p,q])=>{const m=q.miss[0];return `<button type="button" class="ogq-it m hq" data-hqp="${p.id}" data-hqgo="${m&&m.go&&m.go!=='eq'?m.go:''}"><span class="tx"><b data-noi18n>${esc(ptitle(p))}</b><small><span>${OG_T('Липсва:')}</span> <span data-noi18n>${esc(q.must.concat(q.miss.filter(x=>!x.must)).slice(0,3).map(x=>OG_T(x.l)).join(', '))}</span></small>${OGQ.mini(q)}</span><em>${OG_T('Допълни')}</em></button>`}).join('')}</div>
   ${L.length>3?`<div class="s" style="margin-top:8px"><span>${OG_T('Още слаби обяви:')}</span> <span data-noi18n>${L.length-3}</span></div>`:''}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hqp]');if(!b)return;const id=b.dataset.hqp,go=b.dataset.hqgo;
- tab='obj';P.open=id;P.edit=go?id:null;P.files=[];P.rm=[];P.qtry=!!go;P.qall=false;P.qok=false;P.ptab='obj';render();scrollTo(0,0);
+ tab='obj';P.open=id;P.edit=go?id:null;P.files=[];P.rm=[];P.ord=null;P.qtry=!!go;P.qall=false;P.qok=false;P.ptab='obj';render();scrollTo(0,0);
  setTimeout(()=>{if(go)qGo(go);else if($('eq'))qGo('eq')},400)});
 async function qAct(how){const it=qNext();if(!it)return;const {p,g,k}=it,Q=P.qm,lg=OGG.langs(g)[0]||'bg',text=(($('gtext')||{}).value)||grpText(p,lg);
  if(how==='skip'){Q.skip[k]=1;objRender();scrollTo(0,0);return}
@@ -1185,15 +1192,18 @@ async function sbRetry(fn,msg,tries=3){let r;for(let i=1;i<=tries;i++){try{r=awa
  await new Promise(ok=>setTimeout(ok,1500*i))}return r}
 async function shrink(file){const img=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.82))}
 async function pUpdate(id,patch){const p=prop(id);const old={...p};Object.assign(p,patch);if(tab==='obj')objRender();const {error}=await sb.from('properties').update(patch).eq('id',id);if(error){Object.assign(p,old);if(tab==='obj')objRender();toast('Грешка: '+error.message)}}
+// Photo order in the form: saved paths (minus removed) and new files ('n:'+id), in the order the broker set (P.ord).
+function pOrd(p){const t=[...(p?p.photos.filter(x=>!P.rm.includes(x)):[]),...P.files.map(f=>'n:'+f.id)];if(!P.ord)return t;const ix=x=>{const i=P.ord.indexOf(x);return i<0?1e6+t.indexOf(x):i};return t.sort((a,b)=>ix(a)-ix(b))}
+OGS.on('pph',(a,b)=>keepForm(()=>{P.ord=OGS.move(pOrd(P.edit&&P.edit!=='new'?prop(P.edit):null),a,b)}));
 function keepForm(fn){const v=$('pfm')?formVals():null;fn();objRender().then(()=>{if(v){for(const[k,x]of Object.entries(v)){const el=$('p_'+k);if(el)el.value=x??''}document.querySelectorAll('input[name="pf_feat"]').forEach(i=>i.checked=v.features.includes(i.value))}})}
 document.addEventListener('change',e=>{if(e.target.id!=='p_files')return;const fs=[...e.target.files].filter(f=>f.type.startsWith('image/'));const room=20-((prop(P.edit)||{photos:[]}).photos.length-P.rm.length)-P.files.length;
- fs.slice(0,Math.max(0,room)).forEach(f=>P.files.push({f,url:URL.createObjectURL(f)}));if(fs.length>room)toast('Най-много 20 снимки');keepForm(()=>{})});
+ fs.slice(0,Math.max(0,room)).forEach(f=>P.files.push({f,url:URL.createObjectURL(f),id:Math.random().toString(36).slice(2)}));if(fs.length>room)toast('Най-много 20 снимки');keepForm(()=>{})});
 document.addEventListener('click',async e=>{if(tab!=='obj')return;const t=e.target;let b;
- if(t.closest('[data-pnew]')){P.edit='new';P.files=[];P.rm=[];P.qtry=P.qall=P.qok=false;objRender();scrollTo(0,0);return}
+ if(t.closest('[data-pnew]')){P.edit='new';P.files=[];P.rm=[];P.ord=null;P.qtry=P.qall=P.qok=false;objRender();scrollTo(0,0);return}
  if(b=t.closest('[data-pf]')){P.f=b.dataset.pf;objRender();return}
  if(b=t.closest('[data-pr]')){P.open=b.dataset.pr;P.pdf=false;P.grp=false;P.ptab='obj';objRender();scrollTo(0,0);return}
- if(t.closest('[data-pback]')){P.grp=false;if(P.edit&&P.edit!=='new')P.edit=null;else{P.edit=null;P.open=null}P.files=[];P.rm=[];P.newId=null;objRender();scrollTo(0,0);return}
- if(t.closest('[data-pedit]')){P.edit=P.open;P.files=[];P.rm=[];P.qtry=P.qall=P.qok=false;objRender();scrollTo(0,0);return}
+ if(t.closest('[data-pback]')){P.grp=false;if(P.edit&&P.edit!=='new')P.edit=null;else{P.edit=null;P.open=null}P.files=[];P.rm=[];P.ord=null;P.newId=null;objRender();scrollTo(0,0);return}
+ if(b=t.closest('[data-pedit]')){P.edit=P.open;P.files=[];P.rm=[];P.ord=null;P.qtry=P.qall=P.qok=false;const so=b.hasAttribute('data-psort');objRender().then(()=>{const el=so&&$('p_thumbs');if(el)el.scrollIntoView({block:'center'})});if(!so)scrollTo(0,0);return}
  if(b=t.closest('[data-prm]')){keepForm(()=>P.rm.push(b.dataset.prm));return}
  if(b=t.closest('[data-pfrm]')){keepForm(()=>P.files.splice(+b.dataset.pfrm,1));return}
  if(t.closest('[data-pai]')){const b=t.closest('[data-pai]');if(b.disabled)return;b.disabled=true;const old=b.textContent;b.textContent='ИИ пише…';
@@ -1230,13 +1240,14 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='pfm')return;e.pre
   if(r.error&&r.error.code==='23505')r=await sbRetry(()=>sb.from('properties').select('*').eq('id',row.id).single(),msg);
   if(r.error){saveErr(r.error);return}p=r.data;P.newId=null;P.list.unshift(p)}
  else{p=prop(P.edit);const r=await sbRetry(()=>sb.from('properties').update(row).eq('id',p.id).select().single(),msg);if(r.error){saveErr(r.error);return}Object.assign(p,r.data)}
- let photos=p.photos.filter(x=>!P.rm.includes(x));let fail=0;
+ const ord0=pOrd(isNew?null:p),up={};let fail=0;
  for(let i=0;i<P.files.length;i++){msg.textContent=`Качване на снимки ${i+1} от ${P.files.length}…`;
-  try{const blob=await shrink(P.files[i].f);const path=`${user.id}/${p.id}/${Date.now()}-${i}.jpg`;const {error}=await sbRetry(()=>sb.storage.from('property-photos').upload(path,blob,{contentType:'image/jpeg',upsert:true}));if(error)throw error;photos.push(path)}catch(err){fail++}}
+  try{const blob=await shrink(P.files[i].f);const path=`${user.id}/${p.id}/${Date.now()}-${i}.jpg`;const {error}=await sbRetry(()=>sb.storage.from('property-photos').upload(path,blob,{contentType:'image/jpeg',upsert:true}));if(error)throw error;up['n:'+P.files[i].id]=path}catch(err){fail++}}
+ const photos=ord0.map(t=>t.startsWith('n:')?up[t]:t).filter(Boolean);
  if(P.rm.length)await sb.storage.from('property-photos').remove(P.rm);
- if(P.files.length||P.rm.length){const r=await sbRetry(()=>sb.from('properties').update({photos}).eq('id',p.id));if(!r.error)p.photos=photos}
+ if(JSON.stringify(photos)!==JSON.stringify(p.photos||[])){const r=await sbRetry(()=>sb.from('properties').update({photos}).eq('id',p.id));if(!r.error)p.photos=photos}
  if(p.lat!=null&&(!p.nearby||p.nearby.lat!==p.lat||p.nearby.lng!==p.lng)){const id=p.id,la=p.lat,ln=p.lng;findNearby(la,ln).then(async nb=>{if(!nb)return;const r=await sb.from('properties').update({nearby:nb}).eq('id',id);const q=prop(id);if(!r.error&&q&&q.lat===la){q.nearby=nb;if(tab==='obj'&&P.open===id&&!P.edit)objRender()}})}
- btn.disabled=false;P.files=[];P.rm=[];P.edit=null;P.open=p.id;P.ptab='obj';P.justNew=isNew?p.id:null;objRender();scrollTo(0,0);
+ btn.disabled=false;P.files=[];P.rm=[];P.ord=null;P.edit=null;P.open=p.id;P.ptab='obj';P.justNew=isNew?p.id:null;objRender();scrollTo(0,0);
  const nm=isNew&&p.status==='Активен'?clientMatches(p).filter(x=>!x.off).length:0;
  toast(fail?`Запазено, но ${fail} снимки не се качиха`:nm?`Имотът е запазен. Пасва на ${nm} ${nm===1?'клиент':'клиенти'}`:'Имотът е запазен');
  if(isNew)sb.auth.getSession().then(({data:{session}})=>fetch(SB_URL+'/functions/v1/telegram',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({action:'prop_matches',property_id:p.id})})).catch(()=>{})});
