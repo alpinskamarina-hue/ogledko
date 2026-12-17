@@ -784,7 +784,7 @@
     'Търсим…': ["Ищем…", "Searching…"],
     'Да, това е нашата агенция': ["Да, это наше агентство", "Yes, this is our agency"],
     'Не е': ["Не то", "Not this one"],
-    'отзива в Google': ["отзывов в Google", "reviews on Google"],
+    'Отзиви в Google:': ["Отзывы в Google:", "Google reviews:"],
     'Още няма отзиви в Google.': ["В Google пока нет отзывов.", "No Google reviews yet."],
     'Изберете вашата агенция:': ["Выберите ваше агентство:", "Pick your agency:"],
     'Поставете връзка от Google Карти, започва с https://': ["Вставьте ссылку из Google Карт, она начинается с https://", "Paste a Google Maps link, it starts with https://"],
