@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Макет · Инфраструктура объекта · Огледко</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<link rel="stylesheet" href="/assets/og-stitch.css">
+<script src="/assets/og-icons.js"></script>
+<script src="/assets/og-infra.js"></script>
+<style>
+body{background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;margin:0}
+.wrap{max-width:1320px;margin:0 auto;padding:28px 18px 60px}
+h1.t{font:700 24px Unbounded,sans-serif;margin:0 0 6px}
+.note{font-size:14px;color:var(--mute);margin:0 0 22px;max-width:900px;line-height:1.5}
+.lbl{font:700 12px Manrope,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);margin:0 0 8px}
+.why{font-size:13px;color:var(--mute);margin:10px 4px 0;line-height:1.45}
+/* набор */
+.set{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:28px}
+.set h3{font:700 13px Manrope;margin:14px 0 8px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.set h3:first-child{margin-top:0}
+.ig{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ic{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px}
+.ic .ogi{width:32px;height:32px}
+.ic b{display:block;font-size:13px}.ic small{display:block;font-size:11.5px;color:var(--mute);line-height:1.3}
+.big{display:flex;gap:18px;align-items:center;margin:16px 0 4px;flex-wrap:wrap}
+.big .ogi{width:72px;height:72px;stroke-width:1.75}
+.big .dk{background:#111;color:#f3eee6;border-radius:14px;padding:8px;display:flex;gap:10px}.big .dk .ogi{width:40px;height:40px}
+.screens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:start}
+.phone{background:var(--bg);border:1px solid var(--line);border-radius:26px;padding:16px 14px;box-shadow:0 10px 30px rgba(0,0,0,.06);overflow:hidden}
+.phone h2{font:700 18px Unbounded,sans-serif;margin:0 0 10px}
+.fl{font-size:12px;color:var(--mute);font-weight:700;margin:12px 0 6px;display:flex;align-items:center;gap:6px}
+.fl em{font-style:normal;margin-left:auto;color:var(--brand);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:6px 10px 6px 7px;border-radius:99px;border:1px solid var(--line-strong);background:var(--surface)}
+.chip .ogi{width:18px;height:18px}
+.chip.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+.chip.on .ogi{--ogi-accent:var(--brand)}
+.chip.add{border-style:dashed;color:var(--mute)}
+.inp{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--mute);margin-bottom:6px}
+.q{display:flex;gap:8px;align-items:center;border:1px dashed var(--brand);background:var(--brand-soft);color:var(--brand);border-radius:12px;padding:8px 10px;font-size:12.5px;font-weight:700;margin-top:12px}
+.q i{font-style:normal;margin-left:auto}
+.hint{font-size:12px;color:var(--mute);margin-top:8px;line-height:1.4}
+/* живая ссылка */
+.ph{height:150px;border-radius:16px;background:linear-gradient(135deg,#d7cbb8,#9fb3c0);margin:-2px 0 12px}
+.price{font:700 20px Unbounded,sans-serif}.sub{font-size:13px;color:var(--mute);margin:2px 0 12px}
+.lh{font:700 15px Unbounded,sans-serif;margin:16px 0 8px;display:flex;align-items:center;gap:8px}
+.lh small{font:600 12px Manrope;color:var(--mute);margin-left:auto}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px}
+.inf{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.inf div{display:flex;gap:8px;align-items:center;font-size:13.5px;font-weight:600;line-height:1.2}
+.inf .ogi{width:24px;height:24px}
+.gt{grid-column:1/-1;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-top:4px}
+.gt:first-child{margin-top:0}
+.nb{list-style:none;margin:0;padding:0;display:grid;gap:9px}.nb li{display:flex;align-items:center;gap:10px;font-size:13.5px}
+.nb li b{margin-left:auto}.nb .ogi{width:20px;height:20px}
+/* портал */
+.pc{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:12px}
+.pc .im{height:120px;background:linear-gradient(135deg,#cdbfa9,#8ea7b5)}
+.pc .bd{padding:10px 12px 12px}
+.pc .pr{font:700 16px Unbounded,sans-serif}.pc .ad{font-size:12.5px;color:var(--mute);margin:2px 0 8px}
+.pills{display:flex;gap:5px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:3px 8px 3px 5px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
+.pill .ogi{width:15px;height:15px}
+.pill.more{padding:3px 8px;color:var(--mute)}
+.flt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+/* PDF */
+.pdf{background:#fff;color:#1a1a1a;border:1px solid var(--line);border-radius:6px;padding:16px;aspect-ratio:210/297;font-size:11px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.pdf h4{font:700 13px Unbounded,sans-serif;margin:0 0 8px;display:flex;gap:6px;align-items:center}
+.pdf .st{height:2px;background:repeating-linear-gradient(90deg,#c8102e 0 6px,transparent 6px 10px);opacity:.6;margin:10px 0}
+.pdf .inf div{font-size:11px}.pdf .inf .ogi{width:18px;height:18px}
+.pdf .map{height:110px;background:#e9e4da;border-radius:6px;margin-bottom:8px;position:relative}
+.pdf .map:after{content:"";position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border:2px solid #c8102e;border-radius:50%;background:rgba(200,16,46,.08)}
+@media(max-width:1000px){.screens{grid-template-columns:1fr}}
+</style>
+<body>
+<div class="wrap">
+<h1 class="t">Инфраструктура объекта</h1>
+<p class="note">22 своих иконки «Шев» (сетка 24, линия 1.75, ромб вместо круга, один красный стежок) и подписи на BG/RU/EN. Брокер или собственник отмечает их в форме объекта. Они видны на живой ссылке, на портале (иконки на карточке и фильтр) и на 3-й странице PDF. Что рядом (море, школа, магазин, остановка, парк, больница) по-прежнему считается само по точке на карте. Сохраняется в то же поле «Удобства», поэтому старые отметки и подбор клиентов не ломаются.</p>
+
+<div class="lbl">1 · Набор иконок</div>
+<div class="set" id="set"></div>
+
+<div class="screens">
+ <div>
+  <div class="lbl">2 · Форма объекта (Pro и Owner)</div>
+  <div class="phone">
+   <h2>Редакция на имот</h2>
+   <div class="inp">Цена · 145 000 €</div>
+   <div class="inp">Обзавеждане · Обзаведен</div>
+   <div id="form"></div>
+   <div class="q">Сила на обявата · инфраструктура +3%<i>87%</i></div>
+   <div class="hint">ИИ-описание и Рада берут отмеченное в текст объявления. По фото Рада может подсказать: «вижу басейн — отметить?»</div>
+  </div>
+  <p class="why">Отметки по группам, нажатие включает. Группа «Комплекс» сворачивается для домов и участков. «+ Свое» оставляет свободный текст (как сейчас «Особености»).</p>
+ </div>
+ <div>
+  <div class="lbl">3 · Живая ссылка</div>
+  <div class="phone">
+   <div class="ph"></div>
+   <div class="price">145 000 €</div>
+   <div class="sub">Двустаен · 68 м² · Варна, Бриз</div>
+   <div class="lh">Инфраструктура<small id="cnt"></small></div>
+   <div class="card"><div class="inf" id="live"></div></div>
+   <div class="lh">Наблизо<small>по карте</small></div>
+   <div class="card"><ul class="nb" id="nb"></ul></div>
+  </div>
+  <p class="why">Новый блок сразу под параметрами. На десктопе тот же блок в 3 колонки. Язык подписей — язык страницы.</p>
+ </div>
+ <div>
+  <div class="lbl">4 · Портал и PDF</div>
+  <div class="phone">
+   <div class="flt" id="flt"></div>
+   <div class="pc"><div class="im"></div><div class="bd"><div class="pr">145 000 €</div><div class="ad">Двустаен · 68 м² · Бриз, Варна</div><div class="pills" id="pills"></div></div></div>
+   <div class="pdf"><h4>Район и инфраструктура</h4><div class="map"></div><div class="inf" id="pdf"></div><div class="st"></div><div style="color:#666">Море 350 м · Магазин 120 м · Остановка 200 м · Училище 600 м</div></div>
+  </div>
+  <p class="why">На карточке портала 4 главных иконки и «+N». В фильтре портала появятся «Басейн», «Охрана», «Первая линия», «Парковка». В PDF блок на странице «Район».</p>
+ </div>
+</div>
+</div>
+<script>
+const LG='ru', S=k=>OGINF.svg(k);
+const pick=['lift','parking','gated','security','pool','kids','balcony','seaview','newbuild','act16'];
+const PICKBG=pick.map(k=>OGINF.all[k].bg);
+// 1 набор
+let h='';
+for(const g of OGINF.groups('ru')){h+=`<h3>${g.t}</h3><div class="ig">`+g.items.map(it=>`<div class="ic">${S(it.k)}<div><b>${it.ru}</b><small>${it.bg} · ${it.en}</small></div></div>`).join('')+'</div>'}
+h+=`<h3>Крупно и на тёмном</h3><div class="big">${['pool','security','seaview','newbuild'].map(S).join('')}<div class="dk">${['lift','gated','spa','beach','gas'].map(S).join('')}</div></div>`;
+set.innerHTML=h;
+// 2 форма
+form.innerHTML=OGINF.groups('bg').map(g=>`<div class="fl">${g.t}${g.id==='cpx'?'<em>4 из 10</em>':''}</div><div class="chips">${g.items.map(it=>`<span class="chip${pick.includes(it.k)?' on':''}">${S(it.k)}${it.bg}</span>`).join('')}${g.id==='home'?'<span class="chip add">+ Свое</span>':''}</div>`).join('');
+// 3 живая
+const L=OGINF.list(PICKBG,LG);cnt.textContent=L.length+' удобств';
+const grp=OGINF.groups(LG);
+live.innerHTML=grp.map(g=>{const its=g.items.filter(i=>pick.includes(i.k));return its.length?`<div class="gt">${g.t}</div>`+its.map(i=>`<div>${S(i.k)}${i[LG]}</div>`).join(''):''}).join('');
+nb.innerHTML=[['sea','Море','350 м'],['shop','Магазин','120 м'],['bus','Остановка','200 м'],['school','Школа','600 м']].map(([k,t,d])=>`<li>${OGI.svg(k)}${t}<b>${d}</b></li>`).join('');
+// 4 портал/PDF
+flt.innerHTML=['pool','security','beach','parking'].map((k,i)=>`<span class="chip${i==0?' on':''}">${S(k)}${OGINF.label(k,LG)}</span>`).join('');
+pills.innerHTML=['pool','gated','seaview','parking'].map(k=>`<span class="pill">${S(k)}${OGINF.label(k,LG)}</span>`).join('')+`<span class="pill more">+6</span>`;
+pdf.innerHTML=OGINF.list(PICKBG,'bg').slice(0,8).map(i=>`<div>${i.icon}${i.label}</div>`).join('');
+</script>
+</body>
+</html>
