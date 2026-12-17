@@ -1,12 +1,14 @@
 // Admin catalog of social groups (Russian UI: only the admin uses it).
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let G = [], POSTS = {}, S = { reg: '', net: '', deal: '', q: '', view: 'cat', done: true }, P = [], EDIT = null, C = [], SC = [], PICK = new Set();
+let SUG = {}, G = [], POSTS = {}, S = { reg: '', net: '', deal: '', q: '', view: 'cat', done: true, src: '' }, P = [], EDIT = null, C = [], SC = [], PICK = new Set();
 const OWN_RX = /(без\s*посредни|без\s*брокер|без\s*агенц|без\s*комисион|само\s*собственици|от\s*собственици|от\s*собственик|только\s*собственник|owners?\s*only|no\s*agents|no\s*brokers)/i;
 const inReg = (g, r) => !r || (r === OGG.ALL ? g.area === OGG.ALL : (g.city === r || g.area === r));
 async function load() {
   const [{ data, error }, ps, cs, scs] = await Promise.all([sb.from('social_groups').select('*').order('created_at'), sb.from('social_posts').select('group_id'),
     sb.from('social_group_candidates').select('*').order('members', { ascending: false, nullsFirst: false }), sb.from('social_group_scans').select('*').order('created_at')]);
+  // Who suggested each group (079_group_suggestions.sql); missing before the migration is applied.
+  const sg = await sb.rpc('admin_group_suggesters'); SUG = {}; for (const x of sg.data || []) (SUG[x.candidate_id] = SUG[x.candidate_id] || []).push(x);
   if (error) { $('#gate').textContent = 'Ошибка: ' + error.message; return false }
   G = data || []; C = cs.data || []; SC = scs.data || []; POSTS = {}; for (const x of ps.data || []) POSTS[x.group_id] = (POSTS[x.group_id] || 0) + 1; return true;
 }
@@ -40,7 +42,8 @@ function list() {
   const dead = all.filter((g) => g.alive === false).length;
   if (dead) $('#kp').innerHTML += `<div style="border-color:var(--danger)"><b style="color:var(--danger)">${dead}</b><span>не отвечают</span></div>`;
   const nC = C.filter((g) => inReg(g, S.reg) && g.status === 'new').length;
-  $('#fView').children[1].textContent = `Кандидаты от ИИ${nC ? ' (' + nC + ')' : ''}`;
+  const nU = C.filter((g) => g.status === 'new' && g.source === 'user').length;
+  $('#fView').children[1].innerHTML = `Кандидаты${nC ? ' (' + nC + ')' : ''}${nU ? ` <span class="pill ok" title="Предложили брокеры и собственники">+${nU} от пользователей</span>` : ''}`;
   $('#catT').style.display = S.view === 'cat' ? '' : 'none'; $('#candBox').style.display = S.view === 'cand' ? '' : 'none';
   if (S.view === 'cand') { cands(); return }
   $('#tb').innerHTML = L.map(row).join('') || `<tr><td colspan="10" class="mute" style="padding:20px">${G.length ? 'Ничего не найдено.' : 'Каталог пуст — нажмите «Добавить списком».'}</td></tr>`;
@@ -50,8 +53,14 @@ function draw() { side(); list() }
 // Links the admin already opened (kept in this browser), so a long list is easy to work through.
 const OPENED = new Set(JSON.parse(localStorage.getItem('og-grp-open') || '[]'));
 const ORD = { new: 0, approved: 1, rejected: 2 };
+const KIND = { broker: 'брокер', owner: 'собственник' };
+function sugBy(g) {
+  const L = SUG[g.id] || [];
+  const who = L.slice(0, 3).map((x) => `${esc(x.full_name || 'без имени')} (${KIND[x.kind] || x.kind || '—'})`).join(', ');
+  return `<div style="margin-bottom:4px"><span class="pill ok">от пользователя</span> ${who}${L.length > 3 ? ' и ещё ' + (L.length - 3) : ''}${L.length > 1 ? ` · <b>${L.length} рекомендуют</b>` : ''}</div>`;
+}
 function cands() {
-  const A = C.filter((g) => inReg(g, S.reg) && (!S.net || g.network === S.net) && (!S.deal || g.deal.includes(S.deal)) && (!S.q || ((g.name || '') + g.url).toLowerCase().includes(S.q)));
+  const A = C.filter((g) => inReg(g, S.reg) && (!S.src || (S.src === 'user' ? g.source === 'user' : g.source !== 'user')) && (!S.net || g.network === S.net) && (!S.deal || g.deal.includes(S.deal)) && (!S.q || ((g.name || '') + g.url).toLowerCase().includes(S.q)));
   const L = A.filter((g) => S.done || g.status === 'new').sort((a, b) => ORD[a.status] - ORD[b.status]);
   const N = L.filter((g) => g.status === 'new'), nOk = A.filter((g) => g.status === 'approved').length, nNo = A.filter((g) => g.status === 'rejected').length;
   for (const id of [...PICK]) if (!N.some((g) => g.id === id)) PICK.delete(id);
@@ -63,20 +72,21 @@ function cands() {
       : st === 'approved' ? `<span class="pill ok">✓ Добавлена в каталог</span>` : `<span class="pill no">Отклонена</span> <button class="b sm" data-undo="${g.id}">Вернуть</button>`;
     return `<tr data-cid="${g.id}" class="st-${st}"><td>${st === 'new' ? `<input type="checkbox" class="cb" data-pick="${g.id}" ${PICK.has(g.id) ? 'checked' : ''}>` : ''}</td><td><span class="nw ${g.network}">${OGG.NET[g.network][1]}</span></td>
    <td class="nm"><b>${esc(g.name || '(без названия)')}</b><a href="${esc(OGG.href(g.url))}" target="_blank" rel="noopener" data-open="${g.id}">${esc(g.url)}</a>${op && st === 'new' ? ' <span class="pill" title="Вы уже открывали эту ссылку">открывали</span>' : ''}</td><td>${esc(OGG.label(g))}</td><td>${st === 'new' ? dsel(g) : dealTxt(g.deal)}</td><td>${esc(g.lang)}</td>
-   <td>${g.members ? Number(g.members).toLocaleString('bg-BG') : '—'}${g.network === 'tg' && g.members ? '<div class="mute" style="font-size:11px">по t.me</div>' : ''}</td><td class="nt">${esc(g.note || '')}<div style="font-size:11px">найдено ${new Date(g.found_at).toLocaleDateString('ru-RU')}</div></td>
+   <td>${g.members ? Number(g.members).toLocaleString('bg-BG') : '—'}${g.network === 'tg' && g.members ? '<div class="mute" style="font-size:11px">по t.me</div>' : ''}</td><td class="nt">${g.source === 'user' ? sugBy(g) : ''}${esc(g.note || '')}${g.who === 'owners' ? ' <span class="pill r">только собственники</span>' : ''}<div style="font-size:11px">${g.source === 'user' ? 'предложено' : 'найдено'} ${new Date(g.found_at).toLocaleDateString('ru-RU')}</div></td>
    <td style="white-space:nowrap">${act}</td></tr>`;
   };
   $('#candBox').innerHTML = A.length ? `<div class="bulk"><label style="display:flex;gap:6px;align-items:center;font-weight:700"><input type="checkbox" class="cb" id="pickAll" ${PICK.size && PICK.size === N.length ? 'checked' : ''} ${N.length ? '' : 'disabled'}>все</label><button class="b p sm" id="okPick" ${PICK.size ? '' : 'disabled'}>Одобрить отмеченные (${PICK.size})</button><button class="b sm" id="noPick" ${PICK.size ? '' : 'disabled'}>Отклонить отмеченные</button>
+   <select id="fSrc" style="padding:4px 6px;font-size:12.5px"><option value="">ИИ и пользователи</option><option value="user" ${S.src === 'user' ? 'selected' : ''}>Только от пользователей</option><option value="ai" ${S.src === 'ai' ? 'selected' : ''}>Только ИИ</option></select>
    <span class="mute">Ждут решения: <b style="color:var(--ink)">${A.length - nOk - nNo}</b> · добавлено ${nOk} · отклонено ${nNo}</span><span style="flex:1"></span><label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" class="cb" id="showDone" ${S.done ? 'checked' : ''}>показывать обработанные</label></div>
   ${L.length ? `<table class="cand"><thead><tr><th></th><th></th><th>Группа / канал</th><th>Где</th><th>Что</th><th>Язык</th><th>Участники</th><th>Почему подходит</th><th></th></tr></thead><tbody>${L.map(tr).join('')}</tbody></table>` : '<div class="tip" style="background:var(--bg)">Все кандидаты этого региона разобраны.</div>'}`
-    : `<div class="tip" style="background:var(--bg)">${C.length ? 'В этом регионе кандидатов нет.' : 'Кандидатов пока нет.'} Нажмите «🔎 Найти группы (ИИ)», чтобы ИИ поискал группы для города.</div>`;
+    : `<div class="tip" style="background:var(--bg)">${S.src ? '<button class="b sm" id="srcAll">Показать всех</button> ' : ''}${C.length ? 'В этом регионе кандидатов нет.' : 'Кандидатов пока нет.'} Нажмите «🔎 Найти группы (ИИ)», чтобы ИИ поискал группы для города.</div>`;
 }
 async function decide(ids, ok) {
   const now = new Date().toISOString(), list = C.filter((g) => ids.includes(g.id));
   if (ok) {
     const have = new Set(G.map((g) => g.url.toLowerCase()));
     const rows = list.filter((g) => !have.has(g.url.toLowerCase())).map((g) => ({ network: g.network, url: g.url, name: g.name, area: g.area, city: g.city,
-      deal: (document.querySelector(`[data-cd="${g.id}"]`) || {}).value || g.deal, lang: g.lang, members: g.members, who: OWN_RX.test((g.name || '') + ' ' + (g.note || '')) ? 'owners' : 'all', source: 'ai', alive: true, checked_at: g.network === 'tg' ? now : null }));
+      deal: (document.querySelector(`[data-cd="${g.id}"]`) || {}).value || g.deal, lang: g.lang, members: g.members, who: g.who === 'owners' || OWN_RX.test((g.name || '') + ' ' + (g.note || '')) ? 'owners' : 'all', source: g.source === 'user' ? 'user' : 'ai', alive: true, checked_at: g.network === 'tg' ? now : null }));
     if (rows.length && !(await insert(rows))) return;
   }
   const { error } = await sb.from('social_group_candidates').update({ status: ok ? 'approved' : 'rejected', decided_at: now }).in('id', ids);
@@ -147,6 +157,7 @@ async function csv(file) {
 }
 document.addEventListener('click', async (e) => {
   const t = e.target.closest('button,[data-edit]'); if (!t) return;
+  if (t.id === 'srcAll') { S.src = ''; cands(); return }
   if (t.dataset.r !== undefined) { S.reg = t.dataset.r; EDIT = null; draw(); return }
   if (t.parentElement && (t.parentElement.id === 'fNet' || t.parentElement.id === 'fDeal')) { [...t.parentElement.children].forEach((x) => x.classList.toggle('a', x === t)); S[t.parentElement.id === 'fNet' ? 'net' : 'deal'] = t.dataset.v; list(); return }
   if (t.parentElement && t.parentElement.id === 'fView') { [...t.parentElement.children].forEach((x) => x.classList.toggle('a', x === t)); S.view = t.dataset.v; EDIT = null; list(); return }
@@ -181,6 +192,7 @@ document.addEventListener('change', async (e) => {
   const t = e.target;
   if (t.dataset.pick) { t.checked ? PICK.add(t.dataset.pick) : PICK.delete(t.dataset.pick); cands(); return }
   if (t.id === 'showDone') { S.done = t.checked; cands(); return }
+  if (t.id === 'fSrc') { S.src = t.value; cands(); return }
   if (t.id === 'pickAll') { document.querySelectorAll('[data-pick]').forEach((x) => t.checked ? PICK.add(x.dataset.pick) : PICK.delete(x.dataset.pick)); cands(); return }
   if (t.dataset.week) { const [area, city, network] = t.dataset.week.split('|'); const { error } = await sb.from('social_group_scans').update({ weekly: t.checked }).eq('area', area).eq('city', city).eq('network', network); if (error) alert(error.message); else (SC.find((x) => x.area === area && x.city === city && x.network === network) || {}).weekly = t.checked; return }
 });

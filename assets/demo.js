@@ -118,7 +118,7 @@
     own({ id: 'o5', city: 'Бургас', district: 'Лазур', area: 71, floor: '5/7', price: 132000, photos: [], created_at: ago(1), owner_first: 'Иван', call_broker: true }),
   ];
   const realFetch = window.fetch.bind(window);
-  let helperN = 0, DEMO_AG = null;
+  let helperN = 0, DEMO_AG = null, DEMO_SG = [{ id: 'sg-1', network: 'tg', name: 'Наеми Варна — чат', url: 't.me/varna_naem_chat', city: 'Варна', area: 'Варна и областта', status: 'approved', at: '2026-12-10T10:00:00Z' }];
   async function api(url, init) {
     const u = new URL(url), m = (init.method || 'GET').toUpperCase(), H = new Headers(init.headers || {});
     const acc = H.get('accept') || '', prefer = H.get('prefer') || '';
@@ -143,6 +143,9 @@
       if (r === 'agency_page_save' && DEMO_AG) { const p2 = Object.assign({}, body.p); if (p2.since_year) p2.since_year = +p2.since_year; Object.assign(DEMO_AG.page, p2); return J(DEMO_AG.page); }
       if (r === 'agency_page_get') return J(DEMO_AG ? DEMO_AG.page : null);
       if (r === 'agency_slug_free') return J(true);
+      if (r === 'my_group_suggestions') return J(DEMO_SG);
+      if (r === 'suggest_group') { const k = String(body.p_url || '').toLowerCase(); if ((DB.social_groups || []).some(g => String(g.url).toLowerCase() === k)) return J({ st: 'exists' }); if (DEMO_SG.some(g => g.url.toLowerCase() === k)) return J({ st: 'voted' });
+        const d = window.OGG && OGG.detect(body.p_url); DEMO_SG.unshift({ id: uid(), network: d ? d.network : 'fb', name: body.p_name, url: body.p_url, city: body.p_city, area: body.p_area, status: 'new', at: new Date().toISOString() }); return J({ st: 'sent' }); }
       if (r === 'owner_feed') return J(OWNF);
       if (r === 'broker_offer') { const x = OWNF.find(o => o.id === body.pid); if (x) { x.my_offers = x.my_offers.filter(o => o.kind !== body.k).concat([{ kind: body.k, status: 'new' }]); x.offers_n++; } return J(uid()); }
       return J(null);

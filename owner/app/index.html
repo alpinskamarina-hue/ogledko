@@ -18,10 +18,11 @@
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=1" defer></script>
 <script src="/assets/og-icons.js?v=1"></script>
-<script src="/assets/i18n.js?v=80"></script>
+<script src="/assets/i18n.js?v=81"></script>
 <script src="/assets/i18n-owner.js?v=14"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
-<script src="/assets/social-groups.js?v=7"></script>
+<script src="/assets/social-groups.js?v=8"></script>
+<script src="/assets/og-suggest.js?v=1"></script>
 <script src="/assets/slug.js?v=1"></script>
 <script src="/assets/equip.js?v=1"></script>
 <script src="/assets/photo-ai.js?v=5"></script>
@@ -118,6 +119,7 @@ async function loadAll(){
  D.props=p.data||[];D.offers=o.error?[]:o.data||[];D.convs=c.data||[];set=s.data||null;
  const ids=D.props.map(x=>x.id);
  const g=await sb.from('social_groups').select('*').eq('enabled',true).limit(2000);D.groups=g.error?[]:g.data||[];
+ OGSG.init({sb,toast,rerender:()=>render(),groups:()=>D.groups});OGSG.load();
  if(ids.length){const sp=await sb.from('social_posts').select('*').in('property_id',ids);const mp=OGG.postMaps(sp.data);D.posts=mp.posts;D.gstate=mp.state}
  if(ids.length){const v=await sb.from('property_views').select('property_id,visitor,client_id,created_at').in('property_id',ids).limit(2000);D.views={};for(const x of v.data||[])(D.views[x.property_id]=D.views[x.property_id]||[]).push(x)}}
 // nightly rental (assets/owner-stay.js, 061_short_stay.sql)
@@ -245,7 +247,8 @@ function groupsRender(){const m=$('main'),p=D.props.find(x=>x.id===GRP);if(!p){G
   ${grpBtns(p)}</div>
  ${gs.length?(()=>{const sp=OGG.split(gs,p.id,D.posts,D.gstate);return `<h3 style="margin:16px 0 8px">${esc(T('Остава да публикувате'))} · ${sp.todo.length}</h3><div class="card" style="box-shadow:none">${sp.todo.length?sp.todo.map(row).join(''):`<b>${esc(T('Във всички групи е публикувано.'))}</b>`}</div>
   ${sp.pend.length?`<h3 style="margin:16px 0 8px">${esc(T('Чака одобрение'))} · ${sp.pend.length}</h3><div class="card" style="box-shadow:none">${sp.pend.map(row).join('')}</div>`:''}
-  ${sp.done.length?`<details style="margin-top:16px"><summary class="mute" style="cursor:pointer;font-weight:700">${esc(T('Публикувано'))} · ${sp.done.length}</summary><div class="card" style="box-shadow:none;margin-top:8px;opacity:.85">${sp.done.map(row).join('')}</div></details>`:''}`})():'<div class="card" style="box-shadow:none;margin-top:14px"><div class="s">Списъкът с групи за вашия град се подготвя.</div></div>'}`}
+  ${sp.done.length?`<details style="margin-top:16px"><summary class="mute" style="cursor:pointer;font-weight:700">${esc(T('Публикувано'))} · ${sp.done.length}</summary><div class="card" style="box-shadow:none;margin-top:8px;opacity:.85">${sp.done.map(row).join('')}</div></details>`:''}`})():'<div class="card" style="box-shadow:none;margin-top:14px"><div class="s">Списъкът с групи за вашия град се подготвя.</div></div>'}
+ ${OGSG.html(p,{pri:'btn p',sec:'btn s'})}`}
 async function copyText(){const t=($('gtext')||{}).value||'';try{await navigator.clipboard.writeText(t);return true}catch(_){const a=$('gtext');if(a){a.select();try{document.execCommand('copy');return true}catch(__){}}return false}}
 function leadRow(c){const n=(c.title||'Купувач').trim();return `<div class="lead" data-conv="${c.id}"><span class="who2">${esc(n.slice(0,1).toUpperCase())}</span><div style="flex:1;min-width:0"><b>${esc(n)}</b><small>${c.status==='wait'?'Чака отговор':c.status==='ai'?'Рада отговаря':c.status==='me'?'Вие отговорихте':'Приключен'} · ${esc(new Date(c.last_at).toLocaleString(OG_LOC,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}</small></div>${c.status==='wait'?'<span class="tag">Нов</span>':''}</div>`}
 

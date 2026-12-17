@@ -11,7 +11,9 @@ window.OGG = (() => {
   function detect(raw) {
     const u = String(raw || '').trim();
     if (!/^(https?:\/\/)?([\w-]+\.)+[a-z]{2,}(\/|$)/i.test(u)) return null;
-    const x = u.replace(/^https?:\/\//i, '').replace(/^(www\.|m\.|web\.)/i, '').replace(/[?#].*$/, (q) => /viber/i.test(u) ? q : '').replace(/\/+$/, '');
+    // Same rules as group_url_norm() in 079_group_suggestions.sql: no scheme/www/m., no ?query (Viber keeps it), a post link → its group.
+    const x = u.replace(/^https?:\/\//i, '').replace(/^(www\.|m\.|web\.|mbasic\.)/i, '').replace(/[?#].*$/, (q) => /viber/i.test(u) ? q.replace(/#.*$/, '') : '')
+      .replace(/^((facebook\.com|fb\.com)\/groups\/[^/]+).*$/i, '$1').replace(/^(t\.me|telegram\.me)\/(s\/)?([^/+][^/]*)\/.*$/i, 't.me/$3').replace(/\/+$/, '');
     let n = 'other';
     if (/^(facebook\.com|fb\.com)\/marketplace/i.test(x)) n = 'mp';
     else if (/^(facebook\.com|fb\.com|fb\.me)\//i.test(x)) n = 'fb';

@@ -13,10 +13,10 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pro">
-<script src="/assets/demo.js?v=11"></script>
+<script src="/assets/demo.js?v=12"></script>
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=1" defer></script>
-<script src="/assets/i18n.js?v=80"></script>
+<script src="/assets/i18n.js?v=81"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
 <script src="/assets/og-founder.js?v=1"></script>
@@ -441,7 +441,8 @@ span.av>svg{width:100%;height:100%;border-radius:50%;display:block}
 <script src="/assets/gmap.js?v=2"></script>
 <script src="/assets/helper.js?v=13"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
-<script src="/assets/social-groups.js?v=7"></script>
+<script src="/assets/social-groups.js?v=8"></script>
+<script src="/assets/og-suggest.js?v=1"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -974,7 +975,8 @@ function pdfFit(){const v=$('pdfv');if(!v)return;const k=Math.min(1,(v.clientWid
 // Групите „само собственици“ (who='owners') брокерът не вижда.
 const GRPD={list:null,posts:{},state:{}};
 async function grpLoad(){if(GRPD.list)return;const [g,ps]=await Promise.all([sb.from('social_groups').select('*').eq('enabled',true),sb.from('social_posts').select('*').eq('owner_id',user.id)]);
- GRPD.list=(g.data||[]).filter(x=>x.who!=='owners');const mp=OGG.postMaps(ps.data);GRPD.posts=mp.posts;GRPD.state=mp.state}
+ GRPD.list=(g.data||[]).filter(x=>x.who!=='owners');const mp=OGG.postMaps(ps.data);GRPD.posts=mp.posts;GRPD.state=mp.state;
+ OGSG.init({sb,toast,rerender:()=>objRender(),groups:()=>g.data||[]});OGSG.load()}
 function grpText(p,L){const rent=p.deal==='Наем',lg=L||'bg';
  const RU={'Апартамент':p.rooms?p.rooms+'-комнатную квартиру':'квартиру','Студио':'студию','Мезонет':'мезонет','Къща':'дом','Парцел':'участок','Офис':'офис','Магазин':'магазин','Гараж':'гараж'};
  const EN={'Апартамент':p.rooms?p.rooms+'-room apartment':'apartment','Студио':'studio','Мезонет':'maisonette','Къща':'house','Парцел':'plot','Офис':'office','Магазин':'shop','Гараж':'garage'};
@@ -1084,7 +1086,8 @@ function objGroups(p){const gs=OGG.forProperty(GRPD.list,p),now=Date.now(),L=P.g
  <div class="s" style="margin:14px 0 8px">${gs.length?`<span>Публикувано</span>: ${done} / ${gs.length}`:''}</div>
  ${gs.length?(()=>{const sp=OGG.split(gs,p.id,GRPD.posts,GRPD.state);return `${sp.todo.length?`<h3 style="margin:6px 0 8px"><span>Остава да публикувате</span> · ${sp.todo.length}</h3>${sp.todo.map(row).join('')}`:'<div class="card" style="box-shadow:none"><b>Във всички групи е публикувано.</b></div>'}
   ${sp.pend.length?`<h3 style="margin:16px 0 8px"><span>Чака одобрение</span> · ${sp.pend.length}</h3>${sp.pend.map(row).join('')}`:''}
-  ${sp.done.length?`<details style="margin-top:16px"><summary class="s" style="cursor:pointer;font-weight:700"><span>Публикувано</span> · ${sp.done.length}</summary><div style="margin-top:8px;opacity:.85">${sp.done.map(row).join('')}</div></details>`:''}`})():'<div class="card" style="box-shadow:none"><span class="s">Списъкът с групи за този град се подготвя.</span></div>'}`}
+  ${sp.done.length?`<details style="margin-top:16px"><summary class="s" style="cursor:pointer;font-weight:700"><span>Публикувано</span> · ${sp.done.length}</summary><div style="margin-top:8px;opacity:.85">${sp.done.map(row).join('')}</div></details>`:''}`})():'<div class="card" style="box-shadow:none"><span class="s">Списъкът с групи за този град се подготвя.</span></div>'}
+ ${OGSG.html(p,{pri:'pri',sec:'sec'})}`}
 async function grpCopy(){const t=($('gtext')||{}).value||'';try{await navigator.clipboard.writeText(t);return true}catch(_){const a=$('gtext');if(a){a.select();try{document.execCommand('copy');return true}catch(__){}}return false}}
 const grpUrls=p=>(p.photos||[]).slice(0,10).map(purl);
 function grpBtns(p,cls,pri,sec){const n=grpUrls(p).length;if(n)OGG.files(p.id,grpUrls(p)).catch(()=>{});
