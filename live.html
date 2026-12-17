@@ -181,6 +181,13 @@ let lg=(qs.get('l')||window.OG_LP||(location.pathname.match(/^\/(ru|en)\/imot\//
 if(!T[lg]){const n=(navigator.language||'bg').slice(0,2).toLowerCase();lg=n==='ru'||n==='uk'||n==='be'?'ru':n==='bg'?'bg':'en'}
 let vis;try{vis=localStorage.getItem('og-v');if(!vis){vis=Math.random().toString(36).slice(2,12);localStorage.setItem('og-v',vis)}}catch(_){vis='s'+Math.random().toString(36).slice(2,10)}
 let D=window.OG_P||null,day=null,pick=null,open=false,vid=false;
+// ?draft=1: preview from the broker's or owner's form (assets/og-preview.js) — unsaved data from the parent page, sample slots, inert buttons.
+const DRAFT=qs.get('draft')==='1'?(()=>{try{return window.parent!==window&&window.parent.OG_DRAFT||null}catch(_){return null}})():null;
+if(DRAFT){D=DRAFT;if(!D.by_owner&&!(D.slots||[]).length){const s=[];const d=new Date();for(let i=1;s.length<12&&i<10;i++){const x=new Date(d.getTime()+i*864e5);if(x.getUTCDay()===0)continue;for(const h of [8,9,13,14]){const y=new Date(Date.UTC(x.getUTCFullYear(),x.getUTCMonth(),x.getUTCDate(),h));s.push(y.toISOString())}}D.slots=s}
+ const NOTE={bg:'Това е преглед: бутоните ще работят за клиента, след като запазите.',ru:'Это предпросмотр: кнопки заработают для клиента после сохранения.',en:'This is a preview: the buttons will work for the client once you save.'};
+ document.addEventListener('click',e=>{const x=e.target.closest('[data-book],[data-chat],[data-slot],a[href]');if(!x)return;e.preventDefault();e.stopImmediatePropagation();
+  let n=document.getElementById('ogdn');if(!n){n=document.createElement('div');n.id='ogdn';n.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99;background:#1a1414;color:#fff;padding:10px 16px;border-radius:12px;font:600 14px Manrope,sans-serif;max-width:90vw;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';document.body.appendChild(n)}
+  n.textContent=NOTE[lg]||NOTE.bg;clearTimeout(n._t);n.hidden=false;n._t=setTimeout(()=>n.hidden=true,2600)},true)}
 // Listings straight from a private owner (Огледко Owner): no agent card, no contacts, chat only.
 Object.assign(T.bg,{vIn:'На място',vVid:'По видео',vNote:'Брокерът ще ви покаже имота на живо във WhatsApp или Viber в избрания час.'});
 Object.assign(T.ru,{vIn:'Лично',vVid:'По видео',vNote:'Брокер покажет объект вживую в WhatsApp или Viber в выбранное время.'});

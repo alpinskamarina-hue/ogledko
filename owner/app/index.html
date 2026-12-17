@@ -18,7 +18,7 @@
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=1" defer></script>
 <script src="/assets/og-icons.js?v=1"></script>
-<script src="/assets/i18n.js?v=83"></script>
+<script src="/assets/i18n.js?v=84"></script>
 <script src="/assets/i18n-owner.js?v=14"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
 <script src="/assets/social-groups.js?v=8"></script>
@@ -28,6 +28,7 @@
 <script src="/assets/og-infra.js?v=1"></script>
 <script src="/assets/photo-ai.js?v=5"></script>
 <script src="/assets/og-sort.js?v=1"></script>
+<script src="/assets/og-preview.js?v=1"></script>
 <script src="/assets/owner-stay.js?v=5"></script>
 <body>
 <div id="load" style="display:grid;place-items:center;min-height:100vh;color:var(--mute)">Зареждане…</div>
@@ -326,7 +327,7 @@ function wizRender(){const p=W.p,m=$('main'),s=W.step;
   <div class="card" style="margin-top:16px;padding:14px;font-size:14px"><b>Не искате сами?</b><div class="s" style="margin:2px 0 8px">Брокер от района ще направи всичко вместо вас.</div><button class="btn s sm" data-wgo="7" data-wway="broker">Повикай брокер</button></div></div>`;
  const body=[null,w1,w2,w3,w4,w5,w6,w7][s](p);
  m.innerHTML=`<button class="btn g sm" data-wclose>← ${D.props.length?'Към обявата':'Отказ'}</button><div class="wz" style="margin-top:8px">${side}<div class="card">${body}
-  <div class="wfoot">${s>1?'<button class="btn g" data-wprev>← Назад</button>':'<span></span>'}<span class="s" id="wmsg"></span>${s<7?`<button class="btn p" data-wnext>${T('Напред')}: ${T(STEPS[s])}</button>`:`<button class="btn p" data-wpub>${p.published_at?'Запази':'Публикувай'}</button>`}</div></div></div>`;
+  <div class="wfoot">${s>1?'<button class="btn g" data-wprev>← Назад</button>':'<span></span>'}<span class="s" id="wmsg"></span>${s>1?`<button class="btn s" data-wpv>${T('Вижте като купувач')}</button>`:''}${s<7?`<button class="btn p" data-wnext>${T('Напред')}: ${T(STEPS[s])}</button>`:`<button class="btn p" data-wpub>${p.published_at?'Запази':'Публикувай'}</button>`}</div></div></div>`;
  if(s===1)initMap();if(s===5)loadGuide()}
 const sel=(id,v,list,lbl)=>`<select id="${id}">${list.map(o=>`<option value="${o}" ${o===v?'selected':''}>${lbl?lbl(o):o}</option>`).join('')}</select>`;
 const osel=(id,v,list)=>`<select id="${id}"><option value="">—</option>${list.map(o=>`<option value="${o}" ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
@@ -462,6 +463,7 @@ document.addEventListener('click',async e=>{const t=e.target;let b;
   if(b=t.closest('[data-wgo]')){const to=+b.dataset.wgo;if(b.dataset.wway)W.way=b.dataset.wway;if(to>W.step&&!W.p.id){if(!(await wizSave()))return}else readStep();if(W.p.id&&to!==W.step)await wizSave();W.step=to;render();scrollTo(0,0);RADA.hint();return}
   if(t.closest('[data-wnext]')){b=t.closest('[data-wnext]');b.disabled=true;if(await wizSave()){W.step++;render();scrollTo(0,0);RADA.hint()}else b.disabled=false;return}
   if(t.closest('[data-wprev]')){readStep();if(W.p.id)await wizSave();W.step--;render();scrollTo(0,0);return}
+  if(t.closest('[data-wpv]')){readStep();const p=W.p,last=W.step===7;OGPV.open(OGPV.data(p,{sb:SB_URL,prof,owner:true}),last?{save:()=>{const b=document.querySelector('[data-wpub]');if(b)b.click()},saveLabel:T(p.published_at?'Запази':'Публикувай')}:{});return}
   if(t.closest('[data-wpub]')){b=t.closest('[data-wpub]');b.disabled=true;await publish();if(b.isConnected)b.disabled=false;return}
   if(b=t.closest('[data-way]')){W.way=b.dataset.way;document.querySelectorAll('[data-way]').forEach(x=>x.classList.toggle('on',x===b));return}
   if(t.closest('[data-gps]')&&MAP){b=t.closest('[data-gps]');b.disabled=true;const s=$('maps');if(s)s.textContent=T('Определям местоположението…');

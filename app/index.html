@@ -16,7 +16,7 @@
 <script src="/assets/demo.js?v=14"></script>
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=1" defer></script>
-<script src="/assets/i18n.js?v=83"></script>
+<script src="/assets/i18n.js?v=84"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
 <script src="/assets/og-founder.js?v=1"></script>
@@ -26,6 +26,7 @@
 <script src="/assets/og-infra.js?v=1"></script>
 <script src="/assets/photo-ai.js?v=5"></script>
 <script src="/assets/og-quality.js?v=2"></script>
+<script src="/assets/og-preview.js?v=1"></script>
 <script src="/assets/og-sort.js?v=1"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 
@@ -712,7 +713,7 @@ function objForm(p){const n=!p;p=p||{deal:'Продажба',type:'Апарта�
   <label>Руски<textarea id="p_desc_ru" maxlength="3000">${esc(p.desc_ru)}</textarea></label>
   <label>Английски<textarea id="p_desc_en" maxlength="3000">${esc(p.desc_en)}</textarea></label>
   <div id="ogq_s"></div>
-  <button class="pri" id="p_save">${n?'Запази имота':'Запази'}</button><div class="msg" id="p_msg"></div>
+  <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-start"><button type="button" class="sec" data-ppv>${IC('eye',18)}Виж като клиент</button><button class="pri" id="p_save">${n?'Запази имота':'Запази'}</button></div><div class="msg" id="p_msg"></div>
  </form>`}
 function formVals(){const num=id=>{const v=$(id).value.replace(/[^\d.,]/g,'').replace(',','.');return v===''?null:+v};
  return {deal:$('p_deal').value,type:$('p_type').value,rooms:num('p_rooms'),area:num('p_area'),floor:val('p_floor'),price:num('p_price'),district:val('p_district'),city:val('p_city'),address:val('p_address'),extra:val('p_extra'),desc_bg:val('p_desc_bg'),desc_ru:val('p_desc_ru'),desc_en:val('p_desc_en'),construction:$('p_constr').value||null,furniture:$('p_furn').value||null,house_floors:$('p_type').value==='Къща'?($('p_hfl').value||null):null,lat:$('p_lat').value===''?null:+$('p_lat').value,lng:$('p_lng').value===''?null:+$('p_lng').value,features:[...document.querySelectorAll('input[name="pf_feat"]:checked')].map(x=>x.value),
@@ -1209,6 +1210,9 @@ function keepForm(fn){const v=$('pfm')?formVals():null;fn();objRender().then(()=
 document.addEventListener('change',e=>{if(e.target.id!=='p_files')return;const fs=[...e.target.files].filter(f=>f.type.startsWith('image/'));const room=20-((prop(P.edit)||{photos:[]}).photos.length-P.rm.length)-P.files.length;
  fs.slice(0,Math.max(0,room)).forEach(f=>P.files.push({f,url:URL.createObjectURL(f),id:Math.random().toString(36).slice(2)}));if(fs.length>room)toast('Най-много 20 снимки');keepForm(()=>{})});
 document.addEventListener('click',async e=>{if(tab!=='obj')return;const t=e.target;let b;
+ if(t.closest('[data-ppv]')){const e0=P.edit&&P.edit!=='new'?prop(P.edit):null;const v={...(e0||{}),...formVals()};
+  const ph=pOrd(e0).map(x=>{if(!x.startsWith('n:'))return x;const f=P.files.find(f=>'n:'+f.id===x);return f?{url:f.url}:null}).filter(Boolean);
+  OGPV.open(OGPV.data(v,{sb:SB_URL,prof,photos:ph}),{save:()=>$('pfm').requestSubmit(),saveLabel:OG_T(P.edit==='new'?'Запази имота':'Запази')});return}
  if(t.closest('[data-pnew]')){P.edit='new';P.files=[];P.rm=[];P.ord=null;P.qtry=P.qall=P.qok=false;objRender();scrollTo(0,0);return}
  if(b=t.closest('[data-pf]')){P.f=b.dataset.pf;objRender();return}
  if(b=t.closest('[data-pr]')){P.open=b.dataset.pr;P.pdf=false;P.grp=false;P.ptab='obj';objRender();scrollTo(0,0);return}
