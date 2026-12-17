@@ -74,15 +74,15 @@ const STAR = (x, y, r, c) => { let p = ''; for (let i = 0; i < 10; i++) { const 
 
 // Chips: [{icon:'star'|'home'|'team'|'cal', t:'…', strong:'4,9'}]
 function chips(list, x, y, maxW) {
-  let s = '', cx = x; const h = 52, size = 22;
+  let s = '', cx = x; const h = 52, size = 21;
   for (const c of list) {
     const sw = c.strong ? tw(c.strong, F.x, size) + 8 : 0;
-    const w = 24 + 28 + sw + tw(c.t, F.b, size) + 22;
+    const w = 20 + 28 + sw + tw(c.t, F.b, size) + 20;
     if (cx + w > x + maxW) continue; // one row only: what does not fit is left out (the list goes from most to least important)
     s += `<rect x="${cx}" y="${y}" width="${w}" height="${h}" rx="26" fill="#fff" stroke="${LINE}" stroke-width="2"/>`;
-    const ix = cx + 24 + 11, iy = y + h / 2;
+    const ix = cx + 20 + 11, iy = y + h / 2;
     s += c.icon === 'star' ? STAR(ix, iy, 13, '#e8a317') : `<path d="M${ix} ${iy - 9}L${ix + 9} ${iy}L${ix} ${iy + 9}L${ix - 9} ${iy}Z" fill="${RED}"/>`;
-    let tx = cx + 24 + 28 + 6;
+    let tx = cx + 20 + 28 + 6;
     if (c.strong) { s += text(tx, y + 34, c.strong, F.x, size, INK); tx += sw; }
     s += text(tx, y + 34, c.t, F.b, size, c.strong ? MUTE : INK);
     cx += w + 10;
@@ -145,7 +145,7 @@ function card({ mark, title, kicker, sub, chipList, ph, url }) {
   for (const l of T.l) { y += T.z * 1.16; s += text(LX, y, l, F.h, T.z, INK); }
   if (sub) { const S = wrap(sub, F.r, 27, LW, 1); y += 46; s += text(LX, y, S[0], F.r, 27, MUTE); }
   y += 30;
-  s += chips(chipList, LX, Math.min(y, 452), LW);
+  s += chips(chipList, LX, Math.min(y, 452), 650);
   s += photos(ph);
   // footer: stitched band and the red strip with the page address and Огледко
   s += band(536, 1200) + `<rect x="0" y="566" width="1200" height="64" fill="${RED}"/>` + text(LX, 608, url, F.x, 25, '#fff');
