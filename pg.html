@@ -130,7 +130,7 @@ section.s{padding:52px 0 6px}
 .score{display:flex;align-items:center;gap:14px}.score b{font:700 34px var(--font-display)}
 .gsub{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:30px 0 14px}.gsub:first-child{margin-top:0}
 .gsub h3{font:700 19px var(--font-display);margin:0}.gsub .r{display:flex;gap:8px;flex-wrap:wrap}
-.gattr{font:500 12.5px var(--font-text);color:var(--mute)}.gattr b{font-weight:600;color:var(--ink,inherit)}
+.gattr{font:500 12.5px var(--font-text);color:var(--mute)}.gattr .gbrand{font-weight:600;color:var(--ink,inherit)}
 .grv .gh{display:flex;gap:10px;align-items:center}.grv .gh img,.grv .gh .av{width:38px;height:38px;border-radius:50%;flex:0 0 38px;object-fit:cover}
 .grv .gh a{color:inherit;text-decoration:none;font-weight:700;font-size:14px}.grv .gh a:hover{text-decoration:underline}
 .grv .gh span{display:block;font-size:12.5px;color:var(--mute)}
@@ -441,7 +441,7 @@ function gRevHtml(){const a=D.agency;if(!a||!a.google)return '';
  const g=GR.google;
  if(!g||!g.n){const u=(GR.url||a.google.url||'');return u?`<div class="goff"><span>${esc(t('gOff'))}</span><a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">${esc(t('gOffB'))}</a></div><p class="gnote">Google Maps</p>`:''}
  const avg=String(g.rating).replace('.',lg==='en'?'.':',');
- return `<div class="gsub"><div class="score"><b>${esc(avg)}</b><div><div class="st">${stars(g.rating)}</div><span class="gattr">${esc(t('gN',g.n))} · <b>Google Maps</b></span></div></div>
+ return `<div class="gsub"><div class="score"><b>${esc(avg)}</b><div><div class="st">${stars(g.rating)}</div><span class="gattr">${esc(t('gN',g.n))} · <span class="gbrand">Google Maps</span></span></div></div>
   <div class="r">${g.all?`<a class="btn sm" href="${esc(g.all)}" target="_blank" rel="noopener">${esc(t('gAll',g.n))}</a>`:''}${g.write?`<a class="btn sm" href="${esc(g.write)}" target="_blank" rel="noopener">${esc(t('gWrite'))}</a>`:''}</div></div>
   <div class="revs">${g.list.map(gRevCard).join('')}</div><p class="gnote">${esc(t('gOrd'))}</p>`}
 async function gRevLoad(){const a=D.agency;if(!a||!a.google||GR)return;GR={loading:true};
