@@ -95,6 +95,7 @@ td .x{border:0;background:none;color:var(--mute);cursor:pointer;font-size:15px}
   <div class="seg" id="fView" style="margin-bottom:8px"><button class="a" data-v="cat">Каталог</button><button data-v="cand">Кандидаты</button></div>
   <div class="bar">
    <div class="seg" id="fNet"><button class="a" data-v="">Все</button><button data-v="fb">Facebook</button><button data-v="tg">Telegram</button><button data-v="vb">Viber</button><button data-v="ig">Instagram</button></div>
+   <div class="seg" id="fCty"><button class="a" data-v="">Все</button><button data-v="loc">Местные</button><button data-v="DE">Германия</button><button data-v="INT">Иностранцы в БГ</button></div>
    <div class="seg" id="fDeal"><button class="a" data-v="">Продажа и аренда</button><button data-v="s">Продажа</button><button data-v="r">Аренда</button></div>
    <input id="q" placeholder="Поиск по названию или ссылке" style="flex:1;min-width:180px">
   </div>
@@ -111,7 +112,7 @@ td .x{border:0;background:none;color:var(--mute);cursor:pointer;font-size:15px}
  <div class="grid2">
   <label>Регион или город для всех строк<select id="aReg"></select></label>
   <label>Что публикуют<select id="aDeal"><option value="sr">Продажа и аренда</option><option value="s">Только продажа</option><option value="r">Только аренда</option></select></label>
-  <label>Язык группы<select id="aLang"><option>BG</option><option>RU</option><option>EN</option><option>UA</option><option>BG/RU</option><option>BG/EN</option><option>BG/RU/EN</option></select></label>
+  <label>Язык группы<select id="aLang"><option>BG</option><option>RU</option><option>EN</option><option>UA</option><option>BG/RU</option><option>BG/EN</option><option>BG/RU/EN</option><option>DE</option><option>DE/EN</option></select></label>
   <label>Правила группы (необязательно)<input id="aRules" placeholder="например: только собственники"></label>
  </div>
  <div class="tip">Тип определяется по ссылке: facebook.com/groups → группа FB, t.me → Telegram, viber.com → Viber, instagram.com → Instagram. Дубликаты и уже добавленные ссылки пропускаются. Название и участников можно дописать потом.</div>
@@ -134,6 +135,6 @@ td .x{border:0;background:none;color:var(--mute);cursor:pointer;font-size:15px}
 <script src="/assets/supabase.js"></script>
 <script src="/assets/sb.js?v=4"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
-<script src="/assets/social-groups.js?v=8"></script>
-<script src="/adm/groups/groups.js?v=5"></script>
+<script src="/assets/social-groups.js?v=9"></script>
+<script src="/adm/groups/groups.js?v=6"></script>
 </body></html>
