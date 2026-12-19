@@ -664,6 +664,8 @@ function tplDesc(p,lg){const fl=p.floor?p.floor:'',ex=(p.extra||'').trim(),city=
  const RU={'Апартамент':(p.rooms?p.rooms+'-комнатная квартира':'Квартира'),'Студио':'Студия','Мезонет':'Мезонет','Къща':'Дом','Парцел':'Участок','Офис':'Офис','Магазин':'Магазин','Гараж':'Гараж'};
  const EN={'Апартамент':(p.rooms?p.rooms+'-room apartment':'Apartment'),'Студио':'Studio','Мезонет':'Maisonette','Къща':'House','Парцел':'Plot','Офис':'Office','Магазин':'Shop','Гараж':'Garage'};
  if(lg==='ru')return `${RU[p.type]||p.type}${p.area?' '+p.area+' м²':''} в районе ${d}, ${city}. ${fl?'Этаж '+fl+'. ':''}${ex?'Особенности: '+ex+'. ':''}${p.deal==='Наем'?'Сдаётся на длительный срок.':'Документы готовы к сделке.'} Звоните или пишите, покажу в удобное для вас время.`;
+ if(lg==='de'){const DE={'Апартамент':(p.rooms?p.rooms+'-Zimmer-Wohnung':'Wohnung'),'Студио':'Studio-Apartment','Мезонет':'Maisonette-Wohnung','Къща':'Haus','Парцел':'Grundstück','Офис':'Büro','Магазин':'Ladenlokal','Гараж':'Garage'};
+  return `${DE[p.type]||p.type}${p.area?' mit '+p.area+' m²':''} in ${d}, ${city}. ${fl?'Etage '+fl+'. ':''}${ex?'Ausstattung: '+ex+'. ':''}${p.deal==='Наем'?'Langfristig zu vermieten.':'Die Unterlagen sind für den Kauf bereit.'} Rufen Sie an oder schreiben Sie mir, ich zeige Ihnen die Immobilie vor Ort oder per Video.`}
  return `${EN[p.type]||p.type}${p.area?' of '+p.area+' m²':''} in ${d}, ${city}. ${fl?'Floor '+fl+'. ':''}${ex?'Features: '+ex+'. ':''}${p.deal==='Наем'?'Available for long-term rent.':'Documents are ready for the deal.'} Call or message me and I will show you the property at a time that suits you.`}
 async function loadProperties(){const {data,error}=await sb.from('properties').select('*').order('updated_at',{ascending:false});P.list=error?[]:data;if(error)toast('Грешка: '+error.message)}
 function pCard(p){const cov=p.photos[0];return `<div class="card pcard" data-pr="${p.id}"><div class="cover" ${cov?`style="background-image:url('${esc(purl(cov))}')"`:''}><span class="chip ${PST[p.status]}">${p.status}</span></div><div class="pb"><div class="row"><span class="t">${esc(ptitle(p))}</span></div>${whoTag(p)}<div class="price">${esc(pprice(p))}</div><div class="s">${p.code?`<span class="ogno" data-noi18n>${esc(p.code)}</span> `:''}${p.internal_no?`<span class="ogin" title="${esc(OG_T('Вътрешен номер'))}" data-noi18n>${esc(p.internal_no)}</span> `:''}${esc(p.deal)}${p.area?' · '+p.area+' м²':''}${p.contract==='Ексклузивен'?' · Ексклузив':''}</div>${cDays(p)}${myP(p)&&OGQ.on(p)?OGQ.mini(OGQ.score(p)):''}${grpBar(p)}</div></div>`}
@@ -982,17 +984,25 @@ const GRPD={list:null,posts:{},state:{}};
 async function grpLoad(){if(GRPD.list)return;const [g,ps]=await Promise.all([sb.from('social_groups').select('*').eq('enabled',true),sb.from('social_posts').select('*').eq('owner_id',user.id)]);
  GRPD.list=(g.data||[]).filter(x=>x.who!=='owners');const mp=OGG.postMaps(ps.data);GRPD.posts=mp.posts;GRPD.state=mp.state;
  OGSG.init({sb,toast,rerender:()=>objRender(),groups:()=>g.data||[]});OGSG.load()}
-function grpText(p,L){const rent=p.deal==='Наем',lg=L||'bg';
+// Text of a post in a group. g (optional) = the group: its rules shape the text (no link, buyers from abroad), the link counts visits per group.
+function grpText(p,L,g){const rent=p.deal==='Наем',lg=L||'bg';
  const RU={'Апартамент':p.rooms?p.rooms+'-комнатную квартиру':'квартиру','Студио':'студию','Мезонет':'мезонет','Къща':'дом','Парцел':'участок','Офис':'офис','Магазин':'магазин','Гараж':'гараж'};
  const EN={'Апартамент':p.rooms?p.rooms+'-room apartment':'apartment','Студио':'studio','Мезонет':'maisonette','Къща':'house','Парцел':'plot','Офис':'office','Магазин':'shop','Гараж':'garage'};
+ const DE={'Апартамент':p.rooms?p.rooms+'-Zimmer-Wohnung':'Wohnung','Студио':'Studio-Apartment','Мезонет':'Maisonette-Wohnung','Къща':'Haus','Парцел':'Grundstück','Офис':'Büro','Магазин':'Ladenlokal','Гараж':'Garage'};
  const city=p.city?(window.OWN_CITY_TR&&OWN_CITY_TR[p.city]&&lg!=='bg'?OWN_CITY_TR[p.city][lg==='ru'?0:1]:p.city):'';
- const head=lg==='ru'?`${rent?'Сдаётся':'Продаётся'} ${RU[p.type]||p.type}`:lg==='en'?`${rent?'For rent':'For sale'}: ${EN[p.type]||p.type}`:`${rent?'Отдава се под наем':'Продава се'} ${ptitle(p).split(',')[0].toLowerCase()}`;
- const facts=[[p.district,city].filter(Boolean).join(', '),p.area?p.area+' m²':'',p.floor?(lg==='ru'?'этаж ':lg==='en'?'floor ':'етаж ')+p.floor:'',p.price!=null?'€'+Number(p.price).toLocaleString('bg-BG')+(rent?(lg==='en'?' / month':' / мес.'):''):''].filter(Boolean).join(' · ');
+ const H=lg==='ru'?[`${rent?'Сдаётся':'Продаётся'} ${RU[p.type]||p.type}`,`${rent?'Сдаю':'Продаю'} ${RU[p.type]||p.type}`]
+  :lg==='en'?[`${rent?'For rent':'For sale'}: ${EN[p.type]||p.type}`,`${cap(EN[p.type]||p.type)} ${rent?'for rent':'for sale'}`]
+  :lg==='de'?[`${rent?'Zu vermieten':'Zu verkaufen'}: ${DE[p.type]||p.type}`,`${DE[p.type]||p.type} ${rent?'zu vermieten':'zu verkaufen'}`]
+  :[`${rent?'Отдава се под наем':'Продава се'} ${ptitle(p).split(',')[0].toLowerCase()}`];
+ const head=(g?OGG.pick(g,H):H[0])+(g&&g.country&&city?(lg==='de'?' in ':lg==='en'?' in ':lg==='ru'?', ':', ')+city:'');
+ const facts=[[p.district,city].filter(Boolean).join(', '),p.area?p.area+' m²':'',p.floor?({ru:'этаж ',en:'floor ',de:'Etage '}[lg]||'етаж ')+p.floor:'',p.price!=null?'€'+Number(p.price).toLocaleString('bg-BG')+(rent?({en:' / month',de:' / Monat'}[lg]||' / мес.'):''):''].filter(Boolean).join(' · ');
  let d=String(p['desc_'+lg]||tplDesc(p,lg)||'').trim();if(d.length>700)d=d.slice(0,700).replace(/\s+\S*$/,'')+'…';
- const tail=lg==='ru'?'Фото, карта района и запись на просмотр:':lg==='en'?'Photos, area map and viewings:':'Снимки, карта на района и запис за оглед:';
+ const ex=g&&g.country?OGG.extras(p,lg,g,false):[];
+ const tail={ru:'Фото, карта района и запись на просмотр:',en:'Photos, area map and viewings:',de:'Fotos, Lage und Besichtigung (auch per Video):'}[lg]||'Снимки, карта на района и запис за оглед:';
  const who=[prof.full_name,prof.agency].filter(Boolean).join(', '),ph=prof.phone||prof.wa||'';
- const no=p.code?'\n'+(lg==='ru'?'Объявление №':lg==='en'?'Listing No.':'Обява №')+' '+p.code:'';
- return `${head}\n${facts}${d?'\n\n'+d:''}\n\n${tail} ${liveUrl(p)}${no}${who||ph?'\n'+[who,ph].filter(Boolean).join(' · '):''}`}
+ const no=p.code?'\n'+({ru:'Объявление №',en:'Listing No.',de:'Inserat Nr.'}[lg]||'Обява №')+' '+p.code:'';
+ const url=g&&g.no_link?OGG.NOLINK[lg]||OGG.NOLINK.bg:`${tail} ${OGG.link(liveUrl(p),g,lg)}`;
+ return `${head}\n${facts}${ex.length?'\n'+ex.join('\n'):''}${d?'\n\n'+d:''}\n\n${url}${no}${who||ph?'\n'+[who,ph].filter(Boolean).join(' · '):''}`}
 function grpRowActs(p,g,at,old){const k=p.id+'|'+g.id,x=GRPD.state[k],W='<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto">';
  if(at&&!old)return `<span class="chip ok">✓ <span>Публикувано</span> ${esc(OGG.ddmm(at))}</span>`;
  if(x&&x.st==='pending')return `${W}<span class="chip w" style="align-self:center">⏳ <span>Чака одобрение от админа</span> · ${esc(OGG.ddmm(x.at))}</span><button class="pri" data-gdone="${g.id}">Одобриха, публикувано</button><button class="sec" data-gopen="${g.id}">Отвори</button></div>`;

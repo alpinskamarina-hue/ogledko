@@ -27,17 +27,101 @@ window.OGG = (() => {
   const HUB = { 'Варна и областта': 'Варна', 'Северно крайбрежие': 'Варна', 'Бургас и областта': 'Бургас' };
   const hubOf = (city) => HUB[areaOf(city)] || null;
   // Groups an owner's property should be offered: same city, the nearest big city, same area without a city, or the whole country.
-  function forProperty(list, p) {
-    const area = areaOf(p.city), rent = p.deal === 'Наем', hub = hubOf(p.city);
+  // opt.abroad: groups for buyers from abroad (country set, 081_groups_abroad.sql) instead of the local ones; opt.owner: a private owner.
+  function forProperty(list, p, opt) {
+    const o = opt || {}, area = areaOf(p.city), rent = p.deal === 'Наем', hub = hubOf(p.city);
     const rank = (g) => g.city === p.city ? 0 : g.city && g.city === hub ? 1 : g.area === ALL ? 3 : 2;
-    return (list || []).filter((g) => g.enabled && g.alive !== false && (rent ? g.deal.includes('r') : g.deal.includes('s')) &&
+    const LO = { g: 0, y: 1, r: 2 };
+    return (list || []).filter((g) => g.enabled && g.alive !== false && !!g.country === !!o.abroad && light(g, o.owner) !== 'r' && (rent ? g.deal.includes('r') : g.deal.includes('s')) &&
       (g.city ? g.city === p.city || g.city === hub : g.area ? g.area === area || g.area === ALL : true))
-      .sort((a, b) => rank(a) - rank(b) || (a.own - b.own) || (b.members || 0) - (a.members || 0));
+      .sort((a, b) => (o.abroad ? LO[light(a, o.owner)] - LO[light(b, o.owner)] : 0) || rank(a) - rank(b) || (a.own - b.own) || (b.members || 0) - (a.members || 0));
+  }
+  // Traffic light from the group's rules: g = may post, y = ask the admin / paid / only as a reply, r = not allowed.
+  function light(g, owner) {
+    const a = (g && g.ads) || 'ok';
+    if (a === 'no') return 'r';
+    if (a === 'ok' || (owner && g.owner_ok)) return 'g';
+    return 'y';
+  }
+  // Who reads a group for buyers from abroad: Germans, Russian speakers in Germany, expats (English), Russian speakers in Bulgaria.
+  const AUD = { de: 'Германия · на немски', dia: 'Германия · рускоезични', exp: 'Чужденци в България · на английски', ru: 'Рускоезични в България' };
+  function aud(g) {
+    const l = langs(g);
+    if (g.country === 'DE') return l.includes('de') ? 'de' : 'dia';
+    return l.includes('en') && !l.includes('ru') ? 'exp' : 'ru';
+  }
+  // Days between two posts of one listing in a group.
+  const days = (g) => Math.max(1, (g && g.min_days) || 7);
+  // Short rule badges shown under the group: [text, kind] where kind is '', 'w' (be careful) or 'r' (stop).
+  function badges(g, owner) {
+    const b = [], a = g.ads || 'ok';
+    if (a === 'admin' && !(owner && g.owner_ok)) b.push(['Първо питайте админа', 'w']);
+    if (a === 'paid' && !(owner && g.owner_ok)) b.push(['Платено за брокери', 'w']);
+    if (a === 'reply') b.push(['Само като отговор на въпрос', 'w']);
+    if (g.section) b.push(['Раздел: ' + g.section, 'w']);
+    if (g.no_link) b.push(['Без линкове', 'w']);
+    if (g.price_req) b.push(['Цената е задължителна', '']);
+    if (g.must_join) b.push(['Първо станете член', '']);
+    if (g.min_days && g.min_days !== 7) b.push(['Веднъж на ' + g.min_days + ' дни', '']);
+    if (g.risk === 'high') b.push(['Висок риск от бан', 'r']);
+    return b;
+  }
+  // Link to the live page from a post in this group: the group's language and ?src=g-<id> to count visits per group.
+  const src = (g) => 'g-' + String(g.id || '').replace(/-/g, '').slice(0, 10);
+  function link(base, g, lg) {
+    if (!g) return base;
+    const u = new URL(base, location.origin);
+    if (lg && lg !== 'bg') u.searchParams.set('l', lg);
+    u.searchParams.set('src', src(g));
+    return u.toString();
+  }
+  // Lines that make a post work for buyers from abroad: total with purchase costs, distance to the sea, EU buyers, who posts.
+  const fmtE = (n) => '€' + Math.round(n).toLocaleString('de-DE').replace(/\./g, ' ');
+  function extras(p, lg, g, owner) {
+    const out = [], sale = p.deal !== 'Наем', pr = Number(p.price) || 0;
+    if (sale && pr) { const t = pr + pr * .025 + Math.max(600, pr * .01) + 300;
+      out.push({ de: 'Gesamtpreis inkl. Nebenkosten ca. ', en: 'Total with purchase costs approx. ', ru: 'Итого с расходами на сделку ≈ ', bg: 'Общо с разходите по сделката ≈ ' }[lg] + fmtE(t)); }
+    const sea = ((p.nearby && p.nearby.items) || []).find((x) => x.k === 'sea');
+    if (sea && sea.m <= 3000) out.push({ de: 'Zum Meer: ', en: 'To the sea: ', ru: 'До моря: ', bg: 'До морето: ' }[lg] + (sea.m < 1000 ? Math.round(sea.m / 10) * 10 + ' m' : (sea.m / 1000).toFixed(1).replace('.', ',') + ' km'));
+    if (sale && (lg === 'de' || lg === 'en')) out.push(lg === 'de' ? 'EU-Bürger kaufen ohne Wohnsitz in Bulgarien und ohne Firma.' : 'EU citizens can buy without residency in Bulgaria and without a company.');
+    if (g && g.country) out.push(owner ? { de: 'Privatverkauf vom Eigentümer, ohne Makler.', en: 'Private sale by the owner, no agent.', ru: 'От собственника, без посредников.', bg: 'От собственик, без посредник.' }[lg]
+      : { de: 'Angebot vom Makler.', en: 'Listing by an agent.', ru: 'Объявление агента.', bg: 'Обява от брокер.' }[lg]);
+    return out;
+  }
+  const NOLINK = { de: 'Mehr Fotos und Details: schreiben Sie mir eine Nachricht.', en: 'More photos and details: send me a message.', ru: 'Больше фото и подробности: пишите в личные сообщения.', bg: 'Повече снимки и подробности: пишете ми на лично.' };
+  // A different first line per group, so ten groups do not get the very same post (Facebook treats that as spam).
+  const pick = (g, arr) => { let h = 0; for (const c of String((g && g.id) || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return arr[h % arr.length]; };
+  // Message to the group admin, in the group's language, for groups where an agent has to ask first or pay.
+  function letter(g, title, owner, lg) {
+    const paid = g.ads === 'paid';
+    const T = {
+      de: [owner ? 'Hallo! Ich verkaufe privat meine Immobilie in Bulgarien' : 'Hallo! Ich bin Immobilienmakler in Bulgarien', `Darf ich in Ihrer Gruppe dieses Angebot veröffentlichen: ${title}?`, paid ? 'Was kostet eine Anzeige?' : 'Gibt es Regeln, die ich beachten soll?', 'Vielen Dank!'],
+      en: [owner ? 'Hello! I am selling my own property in Bulgaria' : 'Hello! I am a real estate agent in Bulgaria', `May I post this listing in your group: ${title}?`, paid ? 'How much does a post cost?' : 'Are there any rules I should follow?', 'Thank you!'],
+      ru: [owner ? 'Здравствуйте! Я продаю свою недвижимость в Болгарии' : 'Здравствуйте! Я агент по недвижимости в Болгарии', `Можно опубликовать в вашей группе объявление: ${title}?`, paid ? 'Сколько стоит размещение?' : 'Есть ли правила, которые нужно соблюдать?', 'Спасибо!'],
+      bg: [owner ? 'Здравейте! Продавам собствен имот' : 'Здравейте! Аз съм брокер на недвижими имоти', `Може ли да публикувам в групата ви тази обява: ${title}?`, paid ? 'Колко струва публикуването?' : 'Има ли правила, които да спазя?', 'Благодаря!'] }[lg] || null;
+    return T ? `${T[0]}.\n${T[1]} ${T[2]}\n${T[3]}` : '';
+  }
+  // Where to write to the admin: Telegram contact, or the group's admins list on Facebook.
+  function adminUrl(g) {
+    const c = String(g.admin_contact || '').trim();
+    if (/^@[\w]{4,}$/.test(c)) return 'https://t.me/' + c.slice(1);
+    if (g.network === 'fb') return href(g.url.replace(/\/+$/, '')) + '/members/admins';
+    return href(g.url);
+  }
+  // Pace for one account: posts sent today and the last one, so Facebook does not see a burst of posts.
+  const DAY_MAX = 5, GAP_MIN = 20;
+  function pace(posts, state) {
+    const t0 = new Date(); t0.setHours(0, 0, 0, 0); let today = 0, last = 0;
+    const add = (at) => { const x = +new Date(at); if (x >= +t0) today++; if (x > last) last = x; };
+    for (const k in posts || {}) add(posts[k]);
+    for (const k in state || {}) if (state[k].st === 'pending') add(state[k].at);
+    const wait = last ? Math.max(0, Math.ceil((last + GAP_MIN * 6e4 - Date.now()) / 6e4)) : 0;
+    return { today, max: DAY_MAX, wait, over: today >= DAY_MAX };
   }
   // Languages a group posts in, from its free-text "lang" field ("BG", "RU, EN"...).
-  const LANGS = ['bg', 'ru', 'en'];
-  const langs = (g) => { const v = String((g && g.lang) || '').toLowerCase(); return LANGS.filter((l) => v.includes(l)); };
-  const LNAME = { bg: 'български', ru: 'руски', en: 'английски' };
+  const LANGS = ['bg', 'ru', 'en', 'de'];
+  const langs = (g) => { const v = String((g && g.lang) || '').toLowerCase(); return LANGS.filter((l) => new RegExp('\\b' + l + '\\b').test(v)).sort((a, b) => v.indexOf(a) - v.indexOf(b)); };
+  const LNAME = { bg: 'български', ru: 'руски', en: 'английски', de: 'немски' };
   const langLabel = (g) => langs(g).map((l) => LNAME[l]).join(', ');
   // Per-listing status in a group: posts[key] = posted_at (posted only), state[key] = {st, at} for opened/pending.
   function postMaps(rows) {
@@ -46,10 +130,12 @@ window.OGG = (() => {
     return { posts, state };
   }
   // Split a property's groups into: still to post, waiting for a group admin, posted in the last 7 days.
+  // Posted means "done" for the group's own pause (min_days, 7 by default). Rejected posts are not offered again.
   function split(gs, pid, posts, state) {
-    const now = Date.now(), o = { todo: [], pend: [], done: [] };
+    const now = Date.now(), o = { todo: [], pend: [], done: [], rej: [] };
     for (const g of gs) { const k = pid + '|' + g.id, at = posts[k], x = state && state[k];
-      if (at && now - new Date(at) <= 7 * 864e5) o.done.push(g); else if (!at && x && x.st === 'pending') o.pend.push(g); else o.todo.push(g); }
+      if (x && x.st === 'rejected') o.rej.push(g);
+      else if (at && now - new Date(at) <= days(g) * 864e5) o.done.push(g); else if (!at && x && x.st === 'pending') o.pend.push(g); else o.todo.push(g); }
     return o;
   }
   const ddmm = (at) => new Date(at).toLocaleDateString('bg-BG', { day: '2-digit', month: '2-digit' });
@@ -84,5 +170,5 @@ window.OGG = (() => {
     const b = await z.generateAsync({ type: 'blob' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = (name || 'snimki') + '.zip'; document.body.append(a); a.click(); a.remove();
   }
-  return { ALL, areas, areaOf, hubOf, where, label, NET, detect, href, forProperty, langs, langLabel, postMaps, split, ddmm, files, mobile, canShareFiles, shareAll, saveAll, zipAll, copy };
+  return { ALL, AUD, aud, light, badges, days, src, link, extras, NOLINK, pick, letter, adminUrl, pace, areas, areaOf, hubOf, where, label, NET, detect, href, forProperty, langs, langLabel, postMaps, split, ddmm, files, mobile, canShareFiles, shareAll, saveAll, zipAll, copy };
 })();
