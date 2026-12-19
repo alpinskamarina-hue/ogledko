@@ -208,7 +208,10 @@ function portalBoxes(){if(D.deal!=='Продажба'||!D.price)return '';const 
  const r=(k,v,c='')=>`<div class="kv" style="grid-template-columns:1fr auto${c}"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
  return `<div class="card"><div class="lb">${esc(t('cT'))}</div>${r(t('cP'),eur(p))}${r(t('cTax'),eur(tax))}${r(t('cNot'),eur(nt))}${r(t('cTr'),eur(tr))}${r(t('cCom'),t('cComV'))}<div style="border-top:1px dashed var(--line,#ddd);margin-top:6px;padding-top:6px">${r(t('cTot'),'≈ '+eur(p+tax+nt+tr)+' +')}</div><div class="mute" style="font-size:12px;margin-top:4px">${esc(t('cNote'))}</div></div>
  <div class="card"><div class="lb">${esc(t('fT'))}</div><div style="font-size:15px">${esc(t('fA'))}</div></div>`}
-function title(){const p=D;let k=p.type==='Апартамент'&&p.rooms?t('roomsT')(p.rooms):vv(p.type);return k+(p.district?', '+p.district:'')}
+// German page: Bulgarian names in Latin letters (Чайка → Chayka), floor "3 от 5" → "3/5".
+const PL=x=>lg==='de'&&x&&window.OG_SLUG?String(x).replace(/[а-яёъь]+/gi,w=>{const l=OG_SLUG.lat(w);return w[0]!==w[0].toLowerCase()?l.charAt(0).toUpperCase()+l.slice(1):l}):x;
+const PF=x=>lg==='de'&&x?String(x).replace(/\s+от\s+/,'/'):x;
+function title(){const p=D;let k=p.type==='Апартамент'&&p.rooms?t('roomsT')(p.rooms):vv(p.type);return k+(p.district?', '+PL(p.district):'')}
 function price(){return D.price!=null?'€'+Number(D.price).toLocaleString(LOC[lg]).replace(/ | /g,' ')+(D.deal==='Наем'?t('per'):''):t('onreq')}
 function desc(){const d=D.desc||{};return d[lg]||(lg==='de'?d.en:'')||d.bg||d.ru||d.en||''}
 const digits=x=>String(x||'').replace(/[^\d+]/g,'');
@@ -242,8 +245,8 @@ function render(){
  document.title=title()+' · '+price();
  const ph=D.photos||[];const days=[...new Set((D.slots||[]).map(dayKey))];if(!day||!days.includes(day))day=days[0]||null;
  const ds=desc(),long=ds.length>360;
- const facts=[[D.area,t('m2')],[D.floor,t('floor')],[D.rooms,t('rooms')]].filter(x=>x[0]!=null&&x[0]!=='');
- const kv=[[t('type'),vv(D.type)],[t('area'),D.area?D.area+' '+t('m2'):''],[t('fl'),D.floor],[t('constr'),vv(D.construction)],[t('furn'),vv(D.furniture)],[t('district'),[D.district,D.city].filter(Boolean).join(', ')],[t('feat'),D.extra],...(D.rent?[[t('dep'),D.rent.deposit?'€'+D.rent.deposit:''],[t('term'),vv(D.rent.term)],[t('pets'),vv(D.rent.pets)],[t('avail'),D.rent.from?fD(D.rent.from+'T12:00:00',{day:'numeric',month:'long',year:'numeric'}):'']]:[])].filter(x=>x[1]);
+ const facts=[[D.area,t('m2')],[PF(D.floor),t('floor')],[D.rooms,t('rooms')]].filter(x=>x[0]!=null&&x[0]!=='');
+ const kv=[[t('type'),vv(D.type)],[t('area'),D.area?D.area+' '+t('m2'):''],[t('fl'),PF(D.floor)],[t('constr'),vv(D.construction)],[t('furn'),vv(D.furniture)],[t('district'),[PL(D.district),PL(D.city)].filter(Boolean).join(', ')],[t('feat'),D.extra],...(D.rent?[[t('dep'),D.rent.deposit?'€'+D.rent.deposit:''],[t('term'),vv(D.rent.term)],[t('pets'),vv(D.rent.pets)],[t('avail'),D.rent.from?fD(D.rent.from+'T12:00:00',{day:'numeric',month:'long',year:'numeric'}):'']]:[])].filter(x=>x[1]);
  const b=D.broker||{};
  document.getElementById('root').innerHTML=`
  <div class="gal">${ph.length?`<div class="strip" id="strip">${ph.map((u,i)=>`<img src="${esc(u)}" alt="" ${i?'loading="lazy"':'fetchpriority="high"'}>`).join('')}</div>`:`<div class="none">Огледко</div>`}
@@ -255,14 +258,14 @@ function render(){
  <div class="body"><div class="hd">
   <div class="pr">${esc(price())}</div>
   <div class="tt">${esc(title())}</div>${D.by_owner?`<div style="margin:6px 0 2px"><span style="display:inline-block;background:var(--ink-900);color:#fff;font:800 11px var(--font-text);letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:3px 10px">${esc(t('ownBy'))}</span></div>`:''}
-  <div class="loc">${esc([D.city,D.district].filter(Boolean).join(' · '))} · ${esc(t('addr'))}</div>
+  <div class="loc">${esc([PL(D.city),PL(D.district)].filter(Boolean).join(' · '))} · ${esc(t('addr'))}</div>
   ${D.code?`<div class="lno">${esc(t('no'))} <b>${esc(D.code)}</b></div>`:''}
   ${D.active?'':`<div class="inactive">${esc(t('inact'))}</div>`}
   ${facts.length?`<div class="facts">${facts.map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`:''}
  </div><div class="mn">
   ${ds?`<div class="card"><div class="lb">${esc(t('about'))}</div><div class="desc ${long&&!open?'cut':''}">${esc(ds)}</div>${long?`<button class="more" data-more>${esc(open?t('less'):t('more'))}</button>`:''}</div>`:''}
   ${(D.equipment||[]).length&&window.OGEQ?`<div class="card"><div class="lb">${esc(t('eqT'))}</div><div class="eqc">${D.equipment.map(k=>`<span>${esc(OGEQ.label(k,lg==='de'?'en':lg))}</span>`).join('')}</div></div>`:''}
-  ${(D.features||[]).length&&window.OGINF?`<div class="card"><div class="lb">${esc(t('infT'))}</div>${OGINF.view(D.features,lg,{w3:1})}</div>`:''}
+  ${(D.features||[]).length&&window.OGINF?`<div class="card"><div class="lb">${esc(t('infT'))}</div>${OGINF.view(D.features,lg==='de'?'en':lg,{w3:1})}</div>`:''}
   ${SRC?portalBoxes():''}
   ${D.active?`<h2>${esc(t('slots'))}</h2>${days.length?`<div class="days">${days.map(k=>{const iso=D.slots.find(s=>dayKey(s)===k);return `<button data-day="${k}" class="${k===day?'on':''}">${esc(fD(iso,{weekday:'short'}))}<small>${esc(fD(iso,{day:'numeric',month:'short'}))}</small></button>`}).join('')}</div>
   <div class="slots">${D.slots.filter(s=>dayKey(s)===day).map(s=>`<button data-slot="${s}" class="${pick===s?'on':''}">${esc(fD(s,{hour:'2-digit',minute:'2-digit'}))}</button>`).join('')}</div>`:`<div class="card mute">${esc(t('noslots'))}</div>`}`:''}
@@ -281,7 +284,7 @@ function render(){
 // Broker page /b/<nick>: card first, then all active listings.
 function renderBroker(){
  document.documentElement.lang=lg;const b=D.broker||{};const items=D.items||[];
- const ttl=it=>{const k=it.type==='Апартамент'&&it.rooms?t('roomsT')(it.rooms):vv(it.type);return k+(it.district?', '+it.district:'')};
+ const ttl=it=>{const k=it.type==='Апартамент'&&it.rooms?t('roomsT')(it.rooms):vv(it.type);return k+(it.district?', '+PL(it.district):'')};
  const pr=it=>it.price!=null?'€'+Number(it.price).toLocaleString(LOC[lg]).replace(/ | /g,' ')+(it.deal==='Наем'?t('per'):''):t('onreq');
  document.title=(b.name||'Огледко')+(b.agency?' · '+b.agency:'');
  const f=BF.f,flt=items.filter(it=>f==='all'||(f==='sale'?it.deal!=='Наем':it.deal==='Наем'));
@@ -296,7 +299,7 @@ const BF={f:'all'};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bf]');if(b){BF.f=b.dataset.bf;renderBroker()}});
 function renderSel(){
  document.documentElement.lang=lg;const b=D.broker||{};const items=D.items||[];
- const ttl=it=>{const k=it.type==='Апартамент'&&it.rooms?t('roomsT')(it.rooms):vv(it.type);return k+(it.district?', '+it.district:'')};
+ const ttl=it=>{const k=it.type==='Апартамент'&&it.rooms?t('roomsT')(it.rooms):vv(it.type);return k+(it.district?', '+PL(it.district):'')};
  const pr=it=>it.price!=null?'€'+Number(it.price).toLocaleString(LOC[lg]).replace(/ | /g,' ')+(it.deal==='Наем'?t('per'):''):t('onreq');
  document.title=t('selT')(D.client)+' · Огледко';
  document.getElementById('root').innerHTML=`<div class="sh"><div style="display:flex;justify-content:flex-end"><div class="langs" style="background:var(--ink-900)">${['bg','ru','en','de'].map(k=>`<button data-l="${k}" class="${lg===k?'on':''}" aria-pressed="${lg===k}">${k.toUpperCase()}</button>`).join('')}</div></div>

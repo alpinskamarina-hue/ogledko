@@ -52,29 +52,32 @@ window.OGG = (() => {
   }
   // Days between two posts of one listing in a group.
   const days = (g) => Math.max(1, (g && g.min_days) || 7);
-  // Short rule badges shown under the group: [text, kind] where kind is '', 'w' (be careful) or 'r' (stop).
+  // Short rule badges shown under the group: [text, kind, value] where kind is '', 'w' (be careful) or 'r' (stop); value is not translated.
   function badges(g, owner) {
     const b = [], a = g.ads || 'ok';
     if (a === 'admin' && !(owner && g.owner_ok)) b.push(['Първо питайте админа', 'w']);
     if (a === 'paid' && !(owner && g.owner_ok)) b.push(['Платено за брокери', 'w']);
     if (a === 'reply') b.push(['Само като отговор на въпрос', 'w']);
-    if (g.section) b.push(['Раздел: ' + g.section, 'w']);
+    if (g.section) b.push(['Раздел', 'w', g.section]);
     if (g.no_link) b.push(['Без линкове', 'w']);
     if (g.price_req) b.push(['Цената е задължителна', '']);
     if (g.must_join) b.push(['Първо станете член', '']);
-    if (g.min_days && g.min_days !== 7) b.push(['Веднъж на ' + g.min_days + ' дни', '']);
+    if (g.min_days && g.min_days !== 7) b.push(['Пауза между постовете, дни', '', String(g.min_days)]);
     if (g.risk === 'high') b.push(['Висок риск от бан', 'r']);
     return b;
   }
   // Link to the live page from a post in this group: the group's language and ?src=g-<id> to count visits per group.
   const src = (g) => 'g-' + String(g.id || '').replace(/-/g, '').slice(0, 10);
   function link(base, g, lg) {
-    if (!g) return base;
+    if (!g || !g.id) return base;
     const u = new URL(base, location.origin);
     if (lg && lg !== 'bg') u.searchParams.set('l', lg);
     u.searchParams.set('src', src(g));
     return u.toString();
   }
+  // Bulgarian names in Latin letters for posts in German/English ("Бриз" → "Briz"); floor "5 от 7" → "5/7".
+  const latin = (x) => window.OG_SLUG ? String(x || '').replace(/[а-яёъь]+/gi, (w) => { const l = OG_SLUG.lat(w); return w[0] !== w[0].toLowerCase() ? l.charAt(0).toUpperCase() + l.slice(1) : l; }) : String(x || '');
+  const floor = (f) => String(f || '').replace(/\s+от\s+/, '/');
   // Lines that make a post work for buyers from abroad: total with purchase costs, distance to the sea, EU buyers, who posts.
   const fmtE = (n) => '€' + Math.round(n).toLocaleString('de-DE').replace(/\./g, ' ');
   function extras(p, lg, g, owner) {
@@ -170,5 +173,5 @@ window.OGG = (() => {
     const b = await z.generateAsync({ type: 'blob' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = (name || 'snimki') + '.zip'; document.body.append(a); a.click(); a.remove();
   }
-  return { ALL, AUD, aud, light, badges, days, src, link, extras, NOLINK, pick, letter, adminUrl, pace, areas, areaOf, hubOf, where, label, NET, detect, href, forProperty, langs, langLabel, postMaps, split, ddmm, files, mobile, canShareFiles, shareAll, saveAll, zipAll, copy };
+  return { ALL, latin, floor, AUD, aud, light, badges, days, src, link, extras, NOLINK, pick, letter, adminUrl, pace, areas, areaOf, hubOf, where, label, NET, detect, href, forProperty, langs, langLabel, postMaps, split, ddmm, files, mobile, canShareFiles, shareAll, saveAll, zipAll, copy };
 })();
