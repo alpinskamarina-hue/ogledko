@@ -389,7 +389,7 @@ ${blist}
 
 ${focus._page === "agency" ? `Клиентът пише от страницата на агенция „${focus._name ?? ""}“ (ogledko.app/a/...): там вижда всички имоти на агенцията, екипа и офиса. Ти отговаряш от името на агенцията (брокерът ${pname} получава разговора). Имотите в списъка по-горе са на различни брокери от агенцията: огледите се записват при брокера на имота, затова за конкретен имот предложи да се запише от неговата страница (изпрати връзката) или вземи телефона.` : `Клиентът пише от личната страница на брокера (ogledko.app/b/...): вижда визитката и всички негови имоти.`} Предложи подходящи имоти от списъка (send_props), ако клиентът описва какво търси.${focus._lang ? ` Страницата е отворена на език ${focus._lang}: отговаряй на този език, освен ако клиентът сам пише на друг.` : ""}` : focus ? `
 
-Клиентът пише от страницата на имот id=${focus.id} (${focus.code ?? ""}, ${ptitleBg(focus)}). Той вече вижда снимките, описанието и бутона за запис на оглед: не изпращай връзка към този имот. Ако пита „този апартамент“ или „тук“, става дума за него. Точния адрес не казвай преди записан оглед.${focusFacts(focus)}${focus._lang ? ` Страницата е отворена на език ${focus._lang}: отговаряй на този език, освен ако клиентът сам пише на друг.` : ""}` : ""}`;
+Клиентът пише от страницата на имот id=${focus.id} (${focus.code ?? ""}, ${ptitleBg(focus)}). Той вече вижда снимките, описанието и бутона за запис на оглед: не изпращай връзка към този имот. Ако пита „този апартамент“ или „тук“, става дума за него. Точния адрес не казвай преди записан оглед.${focusFacts(focus)}${focus._lang ? ` Страницата е отворена на език ${focus._lang}: отговаряй на този език, освен ако клиентът сам пише на друг${focus._lang === "DE" ? " (немски е позволен тук, дори да не е в списъка с езици)" : ""}.` : ""}${focus._src && String(focus._src).startsWith("g-") ? " Клиентът дойде от публикация на имота във Facebook или Telegram група, често е от чужбина: обясни накратко покупката от разстояние (пълномощно, оглед по видео), ако пита." : ""}` : ""}`;
   const msgs: { role: "user" | "assistant"; content: string }[] = [];
   for (const m of (hist.data ?? []).reverse()) {
     const role = m.role === "client" ? "user" : "assistant";
@@ -1015,7 +1015,7 @@ async function photoCheck(owner: string, b: any) {
   catch (_) { return { error: "bad output" }; }
 }
 
-const AI_ACTS = ["shtab_test", "shtab_review", "shtab_stoyan_ask", "shtab_stoyan_week", "shtab_kalina_ask", "shtab_kalina_brief", "shtab_kalina_check", "shtab_kalina_translate", "describe", "translate_about", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find"];
+const AI_ACTS = ["translate_desc", "shtab_test", "shtab_review", "shtab_stoyan_ask", "shtab_stoyan_week", "shtab_kalina_ask", "shtab_kalina_brief", "shtab_kalina_check", "shtab_kalina_translate", "describe", "translate_about", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find"];
 async function brokerSend(req: Request) {
   const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   const { data: u } = await db.auth.getUser(jwt);
@@ -1107,6 +1107,25 @@ async function brokerSend(req: Request) {
     const m: any = (await db.from("agency_members").select("role,perms").eq("user_id", u.user.id).maybeSingle()).data;
     if (!m || !(m.role === "owner" || m.role === "manager" || (m.perms ?? []).includes("page"))) return json({ error: "forbidden" }, 403);
     return json(await gFind(String(b.url ?? "")));
+  }
+  if (b.action === "translate_desc") { // German description for posts in German groups and the German live link (081_groups_abroad.sql)
+    const pid = String(b.property_id ?? "");
+    const p: any = (await db.from("properties").select("id,owner_id,deal,type,rooms,area,city,district,desc_bg,desc_ru,desc_en,extra").eq("id", pid).maybeSingle()).data;
+    if (!p) return json({ error: "not_found" }, 404);
+    if (p.owner_id !== u.user.id) return json({ error: "forbidden" }, 403);
+    const src = String(p.desc_en || p.desc_bg || p.desc_ru || "").trim().slice(0, 2500);
+    if (!src) return json({ error: "empty" }, 400);
+    const res: any = await aiCall({
+      model: MODEL_TRANSLATE, max_tokens: 2000, ...fb(MODEL_TRANSLATE),
+      system: "You translate a property listing in Bulgaria into German for buyers from Germany. Keep every fact, number and the structure (paragraphs); add nothing, invent nothing. Natural German as a German real estate listing would say it (Wohnung, Zimmer, Meerblick, provisionsfrei only if the text says so). Bulgarian place names in Latin letters. Output only the German text.",
+      messages: [{ role: "user", content: src }],
+    } as any);
+    await logUsage(u.user.id, "translate", res);
+    if (res.stop_reason === "refusal") return json({ error: "refused" }, 422);
+    const text = res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("").trim();
+    if (!text) return json({ error: "empty" }, 502);
+    await db.from("properties").update({ desc_de: text }).eq("id", pid);
+    return json({ text });
   }
   if (b.action === "translate_about") { // broker's "about me": same text in Bulgarian, Russian and English
     const text = String(b.text ?? "").trim().slice(0, 1500);
@@ -1585,6 +1604,8 @@ function shownPhotos(p: any): { path: string; orig: string | null }[] {
   return (p?.photos ?? []).map((x: string) => { const o = typeof map[x] === "string" ? map[x] : null;
     return { path: mode === "orig" && o ? o : x, orig: mode === "ai" && o ? o : null }; });
 }
+// ?src=g-<group> on a live link: the visitor came from a post in a social group (assets/social-groups.js OGG.src).
+const isGroupSrc = (x: unknown) => typeof x === "string" && /^g-[a-z0-9]{4,12}$/.test(x);
 async function pubProperty(token: string) {
   if (!/^[a-z0-9]{8,32}$/i.test(token)) return null;
   return (await db.from("properties").select("*").eq("share_token", token).maybeSingle()).data;
@@ -1604,7 +1625,7 @@ async function pubGet(token: string) {
   return json({
     active, code: p.code, deal: p.deal, type: p.type, rooms: p.rooms, area: p.area, floor: p.floor,
     district: p.district, city: p.city, price: p.price, extra: p.extra, construction: p.construction ?? null, furniture: p.furniture ?? null,
-    desc: { bg: p.desc_bg, ru: p.desc_ru, en: p.desc_en }, photos: shownPhotos(p).map((x) => photo(x.path)),
+    desc: { bg: p.desc_bg, ru: p.desc_ru, en: p.desc_en, de: p.desc_de ?? null }, photos: shownPhotos(p).map((x) => photo(x.path)),
     // подобрена от ИИ снимка → адрес на оригинала (купувачът вижда метка и може да го отвори); иначе null
     orig: shownPhotos(p).map((x) => x.orig ? photo(x.orig) : null),
     equipment: (p.equipment ?? []).slice(0, 60),
@@ -2177,7 +2198,7 @@ async function webChat(p: any, b: any) {
     const { count } = await db.from("conversations").select("id", { count: "exact", head: true }).eq("owner_id", p.owner_id).eq("channel", "web").gte("created_at", hourAgo);
     if ((count ?? 0) >= 30) return json({ error: "busy" }, 429);
     const cl = await pubClient(p, b.c);
-    const ins = await db.from("conversations").insert({ owner_id: p.owner_id, channel: "web", chat_id: chatId, title: cl?.name ?? (b.src === "portal" ? "Клиент от портала" : own?.kind === "owner" ? "Купувач от сайта" : "Клиент от сайта"), client_id: cl?.id ?? null, status: aiOn ? "ai" : "wait", reason: aiOn ? null : (own?.kind === "owner" ? "Купувач пише" : "Клиент пише на сайта"), last_at: new Date().toISOString() }).select("*").single();
+    const ins = await db.from("conversations").insert({ owner_id: p.owner_id, channel: "web", chat_id: chatId, title: cl?.name ?? (b.src === "portal" ? "Клиент от портала" : isGroupSrc(b.src) ? (own?.kind === "owner" ? "Купувач от група" : "Клиент от група") : own?.kind === "owner" ? "Купувач от сайта" : "Клиент от сайта"), client_id: cl?.id ?? null, status: aiOn ? "ai" : "wait", reason: aiOn ? null : (own?.kind === "owner" ? "Купувач пише" : "Клиент пише на сайта"), last_at: new Date().toISOString() }).select("*").single();
     if (ins.error) return json({ error: ins.error.message }, 500);
     conv = ins.data; isNew = true;
   } else {
@@ -2193,7 +2214,7 @@ async function webChat(p: any, b: any) {
   const ref = `${ptitleBg(p)}${p.code ? " (" + p.code + ")" : ""}`;
   if (conv.status === "ai" && aiOn) {
     if (isNew) await notify(p.owner_id, `💬 Нов клиент пише на сайта за „${ref}“. Секретарят вече отговаря.`, "new_client");
-    await respond(conv, set, "", text, { ...p, _lang: lang });
+    await respond(conv, set, "", text, { ...p, _lang: lang, _src: b.src });
   } else if (isNew || conv.status !== "me") {
     await notify(p.owner_id, `💬 Клиент пише на сайта за „${ref}“: „${text.slice(0, 200)}“. Отговорете от кабинета.`, "chat");
   } else {
@@ -2928,7 +2949,8 @@ async function pubPost(req: Request) {
   if (b.act === "view") {
     const cl = await pubClient(p, b.c);
     const lang = String(b.lang ?? "").slice(0, 5) || null;
-    const { data, error } = await db.from("property_views").insert({ property_id: p.id, owner_id: p.owner_id, client_id: cl?.id ?? null, visitor, lang }).select("id").single();
+    const src = b.src === "portal" || isGroupSrc(b.src) ? String(b.src) : null;
+    const { data, error } = await db.from("property_views").insert({ property_id: p.id, owner_id: p.owner_id, client_id: cl?.id ?? null, visitor, lang, src }).select("id").single();
     if (error) return json({ error: error.message }, 500);
     const { count } = await db.from("property_views").select("id", { count: "exact", head: true }).eq("property_id", p.id).eq("visitor", visitor);
     const who = cl?.name || "Някой";
@@ -2958,13 +2980,13 @@ async function pubPost(req: Request) {
     let clientId = known?.id;
     if (!clientId) {
       const lang = String(b.lang ?? "").toUpperCase().slice(0, 2) || null;
-      const ins = await db.from("clients").insert({ owner_id: p.owner_id, name, phone, source: b.src === "portal" ? "Портал" : "Връзка", lang, stage: "Оглед", property_id: p.id, interest: ptitleBg(p) }).select("id").single();
+      const ins = await db.from("clients").insert({ owner_id: p.owner_id, name, phone, source: b.src === "portal" ? "Портал" : isGroupSrc(b.src) ? "Група" : "Връзка", lang, stage: "Оглед", property_id: p.id, interest: ptitleBg(p) }).select("id").single();
       if (ins.error) return json({ error: ins.error.message }, 500);
       clientId = ins.data.id;
     } else await db.from("clients").update({ stage: "Оглед", property_id: p.id }).eq("id", clientId).in("stage", ["Нов", "Квалифициран"]);
-    const sh = await db.from("showings").insert({ owner_id: p.owner_id, client_id: clientId, property_id: p.id, starts_at: at, place: [p.district, p.city].filter(Boolean).join(", ") || null, note: (b.video ? "Оглед по видео. " : "") + (b.src === "portal" ? "Записан през портала Огледко" : "Записан през живата връзка") }).select("id").single();
+    const sh = await db.from("showings").insert({ owner_id: p.owner_id, client_id: clientId, property_id: p.id, starts_at: at, place: [p.district, p.city].filter(Boolean).join(", ") || null, note: (b.video ? "Оглед по видео. " : "") + (b.src === "portal" ? "Записан през портала Огледко" : isGroupSrc(b.src) ? "Записан през живата връзка от публикация в група" : "Записан през живата връзка") }).select("id").single();
     if (sh.error) return json({ error: sh.error.message }, 500);
-    await notify(p.owner_id, `📅 Нов оглед: ${fmt(at)}, ${known?.name || name}, ${phone} · ${ptitleBg(p)}${p.code ? " (" + p.code + ")" : ""}. Клиентът се записа сам през ${b.src === "portal" ? "портала Огледко" : "връзката"}${b.video ? " и иска оглед по видео (WhatsApp/Viber)" : ""}, потвърдете с него.`, "booking");
+    await notify(p.owner_id, `📅 Нов оглед: ${fmt(at)}, ${known?.name || name}, ${phone} · ${ptitleBg(p)}${p.code ? " (" + p.code + ")" : ""}. Клиентът се записа сам през ${b.src === "portal" ? "портала Огледко" : isGroupSrc(b.src) ? "връзката от група" : "връзката"}${b.video ? " и иска оглед по видео (WhatsApp/Viber)" : ""}, потвърдете с него.`, "booking");
     return json({ ok: true, at });
   }
   return json({ error: "act" }, 400);
