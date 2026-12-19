@@ -167,7 +167,7 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 .shc:hover{border-color:var(--g)}
 .shc .tm{font:700 15px var(--font-display);min-width:48px;font-variant-numeric:tabular-nums}.shc .tm small{display:block;font:500 11px var(--font-text);color:var(--mute);margin-top:2px}
 .chip.w{background:var(--warn-soft);color:var(--warn)}
-.chip.x{background:var(--danger-soft);color:var(--danger)}
+.chip.x,.chip.r{background:var(--danger-soft);color:var(--danger)}
 .ogno{display:inline-block;font:700 11px/1.5 var(--font-text);letter-spacing:.04em;padding:0 6px;border-radius:6px;background:var(--mist);color:var(--gd);margin-right:4px}
 .ogin{display:inline-block;font:600 11px/1.5 var(--font-text);padding:0 6px;border-radius:6px;border:1px dashed var(--line);color:var(--ink);margin-right:4px}.nobox .inb{font:700 15px var(--font-text);color:var(--ink)}.nobox .ins{font-size:12px}
 .nobox{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 4px;padding:8px 12px;border:1px dashed var(--line);border-radius:12px}
@@ -980,9 +980,12 @@ function pdfFit(){const v=$('pdfv');if(!v)return;const k=Math.min(1,(v.clientWid
 // ---------- Публикуване в групи (Facebook/Telegram), каталог /adm/groups/ ----------
 // Facebook не позволява ботове в групите: брокерът копира готовия текст, отваря групата и публикува сам.
 // Групите „само собственици“ (who='owners') брокерът не вижда.
-const GRPD={list:null,posts:{},state:{}};
+const GRPD={list:null,posts:{},state:{},rej:{},views:{}};
+// Visits of the live link per group (?src=g-…), for the groups screen of one listing.
+async function grpViews(pid){if(GRPD.views[pid])return;GRPD.views[pid]={};const {data}=await sb.from('property_views').select('src').eq('property_id',pid).like('src','g-%').limit(2000);for(const x of data||[])GRPD.views[pid][x.src]=(GRPD.views[pid][x.src]||0)+1;if(tab==='obj'&&P.grp&&P.open===pid)objRender()}
 async function grpLoad(){if(GRPD.list)return;const [g,ps]=await Promise.all([sb.from('social_groups').select('*').eq('enabled',true),sb.from('social_posts').select('*').eq('owner_id',user.id)]);
  GRPD.list=(g.data||[]).filter(x=>x.who!=='owners');const mp=OGG.postMaps(ps.data);GRPD.posts=mp.posts;GRPD.state=mp.state;
+ sb.rpc('group_rejects').then(r=>{GRPD.rej={};for(const x of r.data||[])GRPD.rej[x.group_id]=x.n}).catch(()=>{});
  OGSG.init({sb,toast,rerender:()=>objRender(),groups:()=>g.data||[]});OGSG.load()}
 // Text of a post in a group. g (optional) = the group: its rules shape the text (no link, buyers from abroad), the link counts visits per group.
 function grpText(p,L,g){const rent=p.deal==='Наем',lg=L||'bg';
@@ -1005,9 +1008,13 @@ function grpText(p,L,g){const rent=p.deal==='Наем',lg=L||'bg';
  return `${head}\n${facts}${ex.length?'\n'+ex.join('\n'):''}${d?'\n\n'+d:''}\n\n${url}${no}${who||ph?'\n'+[who,ph].filter(Boolean).join(' · '):''}`}
 function grpRowActs(p,g,at,old){const k=p.id+'|'+g.id,x=GRPD.state[k],W='<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto">';
  if(at&&!old)return `<span class="chip ok">✓ <span>Публикувано</span> ${esc(OGG.ddmm(at))}</span>`;
- if(x&&x.st==='pending')return `${W}<span class="chip w" style="align-self:center">⏳ <span>Чака одобрение от админа</span> · ${esc(OGG.ddmm(x.at))}</span><button class="pri" data-gdone="${g.id}">Одобриха, публикувано</button><button class="sec" data-gopen="${g.id}">Отвори</button></div>`;
- if(x&&x.st==='opened')return `${W}<span class="chip" style="align-self:center"><span>Отваряно</span> ${esc(OGG.ddmm(x.at))}</span><button class="pri" data-gdone="${g.id}">Публикувах</button><button class="sec" data-gpend="${g.id}">Чака одобрение</button><button class="sec" data-gopen="${g.id}">Отвори пак</button></div>`;
- return `${W}<button class="${at?'sec':'pri'}" data-gopen="${g.id}">${at?'Вдигни отново':'Копирай и отвори'}</button><button class="sec" data-gdone="${g.id}">Публикувах</button></div>`}
+ const R=`<button class="sec" data-grej="${g.id}" title="Админът отказа или изтри поста">Отказаха</button>`;
+ if(x&&x.st==='rejected')return `${W}<span class="chip r" style="align-self:center"><span>Отказано</span> · ${esc(OGG.ddmm(x.at))}</span><button class="sec" data-gunrej="${g.id}">Пак е възможно</button></div>`;
+ if(x&&x.st==='pending')return `${W}<span class="chip w" style="align-self:center">⏳ <span>Чака одобрение от админа</span> · ${esc(OGG.ddmm(x.at))}</span><button class="pri" data-gdone="${g.id}">Одобриха, публикувано</button>${R}<button class="sec" data-gopen="${g.id}">Отвори</button></div>`;
+ if(x&&x.st==='opened')return `${W}<span class="chip" style="align-self:center"><span>Отваряно</span> ${esc(OGG.ddmm(x.at))}</span><button class="pri" data-gdone="${g.id}">Публикувах</button><button class="sec" data-gpend="${g.id}">Чака одобрение</button>${R}<button class="sec" data-gopen="${g.id}">Отвори пак</button></div>`;
+ const y=OGG.light(g)==='y',lt=y?`<button class="pri" data-gask="${g.id}">Писмо до админа</button>`:'';
+ if(g.price_req&&p.price==null)return `${W}<span class="chip w" style="align-self:center"><span>Добавете цена: групата я изисква</span></span></div>`;
+ return `${W}${lt}<button class="${at||y?'sec':'pri'}" data-gopen="${g.id}">${at?'Вдигни отново':y?'Админът разреши: копирай и отвори':'Копирай и отвори'}</button><button class="sec" data-gdone="${g.id}">Публикувах</button></div>`}
 async function grpMark(pid,gid,st){const k=pid+'|'+gid,at=new Date().toISOString();const {error}=await sb.from('social_posts').upsert({property_id:pid,group_id:gid,owner_id:user.id,posted_at:at,status:st});if(error){toast('Грешка: '+error.message);return false}
  if(st==='posted'){GRPD.posts[k]=at;delete GRPD.state[k]}else{GRPD.state[k]={st,at};if(GRPD.posts[k]&&st!=='opened')delete GRPD.posts[k]}return true}
 // Promotion progress across groups: bar on the list, summary in "Реклама", the one-by-one queue, the "Днес" card.
@@ -1033,7 +1040,7 @@ function objQueue(){const Q=P.qm,it=qNext(),end=!it||(Q.limit&&Q.done>=Q.limit);
   <div style="flex:1;min-width:0"><b data-noi18n>${esc(g.name||g.url)}</b><div class="s"><span data-noi18n>${esc(N[0])}</span>${g.members?' · <span data-noi18n>'+Number(g.members).toLocaleString('bg-BG')+'</span> <span>участници</span>':''}</div>${OGG.langs(g).length?`<div class="s"><span>Език на публикацията</span>: <b>${OGG.langs(g).map(l=>`<span>${({bg:'български',ru:'руски',en:'английски'})[l]}</span>`).join(', ')}</b></div>`:''}${g.rules?`<div class="s" data-noi18n>${esc(g.rules)}</div>`:''}</div></div>
   ${pend?`<div class="s" style="margin-top:10px">⏳ <span>Постът чака одобрение от админа на групата. Проверете дали е публикуван.</span></div>
   <div class="acts" style="margin:10px 0 0"><button class="pri" data-qdone>Одобриха, публикувано</button><button class="sec" data-qskip>Още чака</button><button class="sec" data-qgo>Отвори групата</button></div>`
-  :`<details style="margin-top:10px"><summary class="s" style="cursor:pointer">Текст на публикацията</summary><textarea id="gtext" data-noi18n style="width:100%;min-height:160px;margin-top:6px">${esc(grpText(p,lg))}</textarea></details>
+  :`<details style="margin-top:10px"><summary class="s" style="cursor:pointer">Текст на публикацията</summary><textarea id="gtext" data-noi18n style="width:100%;min-height:160px;margin-top:6px">${esc(grpText(p,lg,g))}</textarea></details>
   <div class="acts" style="margin:10px 0 0">${mob&&n?`<button class="pri" data-qshare style="grid-column:1/-1;flex:1 1 100%"><span><span>1. Сподели: текст + снимки</span> (${n})</span></button><button class="sec" data-qopen>Копирай и отвори</button>`:`<button class="pri" data-qopen style="grid-column:1/-1;flex:1 1 100%">1. Копирай и отвори</button>${n?`<button class="sec" data-q${mob?'save':'zip'}><span>${mob?'Запази снимките':'Свали снимките (ZIP)'}</span></button>`:''}`}</div>
   <div class="acts" style="margin:8px 0 0"><button class="pri" data-qdone style="grid-column:1/-1;flex:1 1 100%">2. Публикувах</button></div>`}
   <div class="qrow3">${pend?'':'<button class="sec" data-qpend>Чака одобрение</button>'}<button class="sec" data-qskip>Пропусни</button><button class="sec" data-qend>Край</button></div></div>
@@ -1059,7 +1066,7 @@ function homeQuality(){const L=(P.list||[]).filter(p=>myP(p)&&['Активен',
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hqp]');if(!b)return;const id=b.dataset.hqp,go=b.dataset.hqgo;
  tab='obj';P.open=id;P.edit=go?id:null;P.files=[];P.rm=[];P.ord=null;P.qtry=!!go;P.qall=false;P.qok=false;P.ptab='obj';render();scrollTo(0,0);
  setTimeout(()=>{if(go)qGo(go);else if($('eq'))qGo('eq')},400)});
-async function qAct(how){const it=qNext();if(!it)return;const {p,g,k}=it,Q=P.qm,lg=OGG.langs(g)[0]||'bg',text=(($('gtext')||{}).value)||grpText(p,lg);
+async function qAct(how){const it=qNext();if(!it)return;const {p,g,k}=it,Q=P.qm,lg=OGG.langs(g)[0]||'bg',text=(($("gtext")||{}).value)||grpText(p,lg,g);
  if(how==='skip'){Q.skip[k]=1;objRender();scrollTo(0,0);return}
  const out={pid:p.id,gid:g.id,group:g.name||g.url,net:(OGG.NET[g.network]||OGG.NET.other)[0],title:ptitle(p)};
  if(how==='go'){OGRET.go(OGG.href(g.url),out);return}
@@ -1069,8 +1076,8 @@ async function qAct(how){const it=qNext();if(!it)return;const {p,g,k}=it,Q=P.qm,
   if(!GRPD.posts[k]&&!GRPD.state[k])grpMark(p.id,g.id,'opened');return}
  if(how==='done'||how==='pend'){if(await grpMark(p.id,g.id,how==='done'?'posted':'pending')){Q.done++;if(how==='pend')Q.skip[k]=1;objRender();scrollTo(0,0)}}}
 // ---------- Връщане от Facebook/Telegram към същия имот (assets/og-return.js) ----------
-function navState(){if(!user)return null;return {tab,open:P.open,ptab:P.ptab,grp:P.grp,glang:P.glang,qm:P.qm}}
-function navApply(s){if(!s||!s.tab||!TABS.some(x=>x[0]===s.tab))return false;tab=s.tab;if(tab==='obj'){P.open=s.open||null;P.ptab=s.ptab||'obj';P.grp=!!s.grp;P.glang=s.glang||null;P.qm=s.qm||null;P.edit=null;P.pdf=false}return true}
+function navState(){if(!user)return null;return {tab,open:P.open,ptab:P.ptab,grp:P.grp,glang:P.glang,gtab:P.gtab,qm:P.qm}}
+function navApply(s){if(!s||!s.tab||!TABS.some(x=>x[0]===s.tab))return false;tab=s.tab;if(tab==='obj'){P.open=s.open||null;P.ptab=s.ptab||'obj';P.grp=!!s.grp;P.glang=s.glang||null;P.gtab=s.gtab==='ab'?'ab':'';P.qm=s.qm||null;P.edit=null;P.pdf=false}return true}
 async function navBack(o){const p=prop(o.pid);if(!p)return;await grpLoad().catch(()=>{});
  // ако брокерът е другаде, връщаме го на имота (или на опашката, ако е в нея)
  if(tab!=='obj'||(!P.qm&&P.open!==p.id)){tab='obj';if(!P.qm){P.open=p.id;P.ptab='promo'}render()}
@@ -1078,7 +1085,7 @@ async function navBack(o){const p=prop(o.pid);if(!p)return;await grpLoad().catch
  if(!g||GRPD.posts[k]){toast(OG_T('Върнахте се към')+' „'+ptitle(p)+'“');return}
  const after=st=>{const Q=P.qm;if(Q){Q.done++;if(st==='pending')Q.skip[k]=1}objRender();scrollTo(0,0)};
  OGRET.ask(o,{done:async()=>{if(await grpMark(p.id,g.id,'posted'))after('posted')},pend:async()=>{if(await grpMark(p.id,g.id,'pending'))after('pending')},
-  again:async()=>{const lg=OGG.langs(g)[0]||P.glang||'bg';const ok=await OGG.copy(grpText(p,lg));OGRET.go(OGG.href(g.url),o);toast(ok?'Текстът е копиран. Поставете го в групата.':'Копирайте текста ръчно')}})}
+  again:async()=>{const lg=OGG.langs(g)[0]||P.glang||'bg';const ok=await OGG.copy(grpText(p,lg,g));OGRET.go(OGG.href(g.url),o);toast(ok?'Текстът е копиран. Поставете го в групата.':'Копирайте текста ръчно')}})}
 document.addEventListener('click',e=>{if(e.target.closest('[data-rettip]')){e.preventDefault();OGRET.tip()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qstart],[data-q10],[data-qmore],[data-qend],[data-qskip],[data-qgo],[data-qopen],[data-qshare],[data-qsave],[data-qzip],[data-qdone],[data-qpend]');if(!b)return;e.preventDefault();const d=b.dataset;
  if('qstart' in d){qStart([d.qstart]);return}
@@ -1086,22 +1093,37 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-qstart],[d
  if('qmore' in d){P.qm.limit=(P.qm.limit||0)+8;objRender();return}
  if('qend' in d){const f=P.qm&&P.qm.from;P.qm=null;if(f==='home'){tab='home'}else if(f){P.open=f;P.ptab='promo'}render();scrollTo(0,0);return}
  qAct('qskip' in d?'skip':'qgo' in d?'go':'qopen' in d?'open':'qshare' in d?'share':'qsave' in d?'save':'qzip' in d?'zip':'qdone' in d?'done':'pend')});
-function objGroups(p){const gs=OGG.forProperty(GRPD.list,p),now=Date.now(),L=P.glang||'bg',done=gs.filter(g=>GRPD.posts[p.id+'|'+g.id]).length;
- const row=g=>{const at=GRPD.posts[p.id+'|'+g.id],N=OGG.NET[g.network]||OGG.NET.other,old=at&&now-new Date(at)>7*864e5;
+function objGroups(p){const ab=P.gtab==='ab',gs=OGG.forProperty(GRPD.list,p,{abroad:ab}),now=Date.now(),L=P.glang||(ab?'de':'bg'),done=gs.filter(g=>GRPD.posts[p.id+'|'+g.id]).length;
+ const nLoc=OGG.forProperty(GRPD.list,p).length,nAb=OGG.forProperty(GRPD.list,p,{abroad:true}).length,pc=OGG.pace(GRPD.posts,GRPD.state),V=GRPD.views[p.id]||{};if(ab)grpViews(p.id);
+ const LN={bg:'български',ru:'руски',en:'английски',de:'немски'},LC={g:['ok','Може'],y:['w','Чрез админа'],r:['r','Забранено']};
+ const row=g=>{const at=GRPD.posts[p.id+'|'+g.id],N=OGG.NET[g.network]||OGG.NET.other,old=at&&now-new Date(at)>OGG.days(g)*864e5,lc=LC[OGG.light(g)],bd=OGG.badges(g),rj=GRPD.rej[g.id]||0,vw=V[OGG.src(g)]||0;
   const where=g.city&&g.city!==p.city?' · <span data-noi18n>'+esc(g.city)+'</span>':!g.city&&g.area===OGG.ALL?' · <span>цяла България</span>':!g.city?' · <span>цялата област</span>':'';
   return `<div class="card" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;margin:0 0 8px;box-shadow:none"><span class="chip" style="min-width:26px;text-align:center;background:${g.network==='tg'?'#2aabee':g.network==='fb'||g.network==='mp'?'#1877f2':'var(--ink)'};color:#fff">${esc(N[1])}</span>
-   <div style="flex:1 1 180px;min-width:0"><b data-noi18n>${esc(g.name||g.url)}</b><div class="s"><span data-noi18n>${esc(N[0])}</span>${where}${g.members?' · <span data-noi18n>'+Number(g.members).toLocaleString('bg-BG')+'</span> <span>участници</span>':''}${g.rules?' · <span data-noi18n>'+esc(g.rules)+'</span>':''}</div>${OGG.langLabel(g)?`<div class="s" style="margin-top:2px"><span>Език на публикацията</span>: <b>${OGG.langs(g).map(l=>`<span>${({bg:'български',ru:'руски',en:'английски'})[l]}</span>`).join(', ')}</b></div>`:''}</div>
+   <div style="flex:1 1 180px;min-width:0"><b data-noi18n>${esc(g.name||g.url)}</b>${ab||g.ads&&g.ads!=='ok'?` <span class="chip ${lc[0]}" style="font-size:12px"><span>${lc[1]}</span></span>`:''}<div class="s"><span data-noi18n>${esc(N[0])}</span>${where}${g.members?' · <span data-noi18n>'+Number(g.members).toLocaleString('bg-BG')+'</span> <span>участници</span>':''}${vw?' · <b>'+vw+'</b> <span>прегледа от групата</span>':''}</div>
+   ${OGG.langs(g).length?`<div class="s" style="margin-top:2px"><span>Език на публикацията</span>: <b>${OGG.langs(g).map(l=>`<span>${LN[l]}</span>`).join(', ')}</b></div>`:''}
+   ${bd.length?`<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">${bd.map(([t,k])=>`<span class="chip ${k}" style="font-size:12px"><span>${esc(t.split(': ')[0])}</span>${t.includes(': ')?': <span data-noi18n>'+esc(t.split(': ')[1])+'</span>':''}</span>`).join('')}</div>`:''}
+   ${rj?`<div class="s" style="margin-top:4px;color:var(--brand)"><span>Отказ за последните 90 дни</span>: ${rj}</div>`:''}
+   ${g.rules?`<details style="margin-top:4px"><summary class="s" style="cursor:pointer">Правила на групата</summary><div class="s" data-noi18n style="margin-top:4px">${esc(g.rules)}</div>${g.rules_at?`<div class="s" style="margin-top:2px"><span>Проверено</span> ${esc(OGG.ddmm(g.rules_at))}</div>`:''}</details>`:''}</div>
    ${grpRowActs(p,g,at,old)}</div>`};
+ const LB=ab?[['de','DE'],['en','EN'],['ru','RU']]:[['bg','BG'],['ru','RU'],['en','EN'],['de','DE']];
+ const sp=gs.length?OGG.split(gs,p.id,GRPD.posts,GRPD.state):null;
+ const byAud=list=>ab?Object.keys(OGG.AUD).map(a=>{const xs=list.filter(g=>OGG.aud(g)===a);return xs.length?`<div class="s" style="margin:10px 0 6px;font-weight:700"><span>${OGG.AUD[a]}</span> · ${xs.length}</div>${xs.map(row).join('')}`:''}).join(''):list.map(row).join('');
  return `<button class="back" data-pgrpback>${IC('back')}Имот</button><h1 style="margin:6px 0 4px">Публикуване в групи</h1>
- <p class="s" style="margin:0 0 12px">Facebook не позволява на ботове да публикуват в групи. Текстът и снимките са готови: натиснете „Копирай и отвори“, поставете текста в групата, добавете снимките и публикувайте. После отбележете „Публикувах“. Групите „само собственици“ не са в списъка.</p>
+ <div class="filt" style="padding-top:0;margin-bottom:10px"><button class="${ab?'':'on'}" data-gtab="loc"><span>Групи в България</span> · ${nLoc}</button><button class="${ab?'on':''}" data-gtab="ab"><span>Купувачи от чужбина</span> · ${nAb}</button></div>
+ <p class="s" style="margin:0 0 12px">${ab?'Групи на германци, експати и рускоезични в Германия и България. Правилата на всяка група са проверени: зелените приемат обяви, при жълтите първо пишете на админа, забранените не са в списъка. Текстът се прави на езика на групата, а връзката отваря страницата на имота на същия език.':'Facebook не позволява на ботове да публикуват в групи. Текстът и снимките са готови: натиснете „Копирай и отвори“, поставете текста в групата, добавете снимките и публикувайте. После отбележете „Публикувах“. Групите „само собственици“ не са в списъка.'}</p>
+ <div class="card" style="box-shadow:none;margin:0 0 12px;padding:10px 12px;${pc.over||pc.wait?'border-color:var(--brand)':''}"><b><span>Днес</span>: ${pc.today} / ${pc.max} <span>групи</span></b><div class="s">${pc.over?'Достатъчно за днес. Повече публикации от един профил за ден Facebook може да приеме за спам. Продължете утре.':pc.wait?`<span>Следващата група след</span> ${pc.wait} <span>мин. Пауза от 20 минути между групите пази профила от блокиране.</span>`:'До 5 групи на ден и 20 минути между тях: така Facebook не блокира профила.'}</div></div>
  <button class="sec" data-rettip style="margin:0 0 12px;width:100%">${IC('back',16)} <span>Как да се върна тук от Facebook?</span></button>
- <div class="card" style="box-shadow:none"><div class="filt" style="padding-top:0">${[['bg','BG'],['ru','RU'],['en','EN']].map(([k,l])=>`<button class="${L===k?'on':''}" data-glang="${k}">${l}</button>`).join('')}</div>
-  <textarea id="gtext" data-noi18n style="width:100%;min-height:200px;margin-top:8px">${esc(grpText(p,L))}</textarea>
+ <div class="card" style="box-shadow:none"><div class="filt" style="padding-top:0">${LB.map(([k,l])=>`<button class="${L===k?'on':''}" data-glang="${k}">${l}</button>`).join('')}</div>
+  ${L==='de'&&!p.desc_de?`<div class="s" style="margin-top:6px">${GRPD.tr===p.id?'Превеждаме описанието на немски…':'<button class="sec" data-gtrde>Преведи описанието на немски</button> <span>Сега е кратко описание по шаблон.</span>'}</div>`:''}
+  <textarea id="gtext" data-noi18n style="width:100%;min-height:200px;margin-top:8px">${esc(grpText(p,L,ab?{id:'x',country:'X'}:null))}</textarea>
+  <div class="s" style="margin-top:4px">${ab?'При „Копирай и отвори“ текстът се прави за всяка група поотделно: на нейния език, с друго начало, без връзка, ако групата забранява линкове, и с връзка, която брои прегледите от групата.':''}</div>
   ${grpBtns(p,'acts" style="margin:8px 0 0','pri','sec')}</div>
  <div class="s" style="margin:14px 0 8px">${gs.length?`<span>Публикувано</span>: ${done} / ${gs.length}`:''}</div>
- ${gs.length?(()=>{const sp=OGG.split(gs,p.id,GRPD.posts,GRPD.state);return `${sp.todo.length?`<h3 style="margin:6px 0 8px"><span>Остава да публикувате</span> · ${sp.todo.length}</h3>${sp.todo.map(row).join('')}`:'<div class="card" style="box-shadow:none"><b>Във всички групи е публикувано.</b></div>'}
+ ${sp?`${sp.todo.length?`<h3 style="margin:6px 0 8px"><span>Остава да публикувате</span> · ${sp.todo.length}</h3>${byAud(sp.todo)}`:'<div class="card" style="box-shadow:none"><b>Във всички групи е публикувано.</b></div>'}
   ${sp.pend.length?`<h3 style="margin:16px 0 8px"><span>Чака одобрение</span> · ${sp.pend.length}</h3>${sp.pend.map(row).join('')}`:''}
-  ${sp.done.length?`<details style="margin-top:16px"><summary class="s" style="cursor:pointer;font-weight:700"><span>Публикувано</span> · ${sp.done.length}</summary><div style="margin-top:8px;opacity:.85">${sp.done.map(row).join('')}</div></details>`:''}`})():'<div class="card" style="box-shadow:none"><span class="s">Списъкът с групи за този град се подготвя.</span></div>'}
+  ${sp.done.length?`<details style="margin-top:16px"><summary class="s" style="cursor:pointer;font-weight:700"><span>Публикувано</span> · ${sp.done.length}</summary><div style="margin-top:8px;opacity:.85">${sp.done.map(row).join('')}</div></details>`:''}
+  ${sp.rej.length?`<details style="margin-top:12px"><summary class="s" style="cursor:pointer;font-weight:700"><span>Отказано</span> · ${sp.rej.length}</summary><div style="margin-top:8px;opacity:.85">${sp.rej.map(row).join('')}</div></details>`:''}`
+  :`<div class="card" style="box-shadow:none"><span class="s">${ab?'За този град още няма групи за купувачи от чужбина.':'Списъкът с групи за този град се подготвя.'}</span></div>`}
  ${OGSG.html(p,{pri:'pri',sec:'sec'})}`}
 async function grpCopy(){const t=($('gtext')||{}).value||'';try{await navigator.clipboard.writeText(t);return true}catch(_){const a=$('gtext');if(a){a.select();try{document.execCommand('copy');return true}catch(__){}}return false}}
 const grpUrls=p=>(p.photos||[]).slice(0,10).map(purl);
@@ -1118,10 +1140,19 @@ document.addEventListener('click',async e=>{const t=e.target;let b;if(tab!=='obj
  if(t.closest('[data-pgrpback]')){P.grp=false;objRender();scrollTo(0,0);return}
  if(!P.grp)return;
  if(b=t.closest('[data-glang]')){P.glang=b.dataset.glang;objRender();return}
+ if(b=t.closest('[data-gtab]')){P.gtab=b.dataset.gtab==='ab'?'ab':'';P.glang=null;objRender();return}
+ if(t.closest('[data-gtrde]')){const p=prop(P.open);GRPD.tr=p.id;objRender();try{const j=await fnCall({action:'translate_desc',property_id:p.id,lang:'de'});if(j.text)p.desc_de=j.text;else toast('Преводът не стана. Опитайте по-късно.')}catch(_){toast('Преводът не стана. Опитайте по-късно.')}GRPD.tr=null;objRender();return}
+ if(b=t.closest('[data-gask]')){const g=GRPD.list.find(x=>x.id===b.dataset.gask),p=prop(P.open),lg=OGG.langs(g)[0]||'en';
+  const ttl=[ptitle(p),p.city,p.price!=null?'€'+Number(p.price).toLocaleString('bg-BG'):''].filter(Boolean).join(', ');const ok=await OGG.copy(OGG.letter(g,ttl,false,lg));
+  window.open(OGG.adminUrl(g),'_blank','noopener');toast(ok?'Писмото до админа е копирано. Изпратете го и чакайте отговор.':'Копирайте писмото ръчно');return}
+ if(b=t.closest('[data-grej]')){if(await grpMark(P.open,b.dataset.grej,'rejected')){GRPD.rej[b.dataset.grej]=(GRPD.rej[b.dataset.grej]||0)+1;toast('Записахме отказа. Другите брокери ще видят предупреждение.');objRender()}return}
+ if(b=t.closest('[data-gunrej]')){if(await grpMark(P.open,b.dataset.gunrej,'opened'))objRender();return}
  if(t.closest('[data-gcopy]')){toast(await grpCopy()?'Текстът е копиран':'Копирайте текста ръчно');return}
  {const g=t.closest('[data-gshare],[data-gsave],[data-gzip]');if(g){const p=prop(P.open);if(p)grpPhotos(p,'gshare' in g.dataset?'share':'gzip' in g.dataset?'zip':'save');return}}
- if(b=t.closest('[data-gopen]')){const g=GRPD.list.find(x=>x.id===b.dataset.gopen),p=prop(P.open),L=P.glang||'bg',lg=OGG.langs(g)[0];let ok;
-  if(lg&&lg!==L&&!OGG.langs(g).includes(L)){ok=await OGG.copy(grpText(p,lg));P.glang=lg}else ok=await grpCopy();
+ if(b=t.closest('[data-gopen]')){const g=GRPD.list.find(x=>x.id===b.dataset.gopen),p=prop(P.open),L=P.glang||(P.gtab==='ab'?'de':'bg'),gl=OGG.langs(g),lg=gl.includes(L)?L:gl[0]||L,ta=($('gtext')||{}).value||'';let ok;
+  // An edited text is kept as it is; otherwise every group gets its own text (language, first line, link or not).
+  const edited=ta&&ta!==grpText(p,L,P.gtab==='ab'?{id:'x',country:'X'}:null);
+  if(edited&&lg===L&&!g.no_link)ok=await grpCopy();else{ok=await OGG.copy(grpText(p,lg,g));if(lg!==L)P.glang=lg}
   OGRET.go(OGG.href(g.url),{pid:p.id,gid:g.id,group:g.name||g.url,net:(OGG.NET[g.network]||OGG.NET.other)[0],title:ptitle(p)});toast(ok?'Текстът е копиран. Поставете го в групата.':'Копирайте текста ръчно');
   const k=P.open+'|'+g.id;if(!GRPD.posts[k]&&!GRPD.state[k])await grpMark(P.open,g.id,'opened');objRender();return}
  if(b=t.closest('[data-gpend]')){if(await grpMark(P.open,b.dataset.gpend,'pending'))objRender();return}
