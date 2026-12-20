@@ -928,7 +928,7 @@ const cmpUrl=()=>location.origin+LANG_URL[lg]+'?cmp='+CMP.map(p=>p.t).filter(x=>
 function cmpText(){return t('cmpMsg')+'\n'+cmpUrl()+'\n\n'+CMP.map((p,i)=>`№${i+1} ${priceTxt(p)} · ${ttl(p)} · ${cityName(p.city)}`).join('\n')}
 const distTxt=m=>m==null?'':m>=1000?(Math.round(m/100)/10).toLocaleString(LOC[lg])+(lg==='en'?' km':' км'):Math.round(m)+(lg==='en'?' m':' м');
 const ppm=p=>p.deal==='Продажба'&&p.price&&p.area&&!(window.OGT&&OGT.isLand&&OGT.isLand(p.type))?p.price/p.area:null;
-const typeTxt=p=>(lg==='bg'?p.type:(TYPE[lg][p.type]||p.type))+(p.rooms&&p.type!=='Студио'&&window.OGT&&OGT.isFlat(p.type)?' · '+t('rooms')(p.rooms):'');
+const typeTxt=p=>p.rooms&&p.type==='Апартамент'?t('rooms')(p.rooms):(lg==='bg'?p.type:(TYPE[lg][p.type]||p.type));
 // rows: [group, label, values (text), numbers for «best», 'min'|'max'|null]
 function cmpRows(L){const rows=[],add=(g,k,v,n,b)=>rows.push({g,k,v,n,b});const sale=L.every(p=>p.deal==='Продажба');
  add('gPrice',t('rPrice'),L.map(priceTxt),L.map(p=>p.price??null),'min');
