@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Макет · Заявки с почты · Огледко Pro</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<script src="/assets/og-icons.js"></script>
+<style>
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;margin:0;font-size:14px}
+.wrap{max-width:1360px;margin:0 auto;padding:28px 18px 60px}
+h1.t{font:700 24px Unbounded,sans-serif;margin:0 0 6px}
+.note{font-size:14px;color:var(--mute);margin:0 0 22px;max-width:900px;line-height:1.5}
+.lbl{font:700 12px Manrope;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);margin:0 0 10px}
+section.shot{margin:0 0 44px;padding:18px;background:var(--bg)}
+.ogi{display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+/* оболочка кабинета */
+.app{display:grid;grid-template-columns:210px minmax(0,1fr);background:var(--surface-2);border:1px solid var(--line);border-radius:22px;overflow:hidden;min-height:640px}
+.side{background:var(--surface);border-right:1px solid var(--line);padding:18px 12px}
+.logo{display:flex;align-items:center;gap:8px;font:700 16px Unbounded;margin:0 6px 18px}
+.logo i{width:26px;height:26px;background:var(--brand);border-radius:7px;transform:rotate(45deg);display:block}
+.logo em{font:700 9px Manrope;font-style:normal;background:var(--brand);color:#fff;padding:2px 5px;border-radius:4px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:11px;color:var(--ink);text-decoration:none;font-weight:600;margin-bottom:2px}
+.nav a.on{background:var(--brand-soft);color:var(--brand)}
+.nav a .n{margin-left:auto;background:var(--brand);color:#fff;font-size:11px;border-radius:9px;padding:1px 7px}
+.nav .sep{font:700 10.5px Manrope;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:16px 10px 6px}
+.main{padding:20px 22px;min-width:0}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.top h2{font:700 21px Unbounded;margin:0}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;padding:7px 12px;border-radius:9px;font-weight:700;font-size:13px;color:var(--mute)}
+.seg button.on{background:var(--brand);color:#fff}
+.sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:8px 13px;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:6px 11px;font-size:12.5px;font-weight:700;display:inline-flex;gap:6px;align-items:center}
+.chip b{background:var(--surface-2);border-radius:9px;padding:0 6px;font-size:11.5px}
+.chip.on{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
+.chip.on b{background:#fff}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.card h3{font:700 15px Unbounded;margin:0 0 10px}
+.mute{color:var(--mute)}
+.av{width:26px;height:26px;border-radius:50%;background:var(--ink-700);color:#fff;font:800 10.5px Manrope;display:inline-grid;place-items:center;flex:none}
+.av.a1{background:#c8102e}.av.a2{background:#1f6f5c}.av.a3{background:#5b4bb7}.av.a4{background:#b26b00}.av.a5{background:#2d5b9a}
+.tag{display:inline-flex;align-items:center;gap:4px;font:800 10.5px Manrope;padding:2px 7px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);color:var(--mute)}
+.tag.r{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+.tag.w{background:var(--warn-soft);border-color:var(--warn);color:var(--amber-700)}
+.tag.g{background:var(--ok-soft);border-color:var(--ok);color:var(--green-700)}
+.tag.b{background:var(--info-soft);border-color:var(--info);color:var(--blue-600)}
+/* канбан */
+.kb{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;overflow:hidden}
+.col{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:460px}
+.col h4{margin:0 0 4px;font-size:13px;display:flex;align-items:center;gap:6px}
+.col h4 i{width:9px;height:9px;border-radius:3px;transform:rotate(45deg);display:block}
+.col .sum{font-size:11.5px;color:var(--mute);margin-bottom:10px}
+.kc{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:9px;margin-bottom:8px}
+.kc b{display:block;font-size:13px;margin-bottom:2px}
+.kc .s{font-size:11.5px;color:var(--mute);line-height:1.35}
+.kc .ft{display:flex;align-items:center;gap:5px;margin-top:7px;flex-wrap:wrap}
+.kc .ft .av{width:20px;height:20px;font-size:9px}
+.kc.drag{transform:rotate(-2.5deg);box-shadow:0 14px 30px rgba(0,0,0,.18);background:var(--surface);border-color:var(--brand)}
+.kc.late{border-left:3px solid var(--brand)}
+.drop{border:2px dashed var(--brand);border-radius:12px;height:62px;margin-bottom:8px;background:var(--brand-soft)}
+/* карточка 360 */
+.c3{display:grid;grid-template-columns:270px minmax(0,1fr) 290px;gap:14px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:13px}
+.kv span{color:var(--mute)}
+.warn{display:flex;gap:10px;align-items:flex-start;background:var(--warn-soft);border:1px solid var(--warn);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px}
+.tl{position:relative;padding-left:22px}
+.tl:before{content:"";position:absolute;left:8px;top:4px;bottom:4px;width:2px;background:var(--line)}
+.ev{position:relative;margin-bottom:13px}
+.ev:before{content:"";position:absolute;left:-19px;top:5px;width:10px;height:10px;transform:rotate(45deg);background:var(--surface);border:2px solid var(--brand);border-radius:2px}
+.ev.ai:before{background:var(--brand)}
+.ev .h{font-size:12px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.ev .b{font-size:13.5px;margin-top:2px;line-height:1.4}
+.ev .q{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:12.5px;line-height:1.45}
+.composer{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.composer .btn{font-size:12.5px;padding:7px 10px}
+.next{background:var(--brand-soft);border:1px solid var(--brand);border-radius:14px;padding:12px;margin-bottom:12px}
+.next b{display:block;font-size:14px;margin:2px 0}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px;padding:5px 0}
+.chk i{width:16px;height:16px;border-radius:5px;border:1.6px solid var(--line-strong);display:grid;place-items:center;flex:none;font-style:normal;font-size:11px;font-weight:900}
+.chk i.y{background:var(--ok);border-color:var(--ok);color:#fff}
+.chk i.n{border-color:var(--brand);color:var(--brand)}
+/* входящие */
+.inb{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px}
+.ld{display:grid;grid-template-columns:34px minmax(0,1fr) 120px 150px;gap:12px;align-items:center;padding:11px 12px;border:1px solid var(--line);border-radius:13px;background:var(--surface);margin-bottom:8px}
+.ld .ch{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font:800 11px Manrope}
+.ld b{font-size:13.5px}
+.ld .s{font-size:12px;color:var(--mute)}
+.timer{font:800 15px Manrope;font-variant-numeric:tabular-nums}
+.timer small{display:block;font:600 11px Manrope;color:var(--mute)}
+.timer.red{color:var(--brand)}
+.rule{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;background:var(--surface-2);font-size:13px}
+.rule b{display:block;margin-bottom:3px}
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:700}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.flow em{font-style:normal;color:var(--mute)}
+/* руководитель */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpi span{font-size:12px;color:var(--mute);font-weight:700}
+.kpi b{display:block;font:700 22px Unbounded;margin:4px 0 6px}
+.bar{height:7px;background:var(--surface-2);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand);border-radius:5px}
+.bar i.ok{background:var(--ok)}
+.bar i.w{background:var(--warn)}
+.kpi small{font-size:11.5px;color:var(--mute)}
+.mg{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{text-align:left;font-size:11.5px;color:var(--mute);font-weight:800;padding:6px 8px;border-bottom:1px solid var(--line)}
+table.t td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t td .bar{width:70px;display:inline-block;vertical-align:middle;margin-left:6px}
+.who{display:flex;gap:8px;align-items:center;font-weight:700}
+.risk{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.risk:last-child{border:0}
+.risk .n{font:800 16px Manrope;color:var(--brand);min-width:28px}
+/* деньги */
+.zm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.split{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:8px 0 10px;font:800 11.5px Manrope;color:#fff}
+.split i{display:grid;place-items:center;font-style:normal}
+.ln{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.ln b{font-variant-numeric:tabular-nums}
+.risklvl{display:flex;gap:6px;margin:6px 0 10px}
+.risklvl span{flex:1;text-align:center;border:1px solid var(--line);border-radius:9px;padding:6px;font-weight:800;font-size:12px;color:var(--mute)}
+.risklvl span.on{background:var(--ok-soft);border-color:var(--ok);color:var(--green-700)}
+/* телефон */
+.ph{width:390px;border:10px solid var(--ink-900);border-radius:42px;background:var(--surface-2);padding:16px 12px 26px}
+.phrow{display:flex;gap:30px;align-items:flex-start;flex-wrap:wrap}
+.phtext{max-width:520px;font-size:14px;line-height:1.55}
+.phtext li{margin-bottom:8px}
+
+/* почта */
+.chs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.chn{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:12.5px}
+.chn.on{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.chn .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:#fff;font:800 11px Manrope;margin-bottom:8px}
+.chn b{display:block;font-size:13.5px;margin-bottom:3px}
+.addr{display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1.5px dashed var(--brand);border-radius:14px;padding:12px 14px;margin:6px 0 12px}
+.addr code{font:800 17px Manrope;color:var(--ink);letter-spacing:.01em}
+.steps{counter-reset:s;margin:0;padding:0;list-style:none}
+.steps li{counter-increment:s;position:relative;padding:0 0 12px 34px;font-size:13px;line-height:1.45}
+.steps li:before{content:"";position:absolute;left:0;top:-1px;width:23px;height:23px;transform:rotate(45deg);border-radius:5px;background:var(--brand-soft);border:1.5px solid var(--brand)}
+.steps li:after{content:counter(s);position:absolute;left:0;top:2px;width:23px;text-align:center;font:800 11.5px Manrope;color:var(--brand)}
+.tabs{display:flex;gap:6px;margin:0 0 12px}
+.tabs span{border:1px solid var(--line);border-radius:9px;padding:5px 10px;font-weight:700;font-size:12.5px;color:var(--mute);background:var(--surface)}
+.tabs span.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.okline{display:flex;gap:10px;align-items:center;background:var(--ok-soft);border:1px solid var(--ok);border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.okline i{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none}
+.tg{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;gap:10px}
+.tg:last-child{border:0}
+.sw{width:36px;height:20px;border-radius:12px;background:var(--brand);position:relative;flex:none}
+.sw:after{content:"";position:absolute;right:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff}
+.sw.off{background:var(--line-strong)}.sw.off:after{right:auto;left:3px}
+.src{display:flex;flex-wrap:wrap;gap:6px}
+.src span{border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:12px;font-weight:700;background:var(--surface-2)}
+/* письмо */
+.mail{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.mail .mh{padding:10px 14px;border-bottom:1px solid var(--line);font-size:12.5px;background:var(--surface-2);line-height:1.6}
+.mail .mh span{color:var(--mute)}
+.mail .mb{padding:12px 14px;font-size:13px;line-height:1.55;font-family:Arial,sans-serif;color:#333}
+.mark{background:#fff1a8;border-radius:3px;padding:0 2px;box-shadow:inset 0 -2px 0 #e3c200}
+.parsed{background:var(--brand-soft);border:1px solid var(--brand);border-radius:14px;padding:12px 14px}
+.parsed h4{margin:0 0 8px;font-size:13.5px;display:flex;gap:6px;align-items:center}
+.parsed .kv{font-size:13px}
+.ldm{grid-template-columns:34px minmax(0,1fr) 120px 150px}
+.ld.sel{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.rply{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 12px;font-size:13px;line-height:1.5}
+.rply .f{font-size:11.5px;color:var(--mute);margin-bottom:6px}
+.other{display:flex;gap:10px;align-items:center;padding:8px 12px;border:1px dashed var(--line-strong);border-radius:12px;font-size:12.5px;color:var(--mute);margin-top:8px}
+</style>
+<body>
+<div class="wrap">
+<h1 class="t">Заявки с почты → «Входящие» · макет</h1>
+<p class="note">Примерные данные, выдуманное агентство «Морски дом Имоти», Варна. Агентство получает свой адрес в Огледко и ставит на него пересылку со своей почты. Каждое письмо Рада читает: заявка с портала или от клиента становится лидом во «Входящих» с таймером 15 минут, рассылки и счета уходят в «Прочее». Ответ брокер пишет прямо из CRM, ответ клиента возвращается в ту же ленту.</p>
+
+<!-- 1 · НАСТРОЙКА -->
+<section class="shot" id="setup">
+<div class="lbl">1 · Профиль → Агентство → Каналы заявок → Почта</div>
+<div class="app">
+ <aside class="side">
+  <div class="logo"><i></i>Огледко <em>PRO</em></div>
+  <nav class="nav"><a><span data-i="home"></span>Сегодня</a><a><span data-i="bolt"></span>Входящие<span class="n">3</span></a><a><span data-i="cli"></span>Клиенты</a><a><span data-i="cal"></span>Показы</a><a><span data-i="obj"></span>Объекты</a><a><span data-i="deal"></span>Сделки</a><div class="sep">Профиль</div><a><span data-i="user"></span>Аккаунт</a><a class="on"><span data-i="stat"></span>Агентство</a><a><span data-i="sliders"></span>Работа</a></nav>
+ </aside>
+ <main class="main">
+  <div class="top"><h2>Каналы заявок</h2><span class="mute">всё, что пишут клиенты, попадает в одни «Входящие»</span></div>
+  <div class="chs">
+   <div class="chn on"><span class="ic" style="background:var(--brand)"><span data-i="mail" data-z="18"></span></span><b>Почта</b><span class="tag g">подключена</span><div class="mute" style="margin-top:6px">письма с порталов и от клиентов</div></div>
+   <div class="chn"><span class="ic" style="background:var(--telegram)">TG</span><b>Telegram</b><span class="tag g">работает</span><div class="mute" style="margin-top:6px">секретарь @OgledkoBot</div></div>
+   <div class="chn"><span class="ic" style="background:var(--ink-700)"><span data-i="chat" data-z="18"></span></span><b>Чат на сайте</b><span class="tag g">работает</span><div class="mute" style="margin-top:6px">живые ссылки, страница агентства</div></div>
+   <div class="chn"><span class="ic" style="background:var(--whatsapp)">WA</span><b>WhatsApp</b><span class="tag">скоро</span><div class="mute" style="margin-top:6px">официальный WhatsApp Business</div></div>
+   <div class="chn"><span class="ic" style="background:var(--viber)">VB</span><b>Viber</b><span class="tag">скоро</span><div class="mute" style="margin-top:6px">бизнес-аккаунт Viber</div></div>
+  </div>
+  <div class="mg" style="grid-template-columns:minmax(0,1fr) 400px">
+   <div class="card">
+    <h3>Почта агентства</h3>
+    <div class="okline"><i></i><div><b>Пересылка работает.</b> Последнее письмо 6 мин назад (imot.bg). За 7 дней: 23 письма, из них 14 заявок.</div></div>
+    <div class="mute" style="font-size:13px">Ваш адрес для заявок</div>
+    <div class="addr"><span data-i="mail" data-z="20"></span><code>leads-morskidom@ogledko.app</code><span class="sp"></span><span class="btn">Копировать</span></div>
+    <div class="tabs"><span class="on">Gmail</span><span>Outlook</span><span>abv.bg</span><span>Другая почта</span></div>
+    <ol class="steps">
+     <li>В Gmail откройте <b>Настройки → Пересылка и POP/IMAP → Добавить адрес пересылки</b> и вставьте адрес выше.</li>
+     <li>Gmail пришлёт код подтверждения. <b>Огледко поймает его сам</b> и покажет здесь: <span class="tag r" style="font-size:12px">код 482 913</span></li>
+     <li>Вставьте код в Gmail и включите «Пересылать копии входящих». Можно пересылать не всё, а только письма с порталов: Огледко даст готовый фильтр.</li>
+     <li>Нажмите «Проверить»: мы пришлём тестовую заявку, она появится во «Входящих».</li>
+    </ol>
+    <div style="display:flex;gap:8px"><span class="btn pri"><span data-i="send"></span>Проверить</span><span class="btn"><span data-i="filter"></span>Фильтр только для порталов</span></div>
+   </div>
+   <div>
+    <div class="card" style="margin-bottom:12px">
+     <h3>Что делать с письмами</h3>
+     <div class="tg"><span>Заявки с порталов разбирать автоматически</span><span class="sw"></span></div>
+     <div class="tg"><span>Письма клиентов тоже считать заявками</span><span class="sw"></span></div>
+     <div class="tg"><span>Сразу отвечать клиенту от имени агентства <span class="mute">(Рада, на его языке)</span></span><span class="sw"></span></div>
+     <div class="tg"><span>Рассылки, счета, спам в «Прочее»</span><span class="sw"></span></div>
+     <div class="tg"><span>Кому отдавать</span><b style="color:var(--brand)">по правилам распределения ›</b></div>
+    </div>
+    <div class="card">
+     <h3>Рада узнаёт письма от</h3>
+     <div class="src"><span>imot.bg</span><span>alo.bg</span><span>homes.bg</span><span>imoti.net</span><span>address.bg</span><span>Rightmove Overseas</span><span>Kyero</span><span>Портал Огледко</span><span>формы сайта</span></div>
+     <p class="mute" style="font-size:12.5px;margin:10px 0 0">Из письма берём имя, телефон, почту, язык, объект (по номеру объявления или ссылке) и бюджет. Незнакомый формат Рада тоже прочитает, просто уверенность будет ниже.</p>
+    </div>
+   </div>
+  </div>
+ </main>
+</div>
+</section>
+
+<!-- 2 · ВХОДЯЩИЕ -->
+<section class="shot" id="inbox">
+<div class="lbl">2 · Входящие: письмо с imot.bg стало заявкой</div>
+<div class="app">
+ <aside class="side">
+  <div class="logo"><i></i>Огледко <em>PRO</em></div>
+  <nav class="nav"><a><span data-i="home"></span>Сегодня</a><a class="on"><span data-i="bolt"></span>Входящие<span class="n">3</span></a><a><span data-i="cli"></span>Клиенты</a><a><span data-i="cal"></span>Показы</a><a><span data-i="obj"></span>Объекты</a><a><span data-i="deal"></span>Сделки</a></nav>
+ </aside>
+ <main class="main">
+  <div class="top"><h2>Входящие</h2><div class="seg"><button class="on">Новые 3</button><button>Общий пул 2</button><button>Прочее 9</button></div><span class="sp"></span><div class="chips" style="margin:0"><span class="chip on">Все каналы</span><span class="chip"><span data-i="mail"></span>Почта <b>2</b></span><span class="chip">Telegram <b>1</b></span></div></div>
+  <div class="inb" style="grid-template-columns:minmax(0,1fr) 470px">
+   <div>
+    <div class="ld sel"><span class="ch" style="background:var(--brand)"><span data-i="mail" data-z="17"></span></span><div><b>Елена Смирнова · 2-комн., Бриз, VAR-10457</b><div class="s">Почта · imot.bg · RU · «Можно посмотреть в субботу?»</div></div><div class="timer">04:12<small>цель 15 мин</small></div><div><div class="who"><span class="av a5">ЕВ</span>Эма</div><span class="s">брокер объекта</span></div></div>
+    <div class="ld"><span class="ch" style="background:var(--brand)"><span data-i="mail" data-z="17"></span></span><div><b>Thomas Berg · дом у моря до €250k</b><div class="s">Почта · письмо клиента · EN · без объекта</div></div><div class="timer">09:40<small>ждёт</small></div><div><span class="btn pri" style="padding:6px 10px">Беру</span></div></div>
+    <div class="ld"><span class="ch" style="background:var(--telegram)">TG</span><div><b>Мария К. · аренда, Чайка</b><div class="s">Telegram · секретарь уточняет бюджет</div></div><div class="timer">01:05<small>ведёт секретарь</small></div><div><div class="who"><span class="av a2">МП</span>Мартин</div></div></div>
+    <div class="other"><span data-i="mail"></span>9 писем в «Прочее»: рассылка alo.bg, счёт Vivacom, уведомления Facebook. Рада не сочла их заявками. <b style="margin-left:auto;color:var(--ink)">Открыть</b></div>
+   </div>
+   <div class="card">
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><h3 style="margin:0">Заявка из письма</h3><span class="sp"></span><span class="tag g">уверенность высокая</span></div>
+    <div class="parsed" style="margin-bottom:10px">
+     <h4><span data-i="ai"></span>Рада разобрала письмо</h4>
+     <div class="kv">
+      <span>Имя</span><b>Елена Смирнова</b>
+      <span>Телефон</span><b>+7 916 ··· 48 21 <span class="tag b">WhatsApp?</span></b>
+      <span>Почта</span><b>elena.s··@mail.ru</b>
+      <span>Язык</span><b>русский</b>
+      <span>Объект</span><b>VAR-10457 · 2-комн., 74 м², Бриз, €138 000</b>
+      <span>Хочет</span><b>показ в субботу, 21.12</b>
+      <span>Клиент</span><b>новый · дублей нет</b>
+     </div>
+    </div>
+    <div class="mail">
+     <div class="mh"><span>От:</span> imot.bg &lt;noreply@imot.bg&gt; <span>через</span> office@morskidom.bg<br><span>Тема:</span> Запитване за обява 1c7a… · 2-стаен, к.к. Бриз</div>
+     <div class="mb">Имате ново запитване по обявата Ви:<br>Име: <span class="mark">Елена Смирнова</span><br>Телефон: <span class="mark">+7 916 ··· 48 21</span><br>Email: <span class="mark">elena.s··@mail.ru</span><br>Съобщение: «Здравствуйте! <span class="mark">Можно посмотреть квартиру в субботу?</span> Мы будем в Варне 20–23 декабря.»<br>Обява: <span class="mark">VAR-10457</span></div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap"><span class="btn pri">Беру</span><span class="btn"><span data-i="mail"></span>Ответить письмом</span><span class="btn"><span data-i="phone"></span>Позвонить</span><span class="btn">Не заявка</span></div>
+    <p class="mute" style="font-size:12px;margin:8px 0 0">Рада уже ответила Елене по-русски: «Спасибо, брокер свяжется в течение 15 минут». Если поле разобрано неверно, его можно поправить, и Рада запомнит формат.</p>
+   </div>
+  </div>
+ </main>
+</div>
+</section>
+
+<!-- 3 · ХРОНОЛОГИЯ -->
+<section class="shot" id="timeline">
+<div class="lbl">3 · Карточка клиента: переписка по почте в хронологии</div>
+<div class="app">
+ <aside class="side">
+  <div class="logo"><i></i>Огледко <em>PRO</em></div>
+  <nav class="nav"><a><span data-i="home"></span>Сегодня</a><a><span data-i="bolt"></span>Входящие<span class="n">2</span></a><a class="on"><span data-i="cli"></span>Клиенты</a><a><span data-i="cal"></span>Показы</a><a><span data-i="obj"></span>Объекты</a><a><span data-i="deal"></span>Сделки</a></nav>
+ </aside>
+ <main class="main">
+  <div class="top"><span class="btn"><span data-i="back"></span></span><h2>Елена Смирнова</h2><span class="tag b">Новый</span><span class="tag">imot.bg · почта</span><span class="sp"></span><div class="who"><span class="av a5">ЕВ</span>Ведёт Эма · закреплён до 18.02</div></div>
+  <div class="c3" style="grid-template-columns:260px minmax(0,1fr) 300px">
+   <div class="card">
+    <h3>Контакты</h3>
+    <div class="kv"><span>Телефон</span><b>+7 916 ··· 48 21</b><span>Почта</span><b>elena.s··@mail.ru</b><span>Язык</span><b>русский</b><span>Откуда</span><b>imot.bg (письмо)</b><span>Интерес</span><b>VAR-10457</b><span>Бюджет</span><b class="mute">уточнить</b></div>
+   </div>
+   <div class="card">
+    <h3>Хронология</h3>
+    <div class="composer"><span class="btn pri"><span data-i="mail"></span>Письмо</span><span class="btn"><span data-i="chat"></span>WhatsApp</span><span class="btn"><span data-i="mic"></span>Записать разговор</span><span class="btn"><span data-i="task"></span>Задача</span></div>
+    <div class="tl">
+     <div class="ev"><div class="h"><span data-i="mail"></span>Сегодня 15:02 · письмо от клиента</div><div class="b">«Отлично, в 11:00 подходит. Можно ещё посмотреть что-то с видом на море до €160k?»</div><div class="q">Рада: клиент подтвердил показ и хочет варианты с видом на море. Показ создан, подобрано 3 объекта.</div></div>
+     <div class="ev"><div class="h"><span class="av a5" style="width:18px;height:18px;font-size:8px">ЕВ</span>Сегодня 14:31 · Эма ответила письмом</div><div class="b">«Елена, добрый день! Суббота 21.12 в 11:00 или 15:00, какое время удобнее? Ссылка на объект с фото и картой: ogledko.app/p/…»</div></div>
+     <div class="ev"><div class="h"><span data-i="bolt"></span>Сегодня 14:27 · Эма взяла заявку за 4 мин</div></div>
+     <div class="ev ai"><div class="h"><span data-i="ai"></span>Сегодня 14:23 · Рада ответила автоматически</div><div class="b">«Спасибо за интерес к квартире в Бризе! Брокер свяжется в течение 15 минут.»</div></div>
+     <div class="ev"><div class="h"><span data-i="mail"></span>Сегодня 14:23 · заявка с imot.bg</div><div class="b">«Можно посмотреть квартиру в субботу? Мы будем в Варне 20–23 декабря.»</div><div class="q" style="color:var(--mute)">Исходное письмо сохранено · <b style="color:var(--ink)">показать</b></div></div>
+    </div>
+   </div>
+   <div>
+    <div class="next"><span class="mute" style="font-size:12px;font-weight:700">Следующий шаг</span><b>Показ · сб 21.12, 11:00 · VAR-10457</b><span class="mute" style="font-size:12.5px">напоминание клиенту за день</span></div>
+    <div class="card">
+     <h3 style="font-size:14px">Ответ письмом</h3>
+     <div class="rply"><div class="f">От: Морски дом Имоти · Эма Василева<br>Ответ клиента вернётся в эту хронологию</div>Елена, подобрала 3 квартиры с видом на море до €160k, вот подборка: ogledko.app/s/… Посмотрим их в субботу после Бриза?</div>
+     <div style="display:flex;gap:6px;margin-top:8px"><span class="btn pri"><span data-i="send"></span>Отправить</span><span class="btn"><span data-i="ai"></span>Рада, перепиши</span></div>
+    </div>
+   </div>
+  </div>
+ </main>
+</div>
+</section>
+
+<!-- 4 · ТЕЛЕФОН -->
+<section class="shot" id="phone">
+<div class="lbl">4 · Телефон брокера: заявка пришла, пока он в дороге</div>
+<div class="phrow">
+ <div class="ph">
+  <div style="background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:12px;font-size:12.5px;box-shadow:0 8px 20px rgba(0,0,0,.1)"><b>Огледко · новая заявка</b><br>Елена Смирнова · imot.bg · VAR-10457 · «Можно в субботу?»</div>
+  <div class="top" style="margin-bottom:10px"><h2 style="font-size:18px">Входящие</h2><span class="sp"></span><span class="timer" style="font-size:14px">04:12</span></div>
+  <div class="card" style="padding:12px">
+   <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><span class="ch" style="width:30px;height:30px;border-radius:9px;background:var(--brand);color:#fff;display:grid;place-items:center"><span data-i="mail"></span></span><div><b>Елена Смирнова</b><div class="mute" style="font-size:12px">почта · imot.bg · RU</div></div></div>
+   <div class="kv" style="font-size:12.5px;margin-bottom:10px"><span>Объект</span><b>2-комн., Бриз, €138k</b><span>Хочет</span><b>показ в субботу</b><span>Телефон</span><b>+7 916 ··· 48 21</b></div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><span class="btn pri" style="justify-content:center">Беру</span><span class="btn" style="justify-content:center">Не могу</span><span class="btn" style="justify-content:center"><span data-i="phone"></span>Звонок</span><span class="btn" style="justify-content:center"><span data-i="mail"></span>Письмо</span></div>
+  </div>
+ </div>
+ <div class="phtext"><b>Как это работает</b><ul>
+  <li>Агентство один раз ставит пересылку на <b>leads-имя@ogledko.app</b>. Свою почту не меняет, письма остаются и у него.</li>
+  <li>Рада читает каждое письмо: заявка с портала или от клиента → «Входящие», рассылки и счета → «Прочее».</li>
+  <li>Клиент ищется по телефону и почте. Если он уже есть, письмо ложится в его хронологию, а не создаёт дубль.</li>
+  <li>Заявку получает брокер по правилам распределения, с таймером 15 минут. Не взял → следующему → общий пул.</li>
+  <li>Ответ уходит от имени агентства. Ответ клиента возвращается в ту же карточку.</li>
+  <li>Можно дать адрес и каждому брокеру: <b>leads-ema@ogledko.app</b>, тогда заявки сразу его.</li>
+ </ul></div>
+</div>
+</section>
+</div>
+<script>
+document.querySelectorAll('[data-i]').forEach(e=>{e.innerHTML=window.OGI?OGI.svg(e.dataset.i,{size:+(e.dataset.z||16)}):'';e.style.display='inline-flex'});
+</script>
+</body>
+</html>
