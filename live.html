@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
 <link rel="stylesheet" href="/assets/og-stitch.css?v=1">
-<script src="/assets/og-icons.js?v=1"></script>
+<script src="/assets/og-icons.js?v=2"></script>
 <script src="/assets/og-founder.js?v=1"></script>
 <script src="/assets/og-captcha.js?v=2" defer></script>
 <script src="/assets/slug.js?v=2"></script>
@@ -46,10 +46,19 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(-
 .tt{font-weight:700;font-size:18px;margin-top:4px}
 .loc{color:var(--mute);font-size:14px}
 .lno{display:inline-block;margin-top:8px;font-size:13px;color:var(--mute);border:1px dashed var(--line,#ddd);border-radius:8px;padding:3px 9px}.lno b{color:var(--ink,#111);letter-spacing:.05em}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px;margin:16px 0}
-.facts div{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:9px 6px;text-align:center}
-.facts b{display:block;font:700 16px var(--font-display)}
-.facts span{font-size:11px;color:var(--mute)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:8px;margin:16px 0}
+.facts div{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:12px 6px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px}
+.facts .ogi{width:26px;height:26px;color:var(--ink);margin-bottom:3px}
+.facts b{display:block;font:700 17px var(--font-display);white-space:nowrap}
+.facts span{font-size:11.5px;color:var(--mute);text-transform:lowercase}
+.ppm{display:inline-block;font:600 14px var(--font-text);color:var(--mute);margin-left:10px;letter-spacing:0;vertical-align:middle}
+.card.inf{margin-bottom:10px}
+.nbq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+.nbq .gt{grid-column:1/-1;font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.nbq>div:not(.gt){display:flex;gap:9px;align-items:center;font-size:14px;font-weight:600;line-height:1.2;min-width:0}
+.nbq .ogi{width:24px;height:24px;flex:none}
+.nbq small{display:block;font-weight:500;font-size:12px;color:var(--mute);margin-top:2px}
+@media(min-width:980px){.nbq{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .card{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:14px}
 .lb{font:700 11px var(--font-text);letter-spacing:.08em;text-transform:uppercase;color:var(--brand);margin-bottom:6px}
 .desc{white-space:pre-wrap;font-size:15px;line-height:1.6}
@@ -239,6 +248,8 @@ T.he=Object.assign({},T.en,{infT:'סביבה',nfNo:'אין מודעה פעילה
 V.he={'Апартамент':'דירה','Къща':'בית','Мезонет':'דופלקס','Студио':'סטודיו','Офис':'משרד','Магазин':'חנות','Парцел':'מגרש','Гараж':'חניה','Земеделска земя':'קרקע חקלאית','Паркомясто':'מקום חניה','Тухла':'לבנים','Панел':'פאנלים טרומיים','ЕПК':'מונוליט (EPK)','ПК':'מונוליט','Гредоред':'תקרות עץ','Обзаведен':'מרוהטת','Необзаведен':'לא מרוהטת','Частично обзаведен':'מרוהטת חלקית','от 1 месец':'מחודש','от 6 месеца':'מ-6 חודשים','от 1 година':'משנה','по договаряне':'בתיאום','Да':'כן','Не':'לא','По договаряне':'בתיאום'};
 LOC.he='he-IL';
 // gallery: "all photos" button, rooms (properties.rooms_by labels in Bulgarian → page language)
+T.bg.toSea='до морето';T.ru.toSea='до моря';T.en.toSea='to the sea';T.de.toSea='zum Meer';T.fr.toSea='de la mer';T.he.toSea='לים';
+T.bg.near='Наблизо';T.ru.near='Рядом';T.en.near='Nearby';T.de.near='In der Nähe';T.fr.near='À proximité';T.he.near='בקרבת מקום';
 T.bg.gAllS='Всички';T.ru.gAllS='Все';T.en.gAllS='All';T.de.gAllS='Alle';T.fr.gAllS='Toutes';T.he.gAllS='הכול';
 T.bg.gOther='Други';T.ru.gOther='Другое';T.en.gOther='Other';T.de.gOther='Sonstiges';T.fr.gOther='Autres';T.he.gOther='אחר';
 const RMT={'Хол':['Гостиная','Living room','Wohnzimmer','Séjour','סלון'],'Кухня':['Кухня','Kitchen','Küche','Cuisine','מטבח'],'Спалня':['Спальня','Bedroom','Schlafzimmer','Chambre','חדר שינה'],'Детска':['Детская','Kids room','Kinderzimmer','Chambre d’enfant','חדר ילדים'],'Кабинет':['Кабинет','Study','Arbeitszimmer','Bureau','חדר עבודה'],'Баня':['Ванная','Bathroom','Bad','Salle de bain','חדר רחצה'],'Тоалетна':['Туалет','Toilet','WC','WC','שירותים'],'Коридор':['Прихожая','Hallway','Flur','Entrée','מסדרון'],'Тераса':['Балкон, терраса','Balcony, terrace','Balkon, Terrasse','Balcon, terrasse','מרפסת'],'Гледка':['Вид из окна','View','Aussicht','Vue','נוף'],'Вход и фасад':['Дом снаружи','Building outside','Gebäude außen','Extérieur','הבניין מבחוץ'],'Фасада':['Фасад','Facade','Fassade','Façade','חזית'],'Двор':['Двор','Yard','Hof, Garten','Cour, jardin','חצר'],'Паркинг':['Парковка','Parking','Parkplatz','Parking','חניה'],'Друго':['Другое','Other','Sonstiges','Autres','אחר']};
@@ -263,6 +274,8 @@ function portalBoxes(){if(D.deal!=='Продажба'||!D.price)return '';const 
 const PL=x=>(lg==='de'||lg==='fr'||lg==='he')&&x&&window.OG_SLUG?String(x).replace(/[а-яёъь]+/gi,w=>{const l=OG_SLUG.lat(w);return w[0]!==w[0].toLowerCase()?l.charAt(0).toUpperCase()+l.slice(1):l}):x;
 const PF=x=>(lg==='de'||lg==='fr'||lg==='he')&&x?String(x).replace(/\s+от\s+/,'/'):x;
 function title(){const p=D;let k=p.type==='Апартамент'&&p.rooms?t('roomsT')(p.rooms):vv(p.type);return k+(p.district?', '+PL(p.district):'')}
+function ppm(){if(D.deal==='Наем'||D.price==null||!(+D.area>0))return '';return '€'+Math.round(D.price/D.area).toLocaleString(LOC[lg]).replace(/ | /g,' ')+' / '+t('m2')}
+function sea(){const x=(D.nearby||[]).find(n=>n.k==='sea');return x&&x.m<=5000?x:null}
 function price(){return D.price!=null?'€'+Number(D.price).toLocaleString(LOC[lg]).replace(/ | /g,' ')+(D.deal==='Наем'?t('per'):''):t('onreq')}
 function desc(){const d=D.desc||{};return d[lg]||(lg==='de'||lg==='fr'||lg==='he'?d.en:'')||d.bg||d.ru||d.en||''}
 const digits=x=>String(x||'').replace(/[^\d+]/g,'');
@@ -299,7 +312,7 @@ function render(){
  const ds=desc(),long=ds.length>360;
  // поля по типу недвижимости (assets/og-types.js): у участка регуляция и ток, у гаража уровень и т. д.
  const TL=['bg','ru','en'].includes(lg)?lg:'en',flat=!window.OGT||OGT.isFlat(D.type);
- const facts=flat?[[D.area,t('m2')],[PF(D.floor),t('floor')],[D.rooms,t('rooms')]].filter(x=>x[0]!=null&&x[0]!==''):OGT.key(D,TL);
+ const sx=sea();const facts=flat?[[D.area!=null&&D.area!==''?D.area+' '+t('m2'):'',t('area'),'area'],[PF(D.floor),t('floor'),'floor'],[D.rooms,t('rooms'),'rooms'],...(sx?[[fM(sx.m),t('toSea'),'sea']]:[])].filter(x=>x[0]!=null&&x[0]!==''):[...OGT.key(D,TL),...(sx?[[fM(sx.m),t('toSea'),'sea']]:[])];
  const tRows=window.OGT?OGT.rows(D,TL).map(([l,v,id])=>[l,id==='constr'?vv(D.construction):id==='furn'?vv(D.furniture):id==='floor'?PF(D.floor):v]):[[t('area'),D.area?D.area+' '+t('m2'):''],[t('fl'),PF(D.floor)],[t('constr'),vv(D.construction)],[t('furn'),vv(D.furniture)]];
  const unitP=window.OGT?OGT.unit(D,TL):'';
  const kv=[[t('type'),vv(D.type)],...tRows,...(unitP?[[OGT.t('Цена за единица',TL),unitP]]:[]),[t('district'),[PL(D.district),PL(D.city)].filter(Boolean).join(', ')],[t('feat'),D.extra],...(D.rent?[[t('dep'),D.rent.deposit?'€'+D.rent.deposit:''],[t('term'),vv(D.rent.term)],[t('pets'),vv(D.rent.pets)],[t('avail'),D.rent.from?fD(D.rent.from+'T12:00:00',{day:'numeric',month:'long',year:'numeric'}):'']]:[])].filter(x=>x[1]);
@@ -314,17 +327,17 @@ function render(){
  <div class="body"><div class="hd">
   ${ph.length>=4?`<div class="pth">${[1,2,3].map(i=>`<button type="button" data-gv="${i}" aria-label="${i+1} / ${ph.length}"><img src="${esc(ph[i])}" alt="" loading="lazy">${i===3&&ph.length>4?`<b>+${ph.length-4}</b>`:''}</button>`).join('')}</div>`:''}
   ${(g=>g.length>1?`<div class="rch">${g.map(([r,n])=>`<button type="button" data-gvroom="${esc(r)}">${esc(roomName(r))}<small>${n}</small></button>`).join('')}</div>`:'')(roomGroups())}
-  <div class="pr">${esc(price())}</div>
+  <div class="pr">${esc(price())}${ppm()?`<small class="ppm">${esc(ppm())}</small>`:''}</div>
   <div class="tt">${esc(title())}</div>${D.by_owner?`<div style="margin:6px 0 2px"><span style="display:inline-block;background:var(--ink-900);color:#fff;font:800 11px var(--font-text);letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:3px 10px">${esc(t('ownBy'))}</span></div>`:''}
   <div class="loc">${esc([PL(D.city),PL(D.district)].filter(Boolean).join(' · '))} · ${esc(t('addr'))}</div>
   ${D.code?`<div class="lno">${esc(t('no'))} <b>${esc(D.code)}</b></div>`:''}
   ${D.active?'':`<div class="inactive">${esc(t('inact'))}</div>`}
-  ${facts.length?`<div class="facts">${facts.map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`:''}
+  ${facts.length?`<div class="facts">${facts.map(([v,l,ic])=>`<div>${ic?IC(ic,26):''}<b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`:''}
  </div><div class="mn">
+  ${(()=>{const L=lg==='de'||lg==='fr'||lg==='he'?'en':lg;const f=(D.features||[]).length&&window.OGINF?OGINF.view(D.features,L,{w3:1}):'';const nb=(D.nearby||[]).filter(x=>x.m<=2000).sort((a,b)=>a.m-b.m).slice(0,6);if(!f&&!nb.length)return '';return `<div class="card inf"><div class="lb">${esc(t('infT'))}</div>${nb.length?`<div class="nbq"><div class="gt">${esc(t('near'))}</div>${nb.map(x=>`<div>${NBI[x.k]||IC('pin',20)}<span>${esc(t('k_'+x.k)||x.k)}<small>${esc(fM(x.m))} · ${Math.max(1,Math.round(x.m*1.25/80))} ${esc(t('walk'))}</small></span></div>`).join('')}</div>`:''}${f}</div>`})()}
   ${ds?`<div class="card"><div class="lb">${esc(t('about'))}</div><div class="desc ${long&&!open?'cut':''}">${esc(ds)}</div>${long?`<button class="more" data-more>${esc(open?t('less'):t('more'))}</button>`:''}</div>`:''}
   ${(D.equipment||[]).length&&window.OGEQ?`<div class="card"><div class="lb">${esc(t('eqT'))}</div><div class="eqc">${D.equipment.map(k=>`<span>${esc(OGEQ.label(k,lg==='de'||lg==='fr'||lg==='he'?'en':lg))}</span>`).join('')}</div></div>`:''}
   ${D.plan&&window.OGFP?(l=>`<div class="card"><div class="lb">${esc((OGFP.TL[l]||OGFP.TL.en).t)}</div><div style="margin-top:8px;cursor:zoom-in" data-fpz>${OGFP.svg(D.plan,{lang:l,S:innerWidth<560?24:40})}</div><div style="font-size:12px;color:var(--mute);margin-top:8px">${esc((OGFP.TL[l]||OGFP.TL.en).note)}</div></div>`)(['bg','ru','en'].includes(lg)?lg:'en'):''}
-  ${(D.features||[]).length&&window.OGINF?`<div class="card"><div class="lb">${esc(t('infT'))}</div>${OGINF.view(D.features,lg==='de'||lg==='fr'||lg==='he'?'en':lg,{w3:1})}</div>`:''}
   ${SRC?portalBoxes():''}
   ${D.active?`<h2>${esc(t('slots'))}</h2>${days.length?`<div class="days">${days.map(k=>{const iso=D.slots.find(s=>dayKey(s)===k);return `<button data-day="${k}" class="${k===day?'on':''}">${esc(fD(iso,{weekday:'short'}))}<small>${esc(fD(iso,{day:'numeric',month:'short'}))}</small></button>`}).join('')}</div>
   <div class="slots">${D.slots.filter(s=>dayKey(s)===day).map(s=>`<button data-slot="${s}" class="${pick===s?'on':''}">${esc(fD(s,{hour:'2-digit',minute:'2-digit'}))}</button>`).join('')}</div>`:`<div class="card mute">${esc(t('noslots'))}</div>`}`:''}
