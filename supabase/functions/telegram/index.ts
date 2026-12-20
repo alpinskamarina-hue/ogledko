@@ -3470,6 +3470,22 @@ ${BUILD_GUIDE}${await trainBlock("build", !!b.__pend)}`;
   catch (_) { return { error: "bad output" }; }
 }
 
+// Mortgage calculator default rate: BNB average on new housing loans in Bulgaria (ECB MIR series), kept 12 h per instance.
+let MRATE: { t: number; v: any } | null = null;
+async function mortgageRate() {
+  if (MRATE && Date.now() - MRATE.t < 12 * 36e5) return MRATE.v;
+  try {
+    const r = await fetch("https://data-api.ecb.europa.eu/service/data/MIR/M.BG.B.A2C.A.R.A.2250.EUR.N?format=jsondata&lastNObservations=1", { headers: { accept: "application/json" }, signal: AbortSignal.timeout(25000) });
+    if (!r.ok) return { error: "http " + r.status };
+    const j: any = await r.json();
+    const sr: any = Object.values(j.dataSets[0].series)[0];
+    const k = Object.keys(sr.observations).pop() as string;
+    const rate = +sr.observations[k][0], month = j.structure.dimensions.observation[0].values[+k].id;
+    if (!(rate > 0 && rate < 30) || !/^\d{4}-\d{2}$/.test(month)) return { error: "data" };
+    MRATE = { t: Date.now(), v: { rate: Math.round(rate * 100) / 100, month, src: "ecb" } };
+    return MRATE.v;
+  } catch (e) { return { error: String((e as Error).message ?? e).slice(0, 120) }; }
+}
 async function pubPost(req: Request) {
   let b: any = {};
   try { b = JSON.parse(await req.text()); } catch (_) { return json({ error: "bad_json" }, 400); }
@@ -3969,6 +3985,7 @@ Deno.serve(async (req) => {
   if (req.method === "GET" && url.searchParams.has("a")) { try { return await pubAgency(url.searchParams.get("a") ?? "", url.searchParams.get("pv") ?? ""); } catch (e) { console.error("apage", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("b")) { try { return await pubBroker(url.searchParams.get("b") ?? ""); } catch (e) { console.error("bpage", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("s")) { try { return await pubSel(url.searchParams.get("s") ?? ""); } catch (e) { console.error("sel", e); return json({ error: "server" }, 500); } }
+  if (req.method === "GET" && url.searchParams.has("mrate")) return json(await mortgageRate()); // api/rate.js asks here: the ECB API does not answer Vercel's US servers
   if (req.method === "GET" && url.searchParams.has("portal")) { try { return await portalList(url.searchParams.has("n")); } catch (e) { console.error("portal", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("no")) { try { return await pubNo(url.searchParams.get("no") ?? ""); } catch (e) { console.error("no", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("p")) { try { return await pubGet(url.searchParams.get("p") ?? ""); } catch (e) { console.error("pub", e); return json({ error: "server" }, 500); } }
