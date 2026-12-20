@@ -118,6 +118,12 @@ tr[data-card]{cursor:pointer}tr.sel td{background:var(--brand-soft)}tr.off td{op
 #card .kp div{min-width:110px}
 .sp{flex:1}
 #gate{display:grid;place-items:center;min-height:100vh;color:var(--mute)}
+.rv{display:flex;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--surface)}
+.rv .k{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--warn)}.rv .k.dead{color:var(--danger)}
+.rv b{display:block;margin:2px 0}.rv p{margin:4px 0;color:var(--mute);font-size:13px;line-height:1.45}.rv .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.cov td,.cov th{white-space:nowrap}.cov .bar2{display:inline-block;height:8px;border-radius:4px;background:var(--ok);vertical-align:middle;margin-right:6px;min-width:2px}
+.cov .lv{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px}.cov .lv.none{background:var(--brand-soft);color:var(--brand-strong)}.cov .lv.few{background:var(--warn-soft);color:var(--warn)}.cov .lv.good{background:var(--ok-soft);color:var(--ok)}
+.cov tr.c0 td:first-child{font-weight:800}.cov tr.sub td:first-child{color:var(--mute)}
 </style>
 <body>
 <div id="gate">Зареждане…</div>
@@ -130,13 +136,15 @@ tr[data-card]{cursor:pointer}tr.sel td{background:var(--brand-soft)}tr.off td{op
   <h1 id="ttl">Весь мир</h1>
   <div class="mute" id="sub"></div>
   <div class="kp" id="kp"></div>
-  <div class="seg" id="fView" style="margin-bottom:8px"><button class="a" data-v="cat">Каталог</button><button data-v="cand">Кандидаты</button></div>
-  <div class="bar">
+  <div class="seg" id="fView" style="margin-bottom:8px"><button class="a" data-v="cat">Каталог</button><button data-v="cand">Кандидаты</button><button data-v="rev">Решить</button><button data-v="map">Карта покрытия</button></div>
+  <div class="bar" id="fBar">
    <div class="seg" id="fNet"><button class="a" data-v="">Все</button><button data-v="fb">Facebook</button><button data-v="tg">Telegram</button><button data-v="vb">Viber</button><button data-v="ig">Instagram</button></div>
    <div class="seg" id="fAcc"><button class="a" data-v="">Все</button><button data-v="b">Брокеру можно</button><button data-v="o">Собственнику можно</button><button data-v="a">Через админа</button><button data-v="n">Нельзя никому</button></div>
    <div class="seg" id="fDeal"><button class="a" data-v="">Продажа и аренда</button><button data-v="s">Продажа</button><button data-v="r">Аренда</button></div>
   </div>
   <div id="candBox" style="display:none"></div>
+  <div id="revBox" style="display:none"></div>
+  <div id="mapBox" style="display:none"></div>
   <table id="catT"><thead><tr><th style="width:36px"></th><th>Группа / канал</th><th>Что</th><th>Язык</th><th>Участники</th><th>Брокер</th><th>Собственник</th><th>Условия</th><th>Проверено</th><th>Публ.</th><th>Вкл.</th></tr></thead><tbody id="tb"></tbody></table>
   <div class="note">Нажмите на строку, чтобы открыть карточку группы. Клавиша / — поиск по всему каталогу. CSV: столбцы ссылка; название; город или область; s/r/sr; язык; участники; правила — первая строка может быть заголовком.</div>
  </main>
@@ -174,7 +182,7 @@ tr[data-card]{cursor:pointer}tr.sel td{background:var(--brand-soft)}tr.off td{op
 <script src="/assets/supabase.js"></script>
 <script src="/assets/sb.js?v=4"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
-<script src="/assets/social-groups.js?v=10"></script>
-<script src="/adm/groups/demo.js?v=1"></script>
-<script src="/adm/groups/groups.js?v=7"></script>
+<script src="/assets/social-groups.js?v=8"></script>
+<script src="/adm/groups/demo.js?v=2"></script>
+<script src="/adm/groups/groups.js?v=8"></script>
 </body></html>

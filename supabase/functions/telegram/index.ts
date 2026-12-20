@@ -1015,7 +1015,7 @@ async function photoCheck(owner: string, b: any) {
   catch (_) { return { error: "bad output" }; }
 }
 
-const AI_ACTS = ["translate_desc", "shtab_test", "shtab_review", "shtab_stoyan_ask", "shtab_stoyan_week", "shtab_kalina_ask", "shtab_kalina_brief", "shtab_kalina_check", "shtab_kalina_translate", "describe", "translate_about", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find"];
+const AI_ACTS = ["translate_desc", "shtab_test", "shtab_review", "shtab_stoyan_ask", "shtab_stoyan_week", "shtab_kalina_ask", "shtab_kalina_brief", "shtab_kalina_check", "shtab_kalina_translate", "describe", "translate_about", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find", "shtab_yavor"];
 async function brokerSend(req: Request) {
   const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   const { data: u } = await db.auth.getUser(jwt);
@@ -1068,6 +1068,21 @@ async function brokerSend(req: Request) {
       if (b.action === "shtab_kalina_translate") return json(await kalinaTranslate(String(b.id ?? ""), String(b.lang ?? "")));
     } catch (e) { return json({ error: String((e as any)?.message ?? e) }, e instanceof AiCapError ? 429 : 500); }
     return json({ error: "action" }, 400);
+  }
+  if (b.action === "shtab_yavor") { // Штаб / каталог: Явор — поиск по стране, перепроверка правил, разбор отказов
+    const pr: any = (await db.from("profiles").select("is_admin").eq("id", u.user.id).maybeSingle()).data;
+    if (!pr?.is_admin) return json({ error: "forbidden" }, 403);
+    try {
+      if (b.what === "tidy") return json(await yavorTidy());
+      if (await yavorLeft() <= 0) return json({ error: "budget" }, 429);
+      if (b.what === "recheck") return json(await yavorRecheck(Math.max(1, Math.min(5, +b.n || 3))));
+      if (b.what === "scan") {
+        const pid = String(b.place ?? "").slice(0, 40), net = b.network === "tg" ? "tg" : "fb";
+        try { return json(await groupsScanPlace(pid, net)); }
+        catch (e) { await db.from("social_group_scans").upsert({ area: "place:" + pid, city: "", network: net, last_at: new Date().toISOString(), error: String((e as any)?.message ?? e).slice(0, 300) }, { onConflict: "area,city,network" }); throw e; }
+      }
+      return json(await yavorCron());
+    } catch (e) { return json({ error: String((e as any)?.message ?? e) }, e instanceof AiCapError ? 429 : 500); }
   }
   if (b.action === "groups_find" || b.action === "groups_check") { // admin only: AI search of groups for one city / check Telegram groups now
     const pr: any = (await db.from("profiles").select("is_admin").eq("id", u.user.id).maybeSingle()).data;
@@ -1505,6 +1520,12 @@ async function groupsCron() {
   const s: any = data?.[0];
   if (s) {
     try {
+      if (String(s.area).startsWith("place:")) { // a country search of Явор: only while he is on and within his budget
+        const a = await yavorAgent();
+        if (!a?.on_ || await yavorLeft(a) <= 0) return { scan: null, check: await groupsCheck(25), yavor: await yavorCron(a) };
+        scan = await groupsScanPlace(s.area.slice(6), s.network);
+        return { scan, check: await groupsCheck(25), yavor: { tidy: await yavorTidy().catch(() => null) } };
+      }
       scan = await groupsScan(s.area, s.city, s.network);
       if (scan.added) {
         const admins: any[] = (await db.from("profiles").select("id").eq("is_admin", true)).data ?? [];
@@ -1515,7 +1536,238 @@ async function groupsCron() {
       await db.from("social_group_scans").update({ last_at: new Date().toISOString(), error: String((e as any)?.message ?? e).slice(0, 300) }).eq("area", s.area).eq("city", s.city).eq("network", s.network);
     }
   }
-  return { scan, check: await groupsCheck(25) };
+  return { scan, check: await groupsCheck(25), yavor: await yavorCron().catch((e) => ({ error: String(e) })) };
+}
+
+// ---- Явор (Штаб, 083_yavor.sql): ведёт каталог групп по странам. Сам ничего не включает:
+// новые группы → кандидаты (found_by 'yavor'), правила изменились / отказы / группы больше нет → social_group_reviews («Решить»).
+const YAVOR_C: Record<string, { who: string; langs: string; fc: string; fb: string[]; tg: string }> = {
+  de: { who: "живут в Германии, Австрии или Швейцарии (немцы, а также русскоязычные там), либо немцы, которые уже живут в Болгарии", langs: "немецкий, русский", fc: "DE",
+    fb: ["Facebook Gruppe Bulgarien Immobilien", "Deutsche in Bulgarien Facebook Gruppe", "Auswandern nach Bulgarien Facebook Gruppe", "Haus kaufen Bulgarien Facebook Gruppe", "русские в Германии недвижимость Болгария группа facebook"],
+    tg: "немецкоязычные и русскоязычные Telegram-каналы и чаты про переезд из Германии в Болгарию и недвижимость в Болгарии" },
+  fr: { who: "живут во Франции или Бельгии (французы, а также русскоязычные во Франции), либо французы, которые уже живут в Болгарии", langs: "французский, русский", fc: "FR",
+    fb: ["groupe facebook Français en Bulgarie", "groupe facebook immobilier Bulgarie", "expatriés en Bulgarie groupe facebook", "vivre en Bulgarie groupe facebook", "retraite en Bulgarie groupe facebook"],
+    tg: "франкоязычные Telegram-каналы и чаты про жизнь и недвижимость в Болгарии, а также русскоязычные во Франции" },
+  gb: { who: "живут в Великобритании или Ирландии (британцы, ирландцы), либо британцы, которые уже живут в Болгарии", langs: "английский", fc: "GB",
+    fb: ["British expats in Bulgaria facebook group", "Bulgaria property for sale facebook group", "buying property in Bulgaria facebook group", "Brits in Bulgaria facebook group", "moving to Bulgaria from UK facebook group"],
+    tg: "англоязычные Telegram-каналы и чаты про переезд в Болгарию и недвижимость в Болгарии" },
+  il: { who: "живут в Израиле (израильтяне, в том числе русскоязычные), либо израильтяне, которые уже живут в Болгарии", langs: "иврит, русский, английский", fc: "IL",
+    fb: ['קבוצת פייסבוק נדל"ן בבולגריה', "ישראלים בבולגריה פייסבוק", "израильтяне в Болгарии группа фейсбук", "недвижимость в Болгарии для израильтян facebook", "Israelis in Bulgaria facebook group"],
+    tg: "Telegram-каналы и чаты на иврите и на русском для израильтян про Болгарию, Варну, Бургас и недвижимость" },
+};
+const ACC = { type: "string", enum: ["ok", "admin", "no"] };
+const YAVOR_TOOL = {
+  name: "save_groups",
+  description: "Сохранить найденные группы или каналы. Вызови один раз в конце, со всеми найденными (пустой список, если ничего не нашёл).",
+  strict: true,
+  input_schema: {
+    type: "object", additionalProperties: false, required: ["groups"],
+    properties: { groups: { type: "array", items: {
+      type: "object", additionalProperties: false, required: ["url", "name", "members", "deal", "lang", "note", "lives", "city", "broker_access", "owner_access", "rules_quote", "rules_conf"],
+      properties: {
+        url: { type: "string", description: "Адрес группы: facebook.com/groups/… или t.me/…" },
+        name: { type: "string" },
+        members: { type: "integer", description: "Участников или подписчиков, если видно; 0, если неизвестно" },
+        deal: { type: "string", enum: ["s", "r", "sr"], description: "s продажа, r аренда, sr и то и другое" },
+        lang: { type: "string", description: "Язык группы: DE, FR, EN, HE, RU или сочетание вроде DE/RU" },
+        note: { type: "string", description: "Коротко по-русски: кто участники, о чём группа, правила, активность" },
+        lives: { type: "string", enum: ["abroad", "bulgaria"], description: "abroad — участники живут в искомой стране; bulgaria — это люди из той страны, которые уже живут в Болгарии" },
+        city: { type: "string", description: "Если группа одного города, где живут участники (например Berlin, Köln, Paris, London, Tel Aviv) — его название по-английски, иначе пустая строка" },
+        broker_access: { ...ACC, description: "Может ли брокер или агентство публиковать объявление: ok — реклама и агенты разрешены (или явно не запрещены и объявления агентств в группе есть); admin — только с согласия админа, платно, только в ответ на запрос, или правила неизвестны; no — агенты или реклама запрещены" },
+        owner_access: { ...ACC, description: "То же для частного собственника, который продаёт или сдаёт своё жильё" },
+        rules_quote: { type: "string", description: "Короткая дословная цитата правила о рекламе или агентах, только если ты её видел; иначе пустая строка" },
+        rules_conf: { type: "string", enum: ["high", "mid", "low"], description: "high — видел правила; mid — судишь по описанию; low — догадка" },
+      } } } },
+  },
+};
+async function yavorAgent() { return (await db.from("shtab_agents").select("*").eq("key", "yavor").maybeSingle()).data as any; }
+async function yavorLeft(a?: any) {
+  a = a ?? await yavorAgent();
+  const lim = +(a?.settings?.month_usd ?? 10) || 10;
+  const from = new Date(); from.setUTCDate(1); from.setUTCHours(0, 0, 0, 0);
+  const { data } = await db.from("ai_usage").select("cost_usd").like("kind", "yavor%").gte("created_at", from.toISOString()).limit(5000);
+  return lim - (data ?? []).reduce((s: number, x: any) => s + (+x.cost_usd || 0), 0);
+}
+async function yavorCard(title: string, body: string, payload: any = {}) {
+  await db.from("shtab_decisions").insert({ agent: "yavor", kind: "info", title: title.slice(0, 200), body: body.slice(0, 2000), payload }).then(() => {}, () => {});
+}
+async function groupsScanPlace(pid: string, network: "fb" | "tg") {
+  const [pl, kids]: any[] = await Promise.all([
+    db.from("geo_places").select("*").eq("id", pid).maybeSingle(),
+    db.from("geo_places").select("id,name_en,name_ru,name_bg").like("id", pid + "-%").eq("kind", "city").limit(200),
+  ]);
+  const P = pl.data;
+  if (!P || P.kind !== "country" || pid === "bg") throw new Error("place");
+  const C = YAVOR_C[pid] ?? { who: `живут в стране ${P.name_ru} (${P.name_en}), либо люди оттуда, которые уже живут в Болгарии`, langs: "язык этой страны, английский, русский", fc: P.iso ?? "",
+    fb: [`${P.name_en} expats Bulgaria facebook group`, `Bulgaria property ${P.name_en} facebook group`, `${P.name_ru} недвижимость Болгария группа facebook`], tg: `Telegram-каналы для жителей страны ${P.name_ru} про Болгарию и недвижимость` };
+  const [g, c]: any[] = await Promise.all([
+    db.from("social_groups").select("url").limit(3000),
+    db.from("social_group_candidates").select("id,url,status").limit(5000),
+  ]);
+  const inCat = new Set((g.data ?? []).map((x: any) => String(x.url).toLowerCase()));
+  const cand = new Map((c.data ?? []).map((x: any) => [String(x.url).toLowerCase(), x]));
+  const known = [...inCat, ...[...cand.entries()].filter(([, v]: any) => v.status !== "new").map(([k]) => k)].filter((u) => u.startsWith(network === "fb" ? "facebook.com" : "t.me")).slice(0, 200);
+  const sys = "Ты Явор, агент сервиса Огледко (недвижимость в Болгарии). Ты ведёшь каталог групп в соцсетях, где брокеры и частные собственники могут показать жильё в Болгарии покупателям и арендаторам из-за границы. " +
+    `Сейчас страна: ${P.name_ru}. Нужны группы, участники которых ${C.who}: люди, которые могут купить или снять жильё в Болгарии. ` +
+    "Подходят: группы экспатов про Болгарию, группы про недвижимость Болгарии на языке страны, группы диаспоры о переезде и жизни в Болгарии, барахолки этих сообществ, где есть объявления о жилье. " +
+    "Не подходят: группы про недвижимость в самой этой стране, страницы и профили агентств, личные аккаунты, боты, группы без связи с жильём или переездом. " +
+    "Бери только адреса, которые реально видел: не придумывай и не достраивай ссылки. Правила оценивай честно; если правил не видно, ставь admin и rules_conf low. В конце вызови save_groups.";
+  const user = `Найди ${network === "fb" ? "группы Facebook (адреса facebook.com/groups/…). Поиск по самому Facebook часто не работает, поэтому ищи обычными запросами и по статьям со списками полезных групп для экспатов (открой их через web_fetch и возьми ссылки)" : C.tg + " (адреса t.me/…), в том числе на tgstat и telemetr"}.\nЯзыки: ${C.langs}.\n` +
+    (known.length ? `Уже есть, не включай:\n${known.join("\n")}\n` : "") + "Верни до 20 лучших: сначала крупные и живые.";
+  let tools: any[] = [{ type: "web_search_20260318", name: "web_search", max_uses: 6 }, { type: "web_fetch_20260318", name: "web_fetch", max_uses: 3 }, YAVOR_TOOL];
+  let content = user;
+  const FC = Deno.env.get("FIRECRAWL_API_KEY");
+  if (network === "fb" && FC) {
+    const hits = new Map<string, string>();
+    await Promise.all(C.fb.map(async (q) => {
+      try {
+        const r = await fetch("https://api.firecrawl.dev/v2/search", { method: "POST", headers: { authorization: "Bearer " + FC, "content-type": "application/json" }, body: JSON.stringify({ query: q, limit: 20, sources: [{ type: "web" }], includeDomains: ["facebook.com"], ...(C.fc ? { country: C.fc } : {}) }), signal: AbortSignal.timeout(25000) });
+        const j: any = await r.json().catch(() => ({}));
+        const list: any[] = Array.isArray(j?.data) ? j.data : (j?.data?.web ?? []);
+        for (const x of list) { const u = groupUrl(x?.url); if (u?.network === "fb" && !hits.has(u.url.toLowerCase())) hits.set(u.url.toLowerCase(), `${u.url} | ${String(x.title ?? "").slice(0, 120)} | ${String(x.description ?? "").replace(/\s+/g, " ").slice(0, 300)}`); }
+      } catch (e) { console.error("firecrawl", e); }
+    }));
+    const fresh = [...hits.entries()].filter(([k]) => !inCat.has(k) && !["approved", "rejected"].includes((cand.get(k) as any)?.status)).map(([, v]) => v);
+    if (fresh.length) { tools = [YAVOR_TOOL]; content = `Страна: ${P.name_ru}.\nВот группы Facebook из поисковой выдачи (адрес | название | описание). Выбери подходящие, оцени правила по описанию и сохрани через save_groups. Число участников бери из описания, иначе 0.\n${fresh.slice(0, 60).join("\n")}`; }
+  }
+  const messages: any[] = [{ role: "user", content }];
+  let out: any[] = [];
+  for (let i = 0; i < 4; i++) {
+    const res: any = await aiCall({ model: MODEL_GROUPS, max_tokens: 8000, ...fb(MODEL_GROUPS), output_config: { effort: "low" }, system: sys, tools, messages } as any);
+    await logUsage(null, "yavor", res);
+    if (res.stop_reason === "refusal") throw new Error("refused");
+    const call = (res.content ?? []).find((x: any) => x.type === "tool_use" && x.name === "save_groups");
+    if (call) { out = Array.isArray(call.input?.groups) ? call.input.groups : []; break; }
+    if (res.stop_reason !== "pause_turn") break;
+    messages.push({ role: "assistant", content: res.content });
+  }
+  const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  const cityId = (name: string) => { const n = norm(name); if (!n) return null; const k = (kids.data ?? []).find((x: any) => [x.name_en, x.name_ru, x.name_bg].some((v: string) => v && norm(v) === n)); return k?.id ?? null; };
+  const acc = (v: any) => ["ok", "admin", "no"].includes(v) ? v : "admin";
+  let added = 0, again = 0, dead = 0;
+  const seen = new Set<string>();
+  for (const x of out.slice(0, 30)) {
+    const u = groupUrl(x?.url);
+    if (!u || u.network !== network) continue;
+    const k = u.url.toLowerCase();
+    if (seen.has(k) || inCat.has(k)) continue;
+    seen.add(k);
+    let members = Number.isFinite(+x.members) && +x.members > 0 ? Math.round(+x.members) : null, name = String(x.name ?? "").slice(0, 160) || null;
+    if (u.network === "tg") {
+      const info = await tgInfo(u.url);
+      if (info && !info.alive) { dead++; continue; }
+      if (info?.members) members = info.members;
+      if (info?.title) name = info.title.slice(0, 160);
+    }
+    const place_id = x.lives === "bulgaria" ? "bg" : (cityId(String(x.city ?? "")) ?? pid);
+    const rules = { broker_access: acc(x.broker_access), owner_access: acc(x.owner_access), rules_quote: String(x.rules_quote ?? "").slice(0, 500) || null, rules_src: "https://" + u.url, rules_conf: ["high", "mid", "low"].includes(x.rules_conf) ? x.rules_conf : "low" };
+    const old: any = cand.get(k);
+    if (old) { again++; await db.from("social_group_candidates").update({ seen_at: new Date().toISOString(), ...(members ? { members } : {}), ...(old.status === "new" ? { place_id, ...rules, found_by: "yavor" } : {}) }).eq("id", old.id); continue; }
+    const ins = await db.from("social_group_candidates").insert({ network: u.network, url: u.url, name, area: "Вся България", city: null, deal: ["s", "r", "sr"].includes(x.deal) ? x.deal : "sr",
+      lang: String(x.lang ?? "EN").toUpperCase().replace(/[^A-Z/]/g, "").slice(0, 12) || "EN", members, note: String(x.note ?? "").slice(0, 300) || null, place_id, ...rules, found_by: "yavor" });
+    if (!ins.error) added++;
+  }
+  const now = new Date().toISOString();
+  await db.from("social_group_scans").upsert({ area: "place:" + pid, city: "", network, last_at: now, found: added, error: null }, { onConflict: "area,city,network" });
+  const sc: any[] = (await db.from("social_group_scans").select("network").eq("area", "place:" + pid).eq("city", "").not("last_at", "is", null)).data ?? [];
+  const plan = sc.length >= 2 ? "ready" : "searching";
+  if (P.plan !== "ready" || plan === "ready") await db.from("geo_places").update({ plan }).eq("id", pid);
+  if (added) await yavorCard(`Явор нашёл ${added} ${added === 1 ? "группу" : added < 5 ? "группы" : "групп"}: ${P.flag ?? ""} ${P.name_ru}, ${network === "fb" ? "Facebook" : "Telegram"}`,
+    "Они в каталоге среди кандидатов, с оценкой правил для брокера и собственника. Проверь и включи в каталоге групп, вкладка «Кандидаты».", { place: pid, network, added });
+  return { place: P.name_ru, network, added, again, dead, total: out.length };
+}
+// Rules are re-read every 30 days: Telegram from the public t.me page, Facebook from search snippets of the group.
+async function yavorEvidence(g: any): Promise<string> {
+  if (g.network === "tg") {
+    try {
+      const r = await fetch("https://" + g.url, { headers: { "user-agent": "Mozilla/5.0 (compatible; OgledkoBot/1.0)" }, signal: AbortSignal.timeout(10000) });
+      const h = await r.text();
+      return unHtml(h.match(/<div class="tgme_page_description[^"]*"[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? "").slice(0, 1500);
+    } catch (_) { return ""; }
+  }
+  const FC = Deno.env.get("FIRECRAWL_API_KEY");
+  if (!FC || !g.name) return "";
+  try {
+    const r = await fetch("https://api.firecrawl.dev/v2/search", { method: "POST", headers: { authorization: "Bearer " + FC, "content-type": "application/json" }, body: JSON.stringify({ query: `"${g.name}" facebook group rules`, limit: 8, sources: [{ type: "web" }], includeDomains: ["facebook.com"] }), signal: AbortSignal.timeout(25000) });
+    const j: any = await r.json().catch(() => ({}));
+    const list: any[] = Array.isArray(j?.data) ? j.data : (j?.data?.web ?? []);
+    return list.filter((x) => groupUrl(x?.url)?.url.toLowerCase() === String(g.url).toLowerCase()).map((x) => `${x.title ?? ""}: ${x.description ?? ""}`.replace(/\s+/g, " ")).join("\n").slice(0, 1500);
+  } catch (_) { return ""; }
+}
+async function yavorRecheck(n: number) {
+  const { data } = await db.from("social_groups").select("id,name,url,network,broker_access,owner_access,rules_quote,rules,rules_conf").eq("enabled", true).lt("recheck_at", new Date().toISOString()).order("recheck_at", { ascending: true }).limit(n);
+  let same = 0, changed = 0, noinfo = 0;
+  const later = (d: number) => new Date(Date.now() + d * 864e5).toISOString();
+  for (const g of data ?? []) {
+    const ev = await yavorEvidence(g);
+    if (!ev) { noinfo++; await db.from("social_groups").update({ recheck_at: later(30) }).eq("id", g.id); continue; }
+    const res: any = await aiCall({ model: MODEL, max_tokens: 800, output_config: { effort: "low", format: { type: "json_schema", schema: {
+      type: "object", additionalProperties: false, required: ["changed", "broker_access", "owner_access", "rules_quote", "rules_conf", "note"],
+      properties: { changed: { type: "boolean" }, broker_access: ACC, owner_access: ACC, rules_quote: { type: "string" }, rules_conf: { type: "string", enum: ["high", "mid", "low"] }, note: { type: "string" } } } } },
+      system: "Ты Явор, ведёшь каталог групп для объявлений о жилье в Болгарии. Сравни, что записано о правилах группы, с тем, что видно сейчас. broker_access/owner_access: ok — можно публиковать, admin — только с согласия админа/платно/только ответом, no — нельзя. changed=true только если текущий текст явно противоречит записанному (например, появился запрет агентов или рекламы, или запрет сняли). Если текущий текст ничего не говорит о правилах, changed=false и оставь записанные значения. rules_quote — дословная короткая цитата из текущего текста или пустая строка. note — одна фраза по-русски.",
+      messages: [{ role: "user", content: `Группа: ${g.name} (${g.url})\nЗаписано: брокер ${g.broker_access}, собственник ${g.owner_access}. ${g.rules_quote ? "Цитата: " + g.rules_quote + ". " : ""}${g.rules ? "Заметка: " + String(g.rules).slice(0, 400) : ""}\n\nСейчас видно:\n${ev}` }],
+    } as any);
+    await logUsage(null, "yavor_rules", res);
+    let o: any = {}; try { o = JSON.parse((res.content ?? []).find((x: any) => x.type === "text")?.text ?? "{}"); } catch (_) { /* keep */ }
+    const diff = o.changed && (o.broker_access !== g.broker_access || o.owner_access !== g.owner_access);
+    if (diff) {
+      changed++;
+      await db.from("social_group_reviews").insert({ group_id: g.id, kind: "rules", note: String(o.note ?? "").slice(0, 300) || "Правила группы изменились",
+        proposal: { broker_access: o.broker_access, owner_access: o.owner_access, rules_quote: String(o.rules_quote ?? "").slice(0, 500), rules_src: "https://" + g.url, rules_conf: o.rules_conf, was: { broker_access: g.broker_access, owner_access: g.owner_access, rules_quote: g.rules_quote } } }).then(() => {}, () => {});
+      await db.from("social_groups").update({ recheck_at: later(7) }).eq("id", g.id);
+    } else {
+      same++;
+      await db.from("social_groups").update({ rules_at: new Date().toISOString(), rules_by: "agent", recheck_at: later(30), ...(!g.rules_quote && o.rules_quote ? { rules_quote: String(o.rules_quote).slice(0, 500), rules_src: "https://" + g.url } : {}) }).eq("id", g.id);
+    }
+  }
+  return { same, changed, noinfo };
+}
+// No AI: groups many users marked as "rejected", and Telegram groups that are gone, become cards in «Решить».
+async function yavorTidy() {
+  const since = new Date(Date.now() - 90 * 864e5).toISOString();
+  const [rj, gs, rv]: any[] = await Promise.all([
+    db.rpc("group_rejects"),
+    db.from("social_groups").select("id,name,enabled,alive,broker_access,owner_access").eq("enabled", true).limit(5000),
+    db.from("social_group_reviews").select("group_id,kind,status,created_at").or(`status.eq.new,created_at.gt.${since}`).limit(5000),
+  ]);
+  const had = new Set((rv.data ?? []).map((r: any) => r.group_id + ":" + r.kind));
+  const G = new Map((gs.data ?? []).map((g: any) => [g.id, g]));
+  let rejects = 0, dead = 0;
+  for (const r of rj.data ?? []) {
+    const g: any = G.get(r.group_id);
+    if (!g || r.n < 2 || had.has(g.id + ":rejects") || (g.broker_access !== "ok" && g.owner_access !== "ok")) continue;
+    const ins = await db.from("social_group_reviews").insert({ group_id: g.id, kind: "rejects", note: `${r.n} пользователей отметили, что пост отклонили или удалили (90 дней). Предлагаю «через админа».`,
+      proposal: { ...(g.broker_access === "ok" ? { broker_access: "admin" } : {}), ...(g.owner_access === "ok" ? { owner_access: "admin" } : {}), n: r.n } });
+    if (!ins.error) rejects++;
+  }
+  for (const g of gs.data ?? []) {
+    if (g.alive !== false || had.has(g.id + ":dead")) continue;
+    const ins = await db.from("social_group_reviews").insert({ group_id: g.id, kind: "dead", note: "Группы больше нет или она стала закрытой (проверка t.me). Предлагаю выключить.", proposal: { enabled: false } });
+    if (!ins.error) dead++;
+  }
+  if (rejects + dead) await yavorCard(`Явор: ${rejects + dead} ${rejects + dead === 1 ? "группа ждёт" : "группы ждут"} решения`,
+    [rejects ? `Много отказов: ${rejects}.` : "", dead ? `Группы больше нет: ${dead}.` : "", "Открой каталог групп, вкладка «Решить»."].filter(Boolean).join(" "), { reviews: rejects + dead });
+  return { rejects, dead };
+}
+// Hourly (from groupsCron): one country search from the queue, a few rule re-checks a day, the free tidy-up.
+async function yavorCron(a?: any) {
+  a = a ?? await yavorAgent();
+  if (!a?.on_) return { off: true };
+  const out: any = { tidy: await yavorTidy().catch((e) => ({ error: String(e) })) };
+  if (await yavorLeft(a) <= 0) return { ...out, budget: true };
+  const { data: q } = await db.from("geo_places").select("id,plan,sort").eq("kind", "country").in("plan", ["queued", "searching"]).neq("id", "bg").order("sort").limit(20);
+  for (const p of q ?? []) {
+    const done: any[] = (await db.from("social_group_scans").select("network").eq("area", "place:" + p.id).eq("city", "").not("last_at", "is", null)).data ?? [];
+    const net = (["fb", "tg"] as const).find((n) => !done.some((d) => d.network === n));
+    if (!net) { await db.from("geo_places").update({ plan: "ready" }).eq("id", p.id); continue; }
+    try { out.scan = await groupsScanPlace(p.id, net); }
+    catch (e) { out.scan = { error: String((e as any)?.message ?? e) }; await db.from("social_group_scans").upsert({ area: "place:" + p.id, city: "", network: net, last_at: new Date().toISOString(), error: String((e as any)?.message ?? e).slice(0, 300) }, { onConflict: "area,city,network" }); }
+    return out;
+  }
+  const day = new Date(); day.setUTCHours(0, 0, 0, 0);
+  const { count } = await db.from("ai_usage").select("id", { count: "exact", head: true }).eq("kind", "yavor_rules").gte("created_at", day.toISOString());
+  if ((count ?? 0) < (+(a.settings?.rechecks_day ?? 6) || 6)) out.recheck = await yavorRecheck(1);
+  return out;
 }
 
 async function aloFeed(token: string) {

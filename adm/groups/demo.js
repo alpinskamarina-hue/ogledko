@@ -113,7 +113,13 @@ window.OGG_GROUPS_DEMO = () => {
   };
   const gid = (u) => (T.social_groups.find((g) => g.url === u) || {}).id;
   [['facebook.com/groups/bulgarienkleinanzeigen', 9], ['facebook.com/groups/384975376847713', 4], ['facebook.com/groups/1222258117887014', 3], ['facebook.com/groups/naemivarna', 12]].forEach(([u, n]) => { for (let i = 0; i < n; i++) T.social_posts.push({ group_id: gid(u) }) });
-  const RPC = { group_rejects: [{ group_id: gid('facebook.com/groups/1222258117887014'), n: 3 }], admin_group_suggesters: [] };
+  const G0 = (u) => T.social_groups.find((g) => g.url === u) || {};
+  const rvg = (u) => { const g = G0(u); return { id: g.id, name: g.name, url: g.url, network: g.network, place_id: g.place_id, broker_access: g.broker_access, owner_access: g.owner_access, enabled: g.enabled, alive: g.alive } };
+  const RPC = { group_rejects: [{ group_id: gid('facebook.com/groups/1222258117887014'), n: 3 }], admin_group_suggesters: [], admin_place_plan: null, admin_group_review_decide: { ok: true },
+    admin_group_reviews: [
+      { id: 'rv1', kind: 'rules', note: 'В описании группы появилось: реклама только после согласования с админами.', created_at: new Date(Date.now() - 6 * 36e5).toISOString(), proposal: { broker_access: 'admin', owner_access: 'admin', rules_quote: 'Werbung nur nach Absprache mit den Admins', was: { broker_access: 'ok', owner_access: 'ok' } }, group: rvg('facebook.com/groups/267004650972774') },
+      { id: 'rv2', kind: 'rejects', note: '3 пользователей отметили, что пост отклонили или удалили (90 дней). Предлагаю «через админа».', created_at: new Date(Date.now() - 20 * 36e5).toISOString(), proposal: { broker_access: 'admin', n: 3 }, group: rvg('facebook.com/groups/1222258117887014') },
+    ] };
   function q(t) {
     let rows = (T[t] || []).slice(), single = false, op = null, patch = null;
     const b = {

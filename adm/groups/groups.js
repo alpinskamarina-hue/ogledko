@@ -4,7 +4,7 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DEMO = new URLSearchParams(location.search).has('demo');
-let SUG = {}, G = [], POSTS = {}, REJ = {}, PL = [], PM = {}, KIDS = {}, P = [], CARD = null, C = [], SC = [], PICK = new Set();
+let RV = [], SUG = {}, G = [], POSTS = {}, REJ = {}, PL = [], PM = {}, KIDS = {}, P = [], CARD = null, C = [], SC = [], PICK = new Set();
 let S = { place: '', qv: '', net: '', deal: '', acc: '', q: '', view: 'cat', done: true, src: '' };
 const OWN_RX = /(без\s*посредни|без\s*брокер|без\s*агенц|без\s*комисион|само\s*собственици|от\s*собственици|от\s*собственик|только\s*собственник|owners?\s*only|no\s*agents|no\s*brokers)/i;
 // ── places ──
@@ -33,6 +33,7 @@ async function load() {
   const [{ data, error }, ps, cs, scs, pl, rj] = await Promise.all([sb.from('social_groups').select('*').order('created_at'), sb.from('social_posts').select('group_id'),
     sb.from('social_group_candidates').select('*').order('members', { ascending: false, nullsFirst: false }), sb.from('social_group_scans').select('*').order('created_at'),
     sb.from('geo_places').select('*').order('sort'), sb.rpc('group_rejects')]);
+  const rv = await sb.rpc('admin_group_reviews'); RV = Array.isArray(rv.data) ? rv.data : [];
   const sg = await sb.rpc('admin_group_suggesters'); SUG = {}; for (const x of sg.data || []) (SUG[x.candidate_id] = SUG[x.candidate_id] || []).push(x);
   if (error) { $('#gate').textContent = 'Ошибка: ' + error.message; return false }
   if (pl.error || !(pl.data || []).length) { $('#gate').textContent = 'Нет справочника мест: примените supabase/082_groups_world.sql.'; return false }
@@ -50,13 +51,15 @@ function side() {
     const kids = KIDS[p.id] || [], n = cnt(p.id), open = OPEN.has(p.id) || (S.place && anc(S.place).includes(p.id) && S.place !== p.id);
     const car = kids.length ? `<span class="car" data-tg="${p.id}">${open ? '▾' : '▸'}</span>` : '<span class="car"></span>';
     const plan = !n && p.plan === 'queued' ? '<em class="pl">в очереди</em>' : '';
-    let h = `<button class="tn${S.place === p.id && !S.qv ? ' a' : ''}${n ? '' : ' empty'}" data-pl="${p.id}" style="padding-left:${8 + lvl * 14}px">${car}<span class="fl">${p.flag || ''}</span><span>${esc(p.name_ru)}</span>${dot(p.id)}${plan}<em>${n}</em></button>`;
+    let h = `<button class="tn${S.place === p.id && !S.qv && S.view !== 'rev' && S.view !== 'map' ? ' a' : ''}${n ? '' : ' empty'}" data-pl="${p.id}" style="padding-left:${8 + lvl * 14}px">${car}<span class="fl">${p.flag || ''}</span><span>${esc(p.name_ru)}</span>${dot(p.id)}${plan}<em>${n}</em></button>`;
     if (open) for (const k of kids) h += node(k, lvl + 1);
     return h;
   };
   const nC = C.filter((g) => g.status === 'new').length;
   $('#side').innerHTML = `<h4>Быстрые списки</h4>${Object.entries(QV).map(([k, [l, f]]) => { const n = G.filter(f).length; return `<button class="tn${S.qv === k ? ' a' : ''}" data-qv="${k}"><span>${l}</span><em${k === 'recheck' || k === 'rej' ? (n ? ' style="color:var(--danger)"' : '') : ''}>${n}</em></button>` }).join('')}
    <button class="tn" data-cand="1"><span>Кандидаты на проверку</span><em${nC ? ' style="color:var(--brand-strong)"' : ''}>${nC}</em></button>
+   <button class="tn${S.view === 'rev' ? ' a' : ''}" data-view="rev"><span>Решить (Явор)</span><em${RV.length ? ' style="color:var(--danger)"' : ''}>${RV.length}</em></button>
+   <button class="tn${S.view === 'map' ? ' a' : ''}" data-view="map"><span>Карта покрытия</span><em></em></button>
    <h4>Где живут участники</h4>${(KIDS[''] || []).map((p) => node(p, 0)).join('')}
    <div class="note" style="margin:10px 8px">Серым: мест без групп. Красная точка: отказы или группа не отвечает. Жёлтая: пора перепроверить или есть кандидаты.</div>`;
 }
@@ -84,8 +87,12 @@ function list() {
     `<div class="r"><b>${base.filter(overdue).length}</b><span>пора перепроверить</span></div>`;
   const nC = C.filter((g) => inSel(g) && g.status === 'new').length, nU = C.filter((g) => g.status === 'new' && g.source === 'user').length;
   $('#fView').children[1].innerHTML = `Кандидаты${nC ? ' (' + nC + ')' : ''}${nU ? ` <span class="pill ok" title="Предложили брокеры и собственники">+${nU} от пользователей</span>` : ''}`;
+  $('#fView').children[2].innerHTML = `Решить${RV.length ? ` <span class="pill r">${RV.length}</span>` : ''}`;
   $('#catT').style.display = S.view === 'cat' ? '' : 'none'; $('#candBox').style.display = S.view === 'cand' ? '' : 'none';
+  $('#revBox').style.display = S.view === 'rev' ? '' : 'none'; $('#mapBox').style.display = S.view === 'map' ? '' : 'none'; $('#fBar').style.display = $('#kp').style.display = S.view === 'rev' || S.view === 'map' ? 'none' : '';
   if (S.view === 'cand') { cands(); return }
+  if (S.view === 'rev') { revs(); return }
+  if (S.view === 'map') { covMap(); return }
   $('#tb').innerHTML = L.map(row).join('') || `<tr><td colspan="11" class="mute" style="padding:20px">${G.length ? 'Здесь групп нет.' + (pl && pl.plan === 'queued' ? ' Страна в очереди у агента Явора.' : '') : 'Каталог пуст — нажмите «Добавить списком».'}</td></tr>`;
 }
 function draw() { side(); list(); if (CARD) card() }
@@ -162,6 +169,47 @@ function cands() {
    <span class="mute">Ждут решения: <b style="color:var(--ink)">${A.length - nOk - nNo}</b> · добавлено ${nOk} · отклонено ${nNo}</span><span style="flex:1"></span><label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" class="cb" id="showDone" ${S.done ? 'checked' : ''}>показывать обработанные</label></div>
   ${L.length ? `<table class="cand"><thead><tr><th></th><th></th><th>Группа / канал</th><th>Где живут участники</th><th>Что</th><th>Язык</th><th>Участники</th><th>Почему подходит</th><th></th></tr></thead><tbody>${L.map(tr).join('')}</tbody></table>` : '<div class="tip" style="background:var(--bg)">Все кандидаты здесь разобраны.</div>'}`
     : `<div class="tip" style="background:var(--bg)">${S.src ? '<button class="b sm" id="srcAll">Показать всех</button> ' : ''}${C.length ? 'Здесь кандидатов нет.' : 'Кандидатов пока нет.'} Нажмите «🔎 Найти группы (ИИ)», чтобы ИИ поискал группы для города.</div>`;
+}
+
+// ── «Решить»: what Yavor proposes (083_yavor.sql). Nothing changes until "Принять". ──
+const RVK = { rules: ['Правила изменились', ''], rejects: ['Много отказов у пользователей', ''], dead: ['Группы больше нет', 'dead'] };
+function revs() {
+  const L = RV.filter((r) => !S.q || ((r.group.name || '') + r.group.url).toLowerCase().includes(S.q));
+  const it = (r) => {
+    const g = r.group || {}, p = r.proposal || {}, was = p.was || g;
+    const ch = [p.broker_access && p.broker_access !== was.broker_access ? `Брокер: ${accTag(was.broker_access)} → ${accTag(p.broker_access)}` : '', p.owner_access && p.owner_access !== was.owner_access ? `Собственник: ${accTag(was.owner_access)} → ${accTag(p.owner_access)}` : '', p.enabled === false ? '<b style="display:inline;color:var(--danger)">выключить группу</b>' : ''].filter(Boolean).join(' · ');
+    return `<div class="rv"><div style="flex:1;min-width:0"><span class="k ${RVK[r.kind][1]}">${RVK[r.kind][0]}</span><b>${esc(g.name || g.url)}</b><span class="mute" style="font-size:12.5px">${esc(pathOf(g.place_id || 'bg'))} · <a href="${esc(OGG.href(g.url))}" target="_blank" rel="noopener">${esc(g.url)}</a></span>
+      <p>${esc(r.note || '')}</p>${p.rules_quote ? `<p style="font-style:italic">„${esc(p.rules_quote)}“</p>` : ''}${ch ? `<p>${ch}</p>` : ''}
+      <div class="acts"><button class="b p sm" data-rv="${r.id}" data-rvok="1">Принять</button><button class="b sm" data-rv="${r.id}" data-rvok="0">Оставить как есть</button>${G.some((x) => x.id === g.id) ? `<button class="b sm" data-card="${g.id}">Карточка группы</button>` : ''}<span class="mute" style="font-size:12px;align-self:center">Явор · ${new Date(r.created_at).toLocaleDateString('ru-RU')}</span></div></div></div>`;
+  };
+  $('#ttl').textContent = 'Решить'; $('#bc').innerHTML = 'Предложения агента Явора'; $('#sub').textContent = 'Явор сам ничего не меняет. «Принять» применяет его предложение, «Оставить как есть» закрывает карточку. Правила группы снова проверяются через 30 дней.';
+  $('#revBox').innerHTML = L.length ? L.map(it).join('') : '<div class="tip" style="background:var(--bg)">Пусто. Сюда приходят группы, где изменились правила, много отказов или группы больше нет.</div>';
+}
+async function revDecide(id, ok) {
+  const r = RV.find((x) => x.id === id);
+  const { error } = await sb.rpc('admin_group_review_decide', { p_id: id, p_accept: ok });
+  if (error) return alert(error.message);
+  if (DEMO) { RV = RV.filter((x) => x.id !== id); const g = G.find((x) => x.id === r.group.id); if (g && ok) { const p = r.proposal; for (const k of ['broker_access', 'owner_access', 'rules_quote', 'enabled']) if (p[k] !== undefined && p[k] !== '') g[k] = p[k] } draw(); return }
+  await load(); draw();
+}
+// ── coverage map: where members live × FB/TG, how many active groups a broker or an owner can use ──
+function covMap() {
+  const act = (g) => g.enabled && g.alive !== false;
+  const stat = (id) => { const L = G.filter((g) => act(g) && inPlace(g, id)); return { fb: L.filter((g) => g.network === 'fb' || g.network === 'mp').length, tg: L.filter((g) => g.network === 'tg').length, b: L.filter((g) => g.broker_access === 'ok').length, o: L.filter((g) => g.owner_access === 'ok').length, a: L.filter((g) => g.broker_access === 'admin' || g.owner_access === 'admin').length, n: L.length, c: C.filter((c) => c.status === 'new' && inPlace(c, id)).length } };
+  const rows = []; const walk = (p, l) => { if (p.kind === 'country' || p.kind === 'area' || p.kind === 'city') rows.push([p, l]); for (const k of KIDS[p.id] || []) walk(k, p.kind === 'world' || p.kind === 'region' ? l : l + 1) };
+  for (const p of KIDS[''] || []) walk(p, 0);
+  const all = rows.map(([p, l]) => [p, l, stat(p.id)]), mx = Math.max(1, ...all.filter(([p]) => p.kind === 'country').map(([, , s]) => s.n));
+  const lvl = (s) => { const k = Math.max(s.b, s.o); return k === 0 ? '<span class="lv none">пусто</span>' : k < 3 ? '<span class="lv few">мало</span>' : '<span class="lv good">есть</span>' };
+  const PLN = { queued: 'в очереди', searching: 'Явор ищет', ready: 'готово' };
+  const act2 = (p) => p.kind === 'country' && p.id !== 'bg' ? (p.plan === 'queued' || p.plan === 'searching' ? `<button class="b sm" data-plan="${p.id}" data-pv="">Снять с очереди</button>` : `<button class="b sm" data-plan="${p.id}" data-pv="queued">${p.plan === 'ready' ? 'Искать ещё' : 'В очередь Явору'}</button>`)
+    : p.id.startsWith('bg') && p.kind !== 'country' ? `<button class="b sm" data-findreg="${esc(p.name_bg)}">Найти (ИИ)</button>` : '';
+  const showSub = S.covAll;
+  const vis = all.filter(([p, , s]) => p.kind === 'country' || showSub || s.n || s.c);
+  $('#ttl').textContent = 'Карта покрытия'; $('#bc').innerHTML = 'Где у нас есть группы, а где пусто';
+  $('#sub').textContent = 'Считаются включённые и живые группы. «Пусто» — ни одной группы, где брокеру или собственнику можно публиковать; «мало» — меньше трёх.';
+  $('#mapBox').innerHTML = `<div class="bulk"><span class="mute">Стран: <b style="color:var(--ink)">${all.filter(([p]) => p.kind === 'country').length}</b> · пустых: <b style="color:var(--brand-strong)">${all.filter(([p, , s]) => p.kind === 'country' && !Math.max(s.b, s.o)).length}</b> · в очереди у Явора: <b style="color:var(--ink)">${PL.filter((p) => p.plan === 'queued' || p.plan === 'searching').length}</b></span><span style="flex:1"></span><label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" class="cb" id="covAll" ${showSub ? 'checked' : ''}>показать все города, даже пустые</label></div>
+   <div style="overflow-x:auto"><table class="cov"><thead><tr><th>Где живут участники</th><th>Покрытие</th><th>Групп</th><th>FB</th><th>TG</th><th>Брокерам можно</th><th>Собств. можно</th><th>Кандидаты</th><th>План</th><th></th></tr></thead><tbody>
+   ${vis.map(([p, l, s]) => `<tr class="${p.kind === 'country' ? 'c0' : 'sub'}"><td style="padding-left:${10 + l * 18}px"><a href="#" data-pl="${p.id}">${p.flag ? p.flag + ' ' : ''}${esc(p.name_ru)}</a></td><td>${lvl(s)}</td><td>${p.kind === 'country' ? `<span class="bar2" style="width:${Math.round(s.n * 80 / mx)}px"></span>` : ''}${s.n}</td><td>${s.fb || '<span class="mute">0</span>'}</td><td>${s.tg || '<span class="mute">0</span>'}</td><td>${s.b}</td><td>${s.o}</td><td>${s.c ? `<b>${s.c}</b>` : '<span class="mute">0</span>'}</td><td>${p.plan ? `<span class="pill${p.plan === 'ready' ? ' ok' : ''}">${PLN[p.plan]}</span>` : ''}</td><td>${act2(p)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 async function decide(ids, ok) {
   const now = new Date().toISOString(), list = C.filter((g) => ids.includes(g.id));
@@ -242,12 +290,16 @@ async function csv(file) {
 document.addEventListener('click', async (e) => {
   const t = e.target.closest('button,[data-card],a[data-pl],.car'); if (!t) return;
   if (t.dataset.tg) { e.stopPropagation(); OPEN.has(t.dataset.tg) ? OPEN.delete(t.dataset.tg) : OPEN.add(t.dataset.tg); localStorage.setItem('og-grp-tree', JSON.stringify([...OPEN])); side(); return }
-  if (t.dataset.pl !== undefined) { e.preventDefault(); S.place = t.dataset.pl; S.qv = ''; S.q = ''; $('#q').value = ''; OPEN.add(t.dataset.pl); if (S.view === 'cand' && !t.matches('.tn')) S.view = 'cat'; draw(); return }
+  if (t.dataset.pl !== undefined) { e.preventDefault(); S.place = t.dataset.pl; S.qv = ''; S.q = ''; $('#q').value = ''; OPEN.add(t.dataset.pl); if ((S.view === 'cand' && !t.matches('.tn')) || S.view === 'rev' || S.view === 'map') { S.view = 'cat'; [...$('#fView').children].forEach((x) => x.classList.toggle('a', x.dataset.v === 'cat')) } draw(); return }
   if (t.dataset.qv) { S.qv = S.qv === t.dataset.qv ? '' : t.dataset.qv; S.view = 'cat'; [...$('#fView').children].forEach((x) => x.classList.toggle('a', x.dataset.v === 'cat')); draw(); return }
   if (t.dataset.cand) { S.view = 'cand'; S.qv = ''; S.place = ''; [...$('#fView').children].forEach((x) => x.classList.toggle('a', x.dataset.v === 'cand')); draw(); return }
   if (t.id === 'srcAll') { S.src = ''; cands(); return }
+  if (t.dataset.view) { S.view = t.dataset.view; S.qv = ''; [...$('#fView').children].forEach((x) => x.classList.toggle('a', x.dataset.v === S.view)); draw(); return }
+  if (t.dataset.rv) { t.disabled = true; return revDecide(t.dataset.rv, t.dataset.rvok === '1') }
+  if (t.dataset.plan) { const { error } = await sb.rpc('admin_place_plan', { p_id: t.dataset.plan, p_plan: t.dataset.pv || null }); if (error) return alert(error.message); PM[t.dataset.plan].plan = t.dataset.pv || null; draw(); return }
+  if (t.dataset.findreg) { $('#fReg').innerHTML = regOpts(t.dataset.findreg); scans(); $('#dr2').classList.add('o'); return }
   if (t.parentElement && ['fNet', 'fDeal', 'fAcc'].includes(t.parentElement.id)) { [...t.parentElement.children].forEach((x) => x.classList.toggle('a', x === t)); S[{ fNet: 'net', fDeal: 'deal', fAcc: 'acc' }[t.parentElement.id]] = t.dataset.v; list(); return }
-  if (t.parentElement && t.parentElement.id === 'fView') { [...t.parentElement.children].forEach((x) => x.classList.toggle('a', x === t)); S.view = t.dataset.v; list(); return }
+  if (t.parentElement && t.parentElement.id === 'fView') { [...t.parentElement.children].forEach((x) => x.classList.toggle('a', x === t)); S.view = t.dataset.v; draw(); return }
   if (t.parentElement && t.parentElement.dataset.seg) { const c = { ok: 'ok', admin: 'ad', no: 'no' }; [...t.parentElement.children].forEach((x) => x.className = x === t ? 'on ' + c[x.dataset.v] : ''); return }
   if (t.id === 'openFind') { $('#fReg').innerHTML = regOpts('Варна'); scans(); $('#dr2').classList.add('o'); return }
   if (t.dataset.close) { $('#' + t.dataset.close).classList.remove('o'); return }
@@ -275,6 +327,7 @@ document.addEventListener('change', async (e) => {
   if (t.closest('#card .flags')) { t.closest('label').classList.toggle('on', t.checked); return }
   if (t.dataset.pick) { t.checked ? PICK.add(t.dataset.pick) : PICK.delete(t.dataset.pick); cands(); return }
   if (t.id === 'showDone') { S.done = t.checked; cands(); return }
+  if (t.id === 'covAll') { S.covAll = t.checked; covMap(); return }
   if (t.id === 'fSrc') { S.src = t.value; cands(); return }
   if (t.id === 'pickAll') { document.querySelectorAll('[data-pick]').forEach((x) => t.checked ? PICK.add(x.dataset.pick) : PICK.delete(x.dataset.pick)); cands(); return }
   if (t.dataset.week) { const [area, city, network] = t.dataset.week.split('|'); const { error } = await sb.from('social_group_scans').update({ weekly: t.checked }).eq('area', area).eq('city', city).eq('network', network); if (error) alert(error.message); else (SC.find((x) => x.area === area && x.city === city && x.network === network) || {}).weekly = t.checked; return }
