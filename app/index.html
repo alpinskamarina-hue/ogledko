@@ -13,10 +13,10 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pro">
-<script src="/assets/demo.js?v=21"></script>
+<script src="/assets/demo.js?v=22"></script>
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=3" defer></script>
-<script src="/assets/i18n.js?v=90"></script>
+<script src="/assets/i18n.js?v=91"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/price-est.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
@@ -25,6 +25,7 @@
 <script src="/assets/listing-no.js?v=1"></script>
 <script src="/assets/equip.js?v=1"></script>
 <script src="/assets/og-infra.js?v=2"></script>
+<script src="/assets/og-svc.js?v=1"></script>
 <script src="/assets/photo-ai.js?v=6"></script>
 <script src="/assets/floorplan.js?v=1"></script>
 <script src="/assets/og-types.js?v=1"></script>
@@ -408,6 +409,36 @@ span.av>svg{width:100%;height:100%;border-radius:50%;display:block}
 .qa{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:14px}.qa .q{font-weight:700;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.qa .a{color:var(--ink-2,var(--ink));margin-top:4px;white-space:pre-line}.qa.tpl{border-style:dashed;background:transparent}.qa.tpl .a{color:var(--mute)}.qact{display:flex;gap:10px;flex:none}.qa .link{font-weight:700;white-space:nowrap}
 .stest .bub{max-width:85%}.stest .bub.client{margin-left:auto}.stest .bub.ai{margin-left:0;background:var(--brand-soft)}.tnote{margin:-2px 0 6px;font-size:12px}.tfix,.bfix{display:flex;gap:8px;margin:2px 0 8px}.bfix{justify-content:flex-end;margin-top:-2px}.bfix .link{font-size:12.5px;font-weight:700}
 #fixs{position:fixed;inset:0;z-index:50}.fxdim{position:absolute;inset:0;background:rgba(20,17,13,.4)}.fxs{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:min(480px,100%);box-sizing:border-box;background:var(--card);border-radius:22px 22px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.18)}.fxs .grab{width:40px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 10px}.fxh{font:700 17px var(--font-display);display:block;margin-bottom:8px}.fxs textarea{min-height:90px}.learn{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:600;margin:8px 0}.fxb{display:flex;gap:8px;flex-wrap:wrap}.fxb button{flex:1;min-width:120px}
+/* «С какво помагаме»: editor and sheet */
+.svw{container-type:inline-size;margin:14px 0 6px}.svg2{display:grid;gap:18px}@container (min-width:760px){.svg2{grid-template-columns:minmax(0,1fr) 300px}}
+.svpv{display:none}@container (min-width:760px){.svpv{display:block}}
+.svhd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}.svm{display:inline-flex;align-items:center;gap:8px;font-size:13px}.svr{display:inline-flex;gap:3px}.svr i{width:9px;height:9px;transform:rotate(45deg);border:1.5px solid var(--brand);border-radius:2px}.svr i.on{background:var(--brand)}
+.svl{display:flex;flex-direction:column;gap:6px}.svrow{display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:var(--surface-2,var(--card));border-radius:14px;padding:8px 8px 8px 4px;cursor:grab}
+.svhd2{color:var(--faint,#8f877a);font-size:16px;letter-spacing:-2px;padding:0 2px}.svrow .ic,.svit .ic,.svt .ic{width:38px;height:38px;flex:none;border-radius:11px;background:var(--brand-soft);display:grid;place-items:center}
+.svrow .tx{min-width:0;flex:1}.svrow b{display:block;font-size:14px;overflow-wrap:anywhere}.svrow .tx>span{display:block;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.svrow em{font-style:normal;font:700 10.5px var(--font-text,Manrope);padding:2px 6px;border-radius:5px;margin-left:6px;border:1px solid var(--line);color:var(--mute);vertical-align:1px;white-space:nowrap;display:inline-block}.svrow em.own{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
+.svrow .bt{display:flex;gap:4px;align-items:center}.svrow .bt>button{width:34px;height:34px;padding:0;border-radius:10px;border:1px solid var(--line);background:var(--card,var(--surface));display:grid;place-items:center;min-height:0;color:var(--ink)}
+.svar{display:none;flex-direction:column;gap:2px}@media(pointer:coarse){.svar{display:inline-flex}.svhd2{display:none}.svrow{padding-left:8px}}
+.svar button{position:relative;width:30px;height:16px;padding:0;min-height:0;font-size:0;border-radius:6px;border:1px solid var(--line);background:var(--card,var(--surface));color:var(--ink)}
+.svar button::before{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;border:solid currentColor;border-width:1.8px 0 0 1.8px;transform:translate(-50%,-20%) rotate(45deg)}
+.svar button[data-ogsmv$=":1"]::before{transform:translate(-50%,-80%) rotate(225deg)}
+.svadd{width:100%;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:14px;border:1.6px dashed var(--brand);background:transparent;color:var(--brand);font-weight:800}.svadd:disabled{border-color:var(--line);color:var(--faint,#8f877a)}
+.svpg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px}.svpg .svt{flex:0 0 calc((100% - 12px)/3);padding:8px;border-radius:10px}.svpg.n4 .svt{flex-basis:calc((100% - 6px)/2)}
+.svt{background:var(--card,var(--surface));border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}.svt b{display:block;font-size:15px;margin:10px 0 4px}.svt span{display:block;font-size:13px;color:var(--mute);line-height:1.4}
+.svpg .svt .ic{width:26px;height:26px;border-radius:8px}.svpg .svt .ic svg{width:15px;height:15px}.svpg .svt b{font-size:11px;margin:6px 0 2px;overflow-wrap:anywhere}.svpg .svt span{font-size:9.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#svcsh{position:fixed;inset:0;z-index:95}.svdim{position:absolute;inset:0;background:rgba(20,17,13,.45)}
+.svsh{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(640px,100%);max-height:90vh;overflow:auto;box-sizing:border-box;background:var(--bg);border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.18)}
+@media(min-width:900px){.svsh{bottom:auto;top:50%;transform:translate(-50%,-50%);border-radius:22px}}
+.svtop{display:flex;align-items:center;gap:10px;margin-bottom:12px}.svtop>b{font:700 17px var(--font-display);flex:1}.svx{width:36px;height:36px;padding:0;min-height:0;border-radius:10px;border:1px solid var(--line);background:var(--card,var(--surface));display:grid;place-items:center;color:var(--ink)}
+.svtabs{display:flex;background:var(--card,var(--surface));border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:12px}.svtabs button{flex:1;border:0;background:none;padding:9px;border-radius:9px;font-weight:700;min-height:0;color:var(--ink)}.svtabs button.on{background:var(--brand-fill,var(--brand));color:#fff}.svtabs button:disabled{opacity:.45}
+.svq{display:flex!important;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card,var(--surface));margin:0 0 6px!important}.svq input{border:0!important;box-shadow:none!important;padding:11px 0!important;margin:0!important;background:none!important;flex:1}
+.svgr{font:700 11.5px var(--font-text,Manrope);letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:14px 0 8px}
+.svlib{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:560px){.svlib{grid-template-columns:1fr}}
+.svit{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card,var(--surface));min-height:0;font-weight:400;color:var(--ink);width:100%}.svit .ic{width:34px;height:34px}.svit .tx{flex:1;min-width:0}.svit b{display:block;font-size:13.5px}.svit .tx span{display:block;font-size:12px;color:var(--mute);line-height:1.35}
+.svit .st{flex:none;width:24px;height:24px;border-radius:7px;border:1.5px solid var(--line);display:grid;place-items:center}.svit.on{border-color:var(--brand);background:var(--brand-soft)}.svit.on .ic{background:var(--card,var(--surface))}.svit.on .st{background:var(--brand-fill,var(--brand));border-color:var(--brand-fill,var(--brand));color:#fff}.svit:disabled{opacity:.5}
+.svc{float:right;font-weight:600;color:var(--mute);font-size:12px}
+.svpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}.svpick button{aspect-ratio:1;padding:0;min-height:0;border:1px solid var(--line);border-radius:10px;background:var(--card,var(--surface));display:grid;place-items:center;color:var(--ink)}.svpick button.on{border:2px solid var(--brand);background:var(--brand-soft)}
+
 .abtr{margin:4px 0 0;border:1px solid var(--line);border-radius:12px;padding:8px 12px}.abtr summary{cursor:pointer;font-size:14px;font-weight:600}.abtr label{margin-top:10px}.abtr textarea{min-height:96px}.abtr button{margin-top:8px}.paysoon{background:var(--warn-soft);border-color:transparent;margin-bottom:12px}.paysoon b{color:var(--warn)}
 .nt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.nt .hsel{display:inline-block;width:auto;min-height:32px;padding:2px 6px;margin:0 2px}.dim{opacity:.45;pointer-events:none}
 .peer{display:flex;gap:12px;align-items:flex-start;padding:12px 0 0;margin-top:12px;border-top:1px solid var(--line)}.pacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}.pacts .btn,.pacts button{min-height:32px;padding:4px 10px;font-size:13px}
@@ -1552,7 +1583,68 @@ document.addEventListener('click',async e=>{const t=e.target;let b;if(!t.closest
  if(b=t.closest('[data-rvhide]')){const r=(RVW.list||[]).find(x=>x.id===b.dataset.rvhide);if(!r)return;const st=r.status==='pub'?'hidden':'pub';const q=await sb.from('reviews').update({status:st}).eq('id',r.id);if(q.error){toast('Грешка: '+q.error.message);return}r.status=st;toast(st==='pub'?'Отзивът се вижда':'Отзивът е скрит');tab==='deal'?dealRender():meRender();return}});
 // Agency page editor (owner and manager)
 const AGP={d:undefined,slugOk:null};
-const AG_SVC=[['sale','Продажба'],['rent','Наеми'],['foreign','За чужденци'],['novo','Ново строителство'],['manage','Управление на наем'],['docs','Проверка на документи'],['credit','Кредит'],['invest','Инвестиции']];
+// ---------- «С какво помагаме»: up to 9 tiles from the base (assets/og-svc.js), own text or own service ----------
+const svLg=()=>({ru:'ru',en:'en'})[window.OG_LANG]||'bg';
+const svList=a=>{if(!Array.isArray(a.svc))a.svc=OGSVC.from(a).map(x=>({...x}));return a.svc};
+const svMeter=n=>`<span class="svm"><span class="svr">${Array.from({length:OGSVC.MAX},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span><b data-noi18n>${n} / ${OGSVC.MAX}</b></span>`;
+const svTile=v=>`<div class="svt"><div class="ic">${OGSVC.svg(v.icon,22)}</div><b data-noi18n>${esc(v.t)}</b><span data-noi18n>${esc(v.d)}</span></div>`;
+function svcEd(a){const L=svList(a),lg=svLg(),V=L.map(x=>OGSVC.view(x,lg)).filter(Boolean),n=L.length,full=n>=OGSVC.MAX;
+ return `<div class="svw" id="ap_svc"><div class="svg2"><div>
+  <div class="svhd"><span class="s" style="font-weight:600">С какво помагаме</span>${svMeter(n)}</div>
+  <div class="s" style="margin:0 0 8px">${n>1?'<span>Плъзнете, за да смените реда.</span> ':''}<span>Най-добре изглеждат 3, 6 или 9 плочки.</span></div>
+  <div class="svl" data-ogsort="agsvc">${V.map((v,i)=>`<div class="svrow" data-ogsi="${i}"><span class="svhd2" aria-hidden="true">⋮⋮</span><div class="ic">${OGSVC.svg(v.icon,20)}</div><div class="tx"><b><span data-noi18n>${esc(v.t)}</span>${v.own?'<em class="own">своя</em>':v.edited?'<em>текстът е променен</em>':''}</b><span data-noi18n>${esc(v.d)}</span></div><div class="bt">${n>1?OGS.arrows('agsvc',i,n,'svar'):''}<button type="button" data-svced="${i}" aria-label="Промени">${IC('edit',16)}</button><button type="button" data-svcrm="${i}" aria-label="Махни">${IC('trash',16)}</button></div></div>`).join('')}</div>
+  <button type="button" class="svadd" data-svcadd ${full?'disabled':''}>${IC('plus',18)} Добави услуга</button>
+  ${full?'<div class="s" style="margin-top:6px">Вече има 9 плочки: повече не се побират красиво на страницата. За нова услуга махнете една.</div>':''}
+ </div>${V.length?`<div class="svpv"><div class="s" style="font-weight:600;margin-bottom:6px">${IC('eye',14)} Така ще я видят клиентите</div><div class="svpg n${V.length}">${V.map(svTile).join('')}</div></div>`:''}</div></div>`}
+OGS.on('agsvc',(f,t)=>{if(!AGP.d)return;agpKeep();AGP.d.svc=OGS.move(svList(AGP.d),f,t);meRender()});
+// the sheet: pick from the base or write your own (also edits any tile)
+const SVS={open:false,tab:'lib',q:'',ed:null,i:'boat',t:'',d:''};
+function svSheet(){let el=$('svcsh');if(!SVS.open){if(el)el.remove();return}
+ if(!el){el=document.createElement('div');el.id='svcsh';document.body.appendChild(el)}
+ const L=svList(AGP.d),n=L.length,lg=svLg(),has=new Set(L.map(x=>x.k)),edit=SVS.ed!=null,cur=edit?L[SVS.ed]:null,baseK=cur&&!OGSVC.isOwn(cur)?cur.k:null;
+ let body;
+ if(SVS.tab==='lib'&&!edit){const q=SVS.q.trim().toLowerCase();
+  const gs=OGSVC.groups(lg).map(g=>({...g,items:g.items.filter(x=>!q||(x.t+' '+x.d).toLowerCase().includes(q))})).filter(g=>g.items.length);
+  body=`<label class="svq">${IC('search',18)}<input id="svq" value="${esc(SVS.q)}" placeholder="Търсене: юрист, ремонт, пребиваване…" autocomplete="off"></label>
+   ${gs.map(g=>`<div class="svgr" data-noi18n>${esc(g.name)}</div><div class="svlib">${g.items.map(x=>{const on=has.has(x.k),off=!on&&n>=OGSVC.MAX;return `<button type="button" class="svit${on?' on':''}" data-svpick="${x.k}" ${off?'disabled':''}><div class="ic">${OGSVC.svg(x.icon,20)}</div><div class="tx"><b data-noi18n>${esc(x.t)}</b><span data-noi18n>${esc(x.d)}</span></div><span class="st">${on?ICM('check',14):''}</span></button>`}).join('')}</div>`).join('')||'<div class="s" style="padding:16px 0">Няма такава услуга в базата. Добавете я като своя.</div>'}`}
+ else{const b=baseK?OGSVC.base(baseK,lg):null;
+  body=`<label>Название <span class="svc">${SVS.t.length} / ${OGSVC.TMAX}</span><input id="svt" maxlength="${OGSVC.TMAX}" value="${esc(SVS.t)}" placeholder="${esc(b?b.t:'Яхта и риболов')}"></label>
+   <label>Кратко описание <span class="svc">${SVS.d.length} / ${OGSVC.DMAX}</span><textarea id="svd" maxlength="${OGSVC.DMAX}" rows="3" placeholder="${esc(b?b.d:'Показваме брега от водата: имоти на първа линия, марини и места за лодка.')}">${esc(SVS.d)}</textarea></label>
+   <div class="s" style="display:flex;gap:6px;align-items:center;margin:-4px 0 10px">${IC('ai',14)} Пишете на удобен език: при запазване ИИ превежда на български, руски и английски.</div>
+   <div class="s" style="font-weight:600;margin-bottom:6px">Икона</div><div class="svpick">${OGSVC.PICK.map(k=>`<button type="button" class="${k===SVS.i?'on':''}" data-svicon="${k}" aria-label="${k}">${OGSVC.svg(k,20)}</button>`).join('')}</div>
+   <div class="s" style="font-weight:600;margin:12px 0 6px">Плочка на страницата</div><div id="svprev">${svTile({icon:SVS.i,t:SVS.t||(b?b.t:'Название'),d:SVS.d||(b?b.d:'Кратко описание')})}</div>
+   <div class="acts" style="margin-top:14px"><button type="button" class="pri" data-svsave>${edit?'Запази':'Добави на страницата'}</button>${baseK&&(cur.t||cur.d||cur.i)?'<button type="button" class="sec" data-svreset>Върни текста от базата</button>':''}</div>`}
+ el.innerHTML=`<div class="svdim" data-svclose></div><div class="svsh"><div class="svtop"><b>${edit?(baseK?'Промени текста':'Своя услуга'):'Добави услуга'}</b>${svMeter(n)}<button type="button" class="svx" data-svclose aria-label="Затвори">${IC('close',18)}</button></div>
+  ${edit?'':`<div class="svtabs"><button type="button" class="${SVS.tab==='lib'?'on':''}" data-svtab="lib">От базата</button><button type="button" class="${SVS.tab==='own'?'on':''}" data-svtab="own" ${n>=OGSVC.MAX?'disabled':''}>Своя услуга</button></div>`}${body}</div>`;
+}
+function svOpen(ed){const L=svList(AGP.d);SVS.open=true;SVS.ed=ed;SVS.q='';
+ if(ed!=null){const c=L[ed],v=OGSVC.view(c,svLg());SVS.tab='own';SVS.i=v.icon;SVS.t=c.t||'';SVS.d=c.d||''}else{SVS.tab='lib';SVS.i='boat';SVS.t='';SVS.d=''}svSheet()}
+function svClose(){SVS.open=false;svSheet();agpKeep();meRender()}
+document.addEventListener('input',e=>{if(!SVS.open)return;const id=e.target.id;
+ if(id==='svq'){SVS.q=e.target.value;const p=e.target.selectionStart;svSheet();const q=$('svq');if(q){q.focus();q.setSelectionRange(p,p)}return}
+ if(id==='svt'||id==='svd'){SVS[id==='svt'?'t':'d']=e.target.value;const c=e.target.closest('label').querySelector('.svc');if(c)c.textContent=e.target.value.length+' / '+(id==='svt'?OGSVC.TMAX:OGSVC.DMAX);
+  const cur=SVS.ed!=null?svList(AGP.d)[SVS.ed]:null,b=cur&&!OGSVC.isOwn(cur)?OGSVC.base(cur.k,svLg()):null;$('svprev').innerHTML=svTile({icon:SVS.i,t:SVS.t||(b?b.t:'Название'),d:SVS.d||(b?b.d:'Кратко описание')})}});
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!AGP.d)return;let b;
+ if(tab==='me'&&(ME.t==='agpage'||ME.t==='agwiz')){
+  if(t.closest('[data-svcadd]')){agpKeep();svOpen(null);return}
+  if(b=t.closest('[data-svced]')){agpKeep();svOpen(+b.dataset.svced);return}
+  if(b=t.closest('[data-svcrm]')){agpKeep();svList(AGP.d).splice(+b.dataset.svcrm,1);meRender();return}}
+ if(!SVS.open||!t.closest('#svcsh'))return;
+ const L=svList(AGP.d);
+ if(t.closest('[data-svclose]')){svClose();return}
+ if(b=t.closest('[data-svtab]')){SVS.tab=b.dataset.svtab;svSheet();return}
+ if(b=t.closest('[data-svpick]')){const k=b.dataset.svpick,i=L.findIndex(x=>x.k===k);if(i>=0)L.splice(i,1);else if(L.length<OGSVC.MAX)L.push({k});svSheet();return}
+ if(b=t.closest('[data-svicon]')){SVS.i=b.dataset.svicon;document.querySelectorAll('[data-svicon]').forEach(x=>x.classList.toggle('on',x===b));$('svprev').innerHTML=svTile({icon:SVS.i,t:SVS.t||'Название',d:SVS.d||'Кратко описание'});return}
+ if(t.closest('[data-svreset]')){const c=L[SVS.ed];L[SVS.ed]={k:c.k};svClose();return}
+ if(t.closest('[data-svsave]')){const tt=SVS.t.trim().slice(0,OGSVC.TMAX),dd=SVS.d.trim().slice(0,OGSVC.DMAX),cur=SVS.ed!=null?L[SVS.ed]:null,own=!cur||OGSVC.isOwn(cur);
+  if(own&&!tt){toast('Напишете название на услугата');$('svt')&&$('svt').focus();return}
+  if(cur){const b0=own?null:OGSVC.all[cur.k],x={k:cur.k};if(own||SVS.i!==b0[1])x.i=SVS.i;if(tt)x.t=tt;if(dd)x.d=dd;if(cur.tr)x.tr=cur.tr;L[SVS.ed]=x}
+  else if(L.length<OGSVC.MAX)L.push({k:'own-'+Math.random().toString(36).slice(2,10),i:SVS.i,t:tt,...(dd?{d:dd}:{})});
+  svClose();return}});
+// translate own texts that changed since the last translation
+async function svTranslate(L){const todo=L.filter(x=>(x.t||x.d)&&!(x.tr&&x.tr.src===OGSVC.src(x)));
+ await Promise.all(todo.map(async x=>{const [a,b]=await Promise.all([x.t?aboutTranslate(x.t):null,x.d?aboutTranslate(x.d):null]);
+  x.tr={src:OGSVC.src(x)};for(const l of ['bg','ru','en'])x.tr[l]=[a?String(a[l]||'').slice(0,40):'',b?String(b[l]||'').slice(0,160):'']}));return todo.length}
 const slugify=x=>String(x||'').toLowerCase().replace(/[а-я]/g,c=>({а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sht',ъ:'a',ь:'y',ю:'yu',я:'ya'}[c]||'')).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
 async function loadAgp(){const r=await sb.rpc('agency_page_get');AGP.d=r.error?null:r.data;if(AGP.d&&!AGP.d.slug)AGP.d.slug_draft=slugify(AGP.d.name);if(PS.st===undefined)await loadPs()}
 const agpUrl=a=>location.origin+'/a/'+(a.slug||a.slug_draft||'')+'/';
@@ -1603,8 +1695,7 @@ function agPageTab(){const a=AGP.d;if(!a)return `<div class="card"><div class="s
   <label>Слоган<input id="ap_slogan" maxlength="120" value="${v('slogan')}" placeholder="Жилище до морето без изненади"></label>
   <label>За нас<textarea id="ap_about" maxlength="1500" rows="4" placeholder="Колко години работите, в кои райони, на какви езици, с какво помагате на купувачите.">${v('about')}</textarea><span class="s" style="font-weight:500">Пишете на удобен език: при запазване ИИ превежда слогана и текста на български, руски и английски.</span></label>
   <div class="grid2"><label>Град<input id="ap_city" maxlength="80" value="${v('city')}" placeholder="Варна"></label><label>Райони<input id="ap_areas" maxlength="160" value="${v('areas')}" placeholder="Варна · Златни пясъци · Бяла"></label></div>
-  <div class="s" style="font-weight:600;margin:12px 0 6px">Услуги</div>
-  <div class="stages" id="ap_services">${AG_SVC.map(([k,l])=>`<button type="button" class="${(a.services||[]).includes(k)?'on':''}" data-agsvc="${k}">${l}</button>`).join('')}</div>
+  ${svcEd(a)}
   <div class="s" style="font-weight:600;margin:12px 0 6px">Езици</div>
   <div class="stages" id="ap_langs">${LANGS.map(l=>`<button type="button" class="${(a.langs||[]).includes(l)?'on':''}" data-aglang="${l}">${l}</button>`).join('')}</div>
   <h3>Офис и контакти</h3>
@@ -1659,7 +1750,7 @@ function agpVals(){const a=AGP.d,el=id=>$('ap_'+id),o={};
  if(el('tg'))o.tg=el('tg').value.trim().replace(/^https?:\/\/t\.me\//,'').replace(/^@/,'');
  for(const k of ['eik','since_year','deals_before'])if(el(k))o[k]=el(k).value.replace(/\D/g,'');
  if(el('slug'))o.slug=el('slug').value.trim().toLowerCase();
- if($('ap_services'))o.services=[...document.querySelectorAll('[data-agsvc].on')].map(x=>x.dataset.agsvc);
+ if($('ap_svc'))o.svc=svList(a).map(x=>({...x}));
  if($('ap_langs'))o.langs=[...document.querySelectorAll('[data-aglang].on')].map(x=>x.dataset.aglang);
  if(document.querySelector('[data-agsw]'))for(const k of ['show_sold','show_prices','show_reviews','indexable'])o[k]=!!a[k];
  if(document.querySelector('[data-agsw="show_greviews"]'))o.show_greviews=!!a.show_greviews;
@@ -1676,6 +1767,7 @@ async function agpSave(extra){const a=AGP.d,o={...agpVals(),...(extra||{})},msg=
  if(ab||sl){msg.className='msg';msg.textContent='Превеждаме слогана и текста…';
   try{const nt={...tr};if(ab){if(o.about)Object.assign(nt,await aboutTranslate(o.about),{src:o.about});else{delete nt.src;delete nt.bg;delete nt.ru;delete nt.en}}
    if(sl){if(o.slogan){nt.s=await aboutTranslate(o.slogan);nt.ssrc=o.slogan}else{delete nt.s;delete nt.ssrc}}o.about_tr=nt}catch(_){toast('Преводът не успя, ще опитаме при следващо запазване.')}}
+ if(o.svc){try{if(o.svc.some(x=>(x.t||x.d)&&!(x.tr&&x.tr.src===OGSVC.src(x)))){msg.className='msg';msg.textContent='Превеждаме услугите…'}await svTranslate(o.svc)}catch(_){toast('Преводът на услугите не успя, ще опитаме при следващо запазване.')}}
  if(!Object.keys(o).length)return true;
  const r=await sb.rpc('agency_page_save',{p:o});if(r.error)return err('Грешка: '+r.error.message);
  AGP.d=r.data;if(extra&&'published' in extra){toast(extra.published?'Страницата е публикувана':'Страницата е скрита')}else if(ME.t!=='agwiz')toast('Запазено');meRender();return true}
@@ -1686,7 +1778,7 @@ async function agUpl(kind,file){if(!file||!file.type.startsWith('image/'))return
  const r=await sb.rpc('agency_page_save',{p:{[kind+'_path']:path}});if(r.error){toast('Грешка: '+r.error.message);return}const keep=AGP.d;AGP.d={...r.data,...Object.fromEntries(Object.entries(keep).filter(([k])=>!['logo_path','cover_path','slug'].includes(k)))};meRender();toast('Запазено')}
 document.addEventListener('change',e=>{const i=e.target.closest('[data-agupl]');if(i&&tab==='me')agUpl(i.dataset.agupl,i.files[0])});
 document.addEventListener('click',async e=>{if(tab!=='me'||(ME.t!=='agpage'&&ME.t!=='agwiz')||!AGP.d)return;const t=e.target;let b;
- if(b=t.closest('[data-agsvc],[data-aglang]')){b.classList.toggle('on');return}
+ if(b=t.closest('[data-aglang]')){b.classList.toggle('on');return}
  if(b=t.closest('[data-agsw]')){agpKeep();AGP.d[b.dataset.agsw]=!AGP.d[b.dataset.agsw];meRender();return}
  if(t.closest('[data-gfind]')){agGoogleFind();return}
  if(t.closest('[data-gok]')){agGoogleSave(AGP.gf.place);return}
@@ -1739,7 +1831,7 @@ function agWizTab(){const a=AGP.d;if(!a||!agPerm('page'))return agencyTab();
   <div class="grid2"><label>Работим от година<input id="ap_since_year" inputmode="numeric" maxlength="4" value="${v('since_year')}" placeholder="2012"></label><label>Сделки преди Огледко<input id="ap_deals_before" inputmode="numeric" value="${v('deals_before')}" placeholder="300"></label></div>
   <label>Слоган<input id="ap_slogan" maxlength="120" value="${v('slogan')}" placeholder="Жилище до морето без изненади"></label>
   <label>За нас<textarea id="ap_about" maxlength="1500" rows="4" placeholder="Колко години работите, в кои райони, на какви езици, с какво помагате на купувачите.">${v('about')}</textarea><span class="s" style="font-weight:500">Пишете на удобен език: при запазване ИИ превежда слогана и текста на български, руски и английски.</span></label>
-  <div class="s" style="font-weight:600;margin:12px 0 6px">Услуги</div><div class="stages" id="ap_services">${AG_SVC.map(([x,l])=>`<button type="button" class="${(a.services||[]).includes(x)?'on':''}" data-agsvc="${x}">${l}</button>`).join('')}</div>
+  ${svcEd(a)}
   <div class="s" style="font-weight:600;margin:12px 0 6px">Езици</div><div class="stages" id="ap_langs">${LANGS.map(l=>`<button type="button" class="${(a.langs||[]).includes(l)?'on':''}" data-aglang="${l}">${l}</button>`).join('')}</div>`;
  else if(k==='contact')body=`<h2>Контакти и ЕИК</h2><div class="s">Къде е офисът и как да се свържат с вас.</div>
   <label>Адрес на офиса<input id="ap_addr" maxlength="200" value="${v('addr')}" placeholder="Варна, бул. Сливница 12"></label>
