@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Макет · Каталог групп по миру · Огледко</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<style>
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;margin:0;font-size:14px}
+a{color:inherit}
+.top{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--surface)}
+.top b.lg{font:700 17px Unbounded,sans-serif}
+.crumb{color:var(--mute);font-size:13px}
+.sp{flex:1}
+.srch{display:flex;align-items:center;gap:8px;border:1px solid var(--line-strong);background:var(--surface-2);border-radius:11px;padding:7px 11px;min-width:360px;color:var(--mute)}
+.srch kbd{margin-left:auto;font:700 11px Manrope;border:1px solid var(--line-strong);border-radius:6px;padding:1px 6px}
+.b{display:inline-flex;align-items:center;gap:6px;border-radius:11px;padding:8px 12px;font:700 13.5px Manrope;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
+.b.p{background:var(--brand-fill);border-color:var(--brand-fill);color:#fff}
+.b.sm{padding:5px 9px;font-size:12.5px}
+.tabs{display:flex;gap:4px;padding:0 20px;background:var(--surface);border-bottom:1px solid var(--line)}
+.tabs a{padding:11px 14px;font-weight:700;text-decoration:none;color:var(--mute);border-bottom:2px solid transparent}
+.tabs a.a{color:var(--ink);border-color:var(--brand-fill)}
+.tabs a em{font-style:normal;background:var(--brand-fill);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;margin-left:5px}
+.lay{display:grid;grid-template-columns:290px 1fr;min-height:calc(100vh - 106px)}
+.side{border-right:1px solid var(--line);padding:12px 10px;background:var(--surface)}
+.side h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:14px 8px 6px}
+.tn{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:9px;font-weight:600;cursor:pointer}
+.tn:hover{background:var(--bg)}
+.tn.a{background:var(--brand-soft);color:var(--brand-strong)}
+.tn .car{width:12px;color:var(--mute);font-size:10px}
+.tn .fl{width:20px;text-align:center}
+.tn span{flex:1}.tn span.fl,.tn span.car{flex:0 0 auto}
+.tn em{font-style:normal;font-size:12px;color:var(--mute);font-weight:700}
+.tn .dot{width:7px;height:7px;border-radius:50%;background:var(--warn)}
+.tn .dot.r{background:var(--danger)}
+.l1{font-weight:800}
+.l2{padding-left:24px}
+.l3{padding-left:44px;font-weight:500}
+.tn.empty{color:var(--faint)}
+.tn.empty em{color:var(--faint)}
+.views .tn{font-weight:600}
+main{padding:18px 22px 60px;min-width:0}
+h1{font:700 22px Unbounded,sans-serif;margin:0 0 2px}
+.bc{color:var(--mute);font-size:13px;margin-bottom:6px}
+.mute{color:var(--mute)}
+.kp{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
+.kp div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-width:120px}
+.kp b{display:block;font:700 20px Unbounded,sans-serif}.kp span{font-size:12px;color:var(--mute)}
+.kp .w b{color:var(--warn)}.kp .r b{color:var(--danger)}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 12px}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line-strong);background:var(--surface);border-radius:99px;padding:5px 11px;font:700 12.5px Manrope}
+.chip.a{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip i{font-style:normal;opacity:.6}
+.sep{width:1px;height:22px;background:var(--line-strong);margin:0 4px}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr.sel td{background:var(--brand-soft)}
+.nw{width:26px;height:26px;border-radius:7px;display:inline-grid;place-items:center;color:#fff;font:800 11px Manrope}
+.fb{background:#1877f2}.tg{background:var(--telegram)}
+.nm b{display:block;min-width:230px}.nm small{color:var(--mute);font-size:12px}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--bg);border:1px solid var(--line);margin:1px 2px 1px 0;white-space:nowrap}
+.acc{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;white-space:nowrap}
+.acc:before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor}
+.ok{color:var(--ok)}.ad{color:var(--warn)}.pd{color:var(--violet-500)}.no{color:var(--danger)}.rp{color:var(--info)}
+.cond{font-size:11.5px;color:var(--mute)}
+.chk{font-size:12px}.chk.old{color:var(--danger);font-weight:700}
+.who{font-size:11.5px;color:var(--mute)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:520px;background:var(--surface);border-left:1px solid var(--line);box-shadow:-20px 0 40px rgba(0,0,0,.12);padding:20px;overflow:auto}
+.drawer h2{font:700 18px Unbounded,sans-serif;margin:6px 0 4px}
+.sec{margin-top:16px}
+.sec h5{margin:0 0 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface-2)}
+.box label{display:block;font-size:12px;font-weight:700;color:var(--mute);margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:5px}
+.opts span{border:1px solid var(--line-strong);border-radius:99px;padding:3px 9px;font-size:12px;font-weight:700;background:var(--surface)}
+.opts span.on{color:#fff;border-color:transparent}
+.opts span.on.ok{background:var(--ok)}.opts span.on.ad{background:var(--warn)}.opts span.on.no{background:var(--danger)}
+.flags{display:flex;flex-wrap:wrap;gap:6px}
+.flags span{font-size:12.5px;font-weight:600;border:1px solid var(--line);border-radius:9px;padding:4px 8px;background:var(--surface)}
+.flags span.on{background:var(--info-soft);border-color:transparent;color:var(--info)}
+.quote{border-left:3px solid var(--line-strong);padding:6px 10px;font-size:13px;color:var(--ink-700);background:var(--bg);border-radius:0 8px 8px 0}
+.quote small{display:block;color:var(--mute);margin-top:4px}
+.hist div{display:flex;gap:10px;font-size:12.5px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.hist b{width:92px;color:var(--mute);font-weight:600}
+.ag{display:inline-flex;align-items:center;gap:5px;font-weight:700}
+.av{width:22px;height:22px;border-radius:50%;background:var(--brand-fill);color:#fff;display:inline-grid;place-items:center;font:800 11px Manrope}
+/* map */
+.mapg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.reg{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.reg h3{margin:0 0 10px;font:700 15px Unbounded,sans-serif}
+.cr{display:grid;grid-template-columns:24px 1fr 54px 54px 54px;align-items:center;gap:6px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+.cr.hd{border-top:0;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.cell{text-align:center;border-radius:7px;padding:3px 0;font-weight:800;font-size:12.5px}
+.h0{background:var(--bg);color:var(--faint)}.h1{background:var(--red-50);color:var(--red-700)}.h2{background:var(--red-200);color:var(--red-800)}.h3{background:var(--red-500);color:#fff}
+.plan{font-size:11px;font-weight:700;color:var(--mute)}
+.legend{display:flex;gap:12px;align-items:center;font-size:12px;color:var(--mute);margin:6px 0 14px}
+.legend .cell{width:34px;display:inline-block}
+/* agent */
+.dec{display:grid;grid-template-columns:1fr 330px;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.card .hd{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);font-weight:700}
+.card .hd .k{border-radius:99px;padding:2px 8px;font-size:11px;color:#fff}
+.k.new{background:var(--ok)}.k.chg{background:var(--warn)}.k.dead{background:var(--ink-500)}.k.rej{background:var(--danger)}
+.card h4{margin:6px 0 4px;font-size:15px}
+.card p{margin:4px 0;font-size:13px;line-height:1.45}
+.card .act{display:flex;gap:6px;margin-top:8px}
+.diff{font-size:12.5px;background:var(--bg);border-radius:8px;padding:6px 9px;margin-top:6px}
+.diff del{color:var(--danger)}.diff ins{color:var(--ok);text-decoration:none;font-weight:700}
+.room{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.room h3{margin:0;font:700 16px Unbounded,sans-serif}
+.room li{font-size:13px;margin:5px 0;line-height:1.4}
+.room ul{padding-left:18px;margin:6px 0}
+.room .rl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-top:12px;font-weight:700}
+.scr{display:none}.scr.on{display:block}
+.note{font-size:12px;color:var(--mute);margin-top:14px}
+</style>
+<body>
+<div class="top"><b class="lg">Огледко</b><span class="crumb">Суперадмин › <strong>Каталог групп</strong></span><span class="sp"></span>
+ <div class="srch">⌕ Найти группу, город, страну или ссылку<kbd>/</kbd></div>
+ <button class="b">+ Добавить</button><button class="b p">Поручить агенту</button></div>
+<div class="tabs" id="tabs"><a href="#cat" data-s="cat">Каталог</a><a href="#map" data-s="map">Карта покрытия</a><a href="#agent" data-s="agent">Решить<em>7</em></a></div>
+
+<!-- ===================== КАТАЛОГ ===================== -->
+<div class="scr" id="s-cat"><div class="lay">
+ <aside class="side">
+  <h4>Быстрые списки</h4>
+  <div class="views">
+   <div class="tn"><span class="fl">★</span><span>Брокерам можно</span><em>27</em></div>
+   <div class="tn"><span class="fl">⏱</span><span>Пора перепроверить</span><em style="color:var(--danger)">6</em></div>
+   <div class="tn"><span class="fl">✕</span><span>Были отказы у пользователей</span><em>2</em></div>
+   <div class="tn"><span class="fl">◆</span><span>Новые от агента</span><em>4</em></div>
+  </div>
+  <h4>Где живут участники</h4>
+  <div class="tn l1"><span class="car">▾</span><span class="fl">🌍</span><span>Весь мир</span><em>46</em></div>
+  <div class="tn l2"><span class="car">▾</span><span class="fl">🇧🇬</span><span>Болгария</span><em>24</em></div>
+  <div class="tn l3"><span class="car"></span><span>Вся страна</span><em>11</em></div>
+  <div class="tn l3"><span class="car"></span><span>Варна и область</span><em>6</em></div>
+  <div class="tn l3"><span class="car"></span><span>Бургас и область</span><em>7</em><i class="dot"></i></div>
+  <div class="tn l2"><span class="car">▾</span><span class="fl">🇪🇺</span><span>Европа</span><em>22</em></div>
+  <div class="tn l3 a"><span class="car">▾</span><span class="fl">🇩🇪</span><span>Германия</span><em>20</em><i class="dot r"></i></div>
+  <div class="tn l3" style="padding-left:68px"><span>Вся страна</span><em>16</em></div>
+  <div class="tn l3" style="padding-left:68px"><span>Берлин</span><em>2</em></div>
+  <div class="tn l3" style="padding-left:68px"><span>Мюнхен</span><em>1</em></div>
+  <div class="tn l3" style="padding-left:68px"><span>Кёльн</span><em>1</em></div>
+  <div class="tn l3"><span class="car">▸</span><span class="fl">🇦🇹</span><span>Австрия</span><em>0</em></div>
+  <div class="tn l3"><span class="car">▸</span><span class="fl">🇫🇷</span><span>Франция</span><em>0</em></div>
+  <div class="tn l3"><span class="car">▸</span><span class="fl">🇬🇧</span><span>Великобритания</span><em>0</em></div>
+  <div class="tn l3"><span class="car">▸</span><span class="fl">🇳🇱</span><span>Нидерланды</span><em>0</em></div>
+  <div class="tn l2 empty"><span class="car">▸</span><span class="fl">🌙</span><span>Ближний Восток</span><em>0</em></div>
+  <div class="tn l2 empty"><span class="car">▸</span><span class="fl">🌐</span><span>Восточная Европа и СНГ</span><em>0</em></div>
+  <div class="tn l2 empty"><span class="car">▸</span><span class="fl">🗽</span><span>Северная Америка</span><em>0</em></div>
+  <div class="note" style="margin:10px 8px">Серым — страны в плане, групп пока нет. Точка — есть что проверить.</div>
+ </aside>
+ <main style="padding-right:545px">
+  <div class="bc">Весь мир › Европа › <b>Германия</b></div>
+  <h1>Германия</h1>
+  <div class="mute">Группы, где участники живут в Германии. Объекты в постах — в Болгарии.</div>
+  <div class="kp"><div><b>20</b><span>в каталоге</span></div><div><b>11</b><span>брокерам можно</span></div><div><b>14</b><span>собственникам можно</span></div><div class="w"><b>5</b><span>через админа</span></div><div class="r"><b>3</b><span>пора перепроверить</span></div></div>
+  <div class="bar">
+   <span class="chip a">Все сети</span><span class="chip">Facebook</span><span class="chip">Telegram</span><span class="sep"></span>
+   <span class="chip">Язык: <i>DE, RU, EN</i></span><span class="chip">Продажа и аренда</span><span class="sep"></span>
+   <span class="chip a">Брокер: можно</span><span class="chip">Собственник: можно</span><span class="chip">Нельзя никому</span><span class="sep"></span>
+   <span class="chip">Статус: <i>активные</i></span>
+  </div>
+  <table>
+   <thead><tr><th style="width:34px"></th><th>Группа</th><th>Язык</th><th>Участники</th><th>Брокер</th><th>Собственник</th><th>Условия</th><th>Проверено</th></tr></thead>
+   <tbody>
+    <tr class="sel"><td><span class="nw fb">f</span></td><td class="nm"><b>Auswandern nach Bulgarien – Info &amp; Kleinanzeigen</b><small>об объектах: вся Болгария</small></td><td>DE</td><td>15 500</td><td><span class="acc ok">можно</span></td><td><span class="acc ok">можно</span></td><td class="cond">раздел «Kaufen &amp; Verkaufen» · без ссылок на TG</td><td class="chk">18 дек · <span class="who">агент</span></td></tr>
+    <tr><td><span class="nw fb">f</span></td><td class="nm"><b>Объявления по всей Германии</b><small>об объектах: вся Болгария</small></td><td>RU</td><td>37 600</td><td><span class="acc ok">можно</span></td><td><span class="acc ok">можно</span></td><td class="cond">—</td><td class="chk">18 дек · <span class="who">вы</span></td></tr>
+    <tr><td><span class="nw fb">f</span></td><td class="nm"><b>Bulgarien Immobilien</b><small>об объектах: вся Болгария</small></td><td>DE</td><td>2 000</td><td><span class="acc ok">можно</span></td><td><span class="acc ok">можно</span></td><td class="cond">надо вступить</td><td class="chk">18 дек</td></tr>
+    <tr><td><span class="nw fb">f</span></td><td class="nm"><b>Bulgarien, Auswandern, Immobilien, Unternehmer</b><small>об объектах: вся Болгария</small></td><td>DE</td><td>3 000</td><td><span class="acc ad">через админа</span></td><td><span class="acc ad">через админа</span></td><td class="cond">«Werbung nur nach Absprache»</td><td class="chk">18 дек</td></tr>
+    <tr><td><span class="nw fb">f</span></td><td class="nm"><b>Русские в Германии !</b><small>об объектах: вся Болгария</small></td><td>RU</td><td>93 400</td><td><span class="acc pd">платно</span></td><td><span class="acc pd">платно</span></td><td class="cond">писать админу</td><td class="chk old">18 сен · пора</td></tr>
+    <tr><td><span class="nw fb">f</span></td><td class="nm"><b>Russen in Berlin · Wohnung &amp; Immobilien</b><small>Берлин · об объектах: вся Болгария</small></td><td>RU</td><td>12 300</td><td><span class="acc no">нельзя</span></td><td><span class="acc ok">можно</span></td><td class="cond">«nur Privat»</td><td class="chk">2 дек</td></tr>
+    <tr><td><span class="nw tg">t</span></td><td class="nm"><b>Deutsche in Bulgarien · Telegram</b><small>об объектах: вся Болгария</small></td><td>DE</td><td>1 900</td><td><span class="acc rp">только ответом</span></td><td><span class="acc ok">можно</span></td><td class="cond">реклама в ответ на вопрос</td><td class="chk old">1 сен · пора</td></tr>
+    <tr><td><span class="nw fb">f</span></td><td class="nm"><b>deutsche in Burgas</b><small>в каталоге как «Болгария › Бургас»</small></td><td>DE</td><td>2 200</td><td><span class="acc no">нельзя</span></td><td><span class="acc no">нельзя</span></td><td class="cond">правило 3: без имотов</td><td class="chk">18 дек</td></tr>
+   </tbody>
+  </table>
+  <div class="note">Последняя строка видна, потому что в поиске «Германия» показаны и группы немцев в Болгарии — они живут в дереве под «Болгария › Бургас», язык DE.</div>
+ </main>
+ <aside class="drawer">
+  <div class="bc">Германия › Вся страна</div>
+  <div style="display:flex;gap:10px;align-items:center"><span class="nw fb">f</span><div style="flex:1"><h2>Auswandern nach Bulgarien – Info &amp; Kleinanzeigen</h2><div class="mute">facebook.com/groups/bulgarienkleinanzeigen · 15 500 участников · DE</div></div></div>
+  <div class="sec"><h5>Где</h5>
+   <div class="two"><div class="box"><label>Где живут участники</label><b>🇩🇪 Германия</b> <span class="mute">· вся страна</span></div><div class="box"><label>О каких объектах</label><b>Вся Болгария</b></div></div>
+  </div>
+  <div class="sec"><h5>Кто может публиковать</h5>
+   <div class="two">
+    <div class="box"><label>Брокер / агентство</label><div class="opts"><span class="on ok">можно</span><span>через админа</span><span>платно</span><span>только ответом</span><span>нельзя</span></div></div>
+    <div class="box"><label>Собственник</label><div class="opts"><span class="on ok">можно</span><span>через админа</span><span>платно</span><span>только ответом</span><span>нельзя</span></div></div>
+   </div>
+  </div>
+  <div class="sec"><h5>Условия поста</h5>
+   <div class="flags"><span class="on">Только в разделе «Kaufen &amp; Verkaufen»</span><span class="on">Без ссылок на Telegram</span><span>Без ссылок вообще</span><span>Цена обязательна</span><span>Надо вступить</span><span class="on">Только на немецком</span><span>Не чаще раза в 7 дней</span><span>Продажа</span><span>Аренда</span></div>
+  </div>
+  <div class="sec"><h5>Откуда это известно</h5>
+   <div class="quote">„Immobilien bitte nur über den Bereich ‚Kaufen &amp; Verkaufen‘ anbieten. Links zu Telegram-Gruppen werden gelöscht.“<small>Раздел «Info» группы · проверил агент 18 дек 2026 · уверенность высокая · следующая проверка 18 янв</small></div>
+  </div>
+  <div class="sec"><h5>Как работает у пользователей</h5>
+   <div class="kp" style="margin:0"><div><b>9</b><span>публикаций</span></div><div><b>0</b><span>отказов</span></div><div><b>31</b><span>переходов</span></div></div>
+  </div>
+  <div class="sec"><h5>История</h5>
+   <div class="hist"><div><b>18 дек</b><span><span class="ag"><span class="av">Я</span>Явор</span> проверил правила, без изменений</span></div><div><b>18 дек</b><span>Вы одобрили группу</span></div><div><b>17 дек</b><span><span class="ag"><span class="av">Я</span>Явор</span> нашёл группу (поиск «Германия»)</span></div></div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:16px"><button class="b p">Сохранить</button><button class="b">Перепроверить сейчас</button><span class="sp"></span><button class="b">Выключить</button></div>
+ </aside>
+</div></div>
+
+<!-- ===================== КАРТА ПОКРЫТИЯ ===================== -->
+<div class="scr" id="s-map"><main>
+ <h1>Карта покрытия</h1>
+ <div class="mute">Где у нас уже есть группы, куда можно публиковать, и куда агенту идти дальше. Цифра = активные группы, где можно брокеру или собственнику.</div>
+ <div class="legend"><span class="cell h0">0</span>нет<span class="cell h1">1–2</span>мало<span class="cell h2">3–9</span>есть<span class="cell h3">10+</span>хорошо</div>
+ <div class="mapg">
+  <div class="reg"><h3>🇧🇬 Болгария</h3>
+   <div class="cr hd"><span></span><span>Где</span><span>FB</span><span>TG</span><span>Viber</span></div>
+   <div class="cr"><span></span><span>Вся страна</span><span class="cell h3">14</span><span class="cell h2">6</span><span class="cell h1">1</span></div>
+   <div class="cr"><span></span><span>Варна и область</span><span class="cell h2">8</span><span class="cell h2">4</span><span class="cell h0">0</span></div>
+   <div class="cr"><span></span><span>Бургас и область</span><span class="cell h2">9</span><span class="cell h1">2</span><span class="cell h0">0</span></div>
+   <div class="cr"><span></span><span>София</span><span class="cell h1">2</span><span class="cell h0">0</span><span class="cell h0">0</span></div>
+   <div class="cr"><span></span><span>Пловдив</span><span class="cell h0">0</span><span class="cell h0">0</span><span class="cell h0">0</span></div>
+  </div>
+  <div class="reg"><h3>🇪🇺 Европа</h3>
+   <div class="cr hd"><span></span><span>Страна</span><span>FB</span><span>TG</span><span>План</span></div>
+   <div class="cr"><span>🇩🇪</span><span>Германия</span><span class="cell h3">17</span><span class="cell h1">1</span><span class="plan">готово</span></div>
+   <div class="cr"><span>🇦🇹</span><span>Австрия</span><span class="cell h0">0</span><span class="cell h0">0</span><span class="plan">агент ищет</span></div>
+   <div class="cr"><span>🇫🇷</span><span>Франция</span><span class="cell h0">0</span><span class="cell h0">0</span><span class="plan">в очереди</span></div>
+   <div class="cr"><span>🇬🇧</span><span>Великобритания</span><span class="cell h0">0</span><span class="cell h0">0</span><span class="plan">в очереди</span></div>
+   <div class="cr"><span>🇳🇱</span><span>Нидерланды</span><span class="cell h0">0</span><span class="cell h0">0</span><span class="plan">—</span></div>
+  </div>
+  <div class="reg"><h3>🌙 Ближний Восток · 🌐 СНГ</h3>
+   <div class="cr hd"><span></span><span>Страна</span><span>FB</span><span>TG</span><span>План</span></div>
+   <div class="cr"><span>🇮🇱</span><span>Израиль</span><span class="cell h0">0</span><span class="cell h0">0</span><span class="plan">в очереди</span></div>
+   <div class="cr"><span>🇦🇪</span><span>ОАЭ</span><span class="cell h0">0</span><span class="cell h0">0</span><span class="plan">—</span></div>
+   <div class="cr"><span>🇺🇦</span><span>Украина</span><span class="cell h0">0</span><span class="cell h0">0</span><span class="plan">—</span></div>
+   <div class="cr"><span>🇰🇿</span><span>Казахстан</span><span class="cell h0">0</span><span class="cell h0">0</span><span class="plan">—</span></div>
+   <div class="cr"><span>🇲🇩</span><span>Молдова</span><span class="cell h0">0</span><span class="cell h0">0</span><span class="plan">—</span></div>
+  </div>
+ </div>
+ <div class="note">Нажатие на клетку открывает каталог с этим местом и сетью. Нажатие на «—» в колонке «План» ставит страну в очередь агенту.</div>
+</main></div>
+
+<!-- ===================== РЕШИТЬ ===================== -->
+<div class="scr" id="s-agent"><main>
+ <h1>Решить</h1>
+ <div class="mute">Всё, что агент нашёл или заметил. В каталог и пользователям ничего не попадает без вашего «Да».</div>
+ <div class="bar" style="margin-top:12px"><span class="chip a">Все 7</span><span class="chip">Новые группы 4</span><span class="chip">Изменились правила 1</span><span class="chip">Отказы у пользователей 1</span><span class="chip">Мёртвые 1</span></div>
+ <div class="dec"><div>
+  <div class="card"><div class="hd"><span class="k new">новая группа</span>🇦🇹 Австрия › Вена · Facebook · DE · 8 200 участников</div>
+   <h4>Wiener Auswanderer nach Bulgarien</h4>
+   <p>Брокер: <span class="acc ok">можно</span> · Собственник: <span class="acc ok">можно</span> · условие: «Immobilien nur mit Preis».</p>
+   <div class="quote">„Immobilienangebote sind erlaubt, bitte immer mit Preis und Ort.“<small>раздел «Info» · уверенность высокая</small></div>
+   <div class="act"><button class="b p sm">Да, в каталог</button><button class="b sm">Изменить</button><button class="b sm">Нет</button></div></div>
+  <div class="card"><div class="hd"><span class="k chg">изменились правила</span>🇩🇪 Германия · Facebook · RU · 37 600</div>
+   <h4>Объявления по всей Германии</h4>
+   <div class="diff">Брокер: <del>можно</del> → <ins>платно</ins><br>Новое в описании: „Реклама агентств — только после оплаты, пишите админу“</div>
+   <div class="act"><button class="b p sm">Принять изменения</button><button class="b sm">Оставить как было</button></div></div>
+  <div class="card"><div class="hd"><span class="k rej">отказы</span>🇧🇬 Болгария › Бургас · Facebook · EN</div>
+   <h4>Expats in Bourgas region, Bulgaria</h4>
+   <p>3 брокера за 2 недели отметили «пост удалили». Агент перечитал правила: пусто. Предлагает: брокер → «через админа».</p>
+   <div class="act"><button class="b p sm">Да, через админа</button><button class="b sm">Оставить «можно»</button></div></div>
+  <div class="card"><div class="hd"><span class="k dead">не отвечает</span>🇩🇪 Германия › Кёльн · Telegram</div>
+   <h4>Köln Russisch · Immobilien</h4>
+   <p>Страница t.me пустая третью неделю. Предлагает выключить.</p>
+   <div class="act"><button class="b p sm">Выключить</button><button class="b sm">Подождать</button></div></div>
+ </div>
+ <div class="room">
+  <div style="display:flex;gap:10px;align-items:center"><span class="av" style="width:38px;height:38px;font-size:16px">Я</span><div><h3>Явор</h3><div class="mute" style="font-size:12.5px">агент каталога групп · Штаб Огледко</div></div></div>
+  <div class="rl">Сейчас</div>
+  <ul><li>Ищет в 🇦🇹 Австрии (Facebook, Telegram): найдено 6, проверено 4</li><li>Очередь: 🇫🇷 Франция, 🇬🇧 Великобритания, 🇮🇱 Израиль</li></ul>
+  <div class="rl">Каждую неделю</div>
+  <ul><li>Новый поиск по местам из очереди</li><li>Проверка Telegram-групп: живы ли</li><li>Разбор отказов: 2+ человека отметили — перечитать правила</li></ul>
+  <div class="rl">Каждый месяц</div>
+  <ul><li>Перечитать правила всех активных групп, изменения — сюда</li></ul>
+  <div class="rl">Чего не делает</div>
+  <ul><li>Не включает группы сам и не меняет «кто может публиковать» без вашего «Да»</li><li>Не вступает в группы и не пишет админам</li></ul>
+  <div class="rl">Расход</div>
+  <ul><li>Декабрь: $1,40 из $10</li></ul>
+ </div>
+ </div>
+</main></div>
+
+<script>
+function go(){const s=(location.hash||'#cat').slice(1);document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id==='s-'+s));document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('a',a.dataset.s===s))}
+addEventListener('hashchange',go);go();
+</script>
+</body></html>
