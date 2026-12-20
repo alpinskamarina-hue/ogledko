@@ -1252,7 +1252,7 @@ async function priceLink(uid: string, b: any) {
   } catch (_) { return { error: "bad output" }; }
 }
 
-const AI_ACTS = ["translate_desc", "shtab_test", "shtab_review", "shtab_stoyan_ask", "shtab_stoyan_week", "shtab_kalina_ask", "shtab_kalina_brief", "shtab_kalina_check", "shtab_kalina_translate", "describe", "translate_about", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find", "shtab_yavor", "plan_hints", "plan_read", "photo_rooms", "price_link", "call_summary"];
+const AI_ACTS = ["translate_desc", "shtab_test", "shtab_review", "shtab_stoyan_ask", "shtab_stoyan_week", "shtab_kalina_ask", "shtab_kalina_brief", "shtab_kalina_check", "shtab_kalina_translate", "describe", "translate_about", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find", "shtab_yavor", "plan_hints", "plan_read", "photo_rooms", "price_link", "call_summary", "mail_draft", "mail_lead"];
 async function brokerSend(req: Request) {
   const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   const { data: u } = await db.auth.getUser(jwt);
@@ -1445,6 +1445,72 @@ async function brokerSend(req: Request) {
     if (res.stop_reason === "refusal") return json({ error: "refused" }, 422);
     try { return json(JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join(""))); }
     catch (_) { return json({ error: "bad output" }, 502); }
+  }
+  if (typeof b.action === "string" && b.action.startsWith("mail_")) { // 101_crm_mail.sql: email leads
+    const uid = u.user.id;
+    if (b.action === "mail_setup") { // admin: create the Brevo inbound webhook for leads.ogledko.app (once)
+      const pr: any = (await db.from("profiles").select("is_admin").eq("id", uid).maybeSingle()).data;
+      if (!pr?.is_admin) return json({ error: "forbidden" }, 403);
+      if (!BREVO()) return json({ error: "no BREVO_API_KEY" }, 400);
+      const H = { "api-key": BREVO(), "content-type": "application/json", accept: "application/json" };
+      const hookUrl = `${Deno.env.get("SUPABASE_URL")}/functions/v1/telegram?mail=${await mailKey()}`;
+      const list: any = await (await fetch("https://api.brevo.com/v3/webhooks?type=inbound", { headers: H })).json().catch(() => ({}));
+      const have = (list.webhooks ?? []).find((w: any) => w.domain === MAIL_DOM || String(w.url ?? "").includes("mail="));
+      if (have && !b.force) return json({ ok: true, exists: true, id: have.id, domain: have.domain });
+      const r = await fetch("https://api.brevo.com/v3/webhooks", { method: "POST", headers: H, body: JSON.stringify({ type: "inbound", events: ["inboundEmailProcessed"], url: hookUrl, domain: MAIL_DOM, description: "Ogledko email leads" }) });
+      return json({ status: r.status, ...(await r.json().catch(() => ({}))) });
+    }
+    if (b.action === "mail_test") { // a sample portal inquiry to my address, through the same path as a real letter
+      const bx: any = (await db.from("mail_boxes").select("*").eq("slug", String(b.slug ?? "")).maybeSingle()).data;
+      if (!bx || !(bx.user_id === uid || (bx.agency_id && await canClient(uid, (await db.from("agencies").select("created_by").eq("id", bx.agency_id).maybeSingle()).data?.created_by ?? "")))) return json({ error: "forbidden" }, 403);
+      if (!await guideAllowed("mt:" + uid, 5)) return json({ error: "busy" }, 429);
+      const P: any = (await db.from("properties").select("listing_no,type,rooms,district,city,price").in("owner_id", await boxMembers(bx)).eq("status", "Активен").not("listing_no", "is", null).limit(1).maybeSingle()).data;
+      const ref = P?.listing_no ? `VAR-${P.listing_no}` : "VAR-10457";
+      const r = await mailOne({ From: { Address: "noreply@imot.bg", Name: "imot.bg" }, Recipients: [{ Address: `${bx.slug}@${MAIL_DOM}` }], Subject: `Запитване за обява ${ref}`, MessageId: "test-" + rkey(),
+        RawTextBody: `Имате ново запитване по обявата Ви ${ref}.\n\nИме: Елена Смирнова\nТелефон: +359 88 000 0000\nEmail: test.client@example.com\nСъобщение: Здравствуйте! Можно посмотреть квартиру в субботу? Мы будем в Варне на выходных.\n\nОбява: ${ref}` }, true);
+      return json({ ok: true, r });
+    }
+    if (b.action === "mail_send" || b.action === "mail_draft" || b.action === "mail_not_lead") {
+      const c: any = (await db.from("clients").select("*").eq("id", String(b.client_id ?? "")).maybeSingle()).data;
+      if (!c || !await canClient(uid, c.owner_id)) return json({ error: "forbidden" }, 403);
+      if (b.action === "mail_send") {
+        const text = String(b.text ?? "").replace(/[\u0000-\u0008\u000b-\u001f]/g, " ").trim().slice(0, 8000);
+        if (text.length < 2) return json({ error: "empty" }, 400);
+        if (!await guideAllowed("ms:" + uid, 60) || !await guideAllowed("msd:" + uid, 300, 86400)) return json({ error: "busy" }, 429);
+        return json(await mailOut(c, uid, text, String(b.subject ?? "").slice(0, 200)));
+      }
+      if (b.action === "mail_draft") { // Рада writes / polishes the reply in the client's language
+        const hist = ((await db.from("mail_msgs").select("dir,body,created_at").eq("client_id", c.id).order("created_at", { ascending: false }).limit(4)).data ?? []).reverse()
+          .map((m: any) => `${m.dir === "in" ? "Client" : "Broker"}: ${String(m.body ?? "").slice(0, 1500)}`).join("\n\n");
+        const pr: any = (await db.from("profiles").select("full_name").eq("id", uid).maybeSingle()).data;
+        const res: any = await aiCall({ model: MODEL_HELPER, max_tokens: 900, ...fb(MODEL_HELPER),
+          system: `You write a short, warm, professional email reply from a real estate broker in Bulgaria (${pr?.full_name ?? ""}) to a client (${c.name}). Write in the client's language (${c.lang || "same as the client's last email"}). If the broker gave a draft, keep its meaning, facts, prices and links exactly and only make it clear and polite. No subject line, no signature (it is added automatically). Plain text, at most 120 words.`,
+          messages: [{ role: "user", content: `Conversation so far:\n${hist || "(none)"}\n\nBroker's draft or intent:\n${String(b.text ?? "").slice(0, 3000) || "(write a reply that answers the client and proposes a viewing time)"}` }] } as any);
+        await logUsage(uid, "mail_draft", res);
+        const text = res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("").trim();
+        return text ? json({ text }) : json({ error: "empty" }, 502);
+      }
+      // «Не е заявка»: the client came only from this letter and nothing else happened -> remove it, the letter goes to «Други».
+      const ev = ((await db.from("client_events").select("kind").eq("client_id", c.id)).data ?? []) as any[];
+      if (!String(c.source ?? "").startsWith("Имейл") || ev.some((e) => !["mail", "lead", "stage", "owner"].includes(e.kind))) return json({ error: "busy_client" }, 409);
+      await db.from("mail_msgs").update({ kind: "other", client_id: null, owner_id: c.owner_id }).eq("client_id", c.id).eq("dir", "in");
+      await db.from("clients").delete().eq("id", c.id);
+      return json({ ok: true });
+    }
+    if (b.action === "mail_lead") { // «Това е заявка» on a letter in «Други»
+      const m: any = (await db.from("mail_msgs").select("*").eq("id", String(b.id ?? "")).eq("kind", "other").maybeSingle()).data;
+      if (!m) return json({ error: "not_found" }, 404);
+      const bx: any = (await db.from("mail_boxes").select("*").eq("slug", m.box ?? "").maybeSingle()).data;
+      if (!bx) return json({ error: "not_found" }, 404);
+      const lead = (await db.from("agency_members").select("role").eq("user_id", uid).eq("agency_id", bx.agency_id ?? "00000000-0000-0000-0000-000000000000").in("role", ["owner", "manager"]).maybeSingle()).data;
+      if (!(bx.user_id === uid || m.owner_id === uid || lead)) return json({ error: "forbidden" }, 403);
+      let p: any = m.parsed?.kind ? m.parsed : await mailParse(m.from_addr ?? "", m.from_name ?? "", m.subject ?? "", m.body ?? "", uid);
+      p = { ...(p ?? {}), kind: "client" };
+      if (!digits(p.phone) && !cleanMail(p.email)) p.email = cleanMail(m.from_addr);
+      const id = await mailLead(bx, m, p);
+      return id ? json({ ok: true, client_id: id }) : json({ error: "no_owner" }, 409);
+    }
+    return json({ error: "action" }, 400);
   }
   if (b.action === "crm_transferred") { // 095: tell the broker who just got clients from a colleague or the lead
     const ids = (Array.isArray(b.ids) ? b.ids : []).map(String).filter((x: string) => /^[0-9a-f-]{36}$/.test(x)).slice(0, 500);
@@ -2487,6 +2553,205 @@ async function agencyTarget(a: any, lang: string, text: string) {
     return best as string;
   }
   return lead.user_id as string;
+}
+// ---- 101_crm_mail.sql: заявки по имейл. Brevo Inbound Parsing (MX на leads.ogledko.app) -> POST ?mail=<ключ>. ----
+const MAIL_DOM = "leads.ogledko.app";
+async function mailKey() {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ogledko-mail:" + TG));
+  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+}
+const MAIL_SRC: [RegExp, string][] = [[/imot\.bg/i, "imot.bg"], [/alo\.bg/i, "alo.bg"], [/homes\.bg/i, "homes.bg"], [/imoti\.net/i, "imoti.net"], [/address\.bg/i, "address.bg"],
+  [/olx\.bg/i, "OLX"], [/bazar\.bg/i, "bazar.bg"], [/rightmove/i, "Rightmove"], [/kyero/i, "Kyero"], [/idealista/i, "idealista"], [/ogledko\.app/i, "Огледко"]];
+const mailSrcOf = (s: string) => (MAIL_SRC.find(([r]) => r.test(s)) ?? [null, ""])[1];
+const NOREPLY = /^(no-?reply|do-?not-?reply|notifications?|mailer-daemon|postmaster|bounce)/i;
+const htmlText = (h: string) => h.replace(/<(style|script)[\s\S]*?<\/\1>/gi, " ").replace(/<br\s*\/?>|<\/(p|div|tr|li|h\d)>/gi, "\n").replace(/<[^>]+>/g, " ")
+  .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/[ \t]+/g, " ").replace(/\n\s*\n\s*\n+/g, "\n\n").trim();
+const digits = (s: string) => String(s ?? "").replace(/\D/g, "");
+const cleanMail = (s: string) => { const m = String(s ?? "").toLowerCase().match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/); return m ? m[0] : ""; };
+
+async function mailParse(from: string, fromName: string, subj: string, text: string, owner: string | null) {
+  const res: any = await aiCall({
+    model: MODEL_HELPER, max_tokens: 1200, ...fb(MODEL_HELPER),
+    output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false,
+      required: ["kind", "src", "name", "phone", "email", "lang", "deal", "budget", "ref", "want", "message", "confidence", "marks"], properties: {
+        kind: { type: "string", enum: ["portal", "client", "other"], description: "portal = an inquiry about a property forwarded by a real estate portal or site form; client = a person writing to the agency about buying, renting, selling or valuing a property; other = newsletters, invoices, ads, notifications, spam, anything else" },
+        src: { type: "string", description: "portal or site the inquiry came from, e.g. imot.bg, alo.bg; empty if the person wrote directly" },
+        name: { type: "string", description: "the client's name, empty if unknown" },
+        phone: { type: "string", description: "the client's phone exactly as written, empty if none" },
+        email: { type: "string", description: "the client's own email (never the portal's no-reply address), empty if none" },
+        lang: { type: "string", description: "two-letter code of the language the client wrote in: BG, RU, EN, DE, UA, PL, TR, RO …" },
+        deal: { type: "string", enum: ["Продажба", "Наем", ""], description: "Продажба if the client wants to buy (or sell), Наем if to rent" },
+        budget: { type: "string", description: "budget if mentioned, e.g. до €160 000; empty if not" },
+        ref: { type: "string", description: "listing number or code the inquiry is about (e.g. VAR-10457, 10457, an internal code) or the listing URL; empty if none" },
+        want: { type: "string", description: "what the client wants in at most 12 words, in Bulgarian, e.g. 2-стаен в к.к. Бриз, оглед в събота" },
+        message: { type: "string", description: "the client's own message, verbatim, without the portal's template text; empty if none" },
+        confidence: { type: "string", enum: ["high", "mid", "low"] },
+        marks: { type: "array", items: { type: "string" }, description: "exact substrings copied from the email that hold the name, phone, email, listing reference and the client's message" } } } } },
+    system: "You read one email received by a real estate agency in Bulgaria and extract a CRM lead. Copy values exactly as written; never invent a phone, email or name. If the email is not about a client who wants to buy, rent, sell or value a property, kind is other.",
+    messages: [{ role: "user", content: `From: ${fromName} <${from}>\nSubject: ${subj}\n\n${text.slice(0, 7000)}` }],
+  } as any);
+  await logUsage(owner, "mail_parse", res);
+  try { return JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); } catch (_) { return null; }
+}
+
+// Брокерът или ръководителят на същата агенция с право „клиенти“ (както ag_can в базата).
+async function canClient(uid: string, owner: string) {
+  if (uid === owner) return true;
+  const a: any = (await db.from("agency_members").select("agency_id,role,perms").eq("user_id", uid).maybeSingle()).data;
+  if (!a) return false;
+  const b: any = (await db.from("agency_members").select("agency_id").eq("user_id", owner).maybeSingle()).data;
+  return !!b && b.agency_id === a.agency_id && (["owner", "manager"].includes(a.role) || (a.perms ?? []).includes("clients"));
+}
+async function boxMembers(bx: any): Promise<string[]> {
+  if (bx.user_id) return [bx.user_id];
+  return ((await db.from("agency_members").select("user_id").eq("agency_id", bx.agency_id)).data ?? []).map((m: any) => m.user_id);
+}
+async function findClient(owners: string[], phone: string, email: string) {
+  const ph = digits(phone).slice(-8);
+  if (!owners.length || (ph.length < 7 && !email)) return null;
+  if (email) { const c: any = (await db.from("clients").select("*").in("owner_id", owners).ilike("email", email).limit(1).maybeSingle()).data; if (c) return c; }
+  if (ph.length >= 7) {
+    const cs = ((await db.from("clients").select("*").in("owner_id", owners).not("phone", "is", null).order("updated_at", { ascending: false }).limit(3000)).data ?? []) as any[];
+    return cs.find((c) => digits(c.phone).endsWith(ph)) ?? null;
+  }
+  return null;
+}
+const AUTO_TX: Record<string, (n: string, a: string, r: string) => string> = {
+  BG: (n, a, r) => `Здравейте${n ? ", " + n : ""}!\n\nБлагодарим за запитването${r ? " за обява " + r : ""}. Брокер от „${a}“ ще се свърже с вас съвсем скоро.\n\nМоже да отговорите направо на това писмо.\n\n${a}`,
+  RU: (n, a, r) => `Здравствуйте${n ? ", " + n : ""}!\n\nСпасибо за запрос${r ? " по объявлению " + r : ""}. Брокер агентства «${a}» свяжется с вами в ближайшее время.\n\nМожно ответить прямо на это письмо.\n\n${a}`,
+  UA: (n, a, r) => `Вітаємо${n ? ", " + n : ""}!\n\nДякуємо за запит${r ? " щодо оголошення " + r : ""}. Брокер агенції «${a}» зв'яжеться з вами найближчим часом.\n\nМожна відповісти просто на цей лист.\n\n${a}`,
+  DE: (n, a, r) => `Guten Tag${n ? " " + n : ""},\n\nvielen Dank für Ihre Anfrage${r ? " zum Inserat " + r : ""}. Ein Makler von „${a}“ meldet sich in Kürze bei Ihnen.\n\nSie können direkt auf diese E-Mail antworten.\n\n${a}`,
+  EN: (n, a, r) => `Hello${n ? " " + n : ""},\n\nthank you for your inquiry${r ? " about listing " + r : ""}. A broker from ${a} will contact you shortly.\n\nYou can reply directly to this email.\n\n${a}`,
+};
+async function brevoSend(o: { to: string; toName?: string; from: string; subject: string; text: string; replyTo: string; inReplyTo?: string; sign?: string }) {
+  if (!BREVO()) return false;
+  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#1d1a16;max-width:600px">${escH(o.text).replace(/\n/g, "<br>")}${o.sign ? `<div style="margin-top:18px;padding-top:10px;border-top:1px solid #eee;font-size:13px;color:#6b6458">${escH(o.sign).replace(/\n/g, "<br>")}</div>` : ""}</div>`;
+  const body: any = { sender: { name: o.from.slice(0, 70), email: "noreply@ogledko.app" }, to: [{ email: o.to, ...(o.toName ? { name: o.toName.slice(0, 70) } : {}) }],
+    replyTo: { email: o.replyTo, name: o.from.slice(0, 70) }, subject: o.subject.slice(0, 200), htmlContent: html, textContent: o.text + (o.sign ? "\n\n--\n" + o.sign : "") };
+  if (o.inReplyTo) body.headers = { "In-Reply-To": o.inReplyTo, References: o.inReplyTo };
+  const r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": BREVO(), "content-type": "application/json", accept: "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) { console.error("brevo out", r.status, await r.text().catch(() => "")); return false; }
+  return ((await r.json().catch(() => ({}))) as any).messageId ?? true;
+}
+const rkey = () => [...crypto.getRandomValues(new Uint8Array(9))].map((b) => b.toString(16).padStart(2, "0")).join("");
+// Изходящо писмо към клиента: от името на брокера/агенцията, отговорът му се връща при нас (r-<ключ>).
+async function mailOut(c: any, by: string, text: string, subject: string, auto = false) {
+  const to = cleanMail(c.email);
+  if (!to) return { error: "no_email" };
+  const pr: any = (await db.from("profiles").select("full_name,phone,email_pub").eq("id", by).maybeSingle()).data ?? {};
+  const mem: any = (await db.from("agency_members").select("agency_id").eq("user_id", c.owner_id).maybeSingle()).data;
+  const ag: any = mem ? (await db.from("agencies").select("id,name").eq("id", mem.agency_id).maybeSingle()).data : null;
+  const last: any = (await db.from("mail_msgs").select("msg_id,subject").eq("client_id", c.id).eq("dir", "in").order("created_at", { ascending: false }).limit(1).maybeSingle()).data;
+  const subj = subject || (last?.subject ? (/^re:/i.test(last.subject) ? last.subject : "Re: " + last.subject) : (ag?.name ?? "Огледко"));
+  const key = rkey();
+  const from = auto ? (ag?.name ?? pr.full_name ?? "Огледко") : [pr.full_name, ag?.name].filter(Boolean).join(" · ") || "Огледко";
+  const sign = auto ? "" : [pr.full_name, ag?.name, pr.phone, pr.email_pub].filter(Boolean).join("\n");
+  const ok = await brevoSend({ to, toName: c.name, from, subject: subj, text, replyTo: `r-${key}@${MAIL_DOM}`, inReplyTo: last?.msg_id ?? undefined, sign });
+  if (!ok) return { error: "send" };
+  const m: any = (await db.from("mail_msgs").insert({ owner_id: c.owner_id, agency_id: ag?.id ?? null, client_id: c.id, dir: "out", kind: auto ? "auto" : "out", from_name: from, to_addr: to,
+    subject: subj, body: text.slice(0, 20000), reply_key: key, msg_id: typeof ok === "string" ? ok : null }).select("id").single()).data;
+  await db.from("client_events").insert({ client_id: c.id, owner_id: auto ? c.owner_id : by, kind: "mail", body: text.slice(0, 4000), meta: { dir: "out", subj, mail: m?.id, ...(auto ? { auto: true } : {}) } });
+  return { ok: true, id: m?.id };
+}
+
+// Една заявка по имейл -> клиент (или към вече познат клиент), събитие, автоматичен отговор, известие.
+async function mailLead(bx: any, msg: any, p: any, test = false) {
+  const members = await boxMembers(bx);
+  const email = cleanMail(p.email), phone = String(p.phone ?? "").trim().slice(0, 40);
+  const known = await findClient(members, phone, email && !NOREPLY.test(email) ? email : "");
+  const src = String(p.src || mailSrcOf(msg.from_addr + " " + msg.subject) || "").slice(0, 40);
+  const APP = "https://ogledko.app/app/#cli";
+  if (known) {
+    await db.from("mail_msgs").update({ kind: "client", client_id: known.id, owner_id: known.owner_id }).eq("id", msg.id);
+    await db.from("client_events").insert({ client_id: known.id, owner_id: known.owner_id, kind: "mail", body: String(p.message || msg.body || "").slice(0, 4000), meta: { dir: "in", subj: msg.subject, from: msg.from_addr, src, mail: msg.id } });
+    await notify(known.owner_id, `✉️ Имейл от ${known.name}${src ? " (" + src + ")" : ""}: „${String(p.message || p.want || msg.subject).slice(0, 200)}“\nВ хронологията на клиента.`, "new_client", APP);
+    return known.id as string;
+  }
+  // Кой поема: брокерът на обявата (ако е в агенцията), иначе правилата на агенцията; личен адрес = брокерът.
+  let owner: string | null = bx.user_id ?? null, prop: any = null;
+  const ref = String(p.ref ?? ""), no = (ref.match(/(\d{5,7})/) ?? [])[1];
+  if (ref) {
+    prop = no ? (await db.from("properties").select("id,owner_id,listing_no,type,rooms,district,city,price").eq("listing_no", +no).in("owner_id", members).maybeSingle()).data : null;
+    if (!prop) prop = (await db.from("properties").select("id,owner_id,listing_no,type,rooms,district,city,price").eq("internal_no", ref.slice(0, 40)).in("owner_id", members).limit(1).maybeSingle()).data;
+    if (prop) owner = prop.owner_id;
+  }
+  if (!owner) {
+    const a: any = (await db.from("agencies").select("id,name,lead_mode,lead_rr").eq("id", bx.agency_id).maybeSingle()).data;
+    owner = a ? await agencyTarget(a, String(p.lang || "bg"), String(p.want ?? "")) : null;
+  }
+  if (!owner) return null;
+  const name = String(p.name || "").trim().slice(0, 80) || (email ? email.split("@")[0] : "Клиент от имейл");
+  const ins = await db.from("clients").insert({ owner_id: owner, name: test ? name + " (тест)" : name, phone: phone || null, email: email && !NOREPLY.test(email) ? email : null,
+    source: "Имейл" + (src ? " · " + src : ""), lang: String(p.lang || "").toUpperCase().slice(0, 2) || null, stage: "Нов",
+    interest: (String(p.want || "") + (prop?.listing_no ? ` · №${prop.listing_no}` : ref && !prop ? ` · ${ref.slice(0, 40)}` : "")).trim().replace(/^· /, "").slice(0, 200) || null,
+    budget: String(p.budget || "").slice(0, 60) || null, want_deal: ["Продажба", "Наем"].includes(p.deal) ? p.deal : null, note: String(p.message || "").slice(0, 2000) || null }).select("*").single();
+  if (ins.error) { console.error("mail client", ins.error); return null; }
+  const c: any = ins.data;
+  await db.from("mail_msgs").update({ client_id: c.id, owner_id: owner, kind: "lead" }).eq("id", msg.id);
+  await db.from("client_events").insert({ client_id: c.id, owner_id: owner, kind: "mail", body: String(p.message || msg.body || "").slice(0, 4000), meta: { dir: "in", subj: msg.subject, from: msg.from_addr, src, mail: msg.id, lead: true } });
+  if (bx.opts?.autoreply !== false && c.email && !test) {
+    const ag: any = bx.agency_id ? (await db.from("agencies").select("name").eq("id", bx.agency_id).maybeSingle()).data : null;
+    const bp: any = ag ? null : (await db.from("profiles").select("full_name").eq("id", owner).maybeSingle()).data;
+    const L = String(c.lang || "EN").toUpperCase(), f = AUTO_TX[L] ?? AUTO_TX.EN;
+    await mailOut(c, owner, f(c.name && !/имейл/i.test(c.name) ? c.name.split(" ")[0] : "", ag?.name ?? bp?.full_name ?? "Огледко", prop?.listing_no ? "№" + prop.listing_no : ""), "", true).catch((e) => console.error("auto", e));
+  }
+  await notify(owner, `📩 Нова заявка по имейл${src ? " от " + src : ""}: ${c.name}${phone ? ", " + phone : ""}\n„${String(p.message || p.want || msg.subject).slice(0, 250)}“\nПоемете я в Клиенти → Входящи.`, "new_client", APP);
+  return c.id as string;
+}
+
+async function mailOne(it: any, test = false) {
+  const rc = [...(it.Recipients ?? []), ...(it.To ?? []), ...(it.Cc ?? [])].map((m: any) => String(m?.Address ?? "").toLowerCase()).filter((a: string) => a.endsWith("@" + MAIL_DOM));
+  if (!rc.length) return "no_rcpt";
+  const local = rc[0].split("@")[0];
+  const from = String(it.From?.Address ?? "").toLowerCase(), fromName = String(it.From?.Name ?? "").slice(0, 120);
+  if (from.endsWith("@" + MAIL_DOM) || from === "noreply@ogledko.app") return "loop";
+  const subj = String(it.Subject ?? "").slice(0, 500);
+  const full = String(it.RawTextBody || htmlText(String(it.RawHtmlBody ?? ""))).slice(0, 20000);
+  const said = String(it.ExtractedMarkdownMessage || full).slice(0, 20000);
+  const msgId = String(it.MessageId ?? "").slice(0, 300) || null, inRe = String(it.InReplyTo ?? "").slice(0, 300) || null, spam = Number(it.Spam?.Score ?? 0) || 0;
+  if (msgId && (await db.from("mail_msgs").select("id").eq("msg_id", msgId).eq("dir", "in").limit(1).maybeSingle()).data) return "dup";
+  // Отговор на наше писмо.
+  if (/^r-[0-9a-f]{18}$/.test(local)) {
+    const o: any = (await db.from("mail_msgs").select("client_id,owner_id,agency_id,box").eq("reply_key", local.slice(2)).maybeSingle()).data;
+    if (!o?.client_id) return "no_thread";
+    const c: any = (await db.from("clients").select("id,name,owner_id").eq("id", o.client_id).maybeSingle()).data;
+    if (!c) return "no_client";
+    const m: any = (await db.from("mail_msgs").insert({ box: o.box, owner_id: c.owner_id, agency_id: o.agency_id, client_id: c.id, dir: "in", kind: "reply", from_addr: from, from_name: fromName, to_addr: rc[0], subject: subj, body: full, msg_id: msgId, in_reply_to: inRe, spam }).select("id").single()).data;
+    await db.from("client_events").insert({ client_id: c.id, owner_id: c.owner_id, kind: "mail", body: said.slice(0, 4000), meta: { dir: "in", subj, from, mail: m?.id, reply: true } });
+    await db.from("clients").update({ updated_at: new Date().toISOString() }).eq("id", c.id);
+    await notify(c.owner_id, `✉️ ${c.name} отговори на имейла: „${said.replace(/\s+/g, " ").slice(0, 250)}“`, "chat", "https://ogledko.app/app/#cli");
+    return "reply";
+  }
+  const bx: any = (await db.from("mail_boxes").select("*").eq("slug", local).maybeSingle()).data;
+  if (!bx) return "no_box";
+  await db.from("mail_boxes").update({ last_at: new Date().toISOString() }).eq("slug", bx.slug);
+  const base = { box: bx.slug, agency_id: bx.agency_id, owner_id: bx.user_id, dir: "in", from_addr: from, from_name: fromName, to_addr: rc[0], subject: subj, body: full, msg_id: msgId, in_reply_to: inRe, spam };
+  // Потвърждение на пренасочването в Gmail / Outlook: показваме кода в профила.
+  if (/forwarding-noreply@google\.com/.test(from) || /^(gmail|outlook).*(forward|пренасоч|пересыл)/i.test(subj)) {
+    const code = (subj.match(/#(\d{6,12})/) ?? full.match(/(?:code|код)[^\d]{0,30}(\d{6,12})/i) ?? full.match(/\b(\d{9})\b/) ?? [])[1] ?? null;
+    const url = (full.match(/https:\/\/mail(?:-settings)?\.google\.com\/mail\/[^\s<>"')]+/) ?? [])[0] ?? null;
+    await db.from("mail_boxes").update({ confirm_code: code, confirm_url: url, confirm_at: new Date().toISOString() }).eq("slug", bx.slug);
+    await db.from("mail_msgs").insert({ ...base, kind: "system", parsed: { code } });
+    return "confirm";
+  }
+  const msg: any = (await db.from("mail_msgs").insert({ ...base, kind: "other" }).select("*").single()).data;
+  if (!msg) return "db";
+  if (spam >= 8 || NOREPLY.test(from) && !mailSrcOf(from + " " + subj) && /unsubscribe|отписване|отписаться|newsletter|бюлетин|фактура|invoice/i.test(full)) return "other";
+  if (!await guideAllowed("mb:" + bx.slug, 400, 86400)) { await db.from("mail_msgs").update({ parsed: { err: "limit" } }).eq("id", msg.id); return "limit"; }
+  const p = await mailParse(from, fromName, subj, full, bx.user_id ?? null);
+  if (!p) return "ai";
+  if (!p.src) p.src = mailSrcOf(from + " " + subj);
+  await db.from("mail_msgs").update({ parsed: p }).eq("id", msg.id);
+  const on = (k: string) => bx.opts?.[k] !== false;
+  if (p.kind === "other" || (p.kind === "portal" && !on("portals")) || (p.kind === "client" && !on("clients")) || (!digits(p.phone) && !cleanMail(p.email))) return "other";
+  return (await mailLead(bx, { ...msg, parsed: p }, p, test)) ? "lead" : "no_owner";
+}
+async function mailInbound(req: Request) {
+  const b: any = await req.json().catch(() => ({}));
+  const items = Array.isArray(b?.items) ? b.items.slice(0, 20) : [];
+  const out: string[] = [];
+  for (const it of items) { try { out.push(await mailOne(it)); } catch (e) { console.error("mail in", e); out.push("err"); } }
+  return json({ ok: true, r: out });
 }
 async function pageTarget(b: any) {
   if (typeof b.a === "string") {
@@ -4069,6 +4334,10 @@ Deno.serve(async (req) => {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
     if (!ok) return json({ error: "forbidden" }, 403);
     return json({ moved: await leadTick().catch((e) => { console.error("leads", e); return -1; }) });
+  }
+  if (url.searchParams.has("mail")) { // 101: Brevo inbound parsing posts the letters for *@leads.ogledko.app
+    if (req.method !== "POST" || url.searchParams.get("mail") !== await mailKey()) return json({ error: "forbidden" }, 403);
+    try { return await mailInbound(req); } catch (e) { console.error("mail", e); return json({ ok: false }); }
   }
   if (url.searchParams.has("digest")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
