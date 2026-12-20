@@ -4,6 +4,7 @@
 // Deploy with "Verify JWT" OFF: Telegram calls are checked by the secret header, cabinet calls by the user's JWT.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk";
+import { createHash, createHmac } from "node:crypto";
 
 const TG = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
 // Chat replies run on the fast, low-cost model; property descriptions (rare, sales copy) on the stronger one.
@@ -1253,6 +1254,26 @@ async function priceLink(uid: string, b: any) {
 }
 
 const AI_ACTS = ["translate_desc", "shtab_test", "shtab_review", "shtab_stoyan_ask", "shtab_stoyan_week", "shtab_kalina_ask", "shtab_kalina_brief", "shtab_kalina_check", "shtab_kalina_translate", "describe", "translate_about", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find", "shtab_yavor", "plan_hints", "plan_read", "photo_rooms", "price_link", "call_summary", "mail_draft", "mail_lead"];
+// Резюме на разговор: диктовка на брокера (093) или текст на записан разговор от АТС (101).
+async function callSumAI(text: string, client: string, ui: string, owner: string, transcript: boolean) {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, weekday: "long", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const res: any = await aiCall({
+    model: MODEL_HELPER, max_tokens: 900, ...fb(MODEL_HELPER),
+    output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false,
+      required: ["summary", "next_text", "next_kind", "next_days", "next_hour", "hot"], properties: {
+        summary: { type: "string", description: "1-2 short sentences: what the client said and wants. Facts only." },
+        next_text: { type: "string", description: "the next step for the broker as a short imperative task, or empty if none was agreed or implied" },
+        next_kind: { type: "string", enum: ["call", "send", "showing", "docs", "other"] },
+        next_days: { type: "number", description: "in how many days from today the next step is due; 0 = today, 1 = tomorrow" },
+        next_hour: { type: "number", description: "hour of day 9-19 for the next step, 10 if not said" },
+        hot: { type: "boolean", description: "the client sounds ready to buy or rent soon" } } } } },
+    system: `You turn ${transcript ? "the transcript of a recorded phone call between a real estate broker and a client" : "a real estate broker's dictated note about a phone call with a client"} (client: ${client.slice(0, 80)}) into a CRM entry. Today is ${today}, Bulgaria. Write summary and next_text in the language of the user interface: ${ui === "bg" ? "Bulgarian" : ui === "ru" ? "Russian" : "English"}. Keep names, prices, districts and dates exactly. Never invent facts.${transcript ? " The transcript may contain recognition errors; if it is empty, a voicemail or not about real estate, return an empty next_text and say so in summary." : ""}`,
+    messages: [{ role: "user", content: text }],
+  } as any);
+  await logUsage(owner, transcript ? "call_summary_tel" : "call_summary", res);
+  if (res.stop_reason === "refusal") return null;
+  return JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join(""));
+}
 async function brokerSend(req: Request) {
   const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   const { data: u } = await db.auth.getUser(jwt);
@@ -1427,26 +1448,10 @@ async function brokerSend(req: Request) {
     const text = String(b.text ?? "").replace(/[\u0000-\u0008\u000b-\u001f]/g, " ").trim().slice(0, 4000);
     if (text.length < 3) return json({ error: "empty" }, 400);
     const ui = ["bg", "ru", "en"].includes(b.lang) ? b.lang : "bg";
-    const today = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, weekday: "long", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-    const res: any = await aiCall({
-      model: MODEL_HELPER, max_tokens: 900, ...fb(MODEL_HELPER),
-      output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false,
-        required: ["summary", "next_text", "next_kind", "next_days", "next_hour", "hot"], properties: {
-          summary: { type: "string", description: "1-2 short sentences: what the client said and wants. Facts only." },
-          next_text: { type: "string", description: "the next step for the broker as a short imperative task, or empty if none was agreed or implied" },
-          next_kind: { type: "string", enum: ["call", "send", "showing", "docs", "other"] },
-          next_days: { type: "number", description: "in how many days from today the next step is due; 0 = today, 1 = tomorrow" },
-          next_hour: { type: "number", description: "hour of day 9-19 for the next step, 10 if not said" },
-          hot: { type: "boolean", description: "the client sounds ready to buy or rent soon" } } } } },
-      system: `You turn a real estate broker's dictated note about a phone call with a client (client: ${String(b.client ?? "").slice(0, 80)}) into a CRM entry. Today is ${today}, Bulgaria. Write summary and next_text in the language of the user interface: ${ui === "bg" ? "Bulgarian" : ui === "ru" ? "Russian" : "English"}. Keep names, prices, districts and dates exactly. Never invent facts.`,
-      messages: [{ role: "user", content: text }],
-    } as any);
-    await logUsage(u.user.id, "call_summary", res);
-    if (res.stop_reason === "refusal") return json({ error: "refused" }, 422);
-    try { return json(JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join(""))); }
+    try { const r = await callSumAI(text, String(b.client ?? ""), ui, u.user.id, false); return r ? json(r) : json({ error: "refused" }, 422); }
     catch (_) { return json({ error: "bad output" }, 502); }
   }
-  if (typeof b.action === "string" && b.action.startsWith("mail_")) { // 101_crm_mail.sql: email leads
+  if (typeof b.action === "string" && b.action.startsWith("mail_")) { // 102_crm_mail.sql: email leads
     const uid = u.user.id;
     if (b.action === "mail_setup") { // admin: create the Brevo inbound webhook for leads.ogledko.app (once)
       const pr: any = (await db.from("profiles").select("is_admin").eq("id", uid).maybeSingle()).data;
@@ -1511,6 +1516,10 @@ async function brokerSend(req: Request) {
       return id ? json({ ok: true, client_id: id }) : json({ error: "no_owner" }, 409);
     }
     return json({ error: "action" }, 400);
+  }
+  if (typeof b.action === "string" && b.action.startsWith("tel_")) { // 101_telephony.sql
+    if (b.action === "tel_dial") return await telDial(b, u.user.id);
+    return await telAction(b, u.user.id);
   }
   if (b.action === "crm_transferred") { // 095: tell the broker who just got clients from a colleague or the lead
     const ids = (Array.isArray(b.ids) ? b.ids : []).map(String).filter((x: string) => /^[0-9a-f-]{36}$/.test(x)).slice(0, 500);
@@ -2554,7 +2563,7 @@ async function agencyTarget(a: any, lang: string, text: string) {
   }
   return lead.user_id as string;
 }
-// ---- 101_crm_mail.sql: заявки по имейл. Brevo Inbound Parsing (MX на leads.ogledko.app) -> POST ?mail=<ключ>. ----
+// ---- 102_crm_mail.sql: заявки по имейл. Brevo Inbound Parsing (MX на leads.ogledko.app) -> POST ?mail=<ключ>. ----
 const MAIL_DOM = "leads.ogledko.app";
 async function mailKey() {
   const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ogledko-mail:" + TG));
@@ -4296,6 +4305,279 @@ async function stayCleanWarn() {
   return n;
 }
 
+// ---------- Телефония (101_telephony.sql): Zadarma — ключ на агенцията, уебхук за обажданията, записи, резюме ----------
+// Адресът за известия: <SUPABASE_URL>/functions/v1/telegram?tel=<hook_token>. Тайната на агенцията подписва всяко известие.
+// Секрети: GEMINI_API_KEY (ако Zadarma не е разпознала речта, записът се превръща в текст през Gemini), по избор TEL_STT_MODEL.
+const ZD = "https://api.zadarma.com";
+const STT_MODEL = Deno.env.get("TEL_STT_MODEL") ?? "gemini-flash-latest";
+const TEL_SIGNUP: Record<string, string> = { zadarma: "https://zadarma.com/bg/", cloudtalk: "https://www.cloudtalk.io/", ringostat: "https://ringostat.com/bg/", ringover: "https://www.ringover.com/" };
+const telHookUrl = (t: string) => `${URL_}/functions/v1/telegram?tel=${t}`;
+// PHP http_build_query (RFC1738): сортирани ключове, интервал = "+", като urlencode.
+const phpQ = (p: Record<string, string>) => Object.keys(p).sort().map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(p[k]).replace(/%20/g, "+").replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase())}`).join("&");
+const zdSign = (str: string, secret: string) => btoa(createHmac("sha1", secret).update(str).digest("hex"));
+async function zd(acc: { api_key: string; api_secret: string }, method: "GET" | "POST" | "PUT", path: string, params: Record<string, string> = {}) {
+  const q = phpQ(params);
+  const sign = zdSign(path + q + createHash("md5").update(q).digest("hex"), acc.api_secret);
+  const init: RequestInit = { method, headers: { Authorization: `${acc.api_key}:${sign}` } };
+  if (method !== "GET") { (init.headers as any)["content-type"] = "application/x-www-form-urlencoded"; init.body = q; }
+  const r = await fetch(ZD + path + (method === "GET" && q ? "?" + q : ""), init);
+  const j: any = await r.json().catch(() => ({ status: "error", message: "bad answer " + r.status }));
+  if (j.status !== "success") throw new Error(String(j.message ?? "zadarma " + r.status));
+  return j;
+}
+const telDigits = (s: unknown) => String(s ?? "").replace(/\D/g, "").slice(0, 20);
+const telPlus = (s: unknown) => { const d = telDigits(s); return d.length > 9 && !d.startsWith("0") ? "+" + d : d; };
+// Кой може да настройва: при агенция — собственикът или мениджърът; иначе самият брокер.
+async function telCtx(uid: string) {
+  const m: any = (await db.from("agency_members").select("agency_id,role").eq("user_id", uid).maybeSingle()).data;
+  const q = db.from("tel_accounts").select("*");
+  const acc: any = (await (m ? q.eq("agency_id", m.agency_id) : q.eq("user_id", uid)).maybeSingle()).data;
+  return { acc, agency: m?.agency_id ?? null, can: !m || ["owner", "manager"].includes(m.role) };
+}
+async function telMembers(acc: any) {
+  if (!acc?.agency_id) return acc?.user_id ? [acc.user_id] : [];
+  return ((await db.from("agency_members").select("user_id").eq("agency_id", acc.agency_id)).data ?? []).map((x: any) => x.user_id as string);
+}
+const telPub = (acc: any, uid: string, can: boolean) => {
+  if (!acc) return null;
+  const mine = Object.entries(acc.ext_map ?? {}).find(([, u]) => u === uid)?.[0] ?? null;
+  return { provider: acc.provider, active: acc.active, key: acc.api_key.slice(0, 4) + "…" + acc.api_key.slice(-3), state: acc.state ?? {}, settings: acc.settings ?? {}, me_ext: mine,
+    ...(can ? { ext_map: acc.ext_map ?? {}, hook: telHookUrl(acc.hook_token) } : {}), can };
+};
+// Проверка на ключовете: баланс, вътрешни номера, номера; и опит сам да включи известията.
+async function telCheck(acc: any) {
+  const bal = await zd(acc, "GET", "/v1/info/balance/");
+  const st: any = { balance: bal.balance, currency: bal.currency, checked_at: new Date().toISOString() };
+  try { st.exts = ((await zd(acc, "GET", "/v1/pbx/internal/")).numbers ?? []).map(String).slice(0, 100); } catch (e) { st.exts = []; st.pbx_err = String((e as Error).message).slice(0, 200); }
+  try { st.numbers = ((await zd(acc, "GET", "/v1/direct_numbers/")).info ?? []).filter((x: any) => x.status === "on").map((x: any) => telPlus(x.number)).slice(0, 20); } catch (_) { st.numbers = []; }
+  try {
+    await zd(acc, "POST", "/v1/pbx/callinfo/url/", { url: telHookUrl(acc.hook_token) });
+    await zd(acc, "POST", "/v1/pbx/callinfo/notifications/", { notify_start: "true", notify_internal: "true", notify_answer: "true", notify_end: "true", notify_out_start: "true", notify_out_end: "true" });
+    st.hook = "auto";
+  } catch (e) {
+    const cur: any = await zd(acc, "GET", "/v1/pbx/callinfo/").catch(() => null);
+    st.hook = cur?.url === telHookUrl(acc.hook_token) ? "ok" : "manual";
+    st.hook_err = String((e as Error).message).slice(0, 200);
+  }
+  return st;
+}
+async function telRecApply(acc: any, on: boolean) {
+  let n = 0;
+  for (const ext of (acc.state?.exts ?? []) as string[]) {
+    try { await zd(acc, "PUT", "/v1/pbx/internal/recording/", { id: ext, status: on ? "on_store" : "off_store" }); n++; } catch (e) { console.error("tel rec", ext, e); }
+  }
+  return n;
+}
+async function telAction(b: any, uid: string) {
+  const { acc, agency, can } = await telCtx(uid);
+  if (b.action === "tel_state") {
+    return json({ acc: telPub(acc, uid, can), can, signup: TEL_SIGNUP });
+  }
+  if (!can) return json({ error: "forbidden" }, 403);
+  if (b.action === "tel_connect") {
+    const key = String(b.key ?? "").trim(), secret = String(b.secret ?? "").trim();
+    if (!/^[\w-]{6,120}$/.test(key) || !/^[\w-]{6,120}$/.test(secret)) return json({ error: "keys" }, 400);
+    const tmp = { ...(acc ?? {}), api_key: key, api_secret: secret, hook_token: acc?.hook_token ?? crypto.randomUUID().replace(/-/g, "") };
+    let st: any;
+    try { st = await telCheck(tmp); } catch (e) { return json({ error: "zadarma", message: String((e as Error).message).slice(0, 200) }, 400); }
+    const row: any = { provider: "zadarma", api_key: key, api_secret: secret, hook_token: tmp.hook_token, state: st, active: true, updated_at: new Date().toISOString() };
+    let saved: any;
+    if (acc) saved = (await db.from("tel_accounts").update(row).eq("id", acc.id).select("*").single()).data;
+    else saved = (await db.from("tel_accounts").insert({ ...row, created_by: uid, ...(agency ? { agency_id: agency } : { user_id: uid }), ext_map: agency ? {} : (st.exts?.[0] ? { [st.exts[0]]: uid } : {}) }).select("*").single()).data;
+    if (!saved) return json({ error: "save" }, 500);
+    if (saved.settings?.rec !== false) await telRecApply(saved, true);
+    return json({ acc: telPub(saved, uid, true) });
+  }
+  if (!acc) return json({ error: "not connected" }, 400);
+  if (b.action === "tel_check") {
+    let st: any;
+    try { st = await telCheck(acc); } catch (e) { return json({ error: "zadarma", message: String((e as Error).message).slice(0, 200) }, 400); }
+    const saved = (await db.from("tel_accounts").update({ state: st, updated_at: new Date().toISOString() }).eq("id", acc.id).select("*").single()).data;
+    return json({ acc: telPub(saved, uid, true) });
+  }
+  if (b.action === "tel_save") {
+    const members = new Set(await telMembers(acc));
+    const map: Record<string, string> = {};
+    for (const [k, v] of Object.entries(b.ext_map ?? {})) if (/^\d{1,6}$/.test(k) && typeof v === "string" && members.has(v)) map[k] = v;
+    const s = b.settings ?? {}, old = acc.settings ?? {};
+    const settings = { rec: s.rec !== false, phrase: s.phrase !== false, ai: s.ai !== false, missed: s.missed !== false, keep: [3, 6, 12, 24].includes(+s.keep) ? +s.keep : 12 };
+    const saved = (await db.from("tel_accounts").update({ ext_map: map, settings, updated_at: new Date().toISOString() }).eq("id", acc.id).select("*").single()).data;
+    if (settings.rec !== (old.rec !== false)) await telRecApply(saved, settings.rec);
+    return json({ acc: telPub(saved, uid, true) });
+  }
+  if (b.action === "tel_off") {
+    await zd(acc, "POST", "/v1/pbx/callinfo/notifications/", { notify_start: "false", notify_internal: "false", notify_answer: "false", notify_end: "false", notify_out_start: "false", notify_out_end: "false" }).catch(() => null);
+    await db.from("tel_accounts").delete().eq("id", acc.id);
+    return json({ acc: null });
+  }
+  return json({ error: "unknown" }, 400);
+}
+// Обаждане от картата на клиента: Zadarma първо звъни на брокера (приложението или SIP), после свързва с клиента.
+async function telDial(b: any, uid: string) {
+  const accId = (await db.rpc("tel_acc_of", { uid })).data as string | null;
+  if (!accId) return json({ error: "not connected" }, 400);
+  const acc: any = (await db.from("tel_accounts").select("*").eq("id", accId).single()).data;
+  const ext = Object.entries(acc.ext_map ?? {}).find(([, u]) => u === uid)?.[0];
+  if (!ext) return json({ error: "no ext" }, 400);
+  const c: any = (await db.from("clients").select("id,phone,owner_id").eq("id", String(b.client ?? "")).maybeSingle()).data;
+  if (!c?.phone) return json({ error: "no phone" }, 400);
+  const members = await telMembers(acc);
+  if (!members.includes(c.owner_id) && c.owner_id !== uid) return json({ error: "forbidden" }, 403);
+  const to = telDigits(c.phone.trim().startsWith("0") ? "359" + telDigits(c.phone).slice(1) : c.phone);
+  try { await zd(acc, "GET", "/v1/request/callback/", { from: ext, to, sip: ext }); }
+  catch (e) { return json({ error: "zadarma", message: String((e as Error).message).slice(0, 200) }, 400); }
+  return json({ ok: true, ext });
+}
+
+// Известие от Zadarma. Отговаряме бързо с 200; записът и резюмето идват по-късно от минутния cron (?leads=1).
+async function telHook(req: Request, token: string) {
+  const u = new URL(req.url);
+  if (u.searchParams.has("zd_echo")) return new Response(u.searchParams.get("zd_echo") ?? "", { headers: { "content-type": "text/plain" } });
+  if (req.method !== "POST" || !/^[0-9a-f]{20,64}$/.test(token)) return json({ ok: true });
+  const acc: any = (await db.from("tel_accounts").select("*").eq("hook_token", token).maybeSingle()).data;
+  if (!acc || !acc.active) return json({ ok: true });
+  const f = Object.fromEntries((await req.formData()).entries()) as Record<string, string>;
+  const ev = String(f.event ?? "");
+  const sigSrc: Record<string, string> = {
+    NOTIFY_START: f.caller_id + f.called_did + f.call_start, NOTIFY_INTERNAL: f.caller_id + f.called_did + f.call_start,
+    NOTIFY_END: f.caller_id + f.called_did + f.call_start, NOTIFY_ANSWER: f.caller_id + f.destination + f.call_start,
+    NOTIFY_OUT_START: f.internal + f.destination + f.call_start, NOTIFY_OUT_END: f.internal + f.destination + f.call_start,
+    NOTIFY_RECORD: f.pbx_call_id + f.call_id_with_rec };
+  if (!(ev in sigSrc)) return json({ ok: true });
+  if ((req.headers.get("signature") ?? "") !== btoa(createHmac("sha1", acc.api_secret).update(sigSrc[ev]).digest("hex"))) { console.error("tel sig", ev); return json({ error: "signature" }, 403); }
+  try { await telEvent(acc, ev, f); } catch (e) { console.error("tel event", ev, e); }
+  return json({ ok: true });
+}
+async function telEvent(acc: any, ev: string, f: Record<string, string>) {
+  const pid = String(f.pbx_call_id ?? "").slice(0, 120);
+  if (!pid) return;
+  const out = ev.startsWith("NOTIFY_OUT");
+  const ext = String(f.last_internal || f.internal || "").replace(/\D/g, "").slice(0, 20) || null;
+  const uidOf = (x: string | null) => (x && (acc.ext_map ?? {})[x]) || null;
+  const cur: any = (await db.from("tel_calls").select("*").eq("acc_id", acc.id).eq("pbx_call_id", pid).maybeSingle()).data;
+  if (ev === "NOTIFY_RECORD") {
+    if (cur && f.call_id_with_rec && cur.rec_state !== "saved") await db.from("tel_calls").update({ rec_id: String(f.call_id_with_rec).slice(0, 200), rec_state: acc.settings?.rec === false ? "off" : "wait" }).eq("id", cur.id);
+    return;
+  }
+  const phone = telPlus(out ? f.destination : f.caller_id);
+  const row: any = cur ? {} : { acc_id: acc.id, pbx_call_id: pid, dir: out ? "out" : "in", phone, did: telPlus(out ? f.caller_id : f.called_did), client_id: await db.rpc("tel_find_client", { p_acc: acc.id, p_phone: phone }).then((r: any) => r.data ?? null) };
+  if (ext && (!cur?.ext || ev === "NOTIFY_END" || ev === "NOTIFY_ANSWER")) { row.ext = ext; row.user_id = uidOf(ext) ?? cur?.user_id ?? null; }
+  if (ev === "NOTIFY_START" || ev === "NOTIFY_INTERNAL" || ev === "NOTIFY_OUT_START") row.state = cur?.state === "talk" ? "talk" : (out ? "talk" : "ring");
+  if (ev === "NOTIFY_ANSWER") row.state = "talk";
+  let saved: any;
+  if (ev === "NOTIFY_END" || ev === "NOTIFY_OUT_END") {
+    const ok = f.disposition === "answered" && +f.duration > 0;
+    Object.assign(row, { state: ok ? "done" : "missed", ended_at: new Date().toISOString(), duration: Math.max(0, Math.min(86400, +f.duration || 0)), disposition: String(f.disposition ?? "").slice(0, 40) });
+    if (ok && f.is_recorded === "1" && f.call_id_with_rec) Object.assign(row, { rec_id: String(f.call_id_with_rec).slice(0, 200), rec_state: acc.settings?.rec === false ? "off" : "wait" });
+    saved = cur ? (await db.from("tel_calls").update(row).eq("id", cur.id).select("*").single()).data : (await db.from("tel_calls").insert(row).select("*").single()).data;
+    if (saved && !saved.event_id) await telLog(acc, saved);
+    return;
+  }
+  if (cur) await db.from("tel_calls").update(row).eq("id", cur.id);
+  else await db.from("tel_calls").insert(row);
+}
+// Разговорът в хронологията на клиента; нов номер става клиент (пропуснат входящ — заявка във „Входящи“).
+async function telLog(acc: any, call: any) {
+  let cid = call.client_id as string | null;
+  const missed = call.state === "missed";
+  let owner = call.user_id as string | null;
+  if (!cid && call.dir === "in" && call.phone && telDigits(call.phone).length >= 7 && (!missed || acc.settings?.missed !== false)) {
+    if (!owner && acc.agency_id) owner = ((await db.rpc("crm_route_pick", { p_agency: acc.agency_id, p_lang: null, p_deal: null, p_exclude: [] })).data as string | null)
+      ?? (((await db.from("agency_members").select("user_id").eq("agency_id", acc.agency_id).eq("role", "owner").limit(1).maybeSingle()).data as any)?.user_id ?? null);
+    owner = owner ?? acc.user_id ?? acc.created_by;
+    const ins: any = { owner_id: owner, name: call.phone, phone: call.phone, source: "Телефон", stage: "Нов", note: missed ? `Пропуснато обаждане на ${call.did || "номера на агенцията"}` : null };
+    if (!missed) Object.assign(ins, { lead_state: "taken", taken_at: new Date().toISOString(), lead_first_at: new Date().toISOString(), lead_at: new Date().toISOString() });
+    cid = ((await db.from("clients").insert(ins).select("id").single()).data as any)?.id ?? null;
+  }
+  if (!cid) return;
+  const c: any = (await db.from("clients").select("id,name,owner_id,lead_state").eq("id", cid).single()).data;
+  const who = call.user_id ?? c.owner_id;
+  const { data: e } = await db.from("client_events").insert({ client_id: cid, owner_id: who, kind: "call", dir: call.dir, dur_min: Math.min(600, Math.ceil((call.duration ?? 0) / 60)),
+    meta: { tel: call.id, ext: call.ext, phone: call.phone, missed, disp: call.disposition, sec: call.duration ?? 0, rec_wait: call.rec_state === "wait" } }).select("id").single();
+  await db.from("tel_calls").update({ client_id: cid, event_id: (e as any)?.id ?? null }).eq("id", call.id);
+  if (missed && call.dir === "in") {
+    if (c.lead_state !== "new") await db.from("client_tasks").insert({ client_id: cid, owner_id: c.owner_id, text: `Обадете се обратно: ${call.phone}`, kind: "call", due_at: new Date().toISOString(), auto: true });
+    await notify(c.owner_id, `📞 Пропуснато обаждане: ${c.name} (${call.phone}). ${c.lead_state === "new" ? "Новата заявка е във „Входящи“." : "Задача „Обадете се обратно“ е в „Днес“."}`, "new_client", "https://ogledko.app/app/#cli").catch(() => null);
+  }
+}
+// Минутен cron: записи (40 с след края, както съветва Zadarma), текст, резюме и задача; стари записи се трият.
+async function telTick() {
+  let n = 0;
+  const due = ((await db.from("tel_calls").select("*").eq("rec_state", "wait").lt("ended_at", new Date(Date.now() - 40e3).toISOString()).order("ended_at").limit(5)).data ?? []) as any[];
+  for (const call of due) {
+    const acc: any = (await db.from("tel_accounts").select("*").eq("id", call.acc_id).maybeSingle()).data;
+    try { if (acc && call.client_id) { await telRecord(acc, call); n++; } else await db.from("tel_calls").update({ rec_state: "off" }).eq("id", call.id); }
+    catch (e) { console.error("tel rec", call.id, e); await db.from("tel_calls").update({ rec_tries: call.rec_tries + 1, ...(call.rec_tries >= 5 ? { rec_state: "fail" } : {}) }).eq("id", call.id); }
+  }
+  if (new Date().getUTCMinutes() % 30 === 0) n += await telPurge().catch((e) => { console.error("tel purge", e); return 0; });
+  return n;
+}
+async function telRecord(acc: any, call: any) {
+  const r: any = await zd(acc, "GET", "/v1/pbx/record/request/", { call_id: call.rec_id, lifetime: "180" });
+  const link = r.link ?? r.links?.[0];
+  if (!link) throw new Error("no link");
+  const f = await fetch(link);
+  if (!f.ok) throw new Error("download " + f.status);
+  const buf = new Uint8Array(await f.arrayBuffer());
+  const path = `${call.client_id}/${call.id}.mp3`;
+  const up = await db.storage.from("call-rec").upload(path, buf, { contentType: "audio/mpeg", upsert: true });
+  if (up.error) throw up.error;
+  await db.from("tel_calls").update({ rec_state: "saved", rec_path: path }).eq("id", call.id);
+  const ev: any = call.event_id ? (await db.from("client_events").select("id,meta").eq("id", call.event_id).maybeSingle()).data : null;
+  const meta: any = { ...(ev?.meta ?? {}), rec: path, rec_wait: false };
+  if (ev) await db.from("client_events").update({ meta }).eq("id", ev.id);
+  if (acc.settings?.ai === false || (call.duration ?? 0) < 20 || !ev) return;
+  try {
+    const text = await telTranscript(acc, call, buf);
+    if (!text) return;
+    const c: any = (await db.from("clients").select("id,name,owner_id").eq("id", call.client_id).single()).data;
+    const who = call.user_id ?? c.owner_id;
+    const pl = (((await db.from("profiles").select("lang").eq("id", who).maybeSingle()).data as any)?.lang ?? "bg").toLowerCase();
+    const s = await callSumAI(text, c.name, ["bg", "ru", "en"].includes(pl) ? pl : "bg", who, true);
+    if (!s) return;
+    Object.assign(meta, { summary: s.summary, next: s.next_text || null, ai: true, hot: !!s.hot });
+    await db.from("client_events").update({ body: String(s.summary ?? "").slice(0, 4000), meta }).eq("id", ev.id);
+    if (s.next_text) {
+      const d = new Date(); d.setDate(d.getDate() + Math.max(0, Math.min(60, Math.round(+s.next_days || 0))));
+      const hh = Math.max(8, Math.min(20, Math.round(+s.next_hour || 10)));
+      const due = sofiaAt(new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(d), hh);
+      await db.from("client_tasks").insert({ client_id: c.id, owner_id: c.owner_id, text: String(s.next_text).slice(0, 300), kind: s.next_kind ?? "other", due_at: (due < new Date() ? new Date(Date.now() + 36e5) : due).toISOString(), auto: true });
+    }
+  } catch (e) { console.error("tel ai", call.id, e); }
+}
+// Текст на разговора: първо разпознаването на Zadarma (ако е включено), иначе Gemini слуша записа.
+async function telTranscript(acc: any, call: any, buf: Uint8Array) {
+  try {
+    const r: any = await zd(acc, "GET", "/v1/speech_recognition/", { call_id: call.rec_id, return: "phrases" });
+    if (r.recognitionStatus === "recognized" && Array.isArray(r.phrases) && r.phrases.length) return r.phrases.map((p: any) => `${p.channel === 1 ? "A" : "B"}: ${p.result}`).join("\n").slice(0, 12000);
+  } catch (_) { /* not enabled in Zadarma */ }
+  if (!IMG_KEY || buf.length > 15e6 || (call.duration ?? 0) > 1800) return "";
+  let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${STT_MODEL}:generateContent`, {
+    method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": IMG_KEY },
+    body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: "audio/mpeg", data: btoa(bin) } }, { text: "Transcribe this phone call between a real estate broker and a client, in the original language. Mark speakers as A and B. Text only." }] }], generationConfig: { temperature: 0 } }),
+  });
+  const j: any = await r.json().catch(() => ({}));
+  const u = j.usageMetadata ?? {};
+  await db.from("ai_usage").insert({ owner_id: call.user_id, kind: "call_stt", model: STT_MODEL, in_tokens: u.promptTokenCount ?? 0, out_tokens: u.candidatesTokenCount ?? 0, cost_usd: ((u.promptTokenCount ?? 0) * 1 + (u.candidatesTokenCount ?? 0) * 2.5) / 1e6 }).then(() => null, () => null);
+  return String(j.candidates?.[0]?.content?.parts?.map((p: any) => p.text ?? "").join("") ?? "").trim().slice(0, 12000);
+}
+async function telPurge() {
+  const accs = ((await db.from("tel_accounts").select("id,settings")).data ?? []) as any[];
+  let n = 0;
+  for (const a of accs) {
+    const keep = [3, 6, 12, 24].includes(+a.settings?.keep) ? +a.settings.keep : 12;
+    const before = new Date(); before.setMonth(before.getMonth() - keep);
+    const old = ((await db.from("tel_calls").select("id,rec_path,event_id").eq("acc_id", a.id).eq("rec_state", "saved").lt("ended_at", before.toISOString()).limit(100)).data ?? []) as any[];
+    if (!old.length) continue;
+    await db.storage.from("call-rec").remove(old.map((x) => x.rec_path).filter(Boolean));
+    await db.from("tel_calls").update({ rec_state: "gone", rec_path: null }).in("id", old.map((x) => x.id));
+    for (const x of old) if (x.event_id) { const e: any = (await db.from("client_events").select("meta").eq("id", x.event_id).maybeSingle()).data; if (e) await db.from("client_events").update({ meta: { ...e.meta, rec: null, rec_gone: true } }).eq("id", x.event_id); }
+    n += old.length;
+  }
+  return n;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const url = new URL(req.url);
@@ -4314,6 +4596,7 @@ Deno.serve(async (req) => {
   if (req.method === "GET" && url.searchParams.has("p")) { try { return await pubGet(url.searchParams.get("p") ?? ""); } catch (e) { console.error("pub", e); return json({ error: "server" }, 500); } }
   if (req.method === "POST" && url.searchParams.has("pub")) { try { return await pubPost(req); } catch (e) { if (e instanceof AiCapError) return json({ error: "busy" }, 429); console.error("pub", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("ical")) { try { return await stayIcal(url.searchParams.get("ical") ?? ""); } catch (e) { console.error("ical", e); return new Response("error", { status: 500, headers: CORS }); } }
+  if (url.searchParams.has("tel")) { try { return await telHook(req, url.searchParams.get("tel") ?? ""); } catch (e) { console.error("tel", e); return json({ ok: true }); } }
   if (req.method === "GET" && url.searchParams.get("feed") === "alo") return await aloFeed(url.searchParams.get("k") ?? "");
   if (url.searchParams.has("remind")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
@@ -4333,7 +4616,7 @@ Deno.serve(async (req) => {
   if (url.searchParams.has("leads")) { // 094/095: every minute — leads nobody took move on, held clients expire
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
     if (!ok) return json({ error: "forbidden" }, 403);
-    return json({ moved: await leadTick().catch((e) => { console.error("leads", e); return -1; }) });
+    return json({ moved: await leadTick().catch((e) => { console.error("leads", e); return -1; }), tel: await telTick().catch((e) => { console.error("tel tick", e); return -1; }) });
   }
   if (url.searchParams.has("mail")) { // 101: Brevo inbound parsing posts the letters for *@leads.ogledko.app
     if (req.method !== "POST" || url.searchParams.get("mail") !== await mailKey()) return json({ error: "forbidden" }, 403);
