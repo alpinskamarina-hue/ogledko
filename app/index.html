@@ -13,10 +13,10 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pro">
-<script src="/assets/demo.js?v=23"></script>
+<script src="/assets/demo.js?v=24"></script>
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=3" defer></script>
-<script src="/assets/i18n.js?v=95"></script>
+<script src="/assets/i18n.js?v=96"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/price-est.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
@@ -196,6 +196,7 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 .fgl{margin:0;padding-left:18px;line-height:1.5;font-size:14px}.fgl li{margin:3px 0}.fgl li.warn{color:var(--danger);font-weight:600}
 .dfup{min-height:30px;padding:4px 10px;font-size:12px;border-radius:8px;cursor:pointer;white-space:nowrap;flex:none;display:inline-flex;align-items:center}
 .dfin{display:none!important}.dfup{margin:0!important;width:auto!important}
+.zmip .zside{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.zopt{display:inline-flex;flex-wrap:wrap;gap:4px;margin:4px 0 0 0}.zopt button{min-height:28px;padding:2px 10px;font-size:12px;border-radius:999px;border:1px solid var(--line);background:none;color:inherit;cursor:pointer;width:auto}.zopt button.on{background:var(--ink,#111);color:var(--bg,#fff);border-color:transparent}.zopt .zr-high.on{background:var(--danger);color:#fff}.zopt .zr-mid.on{background:var(--warn);color:#fff}.zopt .zr-low.on{background:var(--ok);color:#fff}.zopt a{font-size:12px}.dtask .tx .zopt{display:flex}.zname{max-width:220px;min-height:32px!important;padding:4px 10px!important;margin:0!important}.zcash{max-width:120px;min-height:32px!important;padding:4px 10px!important;margin:0!important}.zmip .cwc{margin:0}
 .dtask.done .tx{text-decoration:none;color:var(--ink);opacity:1}
 .rentf [data-sale],.salef [data-rent]{display:none!important}
 [hidden].stages,h3[hidden]{display:none!important}.scope{display:flex;align-items:center;gap:8px;margin:0 0 12px}.scope select{width:auto;flex:0 1 auto;min-width:150px;margin:0;padding:6px 10px}.chip.agt{margin:6px 6px 0 0;font-size:11px}
@@ -1309,10 +1310,11 @@ function dTotals(){const L=DL.list||[],mk=ymd(new Date()).slice(0,7);
   exp:L.filter(dOpen).reduce((a,d)=>a+dCom(d).mine,0),open:L.filter(dOpen).length}}
 const monthName=()=>new Date().toLocaleDateString(OG_LOC,{month:'long'});
 function dRow(d){const {title}=dName(d),k=dCom(d);
- return `<div class="card lead" data-deal="${d.id}" style="cursor:pointer;margin-top:8px"><div style="flex:1;min-width:0"><div class="t ell">${esc(title)}</div>${whoTag(d)}<div class="s">${d.price!=null?eur(d.price):'без цена'}${k.mine?' · комисиона '+eur(k.mine):''}${d.notary_at&&dOpen(d)?' · нотариус '+fd(d.notary_at):''}</div></div><span class="chip ${DSC[d.stage]}" style="margin:0">${esc(d.stage)}</span></div>`}
+ return `<div class="card lead" data-deal="${d.id}" style="cursor:pointer;margin-top:8px"><div style="flex:1;min-width:0"><div class="t ell">${esc(title)}</div>${whoTag(d)}<div class="s">${d.price!=null?eur(d.price):'без цена'}${k.mine?' · комисиона '+eur(k.mine):''}${d.notary_at&&dOpen(d)?' · нотариус '+fd(d.notary_at):''}</div></div>${zChip(d)}<span class="chip ${DSC[d.stage]}" style="margin:0">${esc(d.stage)}</span></div>`}
 function dealList(){const L=DL.list||[],t=dTotals();const open=L.filter(dOpen).sort((a,b)=>(a.notary_at||'9')<(b.notary_at||'9')?-1:1),paid=L.filter(d=>d.stage==='Комисиона получена'),lost=L.filter(d=>d.stage==='Провалена');
  return `<button class="back" data-t="cli">${IC('back')}Клиенти</button><div class="bar"><h1 style="margin:6px 0 0">Сделки</h1><div style="display:flex;gap:8px"><button class="sec" data-t="stat">Анализ</button><button class="pri" data-dnew>+ Нова сделка</button></div></div>${agWide()?scopeBar():''}${DL.err?`<div class="msg err">Грешка: ${esc(DL.err)}</div>`:''}
  <div class="dsum"><div class="card"><div class="s">Получено през ${esc(monthName())}</div><b>${eur(t.paid)}</b></div><div class="card"><div class="s">Очаква се</div><b>${eur(t.exp)}</b><div class="s">${t.open} в процес</div></div></div>
+ ${(()=>{const n=open.filter(d=>zNeed(d)&&!d.kyc_at&&(DS.indexOf(d.stage)>=1||d.stage==='Договор за наем')).length;return n?`<div class="msg err" style="margin-top:10px">${n===1?'1 сделка след капаро е без пълно досие по ЗМИП':n+' сделки след капаро са без пълно досие по ЗМИП'}</div>`:''})()}
  <h3>В процес · ${open.length}</h3>${open.map(dRow).join('')||'<div class="card s">Няма сделки в процес. Започнете сделка от картата на клиента.</div>'}
  ${paid.length?`<h3>Комисиона получена · ${paid.length}</h3>${paid.slice(0,20).map(dRow).join('')}`:''}
  ${lost.length?`<h3>Провалени · ${lost.length}</h3>${lost.slice(0,10).map(dRow).join('')}`:''}`}
@@ -1329,6 +1331,7 @@ function dealCard(d){const {c,p,title}=dName(d),k=dCom(d),rent=p&&p.deal==='На
  <span>За вас</span><b style="font-size:17px">${eur(k.mine)}</b>
  ${kv('Получена',d.paid_at?fd(d.paid_at):'')}</div>
  ${d.stage!=='Комисиона получена'&&d.stage!=='Провалена'?`<div class="acts" style="margin:10px 0 0"><button class="pri" data-dpaid>Комисионата е получена ${ICM('check')}</button></div>`:''}</div>
+ ${zmipBox(d)}
  ${docsBox(d)}
  ${reviewBox(d)}
  ${rent?`<h3>Наем</h3><div class="card"><div class="kv">${kv('Депозит',d.deposit!=null?eur(d.deposit):'')}${kv('Договор',d.lease_from||d.lease_to?`${fd(d.lease_from)}–${fd(d.lease_to)}`:'')}${d.lease_to&&!d.lease_done?`<span>Остават</span><b>${dLeft(d.lease_to)<0?'изтекъл':dLeft(d.lease_to)+' дни'}</b>`:''}${kv('Решение',d.lease_done==='renewed'?'Продължен':d.lease_done==='relisted'?'Отдава се отново':'')}${!d.deposit&&!d.lease_to?'<span>Дати</span><b class="s">още няма</b>':''}</div>${leaseActs(d)}</div>`
@@ -1395,10 +1398,10 @@ document.addEventListener('click',async e=>{const t=e.target;let b;
  if(b=t.closest('[data-dnew]')){DL.edit='new';DL.from={c:b.dataset.dc||null,p:b.dataset.dp||null};DL.open=null;tab='deal';render();scrollTo(0,0);return}
  if(t.closest('[data-dback]')){if(DL.edit&&DL.edit!=='new'){DL.edit=null}else{DL.edit=null;DL.open=null}dealRender();scrollTo(0,0);return}
  if(t.closest('[data-dedit]')){DL.edit=DL.open;dealRender();scrollTo(0,0);return}
- if(b=t.closest('[data-dst]')){const d=dealOf(DL.open);if(!d||d.stage===b.dataset.dst)return;const old=d.stage,st=b.dataset.dst;const patch={stage:st};if(st==='Комисиона получена'&&!d.paid_at)patch.paid_at=ymd(new Date());if(await dPatch(d,patch)){const m=await dSide(d,old);if(m.length)toast(cap(m.join(', ')))}return}
+ if(b=t.closest('[data-dst]')){const d=dealOf(DL.open);if(!d||d.stage===b.dataset.dst)return;const old=d.stage,st=b.dataset.dst;const patch={stage:st};if(st==='Комисиона получена'&&!d.paid_at)patch.paid_at=ymd(new Date());if(await dPatch(d,patch)){const m=await dSide(d,old);if(zNeed(d)&&!d.kyc_at&&st!=='Провалена'&&DS.indexOf(old)<1&&(DS.indexOf(st)>=1||st==='Договор за наем'))m.push('досието по ЗМИП още не е пълно');if(m.length)toast(cap(m.join(', ')))}return}
  if(b=t.closest('[data-dlr]')){const d=dealOf(DL.open);if(d)dPatch(d,{lost_reason:b.dataset.dlr});return}
  if(t.closest('[data-dpaid]')){const d=dealOf(DL.open);if(!d)return;const old=d.stage;if(await dPatch(d,{stage:'Комисиона получена',paid_at:ymd(new Date())})){await dSide(d,old);toast('Комисионата е отбелязана като получена')}return}
- if(b=t.closest('[data-ddel]')){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Сигурни ли сте? Натиснете пак';return}const d=dealOf(DL.open);const fl=Object.values(d.docs||{}).flatMap(x=>x.files||[]);const {error}=await sb.from('deals').delete().eq('id',d.id);if(!error&&fl.length)sb.storage.from('deal-docs').remove(fl);if(error){toast('Грешка: '+error.message);return}DL.list=DL.list.filter(x=>x.id!==d.id);DL.open=null;dealRender();toast('Сделката е изтрита');return}});
+ if(b=t.closest('[data-ddel]')){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Сигурни ли сте? Натиснете пак';return}const d=dealOf(DL.open);const fl=[...Object.values(d.docs||{}),...['c','s'].flatMap(s=>Object.values(((d.kyc||{})[s]||{}).chk||{}))].flatMap(x=>x.files||[]);const {error}=await sb.from('deals').delete().eq('id',d.id);if(!error&&fl.length)sb.storage.from('deal-docs').remove(fl);if(error){toast(/zmip_keep/.test(error.message)?'Досието по ЗМИП се пази 5 години, затова сделката не може да се изтрие. Маркирайте я „Провалена“.':'Грешка: '+error.message);return}DL.list=DL.list.filter(x=>x.id!==d.id);DL.open=null;dealRender();toast('Сделката е изтрита');return}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='dfm')return;e.preventDefault();const btn=$('d_save'),msg=$('d_msg');btn.disabled=true;msg.className='msg';
  const row=dVals();if(!row.client_id&&!row.property_id){btn.disabled=false;msg.className='msg err';msg.textContent='Изберете клиент или имот';return}
  const isNew=DL.edit==='new';let d,old=null;
@@ -1450,6 +1453,105 @@ document.addEventListener('change',async e=>{const k=e.target.dataset&&e.target.
  const ext=(f.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'bin';const pth=`${user.id}/${d.id}/${k}-${Date.now()}.${ext}`;
  const {error}=await sb.storage.from('deal-docs').upload(pth,f,{contentType:f.type||'application/octet-stream'});if(error){toast('Грешка: '+error.message);return}
  await dDocsPatch(d,k,x=>({ok:true,files:[...(x.files||[]),pth]}));toast('Файлът е качен')});
+
+// ---------- AML dossier on a deal (ЗМИП, CRM stage 5) ----------
+// Brokers are obliged entities (ЗМИП чл. 4). Rent only from €10 000 a month. Cash: ЗОПБ limit 10 000 лв = €5 112,92.
+const ZCASH=5112.92;
+const zNeed=d=>{const p=d.property_id&&prop(d.property_id);return !(p&&p.deal==='Наем')||(+d.price||0)>=10000};
+const ZKIND={bg:'Българин',eu:'От ЕС',tc:'Извън ЕС',co:'Фирма'};
+function zKindOf(c){if(!c||!c.citizenship)return 'bg';if(!isForeign(c))return 'bg';const eu=c.is_eu!=null?c.is_eu:euOf(c.citizenship);return eu===false?'tc':'eu'}
+function zParty(d,s){const k=d.kyc||{},x=k[s]||{};const {c,p}=dName(d);
+ const kind=x.kind||(s==='c'?zKindOf(c):'bg');const name=x.name||(s==='c'?(c&&c.name)||'':(p&&p.own_name)||'');return{...x,kind,name,chk:x.chk||{}}}
+// Checks for one side. [key, label, required, hint]
+function zChecks(d,s,pt,risk){const co=pt.kind==='co',buy=s==='c',hi=risk==='high';const L=[];
+ L.push(['id',co?'Документ на представителя (копие)':'Копие на документа за самоличност',1]);
+ if(co){L.push(['reg','Актуално състояние от Търговския регистър',1]);L.push(['ubo','Действителен собственик · декларация по чл. 59 ЗМИП',1])}
+ L.push(['rep','Действа от свое име или с пълномощно',1]);
+ L.push(['pep','Декларация за видна политическа личност · чл. 42, ал. 2, т. 2',1]);
+ L.push(['sanc','Проверка в санкционните списъци на ЕС и ООН',1]);
+ L.push(['funds','Декларация за произхода на средствата · чл. 66, ал. 2',buy||hi?1:0]);
+ if(buy)L.push(['purp','Цел и характер на сделката',1]);
+ if(hi&&agWide())L.push(['appr','Одобрено от ръководителя (висок риск)',1]);
+ return L}
+function zRiskAuto(d){const k=d.kyc||{},P=['c','s'].filter(s=>s==='c'||!k.s_off).map(s=>zParty(d,s));
+ if(P.some(p=>p.chk.pep&&p.chk.pep.v==='yes')||(+k.cash||0)>=ZCASH||P.some(p=>p.kind==='co'&&!(p.chk.ubo&&p.chk.ubo.ok)))return 'high';
+ if(P.some(p=>p.kind==='tc'||p.kind==='co'||(p.chk.rep&&p.chk.rep.v==='poa')))return 'mid';return 'low'}
+const zRisk=d=>{const k=d.kyc||{};return k.risk_set&&k.risk?k.risk:zRiskAuto(d)};
+function zState(d){const k=d.kyc||{},r=zRisk(d);let n=0,ok=0;
+ ['c','s'].forEach(s=>{if(s==='s'&&k.s_off)return;const pt=zParty(d,s);zChecks(d,s,pt,r).forEach(([key,,req])=>{if(!req)return;n++;if(pt.chk[key]&&pt.chk[key].ok)ok++})});
+ return{n,ok,full:n>0&&ok===n,risk:r}}
+const zKeep=d=>{if(!d.kyc_at)return null;const x=new Date(d.kyc_at);x.setFullYear(x.getFullYear()+5);return x};
+// Chip for the deal list: done, missing or not needed.
+function zChip(d){if(!zNeed(d)||d.stage==='Провалена')return '';if(d.kyc_at)return `<span class="chip ok" style="margin:0 6px 0 0">ЗМИП ${ICM('check')}</span>`;
+ const z=zState(d),late=DS.indexOf(d.stage)>=1||d.stage==='Договор за наем';return `<span class="chip ${late?'w':'n'}" style="margin:0 6px 0 0">ЗМИП ${z.ok}/${z.n}</span>`}
+const ZRL={low:'Нисък',mid:'Среден',high:'Висок'};
+function zmipBox(d){const p=d.property_id&&prop(d.property_id);
+ if(!zNeed(d))return `<h3>ЗМИП</h3><div class="card s">Наем под €10 000 на месец: проверка по ЗМИП не е задължителна.</div>`;
+ const k=d.kyc||{},z=zState(d),late=(DS.indexOf(d.stage)>=1||d.stage==='Договор за наем')&&d.stage!=='Провалена',cash=+k.cash||0,keep=zKeep(d);
+ const side=s=>{const pt=zParty(d,s),off=s==='s'&&k.s_off;const L=zChecks(d,s,pt,z.risk);
+  const row=([key,l,req])=>{const x=pt.chk[key]||{},fs=x.files||[];
+   const opt=key==='rep'?[['self','От свое име'],['poa','С пълномощно']]:key==='pep'?[['no','Не е ПЕП'],['yes','ПЕП или свързано лице']]:key==='purp'?[['home','Жилище'],['inv','Инвестиция'],['rent','За отдаване'],['biz','За бизнес']]:null;
+   const lock=key==='appr'&&!isLead();
+   return `<div class="task dtask ${x.ok?'done':''}"><button class="box" data-zchk="${s}:${key}" ${lock?'disabled title="Само ръководителят"':''} aria-label="Готово">${x.ok?ICM('check'):''}</button><span class="tx">${esc(l)}${req?'':' <small class="s">· по желание</small>'}${x.at?` <small class="s">· ${fd(x.at)}</small>`:''}
+   ${opt?`<span class="zopt">${opt.map(([v,t])=>`<button type="button" class="${x.v===v?'on':''}" data-zv="${s}:${key}:${v}">${t}</button>`).join('')}</span>`:''}
+   ${key==='sanc'?`<span class="zopt"><a href="https://www.sanctionsmap.eu/" target="_blank" rel="noopener">Карта на санкциите на ЕС</a> · <a href="https://main.un.org/securitycouncil/en/content/un-sc-consolidated-list" target="_blank" rel="noopener">Списък на ООН</a></span>`:''}
+   ${fs.length?`<br>${fs.map((pth,i)=>`<button type="button" class="link" data-dfopen="${esc(pth)}">${IC('attach',16)}${i+1}</button> <button type="button" class="x" data-zfdel="${esc(pth)}" data-k="${s}:${key}" aria-label="Махни файла" style="width:auto;padding:0 4px">×</button>`).join(' ')}`:''}</span>
+   ${['rep','purp','sanc','appr'].includes(key)?'':`<label class="sec dfup" title="Прикачи файл">+ файл<input type="file" data-zfile="${s}:${key}" accept="image/*,application/pdf" class="dfin"></label>`}</div>`};
+  return `<div class="zside"><div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><b>${s==='c'?(p&&p.deal==='Наем'?'Наемател':'Купувач'):(p&&p.deal==='Наем'?'Наемодател':'Продавач')}</b>
+   ${off?'':`<input class="zname" data-zname="${s}" value="${esc(pt.name)}" placeholder="Име или фирма" maxlength="120"><span class="zopt">${Object.entries(ZKIND).map(([v,t])=>`<button type="button" class="${pt.kind===v?'on':''}" data-zkind="${s}:${v}">${t}</button>`).join('')}</span>`}
+   ${s==='s'?`<label class="cwc" style="margin-left:auto"><input type="checkbox" data-zsoff ${off?'checked':''}><span>Не представляваме ${p&&p.deal==='Наем'?'наемодателя':'продавача'}</span></label>`:''}</div>
+   ${off?'':L.map(row).join('')}</div>`};
+ return `<h3>ЗМИП · комплексна проверка${d.kyc_at?'':` · ${z.ok} от ${z.n}`}</h3>
+ ${late&&!d.kyc_at?`<div class="msg err" style="margin-bottom:8px">Сделката е на етап „${esc(d.stage)}“, а досието по ЗМИП не е пълно. Проверката се прави преди капарото.</div>`:''}
+ <div class="card zmip">
+ <div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><span>Риск</span><span class="zopt">${['low','mid','high'].map(r=>`<button type="button" class="${z.risk===r?'on':''} zr-${r}" data-zrisk="${r}">${ZRL[r]}</button>`).join('')}</span><small class="s">${k.risk_set?`ръчно · <button type="button" class="link" data-zrisk="auto">автоматично: ${ZRL[zRiskAuto(d)]}</button>`:'изчислен автоматично'}</small></div>
+ ${z.risk==='high'?`<div class="s" style="margin-top:6px">Висок риск: разширена проверка. Произход на средствата от двете страни${agWide()?' и одобрение от ръководителя':''}.</div>`:''}
+ <div class="row" style="justify-content:flex-start;gap:8px;margin-top:10px;flex-wrap:wrap"><span>Плащане в брой, €</span><input class="zcash" data-zcash inputmode="numeric" value="${cash||''}" placeholder="0">${cash>=ZCASH?`<small class="warnt">Над лимита €5 112,92 (10 000 лв.): в брой не може, само по банков път.</small>`:cash>=5000?`<small class="warnt">Над €5 000 в брой: задължителна проверка.</small>`:''}</div>
+ ${side('c')}${side('s')}
+ <div class="acts" style="margin:12px 0 0;flex-wrap:wrap"><button class="sec" data-zprint>${IC('doc',16)}Декларации за подпис</button>
+ ${d.kyc_at?`<span class="chip ok" style="margin:0">Досието е пълно · ${fd(d.kyc_at)}</span><span class="s">Пази се до ${fd(keep)}</span>`:`<button class="pri" data-zdone ${z.full?'':'disabled'}>Досието е пълно ${ICM('check')}</button>${z.full?'':`<span class="s">Остават ${z.n-z.ok}</span>`}`}</div>
+ <div class="s" style="margin-top:10px">Нещо подозрително? Съобщете на ДАНС, дирекция „Финансово разузнаване“, преди сделката и без да казвате на клиента. <a href="https://www.dans.bg/bg/" target="_blank" rel="noopener">dans.bg</a></div>
+ </div>`}
+async function zPatch(d,fn){const kyc=JSON.parse(JSON.stringify(d.kyc||{}));fn(kyc);return dPatch(d,{kyc})}
+function zSet(kyc,d,s,key,fn){const pt=zParty(d,s);kyc[s]=kyc[s]||{};kyc[s].kind=kyc[s].kind||pt.kind;kyc[s].name=kyc[s].name||pt.name;kyc[s].chk=kyc[s].chk||{};kyc[s].chk[key]=fn(kyc[s].chk[key]||{ok:false,files:[]})}
+// Printable declarations, filled with the names we know. The client signs on paper or on the phone, the broker attaches the signed copy.
+function zPrint(d){const {p}=dName(d),k=d.kyc||{};const who=prof.full_name||'',ag=AG.st&&AG.st.name;const obj=p?`${ptitle(p)}${p.address?', '+p.address:''}`:'';
+ const line=t=>`<div class="ln">${t?esc(t):'&nbsp;'}</div>`;
+ const decl=(pt,role)=>{const co=pt.kind==='co';return `
+ <section><h2>ДЕКЛАРАЦИЯ</h2><h3>по чл. 42, ал. 2, т. 2 от Закона за мерките срещу изпирането на пари</h3>
+ <p>Долуподписаният/ата:</p>${line(co?'':pt.name)}<p class="sm">(име, презиме, фамилия)</p>${line('')}<p class="sm">ЕГН / ЛНЧ / дата на раждане, документ за самоличност №, издаден на, от</p>${co?`${line('')}<p class="sm">в качеството си на представител на</p>${line(pt.name)}<p class="sm">(фирма, ЕИК)</p>`:''}
+ <p>ДЕКЛАРИРАМ, че:</p><p>□ НЕ попадам в категориите по чл. 36, ал. 2 от ЗМИП (видни политически личности) и не съм свързано лице по чл. 36, ал. 5 от ЗМИП.</p><p>□ Попадам в следната категория по чл. 36 от ЗМИП:</p>${line('')}
+ <p>Известна ми е наказателната отговорност по чл. 313 от Наказателния кодекс за деклариране на неверни данни.</p>
+ <div class="sg"><span>Дата: ____________</span><span>Подпис: ____________________</span></div></section>
+ <section><h2>ДЕКЛАРАЦИЯ</h2><h3>за произхода на средствата по чл. 66, ал. 2 от ЗМИП</h3>
+ <p>Долуподписаният/ата:</p>${line(co?'':pt.name)}<p class="sm">(име, презиме, фамилия)</p>${co?`${line(pt.name)}<p class="sm">представител на (фирма, ЕИК)</p>`:''}
+ <p>ДЕКЛАРИРАМ, че средствата, които ще бъдат използвани по сделката с недвижим имот${obj?`: <b>${esc(obj)}</b>`:''}${d.price?`, на стойност <b>${esc(eur(d.price))}</b>`:''}, имат следния произход:</p>
+ <p>□ трудови доходи □ продажба на имущество □ спестявания □ наследство или дарение □ банков кредит □ доходи от дейност на фирма □ друго:</p>${line('')}${line('')}
+ <p>Известна ми е наказателната отговорност по чл. 313 от Наказателния кодекс за деклариране на неверни данни.</p>
+ <div class="sg"><span>Дата: ____________</span><span>Подпис: ____________________</span></div></section>
+ ${co?`<section><h2>ДЕКЛАРАЦИЯ</h2><h3>за действителния собственик по чл. 59, ал. 1, т. 3 от ЗМИП</h3>
+ <p>Долуподписаният/ата, представител на</p>${line(pt.name)}<p class="sm">(фирма, ЕИК)</p><p>ДЕКЛАРИРАМ, че действителен собственик на юридическото лице е:</p>${line('')}<p class="sm">(име, дата на раждане, гражданство, начин на притежаване или контрол, % участие)</p>${line('')}${line('')}
+ <p>Известна ми е наказателната отговорност по чл. 313 от Наказателния кодекс за деклариране на неверни данни.</p>
+ <div class="sg"><span>Дата: ____________</span><span>Подпис: ____________________</span></div></section>`:''}`};
+ const P=[['c','Купувач'],['s','Продавач']].filter(([s])=>s==='c'||!k.s_off).map(([s,r])=>decl(zParty(d,s),r)).join('');
+ const html=`<!doctype html><html lang="bg"><head><meta charset="utf-8"><title>Декларации по ЗМИП</title><style>body{font:14px/1.5 Georgia,serif;color:#111;max-width:720px;margin:24px auto;padding:0 20px}section{page-break-after:always;padding-bottom:30px}h2{text-align:center;margin:0;font-size:20px;letter-spacing:.1em}h3{text-align:center;font-weight:normal;margin:4px 0 20px;font-size:14px}.ln{border-bottom:1px solid #444;min-height:22px;margin-top:8px}.sm{font-size:11px;color:#555;margin:2px 0 8px;text-align:center}.sg{display:flex;justify-content:space-between;margin-top:36px}.top{font-size:11px;color:#555;text-align:right}@media print{.np{display:none}}</style></head><body><p class="np"><button onclick="print()">Печат / PDF</button></p><p class="top">${esc([ag,who].filter(Boolean).join(' · '))}</p>${P}</body></html>`;
+ const w=window.open('','_blank');if(!w){toast('Разрешете изскачащите прозорци');return}w.document.write(html);w.document.close()}
+document.addEventListener('click',async e=>{const t=e.target;let b;if(tab!=='deal')return;const d=dealOf(DL.open);if(!d)return;
+ if(b=t.closest('[data-zchk]')){const [s,key]=b.dataset.zchk.split(':');zPatch(d,k=>zSet(k,d,s,key,x=>({...x,ok:!x.ok,at:!x.ok?ymd(new Date()):x.at})));return}
+ if(b=t.closest('[data-zv]')){const [s,key,v]=b.dataset.zv.split(':');zPatch(d,k=>zSet(k,d,s,key,x=>({...x,v,ok:true,at:x.at||ymd(new Date())})));return}
+ if(b=t.closest('[data-zkind]')){const [s,v]=b.dataset.zkind.split(':');zPatch(d,k=>{const pt=zParty(d,s);k[s]={...(k[s]||{}),kind:v,name:(k[s]&&k[s].name)||pt.name}});return}
+ if(b=t.closest('[data-zrisk]')){const r=b.dataset.zrisk;zPatch(d,k=>{if(r==='auto'){k.risk_set=false;delete k.risk}else{k.risk=r;k.risk_set=true}});return}
+ if(t.closest('[data-zprint]')){zPrint(d);return}
+ if(t.closest('[data-zdone]')){if(!zState(d).full)return;if(await dPatch(d,{kyc_at:new Date().toISOString(),kyc_by:user.id}))toast('Досието е пълно. Пази се 5 години.');return}
+ if(b=t.closest('[data-zfdel]')){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='изтрий?';return}const pth=b.dataset.zfdel,[s,key]=b.dataset.k.split(':');await sb.storage.from('deal-docs').remove([pth]);zPatch(d,k=>zSet(k,d,s,key,x=>({...x,files:(x.files||[]).filter(f=>f!==pth)})));return}});
+document.addEventListener('change',async e=>{if(tab!=='deal')return;const el=e.target,d=dealOf(DL.open);if(!d||!el.dataset)return;
+ if('zsoff' in el.dataset){zPatch(d,k=>{k.s_off=el.checked});return}
+ if(el.dataset.zname){const s=el.dataset.zname,v=el.value.trim().slice(0,120);zPatch(d,k=>{const pt=zParty(d,s);k[s]={...(k[s]||{}),kind:(k[s]&&k[s].kind)||pt.kind,name:v}});return}
+ if('zcash' in el.dataset){const v=Math.max(0,Math.round(+String(el.value).replace(/[^\d]/g,'')||0));zPatch(d,k=>{k.cash=v});return}
+ const zk=el.dataset.zfile;if(!zk)return;const f=el.files&&el.files[0];if(!f)return;if(f.size>10*1024*1024){toast('Файлът е над 10 MB');return}toast('Качване…');
+ const [s,key]=zk.split(':');const ext=(f.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'bin';const pth=`${user.id}/${d.id}/zmip-${s}-${key}-${Date.now()}.${ext}`;
+ const {error}=await sb.storage.from('deal-docs').upload(pth,f,{contentType:f.type||'application/octet-stream'});if(error){toast('Грешка: '+error.message);return}
+ await zPatch(d,k=>zSet(k,d,s,key,x=>({...x,ok:true,at:x.at||ymd(new Date()),files:[...(x.files||[]),pth]})));toast('Файлът е качен')});
 
 // ---------- Account ----------
 const PLANS=[
