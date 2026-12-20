@@ -13,10 +13,10 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pro">
-<script src="/assets/demo.js?v=24"></script>
+<script src="/assets/demo.js?v=25"></script>
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=3" defer></script>
-<script src="/assets/i18n.js?v=96"></script>
+<script src="/assets/i18n.js?v=97"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/price-est.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
@@ -196,6 +196,7 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 .fgl{margin:0;padding-left:18px;line-height:1.5;font-size:14px}.fgl li{margin:3px 0}.fgl li.warn{color:var(--danger);font-weight:600}
 .dfup{min-height:30px;padding:4px 10px;font-size:12px;border-radius:8px;cursor:pointer;white-space:nowrap;flex:none;display:inline-flex;align-items:center}
 .dfin{display:none!important}.dfup{margin:0!important;width:auto!important}
+.plk{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.plk .card{margin:0}.plk b{font-size:20px;display:block;margin:2px 0 6px}.plb{position:relative;height:6px;border-radius:4px;background:var(--line);margin:4px 0}.plb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--brand)}.plb i.ok{background:var(--ok)}.plb i.w{background:var(--warn)}.plb u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.5}.plt td{vertical-align:top}.plt td small{white-space:nowrap}.pli{width:84px!important;min-height:32px!important;padding:4px 8px!important;margin:0!important}.plt{overflow-x:auto;display:block}.pltip{margin-top:10px;background:var(--surface-2,var(--bg));border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;line-height:1.45}
 .zmip .zside{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.zopt{display:inline-flex;flex-wrap:wrap;gap:4px;margin:4px 0 0 0}.zopt button{min-height:28px;padding:2px 10px;font-size:12px;border-radius:999px;border:1px solid var(--line);background:none;color:inherit;cursor:pointer;width:auto}.zopt button.on{background:var(--ink,#111);color:var(--bg,#fff);border-color:transparent}.zopt .zr-high.on{background:var(--danger);color:#fff}.zopt .zr-mid.on{background:var(--warn);color:#fff}.zopt .zr-low.on{background:var(--ok);color:#fff}.zopt a{font-size:12px}.dtask .tx .zopt{display:flex}.zname{max-width:220px;min-height:32px!important;padding:4px 10px!important;margin:0!important}.zcash{max-width:120px;min-height:32px!important;padding:4px 10px!important;margin:0!important}.zmip .cwc{margin:0}
 .dtask.done .tx{text-decoration:none;color:var(--ink);opacity:1}
 .rentf [data-sale],.salef [data-rent]{display:none!important}
@@ -1553,6 +1554,76 @@ document.addEventListener('change',async e=>{if(tab!=='deal')return;const el=e.t
  const {error}=await sb.storage.from('deal-docs').upload(pth,f,{contentType:f.type||'application/octet-stream'});if(error){toast('Грешка: '+error.message);return}
  await zPatch(d,k=>zSet(k,d,s,key,x=>({...x,ok:true,at:x.at||ymd(new Date()),files:[...(x.files||[]),pth]})));toast('Файлът е качен')});
 
+// ---------- Monthly plans and KPI (CRM stage 6) ----------
+const KPL={list:null,calls:null,edit:false,m:0};
+const mStart=(o=0)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(1);d.setMonth(d.getMonth()+o);return d};
+const PK=[['calls','Разговори'],['shows','Огледи'],['excl','Нови договори'],['deals','Капара'],['com_eur','Комисиона']];
+async function plLoad(){if(!AG.st){KPL.list=[];KPL.calls={};return}const ms=mStart(),m=ymd(ms);
+ const [a,b]=await Promise.all([sb.from('agency_plans').select('*').in('month',[m,ymd(mStart(-1))]),sb.from('client_events').select('owner_id,created_at').eq('kind','call').gte('created_at',ms.toISOString())]);
+ KPL.list=a.data||[];KPL.calls={};(b.data||[]).forEach(e=>{KPL.calls[e.owner_id]=(KPL.calls[e.owner_id]||0)+1})}
+const plMembers=()=>AG.st?AG.st.members:[];
+// Plan row of a member (uid) or of the agency (null); the agency total falls back to the sum of the agents.
+function plOf(uid,o=0){const m=ymd(mStart(o)),L=(KPL.list||[]).filter(x=>x.month===m);if(uid)return L.find(x=>x.user_id===uid)||null;
+ const t=L.find(x=>!x.user_id);if(t)return t;const A=L.filter(x=>x.user_id);if(!A.length)return null;const s={};PK.forEach(([k])=>{const v=A.reduce((a,x)=>a+(+x[k]||0),0);s[k]=v||null});s.sum=1;return s}
+// Facts for the current month, for one member or for everyone visible.
+function plFact(uid){const ms=mStart().getTime(),now=Date.now(),inM=d=>!!d&&new Date(d).getTime()>=ms;const mine=x=>!uid||x.owner_id===uid;
+ const D=(DL.list||[]).filter(mine);
+ const com=D.filter(d=>d.stage==='Комисиона получена'&&inM(d.paid_at||d.updated_at)).reduce((a,d)=>a+dCom(d).mine,0);
+ const deals=D.filter(d=>d.stage!=='Провалена'&&(d.deposit_at?inM(d.deposit_at):(DS.indexOf(d.stage)>=1||d.stage==='Договор за наем')&&inM(d.created_at))).length;
+ const shows=(V.list||[]).filter(v=>mine(v)&&v.status!=='cancelled'&&inM(v.starts_at)&&new Date(v.starts_at).getTime()<=now).length;
+ const excl=(P.list||[]).filter(p=>mine(p)&&inM(p.contract_from)).length;
+ const calls=uid?(KPL.calls||{})[uid]||0:Object.values(KPL.calls||{}).reduce((a,x)=>a+x,0);
+ return{com_eur:com,deals,shows,excl,calls}}
+const plPace=()=>{const d=new Date(),n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return d.getDate()/n};
+function plCls(f,p){if(!p)return '';const r=f/p;return r>=1?'ok':r>=plPace()-.1?'':'w'}
+const plV=(k,v)=>k==='com_eur'?eur(v||0):String(v||0);
+function plBar(f,p){const w=p?Math.min(100,Math.round(f*100/p)):0;return `<div class="plb"><i class="${plCls(f,p)}" style="width:${w}%"></i><u style="left:${Math.round(plPace()*100)}%"></u></div>`}
+function plKpis(uid){const p=plOf(uid),f=plFact(uid);
+ return `<div class="plk">${PK.map(([k,l])=>{const pv=p&&p[k];return `<div class="card"><div class="s">${l}</div><b>${plV(k,f[k])}</b>${pv?`${plBar(f[k],pv)}<div class="s">${Math.round(f[k]*100/pv)}% <span>от плана</span> ${plV(k,pv)}</div>`:'<div class="s">без план</div>'}</div>`}).join('')}</div>`}
+// Where the manager should step in: built only from data the cabinet already has.
+function plRisks(){const R=[],nm=uid=>{const m=plMembers().find(x=>x.user_id===uid);return m?(m.name||m.email||'').split(' ')[0]:''};const by=L=>{const o={};L.forEach(x=>{const k=nm(x.owner_id);if(k)o[k]=(o[k]||0)+1});return Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${n} · ${k}`).join(', ')};
+ const nt=[...smartIds('notask')].map(id=>C.list.find(c=>c.id===id)).filter(Boolean);if(nt.length)R.push(['task',`${nt.length} ${nt.length===1?'клиент':'клиента'} без следваща задача`,by(nt),'cli']);
+ const now=Date.now(),ex=(P.list||[]).filter(p=>PLIVE(p)&&p.contract_to&&dLeft(p.contract_to)>=0&&dLeft(p.contract_to)<=14);if(ex.length)R.push(['doc',`${ex.length} ${ex.length===1?'договор изтича':'договора изтичат'} до 14 дни`,ex.slice(0,3).map(ptitle).join(', '),'obj']);
+ const last={};(V.list||[]).forEach(v=>{if(v.property_id&&v.status!=='cancelled'&&(!last[v.property_id]||v.starts_at>last[v.property_id]))last[v.property_id]=v.starts_at});
+ const cold=(P.list||[]).filter(p=>p.status==='Активен'&&now-new Date(p.created_at)>30*864e5&&(!last[p.id]||now-new Date(last[p.id])>30*864e5));if(cold.length)R.push(['eye',`${cold.length} ${cold.length===1?'имот':'имота'} без оглед 30+ дни`,'предложете на собственика по-ниска цена','obj']);
+ const zm=(DL.list||[]).filter(d=>dOpen(d)&&zNeed(d)&&!d.kyc_at&&(DS.indexOf(d.stage)>=1||d.stage==='Договор за наем'));if(zm.length)R.push(['shield',`${zm.length} ${zm.length===1?'сделка':'сделки'} след капаро без ЗМИП`,by(zm),'deal']);
+ const pool=(CRM.pool||[]).length;if(pool)R.push(['inbox',`${pool} ${pool===1?'заявка':'заявки'} в общия пул`,'никой не ги е поел','cli']);
+ return R}
+// One plain sentence for the morning meeting: who is furthest behind the pace.
+function plTip(rows){const pace=plPace(),L=rows.filter(r=>r.p&&r.p.com_eur).map(r=>({...r,q:r.f.com_eur/r.p.com_eur})).sort((a,b)=>a.q-b.q);if(!L.length)return '';const w=L[0];if(w.q>=pace-.1)return 'Екипът върви по плана. Похвалете най-добрите на срещата.';
+ const n=(w.m.name||w.m.email||'').split(' ')[0];return `${n} изостава: ${Math.round(w.q*100)}% от плана за комисиона при ${Math.round(pace*100)}% от месеца, ${w.f.shows} огледа. Дайте днес топъл клиент от пула и прегледайте разговорите.`}
+function planBox(){if(!AG.st)return '';if(KPL.list===null){plLoad().then(()=>{if(tab==='stat')statRender()});return '<h3>План за месеца</h3><div class="card s">Зареждане…</div>'}
+ const mn=mStart().toLocaleDateString(OG_LOC,{month:'long'}),lead=isLead();
+ if(KPL.edit&&lead)return plEditor();
+ if(!lead){return `<h3>Моят план · ${esc(mn)}</h3>${plOf(user.id)?plKpis(user.id):'<div class="card s">Ръководителят още не е задал план за месеца.</div>'}`}
+ if(AG.scope!=='all')return `<div class="bar" style="margin-top:6px"><h3 style="margin:0">План за ${esc(mn)}</h3><button class="sec" data-pledit>${plOf(null)?'Промени плана':'Задай план'}</button></div><div class="card"><div class="s" style="margin-bottom:10px">План и факт за целия екип се виждат, когато е избрано „Всички“.</div><button class="pri" data-plall>Покажи целия екип</button></div>${plOf(user.id)?`<h3>Моят план</h3>${plKpis(user.id)}`:''}`;
+ const rows=plMembers().map(m=>({m,p:plOf(m.user_id),f:plFact(m.user_id)})).sort((a,b)=>b.f.com_eur-a.f.com_eur);const risks=plRisks(),tip=plTip(rows);
+ return `<div class="bar" style="margin-top:6px"><h3 style="margin:0">План за ${esc(mn)}</h3><button class="sec" data-pledit>${plOf(null)?'Промени плана':'Задай план'}</button></div>
+ ${plKpis(null)}
+ <h3>По брокери</h3><div class="card"><table class="ant plt"><thead><tr><th>Брокер</th>${PK.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td><div class="ell" data-noi18n>${esc(r.m.name||r.m.email)}</div></td>${PK.map(([k])=>{const pv=r.p&&r.p[k];return `<td><b class="${plCls(r.f[k],pv)==='w'?'warnt':''}">${plV(k,r.f[k])}</b>${pv?`<small class="s"> / ${plV(k,pv)}</small>${k==='com_eur'?plBar(r.f[k],pv):''}`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table>
+ <div class="s" style="margin-top:8px">Разговорите се броят от „Запиши разговор“. Чертичката на лентата показва докъде е стигнал месецът.</div></div>
+ <h3>Къде да се намесите</h3><div class="card">${risks.length?risks.map(([ic,t,s,go])=>`<div class="task" data-t="${go}" style="cursor:pointer"><span class="tx"><b>${t}</b>${s?`<br><small class="s" data-noi18n>${esc(s)}</small>`:''}</span><span class="s">›</span></div>`).join(''):'<div class="s">Няма какво да ви тревожи днес.</div>'}
+ ${tip?`<div class="pltip"><b>Рада · сутрешна среща</b><br>${esc(tip)}</div>`:''}</div>`}
+function plEditor(){const mn=o=>mStart(o).toLocaleDateString(OG_LOC,{month:'long',year:'numeric'}),o=KPL.m;const t=plOf(null,o),M=plMembers();
+ const cell=(uid,k,row)=>`<td><input class="pli" inputmode="numeric" data-plu="${uid||''}" data-plk="${k}" value="${row&&row[k]!=null&&!row.sum?row[k]:''}" placeholder="${k==='com_eur'?'€':'0'}"></td>`;
+ return `<div class="bar" style="margin-top:6px"><h3 style="margin:0">План</h3><div class="stages" style="margin:0">${[0,1].map(x=>`<button class="${o===x?'on':''}" data-plm="${x}">${esc(mn(x))}</button>`).join('')}</div></div>
+ <div class="card"><table class="ant plt"><thead><tr><th></th>${PK.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>
+ <tr><td><b>Цялата агенция</b><br><small class="s">празно = сбор на брокерите</small></td>${PK.map(([k])=>cell(null,k,t&&!t.sum?t:null)).join('')}</tr>
+ ${M.map(m=>`<tr><td><div class="ell" data-noi18n>${esc(m.name||m.email)}</div></td>${PK.map(([k])=>cell(m.user_id,k,plOf(m.user_id,o))).join('')}</tr>`).join('')}</tbody></table>
+ <div class="acts" style="margin:12px 0 0;flex-wrap:wrap"><button class="pri" data-plsave>Запази плана</button><button class="sec" data-plcopy>Копирай от предишния месец</button><button class="sec" data-plcancel>Отказ</button></div></div>`}
+function homePlan(){if(!AG.st)return '';if(KPL.list===null){plLoad().then(()=>{if(tab==='home')homeRender()});return ''}
+ const team=isLead()&&AG.scope==='all',uid=team?null:user.id,p=plOf(uid);if(!p)return isLead()?`<div class="card lead" data-t="stat" style="cursor:pointer;margin-top:18px"><div style="flex:1"><div class="t">План за месеца</div><div class="s">Задайте план на брокерите и следете факта всеки ден</div></div><span class="s">›</span></div>`:'';
+ const f=plFact(uid);return `<h3>${team?'План на агенцията':'Моят план'}</h3><div class="card" data-t="stat" style="cursor:pointer">${[['com_eur','Комисиона'],['deals','Капара'],['shows','Огледи']].filter(([k])=>p[k]).map(([k,l])=>`<div class="row" style="margin-top:4px"><span>${l}</span><span><b>${plV(k,f[k])}</b> <small class="s">/ ${plV(k,p[k])}</small></span></div>${plBar(f[k],p[k])}`).join('')}${team?`<div class="s" style="margin-top:8px">${plRisks().length} ${plRisks().length===1?'сигнал':'сигнала'} за намеса ›</div>`:''}</div>`}
+document.addEventListener('click',async e=>{if(tab!=='stat')return;const t=e.target;let b;
+ if(t.closest('[data-pledit]')){KPL.edit=true;KPL.m=0;statRender();return}
+ if(t.closest('[data-plall]')){AG.scope='all';try{localStorage.setItem('og-scope','all')}catch(_){}C.list=null;V.list=null;DL.list=null;render();return}
+ if(t.closest('[data-plcancel]')){KPL.edit=false;statRender();return}
+ if(b=t.closest('[data-plm]')){KPL.m=+b.dataset.plm;statRender();return}
+ if(t.closest('[data-plcopy]')){const o=KPL.m;document.querySelectorAll('[data-plk]').forEach(i=>{const r=i.dataset.plu?plOf(i.dataset.plu,o-1):plOf(null,o-1);i.value=r&&!r.sum&&r[i.dataset.plk]!=null?r[i.dataset.plk]:''});return}
+ if(b=t.closest('[data-plsave]')){const o={};document.querySelectorAll('[data-plk]').forEach(i=>{const u=i.dataset.plu||'';o[u]=o[u]||{user_id:u||null};const v=String(i.value).replace(/[^\d]/g,'');o[u][i.dataset.plk]=v?Math.min(+v,i.dataset.plk==='com_eur'?1e8:30000):null});
+  b.disabled=true;const m=ymd(mStart(KPL.m));const {error}=await sb.rpc('crm_plan_save',{p_month:m,p_rows:Object.values(o)});b.disabled=false;if(error){toast('Грешка: '+error.message);return}
+  KPL.list=null;KPL.edit=false;await plLoad();statRender();toast('Планът е запазен');return}});
+
 // ---------- Account ----------
 const PLANS=[
  {k:'free',n:'Безплатен',p:'€0',f:['До 10 имота','PDF презентация и лист за оглед','Базова CRM','ИИ фотограф: 5 снимки на обява','ИИ намира мебелта по снимките']},
@@ -2176,6 +2247,7 @@ async function homeRender(){const m=$('main');
  ${homeQuality()}
 ${homePromo()}</div><div class="hside">
  ${novoCard()}
+ ${homePlan()}
  ${homeDeals()}
  ${homeLeases()}
  ${homeTasks(open)}
@@ -2346,6 +2418,7 @@ function statRender(){const m=$('main');
  const sorted=o=>Object.entries(o).sort((x,y)=>y[1]-x[1]),tot=o=>Object.values(o).reduce((x,y)=>x+y,0);
  const best=a.srcs.find(s=>s.com>0)||a.srcs.find(s=>s.dl>0);
  m.innerHTML=`<button class="back" data-t="home">${IC('back')}Днес</button><h1 style="margin:6px 0 10px">Анализ</h1>${agWide()?scopeBar():''}
+ ${planBox()}
  <div class="stages">${APER.map(([d,l])=>`<button class="${AN.per===d?'on':''}" data-aper="${d}">${l}</button>`).join('')}</div>
  <div class="dsum"><div class="card"><div class="s">Получена комисиона</div><b>${eur(a.got)}</b><div class="s"><span>Сделки:</span> ${a.paidN}</div></div><div class="card"><div class="s">Очаква се</div><b>${eur(a.exp)}</b><div class="s">${a.open} в процес</div></div>
  <div class="card"><div class="s">Нови клиенти</div><b>${f.n}</b></div><div class="card"><div class="s">Проведени огледи</div><b>${a.shows}</b></div></div>

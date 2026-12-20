@@ -159,6 +159,18 @@
   // CRM for agencies in the demo: one new request for you (timer), one waiting at a colleague, one in the common pool, one dispute.
   const DEMO_RT = { route: { on: true, sla: 15, pool: 30, rules: [{ name: 'Руски и украински', when: 'lang', langs: ['RU', 'UA'], to: [UID, 'demo-ag-1'] }, { name: 'Наеми', when: 'rent', langs: [], to: ['demo-ag-2'] }] }, hold_days: 60, shift: { [UID]: true, 'demo-ag-1': true, 'demo-ag-2': false } };
   function crmSeed() {
+    { const m0 = new Date(); m0.setDate(1); const M = m0.getFullYear() + '-' + String(m0.getMonth() + 1).padStart(2, '0') + '-01', dn = new Date().getDate(), md = k => { const x = new Date(m0); x.setDate(Math.max(1, Math.min(dn, k))); x.setHours(11); return x.toISOString(); };
+      DB.agency_plans = [{ id: 'pl0', agency_id: 'ag-demo', user_id: null, month: M, com_eur: 30000, deals: 6, shows: 50, excl: 6, calls: 200 },
+        { id: 'pl1', agency_id: 'ag-demo', user_id: UID, month: M, com_eur: 12000, deals: 2, shows: 20, excl: 3, calls: 80 },
+        { id: 'pl2', agency_id: 'ag-demo', user_id: 'demo-ag-1', month: M, com_eur: 10000, deals: 2, shows: 16, excl: 2, calls: 70 },
+        { id: 'pl3', agency_id: 'ag-demo', user_id: 'demo-ag-2', month: M, com_eur: 8000, deals: 2, shows: 14, excl: 1, calls: 50 }];
+      DB.deals.push({ id: 'd4', owner_id: 'demo-ag-1', client_id: null, property_id: null, stage: 'Комисиона получена', price: 128000, com_buyer_pct: 3, com_seller_pct: 2, deposit_at: md(3).slice(0, 10), paid_at: md(dn - 2).slice(0, 10), kyc_at: md(3), created_at: md(2), updated_at: md(dn - 2) });
+      DB.deals.push({ id: 'd5', owner_id: 'demo-ag-1', client_id: null, property_id: null, stage: 'Предварителен договор', price: 89000, com_buyer_pct: 3, com_seller_pct: 2, deposit_at: md(dn - 4).slice(0, 10), created_at: md(dn - 5), updated_at: md(dn - 1) });
+      const pd = DB.deals.find(d => d.id === 'd2'); if (pd) { pd.paid_at = md(dn - 1).slice(0, 10); }
+      for (let i = 0; i < 11; i++) DB.showings.push({ id: 'sx' + i, owner_id: i < 8 ? 'demo-ag-1' : 'demo-ag-2', client_id: 'c7', property_id: 'p1', starts_at: md(1 + i * 2), duration_min: 45, status: 'done', place: 'Варна', created_at: md(1) });
+      for (let i = 0; i < 9; i++) DB.showings.push({ id: 'sy' + i, owner_id: UID, client_id: 'c6', property_id: 'p2', starts_at: md(2 + i * 2), duration_min: 45, status: 'done', place: 'Варна', created_at: md(1) });
+      for (let i = 0; i < 46; i++) DB.client_events.push({ id: 'ec' + i, owner_id: i < 20 ? UID : i < 38 ? 'demo-ag-1' : 'demo-ag-2', client_id: 'cx', kind: 'call', dir: 'out', dur_min: 3, body: '', meta: {}, created_at: md(1 + (i % dn)) });
+    }
     const c3 = DB.clients.find(c => c.id === 'c3'); if (c3) Object.assign(c3, { lead_state: 'new', lead_first_at: ago(0.004), lead_at: ago(0.004), lead_route: true, lead_tried: [UID] });
     DB.clients.filter(c => !c.lead_state).forEach((c, i) => Object.assign(c, { lead_state: 'taken', lead_first_at: ago(3 + i), lead_at: ago(3 + i), taken_at: new Date(Date.now() - (3 + i) * 864e5 + (4 + i * 3) * 6e4).toISOString(), hold_until: new Date(Date.now() + (c.id === 'c2' ? 5 : 40 + i) * 864e5).toISOString() }));
     DB.clients.push(cl({ id: 'c7', owner_id: 'demo-ag-1', name: 'Dmitry Volkov', stage: 'Нов', lang: 'RU', source: 'Страница на агенцията', interest: 'Студио в Св. Константин', budget: 'до 70 000 €', phone: '+359 89 777 1100', lead_state: 'new', lead_first_at: ago(0.006), lead_at: ago(0.006), lead_tried: [UID, 'demo-ag-1'], created_at: ago(0.006), updated_at: ago(0.006) }));
@@ -187,6 +199,7 @@
       if (r === 'page_stats') return J({ b: { views: 46, leads: 3, reviews: 0 } });
       if (r === 'create_agency') { DEMO_AG = { st: { id: 'ag-demo', name: body.p_name, role: 'owner', invite_code: 'demo42', perms: ['clients','deals','props','invite','page'], members: [{ user_id: UID, name: 'Иван Петров', email: 'demo@ogledko.bg', role: 'owner', perms: [] }, { user_id: 'demo-ag-1', name: 'Мария Колева', email: 'maria@demo.bg', role: 'agent', perms: ['clients'] }, { user_id: 'demo-ag-2', name: 'Георги Димитров', email: 'georgi@demo.bg', role: 'agent', perms: [] }], invited: [] }, page: { id: 'ag-demo', name: body.p_name, slug: null, services: ['sale', 'foreign', 'docs', 'credit', 'manage', 'novo'], langs: ['BG'], lead_mode: 'lead', published: false, show_sold: true, show_reviews: true, indexable: true } }; if (!DB.clients.some(c => c.id === 'c7')) crmSeed(); return J(DEMO_AG.st); }
       if (r === 'agency_state') { if (!DEMO_AG && /[?&]ag=1\b/.test(location.search)) { await api(SB + '/rest/v1/rpc/create_agency', { method: 'POST', body: JSON.stringify({ p_name: 'Имоти Варна' }) }); } return J(DEMO_AG ? DEMO_AG.st : null); }
+      if (r === 'crm_plan_save') { const L = (DB.agency_plans || []).filter(x => x.month !== body.p_month); (body.p_rows || []).forEach((x, i) => { if (['com_eur', 'deals', 'shows', 'excl', 'calls'].some(k => x[k])) L.push({ id: 'pl' + Date.now() + i, agency_id: 'ag-demo', month: body.p_month, ...x }); }); DB.agency_plans = L; return J(L.length); }
       if (r === 'crm_route_get') return J(DEMO_AG ? DEMO_RT : null);
       if (r === 'crm_route_save') { DEMO_RT.route = Object.assign({}, body.p_route); return J(DEMO_RT.route); }
       if (r === 'crm_hold_save') { DEMO_RT.hold_days = +body.p_days; return J(DEMO_RT.hold_days); }
