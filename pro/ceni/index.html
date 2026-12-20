@@ -129,7 +129,8 @@ header .w{display:flex;align-items:center;justify-content:space-between;gap:16px
 .plan{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-xl);padding:var(--sp-6);display:flex;flex-direction:column}
 .plan.hot{border:2px solid var(--red);position:relative}
 .plan .tag{position:absolute;top:-13px;left:22px;background:var(--brand-fill);color:var(--on-brand);font:var(--fw-bold) var(--fs-12) var(--font-text);padding:4px 10px;border-radius:999px}
-.plan h3{font-size:var(--fs-18)}.plan .pr{font:700 var(--fs-36) var(--font-display);margin:10px 0 2px}.plan .pr small{font:600 14px Manrope;color:var(--mute)}
+.plan h3{font-size:var(--fs-18)}.plan .pr{font:700 var(--fs-36) var(--font-display);margin:10px 0 2px}.plan .pr small{display:block;font:600 14px Manrope;color:var(--mute)}
+.seats{display:inline-block;margin-top:4px;color:var(--ink);font-weight:700}.seats em{font-style:normal;color:var(--red)}
 .plan ul{list-style:none;padding:0;margin:16px 0 22px;display:grid;gap:8px;font-size:var(--fs-14);flex:1}
 .plan li{padding-left:24px;position:relative}.plan li::before{content:"";position:absolute;left:0;top:5px;width:14px;height:14px;background:var(--orn-star) center/contain no-repeat}
 .plan .btn{width:100%}
@@ -166,7 +167,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
 
 <section id="ceni" style="padding-top:clamp(40px,6vw,72px)"><div class="w">
  <div class="center"><span class="eyebrow">Цени</span><h1 style="margin-top:14px;font-size:clamp(26px,3.4vw,40px)">Цени на Огледко Pro</h1><p class="lead">Онлайн плащането отваря скоро. Ранният достъп е само за първите 10 брокери.</p></div>
- <div class="trialbar"><b>€0</b><div><strong>Ранен достъп: само за първите 10 брокери</strong>Всичко е включено, без карта. Ще ви пишем поне 30 дни преди първото плащане, а брокерите от ранния достъп запазват отстъпка 30% завинаги. <span class="seats" hidden>Свободни места: <b id="seats">10</b> от 10</span></div></div>
+ <div class="trialbar"><b>€0</b><div><strong>Ранен достъп: само за първите 10 брокери</strong>Всичко е включено, без карта. Ще ви пишем поне 30 дни преди първото плащане, а брокерите от ранния достъп запазват отстъпка 30% завинаги. <span class="seats" hidden>Свободни места: <em id="seats">10</em> от 10</span></div></div>
  <div class="plans swipe">
   <div class="plan" data-tilt><h3>Безплатен</h3><div class="pr">€0</div><small class="note" style="margin:0">завинаги</small><ul><li>До 10 имота</li><li>PDF презентация и лист за оглед</li><li>Базова CRM</li><li>Реклама в групи във Facebook и Telegram</li><li>ИИ фотограф: 5 снимки на обява</li><li>ИИ намира мебелта по снимките</li></ul><a class="btn sec" href="/login/">Започни безплатно</a></div>
   <div class="plan" data-tilt><h3>Старт</h3><div class="pr">€14 <small>на месец</small></div><ul><li>Всичко от безплатния</li><li>Имоти без лимит</li><li>Публикуване в порталите</li><li>ИИ описания: 30 на месец, на 3 езика</li><li>ИИ фотограф: 30 снимки на месец</li><li>Оценка на цената: 5 отчета на месец</li><li>План-схема и мебел по снимките</li></ul><a class="btn sec" href="/login/" aria-disabled="true">Скоро</a></div>
