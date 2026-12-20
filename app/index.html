@@ -13,10 +13,10 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pro">
-<script src="/assets/demo.js?v=25"></script>
+<script src="/assets/demo.js?v=26"></script>
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=3" defer></script>
-<script src="/assets/i18n.js?v=97"></script>
+<script src="/assets/i18n.js?v=98"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/price-est.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
@@ -197,6 +197,7 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 .dfup{min-height:30px;padding:4px 10px;font-size:12px;border-radius:8px;cursor:pointer;white-space:nowrap;flex:none;display:inline-flex;align-items:center}
 .dfin{display:none!important}.dfup{margin:0!important;width:auto!important}
 .plk{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.plk .card{margin:0}.plk b{font-size:20px;display:block;margin:2px 0 6px}.plb{position:relative;height:6px;border-radius:4px;background:var(--line);margin:4px 0}.plb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--brand)}.plb i.ok{background:var(--ok)}.plb i.w{background:var(--warn)}.plb u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.5}.plt td{vertical-align:top}.plt td small{white-space:nowrap}.pli{width:84px!important;min-height:32px!important;padding:4px 8px!important;margin:0!important}.plt{overflow-x:auto;display:block}.pltip{margin-top:10px;background:var(--surface-2,var(--bg));border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;line-height:1.45}
+.spl>b{text-align:right}.sbtn{min-height:28px!important;padding:2px 10px!important;font-size:12px!important;width:auto!important;margin-top:4px}.spe select{width:auto!important;min-height:34px;margin:0!important}.dsum.mon{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
 .zmip .zside{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.zopt{display:inline-flex;flex-wrap:wrap;gap:4px;margin:4px 0 0 0}.zopt button{min-height:28px;padding:2px 10px;font-size:12px;border-radius:999px;border:1px solid var(--line);background:none;color:inherit;cursor:pointer;width:auto}.zopt button.on{background:var(--ink,#111);color:var(--bg,#fff);border-color:transparent}.zopt .zr-high.on{background:var(--danger);color:#fff}.zopt .zr-mid.on{background:var(--warn);color:#fff}.zopt .zr-low.on{background:var(--ok);color:#fff}.zopt a{font-size:12px}.dtask .tx .zopt{display:flex}.zname{max-width:220px;min-height:32px!important;padding:4px 10px!important;margin:0!important}.zcash{max-width:120px;min-height:32px!important;padding:4px 10px!important;margin:0!important}.zmip .cwc{margin:0}
 .dtask.done .tx{text-decoration:none;color:var(--ink);opacity:1}
 .rentf [data-sale],.salef [data-rent]{display:none!important}
@@ -1315,6 +1316,7 @@ function dRow(d){const {title}=dName(d),k=dCom(d);
 function dealList(){const L=DL.list||[],t=dTotals();const open=L.filter(dOpen).sort((a,b)=>(a.notary_at||'9')<(b.notary_at||'9')?-1:1),paid=L.filter(d=>d.stage==='Комисиона получена'),lost=L.filter(d=>d.stage==='Провалена');
  return `<button class="back" data-t="cli">${IC('back')}Клиенти</button><div class="bar"><h1 style="margin:6px 0 0">Сделки</h1><div style="display:flex;gap:8px"><button class="sec" data-t="stat">Анализ</button><button class="pri" data-dnew>+ Нова сделка</button></div></div>${agWide()?scopeBar():''}${DL.err?`<div class="msg err">Грешка: ${esc(DL.err)}</div>`:''}
  <div class="dsum"><div class="card"><div class="s">Получено през ${esc(monthName())}</div><b>${eur(t.paid)}</b></div><div class="card"><div class="s">Очаква се</div><b>${eur(t.exp)}</b><div class="s">${t.open} в процес</div></div></div>
+ ${moneyBox()}
  ${(()=>{const n=open.filter(d=>zNeed(d)&&!d.kyc_at&&(DS.indexOf(d.stage)>=1||d.stage==='Договор за наем')).length;return n?`<div class="msg err" style="margin-top:10px">${n===1?'1 сделка след капаро е без пълно досие по ЗМИП':n+' сделки след капаро са без пълно досие по ЗМИП'}</div>`:''})()}
  <h3>В процес · ${open.length}</h3>${open.map(dRow).join('')||'<div class="card s">Няма сделки в процес. Започнете сделка от картата на клиента.</div>'}
  ${paid.length?`<h3>Комисиона получена · ${paid.length}</h3>${paid.slice(0,20).map(dRow).join('')}`:''}
@@ -1332,6 +1334,7 @@ function dealCard(d){const {c,p,title}=dName(d),k=dCom(d),rent=p&&p.deal==='На
  <span>За вас</span><b style="font-size:17px">${eur(k.mine)}</b>
  ${kv('Получена',d.paid_at?fd(d.paid_at):'')}</div>
  ${d.stage!=='Комисиона получена'&&d.stage!=='Провалена'?`<div class="acts" style="margin:10px 0 0"><button class="pri" data-dpaid>Комисионата е получена ${ICM('check')}</button></div>`:''}</div>
+ ${splitBox(d)}
  ${zmipBox(d)}
  ${docsBox(d)}
  ${reviewBox(d)}
@@ -1623,6 +1626,79 @@ document.addEventListener('click',async e=>{if(tab!=='stat')return;const t=e.tar
  if(b=t.closest('[data-plsave]')){const o={};document.querySelectorAll('[data-plk]').forEach(i=>{const u=i.dataset.plu||'';o[u]=o[u]||{user_id:u||null};const v=String(i.value).replace(/[^\d]/g,'');o[u][i.dataset.plk]=v?Math.min(+v,i.dataset.plk==='com_eur'?1e8:30000):null});
   b.disabled=true;const m=ymd(mStart(KPL.m));const {error}=await sb.rpc('crm_plan_save',{p_month:m,p_rows:Object.values(o)});b.disabled=false;if(error){toast('Грешка: '+error.message);return}
   KPL.list=null;KPL.edit=false;await plLoad();statRender();toast('Планът е запазен');return}});
+
+// ---------- Agency money: commission split and payouts (CRM stage 7) ----------
+// The split is a percent of the commission left after the partner. What is not given to agents stays with the agency.
+const MON={rules:undefined,edit:null,per:0,extra:null};
+const SROLE={deal:'Води сделката',list:'Взе имота',lead:'Доведе клиента',other:'Друго'};
+function monRules(){if(MON.rules!==undefined)return MON.rules;MON.rules=null;MON._l=1;sb.rpc('crm_split_get').then(({data})=>{MON.rules=data||null;MON._l=0;if(tab==='deal')dealRender();if(tab==='me'&&ME.t==='agency')meRender()});return null}
+// Split as stored; for a deal without one, a preview from the rules (the database fills it on the next save).
+function dSplit(d){if((d.split||[]).length)return{rows:d.split,auto:false};const r=MON.rules;if(!r||!AG.st)return{rows:[],auto:false};const R=[];
+ const dp=(r.agents&&r.agents[d.owner_id]!=null)?+r.agents[d.owner_id]:+r.deal||0;if(dp)R.push({uid:d.owner_id,role:'deal',pct:dp});
+ const p=d.property_id&&prop(d.property_id);if(+r.list&&p&&AG.st.members.some(m=>m.user_id===p.owner_id))R.push({uid:p.owner_id,role:'list',pct:+r.list});return{rows:R,auto:true}}
+const sAmt=(d,x)=>dCom(d).mine*(+x.pct||0)/100;
+function sAgency(d){const S=dSplit(d).rows,t=S.reduce((a,x)=>a+(+x.pct||0),0);return{pct:Math.max(0,100-t),eur:dCom(d).mine*Math.max(0,100-t)/100}}
+const sPaid=d=>d.stage==='Комисиона получена';
+function splitBox(d){if(!AG.st)return '';monRules();const lead=isLead(),{rows,auto}=dSplit(d),ag=sAgency(d),po=d.payouts||{};
+ if(MON.edit===d.id&&lead)return splitEditor(d);
+ if(!rows.length)return `<h3>Разпределение</h3><div class="card s">${lead?`Агенцията още не е задала как се дели комисионата. <a href="#" data-goagsplit>Задайте разделянето</a> или <a href="#" data-sedit>разделете тази сделка ръчно</a>.`:'Агенцията още не е задала как се дели комисионата.'}</div>`;
+ return `<h3>Разпределение${auto?' <small class="s">· по правилата на агенцията</small>':''}</h3><div class="card"><div class="kv spl">
+ ${rows.map(x=>{const pd=po[x.uid];const st=!sPaid(d)?'<small class="s">след комисионата</small>':pd?`<small class="okt">Изплатено ${fd(pd)}</small>${lead?` <button type="button" class="x" data-sunpay="${x.uid}" aria-label="Отмени" style="width:auto;padding:0 4px">×</button>`:''}`:lead?`<button type="button" class="sec sbtn" data-spay="${x.uid}">Отбележи изплащане</button>`:'<small class="warnt">Чака изплащане</small>';
+  return `<span><b data-noi18n>${esc(agName(x.uid))}</b><br><small class="s">${SROLE[x.role]||x.role} · ${pct(x.pct)}</small></span><b>${eur(sAmt(d,x))}<br>${st}</b>`}).join('')}
+ <span><b>Агенция</b><br><small class="s">${pct(ag.pct)}</small></span><b>${eur(ag.eur)}</b>
+ <span>Фактура на клиента</span><b>${d.inv_at?fd(d.inv_at):lead?'<button type="button" class="sec sbtn" data-sinv>Издадена днес</button>':'<small class="s">не е издадена</small>'}</b></div>
+ ${lead?`<div class="acts" style="margin:10px 0 0"><button class="sec" data-sedit>Промени разпределението</button></div>`:''}</div>`}
+function splitEditor(d){const M=AG.st.members,{rows}=dSplit(d),R=MON.draft||(MON.draft=rows.map(x=>({...x})));const t=R.reduce((a,x)=>a+(+x.pct||0),0);
+ return `<h3>Разпределение</h3><div class="card">${R.map((x,i)=>`<div class="row spe" style="gap:6px;flex-wrap:wrap;margin-bottom:6px"><select data-sru="${i}">${M.map(m=>`<option value="${m.user_id}" ${m.user_id===x.uid?'selected':''}>${esc(m.name||m.email)}</option>`).join('')}</select><select data-srr="${i}">${Object.entries(SROLE).map(([k,l])=>`<option value="${k}" ${k===x.role?'selected':''}>${l}</option>`).join('')}</select><input class="pli" inputmode="decimal" data-srp="${i}" value="${x.pct??''}" placeholder="%"><span class="s">${eur(sAmt(d,x))}</span><button type="button" class="x" data-srx="${i}" aria-label="Махни" style="width:auto;padding:0 6px">×</button></div>`).join('')}
+ <button type="button" class="sec" data-sradd>+ Добави брокер</button>
+ <div class="s" style="margin-top:10px">На брокерите ${pct(t)}, на агенцията ${pct(Math.max(0,100-t))} · ${eur(dCom(d).mine*Math.max(0,100-t)/100)}</div>${t>100?'<div class="msg err">Общо над 100%</div>':''}
+ <div class="acts" style="margin:12px 0 0"><button class="pri" data-ssave ${t>100?'disabled':''}>Запази</button><button class="sec" data-scancel>Отказ</button></div></div>`}
+// Money of the period: what came in, what goes to agents, what is paid and what is owed.
+const MPER=[[0,'Този месец'],[1,'Миналия месец'],[12,'Тази година']];
+function mRange(){const n=new Date();if(MON.per===12)return[new Date(n.getFullYear(),0,1),new Date(n.getFullYear()+1,0,1)];const a=new Date(n.getFullYear(),n.getMonth()-MON.per,1);return[a,new Date(a.getFullYear(),a.getMonth()+1,1)]}
+function monDeals(){const L=[...(DL.list||[])];(MON.extra||[]).forEach(x=>{if(!L.some(d=>d.id===x.id))L.push(x)});return L}
+function monCalc(){const [a,b]=mRange(),inR=s=>{if(!s)return false;const t=new Date(s);return t>=a&&t<b};const L=monDeals();const by={},add=(u,k,v)=>{by[u]=by[u]||{earn:0,paid:0,owe:0,exp:0};by[u][k]+=v};
+ let gross=0,part=0,agency=0;
+ L.forEach(d=>{const S=dSplit(d).rows;if(sPaid(d)&&inR(d.paid_at||d.updated_at)){const k=dCom(d);gross+=k.t;part+=k.pa;agency+=sAgency(d).eur;S.forEach(x=>{const v=sAmt(d,x);add(x.uid,'earn',v);if((d.payouts||{})[x.uid])add(x.uid,'paid',v);else add(x.uid,'owe',v)})}
+  else if(dOpen(d))S.forEach(x=>add(x.uid,'exp',sAmt(d,x)))});
+ // Owed from earlier periods too: money is owed until it is paid.
+ L.forEach(d=>{if(!sPaid(d)||inR(d.paid_at||d.updated_at))return;dSplit(d).rows.forEach(x=>{if(!(d.payouts||{})[x.uid])add(x.uid,'owe',sAmt(d,x))})});
+ return{gross,part,agency,by}}
+function moneyBox(){if(!AG.st)return '';monRules();if(MON.extra===null&&!isLead()){MON.extra=[];sb.from('deals').select('*').contains('split',[{uid:user.id}]).then(({data})=>{MON.extra=data||[];if(tab==='deal'&&!DL.open)dealRender()})}
+ const lead=isLead(),c=monCalc(),me=c.by[user.id]||{earn:0,paid:0,owe:0,exp:0};
+ const per=`<div class="stages" style="margin:0">${MPER.map(([k,l])=>`<button class="${MON.per===k?'on':''}" data-mper="${k}">${l}</button>`).join('')}</div>`;
+ if(!lead)return `<div class="bar" style="margin-top:14px"><h3 style="margin:0">Моите пари</h3>${per}</div><div class="dsum mon"><div class="card"><div class="s">Спечелени</div><b>${eur(me.earn)}</b></div><div class="card"><div class="s">Изплатени</div><b>${eur(me.paid)}</b></div><div class="card"><div class="s">Чакат изплащане</div><b class="${me.owe?'warnt':''}">${eur(me.owe)}</b></div><div class="card"><div class="s">В сделки в процес</div><b>${eur(me.exp)}</b></div></div>`;
+ if(AG.scope!=='all')return `<div class="bar" style="margin-top:14px"><h3 style="margin:0">Пари на агенцията</h3></div><div class="card"><div class="s" style="margin-bottom:10px">Парите на целия екип се виждат, когато е избрано „Всички“.</div><button class="pri" data-monall>Покажи целия екип</button></div>`;
+ const M=AG.st.members.map(m=>({m,x:c.by[m.user_id]||{earn:0,paid:0,owe:0,exp:0}}));const owe=M.reduce((a,r)=>a+r.x.owe,0);
+ return `<div class="bar" style="margin-top:14px"><h3 style="margin:0">Пари на агенцията</h3>${per}</div>
+ <div class="dsum mon"><div class="card"><div class="s">Получена комисиона</div><b>${eur(c.gross)}</b>${c.part?`<div class="s">партньори −${eur(c.part)}</div>`:''}</div><div class="card"><div class="s">За брокерите</div><b>${eur(M.reduce((a,r)=>a+r.x.earn,0))}</b></div><div class="card"><div class="s">Остава на агенцията</div><b>${eur(c.agency)}</b></div><div class="card"><div class="s">Дължим на брокерите</div><b class="${owe?'warnt':''}">${eur(owe)}</b></div></div>
+ <div class="card" style="margin-top:8px"><table class="ant"><thead><tr><th>Брокер</th><th>Спечелени</th><th>Изплатени</th><th>Чакат</th><th>В процес</th></tr></thead><tbody>${M.map(r=>`<tr><td><div class="ell" data-noi18n>${esc(r.m.name||r.m.email)}</div></td><td>${r.x.earn?eur(r.x.earn):'—'}</td><td>${r.x.paid?eur(r.x.paid):'—'}</td><td>${r.x.owe?`<b class="warnt">${eur(r.x.owe)}</b>`:'—'}</td><td>${r.x.exp?eur(r.x.exp):'—'}</td></tr>`).join('')}</tbody></table>
+ ${MON.rules?'':`<div class="s" style="margin-top:8px">Разделянето още не е зададено. <a href="#" data-goagsplit>Задайте го</a></div>`}</div>`}
+// Agency rules in Profile → Agency. Each agency sets its own: there is no default.
+function crmSplitBox(){if(!AG.st)return '';const r=monRules(),lead=isLead();if(MON._l)return '';const v=k=>r&&r[k]!=null?r[k]:'';const t=(+v('deal')||0)+(+v('list')||0)+(+v('lead')||0);
+ if(!lead)return r?`<h3>Разделяне на комисионата</h3><div class="card"><div class="kv">${['deal','list','lead'].filter(k=>+r[k]).map(k=>`<span>${SROLE[k]}</span><b>${pct(r[k])}</b>`).join('')}${r.agents&&r.agents[user.id]!=null?`<span>Вашият дял, когато водите сделката</span><b>${pct(r.agents[user.id])}</b>`:''}</div><div class="s" style="margin-top:8px">От комисионата след партньора. Останалото е за агенцията.</div></div>`:'';
+ return `<h3 id="agsplit">Разделяне на комисионата</h3><div class="card"><div class="s" style="margin-bottom:10px">Процент от комисионата след партньора. Каквото не е разпределено, остава за агенцията. Важи за новите сделки, а старите можете да промените ръчно.</div>
+ <div class="grid2" style="grid-template-columns:repeat(3,1fr)">${['deal','list','lead'].map(k=>`<label>${SROLE[k]}, %<input data-spr="${k}" inputmode="decimal" value="${v(k)}" placeholder="${k==='deal'?'50':'0'}"></label>`).join('')}</div>
+ <div class="cwl" style="margin:8px 0 4px">Личен дял за води сделката</div><div class="s" style="margin:-2px 0 8px">Например старши брокер 60%. Празно = общият процент.</div>
+ ${AG.st.members.map(m=>`<div class="row" style="margin-bottom:6px"><span data-noi18n>${esc(m.name||m.email)}</span><input class="pli" data-spa="${m.user_id}" inputmode="decimal" value="${r&&r.agents&&r.agents[m.user_id]!=null?r.agents[m.user_id]:''}" placeholder="%"></div>`).join('')}
+ <div class="acts" style="margin:12px 0 0"><button class="pri" data-spsave>Запази разделянето</button></div></div>`}
+document.addEventListener('click',async e=>{const t=e.target;let b;
+ if(t.closest('[data-goagsplit]')){e.preventDefault();tab='me';ME.t='agency';render();setTimeout(()=>{const h=document.getElementById('agsplit');h&&h.scrollIntoView()},300);return}
+ if(t.closest('[data-monall]')){AG.scope='all';try{localStorage.setItem('og-scope','all')}catch(_){}C.list=null;V.list=null;DL.list=null;render();return}
+ if(b=t.closest('[data-mper]')){MON.per=+b.dataset.mper;dealRender();return}
+ if(t.closest('[data-spsave]')){const n=x=>{x=String(x).replace(',','.').replace(/[^\d.]/g,'');return x===''?null:Math.min(100,+x)};const p={agents:{}};document.querySelectorAll('[data-spr]').forEach(i=>p[i.dataset.spr]=n(i.value));document.querySelectorAll('[data-spa]').forEach(i=>{const v=n(i.value);if(v!=null)p.agents[i.dataset.spa]=v});
+  if((p.deal||0)+(p.list||0)+(p.lead||0)>100){toast('Общо над 100%');return}const {data,error}=await sb.rpc('crm_split_save',{p});if(error){toast('Грешка: '+error.message);return}MON.rules=data;meRender();toast('Разделянето е запазено');return}
+ if(tab!=='deal')return;const d=dealOf(DL.open);if(!d)return;
+ if(t.closest('[data-sedit]')){e.preventDefault();MON.edit=d.id;MON.draft=null;dealRender();return}
+ if(t.closest('[data-scancel]')){MON.edit=null;MON.draft=null;dealRender();return}
+ if(t.closest('[data-sradd]')){MON.draft.push({uid:AG.st.members[0].user_id,role:'lead',pct:MON.rules&&MON.rules.lead||''});dealRender();return}
+ if(b=t.closest('[data-srx]')){MON.draft.splice(+b.dataset.srx,1);dealRender();return}
+ if(t.closest('[data-ssave]')){const S=MON.draft.filter(x=>+x.pct>0).map(x=>({uid:x.uid,role:x.role,pct:+x.pct}));MON.edit=null;MON.draft=null;if(await dPatch(d,{split:S}))toast('Разпределението е запазено');return}
+ if(b=t.closest('[data-spay]')){const po={...(d.payouts||{}),[b.dataset.spay]:ymd(new Date())};if(!(d.split||[]).length){dPatch(d,{split:dSplit(d).rows,payouts:po})}else dPatch(d,{payouts:po});return}
+ if(b=t.closest('[data-sunpay]')){const po={...(d.payouts||{})};delete po[b.dataset.sunpay];dPatch(d,{payouts:po});return}
+ if(t.closest('[data-sinv]')){dPatch(d,{inv_at:ymd(new Date())});return}});
+document.addEventListener('change',e=>{if(tab!=='deal'||!MON.draft)return;const el=e.target,ds=el.dataset;let i;
+ if(ds.sru!=null){MON.draft[+ds.sru].uid=el.value}else if(ds.srr!=null){i=+ds.srr;MON.draft[i].role=el.value;const r=MON.rules;if(r&&r[el.value]!=null&&!MON.draft[i].pct)MON.draft[i].pct=r[el.value]}else if(ds.srp!=null){MON.draft[+ds.srp].pct=String(el.value).replace(',','.').replace(/[^\d.]/g,'')}else return;dealRender()});
 
 // ---------- Account ----------
 const PLANS=[
@@ -2005,7 +2081,7 @@ function agTodayCard(){if(!isLead()||!AG.st)return '';const a=AGP.d;
 function agBadge(){if(!isLead()||!AG.st)return '';const a=AGP.d;if(a===undefined){loadAgp().then(()=>{if(tab==='me'&&!ME.t)meRender()});return ''}if(!a||a.published)return '';return agSteps(a).filter(x=>x[1]).length+'/6'}
 function agencyTab(){let pg='';if(agPerm('page')){const a=AGP.d;if(a===undefined&&AG.st)loadAgp().then(()=>{if(tab==='me'&&ME.t==='agency')meRender()});
   pg=a&&a.published?`<h3>Страница на агенцията</h3>${agShareBox(a)}<div class="acts" style="margin:10px 0 16px"><button class="sec" data-mt="agpage">${IC('edit',16)} Редактирай страницата</button></div>`:agPageCta()}
- return agBox()+crmRouteBox()+pg+(AG.st?peersBox():'')}
+ return agBox()+crmRouteBox()+crmSplitBox()+pg+(AG.st?peersBox():'')}
 function agWizTab(){const a=AGP.d;if(!a||!agPerm('page'))return agencyTab();
  const S=agSteps(a),s=Math.min(Math.max(AGW.s,0),5),k=S[s][0],v=x=>esc(a[x]??''),slug=a.slug_draft||a.slug||'';
  const head=`<div class="row" style="gap:10px;align-items:center;margin-bottom:4px"><span class="agl sm">${a.logo_path?`<img src="${esc(bpub(a.logo_path))}" alt="">`:esc(ini(a.name||'А'))}</span><b data-noi18n style="flex:1">${esc(a.name)}</b><button class="sec sm" data-mt="agency" aria-label="Затвори">×</button></div>
