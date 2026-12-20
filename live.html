@@ -150,7 +150,7 @@ input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--br
 .inactive{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px;margin-top:12px}
 .vmode{display:flex;gap:6px;margin-top:12px}.vmode button{flex:1;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px;font-weight:700;font-size:14px}.vmode button.on{border-color:var(--brand);background:var(--brand-soft,#fbe7ea);color:var(--brand-strong,var(--brand))}
 </style>
-<script src="/assets/og-consent.js?v=2" defer></script>
+<script src="/assets/og-consent.js?v=3" defer></script>
 </head>
 <body>
 <div class="page" id="root"><div class="msg mute">…</div></div>
@@ -177,11 +177,10 @@ const cid=qs.get('c')||'';
 // Where the visitor came from: the portal or a post in a group (?src=g-<group>, see assets/social-groups.js).
 const SRC=qs.get('src')==='portal'?'portal':/^g-[a-z0-9]{4,12}$/.test(qs.get('src')||'')?qs.get('src'):'';
 // Link to a listing in the current language: /ru/imot/varna/1-staen-chayka-<token>/ (BG has no prefix, so it keeps ?l=bg).
-const XL=['de','fr'];// languages without own /<lg>/imot/ pages: shown by ?l=
+const XL=['de','fr','he'];// languages without own /<lg>/imot/ pages: shown by ?l=
 const plink=(it,extra)=>{const q=new URLSearchParams(extra||{});if(lg==='bg'||XL.includes(lg))q.set('l',lg);const s=q.toString();return OG_SLUG.prop(it,lg==='bg'||XL.includes(lg)?'':lg)+(s?'?'+s:'')};
 let lg=(qs.get('l')||window.OG_LP||(location.pathname.match(/^\/(ru|en)\/imot\//)||[])[1]||'').toLowerCase();
-if(lg==='he')lg='en';// Hebrew posts open the page in English for now
-if(!T[lg]&&!['de','fr'].includes(lg)){const n=(navigator.language||'bg').slice(0,2).toLowerCase();lg=n==='ru'||n==='uk'||n==='be'?'ru':n==='bg'?'bg':n==='de'?'de':n==='fr'?'fr':'en'}
+if(!T[lg]&&!['de','fr','he'].includes(lg)){const n=(navigator.language||'bg').slice(0,2).toLowerCase();lg=n==='ru'||n==='uk'||n==='be'?'ru':n==='bg'?'bg':n==='de'?'de':n==='fr'?'fr':n==='he'||n==='iw'?'he':'en'}
 let vis;try{vis=localStorage.getItem('og-v');if(!vis){vis=Math.random().toString(36).slice(2,12);localStorage.setItem('og-v',vis)}}catch(_){vis='s'+Math.random().toString(36).slice(2,10)}
 let D=window.OG_P||null,day=null,pick=null,open=false,vid=false;
 // Listings straight from a private owner (Огледко Owner): no agent card, no contacts, chat only.
@@ -203,6 +202,12 @@ T.fr=Object.assign({},T.en,{infT:'Équipements',nfNo:'Aucune annonce publiée av
  ownT:'Propriétaire',ownBy:'Directement du propriétaire · sans commission',ownCard:'Vend ou loue directement, sans agent. Écrivez dans le chat : la réponse arrivera ici.',chatO:n=>`${n} · Rada, l’assistante du propriétaire, répond`,chatO0:'Le propriétaire répondra ici',chatOW:'Le propriétaire répondra ici en personne. Vous pouvez fermer la page et revenir plus tard.',dep:'Caution',term:'Durée',pets:'Animaux',avail:'Libre à partir du'});
 V.fr={'Апартамент':'Appartement','Къща':'Maison','Мезонет':'Duplex','Студио':'Studio','Офис':'Bureau','Магазин':'Local commercial','Парцел':'Terrain','Гараж':'Garage','Тухла':'Brique','Панел':'Panneaux préfabriqués','ЕПК':'Monolithe (EPK)','ПК':'Monolithe','Гредоред':'Planchers en bois','Обзаведен':'Meublé','Необзаведен':'Non meublé','Частично обзаведен':'Partiellement meublé','от 1 месец':'à partir de 1 mois','от 6 месеца':'à partir de 6 mois','от 1 година':'à partir de 1 an','по договаряне':'à convenir','Да':'Oui','Не':'Non','По договаряне':'À convenir'};
 LOC.fr='fr-FR';
+// Hebrew for visitors from posts in Israeli groups (?l=he). Same keys as T.en; the page turns right-to-left.
+T.he=Object.assign({},T.en,{infT:'סביבה',nfNo:'אין מודעה פעילה עם המספר הזה.',no:'מודעה מס׳',aiB:'שופר ע״י בינה מלאכותית',aiO:'מקור',aiE:'משופר',eqT:'בדירה',chatT:'שאלה על הנכס',chatS:n=>`${n} · עוזר AI עונה בדרך כלל מיד`,chatS0:'עוזר ה-AI של המתווך עונה בדרך כלל מיד',chatPh:'כתבו הודעה…',chatGo:'שליחה',chatHi:'שלום! אפשר לשאול כאן כל שאלה על הנכס: מחיר, הוצאות, שכונה, צפייה.',q:['הנכס עדיין זמין?','יש גמישות במחיר?','מה ההוצאות בקנייה?'],qR:['הנכס עדיין זמין?','מותר עם חיות מחמד?','כמה הפיקדון?'],chatWait:'המתווך יענה כאן בעצמו. אפשר לסגור את הדף ולחזור מאוחר יותר.',chatAi:'עוזר AI',chatBr:'מתווך',nbT:'השכונה ומה יש בסביבה',nbN:'העיגול מראה את האזור. הכתובת המדויקת אחרי תיאום צפייה.',nbS:'בקו אווירי · © OpenStreetMap',walk:'דק׳ הליכה',k_sea:'ים, חוף',k_school:'בית ספר',k_shop:'חנות',k_bus:'תחנת אוטובוס',k_park:'פארק',k_med:'רופא, מרפאה',mU:'מ׳',kmU:'ק״מ',selT:n=>n?`מבחר נכסים עבור ${n}`:'מבחר נכסים',selS:n=>`${n} ${n===1?'נכס שנבחר':'נכסים שנבחרו'} ע״י המתווך שלך`,open:'לצפייה ותיאום',gone:'כבר לא זמין',rooms:'חדרים',m2:'מ״ר',floor:'קומה',studio:'סטודיו',roomsT:n=>n+' חדרים',about:'על הנכס',more:'עוד',less:'פחות',slots:'מועדים פנויים לצפייה',noslots:'אין עדיין מועד פנוי. כתבו למתווך.',params:'פרטים',type:'סוג',area:'שטח',fl:'קומה',constr:'בנייה',furn:'ריהוט',feat:'מאפיינים',district:'שכונה',addr:'הכתובת אחרי תיאום צפייה',book:'תיאום צפייה',ask:'שאלה',call:'התקשרו',your:'המתווך שלך',name:'שם',phone:'טלפון',when:'מועד הצפייה',pick:'בחרו מועד',send:'לתאם',cancel:'ביטול',okT:'נקבע!',okS:(w)=>`צפייה: ${w}. המתווך ייצור קשר לאישור.`,close:'סגירה',e_fields:'נא למלא שם וטלפון.',e_slot:'המועד הזה נתפס הרגע. בחרו מועד אחר.',e_busy:'יותר מדי בקשות. נסו שוב מאוחר יותר.',e_net:'אין חיבור. נסו שוב.',nf:'הקישור כבר לא בתוקף או שהמודעה הוסרה.',inact:'הנכס כבר לא זמין. המתווך יציע נכסים דומים.',per:'/חודש',onreq:'מחיר לפי בקשה',sale:'מכירה',rent:'השכרה',by:'נוצר עם Ogledko',priv:'פרטיות',deal:'עסקה',speaks:'מדבר בשפות',hrs:'שעות פעילות',bAsk:'כתבו לעוזר שלי',bList:'המודעות שלי',bCount:n=>`${n} ${n===1?'נכס':'נכסים'} כרגע`,bAll:'הכול',bNone:'אין עדיין מודעות פעילות.',cT:'כמה תשלמו בסך הכול',cP:'מחיר',cTax:'מס רכישה ~2.5%',cNot:'נוטריון ~1%',cTr:'תרגום ומסמכים',cCom:'עמלת תיווך',cComV:'בתיאום',cTot:'סה״כ בערך',cNote:'הערכה. הסכום המדויק תלוי בעירייה ובעסקה.',fT:'האם זר יכול לקנות?',fA:'כן. זרים, כולל אזרחי ישראל, קונים דירה בבולגריה על שמם, בלי תושבות ובלי חברה. קרקע נקנית דרך חברה בולגרית. אפשר גם בייפוי כוח, בלי להגיע. המתווך עוזר עם המסמכים.',back:'חזרה לחיפוש',
+ vIn:'במקום',vVid:'בווידאו',vNote:'המתווך יראה לכם את הנכס בשידור חי ב-WhatsApp או ב-Viber בשעה שבחרתם.',
+ ownT:'בעלים',ownBy:'ישירות מהבעלים · בלי עמלה',ownCard:'מוכר או משכיר ישירות, בלי מתווך. כתבו בצ׳אט: התשובה תגיע לכאן.',chatO:n=>`${n} · ראדה, העוזרת של הבעלים, עונה`,chatO0:'הבעלים יענה כאן',chatOW:'הבעלים יענה כאן בעצמו. אפשר לסגור את הדף ולחזור מאוחר יותר.',dep:'פיקדון',term:'תקופה',pets:'חיות מחמד',avail:'פנוי מ-'});
+V.he={'Апартамент':'דירה','Къща':'בית','Мезонет':'דופלקס','Студио':'סטודיו','Офис':'משרד','Магазин':'חנות','Парцел':'מגרש','Гараж':'חניה','Тухла':'לבנים','Панел':'פאנלים טרומיים','ЕПК':'מונוליט (EPK)','ПК':'מונוליט','Гредоред':'תקרות עץ','Обзаведен':'מרוהטת','Необзаведен':'לא מרוהטת','Частично обзаведен':'מרוהטת חלקית','от 1 месец':'מחודש','от 6 месеца':'מ-6 חודשים','от 1 година':'משנה','по договаряне':'בתיאום','Да':'כן','Не':'לא','По договаряне':'בתיאום'};
+LOC.he='he-IL';
 const t=k=>T[lg][k];
 Object.assign(V.ru,{'от 1 месец':'от 1 месяца','от 6 месеца':'от 6 месяцев','от 1 година':'от 1 года','по договаряне':'по договорённости','Да':'Да','Не':'Нет','По договаряне':'По договорённости'});
 Object.assign(V.en,{'от 1 месец':'from 1 month','от 6 месеца':'from 6 months','от 1 година':'from 1 year','по договаряне':'negotiable','Да':'Yes','Не':'No','По договаряне':'Negotiable'});
@@ -217,13 +222,13 @@ function portalBoxes(){if(D.deal!=='Продажба'||!D.price)return '';const 
  return `<div class="card"><div class="lb">${esc(t('cT'))}</div>${r(t('cP'),eur(p))}${r(t('cTax'),eur(tax))}${r(t('cNot'),eur(nt))}${r(t('cTr'),eur(tr))}${r(t('cCom'),t('cComV'))}<div style="border-top:1px dashed var(--line,#ddd);margin-top:6px;padding-top:6px">${r(t('cTot'),'≈ '+eur(p+tax+nt+tr)+' +')}</div><div class="mute" style="font-size:12px;margin-top:4px">${esc(t('cNote'))}</div></div>
  <div class="card"><div class="lb">${esc(t('fT'))}</div><div style="font-size:15px">${esc(t('fA'))}</div></div>`}
 // German page: Bulgarian names in Latin letters (Чайка → Chayka), floor "3 от 5" → "3/5".
-const PL=x=>(lg==='de'||lg==='fr')&&x&&window.OG_SLUG?String(x).replace(/[а-яёъь]+/gi,w=>{const l=OG_SLUG.lat(w);return w[0]!==w[0].toLowerCase()?l.charAt(0).toUpperCase()+l.slice(1):l}):x;
-const PF=x=>(lg==='de'||lg==='fr')&&x?String(x).replace(/\s+от\s+/,'/'):x;
+const PL=x=>(lg==='de'||lg==='fr'||lg==='he')&&x&&window.OG_SLUG?String(x).replace(/[а-яёъь]+/gi,w=>{const l=OG_SLUG.lat(w);return w[0]!==w[0].toLowerCase()?l.charAt(0).toUpperCase()+l.slice(1):l}):x;
+const PF=x=>(lg==='de'||lg==='fr'||lg==='he')&&x?String(x).replace(/\s+от\s+/,'/'):x;
 function title(){const p=D;let k=p.type==='Апартамент'&&p.rooms?t('roomsT')(p.rooms):vv(p.type);return k+(p.district?', '+PL(p.district):'')}
 function price(){return D.price!=null?'€'+Number(D.price).toLocaleString(LOC[lg]).replace(/ | /g,' ')+(D.deal==='Наем'?t('per'):''):t('onreq')}
-function desc(){const d=D.desc||{};return d[lg]||(lg==='de'||lg==='fr'?d.en:'')||d.bg||d.ru||d.en||''}
+function desc(){const d=D.desc||{};return d[lg]||(lg==='de'||lg==='fr'||lg==='he'?d.en:'')||d.bg||d.ru||d.en||''}
 const digits=x=>String(x||'').replace(/[^\d+]/g,'');
-const DOW={bg:['Нд','Пн','Вт','Ср','Чт','Пт','Сб'],ru:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],de:['So','Mo','Di','Mi','Do','Fr','Sa'],fr:['Dim','Lun','Mar','Mer','Jeu','Ven','Sam']};
+const DOW={bg:['Нд','Пн','Вт','Ср','Чт','Пт','Сб'],ru:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],de:['So','Mo','Di','Mi','Do','Fr','Sa'],fr:['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'],he:['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳']};
 function hoursT(wh){if(!wh||typeof wh!=='object')return '';const o=[1,2,3,4,5,6,0],h=d=>{const v=wh[String(d)];return Array.isArray(v)&&v[1]>v[0]?v[0]+'–'+v[1]:''};const out=[];let i=0;
  while(i<o.length){const x=h(o[i]);let j=i;while(j+1<o.length&&h(o[j+1])===x)j++;if(x)out.push(DOW[lg][o[i]]+(j>i?'–'+DOW[lg][o[j]]:'')+' '+x);i=j+1}return out.join(', ')}
 function avatar(b,sz){return b.photo?`<span class="av ph" role="img" aria-label="${esc(b.name)}" style="background-image:url('${esc(b.photo)}')${sz?';width:'+sz+'px;height:'+sz+'px':''}"></span>`:`<span class="av"${sz?` style="width:${sz}px;height:${sz}px;font-size:13px"`:''}>${esc(ini(b.name))}</span>`}
@@ -237,7 +242,7 @@ function brokerCard(b){if(b.owner)return `<div class="card"><div class="broker">
  const agEl=agN?lnk(aH,`${ICM('obj')}<span>${esc(agN)}</span>${aH?'<b class="go">→</b>':''}`,'bag'+(aH?' on':'')):'';
  return `<div class="card"><div class="broker">${bH?`<a class="bav-l" href="${esc(bH)}" aria-label="${esc(b.name)}">${avatar(b)}</a>`:avatar(b)}<div style="flex:1;min-width:0"><div class="n">${lnk(bH,esc(b.name),bH?'bname':'')}${b.founder&&window.OGF?' '+OGF.chip(b.founder,lg):''}</div>${agEl}${b.city?`<div class="a">${esc(b.city)}</div>`:''}</div>${b.logo?lnk(aH,`<img class="blogo" src="${esc(b.logo)}" alt="${esc(agN)}">`,aH?'blogo-l':'',agN):''}</div>
   ${(b.langs||[]).length?`<div class="blangs">${b.langs.map(l=>`<b>${esc(l)}</b>`).join('')}<span>${esc(t('speaks'))}</span></div>`:''}
-  ${b.about?`<div class="babout">${esc((b.about_tr&&(b.about_tr[lg]||((lg==='de'||lg==='fr')&&b.about_tr.en)))||b.about)}</div>`:''}
+  ${b.about?`<div class="babout">${esc((b.about_tr&&(b.about_tr[lg]||((lg==='de'||lg==='fr'||lg==='he')&&b.about_tr.en)))||b.about)}</div>`:''}
   ${ms.length?`<div class="bms">${ms.join('')}</div>`:''}
   ${hr?`<div class="bhrs">${IC('clock',16)} ${esc(t('hrs'))}: ${esc(hr)}</div>`:''}</div>`}
 function ini(n){return String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?'}
@@ -248,7 +253,7 @@ function areaMap(lat,lng){setTimeout(()=>drawArea(lat,lng),0);return `<div class
 async function drawArea(lat,lng){const el=document.getElementById('amap');if(!el||el._on)return;el._on=1;
  try{await OGMAP.area(el,{lat,lng,r:280,zoom:15})}catch(_){if(el.isConnected)OGMAP.off(el,'',OGMAP.link(lat,lng,15))}}
 function render(){
- document.documentElement.lang=lg;
+ document.documentElement.lang=lg;document.documentElement.dir=lg==='he'?'rtl':'ltr';
  if(!D){document.getElementById('root').innerHTML=`<div class="msg"><div style="font:700 20px var(--font-display);margin-bottom:8px">Огледко</div><div class="mute">${esc(t(window.OG_NF?'nfNo':'nf'))}</div></div>`;document.querySelector('.bar')?.remove();return}
  document.title=title()+' · '+price();
  const ph=D.photos||[];const days=[...new Set((D.slots||[]).map(dayKey))];if(!day||!days.includes(day))day=days[0]||null;
@@ -258,7 +263,7 @@ function render(){
  const b=D.broker||{};
  document.getElementById('root').innerHTML=`
  <div class="gal">${ph.length?`<div class="strip" id="strip">${ph.map((u,i)=>`<img src="${esc(u)}" alt="" ${i?'loading="lazy"':'fetchpriority="high"'}>`).join('')}</div>`:`<div class="none">Огледко</div>`}
-  <div class="top">${SRC==='portal'?`<a class="pill" href="${{bg:'/',ru:'/ru/',en:'/en/'}[lg]||'/'}" style="text-decoration:none">← ${esc(t('back'))}</a>`:D.code?`<span class="pill">${esc(D.code)}</span>`:'<span></span>'}<div class="langs" role="group" aria-label="Language">${['bg','ru','en','de','fr'].map(k=>`<button data-l="${k}" class="${lg===k?'on':''}" aria-pressed="${lg===k}">${k.toUpperCase()}</button>`).join('')}</div></div>
+  <div class="top">${SRC==='portal'?`<a class="pill" href="${{bg:'/',ru:'/ru/',en:'/en/'}[lg]||'/'}" style="text-decoration:none">← ${esc(t('back'))}</a>`:D.code?`<span class="pill">${esc(D.code)}</span>`:'<span></span>'}<div class="langs" role="group" aria-label="Language">${['bg','ru','en','de','fr','he'].map(k=>`<button data-l="${k}" class="${lg===k?'on':''}" aria-pressed="${lg===k}">${k.toUpperCase()}</button>`).join('')}</div></div>
   ${ph.length>1?`<div class="dots">${ph.slice(0,10).map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}
  ${ph.length>1?`<button class="gnav pv" data-gal="-1" aria-label="‹">‹</button><button class="gnav nx" data-gal="1" aria-label="›">›</button><span class="pill gcnt" id="gcnt">1 / ${ph.length}</span>`:''}
  ${(D.orig||[]).some(Boolean)?`<div class="gai" id="gai" ${D.orig[0]?'':'hidden'}><span class="pill">✦ ${esc(t('aiB'))}</span><button class="pill" data-orig>${esc(t('aiO'))}</button></div>`:''}
@@ -272,8 +277,8 @@ function render(){
   ${facts.length?`<div class="facts">${facts.map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`:''}
  </div><div class="mn">
   ${ds?`<div class="card"><div class="lb">${esc(t('about'))}</div><div class="desc ${long&&!open?'cut':''}">${esc(ds)}</div>${long?`<button class="more" data-more>${esc(open?t('less'):t('more'))}</button>`:''}</div>`:''}
-  ${(D.equipment||[]).length&&window.OGEQ?`<div class="card"><div class="lb">${esc(t('eqT'))}</div><div class="eqc">${D.equipment.map(k=>`<span>${esc(OGEQ.label(k,lg==='de'||lg==='fr'?'en':lg))}</span>`).join('')}</div></div>`:''}
-  ${(D.features||[]).length&&window.OGINF?`<div class="card"><div class="lb">${esc(t('infT'))}</div>${OGINF.view(D.features,lg==='de'||lg==='fr'?'en':lg,{w3:1})}</div>`:''}
+  ${(D.equipment||[]).length&&window.OGEQ?`<div class="card"><div class="lb">${esc(t('eqT'))}</div><div class="eqc">${D.equipment.map(k=>`<span>${esc(OGEQ.label(k,lg==='de'||lg==='fr'||lg==='he'?'en':lg))}</span>`).join('')}</div></div>`:''}
+  ${(D.features||[]).length&&window.OGINF?`<div class="card"><div class="lb">${esc(t('infT'))}</div>${OGINF.view(D.features,lg==='de'||lg==='fr'||lg==='he'?'en':lg,{w3:1})}</div>`:''}
   ${SRC?portalBoxes():''}
   ${D.active?`<h2>${esc(t('slots'))}</h2>${days.length?`<div class="days">${days.map(k=>{const iso=D.slots.find(s=>dayKey(s)===k);return `<button data-day="${k}" class="${k===day?'on':''}">${esc(fD(iso,{weekday:'short'}))}<small>${esc(fD(iso,{day:'numeric',month:'short'}))}</small></button>`}).join('')}</div>
   <div class="slots">${D.slots.filter(s=>dayKey(s)===day).map(s=>`<button data-slot="${s}" class="${pick===s?'on':''}">${esc(fD(s,{hour:'2-digit',minute:'2-digit'}))}</button>`).join('')}</div>`:`<div class="card mute">${esc(t('noslots'))}</div>`}`:''}
@@ -291,12 +296,12 @@ function render(){
 }
 // Broker page /b/<nick>: card first, then all active listings.
 function renderBroker(){
- document.documentElement.lang=lg;const b=D.broker||{};const items=D.items||[];
+ document.documentElement.lang=lg;document.documentElement.dir=lg==='he'?'rtl':'ltr';const b=D.broker||{};const items=D.items||[];
  const ttl=it=>{const k=it.type==='Апартамент'&&it.rooms?t('roomsT')(it.rooms):vv(it.type);return k+(it.district?', '+PL(it.district):'')};
  const pr=it=>it.price!=null?'€'+Number(it.price).toLocaleString(LOC[lg]).replace(/ | /g,' ')+(it.deal==='Наем'?t('per'):''):t('onreq');
  document.title=(b.name||'Огледко')+(b.agency?' · '+b.agency:'');
  const f=BF.f,flt=items.filter(it=>f==='all'||(f==='sale'?it.deal!=='Наем':it.deal==='Наем'));
- document.getElementById('root').innerHTML=`<div class="sh"><div style="display:flex;justify-content:flex-end"><div class="langs" style="background:var(--ink-900)">${['bg','ru','en','de','fr'].map(k=>`<button data-l="${k}" class="${lg===k?'on':''}" aria-pressed="${lg===k}">${k.toUpperCase()}</button>`).join('')}</div></div></div>
+ document.getElementById('root').innerHTML=`<div class="sh"><div style="display:flex;justify-content:flex-end"><div class="langs" style="background:var(--ink-900)">${['bg','ru','en','de','fr','he'].map(k=>`<button data-l="${k}" class="${lg===k?'on':''}" aria-pressed="${lg===k}">${k.toUpperCase()}</button>`).join('')}</div></div></div>
  <div style="padding:0 16px">${brokerCard(b)}${b.tg?`<a class="btn pri" style="width:100%;margin-top:10px" href="${esc(b.tg)}" target="_blank" rel="noopener">${ICM('send')} ${esc(t('bAsk'))}</a>`:''}</div>
  <div class="sh" style="padding-top:22px"><h1>${esc(t('bList'))}</h1><div class="mute">${esc(t('bCount')(items.length))}</div>
   ${items.some(i=>i.deal==='Наем')&&items.some(i=>i.deal!=='Наем')?`<div class="bflt">${[['all',t('bAll')],['sale',t('sale')],['rent',t('rent')]].map(([k,l])=>`<button data-bf="${k}" class="${f===k?'on':''}">${esc(l)}</button>`).join('')}</div>`:''}</div>
@@ -306,11 +311,11 @@ function renderBroker(){
 const BF={f:'all'};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bf]');if(b){BF.f=b.dataset.bf;renderBroker()}});
 function renderSel(){
- document.documentElement.lang=lg;const b=D.broker||{};const items=D.items||[];
+ document.documentElement.lang=lg;document.documentElement.dir=lg==='he'?'rtl':'ltr';const b=D.broker||{};const items=D.items||[];
  const ttl=it=>{const k=it.type==='Апартамент'&&it.rooms?t('roomsT')(it.rooms):vv(it.type);return k+(it.district?', '+PL(it.district):'')};
  const pr=it=>it.price!=null?'€'+Number(it.price).toLocaleString(LOC[lg]).replace(/ | /g,' ')+(it.deal==='Наем'?t('per'):''):t('onreq');
  document.title=t('selT')(D.client)+' · Огледко';
- document.getElementById('root').innerHTML=`<div class="sh"><div style="display:flex;justify-content:flex-end"><div class="langs" style="background:var(--ink-900)">${['bg','ru','en','de','fr'].map(k=>`<button data-l="${k}" class="${lg===k?'on':''}" aria-pressed="${lg===k}">${k.toUpperCase()}</button>`).join('')}</div></div>
+ document.getElementById('root').innerHTML=`<div class="sh"><div style="display:flex;justify-content:flex-end"><div class="langs" style="background:var(--ink-900)">${['bg','ru','en','de','fr','he'].map(k=>`<button data-l="${k}" class="${lg===k?'on':''}" aria-pressed="${lg===k}">${k.toUpperCase()}</button>`).join('')}</div></div>
   <h1>${esc(D.title||t('selT')(D.client))}</h1><div class="mute">${esc(t('selS')(items.length))}</div></div>
  <div class="sl">${items.map(it=>`<a class="it ${it.active?'':'off'}" href="${esc(plink(it,D.c?{c:D.c}:null))}"><div class="ph" ${it.photo?`style="background-image:url('${esc(it.photo)}')"`:''}>${it.code?`<span class="pill">${esc(it.code)}</span>`:''}</div><div class="b"><div class="p">${esc(pr(it))}</div><div class="t">${esc(ttl(it))}</div><div class="m">${esc([it.area?it.area+' '+t('m2'):'',it.floor?t('floor')+' '+it.floor:'',it.city].filter(Boolean).join(' · '))}</div><span class="go">${esc(it.active?t('open')+' →':t('gone'))}</span></div></a>`).join('')}</div>
  ${b.name?`<div style="padding:0 16px"><h2>${esc(t('your'))}</h2>${brokerCard(b)}</div>`:''}
