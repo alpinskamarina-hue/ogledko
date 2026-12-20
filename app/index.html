@@ -13,10 +13,10 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pro">
-<script src="/assets/demo.js?v=16"></script>
+<script src="/assets/demo.js?v=17"></script>
 <script src="/assets/og-theme.js?v=2"></script>
-<script src="/assets/og-consent.js?v=1" defer></script>
-<script src="/assets/i18n.js?v=85"></script>
+<script src="/assets/og-consent.js?v=2" defer></script>
+<script src="/assets/i18n.js?v=86"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
 <script src="/assets/og-founder.js?v=1"></script>
@@ -444,7 +444,7 @@ span.av>svg{width:100%;height:100%;border-radius:50%;display:block}
 <script src="/assets/gmap.js?v=2"></script>
 <script src="/assets/helper.js?v=13"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
-<script src="/assets/social-groups.js?v=10"></script>
+<script src="/assets/social-groups.js?v=11"></script>
 <script src="/assets/og-suggest.js?v=1"></script>
 <script>
 {
@@ -990,6 +990,7 @@ async function grpLoad(){if(GRPD.list)return;const [g,ps]=await Promise.all([sb.
  OGSG.init({sb,toast,rerender:()=>objRender(),groups:()=>g.data||[]});OGSG.load()}
 // Text of a post in a group. g (optional) = the group: its rules shape the text (no link, buyers from abroad), the link counts visits per group.
 function grpText(p,L,g){const rent=p.deal==='Наем',lg=L||'bg';
+ if(OGG.POST&&OGG.POST[lg])return OGG.post(p,lg,g,{url:liveUrl(p),who:[prof.full_name,prof.agency].filter(Boolean).join(', '),phone:prof.phone||prof.wa||''});
  const RU={'Апартамент':p.rooms?p.rooms+'-комнатную квартиру':'квартиру','Студио':'студию','Мезонет':'мезонет','Къща':'дом','Парцел':'участок','Офис':'офис','Магазин':'магазин','Гараж':'гараж'};
  const EN={'Апартамент':p.rooms?p.rooms+'-room apartment':'apartment','Студио':'studio','Мезонет':'maisonette','Къща':'house','Парцел':'plot','Офис':'office','Магазин':'shop','Гараж':'garage'};
  const DE={'Апартамент':p.rooms?p.rooms+'-Zimmer-Wohnung':'Wohnung','Студио':'Studio-Apartment','Мезонет':'Maisonette-Wohnung','Къща':'Haus','Парцел':'Grundstück','Офис':'Büro','Магазин':'Ladenlokal','Гараж':'Garage'};
@@ -1096,7 +1097,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-qstart],[d
  qAct('qskip' in d?'skip':'qgo' in d?'go':'qopen' in d?'open':'qshare' in d?'share':'qsave' in d?'save':'qzip' in d?'zip':'qdone' in d?'done':'pend')});
 function objGroups(p){const ab=P.gtab==='ab',gs=OGG.forProperty(GRPD.list,p,{abroad:ab}),now=Date.now(),L=P.glang||(ab?'de':'bg'),done=gs.filter(g=>GRPD.posts[p.id+'|'+g.id]).length;
  const nLoc=OGG.forProperty(GRPD.list,p).length,nAb=OGG.forProperty(GRPD.list,p,{abroad:true}).length,pc=OGG.pace(GRPD.posts,GRPD.state),V=GRPD.views[p.id]||{};if(ab)grpViews(p.id);
- const LN={bg:'български',ru:'руски',en:'английски',de:'немски'},LC={g:['ok','Може'],y:['w','Чрез админа'],r:['r','Забранено']};
+ const LN=OGG.LNAME,LC={g:['ok','Може'],y:['w','Чрез админа'],r:['r','Забранено']};
  const row=g=>{const at=GRPD.posts[p.id+'|'+g.id],N=OGG.NET[g.network]||OGG.NET.other,old=at&&now-new Date(at)>OGG.days(g)*864e5,lc=LC[OGG.light(g)],bd=OGG.badges(g),rj=GRPD.rej[g.id]||0,vw=V[OGG.src(g)]||0;
   const where=g.city&&g.city!==p.city?' · <span data-noi18n>'+esc(g.city)+'</span>':!g.city&&g.area===OGG.ALL?(g.country==='DE'?'':' · <span>цяла България</span>'):!g.city?' · <span>цялата област</span>':'';
   return `<div class="card" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;margin:0 0 8px;box-shadow:none"><span class="chip" style="min-width:26px;text-align:center;background:${g.network==='tg'?'#2aabee':g.network==='fb'||g.network==='mp'?'#1877f2':'var(--ink)'};color:#fff">${esc(N[1])}</span>
@@ -1106,7 +1107,7 @@ function objGroups(p){const ab=P.gtab==='ab',gs=OGG.forProperty(GRPD.list,p,{abr
    ${rj?`<div class="s" style="margin-top:4px;color:var(--brand)"><span>Отказ за последните 90 дни</span>: ${rj}</div>`:''}
    ${g.rules?`<details style="margin-top:4px"><summary class="s" style="cursor:pointer">Правила на групата</summary><div class="s" data-noi18n style="margin-top:4px">${esc(g.rules)}</div>${g.rules_at?`<div class="s" style="margin-top:2px"><span>Проверено</span> ${esc(OGG.ddmm(g.rules_at))}</div>`:''}</details>`:''}</div>
    ${grpRowActs(p,g,at,old)}</div>`};
- const LB=ab?[['de','DE'],['en','EN'],['ru','RU']]:[['bg','BG'],['ru','RU'],['en','EN'],['de','DE']];
+ const LB=ab?[['de','DE'],['fr','FR'],['he','HE'],['en','EN'],['ru','RU']]:[['bg','BG'],['ru','RU'],['en','EN'],['de','DE']],TRB={de:['Преведи описанието на немски','Превеждаме описанието на немски…'],fr:['Преведи описанието на френски','Превеждаме описанието на френски…'],he:['Преведи описанието на иврит','Превеждаме описанието на иврит…']},noTr=L==='de'?!p.desc_de:!!TRB[L]&&!(p.desc_tr||{})[L];
  const sp=gs.length?OGG.split(gs,p.id,GRPD.posts,GRPD.state):null;
  const byAud=list=>ab?Object.keys(OGG.AUD).map(a=>{const xs=list.filter(g=>OGG.aud(g)===a);return xs.length?`<div class="s" style="margin:10px 0 6px;font-weight:700"><span>${OGG.AUD[a]}</span> · ${xs.length}</div>${xs.map(row).join('')}`:''}).join(''):list.map(row).join('');
  return `<button class="back" data-pgrpback>${IC('back')}Имот</button><h1 style="margin:6px 0 4px">Публикуване в групи</h1>
@@ -1115,7 +1116,7 @@ function objGroups(p){const ab=P.gtab==='ab',gs=OGG.forProperty(GRPD.list,p,{abr
  <div class="card" style="box-shadow:none;margin:0 0 12px;padding:10px 12px;${pc.over||pc.wait?'border-color:var(--brand)':''}"><b><span>Днес</span>: ${pc.today} / ${pc.max} <span>групи</span></b><div class="s">${pc.over?'Достатъчно за днес. Повече публикации от един профил за ден Facebook може да приеме за спам. Продължете утре.':pc.wait?`<span>Следващата група след</span> ${pc.wait} <span>мин. Пауза от 20 минути между групите пази профила от блокиране.</span>`:'До 5 групи на ден и 20 минути между тях: така Facebook не блокира профила.'}</div></div>
  <button class="sec" data-rettip style="margin:0 0 12px;width:100%">${IC('back',16)} <span>Как да се върна тук от Facebook?</span></button>
  <div class="card" style="box-shadow:none"><div class="filt" style="padding-top:0">${LB.map(([k,l])=>`<button class="${L===k?'on':''}" data-glang="${k}">${l}</button>`).join('')}</div>
-  ${L==='de'&&!p.desc_de?`<div class="s" style="margin-top:6px">${GRPD.tr===p.id?'Превеждаме описанието на немски…':'<button class="sec" data-gtrde>Преведи описанието на немски</button> <span>Сега е кратко описание по шаблон.</span>'}</div>`:''}
+  ${noTr?`<div class="s" style="margin-top:6px">${GRPD.tr===p.id?`<span>${TRB[L][1]}</span>`:`<button class="sec" data-gtrde="${L}">${TRB[L][0]}</button> <span>Сега е кратко описание по шаблон.</span>`}</div>`:''}
   <textarea id="gtext" data-noi18n style="width:100%;min-height:200px;margin-top:8px">${esc(grpText(p,L,ab?{country:'X'}:null))}</textarea>
   <div class="s" style="margin-top:4px">${ab?'При „Копирай и отвори“ текстът се прави за всяка група поотделно: на нейния език, с друго начало, без връзка, ако групата забранява линкове, и с връзка, която брои прегледите от групата.':''}</div>
   ${grpBtns(p,'acts" style="margin:8px 0 0','pri','sec')}</div>
@@ -1142,7 +1143,7 @@ document.addEventListener('click',async e=>{const t=e.target;let b;if(tab!=='obj
  if(!P.grp)return;
  if(b=t.closest('[data-glang]')){P.glang=b.dataset.glang;objRender();return}
  if(b=t.closest('[data-gtab]')){P.gtab=b.dataset.gtab==='ab'?'ab':'';P.glang=null;objRender();return}
- if(t.closest('[data-gtrde]')){const p=prop(P.open);GRPD.tr=p.id;objRender();try{const j=await fnCall({action:'translate_desc',property_id:p.id,lang:'de'});if(j.text)p.desc_de=j.text;else toast('Преводът не стана. Опитайте по-късно.')}catch(_){toast('Преводът не стана. Опитайте по-късно.')}GRPD.tr=null;objRender();return}
+ if(b=t.closest('[data-gtrde]')){const p=prop(P.open),tl=b.dataset.gtrde||'de';GRPD.tr=p.id;objRender();try{const j=await fnCall({action:'translate_desc',property_id:p.id,lang:tl});if(j.text){if(tl==='de')p.desc_de=j.text;else p.desc_tr=Object.assign({},p.desc_tr,{[tl]:j.text})}else toast('Преводът не стана. Опитайте по-късно.')}catch(_){toast('Преводът не стана. Опитайте по-късно.')}GRPD.tr=null;objRender();return}
  if(b=t.closest('[data-gask]')){const g=GRPD.list.find(x=>x.id===b.dataset.gask),p=prop(P.open),lg=OGG.langs(g)[0]||'en';
   const ttl=[ptitle(p),p.city,p.price!=null?'€'+Number(p.price).toLocaleString('bg-BG'):''].filter(Boolean).join(', ');const ok=await OGG.copy(OGG.letter(g,ttl,false,lg));
   window.open(OGG.adminUrl(g),'_blank','noopener');toast(ok?'Писмото до админа е копирано. Изпратете го и чакайте отговор.':'Копирайте писмото ръчно');return}

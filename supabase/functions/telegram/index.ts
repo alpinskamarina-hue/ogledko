@@ -1123,23 +1123,32 @@ async function brokerSend(req: Request) {
     if (!m || !(m.role === "owner" || m.role === "manager" || (m.perms ?? []).includes("page"))) return json({ error: "forbidden" }, 403);
     return json(await gFind(String(b.url ?? "")));
   }
-  if (b.action === "translate_desc") { // German description for posts in German groups and the German live link (081_groups_abroad.sql)
+  if (b.action === "translate_desc") { // description in the group's language: German (081, desc_de) and any other (084, desc_tr)
     const pid = String(b.property_id ?? "");
-    const p: any = (await db.from("properties").select("id,owner_id,deal,type,rooms,area,city,district,desc_bg,desc_ru,desc_en,extra").eq("id", pid).maybeSingle()).data;
+    const TL: Record<string, [string, string, string]> = {
+      de: ["German", "buyers from Germany", "Wohnung, Zimmer, Meerblick, provisionsfrei only if the text says so"],
+      fr: ["French", "buyers from France and Belgium", "appartement, pièces, vue mer, sans frais d'agence only if the text says so"],
+      he: ["Hebrew", "buyers from Israel", "modern Israeli Hebrew as on Yad2; numbers, m² and € as digits"],
+      it: ["Italian", "buyers from Italy", "natural Italian listing style"], es: ["Spanish", "buyers from Spain", "natural Spanish listing style"],
+      nl: ["Dutch", "buyers from the Netherlands and Belgium", "natural Dutch listing style"], pl: ["Polish", "buyers from Poland", "natural Polish listing style"],
+    };
+    const lg = String(b.lang ?? "de").toLowerCase();
+    if (!TL[lg]) return json({ error: "lang" }, 400);
+    const p: any = (await db.from("properties").select("id,owner_id,deal,type,rooms,area,city,district,desc_bg,desc_ru,desc_en,desc_tr,extra").eq("id", pid).maybeSingle()).data;
     if (!p) return json({ error: "not_found" }, 404);
     if (p.owner_id !== u.user.id) return json({ error: "forbidden" }, 403);
     const src = String(p.desc_en || p.desc_bg || p.desc_ru || "").trim().slice(0, 2500);
     if (!src) return json({ error: "empty" }, 400);
     const res: any = await aiCall({
       model: MODEL_TRANSLATE, max_tokens: 2000, ...fb(MODEL_TRANSLATE),
-      system: "You translate a property listing in Bulgaria into German for buyers from Germany. Keep every fact, number and the structure (paragraphs); add nothing, invent nothing. Natural German as a German real estate listing would say it (Wohnung, Zimmer, Meerblick, provisionsfrei only if the text says so). Bulgarian place names in Latin letters. Output only the German text.",
+      system: `You translate a property listing in Bulgaria into ${TL[lg][0]} for ${TL[lg][1]}. Keep every fact, number and the structure (paragraphs); add nothing, invent nothing. Natural ${TL[lg][0]} as a local real estate listing would say it (${TL[lg][2]}). Bulgarian place names in Latin letters. Output only the ${TL[lg][0]} text.`,
       messages: [{ role: "user", content: src }],
     } as any);
     await logUsage(u.user.id, "translate", res);
     if (res.stop_reason === "refusal") return json({ error: "refused" }, 422);
     const text = res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("").trim();
     if (!text) return json({ error: "empty" }, 502);
-    await db.from("properties").update({ desc_de: text }).eq("id", pid);
+    await db.from("properties").update(lg === "de" ? { desc_de: text } : { desc_tr: { ...(p.desc_tr ?? {}), [lg]: text } }).eq("id", pid);
     return json({ text });
   }
   if (b.action === "translate_about") { // broker's "about me": same text in Bulgarian, Russian and English
@@ -1877,7 +1886,7 @@ async function pubGet(token: string) {
   return json({
     active, code: p.code, deal: p.deal, type: p.type, rooms: p.rooms, area: p.area, floor: p.floor,
     district: p.district, city: p.city, price: p.price, extra: p.extra, construction: p.construction ?? null, furniture: p.furniture ?? null,
-    desc: { bg: p.desc_bg, ru: p.desc_ru, en: p.desc_en, de: p.desc_de ?? null }, photos: shownPhotos(p).map((x) => photo(x.path)),
+    desc: { ...(p.desc_tr ?? {}), bg: p.desc_bg, ru: p.desc_ru, en: p.desc_en, de: p.desc_de ?? null }, photos: shownPhotos(p).map((x) => photo(x.path)),
     // подобрена от ИИ снимка → адрес на оригинала (купувачът вижда метка и може да го отвори); иначе null
     orig: shownPhotos(p).map((x) => x.orig ? photo(x.orig) : null),
     equipment: (p.equipment ?? []).slice(0, 60),

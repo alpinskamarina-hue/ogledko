@@ -16,12 +16,12 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <script src="/assets/og-theme.js?v=2"></script>
-<script src="/assets/og-consent.js?v=1" defer></script>
+<script src="/assets/og-consent.js?v=2" defer></script>
 <script src="/assets/og-icons.js?v=1"></script>
-<script src="/assets/i18n.js?v=85"></script>
+<script src="/assets/i18n.js?v=86"></script>
 <script src="/assets/i18n-owner.js?v=14"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
-<script src="/assets/social-groups.js?v=10"></script>
+<script src="/assets/social-groups.js?v=11"></script>
 <script src="/assets/og-suggest.js?v=1"></script>
 <script src="/assets/slug.js?v=1"></script>
 <script src="/assets/equip.js?v=1"></script>
@@ -203,7 +203,8 @@ function whereBlock(p){const gs=OGG.forProperty(D.groups,p,{owner:true}),done=gs
  </div>`}
 const TYPE_TR={'Апартамент':['квартиру','apartment'],'Студио':['студию','studio'],'Мезонет':['мезонет','maisonette'],'Къща':['дом','house'],'Парцел':['участок','plot'],'Офис':['офис','office'],'Магазин':['магазин','shop'],'Гараж':['гараж','garage']};
 // Text of a post. g (optional) = the group: no link where links are banned, extra lines for buyers from abroad, a link that counts visits per group.
-function postText(p,L,g){const rent=isRent(p),i=L==='ru'?0:L==='en'||L==='de'?1:-1,city=p.city?(OWN_CITY_TR[p.city]&&i>=0?OWN_CITY_TR[p.city][i]:p.city):'';
+function postText(p,L,g){if(OGG.POST&&OGG.POST[L])return OGG.post(p,L,g,{owner:true,url:liveUrl(p)});
+ const rent=isRent(p),i=L==='ru'?0:L==='en'||L==='de'?1:-1,city=p.city?(OWN_CITY_TR[p.city]&&i>=0?OWN_CITY_TR[p.city][i]:p.city):'';
  const DE={'Апартамент':p.rooms?p.rooms+'-Zimmer-Wohnung':'Wohnung','Студио':'Studio-Apartment','Мезонет':'Maisonette-Wohnung','Къща':'Haus','Парцел':'Grundstück','Офис':'Büro','Магазин':'Ladenlokal','Гараж':'Garage'};
  const what=i<0?ptitle(p).split(',')[0]:L==='de'?DE[p.type]||p.type:p.type==='Апартамент'&&p.rooms?(L==='ru'?p.rooms+'-комнатную квартиру':p.rooms+'-room apartment'):(TYPE_TR[p.type]||[p.type||'',p.type||''])[i];
  const H=L==='ru'?[`${rent?'Сдаю':'Продаю'} ${what} от собственника, без комиссии`,`${rent?'Сдаю':'Продаю'} ${what} напрямую, без посредников`]
@@ -247,18 +248,18 @@ async function gMark(gid,st){const k=GRP+'|'+gid,at=new Date().toISOString();con
 function groupsRender(){const m=$('main'),p=D.props.find(x=>x.id===GRP);if(!p){GRP=null;return homeRender()}
  const ab=GRP_TAB==='ab',gs=OGG.forProperty(D.groups,p,{owner:true,abroad:ab}),now=Date.now(),nLoc=OGG.forProperty(D.groups,p,{owner:true}).length,nAb=OGG.forProperty(D.groups,p,{owner:true,abroad:true}).length,pc=OGG.pace(D.posts,D.gstate);
  if(!GRP_LANG)GRP_LANG=ab?'de':OG_LANG==='ru'||OG_LANG==='en'?OG_LANG:'bg';
- const LN={bg:'български',ru:'руски',en:'английски',de:'немски'},LC={g:['ok','Може'],y:['w','Чрез админа']};
+ const LN=OGG.LNAME,LC={g:['ok','Може'],y:['w','Чрез админа']};
  const row=g=>{const at=D.posts[p.id+'|'+g.id],N=OGG.NET[g.network]||OGG.NET.other,old=at&&now-new Date(at)>OGG.days(g)*864e5,lc=LC[OGG.light(g,true)]||LC.y,bd=OGG.badges(g,true);
   return `<div class="grow"><span class="wl ${g.network}">${N[1]}</span><div><b>${esc(g.name||g.url)}</b>${ab?` <span class="tag ${lc[0]}">${esc(T(lc[1]))}</span>`:''}<small>${esc(N[0])}${g.city&&g.city!==p.city?' · '+esc(OWN_CITY(g.city)):!g.city&&g.area===OGG.ALL?(g.country==='DE'?'':' · '+esc(T('цяла България'))):!g.city?' · '+esc(T('цялата област')):''}${g.members?' · '+Number(g.members).toLocaleString('bg-BG')+' '+T('участници'):''}</small>${OGG.langs(g).length?`<small style="display:block">${esc(T('Език на публикацията'))}: <b>${OGG.langs(g).map(l=>esc(T(LN[l]))).join(', ')}</b></small>`:''}${bd.length?`<small style="display:block;margin-top:3px">${bd.map(([t,k,v])=>`<span class="tag ${k==='r'?'k':k||'l'}" style="margin:0 4px 4px 0">${esc(T(t))}${v?': '+esc(v):''}</span>`).join('')}</small>`:''}${g.rules?`<details><summary class="mute" style="cursor:pointer;font-size:13px">${esc(T('Правила на групата'))}</summary><small>${esc(g.rules)}</small></details>`:''}</div>
   ${gRowActs(p,g,at,old)}</div>`};
- const LB=ab?[['de','DE'],['en','EN'],['ru','RU']]:[['bg','BG'],['ru','RU'],['en','EN'],['de','DE']],GX=ab?{country:'X'}:null;
+ const LB=ab?[['de','DE'],['fr','FR'],['he','HE'],['en','EN'],['ru','RU']]:[['bg','BG'],['ru','RU'],['en','EN'],['de','DE']],GX=ab?{country:'X'}:null,TRB={de:['Преведи описанието на немски','Превеждаме описанието на немски…'],fr:['Преведи описанието на френски','Превеждаме описанието на френски…'],he:['Преведи описанието на иврит','Превеждаме описанието на иврит…']},noTr=GRP_LANG==='de'?!p.desc_de:!!TRB[GRP_LANG]&&!(p.desc_tr||{})[GRP_LANG];
  m.innerHTML=`<button class="btn g sm" data-grpback>← Моята обява</button><h1 style="margin:6px 0 4px">Публикуване в групи</h1>
  <div class="seg" style="margin:0 0 10px"><button class="${ab?'':'on'}" data-gtab="loc">${esc(T('Групи в България'))} · ${nLoc}</button><button class="${ab?'on':''}" data-gtab="ab">${esc(T('Купувачи от чужбина'))} · ${nAb}</button></div>
  <p class="mute" style="margin:0 0 14px">${ab?'Групи на купувачи от чужбина: в Германия, Франция, Великобритания, Израел и чужденци в България. Правилата на всяка група са проверени. Където брокерите плащат, частните собственици обикновено публикуват безплатно. Текстът се прави на езика на групата.':'Facebook не позволява на ботове да публикуват в групи. Текстът и снимките са готови: натиснете „Копирай и отвори“, поставете текста в групата, добавете снимките и публикувайте. После отбележете „Публикувах“.'}</p>
  <div class="card" style="box-shadow:none;margin:0 0 12px;padding:10px 12px"><b>${esc(T('Днес'))}: ${pc.today} / ${pc.max} ${esc(T('групи'))}</b><div class="mute" style="font-size:13px">${pc.over?esc(T('Достатъчно за днес. Повече публикации от един профил за ден Facebook може да приеме за спам. Продължете утре.')):pc.wait?esc(T('Следващата група след'))+' '+pc.wait+' '+esc(T('мин. Пауза от 20 минути между групите пази профила от блокиране.')):esc(T('До 5 групи на ден и 20 минути между тях: така Facebook не блокира профила.'))}</div></div>
  <button class="btn s sm" data-rettip style="width:100%;margin:0 0 12px">← ${esc(T('Как да се върна тук от Facebook?'))}</button>
  <div class="card" style="box-shadow:none"><div class="seg" id="glang">${LB.map(([k,l])=>`<button class="${GRP_LANG===k?'on':''}" data-glang="${k}">${l}</button>`).join('')}</div>
-  ${GRP_LANG==='de'&&!p.desc_de?`<div class="mute" style="margin-top:6px;font-size:13px">${GRP_TR===p.id?esc(T('Превеждаме описанието на немски…')):`<button class="btn s sm" data-gtrde>${esc(T('Преведи описанието на немски'))}</button>`}</div>`:''}
+  ${noTr?`<div class="mute" style="margin-top:6px;font-size:13px">${GRP_TR===p.id?esc(T(TRB[GRP_LANG][1])):`<button class="btn s sm" data-gtrde="${GRP_LANG}">${esc(T(TRB[GRP_LANG][0]))}</button>`}</div>`:''}
   <textarea id="gtext" style="width:100%;min-height:190px;margin-top:10px">${esc(postText(p,GRP_LANG,GX))}</textarea>
   ${grpBtns(p)}</div>
  ${gs.length?(()=>{const sp=OGG.split(gs,p.id,D.posts,D.gstate);return `<h3 style="margin:16px 0 8px">${esc(T('Остава да публикувате'))} · ${sp.todo.length}</h3><div class="card" style="box-shadow:none">${sp.todo.length?sp.todo.map(row).join(''):`<b>${esc(T('Във всички групи е публикувано.'))}</b>`}</div>
@@ -459,7 +460,7 @@ document.addEventListener('click',async e=>{const t=e.target;let b;
  if(t.closest('[data-grpback]')){GRP=null;render();scrollTo(0,0);return}
  if(b=t.closest('[data-glang]')){GRP_LANG=b.dataset.glang;render();return}
  if(b=t.closest('[data-gtab]')){GRP_TAB=b.dataset.gtab==='ab'?'ab':'';GRP_LANG=null;render();return}
- if(t.closest('[data-gtrde]')){const p=D.props.find(x=>x.id===GRP);GRP_TR=p.id;render();try{const j=await fn({action:'translate_desc',property_id:p.id,lang:'de'});if(j.text)p.desc_de=j.text}catch(_){toast('Преводът не стана. Опитайте по-късно.')}GRP_TR=null;render();return}
+ if(b=t.closest('[data-gtrde]')){const p=D.props.find(x=>x.id===GRP),tl=b.dataset.gtrde||'de';GRP_TR=p.id;render();try{const j=await fn({action:'translate_desc',property_id:p.id,lang:tl});if(j.text){if(tl==='de')p.desc_de=j.text;else p.desc_tr=Object.assign({},p.desc_tr,{[tl]:j.text})}}catch(_){toast('Преводът не стана. Опитайте по-късно.')}GRP_TR=null;render();return}
  if(b=t.closest('[data-gask]')){const g=D.groups.find(x=>x.id===b.dataset.gask),p=D.props.find(x=>x.id===GRP),lg=OGG.langs(g)[0]||'en';const ok=await OGG.copy(OGG.letter(g,[ptitle(p),OWN_CITY(p.city),fmtEur(p.price)].filter(Boolean).join(', '),true,lg));window.open(OGG.adminUrl(g),'_blank','noopener');toast(ok?'Писмото до админа е копирано. Изпратете го и чакайте отговор.':'Копирайте писмото ръчно');return}
  if(b=t.closest('[data-grej]')){if(await gMark(b.dataset.grej,'rejected')){toast('Записахме отказа.');render()}return}
  if(b=t.closest('[data-gunrej]')){if(await gMark(b.dataset.gunrej,'opened'))render();return}

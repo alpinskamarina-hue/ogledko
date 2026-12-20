@@ -96,15 +96,16 @@ window.OGG = (() => {
   function extras(p, lg, g, owner) {
     const out = [], sale = p.deal !== 'Наем', pr = Number(p.price) || 0;
     if (sale && pr) { const t = pr + pr * .025 + Math.max(600, pr * .01) + 300;
-      out.push({ de: 'Gesamtpreis inkl. Nebenkosten ca. ', en: 'Total with purchase costs approx. ', ru: 'Итого с расходами на сделку ≈ ', bg: 'Общо с разходите по сделката ≈ ' }[lg] + fmtE(t)); }
+      out.push({ de: 'Gesamtpreis inkl. Nebenkosten ca. ', en: 'Total with purchase costs approx. ', ru: 'Итого с расходами на сделку ≈ ', bg: 'Общо с разходите по сделката ≈ ', fr: 'Total avec les frais d’achat env. ', he: 'מחיר כולל הוצאות רכישה כ-' }[lg] + fmtE(t)); }
     const sea = ((p.nearby && p.nearby.items) || []).find((x) => x.k === 'sea');
-    if (sea && sea.m <= 3000) out.push({ de: 'Zum Meer: ', en: 'To the sea: ', ru: 'До моря: ', bg: 'До морето: ' }[lg] + (sea.m < 1000 ? Math.round(sea.m / 10) * 10 + ' m' : (sea.m / 1000).toFixed(1).replace('.', ',') + ' km'));
-    if (sale && (lg === 'de' || lg === 'en')) out.push(lg === 'de' ? 'EU-Bürger kaufen ohne Wohnsitz in Bulgarien und ohne Firma.' : 'EU citizens can buy without residency in Bulgaria and without a company.');
-    if (g && g.country) out.push(owner ? { de: 'Privatverkauf vom Eigentümer, ohne Makler.', en: 'Private sale by the owner, no agent.', ru: 'От собственника, без посредников.', bg: 'От собственик, без посредник.' }[lg]
-      : { de: 'Angebot vom Makler.', en: 'Listing by an agent.', ru: 'Объявление агента.', bg: 'Обява от брокер.' }[lg]);
+    if (sea && sea.m <= 3000) out.push({ de: 'Zum Meer: ', en: 'To the sea: ', ru: 'До моря: ', bg: 'До морето: ', fr: 'Jusqu’à la mer : ', he: 'עד הים: ' }[lg] + (sea.m < 1000 ? Math.round(sea.m / 10) * 10 + ' m' : (sea.m / 1000).toFixed(1).replace('.', ',') + ' km'));
+    const eu = { de: 'EU-Bürger kaufen ohne Wohnsitz in Bulgarien und ohne Firma.', en: 'EU citizens can buy without residency in Bulgaria and without a company.', fr: 'Les citoyens de l’UE achètent sans résidence en Bulgarie et sans société.', he: 'זרים יכולים לקנות דירה בבולגריה על שמם, בלי תושבות.' }[lg];
+    if (sale && eu) out.push(eu);
+    if (g && abroad(g)) out.push(owner ? { de: 'Privatverkauf vom Eigentümer, ohne Makler.', en: 'Private sale by the owner, no agent.', ru: 'От собственника, без посредников.', bg: 'От собственик, без посредник.', fr: 'Vente directe par le propriétaire, sans agent.', he: 'מכירה ישירה מהבעלים, בלי תיווך.' }[lg]
+      : { de: 'Angebot vom Makler.', en: 'Listing by an agent.', ru: 'Объявление агента.', bg: 'Обява от брокер.', fr: 'Annonce d’un agent immobilier.', he: 'מודעה של מתווך.' }[lg]);
     return out;
   }
-  const NOLINK = { de: 'Mehr Fotos und Details: schreiben Sie mir eine Nachricht.', en: 'More photos and details: send me a message.', ru: 'Больше фото и подробности: пишите в личные сообщения.', bg: 'Повече снимки и подробности: пишете ми на лично.' };
+  const NOLINK = { de: 'Mehr Fotos und Details: schreiben Sie mir eine Nachricht.', en: 'More photos and details: send me a message.', ru: 'Больше фото и подробности: пишите в личные сообщения.', bg: 'Повече снимки и подробности: пишете ми на лично.', fr: 'Plus de photos et de détails : écrivez-moi en message privé.', he: 'עוד תמונות ופרטים: כתבו לי בפרטי.' };
   // A different first line per group, so ten groups do not get the very same post (Facebook treats that as spam).
   const pick = (g, arr) => { let h = 0; for (const c of String((g && g.id) || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return arr[h % arr.length]; };
   // Message to the group admin, in the group's language, for groups where an agent has to ask first or pay.
@@ -114,6 +115,8 @@ window.OGG = (() => {
       de: [owner ? 'Hallo! Ich verkaufe privat meine Immobilie in Bulgarien' : 'Hallo! Ich bin Immobilienmakler in Bulgarien', `Darf ich in Ihrer Gruppe dieses Angebot veröffentlichen: ${title}?`, paid ? 'Was kostet eine Anzeige?' : 'Gibt es Regeln, die ich beachten soll?', 'Vielen Dank!'],
       en: [owner ? 'Hello! I am selling my own property in Bulgaria' : 'Hello! I am a real estate agent in Bulgaria', `May I post this listing in your group: ${title}?`, paid ? 'How much does a post cost?' : 'Are there any rules I should follow?', 'Thank you!'],
       ru: [owner ? 'Здравствуйте! Я продаю свою недвижимость в Болгарии' : 'Здравствуйте! Я агент по недвижимости в Болгарии', `Можно опубликовать в вашей группе объявление: ${title}?`, paid ? 'Сколько стоит размещение?' : 'Есть ли правила, которые нужно соблюдать?', 'Спасибо!'],
+      fr: [owner ? 'Bonjour ! Je vends mon propre bien en Bulgarie' : 'Bonjour ! Je suis agent immobilier en Bulgarie', `Puis-je publier cette annonce dans votre groupe : ${title} ?`, paid ? 'Combien coûte une publication ?' : 'Y a-t-il des règles à respecter ?', 'Merci beaucoup !'],
+      he: [owner ? 'שלום! אני מוכר/ת נכס פרטי שלי בבולגריה' : 'שלום! אני מתווך/ת נדל״ן בבולגריה', `אפשר לפרסם בקבוצה שלכם את המודעה הזאת: ${title}?`, paid ? 'כמה עולה פרסום?' : 'יש כללים שצריך לשמור עליהם?', 'תודה רבה!'],
       bg: [owner ? 'Здравейте! Продавам собствен имот' : 'Здравейте! Аз съм брокер на недвижими имоти', `Може ли да публикувам в групата ви тази обява: ${title}?`, paid ? 'Колко струва публикуването?' : 'Има ли правила, които да спазя?', 'Благодаря!'] }[lg] || null;
     return T ? `${T[0]}.\n${T[1]} ${T[2]}\n${T[3]}` : '';
   }
@@ -134,10 +137,39 @@ window.OGG = (() => {
     const wait = last ? Math.max(0, Math.ceil((last + GAP_MIN * 6e4 - Date.now()) / 6e4)) : 0;
     return { today, max: DAY_MAX, wait, over: today >= DAY_MAX };
   }
+
+  // Posts in the language of a country's groups (fr, he; add a language here and in translate_desc). bg/ru/en/de stay in the cabinets.
+  const cap1 = (x) => x ? x.charAt(0).toUpperCase() + x.slice(1) : x;
+  const POST = {
+    fr: { t: { 'Апартамент': (r) => r ? `appartement ${r} pièces` : 'appartement', 'Едностаен': 'studio', 'Двустаен': 'appartement 2 pièces', 'Тристаен': 'appartement 3 pièces', 'Многостаен': 'grand appartement (4 pièces et +)', 'Студио': 'studio', 'Мезонет': 'duplex', 'Къща': 'maison', 'Парцел': 'terrain', 'Офис': 'bureau', 'Магазин': 'local commercial', 'Гараж': 'garage' },
+      head: (rent, w, own) => own ? [`${rent ? 'À louer' : 'À vendre'} : ${w}, directement du propriétaire, sans commission`, `${cap1(w)} ${rent ? 'à louer' : 'à vendre'} par le propriétaire, sans frais d’agence`] : [`${rent ? 'À louer' : 'À vendre'} : ${w}`, `${cap1(w)} ${rent ? 'à louer' : 'à vendre'}`],
+      at: ' à ', floor: 'étage ', month: ' / mois', no: 'Annonce n° ', tail: (own) => own ? 'Photos, plan du quartier et questions :' : 'Photos, quartier et visite (aussi en vidéo) :',
+      tpl: (w, x) => `${cap1(w)}${x.area ? ' de ' + x.area + ' m²' : ''} à ${x.d}, ${x.city}. ${x.fl ? 'Étage ' + x.fl + '. ' : ''}${x.ex ? 'Équipements : ' + x.ex + '. ' : ''}${x.rent ? 'Location longue durée.' : 'Les documents sont prêts pour la vente.'} Appelez-moi ou écrivez-moi, je vous montre le bien sur place ou en vidéo.` },
+    he: { t: { 'Апартамент': (r) => r ? `דירת ${r} חדרים` : 'דירה', 'Едностаен': 'דירת חדר', 'Двустаен': 'דירת 2 חדרים', 'Тристаен': 'דירת 3 חדרים', 'Многостаен': 'דירת 4 חדרים ומעלה', 'Студио': 'סטודיו', 'Мезонет': 'דופלקס', 'Къща': 'בית', 'Парцел': 'מגרש', 'Офис': 'משרד', 'Магазин': 'חנות', 'Гараж': 'חניה' },
+      head: (rent, w, own) => [`${rent ? 'להשכרה' : 'למכירה'}: ${w}${own ? ', ישירות מהבעלים, בלי תיווך' : ''}`, `${w} ${rent ? 'להשכרה' : 'למכירה'}${own ? ' מהבעלים, בלי עמלה' : ''}`],
+      at: ' ב-', floor: 'קומה ', month: ' / חודש', no: 'מודעה מס׳ ', tail: (own) => own ? 'תמונות, מפת האזור ושאלות:' : 'תמונות, מפת האזור ותיאום צפייה (גם בווידאו):',
+      tpl: (w, x) => `${w}${x.area ? ', ' + x.area + ' מ״ר' : ''}, ${x.d}, ${x.city}. ${x.fl ? 'קומה ' + x.fl + '. ' : ''}${x.ex ? 'מאפיינים: ' + x.ex + '. ' : ''}${x.rent ? 'להשכרה לטווח ארוך.' : 'המסמכים מוכנים לעסקה.'} התקשרו או כתבו לי, אראה לכם את הנכס במקום או בווידאו.` },
+  };
+  // o: { owner, url (live link), who (name, agency), phone }
+  function post(p, lg, g, o) {
+    const L = POST[lg]; o = o || {};
+    const rent = p.deal === 'Наем', own = !!o.owner, tt = L.t[p.type], w = typeof tt === 'function' ? tt(p.rooms) : tt || latin(p.type || '');
+    const city = p.city ? (window.OWN_CITY_TR && OWN_CITY_TR[p.city] ? OWN_CITY_TR[p.city][1] : latin(p.city)) : '', dist = latin(p.district || '');
+    const H = L.head(rent, w, own), ab = g && abroad(g);
+    const head = (g ? pick(g, H) : H[0]) + (ab && city ? L.at + city : '');
+    const facts = [[dist, city].filter(Boolean).join(', '), p.area ? p.area + ' m²' : '', p.floor ? L.floor + floor(p.floor) : '', p.price != null && p.price !== '' ? '€' + Number(p.price).toLocaleString('bg-BG') + (rent ? L.month : '') : ''].filter(Boolean).join(' · ');
+    let d = String((p.desc_tr || {})[lg] || L.tpl(w, { area: p.area, d: dist || city, city, fl: p.floor ? floor(p.floor) : '', ex: (p.extra || '').trim(), rent })).trim();
+    if (d.length > 700) d = d.slice(0, 700).replace(/\s+\S*$/, '') + '…';
+    const ex = ab ? extras(p, lg, g, own).filter((x) => !own || !/propriétaire, sans agent|מהבעלים, בלי תיווך/.test(x)) : [];
+    const url = g && g.no_link ? NOLINK[lg] : `${L.tail(own)} ${o.url ? link(o.url, g, lg) : ''}`;
+    const no = p.code ? '\n' + L.no + p.code : '';
+    const who = own ? '' : [latin(o.who || ''), o.phone || ''].filter(Boolean).join(' · ');
+    return `${head}\n${facts}${ex.length ? '\n' + ex.join('\n') : ''}${d ? '\n\n' + d : ''}\n\n${url}${no}${who ? '\n' + who : ''}`;
+  }
   // Languages a group posts in, from its free-text "lang" field ("BG", "RU, EN"...).
-  const LANGS = ['bg', 'ru', 'en', 'de'];
+  const LANGS = ['bg', 'ru', 'en', 'de', 'fr', 'he'];
   const langs = (g) => { const v = String((g && g.lang) || '').toLowerCase(); return LANGS.filter((l) => new RegExp('\\b' + l + '\\b').test(v)).sort((a, b) => v.indexOf(a) - v.indexOf(b)); };
-  const LNAME = { bg: 'български', ru: 'руски', en: 'английски', de: 'немски' };
+  const LNAME = { bg: 'български', ru: 'руски', en: 'английски', de: 'немски', fr: 'френски', he: 'иврит' };
   const langLabel = (g) => langs(g).map((l) => LNAME[l]).join(', ');
   // Per-listing status in a group: posts[key] = posted_at (posted only), state[key] = {st, at} for opened/pending.
   function postMaps(rows) {
@@ -186,5 +218,5 @@ window.OGG = (() => {
     const b = await z.generateAsync({ type: 'blob' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = (name || 'snimki') + '.zip'; document.body.append(a); a.click(); a.remove();
   }
-  return { ALL, latin, floor, AUD, aud, light, badges, days, src, link, extras, NOLINK, pick, letter, adminUrl, pace, areas, areaOf, hubOf, where, label, NET, detect, href, forProperty, langs, langLabel, postMaps, split, ddmm, files, mobile, canShareFiles, shareAll, saveAll, zipAll, copy };
+  return { ALL, latin, floor, AUD, aud, light, badges, days, src, link, extras, NOLINK, pick, letter, adminUrl, pace, areas, areaOf, hubOf, where, label, NET, detect, href, forProperty, langs, langLabel, LNAME, POST, post, abroad, postMaps, split, ddmm, files, mobile, canShareFiles, shareAll, saveAll, zipAll, copy };
 })();
