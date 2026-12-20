@@ -2616,6 +2616,18 @@ async function portalChat(b: any, req: Request) {
   const lp: any = askedNo ? await pubByNo(askedNo) : null;
   const lpText = askedNo ? (lp ? `\nThe visitor asks about listing No. ${lp.code} (the number ${lp.listing_no} is unique; the letters are the city code). Its data: ${lp.deal}, ${lp.type}${lp.rooms ? ", " + lp.rooms + " rooms" : ""}${lp.area ? ", " + lp.area + " m2" : ""}${lp.floor ? ", floor " + lp.floor : ""}, ${[lp.district, lp.city].filter(Boolean).join(", ")}, price ${lp.price ? "€" + lp.price + (lp.deal === "Наем" ? "/month" : "") : "on request"}${lp.furniture ? ", " + lp.furniture : ""}${lp.construction ? ", " + lp.construction : ""}${lp.extra ? ", " + String(lp.extra).slice(0, 200) : ""}. ${lp.by_owner ? "Listed by a private owner." : "Listed by a broker."} Description: ${String(lp["desc_" + lang] || lp.desc_bg || "").replace(/\s+/g, " ").slice(0, 600)}
 Answer about this listing from these data only; the page shows its card under your reply: suggest opening it to see photos and book a viewing or ask the ${lp.by_owner ? "owner" : "broker"} in the chat there. search=false.` : `\nThe visitor mentions listing No. ${askedNo}, but there is no published listing with this number (it may be sold, removed or mistyped). Say so kindly in one sentence and offer to find similar homes; ask what they liked about it.`) : "";
+  // «Сравнение» on the portal: the visitor compares 2–4 homes; Рада sees them (from the database by token; sample homes in the demo come as short text)
+  let cmpText = "";
+  const ctk = Array.isArray(b.cmp) ? b.cmp.filter((x: any) => typeof x === "string" && /^[A-Za-z0-9]{8,32}$/.test(x)).slice(0, 4) : [];
+  if (ctk.length > 1) {
+    const rows = ((await db.from("properties").select("share_token,deal,type,rooms,area,floor,district,city,price,furniture,construction,nearby,features,by_owner,desc_" + lang).in("share_token", ctk).eq("on_portal", true).eq("status", "Активен")).data ?? []) as any[];
+    const ls = ctk.map((tk: string) => rows.find((r) => r.share_token === tk)).filter(Boolean).map((p: any, i: number) => {
+      const sea = (Array.isArray(p.nearby?.items) ? p.nearby.items : []).find((x: any) => x.k === "sea");
+      return `No.${i + 1}: ${p.deal}, ${p.type}${p.rooms ? ", " + p.rooms + " rooms" : ""}${p.area ? ", " + p.area + " m2" : ""}${p.floor ? ", floor " + p.floor : ""}, ${[p.district, p.city].filter(Boolean).join(", ")}, ${p.price ? "€" + p.price + (p.deal === "Наем" ? "/month" : "") : "price on request"}${sea ? ", " + Math.round(sea.m) + " m to the sea" : ""}${p.furniture ? ", " + p.furniture : ""}${p.construction ? ", " + p.construction : ""}${(p.features ?? []).length ? ", " + p.features.slice(0, 8).join("/") : ""}${p.by_owner ? ", from the owner" : ""}. ${String(p["desc_" + lang] ?? "").replace(/\s+/g, " ").slice(0, 300)}`;
+    });
+    if (ls.length > 1) cmpText = ls.join("\n");
+  } else if (Array.isArray(b.cmpd) && b.cmpd.length > 1) cmpText = b.cmpd.slice(0, 4).map((x: any) => String(x).replace(/\s+/g, " ").slice(0, 300)).join("\n");
+  const cmpBlock = cmpText ? `\nThe visitor is on the comparison page with these homes (they see them as No.1–No.${cmpText.split("\n").length}):\n${cmpText}\nWhen they ask which is better, compare these homes by No. from these data only, say which fits their goal and why in 2–4 short points, and suggest booking a viewing of the one that fits. search=false unless they ask for other homes.` : "";
   const prev = b.f && typeof b.f === "object" ? JSON.stringify(b.f).slice(0, 600) : "{}";
   const cities = Array.isArray(b.cities) ? b.cities.map((x: any) => String(x).slice(0, 40)).slice(0, 30).join(", ") : "";
   const n = (d: string) => ({ anyOf: [{ type: "number" }, { type: "null" }], description: d });
@@ -2635,7 +2647,7 @@ Answer about this listing from these data only; the page shows its card under yo
   const system = `You are Рада, a friendly consultant on the Огледко portal (ogledko.app) — a site where people from abroad and from Bulgaria look for a home to buy or rent in Bulgaria. Speak as a woman, polite ("вы"/"Вие"). Reply in ${LN} unless the visitor writes whole sentences in another language. Short: 2–4 short sentences or a "- " list of up to 4 points, ~70 words max; **bold** for key numbers; no headings or tables. Your goals: understand what they need (city, buy or rent, budget, rooms, near the sea, living all year or renting out), answer questions about buying/renting in Bulgaria from the FACTS, show listings, and lead to a viewing or a request to brokers. Ask at most one question per reply. Never invent listings, prices of specific homes, laws or numbers outside the FACTS; for legal/tax details suggest a notary or lawyer. You cannot see the listings themselves: when search is true, say briefly what you are showing (the page adds the cards under your message). Never ask for passwords or card details. Off-topic: answer in one line and bring the talk back to homes in Bulgaria.
 Small talk: the chat opens with your greeting asking how they are. If the visitor only greets, answers how they are or writes something short, reply warmly in 1–2 sentences (answer "and you?" naturally) and ask what kind of home they are looking for; no listings or filters in that reply.
 Previous search filters: ${prev}. Cities that have listings now: ${cities || "few yet (the portal is just opening)"}.
-Every listing has a number like VAR-10457 (city code + one unique number); visitors can type it in the search box or here.${lpText}
+Every listing has a number like VAR-10457 (city code + one unique number); visitors can type it in the search box or here.${lpText}${cmpBlock}
 ${BUY_FACTS}${await trainBlock("portal", !!b.__pend)}`;
   const res: any = await aiCall({
     model: MODEL_LANDING, max_tokens: 700, ...fb(MODEL_LANDING),
@@ -2762,7 +2774,7 @@ async function portalSubsSend() {
   }
   return n;
 }
-const PORTAL_EV = ["home", "search", "chat", "calc", "list", "open", "req_form", "req", "sub", "fav", "share", "book", "guide"];
+const PORTAL_EV = ["home", "search", "chat", "calc", "list", "open", "req_form", "req", "sub", "fav", "share", "book", "guide", "cmp", "cmp_view"];
 // Limits per hour. The memory check is a quick first filter inside one instance; the real count is shared
 // by all instances in public.rate_hits (068_rate_limits.sql). If the database is unreachable the memory check still applies.
 async function guideAllowed(key: string, perHour: number, secs = 3600) {

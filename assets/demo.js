@@ -147,7 +147,7 @@
   function demoPortalMine() {
     const S = { p1: [47, 12, 5, 2, 2, [3, 5, 2, 7, 6, 9, 11], 21, 14, { ru: 28, en: 12, bg: 7 }], p2: [6, 1, 0, 1, 0, [0, 1, 0, 2, 0, 1, 1], 3, 2, { ru: 4, en: 2 }], p3: [31, 9, 4, 1, 1, [2, 4, 3, 5, 4, 6, 4], 12, 15, { en: 17, ru: 10, bg: 4 }], p5: [18, 3, 2, 3, 1, [1, 2, 4, 3, 2, 3, 3], 9, 7, { bg: 11, en: 7 }] };
     return DB.properties.map(p => { const s = S[p.id] || [0, 0, 0, 0, 0, [0, 0, 0, 0, 0, 0, 0], 0, 0, {}];
-      return { property_id: p.id, views: s[0], visitors: Math.round(s[0] * 0.8), long_views: s[1], fav: s[2], ask: s[3], book: s[4], d7: s[5], w0: s[6], w1: s[7], langs: s[8] }; });
+      return { property_id: p.id, views: s[0], visitors: Math.round(s[0] * 0.8), long_views: s[1], fav: s[2], cmp: Math.round(s[2] * 0.6), ask: s[3], book: s[4], d7: s[5], w0: s[6], w1: s[7], langs: s[8] }; });
   }
   let helperN = 0, DEMO_AG = null, DEMO_SG = [{ id: 'sg-1', network: 'tg', name: 'Наеми Варна — чат', url: 't.me/varna_naem_chat', city: 'Варна', area: 'Варна и областта', status: 'approved', at: '2026-12-10T10:00:00Z' }];
   async function api(url, init) {

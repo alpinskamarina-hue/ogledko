@@ -30,7 +30,7 @@
     'Няма връзка за клиенти': ['Нет ссылки для клиентов', 'No client link yet'],
     'Отвори като купувач': ['Открыть как покупатель', 'Open as a buyer'], 'Намери на портала': ['Найти на портале', 'Find on the portal'], 'Редактирай': ['Редактировать', 'Edit'],
     'Актуален е': ['Актуален', 'Still available'], 'Добави снимки': ['Добавить фото', 'Add photos'], 'Покажи на портала': ['Показать на портале', 'Show on the portal'],
-    'Отворили': ['Открыли', 'Opened'], 'Гледали над минута': ['Смотрели дольше минуты', 'Viewed over a minute'], 'В любими': ['В избранном', 'Saved'],
+    'Отворили': ['Открыли', 'Opened'], 'Гледали над минута': ['Смотрели дольше минуты', 'Viewed over a minute'], 'В любими': ['В избранном', 'Saved'], 'В сравнение': ['В сравнении', 'Compared'],
     'Записали се / контакт': ['Записались / контакт', 'Booked / contact'], 'Въпроси': ['Вопросы', 'Questions'], 'Най-често на': ['Чаще всего на', 'Mostly in'],
     'Още никой не го е отварял от портала.': ['С портала его ещё никто не открывал.', 'Nobody has opened it from the portal yet.'],
     'Щом го оправите, имотът сам влиза на портала.': ['Как только исправите, объект сам встанет на портал.', 'Once fixed, the listing goes on the portal by itself.'],
@@ -132,13 +132,13 @@
   }
   function stats(p, st) {
     const s = S.stats && S.stats[p.id];
-    if (!s || !+s.views && !+s.fav && !+s.ask && !+s.book) return `<div class="ogpt-st"><div class="note">${esc(L(st.k === 'nr' ? 'Щом го оправите, имотът сам влиза на портала.' : 'Още никой не го е отварял от портала.'))}</div></div>`;
+    if (!s || !+s.views && !+s.fav && !+s.cmp && !+s.ask && !+s.book) return `<div class="ogpt-st"><div class="note">${esc(L(st.k === 'nr' ? 'Щом го оправите, имотът сам влиза на портала.' : 'Още никой не го е отварял от портала.'))}</div></div>`;
     const d = s.d7 || [], mx = Math.max(1, ...d);
     const lg = Object.entries(s.langs || {}).filter(([k]) => k !== '?').sort((a, b) => b[1] - a[1]);
     const LN = { bg: 'BG', ru: 'RU', en: 'EN' };
     return `<div class="ogpt-st"><div class="spark">${d.map((x, i) => `<i class="${i === d.length - 1 ? 'h' : ''}" style="height:${Math.max(6, Math.round(x / mx * 100))}%" title="${x}"></i>`).join('')}</div>
      <div class="l"><span>${esc(L('Отворили'))}</span><b>${+s.views}</b></div><div class="l"><span>${esc(L('Гледали над минута'))}</span><b>${+s.long_views}</b></div>
-     <div class="l"><span>${esc(L('В любими'))}</span><b>${+s.fav}</b></div><div class="l"><span>${esc(L('Въпроси'))}</span><b>${+s.ask}</b></div><div class="l"><span>${esc(L('Записали се / контакт'))}</span><b>${+s.book}</b></div>
+     <div class="l"><span>${esc(L('В любими'))}</span><b>${+s.fav}</b></div>${s.cmp != null ? `<div class="l"><span>${esc(L('В сравнение'))}</span><b>${+s.cmp}</b></div>` : ''}<div class="l"><span>${esc(L('Въпроси'))}</span><b>${+s.ask}</b></div><div class="l"><span>${esc(L('Записали се / контакт'))}</span><b>${+s.book}</b></div>
      ${lg.length ? `<div class="note">${esc(L('Най-често на'))} ${lg.slice(0, 2).map(([k, n]) => (LN[k] || k.toUpperCase()) + ' ' + Math.round(n / Math.max(1, +s.views) * 100) + '%').join(', ')}</div>` : ''}</div>`;
   }
   function row(p, o) {

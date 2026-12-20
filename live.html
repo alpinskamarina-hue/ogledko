@@ -21,6 +21,7 @@
 <script src="/assets/floorplan.js?v=1"></script>
 <script src="/assets/gmap.js?v=2"></script>
 <script src="/assets/og-gallery.js?v=2"></script>
+<script src="/assets/og-share.js?v=1"></script>
 <style>
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--font-text);-webkit-font-smoothing:antialiased}
@@ -31,6 +32,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(-
 .gal .strip img{flex:none;width:100%;height:100%;object-fit:cover;scroll-snap-align:center}
 .gal .none{height:100%;display:grid;place-items:center;color:var(--mute)}
 .top{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tr2{display:flex;gap:6px;align-items:center}.shp{display:inline-flex;align-items:center;gap:6px;border:0;cursor:pointer;font-weight:800}.shp svg{width:15px;height:15px}@media (max-width:600px){.shp span{display:none}.shp{padding:6px 8px}}
 .pill{background:rgba(20,17,13,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:600 12px var(--font-text);padding:6px 10px;border-radius:999px}
 .langs{display:flex;gap:2px;background:rgba(20,17,13,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:999px;padding:3px}
 .langs button{border:0;background:none;color:#fff;font:700 12px var(--font-text);padding:5px 9px;border-radius:999px;cursor:pointer;min-height:28px}
@@ -274,6 +276,10 @@ function portalBoxes(){if(D.deal!=='Продажба'||!D.price)return '';const 
 // German page: Bulgarian names in Latin letters (Чайка → Chayka), floor "3 от 5" → "3/5".
 const PL=x=>(lg==='de'||lg==='fr'||lg==='he')&&x&&window.OG_SLUG?String(x).replace(/[а-яёъь]+/gi,w=>{const l=OG_SLUG.lat(w);return w[0]!==w[0].toLowerCase()?l.charAt(0).toUpperCase()+l.slice(1):l}):x;
 const PF=x=>(lg==='de'||lg==='fr'||lg==='he')&&x?String(x).replace(/\s+от\s+/,'/'):x;
+const SHL={bg:'Сподели',ru:'Поделиться',en:'Share',de:'Teilen',fr:'Partager',he:'שיתוף'};
+// «Поделиться» (assets/og-share.js): a clean link to this page, without src/preview
+function shareUrl(){const u=new URL(location.href);for(const k of [...u.searchParams.keys()])if(k!=='l')u.searchParams.delete(k);u.hash='';return u.toString()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-psh]');if(!b||!window.OGSH||!D)return;e.preventDefault();OGSH.open(b,{url:shareUrl(),title:title()+' · Огледко',text:price()+' · '+title(),lang:lg})});
 function title(){const p=D;let k=p.type==='Апартамент'&&p.rooms?t('roomsT')(p.rooms):vv(p.type);return k+(p.district?', '+PL(p.district):'')}
 function ppm(){if(D.deal==='Наем'||D.price==null||!(+D.area>0))return '';return '€'+Math.round(D.price/D.area).toLocaleString(LOC[lg]).replace(/ | /g,' ')+' / '+t('m2')}
 function sea(){const x=(D.nearby||[]).find(n=>n.k==='sea');return x&&x.m<=5000?x:null}
@@ -320,7 +326,7 @@ function render(){
  const b=D.broker||{};
  document.getElementById('root').innerHTML=`
  <div class="gal ${ph.length>=5?'hm':''}">${ph.length>=5?`<div class="mos">${ph.slice(0,5).map((u,i)=>`<button type="button" data-gv="${i}" aria-label="${i+1} / ${ph.length}"><img src="${esc(u)}" alt="" ${i?'loading="lazy"':''}></button>`).join('')}</div><button type="button" class="gall" data-gv="0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg> ${esc(t('gAll')(ph.length))}</button>`:''}${ph.length?`<div class="strip" id="strip">${ph.map((u,i)=>`<img src="${esc(u)}" alt="" ${i?'loading="lazy"':'fetchpriority="high"'}>`).join('')}</div>`:`<div class="none">Огледко</div>`}
-  <div class="top">${SRC==='portal'?`<a class="pill" href="${{bg:'/',ru:'/ru/',en:'/en/'}[lg]||'/'}" style="text-decoration:none">← ${esc(t('back'))}</a>`:D.code?`<span class="pill">${esc(D.code)}</span>`:'<span></span>'}<div class="langs" role="group" aria-label="Language">${['bg','ru','en','de','fr','he'].map(k=>`<button data-l="${k}" class="${lg===k?'on':''}" aria-pressed="${lg===k}">${k.toUpperCase()}</button>`).join('')}</div></div>
+  <div class="top">${SRC==='portal'?`<a class="pill" href="${{bg:'/',ru:'/ru/',en:'/en/'}[lg]||'/'}" style="text-decoration:none">← ${esc(t('back'))}</a>`:D.code?`<span class="pill">${esc(D.code)}</span>`:'<span></span>'}<div class="tr2">${window.OGSH&&D.active!==false?`<button type="button" class="pill shp" data-psh aria-label="${esc(SHL[lg]||SHL.en)}">${OGSH.icon}<span>${esc(SHL[lg]||SHL.en)}</span></button>`:''}<div class="langs" role="group" aria-label="Language">${['bg','ru','en','de','fr','he'].map(k=>`<button data-l="${k}" class="${lg===k?'on':''}" aria-pressed="${lg===k}">${k.toUpperCase()}</button>`).join('')}</div></div></div>
   ${ph.length>1?`<div class="dots">${ph.slice(0,10).map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}
  ${ph.length>1?`<button class="gnav pv" data-gal="-1" aria-label="‹">‹</button><button class="gnav nx" data-gal="1" aria-label="›">›</button><span class="pill gcnt" id="gcnt">1 / ${ph.length}</span>`:''}
  ${(D.orig||[]).some(Boolean)?`<div class="gai" id="gai" ${D.orig[0]?'':'hidden'}><span class="pill">✦ ${esc(t('aiB'))}</span><button class="pill" data-orig>${esc(t('aiO'))}</button></div>`:''}

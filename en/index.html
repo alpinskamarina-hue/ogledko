@@ -344,6 +344,55 @@ h2{font:700 24px var(--font-display);margin:34px 0 14px}
 /* Узкие телефоны (320–380 px): шапка плотнее, «Как это работает» списком */
 @media (max-width:380px){body .hd{gap:8px;padding-left:12px;padding-right:12px}body .hd>*{flex-shrink:0}body .hd .logo{flex-shrink:1;min-width:0;overflow:hidden;font-size:16px;gap:6px}body .hd .pro{padding:5px 7px}body .hd .ogfb{padding:6px 8px;gap:4px}}
 @media (max-width:340px){body .hd .ogth{display:none}body .how3{grid-template-columns:1fr;gap:6px}body .how3 .c{display:flex;align-items:center;gap:10px;padding:9px 12px}body .how3 .c>b{margin:0;font-size:13.5px}}
+/* compare (ds/mock-compare.html) */
+.it .im .cmpb{position:absolute;right:48px;top:8px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;color:var(--ink-700,#3a332b);cursor:pointer}.it .im .cmpb svg{width:19px;height:19px}.it .im .cmpb.on{background:var(--brand-fill);color:#fff}
+.it .im .shb{position:absolute;right:88px;top:8px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;color:var(--ink-700,#3a332b);cursor:pointer}.it .im .shb svg{width:18px;height:18px}
+.cshb{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line-strong,var(--line));background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 12px;font:800 13.5px var(--font-text);cursor:pointer}
+.it.csel{outline:2.5px solid var(--brand);outline-offset:-1px}
+.it .ckb{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:800;font-size:13.5px;color:var(--mute);cursor:pointer;width:max-content}.it .ckb b{width:18px;height:18px;border:2px solid var(--line-strong,#b9ae9f);border-radius:5px;display:grid;place-items:center;flex:none}.it .ckb.on{color:var(--brand-strong,var(--brand))}.it .ckb.on b{background:var(--brand-fill);border-color:var(--brand)}.it .ckb.on b::after{content:"";width:8px;height:5px;border:2.5px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.hcmp{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--ink);font:700 14px var(--font-text);padding:4px 6px;cursor:pointer}.hcmp svg{width:20px;height:20px;color:var(--brand)}.hcmp b{background:var(--brand-fill);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px}
+#cmpbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:69;display:flex;align-items:center;gap:14px;background:var(--ink-900,#14110d);color:#fff;border-radius:18px;padding:10px 10px 10px 16px;box-shadow:0 14px 40px -12px rgba(0,0,0,.55);white-space:nowrap;max-width:calc(100vw - 24px);animation:rhin .3s ease-out}
+#cmpbar .t1{font-weight:800;font-size:14.5px}#cmpbar .t1 .ts{display:none}#cmpbar .t1 small{display:block;color:#b8ad9e;font-weight:600;font-size:12px}#cmpbar .t1 small.w{color:#ffb3bd}
+#cmpbar .th{display:flex;gap:6px}#cmpbar .th i{width:46px;height:46px;border-radius:10px;background:#3a332b center/cover;position:relative;display:block}#cmpbar .th i button{position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;border:0;background:#fff;color:#14110d;font:800 12px/20px var(--font-text);padding:0;cursor:pointer}
+#cmpbar .th .e{border:1.5px dashed #6b6259;background:none}
+#cmpbar .clr{border:0;background:none;color:#b8ad9e;font:700 13px var(--font-text);cursor:pointer}#cmpbar .go{border:0;background:var(--brand-fill);color:#fff;border-radius:12px;padding:12px 18px;font:800 14.5px var(--font-text);cursor:pointer}#cmpbar .go:disabled{opacity:.5;cursor:default}
+.cpw{padding-bottom:40px}.cpw .back{border:0;background:none;color:var(--mute);font-weight:700;padding:18px 0 0;cursor:pointer}
+.cph{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:6px 0 14px}.cph h2{margin:0}.cph .sp{flex:1}
+.cdiff{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13.5px;cursor:pointer;border:0;background:none;color:var(--ink);padding:0}.cdiff i{width:36px;height:20px;border-radius:999px;background:var(--line-strong,#d6cdbf);position:relative;flex:none}.cdiff i::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}.cdiff.on i{background:var(--brand-fill)}.cdiff.on i::after{left:19px}
+.crada{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:14px;padding:12px 14px;margin-bottom:14px}.crada .rav{width:40px;height:40px;flex:none}.crada b.n{font:700 14px var(--font-display)}.crada .rbub{background:none;padding:0;box-shadow:none;border:0}.crada p{margin:2px 0 4px;font-size:14px}.crada ul{margin:0 0 8px;padding-left:18px;font-size:14px}
+.crada .ropts{display:flex;gap:6px;flex-wrap:wrap}.crada .ropts button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 11px;font:700 12.5px var(--font-text);cursor:pointer}
+.ctab{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;table-layout:fixed}
+.ctab th,.ctab td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:14px;overflow-wrap:anywhere}
+.ctab col.l{width:180px}.ctab thead td{position:sticky;top:0;z-index:3;background:var(--surface);border-bottom:2px solid var(--line);box-shadow:0 8px 12px -12px rgba(0,0,0,.35)}.ctab thead td:first-child{border-top-left-radius:16px}.ctab thead td:last-child{border-top-right-radius:16px}
+.chc{position:relative;display:block;color:inherit;text-decoration:none}.chc .ph{height:108px;border-radius:10px;background:var(--surface-2,#f4efe6) center/cover}.chc .x{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(255,255,255,.94);color:#14110d;font:800 14px/26px var(--font-text);padding:0;cursor:pointer}
+.cno{position:absolute;left:6px;top:6px;background:var(--ink-900,#14110d);color:#fff;border-radius:8px;font:800 12px var(--font-text);padding:1px 8px}
+.chc .p{font:700 17px var(--font-display);margin-top:8px}.chc .t{font-weight:800;font-size:13.5px}.chc .lo{color:var(--mute);font-size:12.5px}
+.cadd{height:108px;width:100%;border:2px dashed var(--line-strong,#d6cdbf);border-radius:10px;display:grid;place-items:center;color:var(--mute);font:800 13px/1.3 var(--font-text);text-align:center;background:none;cursor:pointer}
+.ctab .gr th{background:var(--surface-2,#f4efe6);font:800 11.5px var(--font-text);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:7px 12px}
+.ctab tbody th{font-weight:700;color:var(--ink-700,#4a433b);font-size:13.5px}
+.cbest{font-weight:800;color:var(--brand-strong,var(--brand))}.cbest::before{content:"";display:inline-block;width:8px;height:8px;background:var(--brand);transform:rotate(45deg);margin-right:7px;vertical-align:1px}
+.cnone{color:var(--mute)}.csame th,.csame td{color:var(--mute)!important;font-weight:500!important}
+.ctab .cbt td{border-bottom:0}.ctab .cbt td:first-child{border-bottom-left-radius:16px}.cbk{display:block;width:100%;text-align:center;border:0;background:var(--brand-fill);color:#fff;border-radius:10px;padding:9px;font:800 13.5px var(--font-text);cursor:pointer;text-decoration:none}.cop{display:block;text-align:center;border:1.5px solid var(--line-strong,var(--line));color:var(--ink);border-radius:10px;padding:7px;font-weight:700;font-size:13px;margin-top:6px;text-decoration:none}
+.cbro{display:flex;gap:8px;align-items:center}.cbro i{width:26px;height:26px;border-radius:50%;background:var(--surface-2,#d9cfbf) center/cover;display:grid;place-items:center;font:800 10.5px var(--font-text);font-style:normal;flex:none}
+.cmpm{display:none}
+.cempty{padding:30px 0}.cempty .cbk{display:inline-block;width:auto;padding:11px 18px;margin-top:12px}
+.cfav{border:0;background:var(--brand-fill);color:#fff;border-radius:12px;padding:9px 14px;font:800 14px var(--font-text);cursor:pointer;margin:0 0 12px}
+@media (max-width:860px){
+ .hcmp{display:none}
+ #cmpbar{left:10px;right:80px;bottom:12px;transform:none;gap:10px;padding:8px 8px 8px 12px;white-space:normal}#cmpbar .th i{width:34px;height:34px;border-radius:8px}#cmpbar .th .e,#cmpbar .clr{display:none}#cmpbar .t1{flex:1;font-size:15px;line-height:1.2;min-width:0}#cmpbar .t1 .tl,#cmpbar .t1 small:not(.w){display:none}#cmpbar .t1 .ts{display:inline}#cmpbar .t1 small.w{font-size:11px}#cmpbar .go{padding:10px 12px;font-size:13.5px}#cmpbar .th i button{width:18px;height:18px;line-height:18px;font-size:11px;right:-5px;top:-5px}
+ .cmpd{display:none}.cmpm{display:block;margin:0 -16px}
+ .cph h2{font-size:20px}
+ .cmpm .pst{position:sticky;top:0;z-index:5;background:var(--bg,var(--surface));padding:10px 12px 8px;box-shadow:0 6px 12px -10px rgba(0,0,0,.4)}
+ .cmpm .pcs{display:grid;grid-template-columns:1fr 1fr;gap:8px;touch-action:pan-y}
+ .cmpm .pk{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px;position:relative;display:block;color:inherit;text-decoration:none}.cmpm .pk .ph{height:72px;border-radius:8px;background:var(--surface-2,#f4efe6) center/cover}.cmpm .pk .p{font:700 14px var(--font-display);margin-top:5px}.cmpm .pk .t{font-size:11.5px;font-weight:700;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .cmpm .pk .cno{left:10px;top:10px;font-size:11px;padding:0 7px}.cmpm .pk .sw{position:absolute;right:10px;top:10px;border:0;background:rgba(255,255,255,.94);color:#14110d;border-radius:999px;font:800 12px var(--font-text);padding:1px 8px;cursor:pointer}
+ .cmpm .pk .nx{position:absolute;right:-4px;top:30px;width:28px;height:28px;border-radius:50%;border:0;background:var(--ink-900,#14110d);color:#fff;font:800 14px var(--font-text);cursor:pointer}
+ .cmpm .dots{display:flex;justify-content:center;gap:5px;margin-top:7px;font-size:11.5px;color:var(--mute);font-weight:700;align-items:center}.cmpm .dots i{width:7px;height:7px;border-radius:50%;background:var(--line-strong,#d6cdbf)}.cmpm .dots i.on{background:var(--brand);width:16px;border-radius:4px}
+ .cmpm .crada{margin:10px 12px}
+ .cmpm .pgr{background:var(--surface-2,#f4efe6);font:800 11px var(--font-text);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:6px 12px}
+ .cmpm .prow{padding:7px 12px;border-bottom:1px solid var(--line)}.cmpm .prow .k{font-size:11.5px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}.cmpm .prow .v{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px;margin-top:1px;overflow-wrap:anywhere}
+ .cmpm .pbar{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:10px 12px;display:grid;grid-template-columns:1fr 1fr 64px;gap:8px;z-index:4}
+}
 </style>
 </head>
 <body>
@@ -357,6 +406,7 @@ h2{font:700 24px var(--font-display);margin:34px 0 14px}
 <script src="/assets/portal-faq.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
 <script src="/assets/og-infra.js?v=2"></script>
+<script src="/assets/og-share.js?v=1"></script>
 <script>window.OGLEDKO_GMAPS_KEY='AIzaSyBtt3IKjf76uqz1I6jAdjlyX67mevh9Doo';</script>
 <script src="/assets/gmap.js?v=2"></script>
 <script>
@@ -418,6 +468,22 @@ Object.assign(T.en,{subT:'Notify me about new homes',subS:'We will message you i
  bFor:'Foreigners can buy',bForCo:'Foreigners: via a company',bVid:'Video viewing',bBook:'Book a viewing',
  hHello:'Hi! How are you? I am Rada, I will help you find a home in Bulgaria.',hNarrow:'Shall I narrow the search?',hNarrowA:'Tell me what matters most: the area, the budget, being close to the sea or something else. I will narrow the list.',hLeave:'Send your request to agents?',hLeaveA:'If nothing fits, leave a contact and agents will send you options for free.',cCalc:'Open the calculator',cSub:'Notify me about new',
  remT:'Buy without travelling',remS:'Many buyers on Ogledko live abroad. This is how a purchase works from a distance.',remSt:[['Video viewing','The agent shows the home live on WhatsApp or Viber and you ask anything you want.'],['Deposit and preliminary contract','The contract is signed remotely and the deposit is paid by bank transfer.'],['Power of attorney','You sign it at a notary or a consulate in your country, with an apostille and translation.'],['Notary deed without you','Your representative signs at the notary and you get a copy of the deed.']],remA:'Ask Rada how it works'});
+// compare up to 4 homes (ds/mock-compare.html)
+Object.assign(T.bg,{cmp:'Сравнение',cmpAdd:'Сравни',cmpIn:'В сравнението',cmpTray:n=>`Сравнение · ${n} от 4`,cmpTrayS:'Добавете още или сравнете',cmpTray1:'Добавете още един, за да сравните',cmpGo:'Сравни →',cmpClr:'Изчисти',cmpFull:'Най-много 4 имота. Махнете един.',cmpNew:'Продажба и наем не се смесват: започнахме ново сравнение.',
+ cmpT:n=>`Сравнение · ${n} ${n===1?'имот':'имота'}`,cmpE:'Още няма имоти за сравнение. Натиснете „Сравни“ на 2–4 имота.',cmpDiff:'Само разликите',cmpShare:'Сподели',cmpCopy:'Копирай връзката',cmpCopied:'Копирано',cmpMsg:'Сравнение на имоти в Огледко:',cmpSlot:'+ Добави имот',cmpOpen:'Отвори',cmpBk:'Оглед',cmpFav:'Сравни любимите',cmpSw:'Смени закрепения',cmpSwipe:'плъзнете →',
+ gPrice:'Цена и разходи',gHome:'Имотът',gArea:'Район',gWho:'Кой предлага',rPrice:'Цена',rTot:'Общо с разходите',rPpm:'Цена на м²',rType:'Вид',rLoc:'Град и квартал',rSea:'До морето',rFeat:'Удобства',rFor:'За чужденци',rWho:'Предлага',rLangs:'Говори',owner:'собственик',
+ cmpRada:'Накратко за разликата:',cmpRadaN:'По цифрите имотите са близки. Кажете ми какво е най-важно за вас.',wCheapest:d=>'най-евтин'+(d?' с '+d:''),wPpm:'най-добра цена на м²',wArea:a=>`най-просторен (${a})`,wSeaB:m=>`най-близо до морето (${m})`,wFurnB:'с мебели',wNewB:'ново строителство',
+ cmpQ:['Кой е по-добър за отдаване под наем?','Кой е по-изгоден на м²?','Кой е по-добър за живеене целогодишно?'],cmpAsk:'Попитай нещо друго'});
+Object.assign(T.ru,{cmp:'Сравнение',cmpAdd:'Сравнить',cmpIn:'В сравнении',cmpTray:n=>`Сравнение · ${n} из 4`,cmpTrayS:'Добавьте ещё или сравните',cmpTray1:'Добавьте ещё один, чтобы сравнить',cmpGo:'Сравнить →',cmpClr:'Очистить',cmpFull:'Не больше 4 объектов. Уберите один.',cmpNew:'Продажу и аренду не смешиваем: начали новое сравнение.',
+ cmpT:n=>`Сравнение · ${n} ${pl(n,'объект','объекта','объектов')}`,cmpE:'Пока нечего сравнивать. Нажмите «Сравнить» на 2–4 объектах.',cmpDiff:'Только различия',cmpShare:'Поделиться',cmpCopy:'Копировать ссылку',cmpCopied:'Скопировано',cmpMsg:'Сравнение объектов на Огледко:',cmpSlot:'+ Добавить объект',cmpOpen:'Открыть',cmpBk:'Показ',cmpFav:'Сравнить избранное',cmpSw:'Сменить закреплённый',cmpSwipe:'листайте →',
+ gPrice:'Цена и расходы',gHome:'Объект',gArea:'Район',gWho:'Кто предлагает',rPrice:'Цена',rTot:'Итого с расходами',rPpm:'Цена за м²',rType:'Тип',rLoc:'Город и район',rSea:'До моря',rFeat:'Удобства',rFor:'Иностранцу',rWho:'Предлагает',rLangs:'Говорит',owner:'собственник',
+ cmpRada:'Коротко о разнице:',cmpRadaN:'По цифрам объекты близки. Скажите, что для вас важнее всего.',wCheapest:d=>'дешевле всех'+(d?' на '+d:''),wPpm:'лучшая цена за м²',wArea:a=>`самый просторный (${a})`,wSeaB:m=>`ближе всех к морю (${m})`,wFurnB:'с мебелью',wNewB:'новостройка',
+ cmpQ:['Что выбрать для сдачи в аренду?','Какой выгоднее за м²?','Какой лучше для жизни круглый год?'],cmpAsk:'Спросить своё'});
+Object.assign(T.en,{cmp:'Compare',cmpAdd:'Compare',cmpIn:'Comparing',cmpTray:n=>`Compare · ${n} of 4`,cmpTrayS:'Add more or compare',cmpTray1:'Add one more to compare',cmpGo:'Compare →',cmpClr:'Clear',cmpFull:'Up to 4 homes. Remove one first.',cmpNew:'Sale and rent are not mixed: a new comparison started.',
+ cmpT:n=>`Comparing ${n} ${n===1?'home':'homes'}`,cmpE:'Nothing to compare yet. Press “Compare” on 2–4 homes.',cmpDiff:'Only differences',cmpShare:'Share',cmpCopy:'Copy link',cmpCopied:'Copied',cmpMsg:'Homes I am comparing on Ogledko:',cmpSlot:'+ Add a home',cmpOpen:'Open',cmpBk:'Viewing',cmpFav:'Compare saved',cmpSw:'Change the pinned one',cmpSwipe:'swipe →',
+ gPrice:'Price and costs',gHome:'The home',gArea:'Area',gWho:'Offered by',rPrice:'Price',rTot:'Total with costs',rPpm:'Price per m²',rType:'Type',rLoc:'City and area',rSea:'To the sea',rFeat:'Amenities',rFor:'Foreign buyers',rWho:'Offered by',rLangs:'Speaks',owner:'owner',
+ cmpRada:'The difference in short:',cmpRadaN:'In numbers these homes are close. Tell me what matters most to you.',wCheapest:d=>'the cheapest'+(d?' by '+d:''),wPpm:'the best price per m²',wArea:a=>`the largest (${a})`,wSeaB:m=>`the closest to the sea (${m})`,wFurnB:'furnished',wNewB:'new build',
+ cmpQ:['Which is better to rent out?','Which is better value per m²?','Which is better to live in all year?'],cmpAsk:'Ask something else'});
 function pl(n,a,b,c){const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c}
 const CITY={ 'Варна':{ru:'Варна',en:'Varna'},'Бургас':{ru:'Бургас',en:'Burgas'},'София':{ru:'София',en:'Sofia'},'Пловдив':{ru:'Пловдив',en:'Plovdiv'},'Созопол':{ru:'Созопол',en:'Sozopol'},'Несебър':{ru:'Несебр',en:'Nessebar'},'Банско':{ru:'Банско',en:'Bansko'},'Балчик':{ru:'Балчик',en:'Balchik'},'Поморие':{ru:'Поморие',en:'Pomorie'},'Слънчев бряг':{ru:'Солнечный Берег',en:'Sunny Beach'},'Свети Влас':{ru:'Святой Влас',en:'Sveti Vlas'},'Царево':{ru:'Царево',en:'Tsarevo'},'Приморско':{ru:'Приморско',en:'Primorsko'},'Обзор':{ru:'Обзор',en:'Obzor'},'Каварна':{ru:'Каварна',en:'Kavarna'}};
 const TYPE={ru:{'Апартамент':'Квартира','Къща':'Дом','Мезонет':'Мезонет','Студио':'Студия','Парцел':'Участок','Офис':'Офис','Магазин':'Магазин','Гараж':'Гараж','Земеделска земя':'Сельхоз земля','Паркомясто':'Паркоместо'},en:{'Апартамент':'Apartment','Къща':'House','Мезонет':'Maisonette','Студио':'Studio','Парцел':'Plot','Офис':'Office','Магазин':'Shop','Гараж':'Garage','Земеделска земя':'Farmland','Паркомясто':'Parking space'}};
@@ -453,7 +519,7 @@ const total=p=>p.deal==='Продажба'&&p.price?p.price*1.025+Math.max(600,p
 const ttl=p=>(p.type==='Апартамент'&&p.rooms?t('rooms')(p.rooms):lg==='bg'?p.type:(TYPE[lg][p.type]||p.type))+(p.district?', '+p.district:'');
 const priceTxt=p=>p.price!=null?eur(p.price)+(p.deal==='Наем'?t('per'):''):t('onreq');
 
-function hdr(){const L=lg==='bg'?'':lg+'/';return `<div class="hd"><a class="logo" href="${LANG_URL[lg]}" data-home><img src="/assets/icons/icon.svg" alt="">Огледко</a><nav><a class="nall${S.view==='list'&&!Object.keys(S.f).length&&!S.ai?' on':''}" href="${LANG_URL[lg]}#all" data-allp>${esc(t('allp'))}</a><a href="/novo/${lg==='bg'?'':'?lang='+lg}">${esc(t('nb'))}</a></nav><div class="sp"></div><button class="hfav" data-favs aria-label="${esc(t('fav'))}">${HEART}<span>${esc(t('fav'))}</span>${FAV.length?`<b>${FAV.length}</b>`:''}</button><a class="br" href="/owner/${lg==='bg'?'':'?lang='+lg}">${esc(t('own'))}</a><a class="pro" href="/pro/${L}"><span>${esc(t('pro'))}</span><em>Pro</em></a>${window.OG_THEMESEL?OG_THEMESEL():''}${OGFLAGS.html(lg,LANG_URL)}</div>`}
+function hdr(){const L=lg==='bg'?'':lg+'/';return `<div class="hd"><a class="logo" href="${LANG_URL[lg]}" data-home><img src="/assets/icons/icon.svg" alt="">Огледко</a><nav><a class="nall${S.view==='list'&&!Object.keys(S.f).length&&!S.ai?' on':''}" href="${LANG_URL[lg]}#all" data-allp>${esc(t('allp'))}</a><a href="/novo/${lg==='bg'?'':'?lang='+lg}">${esc(t('nb'))}</a></nav><div class="sp"></div>${CMP.length?`<button class="hcmp" data-cmps aria-label="${esc(t('cmp'))}">${CMP_SVG}<span>${esc(t('cmp'))}</span><b>${CMP.length}</b></button>`:''}<button class="hfav" data-favs aria-label="${esc(t('fav'))}">${HEART}<span>${esc(t('fav'))}</span>${FAV.length?`<b>${FAV.length}</b>`:''}</button><a class="br" href="/owner/${lg==='bg'?'':'?lang='+lg}">${esc(t('own'))}</a><a class="pro" href="/pro/${L}"><span>${esc(t('pro'))}</span><em>Pro</em></a>${window.OG_THEMESEL?OG_THEMESEL():''}${OGFLAGS.html(lg,LANG_URL)}</div>`}
 OGFLAGS.onpick=(l,href)=>{S.ai=null;save();location.href=LANG_URL[l]+(qs.has('demo')?'?demo':'')};
 
 
@@ -492,7 +558,7 @@ function favText(){return t('favMsg')+'\n\n'+FAV.map(p=>`${priceTxt(p)} · ${ttl
 function favPage(){const tx=favText(),u=encodeURIComponent(tx);
  return hdr()+`<div class="wrap fvw"><button class="back" data-back>${esc(t('favBack'))}</button><h2>${esc(t('favT'))}</h2>
  ${FAV.length?`<div class="fsend"><b>${esc(t('favSend'))}</b><div class="fbtn"><a href="https://wa.me/?text=${u}" target="_blank" rel="noopener" data-share>WhatsApp</a><a href="https://t.me/share/url?url=${encodeURIComponent(location.origin+LANG_URL[lg])}&text=${u}" target="_blank" rel="noopener" data-share>Telegram</a><a href="viber://forward?text=${u}" data-share>Viber</a><a href="mailto:?subject=${encodeURIComponent(t('favT')+' · Огледко')}&body=${u}" data-share>Email</a><button data-fcopy>${esc(t('favCopy'))}</button></div></div>
- <div class="flist">${FAV.map(p=>card(p,0)).join('')}</div>`:`<div class="empty">${esc(t('favE'))}</div>`}</div>${foot()}`}
+ ${FAV.length>1?`<button class="cfav" data-cmpfav>${esc(t('cmpFav'))}</button>`:''}<div class="flist">${FAV.map(p=>card(p,0)).join('')}</div>`:`<div class="empty">${esc(t('favE'))}</div>`}</div>${foot()}`}
 // trust: real numbers from the portal (shown only when there are listings), agents' faces, the portal's rules
 // «Как это работает»: три карточки в лёгком 3D, связанные стежком, с мини-сценами (вариант A из ds/mock-how.html).
 function howBox(){const X=t('howX'),S=t('howS'),eur=n=>'€'+n.toLocaleString(lg==='en'?'en-US':'ru-RU').replace(/ /g,' ');
@@ -643,10 +709,11 @@ function card(p,s){const tot=total(p),b=p.b||{};
  const fx=(window.OGT&&!OGT.isFlat(p.type)?[...OGT.key({...p,house_floors:p.hfl,construction:p.constr},lg).map(x=>x[0]),OGT.unit(p,lg)]:[p.area?p.area+' '+t('m2'):'',p.floor?p.floor+' '+t('fl'):'']).concat([p.sea!=null?t('sea')(p.sea):'',p.furn==='Обзаведен'?t('furn'):'']).filter(Boolean).slice(0,4); // по типу недвижимости (assets/og-types.js)
  const ini=(b.name||'?').split(/\s+/).map(x=>x[0]).slice(0,2).join('');
  const my=isMine(p),pl=my&&window.OGPK&&BM.mine.has(p.t)?OGPK.place(ALL||[],p):null;
- return `<a class="it ${hot===p.t?'hot':''}${my?' mine':''}" data-t="${esc(p.t)}" href="${esc(OG_SLUG.prop(p,lg==='bg'?'':lg))}?${lg==='bg'?'l=bg&':''}src=portal${BM.on?'&preview=1':''}"><div class="im" style="${p.photo?`background-image:url('${esc(p.photo)}')`:''}">${my?`<span class="yo">${esc(BMT(BM.mine.has(p.t)?'yours':'also'))}${pl?' · № '+pl.n:''}</span>`:''}${p.nph?`<span class="m">${esc(t('photos')(p.nph))}</span>`:''}${p.code?`<span class="no">${esc(p.code)}</span>`:''}<span class="hrt ${isFav(p.t)?'on':''}" role="button" tabindex="0" data-fav="${esc(p.t)}" aria-label="${esc(t('favAdd'))}">${HEART}</span></div><div class="tx">
+ const cm=isCmp(p);
+ return `<a class="it ${hot===p.t?'hot':''}${my?' mine':''}${cm?' csel':''}" data-t="${esc(p.t)}" href="${esc(OG_SLUG.prop(p,lg==='bg'?'':lg))}?${lg==='bg'?'l=bg&':''}src=portal${BM.on?'&preview=1':''}"><div class="im" style="${p.photo?`background-image:url('${esc(p.photo)}')`:''}">${my?`<span class="yo">${esc(BMT(BM.mine.has(p.t)?'yours':'also'))}${pl?' · № '+pl.n:''}</span>`:''}${p.nph?`<span class="m">${esc(t('photos')(p.nph))}</span>`:''}${p.code?`<span class="no">${esc(p.code)}</span>`:''}<span class="shb" role="button" tabindex="0" data-psh="${esc(cid(p))}" aria-label="${esc(t('cmpShare'))}" title="${esc(t('cmpShare'))}">${window.OGSH?OGSH.icon:''}</span><span class="cmpb ${cm?'on':''}" role="button" tabindex="0" data-cmp="${esc(cid(p))}" aria-label="${esc(t('cmpAdd'))}" title="${esc(t('cmpAdd'))}">${CMP_SVG}</span><span class="hrt ${isFav(p.t)?'on':''}" role="button" tabindex="0" data-fav="${esc(p.t)}" aria-label="${esc(t('favAdd'))}">${HEART}</span></div><div class="tx">
  <div class="pr">${esc(priceTxt(p))}${tot?`<small>${esc(t('withc').replace('{x}',eur(tot)))}</small>`:''}</div><div class="tt">${esc(ttl(p))}</div><div class="loc">${esc([cityName(p.city),p.district].filter(Boolean).join(' · '))}</div>${whyLine(p)}${badges(p)}
  ${fx.length?`<div class="fx">${fx.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}${window.OGINF&&(p.feat||[]).length?`<div class="finfp">${OGINF.pills(p.feat,lg,4)}</div>`:''}
- <div class="ft"><span class="bk"><i style="${b.photo?`background-image:url('${esc(b.photo)}')`:''}">${b.photo?'':esc(ini)}</i><span>${esc(b.owner?b.name+' · '+({bg:'от собственика',ru:'от собственника',en:'direct from owner'}[lg]||'от собственика'):[b.name,b.agency].filter(Boolean).join(' · '))}</span></span>${Object.keys(S.f).length&&s?`<span class="match">${esc(t('fit')(s))}</span>`:''}</div>${alsoLine(p)}<span class="bkb" role="button" tabindex="0" data-bk="${esc(p.t)}">${esc(t('bBook'))}</span></div></a>`}
+ <div class="ft"><span class="bk"><i style="${b.photo?`background-image:url('${esc(b.photo)}')`:''}">${b.photo?'':esc(ini)}</i><span>${esc(b.owner?b.name+' · '+({bg:'от собственика',ru:'от собственника',en:'direct from owner'}[lg]||'от собственика'):[b.name,b.agency].filter(Boolean).join(' · '))}</span></span>${Object.keys(S.f).length&&s?`<span class="match">${esc(t('fit')(s))}</span>`:''}</div>${alsoLine(p)}<span class="ckb${cm?' on':''}" role="button" tabindex="0" data-cmp="${esc(cid(p))}"><b></b>${esc(t(cm?'cmpIn':'cmpAdd'))}</span><span class="bkb" role="button" tabindex="0" data-bk="${esc(p.t)}">${esc(t('bBook'))}</span></div></a>`}
 
 // Google Maps with price pins (the key is restricted to ogledko.app and Vercel previews)
 let gSeq=0;
@@ -675,8 +742,9 @@ function areaOffer(b){AREA={n:r4(b.n),e:r4(b.e),s:r4(b.s),w:r4(b.w)};const x=doc
 // «Все объекты» в шапке: сразу весь список без условий (сделка остаётся выбранной, по умолчанию «Купить»).
 function showAll(){S.f={};S.ai=null;S.q='';S.view='list';tr('search');render();scrollTo(0,0)}
 function render(){document.documentElement.lang=lg;if(S.view==='list')document.title=t('found')(results().length)+' · Огледко';else if(window.OG_TITLE0)document.title=OG_TITLE0;
- document.getElementById('app').innerHTML=S.view==='list'?list():S.view==='fav'?favPage():home();
- if(S.view==='list'){drawMap();tr('list')}else if(S.view==='home')tr('home');if(S.view==='fav')hintOff();hintArm();if(S.view==='list'&&document.getElementById('reqf'))tr('req_form');save()}
+ if(S.view==='cmp')document.title=t('cmpT')(CMP.length)+' · Огледко';
+ document.getElementById('app').innerHTML=S.view==='list'?list():S.view==='fav'?favPage():S.view==='cmp'?cmpPage():home();cmpBar();
+ if(S.view==='list'){drawMap();tr('list')}else if(S.view==='home')tr('home');if(S.view==='fav'||S.view==='cmp')hintOff();hintArm();if(S.view==='list'&&document.getElementById('reqf'))tr('req_form');save()}
 
 // Номер на обява (VAR-10457, «10457», «вар-10457») → направо обявата; ако не е публикувана, страницата казва това.
 function goNo(q){const n=window.OGNO&&OGNO.parse(q);if(!n)return false;tr('search');location.href=(lg==='bg'?'':'/'+lg)+'/n/'+n+'/?'+(lg==='bg'?'l=bg&':'')+'src=portal';return true}
@@ -705,7 +773,7 @@ document.addEventListener('input',e=>{const id=e.target.id;
  if(id==='rqq')RQ.q=e.target.value;if(id==='gdn')RQ.name=e.target.value;if(id==='gdc')RQ.contact=e.target.value;if(id==='rcn')RQ.name=e.target.value;if(id==='rcc')RQ.contact=e.target.value});
 document.addEventListener('change',e=>{if(e.target.id==='ccom'){CALC.com=e.target.checked;calcUpd()}});
 document.addEventListener('click',e=>{const fv=e.target.closest('[data-fav]');if(fv){e.preventDefault();e.stopPropagation();favToggle(fv.dataset.fav);return}
- const bk=e.target.closest('[data-bk]');if(bk){e.preventDefault();e.stopPropagation();const p=(ALL||[]).concat(FAV).find(x=>x.t===bk.dataset.bk);if(p&&p.t!=='demo'){tr('book');location.href=propUrl(p)+'#book'}return}
+ const bk=e.target.closest('[data-bk]');if(bk){e.preventDefault();e.stopPropagation();const p=(ALL||[]).concat(FAV,CMP).find(x=>x.t===bk.dataset.bk);if(p&&p.t!=='demo'){tr('book');location.href=propUrl(p)+'#book'}return}
  if(e.target.closest('[data-favs]')){S.view='fav';render();scrollTo(0,0);return}
  if(e.target.closest('[data-back]')){S.view=Object.keys(S.f).length||S.ai?'list':'home';render();return}
  if(e.target.closest('[data-sub]')){subGo();return}
@@ -714,7 +782,7 @@ document.addEventListener('click',e=>{const fv=e.target.closest('[data-fav]');if
  const fc=e.target.closest('[data-fcopy]');if(fc){try{navigator.clipboard.writeText(favText());fc.textContent=t('favCopied');tr('share')}catch(_){}return}
  if(e.target.closest('[data-remask]')){chOpen();chSend(t('remT')+'?');return}
  if(e.target.closest('[data-cgo]')){S.deal='Продажба';S.f=CALC.p?{price_max:Math.round(CALC.p)}:{};S.ai=null;tr('search');S.view='list';render();scrollTo(0,0);return}
- const a=e.target.closest('a.it,.rmini a');if(a&&a.dataset.t!=='demo')tr('open')});
+ const a=e.target.closest('a.it,.rmini a,.chc,.cop,.cmpm .pk a');if(a&&a.dataset.t!=='demo'&&!e.target.closest('[data-cmp],[data-cmpx]'))tr('open')});
 document.addEventListener('input',e=>{if(e.target.id==='rqn')RQ.name=e.target.value;if(e.target.id==='rqc')RQ.contact=e.target.value});
 document.addEventListener('click',e=>{const x=e.target.closest('[data-deal],[data-sug],[data-city],[data-rm],[data-flt],[data-home],[data-ch],[data-how],[data-mode],[data-opt],[data-allp]');if(!x)return;
  if(x.dataset.allp!==undefined){e.preventDefault();showAll();return}
@@ -815,7 +883,7 @@ function chRender(){let fab=document.getElementById('rfab'),pan=document.getElem
  <form id="rchat"><input id="rin" autocomplete="off" placeholder="${esc(t('cPh'))}" value="${esc(keep)}">${micBtn('rin')}<button class="go" ${CH.busy?'disabled':''} aria-label="→">→</button></form>`;
  const ms=document.getElementById('rms');if(fsel)document.getElementById(fsel)?.focus();else ms.scrollTop=ms.scrollHeight}
 async function chSend(q){q=String(q||'').trim();if(!q||CH.busy)return;CH.busy=true;tr('chat');CH.open=true;const inp=document.getElementById('rin');if(inp)inp.value='';chPush({role:'user',text:q});
- try{const r=await fetch(FN+'?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({act:'portal_chat',msgs:CH.msgs.slice(-12).map(m=>({role:m.role,text:m.text})),lang:lg,v:vis,f:{deal:S.deal,...S.f},cities:cities().map(x=>x[0])})});const j=await r.json();
+ try{const r=await fetch(FN+'?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({act:'portal_chat',msgs:CH.msgs.slice(-12).map(m=>({role:m.role,text:m.text})),lang:lg,v:vis,f:{deal:S.deal,...S.f},cities:cities().map(x=>x[0]),...(S.view==='cmp'&&CMP.length>1?{cmp:CMP.map(p=>p.t).filter(x=>x!=='demo'),cmpd:CMP.map((p,i)=>`№${i+1}: ${p.deal}, ${p.type}${p.rooms?', '+p.rooms+' rooms':''}${p.area?', '+p.area+' m2':''}${p.floor?', floor '+p.floor:''}, ${[p.district,p.city].filter(Boolean).join(', ')}, ${p.price?'€'+p.price:'price on request'}${p.sea!=null?', '+p.sea+' m to the sea':''}${p.furn?', '+p.furn:''}${p.constr?', '+p.constr:''}${(p.feat||[]).length?', '+p.feat.slice(0,6).join('/'):''}`).slice(0,4)}:{})})});const j=await r.json();
   if(j&&!j.error){let f=null;if(j.search&&j.filters){f={};for(const k in j.filters)if(j.filters[k]!=null&&j.filters[k]!==''&&j.filters[k]!==false)f[k]=j.filters[k]}
    CH.busy=false;if(j.offer_request)CH.fi=CH.msgs.length;chPush({role:'assistant',text:j.text||'',f,opts:j.opts||[],req:!!j.offer_request,...(j.listing&&j.listing.t?{l:j.listing}:{})})}
   else{CH.busy=false;chPush({role:'assistant',text:t('cErr')})}}
@@ -837,6 +905,103 @@ document.addEventListener('submit',e=>{if(e.target.id==='rchat'){e.preventDefaul
  if(e.target.id==='rchreq'){e.preventDefault();const m=CH.msgs[CH.fi]||{};const u=CH.msgs.slice(0,CH.fi).reverse().find(x=>x.role==='user');sendReq({chat:1,f:m.f||{},q:u?u.text:'',summary:''})}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&CH.open)chClose()});
 
+// ---------- Compare up to 4 homes (ds/mock-compare.html) ----------
+// The list lives in this browser like «Избранное» (a small copy of each card); sale and rent are never mixed.
+// Share link: /?cmp=<token>,<token> opens the same comparison for anyone.
+const CMP_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="6" height="14" rx="1.5"/><rect x="14" y="5" width="6" height="14" rx="1.5"/></svg>';
+const cid=p=>p.t==='demo'?'demo'+(p.d??''):p.t; // demo cards share one token, so they get their own id
+let CMP=(()=>{try{return JSON.parse(ls.get('og-cmp')||'[]')}catch(_){return []}})();
+const CV={diff:false,l:0,r:1,msg:''};
+const isCmp=p=>CMP.some(x=>cid(x)===cid(p));
+const cmpSave=()=>ls.set('og-cmp',JSON.stringify(CMP));
+const cmpFind=id=>(ALL||[]).concat(FAV,CMP).find(x=>cid(x)===id);
+function cmpToggle(id){const p=cmpFind(id);if(!p)return;CV.msg='';
+ if(isCmp(p))CMP=CMP.filter(x=>cid(x)!==id);
+ else{if(CMP.length&&CMP[0].deal!==p.deal){CMP=[];CV.msg='new'}if(CMP.length>=4){CV.msg='full';render();return}CMP.push(p);trp('cmp',p.t)}
+ cmpSave();render()}
+function cmpOpen(){CV.l=0;CV.r=Math.min(1,CMP.length-1);S.view='cmp';tr('cmp_view');render();scrollTo(0,0)}
+function cmpBar(){let el=document.getElementById('cmpbar');
+ if(!CMP.length||S.view==='cmp'){el&&el.remove();return}
+ if(!el){document.body.insertAdjacentHTML('beforeend','<div id="cmpbar" role="region"></div>');el=document.getElementById('cmpbar')}
+ const sub=CV.msg==='full'?`<small class="w">${esc(t('cmpFull'))}</small>`:CV.msg==='new'?`<small class="w">${esc(t('cmpNew'))}</small>`:`<small>${esc(CMP.length<2?t('cmpTray1'):t('cmpTrayS'))}</small>`;
+ el.innerHTML=`<div class="t1"><span class="tl">${esc(t('cmpTray')(CMP.length))}</span><span class="ts">${CMP.length} / 4</span>${sub}</div><div class="th">${CMP.map(p=>`<i style="${p.photo?`background-image:url('${esc(p.photo)}')`:''}"><button type="button" data-cmpx="${esc(cid(p))}" aria-label="×">×</button></i>`).join('')}${CMP.length<4?'<i class="e"></i>':''}</div><button type="button" class="clr" data-cmpclr>${esc(t('cmpClr'))}</button><button type="button" class="go" data-cmpgo ${CMP.length<2?'disabled':''}>${esc(t('cmpGo'))}</button>`}
+const cmpUrl=()=>location.origin+LANG_URL[lg]+'?cmp='+CMP.map(p=>p.t).filter(x=>x&&x!=='demo').join(',');
+function cmpText(){return t('cmpMsg')+'\n'+cmpUrl()+'\n\n'+CMP.map((p,i)=>`№${i+1} ${priceTxt(p)} · ${ttl(p)} · ${cityName(p.city)}`).join('\n')}
+const distTxt=m=>m==null?'':m>=1000?(Math.round(m/100)/10).toLocaleString(LOC[lg])+(lg==='en'?' km':' км'):Math.round(m)+(lg==='en'?' m':' м');
+const ppm=p=>p.deal==='Продажба'&&p.price&&p.area&&!(window.OGT&&OGT.isLand&&OGT.isLand(p.type))?p.price/p.area:null;
+const typeTxt=p=>(lg==='bg'?p.type:(TYPE[lg][p.type]||p.type))+(p.rooms&&p.type!=='Студио'&&window.OGT&&OGT.isFlat(p.type)?' · '+t('rooms')(p.rooms):'');
+// rows: [group, label, values (text), numbers for «best», 'min'|'max'|null]
+function cmpRows(L){const rows=[],add=(g,k,v,n,b)=>rows.push({g,k,v,n,b});const sale=L.every(p=>p.deal==='Продажба');
+ add('gPrice',t('rPrice'),L.map(priceTxt),L.map(p=>p.price??null),'min');
+ if(sale){add('gPrice',t('rTot'),L.map(p=>total(p)?eur(total(p)):'—'),L.map(total),'min');
+  if(L.some(ppm))add('gPrice',t('rPpm'),L.map(p=>ppm(p)?eur(ppm(p)):'—'),L.map(ppm),'min')}
+ add('gHome',t('rType'),L.map(typeTxt));
+ // type-specific fields (assets/og-types.js): union by field id, in the order of the first home that has it
+ const ids=[],lab={},val=L.map(()=>({}));
+ if(window.OGT)L.forEach((p,i)=>{for(const [k,v,id] of OGT.rows({...p,construction:p.constr,house_floors:p.hfl,furniture:p.furn},lg)){if(id==='rooms'&&OGT.isFlat(p.type))continue;if(!lab[id]){lab[id]=k;ids.push(id)}val[i][id]=id==='year'?String((p.attrs||{}).year??v):v}});
+ else{ids.push('area','floor','furn');lab.area=t('m2');lab.floor=t('fl');lab.furn=t('furn');L.forEach((p,i)=>{val[i]={area:p.area?p.area+' '+t('m2'):'',floor:p.floor||'',furn:p.furn||''}})}
+ for(const id of ids)add('gHome',lab[id],val.map(x=>x[id]||'—'),id==='area'?L.map(p=>p.area??null):id==='yard'?L.map(p=>(p.attrs||{}).yard??null):null,id==='area'||id==='yard'?'max':null);
+ add('gArea',t('rLoc'),L.map(p=>[cityName(p.city),p.district].filter(Boolean).join(' · ')||'—'));
+ if(L.some(p=>p.sea!=null))add('gArea',t('rSea'),L.map(p=>p.sea!=null?distTxt(p.sea):'—'),L.map(p=>p.sea??null),'min');
+ if(L.some(p=>(p.feat||[]).length))add('gArea',t('rFeat'),L.map(p=>(p.feat||[]).slice(0,8).map(x=>window.OGINF?OGINF.label(x,lg):x).join(' · ')||'—'));
+ if(sale)add('gArea',t('rFor'),L.map(p=>BLD.includes(p.type)?t('bFor'):t('bForCo')));
+ add('gWho',t('rWho'),L.map(p=>{const b=p.b||{};return b.owner?(b.name?b.name+' · ':'')+t('owner'):[b.name,b.agency].filter(Boolean).join(' · ')||'—'}));
+ if(L.some(p=>((p.b||{}).langs||[]).length))add('gWho',t('rLangs'),L.map(p=>((p.b||{}).langs||[]).map(x=>String(x).toUpperCase()).join(', ')||'—'));
+ for(const r of rows){r.same=new Set(r.v).size===1;r.best=new Set();
+  if(r.b&&r.n){const xs=r.n.map((x,i)=>[x,i]).filter(([x])=>x!=null&&isFinite(x));if(xs.length>=2&&new Set(xs.map(x=>x[0])).size>1){const m=r.b==='min'?Math.min(...xs.map(x=>x[0])):Math.max(...xs.map(x=>x[0]));xs.forEach(([x,i])=>{if(x===m)r.best.add(i)})}}}
+ return rows}
+// Рада's three lines: what each home wins on (no AI call, instant); questions go to her chat with these homes
+function cmpRada(L,rows){const win=L.map(()=>[]);const R=k=>rows.find(r=>r.k===t(k));
+ const pr=R('rPrice');if(pr&&pr.best.size===1){const i=[...pr.best][0],o=pr.n.filter((x,j)=>j!==i&&x!=null).sort((a,b)=>a-b)[0];win[i].push(t('wCheapest')(o!=null?eur(o-pr.n[i]):''))}
+ const pm=R('rPpm');if(pm&&pm.best.size===1){const i=[...pm.best][0];if(!(pr&&pr.best.has(i)))win[i].push(t('wPpm'))}
+ const ar=rows.find(r=>r.b==='max'&&r.best.size===1);if(ar){const i=[...ar.best][0];win[i].push(t('wArea')(ar.v[i]))}
+ const se=R('rSea');if(se&&se.best.size===1){const i=[...se.best][0];win[i].push(t('wSeaB')(se.v[i]))}
+ L.forEach((p,i)=>{if(win[i].length<2&&p.furn==='Обзаведен'&&L.some(q=>q.furn!=='Обзаведен'))win[i].push(t('wFurnB'));if(win[i].length<2&&(p.feat||[]).includes('Ново строителство')&&L.some(q=>!(q.feat||[]).includes('Ново строителство')))win[i].push(t('wNewB'))});
+ const ln=L.map((p,i)=>win[i].length?`- **№${i+1}** — ${win[i].slice(0,3).join(', ')}`:'').filter(Boolean).slice(0,4);
+ return `<div class="crada">${rav()}<div class="rbub"><b class="n">Рада</b>${rich(ln.length?t('cmpRada')+'\n'+ln.join('\n'):t('cmpRadaN'))}<div class="ropts">${t('cmpQ').map(q=>`<button type="button" data-cmpq="${esc(q)}">${esc(q)}</button>`).join('')}<button type="button" data-cmpq="">${esc(t('cmpAsk'))}</button></div></div></div>`}
+function cmpShareBox(){return `<button type="button" class="cshb" data-cmpsh>${window.OGSH?OGSH.icon:''}${esc(t('cmpShare'))}</button>`}
+const cmpHref=p=>esc(OG_SLUG.prop(p,lg==='bg'?'':lg))+'?'+(lg==='bg'?'l=bg&':'')+'src=portal'+(BM.on?'&preview=1':'');
+function cmpPage(){const L=CMP;
+ if(L.length<2)return hdr()+`<div class="wrap cpw"><button class="back" data-back>${esc(t('favBack'))}</button><h2>${esc(t('cmpT')(L.length))}</h2><div class="cempty"><p>${esc(L.length?t('cmpTray1'):t('cmpE'))}</p>${L.length?L.map(p=>card(p,0)).join(''):''}<button class="cbk" data-allp>${esc(t('allp'))} →</button></div></div>${foot()}`;
+ const rows=cmpRows(L),vis=rows.filter(r=>!CV.diff||!r.same);
+ const cell=(r,i)=>`<td class="${r.best.has(i)?'cbest':r.v[i]==='—'?'cnone':''}">${esc(r.v[i])}</td>`;
+ let g='',body='';for(const r of vis){if(r.g!==g){g=r.g;body+=`<tr class="gr"><th colspan="${L.length+1+(L.length<4?1:0)}">${esc(t(g))}</th></tr>`}
+  body+=`<tr class="${r.same&&L.length>1?'csame':''}"><th>${esc(r.k)}</th>${L.map((_,i)=>cell(r,i)).join('')}${L.length<4?'<td></td>':''}</tr>`}
+ const ini=b=>(b.name||'?').split(/\s+/).map(x=>x[0]).slice(0,2).join('');
+ const head=L.map((p,i)=>`<td><a class="chc" href="${cmpHref(p)}" data-t="${esc(p.t)}"><div class="ph" style="${p.photo?`background-image:url('${esc(p.photo)}')`:''}"></div><span class="cno">№${i+1}</span><div class="p">${esc(priceTxt(p))}</div><div class="t">${esc(typeTxt(p))}</div><div class="lo">${esc([cityName(p.city),p.district].filter(Boolean).join(' · '))}</div><button type="button" class="x" data-cmpx="${esc(cid(p))}" aria-label="×">×</button></a></td>`).join('');
+ const desk=`<table class="ctab"><colgroup><col class="l">${L.map(()=>'<col>').join('')}${L.length<4?'<col>':''}</colgroup><thead><tr><td></td>${head}${L.length<4?`<td><button type="button" class="cadd" data-cmpadd>${esc(t('cmpSlot'))}</button></td>`:''}</tr></thead>
+ <tbody>${body}<tr class="cbt"><th></th>${L.map(p=>`<td><button type="button" class="cbk" data-bk="${esc(p.t)}">${esc(t('bBook'))}</button><a class="cop" href="${cmpHref(p)}" data-t="${esc(p.t)}">${esc(t('cmpOpen'))}</a></td>`).join('')}${L.length<4?'<td></td>':''}</tr></tbody></table>`;
+ // phone: two columns, the left one pinned, the right one changes by swipe or ›
+ const l=Math.min(CV.l,L.length-1);let r=CV.r;if(r===l||r>=L.length)r=(l+1)%L.length;CV.l=l;CV.r=r;const two=[l,r];
+ let pg='',mob='';for(const x of vis){if(x.g!==pg){pg=x.g;mob+=`<div class="pgr">${esc(t(pg))}</div>`}
+  mob+=`<div class="prow${x.same?' csame':''}"><div class="k">${esc(x.k)}</div><div class="v">${two.map(i=>`<span class="${x.best.has(i)?'cbest':x.v[i]==='—'?'cnone':''}">${esc(x.v[i])}</span>`).join('')}</div></div>`}
+ const pk=(i,pin)=>{const p=L[i];return `<div class="pk"><a href="${cmpHref(p)}" data-t="${esc(p.t)}" style="color:inherit;text-decoration:none"><div class="ph" style="${p.photo?`background-image:url('${esc(p.photo)}')`:''}"></div><div class="p">${esc(priceTxt(p))}</div><div class="t">${esc(ttl(p))}</div></a><span class="cno">№${i+1}</span>${pin?`<button type="button" class="sw" data-cmpsw title="${esc(t('cmpSw'))}" aria-label="${esc(t('cmpSw'))}">⇄</button>`:L.length>2?`<button type="button" class="nx" data-cmpnx aria-label="›">›</button>`:''}</div>`};
+ const mobile=`<div class="cmpm"><div class="pst"><div class="pcs" id="cmppcs">${pk(l,1)}${pk(r,0)}</div>${L.length>2?`<div class="dots">${L.map((_,i)=>i===l?'':`<i class="${i===r?'on':''}"></i>`).join('')}<span style="margin-left:6px">${esc(t('cmpSwipe'))}</span></div>`:''}</div>${cmpRada(L,rows)}${mob}
+ <div class="pbar">${two.map(i=>`<button type="button" class="cbk" data-bk="${esc(L[i].t)}">${esc(t('cmpBk'))} №${i+1}</button>`).join('')}<span></span></div></div>`;
+ return hdr()+`<div class="wrap cpw"><button class="back" data-back>${esc(t('favBack'))}</button>
+ <div class="cph"><h2>${esc(t('cmpT')(L.length))}</h2><span class="sp"></span><button type="button" class="cdiff${CV.diff?' on':''}" data-cmpdiff aria-pressed="${CV.diff}"><i></i>${esc(t('cmpDiff'))}</button>${cmpShareBox()}</div>
+ <div class="cmpd">${cmpRada(L,rows)}${desk}</div>${mobile}</div>${foot()}`}
+function cmpNext(d){const L=CMP;if(L.length<3)return;let r=CV.r;do{r=(r+d+L.length)%L.length}while(r===CV.l);CV.r=r;render()}
+document.addEventListener('click',e=>{
+ const c=e.target.closest('[data-cmp]');if(c){e.preventDefault();e.stopPropagation();cmpToggle(c.dataset.cmp);return}
+ const x=e.target.closest('[data-cmpx]');if(x){e.preventDefault();e.stopPropagation();CMP=CMP.filter(p=>cid(p)!==x.dataset.cmpx);CV.msg='';cmpSave();render();return}
+ if(e.target.closest('[data-cmpclr]')){CMP=[];CV.msg='';cmpSave();render();return}
+ if(e.target.closest('[data-cmpgo],[data-cmps]')){cmpOpen();return}
+ if(e.target.closest('[data-cmpadd]')){showAll();return}
+ if(e.target.closest('[data-cmpdiff]')){CV.diff=!CV.diff;render();return}
+ const sh=e.target.closest('[data-cmpsh]');if(sh&&window.OGSH){OGSH.open(sh,{url:cmpUrl(),title:t('cmpT')(CMP.length)+' · Огледко',text:t('cmpMsg')+' '+CMP.map((p,i)=>`№${i+1} ${priceTxt(p)}`).join(', '),lang:lg,onShare:()=>tr('share')});return}
+ const ps=e.target.closest('[data-psh]');if(ps){e.preventDefault();e.stopPropagation();const p=cmpFind(ps.dataset.psh)||(ALL||[]).find(x=>x.t===ps.dataset.psh);if(p&&window.OGSH)OGSH.open(ps,{url:location.origin+OG_SLUG.prop(p,lg==='bg'?'':lg)+(lg==='bg'?'?l=bg':''),title:ttl(p)+' · Огледко',text:`${priceTxt(p)} · ${ttl(p)} · ${cityName(p.city)}`,lang:lg,onShare:()=>tr('share')});return}
+ if(e.target.closest('[data-cmpsw]')){e.preventDefault();const l=CV.l;CV.l=CV.r;CV.r=l;render();return}
+ if(e.target.closest('[data-cmpnx]')){e.preventDefault();cmpNext(1);return}
+ if(e.target.closest('[data-cmpfav]')){const d=FAV[0]&&FAV[0].deal;CMP=FAV.filter(p=>p.deal===d).slice(0,4);CV.msg='';cmpSave();cmpOpen();return}
+ const q=e.target.closest('[data-cmpq]');if(q){if(q.dataset.cmpq)chSend(q.dataset.cmpq);else chOpen();return}});
+let cmpX=null;document.addEventListener('touchstart',e=>{cmpX=e.target.closest('#cmppcs')?e.touches[0].clientX:null},{passive:true});
+document.addEventListener('touchend',e=>{if(cmpX==null)return;const dx=e.changedTouches[0].clientX-cmpX;cmpX=null;if(Math.abs(dx)>40)cmpNext(dx<0?1:-1)},{passive:true});
+// a shared link (?cmp=a,b,c): show the same homes once the portal list is loaded
+function cmpFromUrl(){const v=qs.get('cmp');if(!v)return;const tk=v.split(',').map(s=>s.trim()).filter(Boolean).slice(0,4);
+ const L=tk.map(x=>(ALL||[]).find(p=>p.t===x)).filter(Boolean);const u=new URL(location.href);u.searchParams.delete('cmp');history.replaceState(null,'',u.pathname+u.search+u.hash);
+ if(L.length){const d=L[0].deal;CMP=L.filter(p=>p.deal===d);cmpSave();cmpOpen()}}
+
 // ?demo shows sample listings (for previews and for showing brokers how it will look); nothing is real
 const PH='https://grjsklkpunjvkdkelkpl.supabase.co/storage/v1/object/public/site/home-';
 const DB={name:'Иван Петров',agency:'',photo:'',langs:['BG','RU','EN']},DM={name:'Мария Димитрова',agency:'Капитал Имоти',photo:'',langs:['BG','RU']};
@@ -851,10 +1016,11 @@ const DEMO=[
  {t:'demo',deal:'Продажба',type:'Апартамент',rooms:2,area:58,floor:'1/4',district:'',city:'Банско',price:64000,photo:PH+'3.jpg',nph:10,loc:{lat:41.836,lng:23.488},sea:null,furn:'Обзаведен',feat:[],at:'2026-11-29',b:DB},
  {t:'demo',deal:'Продажба',type:'Апартамент',rooms:1,area:44,floor:'3/5',district:'',city:'Созопол',price:69000,photo:PH+'2.jpg',nph:6,loc:{lat:42.418,lng:27.696},sea:250,furn:'Обзаведен',feat:['Морска гледка'],at:'2026-12-01',b:DM},
 ];
+DEMO.forEach((p,i)=>p.d=i);
 if(qs.has('demo'))document.addEventListener('click',e=>{const a=e.target.closest('a.it');if(a&&a.dataset.t==='demo')e.preventDefault()},true);
 window.OG_TITLE0=document.title;
 if(qs.has('demo')){ALL=DEMO;render();chRender()}
-else{if(location.hash==='#all'){S.f={};S.ai=null;S.q='';S.view='list';history.replaceState(null,'',location.pathname+location.search)}render();chRender();fetch(FN+'?portal=1').then(r=>r.json()).then(j=>{ALL=j.items||[];render();chRender();bmStart()}).catch(()=>{ALL=[];render();chRender();bmStart()})}
+else{if(location.hash==='#all'){S.f={};S.ai=null;S.q='';S.view='list';history.replaceState(null,'',location.pathname+location.search)}render();chRender();fetch(FN+'?portal=1').then(r=>r.json()).then(j=>{ALL=j.items||[];render();chRender();bmStart();cmpFromUrl()}).catch(()=>{ALL=[];render();chRender();bmStart()})}
 </script>
 </body>
 </html>
