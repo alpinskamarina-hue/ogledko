@@ -307,7 +307,8 @@ function focusFacts(p: any) {
   }
   const nb = Array.isArray(p.nearby?.items) ? p.nearby.items : [];
   if (nb.length) out.push("Наблизо (по права линия, OpenStreetMap): " + nb.map((x: any) => `${NB_BG[x.k] ?? x.k} ${x.m} м${x.m <= 2000 ? ` (~${Math.max(1, Math.round(x.m * 1.25 / 80))} мин пеша)` : ""}`).join(", ") + ".");
-  if (p.desc_bg) out.push("Описание: " + String(p.desc_bg).slice(0, 1200));
+  const dsc = p.desc_bg || p.desc_ru || p.desc_en; // the broker may have written it only in Russian or English
+  if (dsc) out.push("Описание: " + String(dsc).slice(0, 1200));
   return out.length ? "\n" + out.join("\n") + "\nКогато използваш тези данни, преведи всички думи на езика на клиента (без български термини в руски или английски отговор)." : "";
 }
 // A chat from the agency page (conversations.agency_id) sees the listings of every broker in that agency.
@@ -321,7 +322,7 @@ async function think(c: Conv, set: any, focus?: any, test?: { role: string; text
   const now = new Date();
   const until = new Date(now.getTime() + 14 * 864e5).toISOString();
   const [props, busy, hist, prof, cli, kn] = await Promise.all([
-    agencyOwners(c).then((ids) => db.from("properties").select("id,owner_id,code,deal,type,rooms,area,floor,district,city,price,extra,status,desc_bg,deposit,lease_term,pets,avail_from").in("owner_id", ids).in("status", ["Активен", "Капаро"]).order("updated_at", { ascending: false }).limit(c.agency_id ? 80 : 40)),
+    agencyOwners(c).then((ids) => db.from("properties").select("id,owner_id,code,deal,type,rooms,area,floor,district,city,price,extra,status,desc_bg,desc_ru,desc_en,deposit,lease_term,pets,avail_from").in("owner_id", ids).in("status", ["Активен", "Капаро"]).order("updated_at", { ascending: false }).limit(c.agency_id ? 80 : 40)),
     db.from("showings").select("starts_at,duration_min").eq("owner_id", owner).neq("status", "cancelled").gte("starts_at", now.toISOString()).lte("starts_at", until).order("starts_at"),
     test ? Promise.resolve({ data: test.slice(-30).reverse() }) : db.from("messages").select("role,text").eq("conversation_id", c.id).order("created_at", { ascending: false }).limit(30),
     db.from("profiles").select("*").eq("id", owner).maybeSingle(),
@@ -347,7 +348,7 @@ async function think(c: Conv, set: any, focus?: any, test?: { role: string; text
 - Ако клиентът е готов (иска оглед, пита за конкретен час или имот), не забавяй с въпроси: веднага предложи час или връзка. SPIN е за колебаещите се, не за готовите.
 - Не измисляй проблеми и не плаши. Не задавай въпрос, на който отговорът вече е известен от разговора.` : "";
   const on = (k: string) => (set?.[k] ?? []).filter((x: any) => x.on).map((x: any) => "- " + x.t).join("\n") || "- (няма)";
-  const plist = (props.data ?? []).map((p: any) => `id=${p.id} | обява № ${p.code} | ${p.deal} | ${p.type}${p.rooms != null ? ", " + p.rooms + " стаи" : ""}${p.area ? ", " + p.area + " м²" : ""}${p.floor ? ", ет. " + p.floor : ""} | ${[p.district, p.city].filter(Boolean).join(", ")} | ${p.price ? p.price + " €" : "цена по запитване"}${p.status === "Капаро" ? " | КАПАРО (не е свободен)" : ""}${p.extra ? " | " + p.extra : ""}${p.deal === "Наем" ? [p.deposit ? `депозит ${p.deposit} €` : "", p.lease_term ? `срок ${p.lease_term}` : "", p.pets ? `домашни любимци: ${p.pets}` : "", p.avail_from ? `свободен от ${p.avail_from}` : ""].filter(Boolean).map((x) => " | " + x).join("") : ""}${p.desc_bg ? " | " + p.desc_bg.slice(0, 300) : ""}`).join("\n") || "(брокерът още не е добавил имоти)";
+  const plist = (props.data ?? []).map((p: any) => `id=${p.id} | обява № ${p.code} | ${p.deal} | ${p.type}${p.rooms != null ? ", " + p.rooms + " стаи" : ""}${p.area ? ", " + p.area + " м²" : ""}${p.floor ? ", ет. " + p.floor : ""} | ${[p.district, p.city].filter(Boolean).join(", ")} | ${p.price ? p.price + " €" : "цена по запитване"}${p.status === "Капаро" ? " | КАПАРО (не е свободен)" : ""}${p.extra ? " | " + p.extra : ""}${p.deal === "Наем" ? [p.deposit ? `депозит ${p.deposit} €` : "", p.lease_term ? `срок ${p.lease_term}` : "", p.pets ? `домашни любимци: ${p.pets}` : "", p.avail_from ? `свободен от ${p.avail_from}` : ""].filter(Boolean).map((x) => " | " + x).join("") : ""}${p.desc_bg || p.desc_ru || p.desc_en ? " | " + String(p.desc_bg || p.desc_ru || p.desc_en).slice(0, 300) : ""}`).join("\n") || "(брокерът още не е добавил имоти)";
   const blist = (busy.data ?? []).map((s: any) => `${fmt(s.starts_at)} (${s.duration_min} мин)`).join("\n") || "(няма записани огледи)";
   const pr0: any = prof.data ?? {};
   const pname = pr0.full_name || pr0.name || "брокера";
@@ -1097,25 +1098,60 @@ async function brokerSend(req: Request) {
     }
   }
   if (b.action === "describe") {
+    // Modes: write (no text yet, write from the data), fill (some languages have text: keep it, translate it into the empty ones),
+    // improve (rewrite all three from the fullest text). The broker's or owner's text can be in any of the three languages.
     const f = b.property ?? {};
     const pick = ["deal", "type", "rooms", "area", "floor", "price", "district", "city", "extra"];
-    const facts = pick.filter((k) => f[k] != null && f[k] !== "").map((k) => `${k}: ${String(f[k]).slice(0, 300)}`).join("\n");
+    const facts = pick.filter((k) => f[k] != null && f[k] !== "").map((k) => `${k}: ${String(f[k]).slice(0, 600)}`).join("\n");
     const eqTxt = (Array.isArray(f.equipment) ? f.equipment : []).map((x: any) => String(x).slice(0, 40)).slice(0, 40).join(", ");
     const factsAll = facts + (eqTxt ? `\nмебел и техника в имота: ${eqTxt}` : "");
-    const draft = String(f.desc_bg ?? "").slice(0, 2000);
-    const res: any = await aiCall({
-      model: MODEL_DESCRIBE, max_tokens: 3000,
-      ...fb(MODEL_DESCRIBE),
+    const LN: Record<string, string> = { bg: "Bulgarian", ru: "Russian", en: "English" };
+    const dr: Record<string, string> = {};
+    for (const k of ["bg", "ru", "en"]) { const v = String(f["desc_" + k] ?? "").trim().slice(0, 6000); if (v) dr[k] = v; }
+    const have = Object.keys(dr), miss = ["bg", "ru", "en"].filter((k) => !dr[k]);
+    const mode = !have.length ? "write" : b.mode === "improve" || !miss.length ? "improve" : "fill";
+    const src = [...have].sort((a, z) => dr[z].length - dr[a].length)[0];
+    const owner = b.who === "owner";
+    const rules = "Facts: use only what is given; never invent anything, including facts about the district (sea, parks, schools, transport, distances) that are not in the data or the text. " +
+      "Rooms follow the Bulgarian count: едностаен = studio (RU однокомнатная/студия), двустаен = 2 rooms = one-bedroom (RU двухкомнатная, EN one-bedroom apartment), тристаен = two-bedroom (RU трёхкомнатная), четиристаен = three-bedroom. In English never call a двустаен a two-bedroom. " +
+      "Place names: Bulgarian official Latin transliteration in English (Varna, Chayka, Lozenets, Sofia, Obzor, Byala, Sunny Beach), the usual Russian form in Russian (Варна, Чайка, Лозенец). " +
+      "Each language must sound natural to a native reader, as a local listing in that language would say it, not a word-for-word translation; Bulgarian without Russian words. Plain text, no markdown, no emoji. " +
+      (owner ? "The listing is published by the private owner, with no agent: never mention a broker or an agency; write as an owner's ad." : "The listing is published by a real estate broker.");
+    let system = "", user = "", props: string[] = ["bg", "ru", "en"];
+    if (mode === "write") {
+      system = "You write property listings in Bulgaria. Write the description in Bulgarian (bg), Russian (ru) and English (en). Each: 500–900 characters, 2–4 short paragraphs, lively and concrete, no clichés. If something is missing, do not mention it. If a list „мебел и техника“ is given, end with a short paragraph „В имота има: …“ (Russian „В квартире есть: …“, English „The home comes with: …“) listing all of it. Do not write the exact address, the price or a phone number. " + rules;
+      user = `Данни за имота:\n${factsAll || "(няма данни)"}`;
+    } else if (mode === "fill") {
+      props = miss;
+      system = `You translate a property listing in Bulgaria into ${miss.map((k) => LN[k]).join(" and ")} (keys ${miss.join(", ")}). The text was written by the ${owner ? "owner" : "broker"}: translate all of it, keep every fact, number, list, heading, line break and contact line, the same order and about the same length. Do not shorten, summarise, add or improve. ` + rules;
+      user = `Text in ${LN[src]}:\n${dr[src]}` + have.filter((k) => k !== src).map((k) => `\n\nThe same listing in ${LN[k]} (for reference, may add details):\n${dr[k]}`).join("") + (factsAll ? `\n\nListing data (for reference):\n${factsAll}` : "");
+    } else {
+      system = "You improve a property listing in Bulgaria and return it in Bulgarian (bg), Russian (ru) and English (en). Keep every fact, number, list and contact line from the text; make it clearer and more readable, fix mistakes, keep the tone. Keep about the same length as the text (at least 500 characters each); do not drop details. If a list „мебел и техника“ is given and the text has no such paragraph, end with „В имота има: …“ (Russian „В квартире есть: …“, English „The home comes with: …“). " + rules;
+      user = `Text in ${LN[src]}:\n${dr[src]}` + have.filter((k) => k !== src).map((k) => `\n\nThe same listing in ${LN[k]} (may add details):\n${dr[k]}`).join("") + `\n\nListing data:\n${factsAll || "(none)"}`;
+    }
+    const srcLen = have.length ? dr[src].length : 900;
+    const maxTok = Math.min(16000, Math.max(3000, Math.ceil(srcLen * props.length * 0.9) + 1500));
+    const call = () => aiCall({
+      model: MODEL_DESCRIBE, max_tokens: maxTok, ...fb(MODEL_DESCRIBE),
       output_config: { effort: "low", format: { type: "json_schema", schema: {
-        type: "object", additionalProperties: false, required: ["bg", "ru", "en"],
-        properties: { bg: { type: "string" }, ru: { type: "string" }, en: { type: "string" } } } } },
-      system: "Ти пишеш обяви за имоти в България за брокер. Напиши описание на имота на български (bg), руски (ru) и английски (en). Всяко описание: 500–900 знака, 2–4 кратки абзаца, живо и конкретно, без клишета и без измислени факти; използвай само дадените данни, а ако нещо липсва, не го споменавай. Ако е даден списък „мебел и техника“, завърши с кратък абзац „В имота има: …“ (на руски „В квартире есть: …“, на английски „The home comes with: …“) с изброяване на всичко от списъка. Не пиши точен адрес, цена и телефон в текста. Без емоджи и без markdown. Руският и английският да звучат естествено, не като буквален превод." + (draft ? " Брокерът вече има чернова на български: запази фактите и тона ѝ, но я подобри." : ""),
-      messages: [{ role: "user", content: `Данни за имота:\n${factsAll || "(няма данни)"}${draft ? "\n\nЧернова:\n" + draft : ""}` }],
+        type: "object", additionalProperties: false, required: props,
+        properties: Object.fromEntries(props.map((k) => [k, { type: "string" }])) } } },
+      system, messages: [{ role: "user", content: user }],
     } as any);
-    await logUsage(u.user.id, "describe", res);
-    if (res.stop_reason === "refusal") return json({ error: "refused" }, 422);
-    const txt = res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("");
-    return json(JSON.parse(txt));
+    let out: any = null;
+    for (let i = 0; i < 2 && !out; i++) {
+      const res: any = await call();
+      await logUsage(u.user.id, "describe", res);
+      if (res.stop_reason === "refusal") return json({ error: "refused" }, 422);
+      if (res.stop_reason === "max_tokens") continue;
+      try {
+        const o = JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join(""));
+        if (props.every((k) => typeof o[k] === "string" && o[k].trim().length > 40)) out = o;
+      } catch (_) { /* try once more */ }
+    }
+    if (!out) return json({ error: "failed" }, 502);
+    for (const k of props) out[k] = String(out[k]).trim().slice(0, 6000);
+    return json({ ...out, mode, kept: mode === "fill" ? have : [] });
   }
   if (b.action === "gplace_find") { // Профил → Агенция → Страница: find the agency's Google place from a Maps link
     if (!await guideAllowed("gf:" + u.user.id, 20)) return json({ error: "busy" }, 429);

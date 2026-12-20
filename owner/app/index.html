@@ -18,8 +18,8 @@
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=3" defer></script>
 <script src="/assets/og-icons.js?v=1"></script>
-<script src="/assets/i18n.js?v=88"></script>
-<script src="/assets/i18n-owner.js?v=14"></script>
+<script src="/assets/i18n.js?v=89"></script>
+<script src="/assets/i18n-owner.js?v=15"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
 <script src="/assets/social-groups.js?v=11"></script>
 <script src="/assets/og-suggest.js?v=1"></script>
@@ -347,11 +347,12 @@ function w3(p){const ph=p.photos||[],rb=p.rooms_by||{},ck=W.checks;const have=ne
  <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn s" data-phchk ${ph.length?'':'disabled'}>Рада, провери снимките</button><span class="s" id="phmsg"></span></div>
  ${W.score!=null?`<div class="tip ${W.score>=70?'ok':''}"><span class="av" style="width:30px;height:30px;font-size:11px">Р</span><div><b>${T('Оценка на снимките:')} ${Math.round(W.score)}/100</b>${W.score>=70?'Снимките са добри за публикуване.':'Поправете отбелязаните снимки и ще получите повече запитвания.'}</div></div>`:''}
  ${ph.length?PHAI.eqCard(p,{av:'<span class="av" style="width:30px;height:30px;font-size:11px">Р</span>',btn:'btn s sm',link:'btn g sm'}):''}`}
-function w4(p){const lg=W.dlang||'bg';const v={bg:p.desc_bg,ru:p.desc_ru,en:p.desc_en}[lg]||'';
- return `<h2 style="font-size:22px">Описание</h2><p class="mute" style="margin:4px 0 14px">Рада пише описание на български, руски и английски по данните от предишните стъпки. Можете да го промените.</p>
- <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><button class="btn p sm" data-desc>${p.desc_bg?'Напиши отново':'Напиши описанието'}</button><span class="s" id="dmsg"></span></div>
+const dLang=()=>W.dlang||(['bg','ru','en'].includes(OG_LANG)?OG_LANG:'bg');
+function w4(p){const lg=dLang();const v={bg:p.desc_bg,ru:p.desc_ru,en:p.desc_en}[lg]||'';
+ return `<h2 style="font-size:22px">Описание</h2><p class="mute" style="margin:4px 0 14px">Рада пише описание на български, руски и английски по данните от предишните стъпки. Ако вече сте писали на един от езиците, Рада ще го преведе на другите, без да променя вашия текст.</p>
+ <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><button class="btn p sm" data-desc>${(()=>{const n=['bg','ru','en'].filter(k=>(p['desc_'+k]||'').trim()).length;return n===3?'Напиши отново':n?'Преведи на другите езици':'Напиши описанието'})()}</button><span class="s" id="dmsg"></span></div>
  <div class="tabs" data-noi18n>${['bg','ru','en'].map(k=>`<button type="button" class="${k===lg?'on':''}" data-dlang="${k}">${k.toUpperCase()}</button>`).join('')}</div>
- <textarea id="w_desc" maxlength="2500" style="min-height:220px" data-noi18n placeholder="${esc(T('Опишете имота или натиснете „Напиши описанието“.'))}">${esc(v)}</textarea>`}
+ <textarea id="w_desc" maxlength="6000" style="min-height:220px" data-noi18n placeholder="${esc(T('Опишете имота или натиснете „Напиши описанието“.'))}">${esc(v)}</textarea>`}
 const w5=p=>`<h2 style="font-size:22px">${isRent(p)?'Месечен наем':'Цена'}</h2><p class="mute" style="margin:4px 0 14px">Ориентир от обявите в Огледко за същия град. Това не е оценка: за точна цена поискайте безплатна оценка от брокер.</p>
  <div class="grid2"><label>${isRent(p)?'Наем на месец, €':'Цена, €'}<input id="w_price" inputmode="numeric" value="${esc(p.price??'')}" placeholder="${isRent(p)?'550':'118000'}"></label><div></div></div>
  <div class="card" style="box-shadow:none;background:var(--surface)" id="guide"><div class="s">Търся подобни обяви…</div></div>
@@ -371,7 +372,7 @@ function readStep(){const p=W.p,v=id=>{const e=$(id);return e?e.value.trim():und
  if(W.step===2){p.rooms=num(v('w_rooms'));p.area=num(v('w_area'));p.floor=v('w_floor')||null;p.construction=v('w_constr')||null;p.furniture=v('w_furn')||null;p.extra=v('w_extra')||null;
   p.features=[...document.querySelectorAll('input[name="w_feat"]:checked')].map(x=>x.value);
   if(isRent(p)){p.deposit=num(v('w_dep'));p.lease_term=v('w_term')||null;p.pets=v('w_pets')||null;p.avail_from=v('w_from')||null}}
- if(W.step===4){const lg=W.dlang||'bg';p['desc_'+lg]=v('w_desc')||null}
+ if(W.step===4){const lg=dLang();p['desc_'+lg]=v('w_desc')||null}
  if(W.step===5){p.price=num(v('w_price'))}
  if(W.step===6){const d={};document.querySelectorAll('input[name="w_doc"]').forEach(x=>{if(x.checked)d[x.value]=true});p.owner_docs={...(p.owner_docs||{}),...Object.fromEntries(docsFor(p).map(([k])=>[k,!!d[k]]))}}}
 const COLS=['equipment','photos_ai','deal','type','city','district','address','lat','lng','rooms','area','floor','construction','furniture','extra','features','deposit','lease_term','pets','avail_from','desc_bg','desc_ru','desc_en','price','owner_docs','photos','rooms_by','open_brokers','nearby'];
@@ -467,9 +468,9 @@ document.addEventListener('click',async e=>{const t=e.target;let b;
    try{const j=await fn({action:'photo_check',photos:W.p.photos.slice(0,8).map(x=>({path:x,room:W.p.rooms_by[x]||''}))});W.score=j.score;PHAI.setFound(W.p.id,j);{const q=new Set(W.p.equipment||[]);for(const e of j.equipment||[])if(e.sure)q.add(e.k);W.p.equipment=[...q]}for(const it of j.items||[])if(it.path){W.checks[it.path]=it;if(!W.p.rooms_by[it.path]&&it.room){const r=ROOMS.find(x=>T(x).toLowerCase()===String(it.room).toLowerCase()||x.toLowerCase()===String(it.room).toLowerCase());if(r)W.p.rooms_by[it.path]=r}}await wizSave();render()}
    catch(_){toast('Проверката не проработи. Опитайте отново.');b.disabled=false;$('phmsg').textContent=''}return}
   if(b=t.closest('[data-dlang]')){readStep();W.dlang=b.dataset.dlang;render();return}
-  if(t.closest('[data-desc]')){b=t.closest('[data-desc]');b.disabled=true;$('dmsg').textContent=T('Рада пише…');readStep();
-   try{const j=await fn({action:'describe',property:{deal:W.p.deal,type:W.p.type,rooms:W.p.rooms,area:W.p.area,floor:W.p.floor,price:W.p.price,district:W.p.district,city:W.p.city,extra:[W.p.extra,(W.p.features||[]).join(', '),W.p.construction,W.p.furniture,window.OGEQ&&(W.p.equipment||[]).length?'мебел и техника: '+W.p.equipment.map(k=>OGEQ.label(k,'bg')).join(', '):'',W.p.nearby&&W.p.nearby.items?W.p.nearby.items.map(x=>x.k+' '+x.m+' m').join(', '):'',isRent(W.p)?[W.p.deposit?'депозит '+W.p.deposit+' €':'',W.p.lease_term,W.p.pets?'домашни любимци: '+W.p.pets:''].filter(Boolean).join(', '):''].filter(Boolean).join('; '),desc_bg:W.p.desc_bg}});
-    W.p.desc_bg=j.bg;W.p.desc_ru=j.ru;W.p.desc_en=j.en;const ta=$('w_desc');if(ta)ta.value=W.p['desc_'+(W.dlang||'bg')]||'';await wizSave();render();toast('Описанието е готово на 3 езика')}catch(_){toast('Не се получи. Опитайте отново.');b.disabled=false;$('dmsg').textContent=''}return}
+  if(t.closest('[data-desc]')){b=t.closest('[data-desc]');readStep();const hv=['bg','ru','en'].filter(k=>(W.p['desc_'+k]||'').trim()).length;if(hv===3&&!confirm(T('Рада ще пренапише описанието и на трите езика. Продължаваме?')))return;b.disabled=true;$('dmsg').textContent=T(hv&&hv<3?'Рада превежда…':'Рада пише…');
+   try{const j=await fn({action:'describe',who:'owner',mode:hv===3?'improve':'',property:{deal:W.p.deal,type:W.p.type,rooms:W.p.rooms,area:W.p.area,floor:W.p.floor,price:W.p.price,district:W.p.district,city:W.p.city,extra:[W.p.extra,(W.p.features||[]).join(', '),W.p.construction,W.p.furniture,window.OGEQ&&(W.p.equipment||[]).length?'мебел и техника: '+W.p.equipment.map(k=>OGEQ.label(k,'bg')).join(', '):'',W.p.nearby&&W.p.nearby.items?W.p.nearby.items.map(x=>x.k+' '+x.m+' m').join(', '):'',isRent(W.p)?[W.p.deposit?'депозит '+W.p.deposit+' €':'',W.p.lease_term,W.p.pets?'домашни любимци: '+W.p.pets:''].filter(Boolean).join(', '):''].filter(Boolean).join('; '),desc_bg:W.p.desc_bg,desc_ru:W.p.desc_ru,desc_en:W.p.desc_en}});
+    ['bg','ru','en'].forEach(k=>{if(j[k])W.p['desc_'+k]=j[k]});const ta=$('w_desc');if(ta)ta.value=W.p['desc_'+dLang()]||'';await wizSave();render();toast(j.mode==='fill'?'Готово: преведено на другите езици, вашият текст не е променен':'Описанието е готово на 3 езика')}catch(_){toast('Не се получи. Опитайте отново.');b.disabled=false;$('dmsg').textContent=''}return}
  }
  if(b=t.closest('[data-copy]')){const p=D.props.find(x=>x.id===b.dataset.copy);try{await navigator.clipboard.writeText(liveUrl(p));toast('Връзката е копирана')}catch(_){prompt('',liveUrl(p))}return}
  if(b=t.closest('[data-nocopy]')){try{await navigator.clipboard.writeText(b.dataset.nocopy);toast(T('Номерът е копиран'))}catch(_){prompt(T('Копирайте номера'),b.dataset.nocopy)}return}
@@ -510,7 +511,7 @@ async function shrink(file){const img=await createImageBitmap(file);const k=Math
 
 // ---------- Рада ----------
 const RADA={msgs:[],
- ctx(){const p=W?W.p:D.props[0];return {screen:W?'wizard step '+W.step+' ('+STEPS[W.step-1]+')':tab,plan:plus()?'oplus':'ofree',listing:p?{deal:p.deal,type:p.type,city:p.city,district:p.district,rooms:p.rooms,area:p.area,floor:p.floor,price:p.price,photos:(p.photos||[]).length,rooms_photographed:[...new Set(Object.values(p.rooms_by||{}))],has_desc:!!p.desc_bg,docs:p.owner_docs,published:!!p.published_at,quality:quality(p).pct,views:(D.views[p.id]||[]).length,offers:D.offers.length,inquiries:D.convs.length}:null}},
+ ctx(){const p=W?W.p:D.props[0];return {screen:W?'wizard step '+W.step+' ('+STEPS[W.step-1]+')':tab,plan:plus()?'oplus':'ofree',listing:p?{deal:p.deal,type:p.type,city:p.city,district:p.district,rooms:p.rooms,area:p.area,floor:p.floor,price:p.price,photos:(p.photos||[]).length,rooms_photographed:[...new Set(Object.values(p.rooms_by||{}))],has_desc:!!(p.desc_bg||p.desc_ru||p.desc_en),docs:p.owner_docs,published:!!p.published_at,quality:quality(p).pct,views:(D.views[p.id]||[]).length,offers:D.offers.length,inquiries:D.convs.length}:null}},
  hint(){const H={1:'Започнете с адреса. Точният адрес остава скрит: купувачите виждат само района.',2:'Попълнете площта и етажа: по тях купувачите търсят най-често.',3:'Качете снимки и натиснете „Рада, провери снимките“. Ще ви кажа какво да оправите.',4:'Натиснете „Напиши описанието“ и ще го напиша на 3 езика. После го прегледайте.',5:'Ориентирът е от обявите в същия град. Ако не сте сигурни, поискайте безплатна оценка от брокер.',6:'Отбележете документите, които имате. Ще ви кажа кои липсват и откъде се вадят.',7:'Изберете как да продавате. „Отворен за брокери“ не ви задължава с нищо.'};
   if(W&&H[W.step]&&!this.msgs.some(m=>m.hint===W.step)){this.msgs.push({role:'ai',text:T(H[W.step]),hint:W.step});this.draw()}},
  draw(){const b=$('rbody');if(!this.msgs.length)this.msgs.push({role:'ai',text:T('Здравейте, аз съм Рада! Ще ви помогна да публикувате имота: снимки, описание, цена и документи. Питайте ме каквото искате.')});

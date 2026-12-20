@@ -16,7 +16,7 @@
 <script src="/assets/demo.js?v=18"></script>
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=3" defer></script>
-<script src="/assets/i18n.js?v=88"></script>
+<script src="/assets/i18n.js?v=89"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
 <script src="/assets/og-founder.js?v=1"></script>
@@ -712,10 +712,10 @@ function objForm(p){const n=!p;p=p||{deal:'Продажба',type:'Апарта�
   <label>Снимки, до 20<input type="file" id="p_files" accept="image/*" multiple style="padding:9px"></label>
   ${(()=>{const o=pOrd(p.id?p:null),n=o.length;return `${n>1?`<div class="s" style="margin:2px 0 0">Плъзнете снимките, за да ги подредите. Първата е корица.</div>`:''}<div class="thumbs" id="p_thumbs" data-ogsort="pph">${o.map((t,i)=>{const nf=t.startsWith('n:')?P.files.find(f=>'n:'+f.id===t):null;const u=nf?nf.url:esc(purl(t));return `<div data-ogsi="${i}" style="background-image:url('${u}')">${i===0?'<span class="cov">Корица</span>':''}<button type="button" ${nf?`data-pfrm="${P.files.indexOf(nf)}"`:`data-prm="${esc(t)}"`} aria-label="Махни">×</button>${n>1?OGS.arrows('pph',i,n):''}</div>`}).join('')}</div>`})()}
   <div class="row" style="margin:6px 0 4px"><b>Описание</b><span><button type="button" class="link" data-pai>${IC('ai',16)}Напиши с ИИ</button> · <button type="button" class="link" data-ptpl>По шаблон</button></span></div>
-  <div class="s" style="margin-bottom:8px">ИИ пише на три езика от параметрите и особеностите. Ако вече има текст на български, го подобрява. Прегледайте преди да запазите.</div>
-  <label>Български<textarea id="p_desc_bg" maxlength="3000">${esc(p.desc_bg)}</textarea></label>
-  <label>Руски<textarea id="p_desc_ru" maxlength="3000">${esc(p.desc_ru)}</textarea></label>
-  <label>Английски<textarea id="p_desc_en" maxlength="3000">${esc(p.desc_en)}</textarea></label>
+  <div class="s" style="margin-bottom:8px">Празно: ИИ пише на три езика от параметрите. Има текст на един или два езика (на който и да е): ИИ го превежда на липсващите и не пипа вашия. Пълно и на трите: ИИ подобрява. Прегледайте преди да запазите.</div>
+  <label>Български<textarea id="p_desc_bg" maxlength="6000">${esc(p.desc_bg)}</textarea></label>
+  <label>Руски<textarea id="p_desc_ru" maxlength="6000">${esc(p.desc_ru)}</textarea></label>
+  <label>Английски<textarea id="p_desc_en" maxlength="6000">${esc(p.desc_en)}</textarea></label>
   <div id="ogq_s"></div>
   <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-start"><button type="button" class="sec" data-ppv>${IC('eye',18)}Виж като клиент</button><button class="pri" id="p_save">${n?'Запази имота':'Запази'}</button></div><div class="msg" id="p_msg"></div>
  </form>`}
@@ -1170,9 +1170,14 @@ document.addEventListener('click',async e=>{if(tab!=='obj')return;const t=e.targ
  if(b=t.closest('[data-pedit]')){P.edit=P.open;P.files=[];P.rm=[];P.ord=null;P.qtry=P.qall=P.qok=false;const so=b.hasAttribute('data-psort');objRender().then(()=>{const el=so&&$('p_thumbs');if(el)el.scrollIntoView({block:'center'})});if(!so)scrollTo(0,0);return}
  if(b=t.closest('[data-prm]')){keepForm(()=>P.rm.push(b.dataset.prm));return}
  if(b=t.closest('[data-pfrm]')){keepForm(()=>P.files.splice(+b.dataset.pfrm,1));return}
- if(t.closest('[data-pai]')){const b=t.closest('[data-pai]');if(b.disabled)return;b.disabled=true;const old=b.textContent;b.textContent='ИИ пише…';
-  try{const {data:{session}}=await sb.auth.getSession();const r=await fetch(SB_URL+'/functions/v1/telegram',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({action:'describe',property:{...formVals(),equipment:eqLabels(P.edit==='new'?null:prop(P.edit))}})});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
-   ['bg','ru','en'].forEach(lg=>{if(j[lg]&&$('p_desc_'+lg))$('p_desc_'+lg).value=j[lg]});toast('Описанието е готово. Прегледайте го.')}catch(err){toast('ИИ не успя: '+err.message)}finally{b.disabled=false;b.textContent=old}return}
+ if(t.closest('[data-pai]')){const b=t.closest('[data-pai]');if(b.disabled)return;
+  const v=formVals(),has=['bg','ru','en'].filter(lg=>(v['desc_'+lg]||'').trim()),full=has.length===3;
+  if(full&&!confirm(OG_T('Текстът вече е на трите езика. ИИ ще го подобри и ще пренапише трите версии. Продължаваме?')))return;
+  b.disabled=true;const old=b.innerHTML;b.textContent=OG_T(has.length&&!full?'ИИ превежда…':'ИИ пише…');
+  try{const {data:{session}}=await sb.auth.getSession();const r=await fetch(SB_URL+'/functions/v1/telegram',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({action:'describe',who:'broker',mode:full?'improve':'',property:{...v,equipment:eqLabels(P.edit==='new'?null:prop(P.edit))}})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);
+   ['bg','ru','en'].forEach(lg=>{if(j[lg]&&$('p_desc_'+lg))$('p_desc_'+lg).value=j[lg]});
+   toast(OG_T(j.mode==='fill'?'Готово: преведохме на липсващите езици, вашият текст не е променен.':'Описанието е готово на 3 езика. Прегледайте го.'))}
+  catch(err){toast(OG_T(err.message==='busy'?'ИИ е зает. Опитайте след минута.':'ИИ не успя да напише описанието. Опитайте отново.'))}finally{b.disabled=false;b.innerHTML=old}return}
  if(t.closest('[data-ptpl]')){const v=formVals();['bg','ru','en'].forEach(lg=>{$('p_desc_'+lg).value=tplDesc(v,lg)});return}
  if(b=t.closest('[data-pst]')){pUpdate(P.open,{status:b.dataset.pst});return}
  if(b=t.closest('[data-pdl]')){P.dl=b.dataset.pdl;objRender();return}
