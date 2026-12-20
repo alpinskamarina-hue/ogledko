@@ -1,0 +1,288 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Макет: план-схема квартиры</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<style>
+:root{color-scheme:light;--B:url(/ds/img/photo-ai-before.jpg);--A:url(/ds/img/photo-ai-after.jpg)}
+*{box-sizing:border-box}body{margin:0;background:#d9d2c5;font:15px/1.5 var(--font-text,Manrope,sans-serif);color:var(--ink-900)}
+.wrap{display:flex;flex-direction:column;gap:36px;align-items:center;padding:28px}
+.h0{font:700 24px var(--font-display,Unbounded);color:#2a241d;text-align:center;margin:6px 0 0}.h0 small{display:block;font:500 14.5px var(--font-text);color:#5b5145;margin-top:6px}
+.cap{font:700 14px var(--font-text);color:#3a332b;text-align:center;max-width:900px;margin-top:10px}.cap small{display:block;font-weight:500;color:#5b5145}
+.dk{width:1180px;background:var(--linen-100);border-radius:14px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.4);border:1px solid #b8ad9b}
+.bar{height:32px;background:#ece5d8;display:flex;align-items:center;gap:7px;padding:0 14px;border-bottom:1px solid #d6ccb9}.bar i{width:11px;height:11px;border-radius:50%;background:#d0c5b1}.bar span{margin-left:16px;background:#fff;border-radius:7px;font-size:12px;padding:2px 12px;color:#6b6155}
+.wz{display:grid;grid-template-columns:220px 1fr}
+.steps{border-right:1px solid var(--linen-300);padding:22px 18px;background:var(--linen-50);font-size:14px}
+.steps div{padding:7px 10px;border-radius:9px;color:var(--ink-500);font-weight:600}.steps .on{background:var(--red-100);color:var(--red-700)}.steps .ok{color:var(--ink-700)}
+.main{padding:24px 30px}
+h2{font:700 21px var(--font-display);margin:0 0 4px}.mute{color:var(--ink-500)}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:11px 18px;font-weight:800;font-size:14.5px;border:1.5px solid transparent;white-space:nowrap;font-family:inherit}
+.btn.p{background:var(--red-600);color:#fff}.btn.s{background:#fff;border-color:var(--linen-400);color:var(--ink-900)}.btn.g{background:none;color:var(--red-700);padding:11px 6px}.btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.tag{display:inline-flex;gap:4px;align-items:center;background:var(--red-600);color:#fff;font:700 10px var(--font-text);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 8px}
+.tag.ai{background:rgba(27,26,23,.78);color:#fff}.tag.ok{background:var(--green-50);color:var(--green-700)}.tag.w{background:var(--amber-50);color:var(--amber-700)}
+.shots{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.shot{border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--linen-300)}
+.shot .im{height:118px;background-size:cover;background-position:center;position:relative}
+.shot .im .tag{position:absolute;left:8px;top:8px}
+.shot .im .sp{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,253,248,.55);font-weight:800;font-size:12.5px;color:var(--ink-700)}
+.shot .t{padding:8px 10px;font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center}.shot .t a{color:var(--red-700);font-size:12px}
+.pro{display:flex;gap:14px;align-items:center;background:#fff;border:1.5px solid var(--red-200);border-radius:16px;padding:14px 16px;margin-top:16px}
+.pro .ic{width:44px;height:44px;flex:none;display:grid;place-items:center;background:var(--red-100);border-radius:12px;transform:rotate(45deg)}.pro .ic svg{transform:rotate(-45deg)}
+.pro b{display:block;font-size:15px}.pro span{font-size:13px;color:var(--ink-500)}
+.card{background:#fff;border:1px solid var(--linen-300);border-radius:16px;padding:16px 18px;margin-top:16px}
+.av{width:30px;height:30px;border-radius:50%;background:var(--red-600);color:#fff;font:700 12px var(--font-display);display:grid;place-items:center;flex:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--linen-400);background:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13.5px}
+.chip.on{border-color:var(--red-600);background:var(--red-50);color:var(--red-800)}
+.chip .x{width:16px;height:16px;border-radius:4px;border:1.5px solid currentColor;display:grid;place-items:center;font-size:11px;line-height:1}
+.chip.on .x{background:var(--red-600);border-color:var(--red-600);color:#fff}
+.chip small{font-weight:600;color:var(--ink-400);font-size:11.5px}
+.chip.add{border-style:dashed;color:var(--ink-500)}
+.grp{font:700 11px var(--font-text);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-400);margin-top:12px}
+/* modal */
+.ov{position:relative;background:rgba(27,26,23,.55);padding:34px 0;display:grid;place-items:center}
+.md{width:1020px;background:var(--linen-50);border-radius:18px;overflow:hidden;box-shadow:0 30px 60px -10px rgba(0,0,0,.5);display:grid;grid-template-columns:1fr 320px}
+.ba{position:relative;aspect-ratio:3/2;background:var(--A) center/cover}
+.ba .bf{position:absolute;inset:0;background:var(--B) center/cover;clip-path:inset(0 52% 0 0)}
+.ba .ln{position:absolute;top:0;bottom:0;left:48%;width:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.ba .kn{position:absolute;top:50%;left:48%;width:40px;height:40px;margin:-20px 0 0 -19px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.ba .l{position:absolute;top:12px;background:rgba(27,26,23,.75);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.side{padding:20px 20px 18px;display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;font-size:13.5px}.opt b{display:block;font-size:14px}.opt span{color:var(--ink-500);font-size:12.5px}
+.tg{width:34px;height:20px;border-radius:999px;background:var(--linen-400);position:relative;flex:none;margin-top:2px}.tg::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff}
+.tg.on{background:var(--red-600)}.tg.on::after{left:17px}
+.note{background:var(--amber-50);color:var(--amber-900);border-radius:12px;padding:10px 12px;font-size:12.5px}
+.vers{display:flex;gap:8px}.vers div{flex:1;height:52px;border-radius:9px;background-size:cover;background-position:center;border:2px solid transparent;position:relative}.vers .on{border-color:var(--red-600)}
+.vers div span{position:absolute;bottom:3px;left:4px;font-size:10px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000}
+/* phone */
+.col{display:flex;flex-direction:column;align-items:center}.row .col{width:420px}.ov{width:1180px;border-radius:14px}.side .btn{white-space:normal}
+.row{display:flex;gap:40px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.ph{width:370px;background:var(--linen-100);border-radius:38px;overflow:hidden;border:10px solid #1b1a17;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);height:640px;position:relative}
+.ph .top{padding:14px 18px 10px;border-bottom:1px solid var(--linen-300);font-weight:800;display:flex;gap:10px;align-items:center}
+.ph .bd{padding:14px 16px}
+.ph .hero{height:200px;border-radius:14px;background:var(--A) center/cover;position:relative}
+.ph .hero .tag{position:absolute;left:10px;bottom:10px}
+.ph .hero .tag+a{position:absolute;right:10px;bottom:10px;color:#fff;font-size:12px;font-weight:700;background:rgba(27,26,23,.6);padding:3px 9px;border-radius:999px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13.5px}.kv span{color:var(--ink-500)}
+/* plan mock */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--linen-300);padding:0 30px;background:var(--linen-50)}
+.tabs div{padding:12px 14px;font-weight:700;font-size:14px;color:var(--ink-500);border-bottom:2.5px solid transparent}
+.tabs .on{color:var(--red-700);border-color:var(--red-600)}
+.tabs .new{font:800 9.5px var(--font-text);background:var(--red-600);color:#fff;border-radius:999px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+.oh{display:flex;gap:14px;align-items:center;padding:16px 30px}
+.oh .th{width:64px;height:48px;border-radius:10px;background:var(--A) center/cover}
+.oh b{font:700 17px var(--font-display)}
+.two{display:grid;grid-template-columns:430px 1fr;gap:24px;padding:4px 30px 26px}
+.stp{display:flex;gap:6px;margin-bottom:14px}
+.stp div{flex:1;font-size:12.5px;font-weight:700;color:var(--ink-400);border-top:3px solid var(--linen-300);padding-top:6px}
+.stp .on{color:var(--red-700);border-color:var(--red-600)}.stp .ok{color:var(--ink-700);border-color:var(--ink-700)}
+.rm{display:grid;grid-template-columns:22px 1fr 88px 26px;gap:10px;align-items:center;background:#fff;border:1px solid var(--linen-300);border-radius:12px;padding:8px 10px;margin-top:7px}
+.rm .dot{width:14px;height:14px;transform:rotate(45deg);border-radius:3px}
+.rm input{font:700 14px var(--font-text);border:0;background:none;width:100%;color:var(--ink-900)}
+.rm .m{display:flex;align-items:center;gap:4px;border:1px solid var(--linen-400);border-radius:9px;padding:4px 8px;font-weight:800;font-size:14px;justify-content:flex-end}
+.rm .m span{color:var(--ink-400);font-weight:600;font-size:12px}
+.rm .del{color:var(--ink-300);font-size:18px;text-align:center}
+.rm small{display:block;font-weight:600;color:var(--ink-400);font-size:11.5px}
+.sum{display:flex;justify-content:space-between;font-size:13px;margin-top:10px;color:var(--ink-500)}.sum b{color:var(--ink-900)}
+.pv{background:#fff;border:1px solid var(--linen-300);border-radius:16px;padding:14px;position:relative}
+.pv .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px}
+.oldbox{display:flex;gap:12px;align-items:center;border:1.5px dashed var(--linen-400);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:13px}
+.oldbox b{display:block;font-size:14px}
+.hint{display:grid;grid-template-columns:86px 1fr;gap:12px;background:#fff;border:1px solid var(--linen-300);border-radius:14px;padding:9px;margin-top:8px;align-items:center}
+.hint .im{height:62px;border-radius:9px;background-size:cover;background-position:center}
+.hint b{font-size:13.5px;display:block}.hint .mute{font-size:12.5px}
+.yn{display:flex;gap:6px;margin-top:6px}.yn span{font-size:12px;font-weight:800;border-radius:8px;padding:3px 10px;border:1.5px solid var(--linen-400)}
+.yn .y{background:var(--red-600);border-color:var(--red-600);color:#fff}
+.var{display:flex;gap:10px;margin-top:10px}.var div{flex:1;border:2px solid var(--linen-300);border-radius:12px;background:var(--linen-50);padding:4px;font-size:11.5px;font-weight:800;text-align:center;color:var(--ink-500)}
+.var .on{border-color:var(--red-600);color:var(--red-700)}
+.var svg{display:block;width:100%;height:auto}
+.opt2{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:700;padding:7px 0;border-bottom:1px solid var(--linen-200)}
+.paper{position:relative;background:#f3efe4;padding:18px;transform:rotate(-2.4deg);box-shadow:0 18px 30px -12px rgba(0,0,0,.45);border-radius:3px}
+.paper::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.25),rgba(0,0,0,.08) 60%,rgba(0,0,0,.18));pointer-events:none}
+.paper svg{filter:blur(.35px) contrast(.9)}
+.arrow{font:700 40px var(--font-display);color:var(--red-600)}
+</style>
+<div class="wrap">
+<div class="h0">План-схема квартиры — макет<small>Огледко Pro (карточка объекта) и Owner (мастер). Схему рисуем сами по комнатам и площадям, ИИ только подсказывает по фото. Интерфейс на BG/RU/EN, здесь русский.</small></div>
+
+<!-- 1. Pro: rooms -->
+<div class="col" id="s1"><div class="dk"><div class="bar"><i></i><i></i><i></i><span>ogledko.app/app/#prop · VAR-10457</span></div>
+<div class="oh"><div class="th"></div><div style="flex:1"><b>2-комн., Бриз, Варна</b><div class="mute" style="font-size:13px">Продажа · 78 м² · 4/8 этаж · €129 000</div></div><button class="btn s sm">Как увидит клиент</button></div>
+<div class="tabs"><div>Основное</div><div>Фото · 9</div><div class="on">План-схема<span class="new">Новое</span></div><div>Документы</div><div>Продвижение</div></div>
+<div class="two"><div>
+<div class="stp"><div class="on">1. Комнаты</div><div>2. Подсказки по фото</div><div>3. Схема</div></div>
+<h2>Какие комнаты в квартире?</h2><div class="mute" style="font-size:13.5px">Мы уже заполнили по объекту: 2-комн., 78 м², фото разложены по комнатам. Поправьте площади, если знаете точнее.</div>
+<div id="rooms"></div>
+<div class="chips" style="margin-top:10px"><span class="chip add">+ Спальня</span><span class="chip add">+ Санузел</span><span class="chip add">+ Кладовка</span><span class="chip add">+ Кабинет</span><span class="chip add">+ Балкон</span></div>
+<div class="sum"><span>Сумма комнат <b>67 м²</b> из 78 м² по документам</span><span>остальное: стены и общие части</span></div>
+<div style="display:flex;gap:10px;margin-top:16px"><button class="btn p">Дальше: подсказки по фото</button><button class="btn g">Пропустить</button></div>
+</div>
+<div><div class="pv"><div class="hd"><b>Предпросмотр</b><span class="mute">меняется, пока вы правите</span></div><div id="pv1"></div></div>
+<div class="oldbox"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#c8102e" stroke-width="1.75" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 12h8V4M12 16v4M16 12h4"/></svg><div style="flex:1"><b>Есть старый план из нотариального акта или от застройщика?</b><span class="mute">Сфотографируйте его — ИИ перерисует точнее, с настоящим расположением комнат.</span></div><button class="btn s sm">Загрузить фото плана</button></div>
+</div></div></div></div>
+<div class="cap">1. Pro: шаг «Комнаты»<small>Новая вкладка «План-схема» в карточке объекта. Список комнат заполняется сам из числа комнат, площади и фото по комнатам; брокер только правит. Справа сразу видна схема.</small></div></div>
+
+<!-- 2. Pro: hints -->
+<div class="col" id="s2"><div class="dk"><div class="bar"><i></i><i></i><i></i><span>ogledko.app/app/#prop · VAR-10457</span></div>
+<div class="tabs"><div>Основное</div><div>Фото · 9</div><div class="on">План-схема<span class="new">Новое</span></div><div>Документы</div><div>Продвижение</div></div>
+<div class="two"><div>
+<div class="stp"><div class="ok">1. Комнаты</div><div class="on">2. Подсказки по фото</div><div>3. Схема</div></div>
+<div style="display:flex;gap:10px;align-items:center"><span class="av">Р</span><div><b>Рада посмотрела 9 фото</b><div class="mute" style="font-size:13px">Подтвердите или поправьте. Это меняет только окна, двери и что с чем соединено.</div></div></div>
+<div class="hint"><div class="im" style="background-image:var(--A)"></div><div><b>Кухня открыта в гостиную</b><span class="mute">Видно на фото «Гостиная 1» и «Кухня»</span><div class="yn"><span class="y">Да</span><span>Нет, отдельная</span></div></div></div>
+<div class="hint"><div class="im" style="background-image:var(--B);background-position:80% 40%"></div><div><b>В гостиной 2 окна и выход на террасу</b><span class="mute">Окна на одну сторону</span><div class="yn"><span class="y">Да</span><span>Поправить</span></div></div></div>
+<div class="hint"><div class="im" style="background-image:var(--B);background-position:20% 60%;filter:saturate(.8)"></div><div><b>Спальня: 1 окно, рядом гардероб</b><span class="mute">Гардероб не уверена — дверь видна частично</span><div class="yn"><span class="y">Да</span><span>Гардероба нет</span></div></div></div>
+<div class="hint"><div class="im" style="background-image:var(--B);background-position:95% 50%;filter:hue-rotate(160deg) saturate(.4) brightness(1.1)"></div><div><b>Ванная с окном, ванна + туалет</b><span class="mute">Совмещённый санузел</span><div class="yn"><span class="y">Да</span><span>Поправить</span></div></div></div>
+<div class="sum" style="margin-top:12px"><span>Стоимость подсказок ≈ 1 цент на объект</span><span>фото никуда не публикуются</span></div>
+<div style="display:flex;gap:10px;margin-top:14px"><button class="btn p">Нарисовать схему</button><button class="btn s">Назад</button></div>
+</div>
+<div><div class="pv"><div class="hd"><b>Предпросмотр</b><span class="tag ok">Окна и двери добавлены</span></div><div id="pv2"></div></div></div>
+</div></div>
+<div class="cap">2. Pro: шаг «Подсказки по фото»<small>ИИ (дешёвая модель, как при проверке фото) не рисует, а отвечает на вопросы: открытая ли кухня, где окна, балкон, санузел. Брокер жмёт «Да» или правит.</small></div></div>
+
+<!-- 3. Result -->
+<div class="col" id="s3"><div class="dk"><div class="bar"><i></i><i></i><i></i><span>ogledko.app/app/#prop · VAR-10457</span></div>
+<div class="tabs"><div>Основное</div><div>Фото · 9</div><div class="on">План-схема<span class="new">Новое</span></div><div>Документы</div><div>Продвижение</div></div>
+<div style="display:grid;grid-template-columns:1fr 330px;gap:24px;padding:16px 30px 26px">
+<div class="pv" style="padding:18px"><div id="pv3"></div></div>
+<div>
+<div class="stp"><div class="ok">1. Комнаты</div><div class="ok">2. Фото</div><div class="on">3. Схема</div></div>
+<b style="font:700 17px var(--font-display)">Расположение</b><div class="mute" style="font-size:13px">Выберите похожий вариант. Комнату можно перетащить, чтобы поменять местами.</div>
+<div class="var"><div class="on" id="v1"></div><div id="v2"></div><div id="v3"></div></div>
+<div style="margin-top:14px"><div class="opt2">Мебель<i class="tg on"></i></div><div class="opt2">Площади комнат<i class="tg on"></i></div><div class="opt2">Размеры (≈)<i class="tg on"></i></div><div class="opt2">Показывать в объявлении<i class="tg on"></i></div></div>
+<div class="note" style="margin-top:12px">На схеме всегда стоит «Примерная схема, не в масштабе». Убрать эту пометку нельзя.</div>
+<div style="display:flex;gap:8px;margin-top:14px"><button class="btn p sm" style="flex:1;justify-content:center">Сохранить</button><button class="btn s sm" style="flex:1;justify-content:center">Скачать PNG</button></div>
+</div></div></div>
+<div class="cap">3. Pro: готовая схема<small>Рисуем сами (SVG в стиле Огледко), поэтому мгновенно и бесплатно. 2–3 варианта расположения, перетаскивание комнат, мебель и площади вкл/выкл. Попадает на живую ссылку, портал и в PDF.</small></div></div>
+
+<!-- 4. Owner phones -->
+<div class="row" id="s4">
+<div class="col"><div class="ph"><div class="top">‹ Новое объявление · шаг 3 из 7</div><div class="bd">
+<b style="font:700 17px var(--font-display)">План-схема</b><div class="mute" style="font-size:12.5px;margin-bottom:6px">Необязательно, но с ней объявление смотрят дольше.</div>
+<div id="rooms2"></div>
+<div class="chips" style="gap:6px;margin-top:8px"><span class="chip add" style="font-size:12.5px;padding:5px 10px">+ Комната</span><span class="chip add" style="font-size:12.5px;padding:5px 10px">+ Балкон</span></div>
+<button class="btn p sm" style="width:100%;justify-content:center;margin-top:12px">Дальше</button>
+<button class="btn s sm" style="width:100%;justify-content:center;margin-top:8px">У меня есть фото старого плана</button>
+</div></div><div class="cap">4. Owner: комнаты на телефоне<small>У собственника — внутри шага «Фото», те же 3 шага, крупнее.</small></div></div>
+<div class="col"><div class="ph"><div class="top">‹ План-схема · готово</div><div class="bd">
+<div style="background:#fff;border:1px solid var(--linen-300);border-radius:14px;padding:8px" id="pv4"></div>
+<div class="var" id="vv"></div>
+<div class="opt2" style="margin-top:6px">Мебель<i class="tg on"></i></div><div class="opt2">Показывать в объявлении<i class="tg on"></i></div>
+<button class="btn p sm" style="width:100%;justify-content:center;margin-top:12px">Сохранить</button>
+</div></div><div class="cap">5. Owner: готовая схема<small>Варианты, мебель, «Показывать в объявлении».</small></div></div>
+<div class="col"><div class="ph"><div class="top">ogledko.app · объект</div><div class="bd">
+<div style="font:700 17px var(--font-display);margin:0 0 2px">2-комн., Бриз, Варна</div><div style="font-weight:800;color:var(--red-700);font-size:17px">€129 000</div>
+<div class="chips" style="gap:6px;margin:10px 0"><span class="chip" style="font-size:12.5px;padding:4px 10px">Фото · 9</span><span class="chip on" style="font-size:12.5px;padding:4px 10px">План</span><span class="chip" style="font-size:12.5px;padding:4px 10px">Карта</span></div>
+<div style="background:#fff;border:1px solid var(--linen-300);border-radius:14px;padding:8px" id="pv5"></div>
+<div class="mute" style="font-size:11.5px;margin-top:8px">Схема примерная, составлена по описанию и фото. Точные размеры — в документах на квартиру, спросите у брокера.</div>
+<button class="btn p sm" style="width:100%;justify-content:center;margin-top:10px">Записаться на показ</button>
+</div></div><div class="cap">6. Что видит покупатель<small>Вкладка «План» рядом с фото на живой ссылке и портале; страница в PDF-презентации.</small></div></div>
+</div>
+
+<!-- 5. Old plan -->
+<div class="col" id="s5"><div class="dk" style="padding:30px 40px 34px">
+<h2>Вариант 2: есть фото старого плана</h2><div class="mute" style="font-size:13.5px;margin-bottom:20px">ИИ читает план (комнаты, площади, где двери и окна), мы рисуем его заново в нашем стиле. Брокер проверяет и правит так же, как в шаге «Комнаты».</div>
+<div style="display:grid;grid-template-columns:1fr 60px 1.25fr;gap:14px;align-items:center">
+<div class="paper" id="old"></div><div class="arrow">→</div><div class="pv" id="pv6"></div></div>
+<div style="display:flex;gap:10px;margin-top:22px;align-items:center"><span class="tag ok">Распознано: 6 комнат, 67 м²</span><span class="mute" style="font-size:13px">≈ 2–3 цента за распознавание · если план нечёткий, попросим переснять</span></div>
+</div>
+<div class="cap">7. Перерисовка старого плана<small>Слева фото бумажного плана из нотариального акта, справа наш чертёж. Расположение берётся с плана, поэтому точнее, чем по фото.</small></div></div>
+</div>
+
+<script>
+const ROOMS=[
+ {k:'liv',n:'Гостиная с кухней',a:28,c:'#f6e7df',r:[0,0,6.5,4.4],lx:4.3,ly:1.7,s:'фото: Гостиная, Кухня'},
+ {k:'bed',n:'Спальня',a:16,c:'#efe9dc',r:[6.5,0,3.8,4.4],lx:8.4,ly:3.25,s:'фото: Спальня'},
+ {k:'bath',n:'Ванная',a:5,c:'#e4ecea',r:[10.3,1.6,1.7,2.8],lx:11.15,ly:2.75,s:'фото: Ванная'},
+ {k:'ward',n:'Гардероб',a:3,c:'#ede6d6',r:[10.3,0,1.7,1.6],lx:11.15,ly:.8,s:'по подсказке ИИ'},
+ {k:'cor',n:'Коридор',a:8,c:'#f3eee4',r:[4.5,4.4,7.5,1.6],lx:8.6,ly:5.2,s:'входная дверь'},
+ {k:'ter',n:'Терраса',a:7,c:'#fbf8f1',r:[0,4.4,4.5,1.8],lx:3.05,ly:5.55,s:'фото: Терраса'}];
+const W=12,H=6.2;
+function plan(o){o=Object.assign({S:44,furn:true,area:true,fx:false,fy:false,mini:false,old:false,stamp:true,open:true},o);
+ const S=o.S,ml=o.mini?6:46,mt=o.mini?6:40,mr=o.mini?6:22,mb=o.mini?6:(o.stamp?(S<35?44:58):20);
+ const X=x=>ml+(o.fx?W-x:x)*S, Y=y=>mt+(o.fy?H-y:y)*S;
+ const R=(x,y,w,h)=>{const a=X(x),b=X(x+w),c=Y(y),d=Y(y+h);return{x:Math.min(a,b),y:Math.min(c,d),w:Math.abs(b-a),h:Math.abs(d-c)}};
+ const ink=o.old?'#44506a':'#1b1a17',red=o.old?'#44506a':'#c8102e',thin=o.old?'#5b6580':'#8a8174';
+ const bg=o.old?'#f3efe4':'#fffdf8';
+ let s='';const L=(x1,y1,x2,y2,st)=>s+=`<line x1="${X(x1)}" y1="${Y(y1)}" x2="${X(x2)}" y2="${Y(y2)}" ${st}/>`;
+ const rect=(x,y,w,h,st)=>{const q=R(x,y,w,h);s+=`<rect x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}" ${st}/>`};
+ // floor fills
+ ROOMS.forEach(r=>{ if(r.k==='ter'){rect(...r.r,`fill="${o.old?bg:'#fbf8f1'}"`);}
+  else rect(...r.r,`fill="${o.old?bg:r.c}"`)});
+ if(!o.old){ // terrace deck hatch
+  for(let x=.3;x<4.5;x+=.3)L(x,4.5,x,6.2,`stroke="#e6dccb" stroke-width="1"`);}
+ // furniture
+ const fs=`fill="none" stroke="${thin}" stroke-width="${o.mini?.8:1.2}"`;
+ if(o.furn&&!o.old){
+  rect(.12,.3,.6,3.1,fs);rect(.22,.9,.4,.55,fs);[[.42,2.25],[.42,2.65]].forEach(([x,y])=>{s+=`<circle cx="${X(x)}" cy="${Y(y)}" r="${.13*S}" ${fs}/>`});
+  rect(.12,3.5,.65,.75,fs);
+  s+=`<circle cx="${X(2.1)}" cy="${Y(2.5)}" r="${.55*S}" ${fs}/>`;[[2.1,1.65],[2.1,3.35],[1.25,2.5],[2.95,2.5]].forEach(([x,y])=>rect(x-.22,y-.22,.44,.44,fs));
+  rect(3.6,3.3,2.5,.85,fs);rect(3.6,3.3,2.5,.25,fs);rect(4.35,2.25,1,.6,fs);rect(4.1,.12,1.6,.18,fs);
+  rect(7.35,.35,2.1,2.05,fs);rect(7.55,.45,.75,.4,fs);rect(8.5,.45,.75,.4,fs);rect(6.8,.4,.45,.45,fs);rect(9.55,.4,.45,.45,fs);
+  rect(10.4,1.75,1.5,.72,fs);s+=`<ellipse cx="${X(11.55)}" cy="${Y(3.5)}" rx="${.22*S}" ry="${.3*S}" ${fs}/>`;rect(10.4,3.0,.5,.45,fs);
+  rect(10.45,.15,1.4,.5,fs);
+  s+=`<circle cx="${X(.55)}" cy="${Y(5.35)}" r="${.25*S}" ${fs}/><circle cx="${X(1.2)}" cy="${Y(5.35)}" r="${.2*S}" ${fs}/><circle cx="${X(1.85)}" cy="${Y(5.35)}" r="${.25*S}" ${fs}/>`;
+ }
+ // walls
+ const ow=(o.old?.16:.22)*S,iw=(o.old?.09:.12)*S;
+ const pts=[[0,0],[12,0],[12,6],[4.5,6],[4.5,4.4],[0,4.4]].map(([x,y])=>X(x)+','+Y(y)).join(' ');
+ s+=`<polygon points="${pts}" fill="none" stroke="${ink}" stroke-width="${ow}" stroke-linejoin="miter"/>`;
+ const iws=`stroke="${ink}" stroke-width="${iw}" stroke-linecap="square"`;
+ L(6.5,0,6.5,4.4,iws);L(10.3,0,10.3,4.4,iws);L(10.3,1.6,12,1.6,iws);L(6.5,4.4,12,4.4,iws);
+ if(!o.open)L(4.5,4.4,6.5,4.4,iws);
+ // terrace rail
+ s+=`<polyline points="${[[0,4.4],[0,6.2],[4.5,6.2],[4.5,6]].map(([x,y])=>X(x)+','+Y(y)).join(' ')}" fill="none" stroke="${ink}" stroke-width="${o.mini?1:1.6}" stroke-dasharray="${o.mini?'2 2':'5 3'}"/>`;
+ // openings
+ const gap=(x1,y1,x2,y2,w)=>L(x1,y1,x2,y2,`stroke="${o.old?bg:'#fffdf8'}" stroke-width="${w+2}"`);
+ const win=(x1,y1,x2,y2)=>{gap(x1,y1,x2,y2,ow);const h=y1===y2,d=ow/2/S*.55;
+   if(h){L(x1,y1-d,x2,y2-d,`stroke="${ink}" stroke-width="1"`);L(x1,y1+d,x2,y2+d,`stroke="${ink}" stroke-width="1"`);L(x1,y1,x2,y2,`stroke="${red}" stroke-width="${o.mini?1:1.6}"`);}
+   else{L(x1-d,y1,x2-d,y2,`stroke="${ink}" stroke-width="1"`);L(x1+d,y1,x2+d,y2,`stroke="${ink}" stroke-width="1"`);L(x1,y1,x2,y2,`stroke="${red}" stroke-width="${o.mini?1:1.6}"`);}
+   [[x1,y1],[x2,y2]].forEach(([x,y])=>L(h?x:x-d*1.4,h?y-d*1.4:y,h?x:x+d*1.4,h?y+d*1.4:y,`stroke="${ink}" stroke-width="1.2"`));};
+ const door=(hx,hy,lx,ly,ex,ey,w,sw)=>{ // hinge, leaf end (open), closed end
+   gap(hx,hy,ex,ey,w);const r=Math.hypot(lx-hx,ly-hy)*S;let f=sw;if(o.fx!==o.fy)f=1-f;
+   s+=`<path d="M${X(hx)} ${Y(hy)} L${X(lx)} ${Y(ly)} A${r} ${r} 0 0 ${f} ${X(ex)} ${Y(ey)}" fill="none" stroke="${red}" stroke-width="${o.mini?.8:1.2}" ${o.old?'':''}/>`;};
+ if(o.ops!==false){win(1.2,0,2.8,0);win(3.6,0,5.4,0);win(7.6,0,9.3,0);win(12,2.4,12,3.3);win(1.3,4.4,2.6,4.4);}
+ door(10.6,4.4,10.6,3.6,11.4,4.4,iw,1);
+ door(7.8,4.4,7.8,3.6,8.6,4.4,iw,1);
+ gap(10.3,.3,10.3,1.3,iw);L(10.26,.3,10.26,.85,`stroke="${red}" stroke-width="1.6"`);L(10.36,.75,10.36,1.3,`stroke="${red}" stroke-width="1.6"`);
+ door(12,4.65,11.2,4.65,12,5.45,ow,0);
+ if(o.open)gap(4.6,4.4,6.4,4.4,iw);
+ // entry marker
+ if(!o.mini){const ex=X(12)+(o.fx?-1:1)*14,ey=Y(5.05);s+=`<path d="M${ex} ${ey-7} L${ex+(o.fx?7:-7)} ${ey} L${ex} ${ey+7} L${ex+(o.fx?-7:7)} ${ey} Z" fill="${red}"/>`;
+  s+=`<text x="${ex+(o.fx?-10:10)}" y="${ey+4}" text-anchor="${o.fx?'end':'start'}" font-family="Manrope" font-weight="800" font-size="11" fill="${red}">${o.old?'':'Вход'}</text>`;}
+ // labels
+ if(!o.mini)ROOMS.forEach(r=>{const x=X(r.lx),y=Y(r.ly);
+  if(o.old){const nm={liv:'Дневна',bed:'Спалня',bath:'Баня',ward:'Гардероб',cor:'Коридор',ter:'Тераса'}[r.k],ar={liv:'28,60',bed:'16,72',bath:'4,76',ward:'2,72',cor:'8,40',ter:'7,10'}[r.k];
+   s+=`<text x="${x}" y="${y}" text-anchor="middle" font-family="Caveat" font-weight="700" font-size="${S*.42}" fill="#2c3b66">${nm}</text><text x="${x}" y="${y+S*.42}" text-anchor="middle" font-family="Caveat" font-size="${S*.4}" fill="#2c3b66">${ar}</text>`;return;}
+  const sm=r.k==='ward'||r.k==='bath';const fz=sm?Math.max(S*.21,7):Math.max(S*.3,9.5);if(S<30&&r.k==='ward'){s+=`<text x="${x}" y="${y+3}" text-anchor="middle" font-family="Manrope" font-weight="800" font-size="8" fill="#c8102e">${r.a} м²</text>`;return;}
+  s+=`<text x="${x}" y="${y}" text-anchor="middle" font-family="Unbounded" font-weight="600" font-size="${fz}" fill="#1b1a17">${r.n}</text>`;
+  if(o.area)s+=`<text x="${x}" y="${y+fz*1.35}" text-anchor="middle" font-family="Manrope" font-weight="800" font-size="${fz*1.05}" fill="#c8102e">${r.a} м²</text>`;});
+ // dims, compass, stamp
+ if(!o.mini&&!o.old){const dy=mt-18;s+=`<line x1="${X(0)}" y1="${dy}" x2="${X(12)}" y2="${dy}" stroke="#8a8174" stroke-width="1"/>`;
+  [0,12].forEach(v=>s+=`<line x1="${X(v)}" y1="${dy-5}" x2="${X(v)}" y2="${dy+5}" stroke="#8a8174"/>`);
+  s+=`<rect x="${(X(0)+X(12))/2-26}" y="${dy-9}" width="52" height="18" fill="#fffdf8"/><text x="${(X(0)+X(12))/2}" y="${dy+4}" text-anchor="middle" font-family="Manrope" font-weight="700" font-size="11.5" fill="#6b6155">≈ 12 м</text>`;
+  const dx=ml-20;s+=`<line x1="${dx}" y1="${Y(0)}" x2="${dx}" y2="${Y(6)}" stroke="#8a8174"/>`;[0,6].forEach(v=>s+=`<line x1="${dx-5}" y1="${Y(v)}" x2="${dx+5}" y2="${Y(v)}" stroke="#8a8174"/>`);
+  s+=`<text transform="translate(${dx+4},${(Y(0)+Y(6))/2}) rotate(-90)" text-anchor="middle" font-family="Manrope" font-weight="700" font-size="11.5" fill="#6b6155" style="paint-order:stroke" stroke="#fffdf8" stroke-width="6">≈ 6 м</text>`;
+  if(o.stamp){const sy=mt+H*S+16,sx=ml;
+   const sh=S<35?24:34,tf=S<35?9.5:12,ty=S<35?16:22;s+=`<g transform="translate(${sx},${sy})"><rect width="${W*S}" height="${sh}" rx="8" fill="#fff" stroke="#e4dccb"/>`;
+   for(let i=0;i<5;i++)s+=`<path d="M${10+i*7} ${sh/2-2.5} l5 5 m0 -5 l-5 5" stroke="#c8102e" stroke-width="1.4"/>`;
+   s+=`<text x="50" y="${ty}" font-family="Unbounded" font-weight="600" font-size="${tf}" fill="#1b1a17">Примерная схема · не в масштабе</text>`+(S>=40?`<text x="${W*S-12}" y="${ty}" text-anchor="end" font-family="Manrope" font-weight="600" font-size="11.5" fill="#6b6155">${S>=50?'площади со слов продавца · ogledko.app':'площади со слов продавца'}</text>`:'')+`</g>`;
+   const cx=X(o.fx?.6:11.4),cy=mt-22;}
+  const cx=ml+W*S+4,cy=mt+H*S-30;
+ }
+ if(o.old){s+=`<text x="${ml+W*S/2}" y="${mt+H*S+28}" text-anchor="middle" font-family="Caveat" font-size="${S*.5}" fill="#2c3b66">Ап. 14, ет. 4 — РЗП 78,26 м²</text>`;}
+ const w=ml+W*S+mr,h=mt+H*S+mb+(o.old?16:0);
+ return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block;max-width:${w}px;margin:auto" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;}
+const $=id=>document.getElementById(id);
+$('rooms').innerHTML=ROOMS.map(r=>`<div class="rm"><i class="dot" style="background:${r.c};border:1.5px solid #b8ad9b"></i><div><input value="${r.n}"><small>${r.s}</small></div><div class="m">${r.a}<span>м²</span></div><div class="del">×</div></div>`).join('');
+$('rooms2').innerHTML=ROOMS.map(r=>`<div class="rm" style="grid-template-columns:18px 1fr 70px;padding:6px 9px;margin-top:5px"><i class="dot" style="background:${r.c};border:1.5px solid #b8ad9b"></i><div><input value="${r.n}" style="font-size:13px"></div><div class="m" style="font-size:13px">${r.a}<span>м²</span></div></div>`).join('');
+$('pv1').innerHTML=plan({S:42,furn:false,stamp:false,ops:false});
+document.querySelector('#pv1 svg').innerHTML+='';
+$('pv2').innerHTML=plan({S:42,furn:false,stamp:false});
+$('pv3').innerHTML=plan({S:56});
+$('v1').innerHTML=plan({mini:true,S:7.5})+'Вариант 1';$('v2').innerHTML=plan({mini:true,S:7.5,fx:true})+'Вариант 2';$('v3').innerHTML=plan({mini:true,S:7.5,fy:true})+'Вариант 3';
+$('pv4').innerHTML=plan({S:23,furn:false});
+$('vv').innerHTML=`<div class="on">${plan({mini:true,S:6})}1</div><div>${plan({mini:true,S:6,fx:true})}2</div><div>${plan({mini:true,S:6,fy:true})}3</div>`;
+$('pv5').innerHTML=plan({S:23,furn:false});
+$('old').innerHTML=plan({S:34,old:true,furn:false,stamp:false});
+$('pv6').innerHTML=plan({S:44});
+</script>
