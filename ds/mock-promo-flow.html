@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Макет · Новый поток продвижения объекта · Огледко</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<style>
+body{background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;margin:0}
+.wrap{max-width:1560px;margin:0 auto;padding:28px 18px 60px}
+h1.t{font:700 24px Unbounded,sans-serif;margin:0 0 6px}
+h2.sec{font:700 18px Unbounded,sans-serif;margin:34px 0 12px}
+.note{font-size:14px;color:var(--mute);margin:0 0 18px;max-width:980px;line-height:1.5}
+.screens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:start}
+@media(max-width:1200px){.screens{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.screens{grid-template-columns:1fr}}
+.lbl{font:700 12px Manrope,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);margin:0 0 8px}
+.why{font-size:13px;color:var(--mute);margin:10px 4px 0;line-height:1.45}
+.phone{background:var(--bg);border:1px solid var(--line);border-radius:26px;padding:16px 14px;box-shadow:0 10px 30px rgba(0,0,0,.06);max-width:430px}
+.phone h3{font:700 18px Unbounded,sans-serif;margin:4px 0 10px}
+.back{font-size:13px;color:var(--brand);font-weight:700}
+.s{font-size:13px;color:var(--mute);line-height:1.4}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px}
+.cap{font:800 11px Manrope;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:16px 2px 4px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--line);border-radius:14px;padding:3px;gap:3px;margin:8px 0 4px}
+.tabs span{text-align:center;font:700 13px Manrope;padding:9px 4px;border-radius:11px;color:var(--mute)}
+.tabs span.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.obj{display:flex;gap:10px;align-items:center}.cov{width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,#d9c7a8,#9fb6c9);flex:none}
+.obj b{font-size:15px}.pr{font-weight:800}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.kpi div{background:var(--bg);border-radius:12px;padding:8px 4px;text-align:center}.kpi b{display:block;font:700 18px Unbounded}.kpi span{font-size:11px;color:var(--mute)}
+.r{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.r:first-of-type{border-top:0}
+.r .t{flex:1;min-width:0}.r .t b{font-size:14px;display:block}.r .t small{font-size:12px;color:var(--mute)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}.dg{background:var(--ok)}.dy{background:var(--warn)}.dr{background:var(--brand-fill)}.dn{background:var(--line-strong)}
+.ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font:800 12px Manrope;color:#fff;flex:none;background:var(--ink)}
+.fb{background:#1877f2}.tg{background:#2aabee}.og{background:var(--brand-fill)}.alo{background:#f39200}
+.tag{font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;white-space:nowrap;background:var(--bg);border:1px solid var(--line-strong)}
+.tag.ok{color:var(--ok);border-color:currentColor;background:none}.tag.w{color:var(--warn);border-color:currentColor;background:none}.tag.k{color:var(--mute)}
+.tag.red{background:var(--brand-fill);color:#fff;border-color:var(--brand-fill)}
+.b{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:11px 12px;font:700 14px Manrope,system-ui,sans-serif;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);text-align:center}
+.b.p{background:var(--brand-fill);border-color:var(--brand-fill);color:#fff}.b.soft{background:var(--brand-soft,#fbe7ea);border-color:transparent;color:var(--brand)}
+.b.sm{padding:7px 10px;font-size:13px;border-radius:10px}
+.row{display:flex;gap:8px;margin-top:8px}.row .b{flex:1}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0 4px;display:flex}.bar i{display:block;height:100%}
+.g{background:var(--ok)}.y{background:var(--warn)}
+.aud{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.aud:first-of-type{border-top:0}
+.flag{font-size:22px;line-height:1;width:30px;text-align:center;flex:none}
+.aud .t{flex:1;min-width:0}.aud b{font-size:14px}.aud small{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.sw{width:40px;height:24px;border-radius:99px;background:var(--line-strong);position:relative;flex:none;margin-top:2px}.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.sw.on{background:var(--brand-fill)}.sw.on::after{left:19px}
+.rada{display:flex;gap:10px;background:var(--brand-soft,#fbe7ea);border-radius:14px;padding:10px;margin-top:10px;font-size:13px;line-height:1.4}
+.rada i{width:28px;height:28px;border-radius:50%;background:var(--brand-fill);flex:none;color:#fff;font:800 12px Manrope;display:grid;place-items:center;font-style:normal}
+.steps{display:flex;gap:4px;margin:6px 0 2px}.steps i{flex:1;height:5px;border-radius:9px;background:var(--line)}.steps i.d{background:var(--ok)}.steps i.c{background:var(--brand-fill)}
+.txt{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;line-height:1.45;margin-top:8px;white-space:pre-line}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
+.chip{font-size:12px;font-weight:700;padding:6px 10px;border-radius:99px;border:1px solid var(--line-strong);background:var(--surface);white-space:nowrap}.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tree{font-size:13px;font-weight:700;margin:12px 2px 2px;display:flex;justify-content:space-between}.tree span{color:var(--mute);font-weight:600}
+.lock{opacity:.55}
+.prob{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.prob{grid-template-columns:1fr}}
+.prob .card{margin:0}.prob b{font-size:14px}.prob p{margin:4px 0 0;font-size:13px;color:var(--mute);line-height:1.45}
+.prob .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--brand-fill);color:#fff;font:800 12px Manrope;margin-right:6px}
+</style>
+<body><div class="wrap">
+<h1 class="t">Продвижение объекта: новый поток</h1>
+<p class="note">Макет для Pro (брокер) и Owner (собственник). Одна логика для обоих: <b>итог → кому показываем → план на сегодня по одной группе → весь каталог</b>. Группы разложены по новому каталогу (мир → страна → город), светофор зависит от роли (брокер / собственник), язык поста берётся из группы. Пока только макет: код и сайт не менялись.</p>
+
+<h2 class="sec">Что сейчас не так (по живому коду и демо-кабинету)</h2>
+<div class="prob">
+<div class="card"><b><span class="n">1</span>Три разных входа в одно и то же</b><p>«Продолжить · осталось N» (режим по очереди), «Все группы» (длинный список) и «10 минут на продвижение» на «Сегодня» — три разных экрана с разными кнопками. Непонятно, каким пользоваться.</p></div>
+<div class="card"><b><span class="n">2</span>Деление «в Болгарии / из-за рубежа» не по смыслу</b><p>«Иностранцы в Болгарии» и «Русскоязычные в Болгарии» лежат во вкладке «из-за рубежа», хотя живут в Болгарии. Внутри вкладки 8 подзаголовков подряд. Новый каталог (страна → город) в Pro/Owner не виден вовсе.</p></div>
+<div class="card"><b><span class="n">3</span>Один текст и переключатель языка обманывают</b><p>Сверху один текст и кнопки BG/RU/EN/DE, но «Копировать и открыть» всё равно копирует текст на языке группы. Если брокер поправил текст на BG, а группа на RU, правка молча теряется.</p></div>
+<div class="card"><b><span class="n">4</span>У каждой группы 2–3 кнопки и гора меток</b><p>«Письмо админу», «Копировать и открыть», «Разместил», плюс «Цена обязательна», «Пауза, дней: 30», «Высокий риск бана», язык, правила. «Разместил» можно нажать, даже не открыв группу. Группы с высоким риском бана стоят в общем списке.</p></div>
+<div class="card"><b><span class="n">5</span>Лимит «5 групп в день» есть, плана нет</b><p>Карточка говорит «до 5 в день, 20 минут между ними», но список не говорит, <i>какие</i> 5 сегодня. Порядок не учитывает отказы, просмотры из группы и «пора повторить».</p></div>
+<div class="card"><b><span class="n">6</span>«Через админа» — тупик</b><p>Жёлтая группа: письмо скопировано, а дальше нет статуса «ждём ответа / разрешили / отказали». Группа так и висит в «Осталось», мешая счётчику.</p></div>
+<div class="card"><b><span class="n">7</span>Вкладка смешивает продажи и рекламу</b><p>«Продвижение» = живая ссылка клиенту, PDF, подходящие клиенты, группы, портал Огледко (дважды: плашка и большая карточка), alo.bg, 8 порталов. Бейдж «1/3», а плашек 4. Экран на 3 000 px.</p></div>
+<div class="card"><b><span class="n">8</span>Результата не видно</b><p>Просмотры из групп считаются (?src=g-…), но показываются только во вкладке «из-за рубежа» мелким текстом. Нет ответа на главный вопрос: «откуда пришли люди и заявки».</p></div>
+<div class="card"><b><span class="n">9</span>Pro и Owner разошлись</b><p>Одна функция написана дважды: у собственника нет режима по очереди, вкладка называется «Реклама», у брокера «Продвижение»; разные кнопки и подписи. Каждое улучшение надо делать два раза.</p></div>
+<div class="card"><b><span class="n">10</span>Нет места для платного</b><p>Топ на портале и реклама в Meta утверждены по ценам, но в экране им нет места, поэтому потом придётся снова перекраивать вкладку.</p></div>
+</div>
+
+<h2 class="sec">Брокер (Pro)</h2>
+<div class="screens">
+
+<div><div class="lbl">1 · Вкладка «Продвижение»</div><div class="phone">
+<div class="back">← Объекты</div>
+<div class="obj" style="margin-top:6px"><div class="cov"></div><div><b>Двустаен, Чайка, Варна</b><div class="pr">€118 000</div></div></div>
+<div class="tabs"><span>Объект</span><span>Клиентам</span><span class="on">Продвижение</span></div>
+<div class="card"><b style="font-size:14px">За 7 дней</b><div class="kpi"><div><b>214</b><span>просмотров</span></div><div><b>61</b><span>из групп</span></div><div><b>3</b><span>заявки</span></div></div>
+<div class="s" style="margin-top:8px">Лучше всего: «Имоти Варна» (23 просмотра), портал Огледко (88).</div></div>
+<div class="cap">Работает само</div>
+<div class="card" style="margin-top:0">
+<div class="r"><span class="ic og">О</span><div class="t"><b>Портал Огледко</b><small>показывается · BG/RU/EN</small></div><span class="tag ok">вкл</span></div>
+<div class="r"><span class="ic alo">alo</span><div class="t"><b>alo.bg</b><small>не хватает: строительство</small></div><span class="b sm soft">Дополнить</span></div>
+</div>
+<div class="cap">Ваши задачи</div>
+<div class="card" style="margin-top:0;border-color:var(--brand)">
+<div style="display:flex;justify-content:space-between;align-items:center"><b>Группы на сегодня</b><span class="s">≈ 10 мин</span></div>
+<div class="s">5 групп из 23 · 4 аудитории · 3 языка</div>
+<div class="bar"><i class="g" style="width:30%"></i><i class="y" style="width:9%"></i></div>
+<div class="s">7 опубликовано · 2 ждут админа · 14 впереди</div>
+<div class="row"><span class="b p">Начать: 5 групп</span></div>
+<div class="row"><span class="b sm">Кому показываем</span><span class="b sm">Все группы</span></div></div>
+<div class="card"><div class="r"><span class="dot dy"></span><div class="t"><b>Ждём ответа админов · 2</b><small>письма отправлены 18.12</small></div><span class="s">›</span></div>
+<div class="r"><span class="dot dn"></span><div class="t"><b>Порталы вручную · 2 / 8</b><small>imot.bg, olx.bg…</small></div><span class="s">›</span></div></div>
+<div class="cap">Ускорить · платно</div>
+<div class="card lock" style="margin-top:0"><div class="r"><div class="t"><b>Топ на портале, 7 дней</b><small>выше в поиске и на главной</small></div><span class="tag k">скоро</span></div>
+<div class="r"><div class="t"><b>Реклама в Facebook / Instagram</b><small>от €10, покупатели из DE, UK…</small></div><span class="tag k">скоро</span></div></div>
+</div><div class="why">Сверху — результат, потом то, что работает само, потом одна главная кнопка. Ссылка клиенту, PDF и подходящие клиенты уходят во вкладку «Клиентам»: это продажа конкретному человеку, не реклама. Бейдж на вкладке считает одно и то же, что видно на экране.</div></div>
+
+<div><div class="lbl">2 · Кому показываем (аудитории)</div><div class="phone">
+<div class="back">← Продвижение</div><h3>Кому показываем</h3>
+<div class="rada"><i>Р</i><div>Продажа у моря в Варне: включила местных, всю Болгарию, русскоязычных и Германию. Великобритания и Израиль тоже ищут у моря — включить?</div></div>
+<div class="cap">🇧🇬 В Болгарии</div>
+<div class="card" style="margin-top:0">
+<div class="aud"><span class="flag">📍</span><div class="t"><b>Варна и область</b><small>9 групп · 61 тыс. участников · BG, RU</small><small><span style="color:var(--ok)">● 8 можно</span> · <span style="color:var(--warn)">● 1 через админа</span></small></div><span class="sw on"></span></div>
+<div class="aud"><span class="flag">🇧🇬</span><div class="t"><b>Вся Болгария</b><small>4 группы · 33 тыс. · BG</small></div><span class="sw on"></span></div>
+<div class="aud"><span class="flag">💬</span><div class="t"><b>Русскоязычные в Болгарии</b><small>3 группы · 55 тыс. · RU</small></div><span class="sw on"></span></div>
+<div class="aud"><span class="flag">🌍</span><div class="t"><b>Иностранцы в Болгарии</b><small>3 группы · 160 тыс. · EN, DE</small></div><span class="sw"></span></div>
+</div>
+<div class="cap">✈ За рубежом</div>
+<div class="card" style="margin-top:0">
+<div class="aud"><span class="flag">🇩🇪</span><div class="t"><b>Германия</b><small>4 группы · DE и RU · Берлин, Кёльн, вся страна</small><small><span style="color:var(--ok)">● 2 можно</span> · <span style="color:var(--warn)">● 2 через админа</span></small></div><span class="sw on"></span></div>
+<div class="aud"><span class="flag">🇬🇧</span><div class="t"><b>Великобритания</b><small>2 группы · EN</small></div><span class="sw"></span></div>
+<div class="aud"><span class="flag">🇫🇷</span><div class="t"><b>Франция</b><small>1 группа · FR</small></div><span class="sw"></span></div>
+<div class="aud"><span class="flag">🇮🇱</span><div class="t"><b>Израиль</b><small>1 группа · HE · только через админа</small></div><span class="sw"></span></div>
+</div>
+<div class="cap">Тексты на языках групп</div>
+<div class="card" style="margin-top:0">
+<div class="r"><div class="t"><b>BG · RU</b><small>из описания объекта</small></div><span class="tag ok">готово</span></div>
+<div class="r"><div class="t"><b>DE</b><small>перевод описания</small></div><span class="b sm soft">Перевести</span></div>
+</div>
+<div class="row"><span class="b p">Сохранить · 20 групп</span></div>
+</div><div class="why">Вместо двух вкладок — аудитории по смыслу: «где живут люди» из нового каталога (страна → город), язык и сколько групп можно сразу. Рада предлагает набор по объекту (море/город, продажа/аренда). Переводы делаются здесь один раз на язык, а не в каждой группе.</div></div>
+
+<div><div class="lbl">3 · Сегодня: по одной группе</div><div class="phone">
+<div style="display:flex;justify-content:space-between"><span class="back">✕ Закрыть</span><span class="s">2 из 5</span></div>
+<div class="steps"><i class="d"></i><i class="c"></i><i></i><i></i><i></i></div>
+<div class="card"><div class="obj"><span class="ic fb">f</span><div style="flex:1"><b>Имоти Варна</b><div class="s">🇧🇬 Варна · 23 400 участников · пост на BG</div></div><span class="tag ok">можно</span></div>
+<div class="s" style="margin-top:8px">Правила: цена обязательна · раз в 7 дней</div>
+<div class="txt">Продава се двустаен
+Чайка, Варна · 64 m² · ет. 3/6 · €118 000
+Светъл двустаен на 10 минути от морето…
+ogledko.app/imot/varna/…  ✎</div>
+<div class="s" style="margin-top:6px">Фото: 8 · сохранятся в галерею</div>
+<div class="row"><span class="b p">Скопировать и открыть группу</span></div></div>
+<div class="card"><b style="font-size:14px">Вернулись из Facebook?</b>
+<div class="row"><span class="b sm">✓ Опубликовал</span><span class="b sm">⏳ На модерации</span></div>
+<div class="row"><span class="b sm">Не вышло</span><span class="b sm">Пропустить</span></div></div>
+<div class="s" style="margin-top:10px">Следующая: «Варна – България» (Telegram, RU) — через 20 мин. Пауза бережёт профиль от блокировки.</div>
+<div class="row"><span class="b soft sm">Напомнить через 20 мин</span><span class="b sm">Закончить на сегодня</span></div>
+</div><div class="why">Единственный способ публиковать. 5 групп выбираются сами: сначала зелёные, где ещё не публиковали и где больше людей и просмотров; «пора повторить» вперемешку; группы с отказами и высоким риском — не попадают. Одна главная кнопка, отметка — после возврата. Текст уже на языке группы и правится прямо тут.</div></div>
+
+<div><div class="lbl">4 · Все группы (каталог)</div><div class="phone">
+<div class="back">← Продвижение</div><h3>Все группы · 23</h3>
+<div class="chips"><span class="chip on">Все</span><span class="chip">Впереди 14</span><span class="chip">Ждут админа 2</span><span class="chip">Опубликовано 7</span><span class="chip">Повторить 3</span></div>
+<div class="tree">🇧🇬 Болгария › Варна <span>9</span></div>
+<div class="card" style="margin-top:4px">
+<div class="r"><span class="dot dg"></span><span class="ic fb">f</span><div class="t"><b>Имоти Варна</b><small>23 400 · BG · опубл. 12.12 · 23 просмотра</small></div><span class="tag ok">✓</span></div>
+<div class="r"><span class="dot dg"></span><span class="ic tg">✈</span><div class="t"><b>Варна – България</b><small>7 396 · RU</small></div><span class="b sm soft">Открыть</span></div>
+<div class="r"><span class="dot dy"></span><span class="ic fb">f</span><div class="t"><b>Наеми и продажби Варна</b><small>12 000 · BG · через админа</small></div><span class="b sm">Спросить</span></div>
+</div>
+<div class="tree">🇧🇬 Вся Болгария <span>4</span></div>
+<div class="card" style="margin-top:4px"><div class="r"><span class="dot dg"></span><span class="ic tg">✈</span><div class="t"><b>НЕДВИЖИМОСТЬ • Болгария</b><small>5 396 · RU</small></div><span class="b sm soft">Открыть</span></div></div>
+<div class="tree">🇩🇪 Германия › Берлин <span>2</span></div>
+<div class="card" style="margin-top:4px"><div class="r"><span class="dot dg"></span><span class="ic fb">f</span><div class="t"><b>Русские в Берлине · Недвижимость</b><small>18 000 · RU</small></div><span class="b sm soft">Открыть</span></div></div>
+<div class="tree">🇩🇪 Германия · вся страна <span>2</span></div>
+<div class="card" style="margin-top:4px"><div class="r"><span class="dot dg"></span><span class="ic fb">f</span><div class="t"><b>Auswandern nach Bulgarien</b><small>15 500 · DE · ⚠ 2 отказа за 90 дней</small></div><span class="b sm soft">Открыть</span></div></div>
+<div class="s" style="margin-top:12px">Скрыто: 4 группы «нельзя брокерам» и 1 с высоким риском бана. <u>Показать</u></div>
+<div class="card" style="border-style:dashed"><b style="font-size:14px">Знаете группу, которой нет?</b><div class="row"><span class="b sm">+ Добавить группу</span></div></div>
+</div><div class="why">Для тех, кто хочет выбрать сам. Порядок как в каталоге: страна → город, только включённые аудитории. Одна строка = точка-светофор, сеть, название, цифры, одно действие. Правила и подробности открываются по нажатию на строку, а не висят метками.</div></div>
+
+<div><div class="lbl">5 · Через админа</div><div class="phone">
+<div class="back">← Продвижение</div><h3>Разрешение админов</h3>
+<p class="s" style="margin:0 0 4px">В этих группах реклама только после согласия админа. Письмо готово на языке группы — отправьте один раз, ответ действует для всех ваших объектов.</p>
+<div class="card">
+<div class="r"><span class="dot dy"></span><div class="t"><b>Наеми и продажби Варна</b><small>🇧🇬 BG · письмо не отправлено</small></div><span class="b sm p">Написать</span></div>
+<div class="r"><span class="dot dy"></span><div class="t"><b>Bulgarien, Auswandern, Immobilien</b><small>🇩🇪 DE · написали 18.12 · ждём</small></div><span class="b sm">Ответили?</span></div>
+<div class="r"><span class="dot dy"></span><div class="t"><b>Русские в Германии!</b><small>🇩🇪 RU · платно для брокеров · €20/мес</small></div><span class="b sm">Решить</span></div>
+<div class="r"><span class="dot dg"></span><div class="t"><b>ישראלים בבולגריה</b><small>🇮🇱 HE · админ разрешил 15.12</small></div><span class="tag ok">в плане</span></div>
+</div>
+<div class="card"><b style="font-size:14px">«Ответили?»</b><div class="row"><span class="b sm">Разрешили</span><span class="b sm">Отказали</span><span class="b sm">Молчат</span></div><div class="s" style="margin-top:6px">«Разрешили» → группа уходит в план. «Отказали» → скрываем у вас и помечаем для Явора.</div></div>
+</div><div class="why">У жёлтых групп появляется свой путь со статусами. Это решает тупик «письмо скопировано, а дальше что». Ответ запоминается на брокера (или агентство), а не на объект.</div></div>
+
+<div><div class="lbl">6 · Вкладка «Клиентам»</div><div class="phone">
+<div class="back">← Объекты</div>
+<div class="obj" style="margin-top:6px"><div class="cov"></div><div><b>Двустаен, Чайка, Варна</b><div class="pr">€118 000</div></div></div>
+<div class="tabs"><span>Объект</span><span class="on">Клиентам</span><span>Продвижение</span></div>
+<div class="card"><b style="font-size:14px">Живая ссылка</b><div class="s">Фото, описание на языке клиента, запись на показ</div><div class="txt" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">ogledko.app/imot/varna/dvustaen-chayka-…</div><div class="row"><span class="b p sm">Копировать</span><span class="b sm">Отправить</span><span class="b sm">PDF</span></div></div>
+<div class="card"><b style="font-size:14px">Подходящие клиенты · 1</b><div class="r"><div class="t"><b>Мария Иванова</b><small>до €130 000 · BG · ссылка отправлена</small></div></div></div>
+</div><div class="why">Всё, что брокер отправляет конкретному человеку, — отдельно. «Продвижение» остаётся только про охват.</div></div>
+
+</div>
+
+<h2 class="sec">Собственник (Owner)</h2>
+<div class="screens">
+<div><div class="lbl">7 · «Продвижение» у собственника</div><div class="phone">
+<div class="obj"><div class="cov"></div><div><b>Двустаен, Левски, Варна</b><div class="pr">€96 000</div></div></div>
+<div class="tabs" style="grid-template-columns:1fr 1fr"><span>Моё объявление</span><span class="on">Продвижение</span></div>
+<div class="card"><div class="kpi"><div><b>58</b><span>просмотров</span></div><div><b>21</b><span>из групп</span></div><div><b>2</b><span>запроса</span></div></div></div>
+<div class="cap">Работает само</div>
+<div class="card" style="margin-top:0"><div class="r"><span class="ic og">О</span><div class="t"><b>Портал Огледко</b><small>показывается</small></div><span class="tag ok">вкл</span></div>
+<div class="r"><span class="ic alo">alo</span><div class="t"><b>alo.bg</b><small>бесплатно, ваш телефон скрыт</small></div><span class="b sm soft">Включить</span></div></div>
+<div class="cap">Ваши задачи</div>
+<div class="card" style="margin-top:0;border-color:var(--brand)"><b>Группы на сегодня</b><div class="s">5 из 27 · в том числе группы «без посредников», куда брокеры не могут</div><div class="row"><span class="b p">Начать: 5 групп</span></div><div class="row"><span class="b sm">Кому показываем</span><span class="b sm">Все группы</span></div></div>
+<div class="cap">Ускорить · платно</div>
+<div class="card lock" style="margin-top:0"><div class="r"><div class="t"><b>Топ на портале · €4,90 / 7 дней</b></div><span class="tag k">скоро</span></div></div>
+<div class="card"><b style="font-size:14px">Нужен брокер?</b><div class="s">До 3 брокеров района пришлют предложения</div><div class="row"><span class="b sm">Позвать брокера</span></div></div>
+</div><div class="why">Тот же экран и те же шаги 2–5, только светофор «для собственника»: больше зелёных групп, в том числе «только собственникам». Режим «по одной группе» появляется и у собственника. Один общий модуль на Pro и Owner — правки делаются один раз.</div></div>
+</div>
+
+<h2 class="sec">Как это сделать (этапы, после одобрения)</h2>
+<div class="prob">
+<div class="card"><b><span class="n">1</span>Общий модуль продвижения</b><p>Вынести группы в один файл для Pro и Owner (сейчас код продублирован): аудитории из каталога мест (082), светофор по роли, план на день, раннер. Без миграций.</p></div>
+<div class="card"><b><span class="n">2</span>Аудитории и тексты</b><p>Сохранять выбранные аудитории объекта (поле в properties), переводы по языкам один раз; Рада предлагает набор по городу/морю/типу сделки.</p></div>
+<div class="card"><b><span class="n">3</span>Путь «через админа»</b><p>Статусы письма на брокера/агентство (новая таблица), отказы → в очередь Явора.</p></div>
+<div class="card"><b><span class="n">4</span>Вкладки Объект / Клиентам / Продвижение</b><p>Перенести ссылку, PDF и подходящих клиентов; итог за 7 дней по источникам (?src); место под платное «скоро».</p></div>
+</div>
+</div></body></html>
