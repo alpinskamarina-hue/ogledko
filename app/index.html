@@ -454,6 +454,12 @@ span.av>svg{width:100%;height:100%;border-radius:50%;display:block}
 .inbox{border:1.5px solid var(--g);margin:0 0 12px}.inbh{margin:12px 0 2px;font-weight:600}.inb{gap:8px;align-items:center}.inb .chip{margin:0;font-variant-numeric:tabular-nums}.inb .tx{flex:1;min-width:0}@media(max-width:560px){.inb{flex-wrap:wrap}.inb .tx{flex-basis:100%}.inb .chip{margin-right:auto}}
 .rtr{border:1px solid var(--line);border-radius:12px;padding:10px;margin:0 0 8px}.rtl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.rtl button{min-height:32px;padding:4px 12px;font-size:13px;border-radius:var(--r-pill);background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}.rtl button.on{background:var(--g);color:#fff;border-color:var(--g)}
 .shf{display:inline-flex!important;align-items:center;gap:6px;margin:0 14px 6px 0;font-weight:600;cursor:pointer}.shf input{width:18px;height:18px;margin:0;accent-color:var(--g)}
+.pipeb{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin:0 0 10px}.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:var(--r-pill);padding:3px;gap:2px}.seg button{min-height:34px;padding:5px 14px;font-size:14px;border-radius:var(--r-pill);background:none;color:var(--ink);font-weight:600}.seg button.on{background:var(--g);color:#fff}.seg button.on .s{color:#fff;opacity:.8}.seg.sm button{font-size:13px;padding:5px 12px}
+.smart{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px}.smart button{flex:none;min-height:32px;padding:4px 12px;font-size:13px;border-radius:var(--r-pill);background:var(--mist);color:var(--gd);font-weight:500}.smart button b{margin-left:3px}.smart button.on{background:var(--g);color:#fff}
+.kan{display:grid;grid-template-columns:repeat(6,minmax(180px,1fr));gap:10px;overflow-x:auto;margin-top:10px;padding-bottom:6px;scroll-snap-type:x mandatory}.kan.k4{grid-template-columns:repeat(4,minmax(220px,1fr))}.kcol{background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:14px;padding:8px;min-height:160px;scroll-snap-align:start;transition:background .15s}.kcol.over{background:var(--mist);outline:2px dashed var(--g)}
+.kh{display:flex;align-items:center;gap:6px;padding:4px 4px 8px}.kh b{font-size:13px}.kh .s{margin-left:auto;font-size:12px;white-space:nowrap}.kh b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.content:has(.kan){max-width:1500px}.kdot{width:8px;height:8px;border-radius:50%;flex:none}.kl{display:flex;flex-direction:column;gap:6px}
+.kc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px;cursor:pointer;font-size:13px}.kc:hover{border-color:var(--g)}.kc.hot{border-left:3px solid var(--g)}.kc.drag{opacity:.4}.kc b{font-size:14px}.kc .s{margin-top:2px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.kc .tag{font-size:10px;padding:2px 6px}.kch .chip{margin:6px 4px 0 0;font-size:10.5px}.kemp{color:var(--mute);font-size:12px;text-align:center;padding:18px 4px;border:1px dashed var(--line);border-radius:10px}
+@media(max-width:700px){.kan{grid-template-columns:repeat(6,82%)}.kan.k4{grid-template-columns:repeat(4,82%)}}
 .spd{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:6px 10px;align-items:center;font-size:14px}.spd .warn{color:var(--warn);font-weight:700}
 </style>
 <div id="print"></div>
@@ -2385,27 +2391,30 @@ async function loadClients(){
   own(sb.from('clients').select('*')).order('updated_at',{ascending:false}),
   own(sb.from('client_tasks').select('*')).order('created_at')]);
  if(e1||e2){C.err=(e1||e2).message;C.list=[];return}
- C.err='';C.list=cl.filter(c=>c.lead_state!=='pool');CRM.pool=null;C.tasks={};tk.forEach(t=>(C.tasks[t.client_id]=C.tasks[t.client_id]||[]).push(t))}
+ C.err='';C.list=cl.filter(c=>c.lead_state!=='pool');CRM.pool=null;CRM.sm=undefined;C.tasks={};tk.forEach(t=>(C.tasks[t.client_id]=C.tasks[t.client_id]||[]).push(t))}
 const openTasks=id=>(C.tasks[id]||[]).filter(t=>!t.done).length;
 function cliRow(c){const col=SC[c.stage],n=openTasks(c.id);
  return `<div class="card lead ${c.hot?'hotc':''}" data-c="${c.id}"><div class="av" style="background:color-mix(in srgb,${col} 16%,transparent);color:${col}">${esc(ini(c.name))}</div><div style="flex:1;min-width:0"><div class="row"><span class="t">${esc(c.name)}</span>${c.hot?'<span class="tag">Горещ</span>':`<span class="s">${when(c.updated_at)}</span>`}</div><div class="s">${[c.interest,c.budget,c.lang].filter(Boolean).map(esc).join(' · ')||esc(c.phone||'')}</div>${whoTag(c)}<span class="chip" style="background:color-mix(in srgb,${col} 14%,transparent);color:${col}">${c.stage}</span>${n?`<span class="chip n">Задачи: ${n}</span>`:''}</div></div>`}
 function cliList(){
- const all=C.list,q=C.q.toLowerCase();
- const L=all.filter(c=>(C.f==='Всички'||c.stage===C.f)&&(!q||[c.name,c.phone,c.interest,c.email].join(' ').toLowerCase().includes(q)));
+ const all=C.list.filter(c=>pipeOf(c)===PIPE.pipe),L=cliFilter();
  const cnt=st=>all.filter(c=>c.stage===st).length;
- if(!all.length)return `<div class="bar"><h1 style="margin:0">Клиенти</h1><button class="pri" data-new>+ Нов клиент</button></div>${crmInbox()}${C.err?`<div class="msg err">Грешка: ${esc(C.err)}</div>`:''}<div class="card empty"><b>Още няма клиенти</b>Добавете първия клиент ръчно. Когато секретарят заработи, клиентите от WhatsApp и Telegram ще се появяват тук сами.<div style="margin-top:16px"><button class="pri" data-new>+ Добави клиент</button></div></div>`;
- return `<div class="bar"><h1 style="margin:0">Клиенти</h1><button class="pri" data-new>+ Нов клиент</button></div>${agWide()?scopeBar():''}${crmInbox()}
- <div class="chead"><div class="card"><div class="row"><span class="t">Фуния</span><span class="s">${all.length} клиенти</span></div><div class="funnel">${STAGES.map(st=>{const k=cnt(st);return k?`<i style="flex:${k};background:${SC[st]}" title="${st}"></i>`:''}).join('')}</div><div class="legend"><span>Нови ${cnt('Нов')}</span><span>В процес ${cnt('Квалифициран')+cnt('Оглед')+cnt('Преговори')}</span><span>Сделки ${cnt('Сделка')}</span></div></div>
+ if(CRM.sm===undefined&&AG){CRM.sm=null;crmLoadSmart()}
+ if(!C.list.length&&PIPE.pipe!=='own')return `<div class="bar"><h1 style="margin:0">Клиенти</h1><button class="pri" data-new>+ Нов клиент</button></div>${crmInbox()}${C.err?`<div class="msg err">Грешка: ${esc(C.err)}</div>`:''}<div class="card empty"><b>Още няма клиенти</b>Добавете първия клиент ръчно. Когато секретарят заработи, клиентите от WhatsApp и Telegram ще се появяват тук сами.<div style="margin-top:16px"><button class="pri" data-new>+ Добави клиент</button></div></div>`;
+ const head=`<div class="bar"><h1 style="margin:0">Клиенти</h1><button class="pri" data-new>+ Нов клиент</button></div>${agWide()?scopeBar():''}${crmInbox()}${pipeBar()}`;
+ if(PIPE.pipe==='own')return head+`<input class="search" id="cq" placeholder="Търсене по имот, собственик или номер" value="${esc(C.q)}" style="width:100%">`+ownKanban();
+ const srch=`<input class="search" id="cq" placeholder="Търсене по име, телефон или имот" value="${esc(C.q)}" style="width:100%">`;
+ if(PIPE.view==='kan')return head+srch+`<div id="cl">${crmKanban(L)}</div>`;
+ return head+`<div class="chead"><div class="card"><div class="row"><span class="t">Фуния</span><span class="s">${all.length} клиенти</span></div><div class="funnel">${STAGES.map(st=>{const k=cnt(st);return k?`<i style="flex:${k};background:${SC[st]}" title="${st}"></i>`:''}).join('')}</div><div class="legend"><span>Нови ${cnt('Нов')}</span><span>В процес ${cnt('Квалифициран')+cnt('Оглед')+cnt('Преговори')}</span><span>Сделки ${cnt('Сделка')}</span></div></div>
  <div class="card lead" data-t="deal" style="cursor:pointer;margin-top:8px"><div style="flex:1"><div class="t">Сделки</div><div class="s">${(()=>{const t=dTotals();return t.open?`${t.open} в процес · очаква се ${eur(t.exp)}`:'Капаро, нотариус и комисиона'})()}</div></div><span class="s">›</span></div></div>
  <div class="filt">${['Всички',...STAGES].map(st=>`<button class="${C.f===st?'on':''}" data-f="${st}">${st}${st==='Всички'?'':' '+cnt(st)}</button>`).join('')}</div>
- <input class="search" id="cq" placeholder="Търсене по име, телефон или имот" value="${esc(C.q)}" style="width:100%">
+ ${srch}
  <div id="cl" class="clgrid">${L.length?L.map(cliRow).join(''):'<div class="empty">Никого не намерихме. Опитайте друг етап или име.</div>'}</div>`}
 function cliCard(c){const tk=C.tasks[c.id]||[];
  return `<button class="back" data-cback>${IC('back')}Клиенти</button>
  <div class="row" style="margin:6px 0 4px"><div class="row" style="justify-content:flex-start"><div class="av" style="width:48px;height:48px;font-size:16px">${esc(ini(c.name))}</div><div><div class="t" style="font-size:19px">${esc(c.name)}</div><div class="s">${esc(c.phone||'няма телефон')}${c.email?' · '+esc(c.email):''}</div></div></div>${c.hot?'<span class="tag">Горещ</span>':''}</div>
  <div class="acts">${c.phone?`<a class="btn sec" href="${telHref(c.phone)}">Обади се</a><a class="btn sec" href="${waHref(c.phone)}" target="_blank" rel="noopener">WhatsApp</a>`:'<button class="sec" disabled>Обади се</button><button class="sec" disabled>WhatsApp</button>'}<button class="sec" data-cedit>Редактирай</button></div>
  <h3>Етап</h3><div class="stages">${STAGES.map(st=>`<button class="${c.stage===st?'on':''}" data-st="${st}">${st}</button>`).join('')}</div>
- ${crmHead(c)}
+ ${crmLostBox(c)}${crmHead(c)}
  ${crmTimeline(c)}
  <h3>Какво търси</h3>${c.property_id&&prop(c.property_id)?`<div class="card lead" data-goprop="${c.property_id}" style="margin:0 0 8px"><div class="av" style="border-radius:10px;${prop(c.property_id).photos[0]?`background:center/cover url('${esc(purl(prop(c.property_id).photos[0]))}')`:''}"></div><div style="flex:1"><div class="t">${esc(ptitle(prop(c.property_id)))}</div><div class="s">${esc(pprice(prop(c.property_id)))}</div></div><span class="s">›</span></div>${prop(c.property_id).share_token?`<button class="sec" style="width:100%;margin:0 0 8px" data-clink="${c.id}">${IC('link',16)}Изпрати жива връзка на ${esc(c.name.split(' ')[0])}</button>`:''}`:''}${selBox(c)}<div class="card">${wantSummary(c)?wantSummary(c)+'<div style="height:10px"></div>':''}<div class="kv">${c.interest?`<span>Търси</span><b>${esc(c.interest)}</b>`:''}<span>Бюджет</span><b>${esc(c.budget||'—')}</b><span>Плащане</span><b>${esc(c.payment||'—')}</b><span>Срокове</span><b>${esc(c.timing||'—')}</b>${c.move_in?`<span>Нанасяне</span><b>${fd(c.move_in)}</b>`:''}<span>Език</span><b>${esc(c.lang||'—')}</b><span>Източник</span><b>${esc(c.source||'—')}</b></div></div>
  ${fgBox(c)}
@@ -2669,7 +2678,7 @@ function crmHead(c){let h='';
  if(c.lead_state==='new'){const sla=crmSla(),left=sla?(new Date(c.lead_at)-Date.now())/1e3+sla*60:0;
   h+=`<div class="card crml ${c.owner_id===user.id?'me':''}"><div class="row"><b>${c.owner_id===user.id?'Нова заявка за вас':'Нова заявка'}</b>${sla?`<span class="chip w" data-ltm="${esc(c.lead_at)}" data-noi18n>${mmss(left)}</span>`:''}</div><div class="s">${c.owner_id===user.id?(sla?'Поемете я, преди времето да изтече. Иначе минава при колега.':'Поемете я: обадете се или запишете разговор.'):'Чака:'} ${c.owner_id===user.id?'':`<b data-noi18n>${esc(agName(c.owner_id))}</b>`}</div>${c.owner_id===user.id?`<div class="row" style="gap:8px;margin-top:10px;justify-content:flex-start"><button class="pri" data-crmtake="${c.id}">Поемам</button>${sla?`<button class="sec" data-crmpass="${c.id}">Не мога</button>`:''}</div>`:''}</div>`}
  if(c.lead_state==='pool')h+=`<div class="card crml"><div class="row"><b>В общия басейн</b></div><div class="s">Никой не води клиента. Който го вземе, става отговорен брокер.</div><button class="pri" style="margin-top:10px" data-crmtake="${c.id}">Вземам</button></div>`;
- if(AG.st&&c.lead_state!=='pool'){const hu=c.hold_until&&new Date(c.hold_until),dl=hu?Math.ceil((hu-Date.now())/864e5):null;
+ if(AG.st&&c.lead_state!=='pool'){const hu=c.hold_until&&cActive(c)&&new Date(c.hold_until),dl=hu?Math.ceil((hu-Date.now())/864e5):null;
   h+=`<div class="card crmo"><div class="row" style="flex-wrap:wrap;gap:6px"><span><span class="s">Води: </span><b data-noi18n>${esc(c.owner_id===user.id?agName(user.id)+' ('+OG_T('вие')+')':agName(c.owner_id))}</b></span>${hu?`<span class="chip ${dl<=7?'w':'n'}">Закрепен до <span data-noi18n>${esc(fd(c.hold_until))}</span></span>`:c.lead_state==='taken'&&(DL.list||[]).some(d=>d.client_id===c.id&&d.stage!=='Провалена')?'<span class="chip ok">Сделка: закрепен</span>':''}</div>
   ${hu&&dl<=7?`<div class="s" style="margin-top:4px">Остават <b data-noi18n>${Math.max(0,dl)}</b> дни. Без сделка клиентът минава в общия басейн на агенцията.</div>`:''}
   ${crmCanMove(c)&&agTeam()?(CRM.xfer?`<div class="crmx"><select id="crm_xto">${AG.st.members.filter(x=>x.user_id!==c.owner_id).map(x=>`<option value="${x.user_id}" ${CRM.xto===x.user_id?'selected':''} data-noi18n>${esc(x.name||x.email)}${x.user_id===user.id?' ('+OG_T('вие')+')':''}</option>`).join('')}</select><button class="pri sm" data-crmxgo>Предай</button><button class="sec sm" data-crmx>Отказ</button><div class="s" style="flex-basis:100%">Задачите, бъдещите огледи и подборките минават заедно с клиента. Колегата получава известие.</div></div>`:`<button class="sec sm" style="margin-top:8px" data-crmx>${IC('user',14)} Предай на колега</button>`):''}</div>`}
@@ -2803,6 +2812,63 @@ document.addEventListener('click',async e=>{const t=e.target;let b;
  if(b=t.closest('[data-crmmerge]')){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=OG_T('Сигурни ли сте? Натиснете пак');return}b.disabled=true;const r=await crmRpc('crm_merge',{p_keep:c.id,p_drop:b.dataset.crmmerge});if(r===undefined){b.disabled=false;return}
   Object.assign(c,r);C.list=C.list.filter(x=>x.id!==b.dataset.crmmerge);delete CRM.dups[c.id];delete CRM.ev[c.id];C.tasks={};V.list=null;DL.list=null;await loadClients();cliRender();toast('Записите са обединени');return}
  if(b=t.closest('[data-crmclaim]')){b.disabled=true;if(await crmRpc('crm_claim',{p_other:b.dataset.crmclaim,p_mine:c.id,p_note:null})===undefined){b.disabled=false;return}b.textContent=OG_T('Молбата е изпратена');toast('Ръководителят ще реши чий е клиентът');return}});
+// ---------- CRM stage 4 (096): pipelines (buyers / renters / owners), kanban, smart lists, lost reasons ----------
+const PIPE={pipe:'buy',view:'list',smart:null};try{PIPE.pipe=localStorage.getItem('og-pipe')||'buy';PIPE.view=localStorage.getItem('og-cview')||(innerWidth>900?'kan':'list')}catch(_){}
+const pipeOf=c=>c.want_deal==='Наем'?'rent':'buy';
+const cActive=c=>!['Сделка','Отказ'].includes(c.stage);
+const eurK=n=>n>=1e6?'€'+(n/1e6).toFixed(1).replace('.',',')+'M':n>=1e3?'€'+Math.round(n/1e3)+'k':'€'+Math.round(n);
+const LOSTR=['Купи сам','Купи чрез друг брокер','Цена','Кредит','Размисли','Не отговаря','Друго'];
+async function crmLoadSmart(){const wk=new Date(Date.now()-7*864e5).toISOString(),two=new Date(Date.now()-14*864e5).toISOString();
+ const [e,v]=await Promise.all([sb.from('client_events').select('client_id').in('kind',['call','note']).gte('created_at',wk).limit(3000),sb.from('property_views').select('client_id').not('client_id','is',null).gte('created_at',two).limit(5000)]);
+ const views=new Map();(v.data||[]).forEach(x=>views.set(x.client_id,(views.get(x.client_id)||0)+1));
+ CRM.sm={touch:new Set((e.data||[]).map(x=>x.client_id)),views};if(tab==='cli'&&!C.open&&!C.edit)cliRender()}
+function smartIds(k){const now=Date.now(),wk=now-7*864e5,S=new Set(),sm=CRM.sm||{touch:new Set(),views:new Map()};
+ const shown={};for(const v of V.list||[])if(!shown[v.client_id]||v.starts_at>shown[v.client_id])shown[v.client_id]=v.starts_at;
+ for(const c of C.list){const tk=(C.tasks[c.id]||[]).filter(t=>!t.done);let ok=false;
+  if(k==='hot')ok=c.hot&&cActive(c);
+  else if(k==='late')ok=tk.some(t=>t.due_at&&new Date(t.due_at)<now);
+  else if(k==='notask')ok=cActive(c)&&!tk.length;
+  else if(k==='quiet')ok=cActive(c)&&!sm.touch.has(c.id)&&new Date(c.updated_at)<wk&&!(shown[c.id]&&new Date(shown[c.id])>wk);
+  else if(k==='views')ok=(sm.views.get(c.id)||0)>=3;
+  else if(k==='match')ok=cActive(c)&&mtReady()&&OGM.hasCriteria(c)&&propMatches(c).list.some(x=>new Date(x.p.created_at)>wk);
+  else if(k==='back')ok=c.stage==='Отказ'&&c.lost_at&&new Date(c.lost_at)<now-80*864e5&&!tk.length;
+  if(ok)S.add(c.id)}
+ return S}
+const SMART=[['hot','Горещи'],['late','Просрочена задача'],['notask','Без задача'],['quiet','Без контакт 7 дни'],['views','Гледат връзката 3+ пъти'],['match','Има нов подходящ имот'],['back','Отказали преди 3 месеца']];
+function cliFilter(){const q=C.q.toLowerCase(),S=PIPE.smart&&smartIds(PIPE.smart);
+ return C.list.filter(c=>pipeOf(c)===PIPE.pipe&&(PIPE.view==='kan'||C.f==='Всички'||c.stage===C.f)&&(!S||S.has(c.id))&&(!q||[c.name,c.phone,c.interest,c.email].join(' ').toLowerCase().includes(q)))}
+function pipeBar(){const n=k=>k==='own'?(P.list||[]).filter(p=>['Активен','Капаро'].includes(p.status)).length:C.list.filter(c=>pipeOf(c)===k&&cActive(c)).length;
+ return `<div class="pipeb"><div class="seg">${[['buy','Купувачи'],['rent','Наематели'],['own','Собственици']].map(([k,l])=>`<button class="${PIPE.pipe===k?'on':''}" data-pipe="${k}">${l} <span class="s" data-noi18n>${n(k)}</span></button>`).join('')}</div>
+ ${PIPE.pipe==='own'?'':`<div class="seg sm">${[['kan','Канбан'],['list','Списък']].map(([k,l])=>`<button class="${PIPE.view===k?'on':''}" data-cview="${k}">${l}</button>`).join('')}</div>`}</div>
+ ${PIPE.pipe==='own'?'':`<div class="smart">${SMART.map(([k,l])=>{const c=[...smartIds(k)].filter(id=>{const x=C.list.find(y=>y.id===id);return x&&pipeOf(x)===PIPE.pipe}).length;return c||PIPE.smart===k?`<button class="${PIPE.smart===k?'on':''}" data-smart="${k}">${l} <b data-noi18n>${c}</b></button>`:''}).join('')}</div>`}`}
+function kCard(c){const tk=(C.tasks[c.id]||[]).filter(t=>!t.done),late=tk.some(t=>t.due_at&&new Date(t.due_at)<Date.now()),vw=(CRM.sm&&CRM.sm.views.get(c.id))||0;
+ return `<div class="kc ${c.hot?'hot':''}" draggable="true" data-c="${c.id}" data-kid="${c.id}"><div class="row"><b data-noi18n>${esc(c.name)}</b>${c.hot?'<span class="tag">Горещ</span>':''}</div><div class="s" data-noi18n>${[c.interest,c.budget].filter(Boolean).map(esc).join(' · ')||esc(c.phone||'')}</div>
+ <div class="kch">${c.lang&&c.lang!=='BG'?`<span class="chip n" data-noi18n>${esc(c.lang)}</span>`:''}${whoTag(c)}${c.lead_state==='new'?'<span class="chip w">Нова заявка</span>':''}${late?'<span class="chip r">Просрочена задача</span>':tk.length?'':cActive(c)?'<span class="chip n">Без задача</span>':''}${vw>=3?`<span class="chip ok">${ICM('eye',11)} <span data-noi18n>${vw}</span></span>`:''}${c.stage==='Отказ'&&c.lost_reason?`<span class="chip n">${esc(c.lost_reason)}</span>`:''}</div></div>`}
+function crmKanban(L){const bud=c=>+c.budget_max||+c.budget_min||0;
+ return `<div class="kan">${STAGES.map(st=>{const it=L.filter(c=>c.stage===st),sum=it.reduce((a,c)=>a+bud(c),0);
+  return `<div class="kcol" data-kst="${st}"><div class="kh"><span class="kdot" style="background:${SC[st]}"></span><b>${st}</b><span class="s" data-noi18n>${it.length}${sum?' · '+eurK(sum):''}</span></div><div class="kl">${it.slice(0,80).map(kCard).join('')||'<div class="kemp">Пуснете клиент тук</div>'}</div></div>`}).join('')}</div>
+ <div class="s" style="margin-top:6px">Хванете картата и я пуснете в друг етап. Отказ пита за причината.</div>`}
+// Owners: listings by where the work with the owner is.
+function ownKanban(){const now=Date.now(),q=C.q.toLowerCase(),L=(P.list||[]).filter(p=>pIn(p)&&(!q||[ptitle(p),p.own_name,p.own_phone,p.code,p.internal_no].join(' ').toLowerCase().includes(q)));
+ const col=p=>p.status==='Капаро'?'dep':['Продаден','Отдаден'].includes(p.status)?(new Date(p.updated_at)>now-90*864e5?'done':null):p.status!=='Активен'?null:p.contract_to&&new Date(p.contract_to)>=now?'con':'nocon';
+ const C4=[['nocon','Без договор','var(--st-new)'],['con','С договор','var(--st-qual)'],['dep','Капаро','var(--st-neg)'],['done','Продадени и отдадени · 90 дни','var(--st-deal)']];
+ const dom=p=>Math.max(0,Math.round((now-new Date(p.created_at))/864e5));
+ return `<div class="kan k4">${C4.map(([k,l,cl])=>{const it=L.filter(p=>col(p)===k);return `<div class="kcol"><div class="kh"><span class="kdot" style="background:${cl}"></span><b>${l}</b><span class="s" data-noi18n>${it.length}${it.length?' · '+eurK(it.reduce((a,p)=>a+(+p.price||0),0)):''}</span></div><div class="kl">${it.slice(0,80).map(p=>`<div class="kc" data-goprop="${p.id}"><b data-noi18n>${esc(ptitle(p))}</b><div class="s" data-noi18n>${esc(pprice(p))}${p.own_name?' · '+esc(p.own_name):''}</div><div class="kch">${k==='con'?`<span class="chip ${dLeft(p.contract_to)<=14?'w':'n'}">Договор до <span data-noi18n>${esc(fd(p.contract_to))}</span></span>`:''}${k==='nocon'?'<span class="chip w">Подпишете договор</span>':''}<span class="chip n"><span data-noi18n>${dom(p)}</span> дни на пазара</span>${whoTag(p)}</div></div>`).join('')||'<div class="kemp">—</div>'}</div></div>`}).join('')}</div>`}
+function crmLostBox(c){if(c.stage!=='Отказ')return '';
+ return `<div class="card crml"><b>Защо отказа?</b><div class="stages" style="margin:8px 0">${LOSTR.map(r=>`<button class="${c.lost_reason===r?'on':''}" data-clr="${r}">${r}</button>`).join('')}</div>
+ <button class="sec sm" data-c90>${IC('date',14)} Свържи се отново след 3 месеца</button><div class="s" style="margin-top:6px">Ще ви напомним с задача. Много клиенти се връщат, когато купеният вариант не стане.</div></div>`}
+document.addEventListener('dragstart',e=>{const k=e.target.closest&&e.target.closest('[data-kid]');if(!k)return;e.dataTransfer.setData('text/plain',k.dataset.kid);e.dataTransfer.effectAllowed='move';k.classList.add('drag')});
+document.addEventListener('dragend',e=>{document.querySelectorAll('.kc.drag,.kcol.over').forEach(x=>x.classList.remove('drag','over'))});
+document.addEventListener('dragover',e=>{const col=e.target.closest&&e.target.closest('[data-kst]');if(!col)return;e.preventDefault();document.querySelectorAll('.kcol.over').forEach(x=>x!==col&&x.classList.remove('over'));col.classList.add('over')});
+document.addEventListener('drop',async e=>{const col=e.target.closest&&e.target.closest('[data-kst]');if(!col)return;e.preventDefault();const id=e.dataTransfer.getData('text/plain'),c=C.list.find(x=>x.id===id),st=col.dataset.kst;if(!c||c.stage===st)return;
+ await cliUpdate(id,{stage:st});if(st==='Отказ'){C.open=id;cliRender();scrollTo(0,0)}else toast(OG_T('Етап')+': '+OG_T(st))});
+document.addEventListener('click',async e=>{if(tab!=='cli')return;const t=e.target;let b;
+ if(b=t.closest('[data-pipe]')){PIPE.pipe=b.dataset.pipe;PIPE.smart=null;try{localStorage.setItem('og-pipe',PIPE.pipe)}catch(_){}cliRender();return}
+ if(b=t.closest('[data-cview]')){PIPE.view=b.dataset.cview;try{localStorage.setItem('og-cview',PIPE.view)}catch(_){}cliRender();return}
+ if(b=t.closest('[data-smart]')){PIPE.smart=PIPE.smart===b.dataset.smart?null:b.dataset.smart;cliRender();return}
+ const c=C.open&&C.list.find(x=>x.id===C.open);if(!c)return;
+ if(b=t.closest('[data-clr]')){cliUpdate(c.id,{lost_reason:c.lost_reason===b.dataset.clr?null:b.dataset.clr});return}
+ if(t.closest('[data-c90]')){const d=new Date();d.setDate(d.getDate()+90);d.setHours(10,0,0,0);const r=await taskAdd(c.id,OG_T('Свържи се отново')+': '+c.name,d);if(r){cliRender();toast('Ще ви напомним след 3 месеца')}return}});
 // ---- super admin panel ----
 const ADM={list:null,err:null,q:''};
 const PLN={free:'Безплатен',start:'Старт',sec:'ИИ секретар',ag:'Агенция'};
@@ -2917,8 +2983,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-palo
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-feedcopy]'))return;try{await navigator.clipboard.writeText(feedUrl());toast('Връзката е копирана')}catch(_){toast('Браузърът не позволи копиране')}});
 function toast(t){let d=$('toast');if(!d){d=document.createElement('div');d.id='toast';d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:9';document.body.append(d)}d.textContent=t;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',3000)}
 document.addEventListener('input',e=>{if(e.target.id!=='cq')return;C.q=e.target.value;const q=C.q.toLowerCase();
- const L=C.list.filter(c=>(C.f==='Всички'||c.stage===C.f)&&(!q||[c.name,c.phone,c.interest,c.email].join(' ').toLowerCase().includes(q)));
- $('cl').innerHTML=L.length?L.map(cliRow).join(''):'<div class="empty">Никого не намерихме. Опитайте друг етап или име.</div>'});
+ if(PIPE.pipe==='own'){const el=document.querySelector('.kan.k4');if(el)el.outerHTML=ownKanban();return}const L=cliFilter();
+ $('cl').innerHTML=PIPE.view==='kan'?crmKanban(L):L.length?L.map(cliRow).join(''):'<div class="empty">Никого не намерихме. Опитайте друг етап или име.</div>'});
 document.addEventListener('click',async e=>{if(tab!=='cli')return;const t=e.target;let b;
  if(b=t.closest('[data-new]')){C.edit='new';cliRender();scrollTo(0,0);return}
  if(b=t.closest('[data-goprop]')){P.open=b.dataset.goprop;P.edit=null;P.pdf=false;tab='obj';render();scrollTo(0,0);return}
