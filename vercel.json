@@ -934,7 +934,7 @@
       "includeFiles": "{live.html,pg.html}"
     },
     "api/rate.js": {
-      "maxDuration": 20
+      "maxDuration": 30
     },
     "api/og.js": {
       "includeFiles": "api/_og/**",
