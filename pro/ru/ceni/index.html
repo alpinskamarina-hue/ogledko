@@ -27,7 +27,7 @@
 <script src="/assets/og-theme.js?v=1"></script>
 <script src="/assets/og-consent.js?v=3" defer=""></script>
 <script src="/assets/i18n.js?v=71"></script>
-<script src="/assets/i18n-landing.js?v=26"></script>
+<script src="/assets/i18n-landing.js?v=27"></script>
 <style>
 :root{/* Landing aliases on top of tokens.css: one source of colour for site and app */
  --paper:var(--surface);--red:var(--brand);--redd:var(--brand-strong);--rose:var(--brand-soft);--g:var(--ok);
@@ -155,6 +155,7 @@ details p{margin:0 0 18px;color:var(--mute)}
 footer{padding:36px 0 48px;color:var(--mute);font-size:var(--fs-14)}
 footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
 .center{text-align:center}.center .lead{margin:16px auto 0}
+.agb{margin:28px auto 0;max-width:980px;border:1px solid var(--line,#e6dccb);border-radius:20px;padding:clamp(18px,3vw,28px);background:var(--card,#fff)}.agb-h{display:flex;gap:12px;align-items:center}.agb-h h3{margin:0}.chip-s{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--red-100,#fbe3e6);color:var(--red-600,#a50d26)}.agb-l{margin:8px 0 18px;color:var(--mute)}.agb-g{display:grid;grid-template-columns:1fr 1fr;gap:22px}.agb-c ul{margin:10px 0 0;padding-left:18px}.agb-c li{margin:6px 0}.agb-c .pr{font:700 var(--fs-36) var(--font-display);margin:0 0 2px}.agb-c .pr small{display:block;font:600 14px Manrope;color:var(--mute)}.agb-t{font-weight:700;margin-bottom:8px}.agb-tb{width:100%;border-collapse:collapse}.agb-tb td{padding:9px 0;border-bottom:1px solid var(--line,#e6dccb)}.agb-tb td:last-child{text-align:right;white-space:nowrap}.agb-tb s{color:var(--mute);font-size:.85em;margin-left:4px}.agb-tb small{color:var(--mute)}.agb-n{font-size:var(--fs-14,14px);color:var(--mute);margin:12px 0 0}.agb-x{margin:12px 0 0}@media(max-width:760px){.agb-g{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="/assets/landing-fx.css?v=13">
 
@@ -174,7 +175,16 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
   <div class="plan hot" data-tilt=""><span class="tag">Самый популярный</span><h3>ИИ-секретарь</h3><div class="pr">€29,90 <small>в месяц</small></div><ul><li>Всё из «Старт»</li><li><b>Реклама в соцсетях и группах без доплаты</b></li><li>ИИ-секретарь: 200 ответов клиентам в месяц, дальше работает в лёгком режиме</li><li>Telegram сейчас, WhatsApp и Viber скоро</li><li>Запись на показ, CRM заполняется сама</li><li>ИИ-описания: 40 в месяц</li><li>ИИ-фотограф: 50 фото в месяц</li><li>Оценка цены: 10 отчётов в месяц</li></ul><a class="btn pri" href="/login/?lang=ru" aria-disabled="true">Скоро</a></div>
   <div class="plan" data-tilt=""><h3>Ultra</h3><div class="pr">€99 <small>в месяц</small></div><ul><li>Всё из «ИИ-секретаря»</li><li><b>ИИ-описания и переводы без ограничений</b></li><li>Оценки цены, план-схемы и мебель без ограничений</li><li>ИИ-фотограф: 220 фото в месяц</li><li>ИИ-секретарь: 600 ответов в месяц и ещё 3000 в лёгком режиме</li><li>Новые функции первыми</li></ul><a class="btn sec" href="/login/?lang=ru" aria-disabled="true">Скоро</a></div>
  </div>
- <p class="note center"><b>Агентство:</b> тарифы для команд с отчётами для руководителя и распределением клиентов. Скоро.</p>
+ </div>
+ <div class="agb" id="agencia">
+  <div class="agb-h"><h3>Агентство</h3><span class="chip-s">Скоро</span></div>
+  <p class="agb-l">Для команд: вы платите за агентство и за каждое место брокера. Места дешевле, чем для брокера в одиночку.</p>
+  <div class="agb-g">
+   <div class="agb-c"><div class="pr">€39 <small>в месяц за агентство</small></div><ul><li>Страница агентства с поиском по всем объектам и командой</li><li>Рада отвечает клиентам на странице</li><li>Роли и доступы для каждого агента</li><li>Раздача заявок: по объекту, по кругу или умно</li><li>Отчёты и аналитика для руководителя</li><li>Отзывы клиентов</li><li>Один счёт на всю команду</li><li>Свой домен для страницы: скоро, +€10 в месяц</li></ul></div>
+   <div class="agb-c"><div class="agb-t">Место брокера</div><table class="agb-tb"><tbody><tr><td>Старт</td><td><b>€12</b> <s>€14</s></td></tr><tr><td>ИИ-секретарь</td><td><b>€26</b> <s>€29,90</s></td></tr><tr><td>Ultra</td><td><b>€89</b> <s>€99</s></td></tr><tr><td>Офис или ассистент <small>(только просмотр, без ИИ)</small></td><td><b>€0</b></td></tr></tbody></table>
+   <p class="agb-n">Руководитель выбирает тариф каждому брокеру. Лимиты ИИ-фото и ответов — общий пакет агентства: кто снимает больше, пользуется неизрасходованным у коллег.</p>
+   <p class="agb-x"><b>Пример, 5 человек:</b> €39 + 2 × ИИ-секретарь + 3 × Старт = <b>€127 в месяц</b></p></div>
+  </div>
  </div>
  <p class="note center">Лимиты на месяц и не переносятся. Когда закончатся, можно докупить пакет: +50 фото за €9,90 или +250 ответов секретаря за €9,90. Цены без НДС. Счёт каждый месяц. Отказаться можно в любой момент.</p>
 </section>
@@ -190,6 +200,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
   <details><summary>Как считаются фото ИИ-фотографа?</summary><p>Одно улучшение — это одно фото. «Ещё раз» тоже считается. Старт: 30 фото в месяц, ИИ-секретарь: 50, Ultra: 220. В раннем доступе до 50 фото в месяц. Поиск мебели по фото без ограничений.</p></details>
   <details><summary>Что такое «лёгкий режим» секретаря?</summary><p>Когда ответы в тарифе закончатся, секретарь не замолкает: он продолжает отвечать клиентам короче, на более лёгкой модели, и сообщает вам. Если нужны полные ответы, докупите пакет +250 ответов.</p></details>
   <details><summary>Почему в Ultra есть лимит на фото и ответы?</summary><p>Всё остальное в Ultra без ограничений. Фото и ответы секретаря стоят дороже всего, поэтому потолок высокий, но он есть: 220 фото — это примерно 15 объектов со всеми фото.</p></details>
+  <details><summary>Как платит агентство?</summary><p>€39 в месяц за агентство и место за каждого брокера: Старт €12, ИИ-секретарь €26, Ultra €89. Место для офиса или ассистента без ИИ бесплатно. Агентства из раннего доступа получают скидку 30% на плату за агентство, а места — по цене для агентства.</p></details>
   <details><summary>Что будет, если я не захочу платить?</summary><p>Вы остаётесь на Бесплатном плане: до 10 объектов, PDF-презентации, лист показа и базовая CRM. Данные сохраняются, их можно и выгрузить.</p></details>
  </div>
 </div></section>

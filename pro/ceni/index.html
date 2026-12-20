@@ -27,7 +27,7 @@
 <script src="/assets/og-theme.js?v=1"></script>
 <script src="/assets/og-consent.js?v=3" defer></script>
 <script src="/assets/i18n.js?v=71"></script>
-<script src="/assets/i18n-landing.js?v=26"></script>
+<script src="/assets/i18n-landing.js?v=27"></script>
 <style>
 :root{/* Landing aliases on top of tokens.css: one source of colour for site and app */
  --paper:var(--surface);--red:var(--brand);--redd:var(--brand-strong);--rose:var(--brand-soft);--g:var(--ok);
@@ -155,6 +155,7 @@ details p{margin:0 0 18px;color:var(--mute)}
 footer{padding:36px 0 48px;color:var(--mute);font-size:var(--fs-14)}
 footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
 .center{text-align:center}.center .lead{margin:16px auto 0}
+.agb{margin:28px auto 0;max-width:980px;border:1px solid var(--line,#e6dccb);border-radius:20px;padding:clamp(18px,3vw,28px);background:var(--card,#fff)}.agb-h{display:flex;gap:12px;align-items:center}.agb-h h3{margin:0}.chip-s{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--red-100,#fbe3e6);color:var(--red-600,#a50d26)}.agb-l{margin:8px 0 18px;color:var(--mute)}.agb-g{display:grid;grid-template-columns:1fr 1fr;gap:22px}.agb-c ul{margin:10px 0 0;padding-left:18px}.agb-c li{margin:6px 0}.agb-c .pr{font:700 var(--fs-36) var(--font-display);margin:0 0 2px}.agb-c .pr small{display:block;font:600 14px Manrope;color:var(--mute)}.agb-t{font-weight:700;margin-bottom:8px}.agb-tb{width:100%;border-collapse:collapse}.agb-tb td{padding:9px 0;border-bottom:1px solid var(--line,#e6dccb)}.agb-tb td:last-child{text-align:right;white-space:nowrap}.agb-tb s{color:var(--mute);font-size:.85em;margin-left:4px}.agb-tb small{color:var(--mute)}.agb-n{font-size:var(--fs-14,14px);color:var(--mute);margin:12px 0 0}.agb-x{margin:12px 0 0}@media(max-width:760px){.agb-g{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="/assets/landing-fx.css?v=13">
 
@@ -174,7 +175,16 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
   <div class="plan hot" data-tilt><span class="tag">Най-избиран</span><h3>ИИ секретар</h3><div class="pr">€29,90 <small>на месец</small></div><ul><li>Всичко от «Старт»</li><li><b>Реклама в соцмрежи и групи без доплата</b></li><li>ИИ секретар: 200 отговора на клиенти на месец, после продължава в лек режим</li><li>Telegram сега, WhatsApp и Viber скоро</li><li>Записване за оглед, CRM се попълва сама</li><li>ИИ описания: 40 на месец</li><li>ИИ фотограф: 50 снимки на месец</li><li>Оценка на цената: 10 отчета на месец</li></ul><a class="btn pri" href="/login/" aria-disabled="true">Скоро</a></div>
   <div class="plan" data-tilt><h3>Ultra</h3><div class="pr">€99 <small>на месец</small></div><ul><li>Всичко от «ИИ секретар»</li><li><b>ИИ описания и преводи без ограничение</b></li><li>Оценки на цената, план-схеми и мебел без ограничение</li><li>ИИ фотограф: 220 снимки на месец</li><li>ИИ секретар: 600 отговора на месец и още 3000 в лек режим</li><li>Новите функции първи</li></ul><a class="btn sec" href="/login/" aria-disabled="true">Скоро</a></div>
  </div>
- <p class="note center"><b>Агенция:</b> тарифи за екипи с отчети за ръководителя и разпределяне на клиенти. Скоро.</p>
+ </div>
+ <div class="agb" id="agencia">
+  <div class="agb-h"><h3>Агенция</h3><span class="chip-s">Скоро</span></div>
+  <p class="agb-l">За екипи: плащате за агенцията и за всяко място на брокер. Местата са по-евтини, отколкото за брокер сам.</p>
+  <div class="agb-g">
+   <div class="agb-c"><div class="pr">€39 <small>на месец за агенцията</small></div><ul><li>Страница на агенцията с търсене по всички имоти и екипа</li><li>Рада отговаря на клиентите на страницата</li><li>Роли и достъпи за всеки агент</li><li>Разпределяне на заявките: по имот, поред или умно</li><li>Отчети и анализ за ръководителя</li><li>Отзиви от клиенти</li><li>Една фактура за целия екип</li><li>Собствен домейн за страницата: скоро, +€10 на месец</li></ul></div>
+   <div class="agb-c"><div class="agb-t">Място на брокер</div><table class="agb-tb"><tr><td>Старт</td><td><b>€12</b> <s>€14</s></td></tr><tr><td>ИИ секретар</td><td><b>€26</b> <s>€29,90</s></td></tr><tr><td>Ultra</td><td><b>€89</b> <s>€99</s></td></tr><tr><td>Офис или асистент <small>(само преглед, без ИИ)</small></td><td><b>€0</b></td></tr></table>
+   <p class="agb-n">Ръководителят избира тарифа на всеки брокер. Лимитите за ИИ снимки и отговори са общ пакет на агенцията: който снима повече, ползва неизползваното от колегите.</p>
+   <p class="agb-x"><b>Пример, 5 души:</b> €39 + 2 × ИИ секретар + 3 × Старт = <b>€127 на месец</b></p></div>
+  </div>
  </div>
  <p class="note center">Лимитите са за месец и не се прехвърлят. Когато свършат, можете да докупите пакет: +50 снимки за €9,90 или +250 отговора на секретаря за €9,90. Цените са без ДДС. Фактура всеки месец. Можете да откажете по всяко време.</p>
 </div></section>
@@ -190,6 +200,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
   <details><summary>Как се броят снимките на ИИ фотографа?</summary><p>Едно подобрение е една снимка. „Още веднъж“ също се брои. Старт: 30 снимки на месец, ИИ секретар: 50, Ultra: 220. В ранния достъп са до 50 снимки на месец. Намирането на мебелта по снимките е без ограничение.</p></details>
   <details><summary>Какво е „лек режим“ на секретаря?</summary><p>Когато отговорите в тарифа свършат, секретарят не спира: продължава да отговаря на клиентите по-кратко, с по-лек модел, и ви казва. Ако искате пълни отговори, докупете пакет +250 отговора.</p></details>
   <details><summary>Защо в Ultra има брой снимки и отговори?</summary><p>Всичко останало в Ultra е без ограничение. Снимките и отговорите на секретаря струват най-много, затова таванът е висок, но го има: 220 снимки са около 15 имота с всички снимки.</p></details>
+  <details><summary>Как се плаща за агенция?</summary><p>€39 на месец за агенцията и място за всеки брокер: Старт €12, ИИ секретар €26, Ultra €89. Място за офис или асистент без ИИ е безплатно. Агенциите от ранния достъп получават 30% отстъпка от таксата за агенцията, а местата са на цената за агенция.</p></details>
   <details><summary>Какво става, ако не искам да плащам?</summary><p>Оставате на Безплатния план: до 10 имота, PDF презентации, лист за оглед и базова CRM. Данните ви остават, можете и да ги изтеглите.</p></details>
  </div>
 </div></section>
