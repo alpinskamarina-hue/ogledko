@@ -70,6 +70,12 @@
     ],
     secretary_settings: [{ owner_id: UID, enabled: true, slug: 'demo', tone: 'Приятелски', langs: ['BG', 'RU', 'EN'], ask: [], escalate: [], rules: [], notify_on: true, notify_chat_id: null, digest_hour: 8, sales_model: 'spin' }],
     secretary_knowledge: [], selections: [], offers: [], property_views: [{ id: 'w1', owner_id: UID, property_id: 'p3', created_at: ago(0.1) }, { id: 'w2', owner_id: UID, property_id: 'p3', created_at: ago(0.05), src: 'g-g5' }, { id: 'w3', owner_id: UID, property_id: 'p3', created_at: ago(0.04), src: 'g-g5' }],
+    client_events: [
+      { id: 'e1', owner_id: UID, client_id: 'c1', kind: 'call', dir: 'out', dur_min: 6, body: 'Обадих се след огледа. Харесва Чайка, но иска да види и нещо по-близо до плажа. Мъжът ѝ идва в събота.', meta: { summary: 'Хареса двустайния в Чайка, иска да види и по-близо до плажа. Решават в събота с мъжа си.', next: 'Изпрати 2 варианта до плажа преди събота', ai: true }, created_at: ago(1.2) },
+      { id: 'e2', owner_id: UID, client_id: 'c1', kind: 'stage', meta: { from: 'Квалифициран', to: 'Оглед' }, created_at: ago(2.9) },
+      { id: 'e3', owner_id: UID, client_id: 'c1', kind: 'note', body: 'Кредитът е одобрен в ДСК до 110 000 €.', meta: {}, created_at: ago(2.5) },
+      { id: 'e4', owner_id: UID, client_id: 'c4', kind: 'call', dir: 'in', dur_min: 12, body: '', meta: { summary: 'Готов е да даде оферта 150 000 €, ако собственикът остави гаража.', next: 'Попитай собственика за гаража', ai: true }, created_at: ago(0.6) },
+    ],
     property_prices: [], invoices: [], ai_usage: [], social_posts: [],
     social_groups: [
       { id: 'g1', place_id: 'bg-varna', broker_access: 'ok', owner_access: 'ok', network: 'fb', name: 'Квартири под наем Варна', url: 'https://www.facebook.com/groups/320234880861482', area: 'Варна и областта', city: 'Варна', deal: 'r', lang: 'bg', members: 61900, enabled: true, alive: true, who: 'all' },
@@ -95,7 +101,7 @@
   // ---- tiny PostgREST: filters eq/neq/in/is/gt/gte/lt/lte/not.is, order, limit ----
   function cast(v) { if (v === 'null') return null; if (v === 'true') return true; if (v === 'false') return false; return v; }
   function test(row, col, expr) {
-    const v = row[col]; const i = expr.indexOf('.'); let op = expr.slice(0, i), arg = expr.slice(i + 1);
+    const v = col.includes('->') ? (row[col.split('->')[0]] || {})[col.split('->')[1]] : row[col]; const i = expr.indexOf('.'); let op = expr.slice(0, i), arg = expr.slice(i + 1);
     let neg = false; if (op === 'not') { neg = true; const j = arg.indexOf('.'); op = arg.slice(0, j); arg = arg.slice(j + 1); }
     let r;
     if (op === 'eq') r = String(v) === arg; else if (op === 'neq') r = String(v) !== arg;
@@ -149,6 +155,18 @@
     return DB.properties.map(p => { const s = S[p.id] || [0, 0, 0, 0, 0, [0, 0, 0, 0, 0, 0, 0], 0, 0, {}];
       return { property_id: p.id, views: s[0], visitors: Math.round(s[0] * 0.8), long_views: s[1], fav: s[2], cmp: Math.round(s[2] * 0.6), ask: s[3], book: s[4], d7: s[5], w0: s[6], w1: s[7], langs: s[8] }; });
   }
+  // CRM for agencies in the demo: one new request for you (timer), one waiting at a colleague, one in the common pool, one dispute.
+  const DEMO_RT = { route: { on: true, sla: 15, pool: 30, rules: [{ name: 'Руски и украински', when: 'lang', langs: ['RU', 'UA'], to: [UID, 'demo-ag-1'] }, { name: 'Наеми', when: 'rent', langs: [], to: ['demo-ag-2'] }] }, hold_days: 60, shift: { [UID]: true, 'demo-ag-1': true, 'demo-ag-2': false } };
+  function crmSeed() {
+    const c3 = DB.clients.find(c => c.id === 'c3'); if (c3) Object.assign(c3, { lead_state: 'new', lead_first_at: ago(0.004), lead_at: ago(0.004), lead_route: true, lead_tried: [UID] });
+    DB.clients.filter(c => !c.lead_state).forEach((c, i) => Object.assign(c, { lead_state: 'taken', lead_first_at: ago(3 + i), lead_at: ago(3 + i), taken_at: new Date(Date.now() - (3 + i) * 864e5 + (4 + i * 3) * 6e4).toISOString(), hold_until: new Date(Date.now() + (c.id === 'c2' ? 5 : 40 + i) * 864e5).toISOString() }));
+    DB.clients.push(cl({ id: 'c7', owner_id: 'demo-ag-1', name: 'Dmitry Volkov', stage: 'Нов', lang: 'RU', source: 'Страница на агенцията', interest: 'Студио в Св. Константин', budget: 'до 70 000 €', phone: '+359 89 777 1100', lead_state: 'new', lead_first_at: ago(0.006), lead_at: ago(0.006), lead_tried: [UID, 'demo-ag-1'], created_at: ago(0.006), updated_at: ago(0.006) }));
+    DB.clients.push(cl({ id: 'c8', owner_id: 'demo-ag-2', name: 'Петър Ангелов', stage: 'Квалифициран', source: 'imot.bg', interest: 'Тристаен, Левски', budget: '140 000 €', phone: '+359 88 444 5566', lead_state: 'pool', lead_at: ago(0.5), created_at: ago(70), updated_at: ago(61) }));
+    DB.clients.push(cl({ id: 'c9', owner_id: 'demo-ag-2', name: 'Мария И.', stage: 'Нов', phone: '0871112233', source: 'Обаждане', interest: 'Двустаен', lead_state: 'taken', taken_at: ago(1), lead_first_at: ago(1), lead_at: ago(1), created_at: ago(1), updated_at: ago(1) }));
+    DB.client_events.push({ id: 'e9', owner_id: 'demo-ag-1', client_id: 'c9', kind: 'claim', body: 'Водя я от миналия месец, показвах ѝ Чайка.', meta: { mine: null }, created_at: ago(0.2) });
+    DB.client_events.push({ id: 'e8', owner_id: UID, client_id: 'c7', kind: 'lead', meta: { act: 'pass', from: UID, to: 'demo-ag-1', reason: 'sla' }, created_at: ago(0.003) });
+  }
+  const crmNorm = p => String(p || '').replace(/\D/g, '').slice(-9);
   let helperN = 0, DEMO_AG = null, DEMO_SG = [{ id: 'sg-1', network: 'tg', name: 'Наеми Варна — чат', url: 't.me/varna_naem_chat', city: 'Варна', area: 'Варна и областта', status: 'approved', at: '2026-12-10T10:00:00Z' }];
   async function api(url, init) {
     const u = new URL(url), m = (init.method || 'GET').toUpperCase(), H = new Headers(init.headers || {});
@@ -166,8 +184,23 @@
       if (r === 'handle_free') return J(true);
       if (r === 'find_brokers') return J([]);
       if (r === 'page_stats') return J({ b: { views: 46, leads: 3, reviews: 0 } });
-      if (r === 'create_agency') { DEMO_AG = { st: { id: 'ag-demo', name: body.p_name, role: 'owner', invite_code: 'demo42', perms: ['clients','deals','props','invite','page'], members: [{ user_id: UID, name: 'Иван Петров', email: 'demo@ogledko.bg', role: 'owner', perms: [] }, { user_id: 'demo-ag-1', name: 'Мария Колева', email: 'maria@demo.bg', role: 'agent', perms: ['clients'] }, { user_id: 'demo-ag-2', name: 'Георги Димитров', email: 'georgi@demo.bg', role: 'agent', perms: [] }], invited: [] }, page: { id: 'ag-demo', name: body.p_name, slug: null, services: ['sale', 'foreign', 'docs', 'credit', 'manage', 'novo'], langs: ['BG'], lead_mode: 'lead', published: false, show_sold: true, show_reviews: true, indexable: true } }; return J(DEMO_AG.st); }
-      if (r === 'agency_state') return J(DEMO_AG ? DEMO_AG.st : null);
+      if (r === 'create_agency') { DEMO_AG = { st: { id: 'ag-demo', name: body.p_name, role: 'owner', invite_code: 'demo42', perms: ['clients','deals','props','invite','page'], members: [{ user_id: UID, name: 'Иван Петров', email: 'demo@ogledko.bg', role: 'owner', perms: [] }, { user_id: 'demo-ag-1', name: 'Мария Колева', email: 'maria@demo.bg', role: 'agent', perms: ['clients'] }, { user_id: 'demo-ag-2', name: 'Георги Димитров', email: 'georgi@demo.bg', role: 'agent', perms: [] }], invited: [] }, page: { id: 'ag-demo', name: body.p_name, slug: null, services: ['sale', 'foreign', 'docs', 'credit', 'manage', 'novo'], langs: ['BG'], lead_mode: 'lead', published: false, show_sold: true, show_reviews: true, indexable: true } }; if (!DB.clients.some(c => c.id === 'c7')) crmSeed(); return J(DEMO_AG.st); }
+      if (r === 'agency_state') { if (!DEMO_AG && /[?&]ag=1\b/.test(location.search)) { await api(SB + '/rest/v1/rpc/create_agency', { method: 'POST', body: JSON.stringify({ p_name: 'Имоти Варна' }) }); } return J(DEMO_AG ? DEMO_AG.st : null); }
+      if (r === 'crm_route_get') return J(DEMO_AG ? DEMO_RT : null);
+      if (r === 'crm_route_save') { DEMO_RT.route = Object.assign({}, body.p_route); return J(DEMO_RT.route); }
+      if (r === 'crm_hold_save') { DEMO_RT.hold_days = +body.p_days; return J(DEMO_RT.hold_days); }
+      if (r === 'crm_shift') { DEMO_RT.shift[body.p_user] = !!body.p_on; return J(null); }
+      if (r === 'crm_take') { const c = DB.clients.find(x => x.id === body.p_client); if (!c) return J({ message: 'not found' }, 400); Object.assign(c, { owner_id: UID, lead_state: 'taken', taken_at: new Date().toISOString(), hold_until: new Date(Date.now() + DEMO_RT.hold_days * 864e5).toISOString() }); return J(c); }
+      if (r === 'crm_pass') { const c = DB.clients.find(x => x.id === body.p_client); if (c) Object.assign(c, { owner_id: 'demo-ag-1', lead_at: new Date().toISOString() }); DB.client_events.push({ id: uid(), owner_id: UID, client_id: body.p_client, kind: 'lead', meta: { act: 'pass', from: UID, to: 'demo-ag-1', reason: 'pass' }, created_at: new Date().toISOString() }); return J({ kind: 'pass', to: 'demo-ag-1' }); }
+      if (r === 'crm_dups') { const n = crmNorm(body.p_phone), em = String(body.p_email || '').trim().toLowerCase(); const nm = m => (DEMO_AG && DEMO_AG.st.members.find(x => x.user_id === m) || {}).name || 'Иван Петров';
+        return J(DB.clients.filter(c => c.id !== body.p_exclude && ((n.length >= 7 && crmNorm(c.phone) === n) || (em && String(c.email || '').toLowerCase() === em))).map(c => { const vis = c.owner_id === UID || c.owner_id === 'demo-ag-1' || c.lead_state === 'pool'; return { id: c.id, name: vis ? c.name : c.name[0] + '…', stage: c.stage, owner_id: c.owner_id, owner_name: nm(c.owner_id), created_at: c.created_at, visible: vis, mine: c.owner_id === UID }; })); }
+      if (r === 'crm_transfer') { let n = 0; DB.clients.filter(c => (body.p_ids || []).includes(c.id)).forEach(c => { if (c.owner_id !== body.p_to) { c.owner_id = body.p_to; c.lead_state = 'taken'; n++; DB.client_events.push({ id: uid(), owner_id: UID, client_id: c.id, kind: 'owner', meta: { from: UID, to: body.p_to, reason: body.p_reason || 'manual' }, created_at: new Date().toISOString() }); } }); return J(n); }
+      if (r === 'crm_handover') { let nc = 0; DB.clients.forEach(c => { if (c.owner_id === body.p_from && c.lead_state !== 'pool') { c.owner_id = body.p_to; nc++; } }); return J({ clients: nc, deals: 0, props: 0 }); }
+      if (r === 'crm_merge') { const k = DB.clients.find(c => c.id === body.p_keep), d = DB.clients.find(c => c.id === body.p_drop); if (!k || !d) return J({ message: 'forbidden' }, 400);
+        ['client_tasks', 'showings', 'deals', 'conversations', 'client_events'].forEach(t => (DB[t] || []).forEach(x => { if (x.client_id === d.id) x.client_id = k.id; })); k.email = k.email || d.email; k.phone = k.phone || d.phone; DB.clients = DB.clients.filter(c => c.id !== d.id);
+        DB.client_events.push({ id: uid(), owner_id: UID, client_id: k.id, kind: 'merge', meta: { name: d.name, phone: d.phone }, created_at: new Date().toISOString() }); return J(k); }
+      if (r === 'crm_claim') { DB.client_events.push({ id: uid(), owner_id: UID, client_id: body.p_other, kind: 'claim', body: body.p_note, meta: { mine: body.p_mine }, created_at: new Date().toISOString() }); return J(null); }
+      if (r === 'crm_claim_close') { const e = DB.client_events.find(x => x.id === body.p_event); if (e) { e.meta = Object.assign({}, e.meta, { done: body.p_give ? 'given' : 'kept' }); if (body.p_give) { const c = DB.clients.find(x => x.id === e.client_id); if (c) c.owner_id = e.owner_id; } } return J(null); }
       if (r === 'set_member_perms' && DEMO_AG) { const x = DEMO_AG.st.members.find(m => m.user_id === body.p_user); if (x) x.perms = (body.p_perms || []).slice().sort(); return J(DEMO_AG.st); }
       if (r === 'set_member_role' && DEMO_AG) { const x = DEMO_AG.st.members.find(m => m.user_id === body.p_user); if (x && x.role !== body.p_role) { x.role = body.p_role; x.perms = []; } return J(DEMO_AG.st); }
       if (r === 'remove_member' && DEMO_AG) { DEMO_AG.st.members = DEMO_AG.st.members.filter(m => m.user_id !== body.p_user); return J(DEMO_AG.st); }
@@ -227,6 +260,11 @@
     if (b.action === 'test_secretary') return J({ reply: L === 'ru' ? 'В демо секретарь не подключён. Зарегистрируйтесь: 7 дней бесплатно, и проверьте его на своих объектах.' : L === 'en' ? 'The secretary is not connected in the demo. Start your 7 free days to test it on your own listings.' : 'В демото секретарят не е свързан. Започнете 7 безплатни дни и го пробвайте с вашите имоти.' });
     if (b.action === 'gplace_find') { await new Promise(r => setTimeout(r, 700)); return J({ place: { id: 'demo-place-0000001', name: (DEMO_AG && DEMO_AG.page.name) || 'Морски дом Имоти', addr: 'бул. Сливница 12, 9000 Варна', rating: 4.8, n: 36 }, others: [], url: 'https://maps.google.com/' }); }
     if (b.action === 'push_prop') return J({ sent: [] });
+    if (b.action === 'crm_transferred') return J({ ok: true });
+    if (b.action === 'call_summary') { await new Promise(r => setTimeout(r, 900)); const t = String(b.text || '');
+      return J(L === 'ru' ? { summary: 'Клиент хочет посмотреть ещё 2 варианта ближе к морю, решение примут в субботу.', next_text: 'Отправить 2 варианта у моря', next_kind: 'send', next_days: 1, next_hour: 11, hot: /срочно|сразу|готов/i.test(t) || true }
+        : L === 'en' ? { summary: 'The client wants 2 more options closer to the sea and will decide on Saturday.', next_text: 'Send 2 options near the sea', next_kind: 'send', next_days: 1, next_hour: 11, hot: true }
+        : { summary: 'Клиентът иска още 2 варианта по-близо до морето, ще решат в събота.', next_text: 'Изпрати 2 варианта до морето', next_kind: 'send', next_days: 1, next_hour: 11, hot: true }); }
     if (b.action === 'translate_desc') { await new Promise(r => setTimeout(r, 900)); return J({ text: { de: 'Helle Wohnung in einem gefragten Viertel, nahe am Meer und an den öffentlichen Verkehrsmitteln. Großzügiger Grundriss, Terrasse mit Blick auf den Park.', fr: 'Appartement lumineux dans un quartier recherché, près de la mer et des transports en commun. Plan bien pensé, terrasse avec vue sur le parc. Idéal pour vivre toute l’année ou pour louer en saison.', he: 'דירה מוארת בשכונה מבוקשת, קרוב לים ולתחבורה ציבורית. חלוקה נוחה, מרפסת עם נוף לפארק. מתאימה למגורים כל השנה או להשכרה בעונה.' }[b.lang] || '' }); }
     // ИИ-фотограф в демо: снимката не се променя наистина, само се отбелязва като подобрена
     if (b.action === 'photo_quota') return J({ plan: 'trial', per: null, month: 50, open: false, left: 46 });

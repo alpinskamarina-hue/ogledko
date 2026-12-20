@@ -436,7 +436,7 @@ button.ogm-bk{all:unset;cursor:pointer;display:inline-flex;align-items:center;ga
   });
   // ---- Моите данни: архив ZIP и изтриване с кошче за 14 дни ----
   const TABLES = {
-    pro: ['profiles', 'clients', 'client_tasks', 'showings', 'properties', 'property_prices', 'property_views', 'offers', 'selections', 'deals', 'secretary_settings', 'secretary_knowledge', 'conversations', 'messages', 'invoices', 'broker_offers'],
+    pro: ['profiles', 'clients', 'client_tasks', 'client_events', 'showings', 'properties', 'property_prices', 'property_views', 'offers', 'selections', 'deals', 'secretary_settings', 'secretary_knowledge', 'conversations', 'messages', 'invoices', 'broker_offers'],
     owner: ['profiles', 'properties', 'property_views', 'broker_offers', 'conversations', 'messages', 'secretary_settings', 'invoices'],
     build: ['profiles', 'dev_projects'],
   };
