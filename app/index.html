@@ -13,10 +13,10 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pro">
-<script src="/assets/demo.js?v=26"></script>
+<script src="/assets/demo.js?v=27"></script>
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=3" defer></script>
-<script src="/assets/i18n.js?v=98"></script>
+<script src="/assets/i18n.js?v=99"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/price-est.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
@@ -198,6 +198,10 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 .dfin{display:none!important}.dfup{margin:0!important;width:auto!important}
 .plk{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.plk .card{margin:0}.plk b{font-size:20px;display:block;margin:2px 0 6px}.plb{position:relative;height:6px;border-radius:4px;background:var(--line);margin:4px 0}.plb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--brand)}.plb i.ok{background:var(--ok)}.plb i.w{background:var(--warn)}.plb u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.5}.plt td{vertical-align:top}.plt td small{white-space:nowrap}.pli{width:84px!important;min-height:32px!important;padding:4px 8px!important;margin:0!important}.plt{overflow-x:auto;display:block}.pltip{margin-top:10px;background:var(--surface-2,var(--bg));border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;line-height:1.45}
 .spl>b{text-align:right}.sbtn{min-height:28px!important;padding:2px 10px!important;font-size:12px!important;width:auto!important;margin-top:4px}.spe select{width:auto!important;min-height:34px;margin:0!important}.dsum.mon{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.impm{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.impm label{margin:0}.impm select{margin:4px 0 2px!important}
+.ctra .sec{width:auto!important}
+.cmpx{margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;white-space:pre-wrap;font-size:14px}
+.cmpr{display:flex;align-items:center;gap:12px}.cmpr .tx{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.cmpr .why{font-size:13px;color:var(--muted)}.autor{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.autor:first-of-type{border-top:0}.autor .sw{flex:none}
 .zmip .zside{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.zopt{display:inline-flex;flex-wrap:wrap;gap:4px;margin:4px 0 0 0}.zopt button{min-height:28px;padding:2px 10px;font-size:12px;border-radius:999px;border:1px solid var(--line);background:none;color:inherit;cursor:pointer;width:auto}.zopt button.on{background:var(--ink,#111);color:var(--bg,#fff);border-color:transparent}.zopt .zr-high.on{background:var(--danger);color:#fff}.zopt .zr-mid.on{background:var(--warn);color:#fff}.zopt .zr-low.on{background:var(--ok);color:#fff}.zopt a{font-size:12px}.dtask .tx .zopt{display:flex}.zname{max-width:220px;min-height:32px!important;padding:4px 10px!important;margin:0!important}.zcash{max-width:120px;min-height:32px!important;padding:4px 10px!important;margin:0!important}.zmip .cwc{margin:0}
 .dtask.done .tx{text-decoration:none;color:var(--ink);opacity:1}
 .rentf [data-sale],.salef [data-rent]{display:none!important}
@@ -892,7 +896,7 @@ function ownerBox(p){const has=p.own_name||p.own_phone||p.contract||p.own_price|
  ${p.own_price!=null?`<span>Цена на собственика</span><b>${eur(p.own_price)}</b>`:''}
  ${p.min_price!=null?`<span>Минимална цена</span><b>${eur(p.min_price)}${diff}</b>`:''}
  ${p.keys?`<span>Ключове</span><b>${esc(p.keys)}</b>`:''}
- </div>${chk}<div class="acts" style="margin:10px 0 0"><button class="pri" data-prep>Отчет за собственика</button></div><div id="prepbox"></div></div>`}
+ </div>${chk}<div class="acts" style="margin:10px 0 0"><button class="pri" data-prep>Отчет за собственика</button></div>${ctrBtns(['own'],`data-cp="${p.id}"`)}<div id="prepbox"></div></div>`}
 async function loadPrices(p){const {data}=await sb.from('property_prices').select('old_price,new_price,created_at').eq('property_id',p.id).order('created_at',{ascending:false}).limit(6);
  const el=$('pprices');if(!el||!data||!data.length)return;
  el.innerHTML='История на цената: '+data.map(x=>`${fd(x.created_at)} ${x.old_price!=null?eur(x.old_price):'—'} → ${x.new_price!=null?eur(x.new_price):'—'}`).join('; ')}
@@ -1335,6 +1339,7 @@ function dealCard(d){const {c,p,title}=dName(d),k=dCom(d),rent=p&&p.deal==='На
  ${kv('Получена',d.paid_at?fd(d.paid_at):'')}</div>
  ${d.stage!=='Комисиона получена'&&d.stage!=='Провалена'?`<div class="acts" style="margin:10px 0 0"><button class="pri" data-dpaid>Комисионата е получена ${ICM('check')}</button></div>`:''}</div>
  ${splitBox(d)}
+ <h3>Договори</h3><div class="card"><div class="s">Попълват се с данните от сделката. Празните полета остават за ръка.</div>${ctrBtns(rent?['buy','rent','hand']:['buy','own'],`data-cd="${d.id}"`)}</div>
  ${zmipBox(d)}
  ${docsBox(d)}
  ${reviewBox(d)}
@@ -1699,6 +1704,153 @@ document.addEventListener('click',async e=>{const t=e.target;let b;
  if(t.closest('[data-sinv]')){dPatch(d,{inv_at:ymd(new Date())});return}});
 document.addEventListener('change',e=>{if(tab!=='deal'||!MON.draft)return;const el=e.target,ds=el.dataset;let i;
  if(ds.sru!=null){MON.draft[+ds.sru].uid=el.value}else if(ds.srr!=null){i=+ds.srr;MON.draft[i].role=el.value;const r=MON.rules;if(r&&r[el.value]!=null&&!MON.draft[i].pct)MON.draft[i].pct=r[el.value]}else if(ds.srp!=null){MON.draft[+ds.srp].pct=String(el.value).replace(',','.').replace(/[^\d.]/g,'')}else return;dealRender()});
+
+// ---------- Import clients and properties from Excel / CSV (CRM stage 8) ----------
+const IMP={kind:'cli',rows:null,head:[],map:{},name:'',busy:false,res:null,dup:'skip'};
+const IMPF={cli:[['name','Име',['име','имя','name','клиент','client','full name','фио']],['phone','Телефон',['телефон','phone','тел','mobile','gsm']],['email','Email',['email','e-mail','имейл','почта','mail']],
+  ['interest','Търси',['търси','интерес','ищет','интересует','interest','looking']],['budget','Бюджет',['бюджет','budget']],['source','Източник',['източник','источник','source','канал']],['lang','Език',['език','язык','language','lang']],
+  ['stage','Етап',['етап','этап','stage','статус']],['note','Бележка',['бележка','заметка','коментар','комментарий','note','notes','comment']]],
+ prop:[['type','Тип',['тип','type','вид']],['deal','Сделка',['сделка','deal','продажба/наем','operation']],['price','Цена, €',['цена','price','стойност']],['area','Площ, м²',['площ','площадь','area','кв.м','м2','m2','sqm']],
+  ['rooms','Стаи',['стаи','комнаты','rooms','спални']],['city','Град',['град','город','city']],['district','Квартал',['квартал','район','district','neighborhood']],['address','Адрес',['адрес','address','улица']],['floor','Етаж',['етаж','этаж','floor']],
+  ['internal_no','Вътрешен номер',['номер','№','id','код','ref','reference','вътрешен']],['own_name','Собственик',['собственик','собственик име','собственник','owner']],['own_phone','Телефон на собственика',['телефон на собственика','телефон собственика','owner phone','тел. собственик']],
+  ['desc_bg','Описание',['описание','description','текст']]]};
+const impNorm=s=>String(s||'').trim().toLowerCase().replace(/[\s_.:]+/g,' ').trim();
+function impGuess(){const F=IMPF[IMP.kind],m={};IMP.head.forEach((h,i)=>{const n=impNorm(h);let best=null;for(const [k,,syn] of F){if(Object.values(m).includes(k))continue;if(syn.some(s=>n===s)){best=k;break}if(!best&&syn.some(s=>s.length>2&&n.includes(s)))best=k}
+  if(best)m[i]=best});
+ // "телефон на собственика" also matches "телефон": keep the owner phone for properties.
+ IMP.map=m}
+function impParseCsv(t){const d=(t.split('\n')[0].match(/;/g)||[]).length>(t.split('\n')[0].match(/,/g)||[]).length?';':(t.split('\n')[0].includes('\t')?'\t':',');const R=[];let row=[],f='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===d){row.push(f);f=''}else if(c==='\n'){row.push(f);R.push(row);row=[];f=''}else if(c!=='\r')f+=c}
+ if(f||row.length){row.push(f);R.push(row)}return R.filter(r=>r.some(x=>String(x).trim()))}
+async function impFile(f){IMP.name=f.name;IMP.res=null;let R;
+ if(/\.(xlsx|xls|ods)$/i.test(f.name)){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});R=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''}).filter(r=>r.some(x=>String(x).trim()))}
+ else R=impParseCsv((await f.text()).replace(/^\uFEFF/,''));
+ if(!R.length){toast('Файлът е празен');return}IMP.head=R[0].map(String);IMP.rows=R.slice(1,2001);impGuess();meRender()}
+const impDigits=s=>String(s||'').replace(/\D/g,'').slice(-9);
+const impNum=s=>{const x=String(s||'').replace(/[^\d.,]/g,'').replace(/[.,](?=\d{3}(\D|$))/g,'').replace(',','.');return x?+x:null};
+function impRow(r){const o={};Object.entries(IMP.map).forEach(([i,k])=>{if(k){const v=String(r[i]??'').trim();if(v)o[k]=v}});return o}
+function impBuild(){const L=[],skip=[];const ex=new Set();(C.list||[]).forEach(c=>{if(c.phone)ex.add('p'+impDigits(c.phone));if(c.email)ex.add('e'+c.email.toLowerCase())});const exP=new Set((P.list||[]).map(p=>(p.internal_no||'').toLowerCase()).filter(Boolean));
+ for(const r of IMP.rows){const o=impRow(r);
+  if(IMP.kind==='cli'){if(!o.name&&!o.phone&&!o.email)continue;const k1=o.phone&&'p'+impDigits(o.phone),k2=o.email&&'e'+o.email.toLowerCase();if((k1&&ex.has(k1))||(k2&&ex.has(k2))){skip.push(o);continue}if(k1)ex.add(k1);if(k2)ex.add(k2);
+   const st=['Нов','Квалифициран','Оглед','Преговори','Сделка','Отказ'].find(s=>impNorm(s)===impNorm(o.stage))||'Нов';
+   L.push({name:(o.name||o.phone||o.email).slice(0,120),phone:o.phone||null,email:o.email||null,interest:o.interest||null,budget:o.budget||null,source:o.source||'Импорт',lang:o.lang?o.lang.slice(0,2).toUpperCase():null,stage:st,note:o.note||null})}
+  else{if(!o.type&&!o.price&&!o.address)continue;if(o.internal_no&&exP.has(o.internal_no.toLowerCase())){skip.push(o);continue}
+   const ty=TYPES.find(t=>impNorm(o.type||'').includes(impNorm(t)))||(/(стаен|стаи|комн|flat|apart)/i.test(o.type||'')?'Апартамент':/(къща|дом|house|villa)/i.test(o.type||'')?'Къща':/(парцел|участ|plot|land)/i.test(o.type||'')?'Парцел':'Апартамент');
+   const rent=/(наем|аренд|rent|let)/i.test(o.deal||'');
+   L.push({type:ty,deal:rent?'Наем':'Продажба',price:impNum(o.price),area:impNum(o.area),rooms:o.rooms?Math.min(50,parseInt(o.rooms)||0)||null:null,city:o.city||null,district:o.district||null,address:o.address||null,floor:o.floor||null,
+    internal_no:o.internal_no?o.internal_no.slice(0,40):null,own_name:o.own_name||null,own_phone:o.own_phone||null,desc_bg:o.desc_bg||null,on_portal:false,portal_alo:false})}}
+ return{L,skip}}
+function impBox(){const F=IMPF[IMP.kind],b=IMP.rows?impBuild():null;
+ return `<h3 id="imp">Внос от Excel или CSV</h3><div class="card"><div class="s" style="margin:0 0 10px">Прехвърлете базата от таблица или от друга CRM. Първият ред трябва да е със заглавията на колоните.</div>
+ <div class="stages" style="margin:0 0 10px">${[['cli','Клиенти'],['prop','Имоти']].map(([k,l])=>`<button class="${IMP.kind===k?'on':''}" data-impk="${k}">${l}</button>`).join('')}</div>
+ <label class="sec dfup" style="display:inline-flex">${IMP.name?esc(IMP.name):'Избери файл .xlsx или .csv'}<input type="file" data-impf accept=".xlsx,.xls,.ods,.csv,text/csv" class="dfin"></label>
+ ${IMP.rows?`<div class="s" style="margin:10px 0 6px">${IMP.rows.length} реда. Свържете колоните:</div><div class="impm">${IMP.head.map((h,i)=>`<label><span data-noi18n>${esc(h||'—')}</span><select data-impc="${i}"><option value="">— пропусни —</option>${F.map(([k,l])=>`<option value="${k}" ${IMP.map[i]===k?'selected':''}>${l}</option>`).join('')}</select><small class="s" data-noi18n>${esc(String((IMP.rows[0]||[])[i]??'').slice(0,40))}</small></label>`).join('')}</div>
+ <div class="s" style="margin-top:10px">Ще бъдат добавени <b>${b.L.length}</b>${b.skip.length?`, вече ги имате и ще бъдат пропуснати: <b>${b.skip.length}</b>`:''}.${IMP.kind==='prop'?' Имотите влизат като чернови: не отиват на портала, докато не добавите снимки и не ги пуснете.':' Клиентите влизат с източник „Импорт“, ако няма колона с източник.'}</div>
+ <div class="acts" style="margin:10px 0 0"><button class="pri" data-impgo ${b.L.length&&!IMP.busy?'':'disabled'}>${IMP.busy?'Внасяне…':'Внеси '+b.L.length}</button><button class="sec" data-impx>Отказ</button></div>`:''}
+ ${IMP.res?`<div class="msg ${IMP.res.err?'err':'ok'}" style="margin-top:10px">${esc(IMP.res.txt)}</div>`:''}</div>`}
+document.addEventListener('click',async e=>{const t=e.target;let b;if(tab!=='me')return;
+ if(b=t.closest('[data-impk]')){IMP.kind=b.dataset.impk;if(IMP.rows)impGuess();meRender();return}
+ if(t.closest('[data-impx]')){IMP.rows=null;IMP.name='';IMP.res=null;meRender();return}
+ if(t.closest('[data-impgo]')){if(IMP.busy)return;const {L}=impBuild();if(!L.length)return;IMP.busy=true;meRender();let n=0,err='';
+  for(let i=0;i<L.length;i+=200){const {error}=await sb.from(IMP.kind==='cli'?'clients':'properties').insert(L.slice(i,i+200));if(error){err=error.message;break}n+=Math.min(200,L.length-i)}
+  IMP.busy=false;IMP.rows=null;IMP.name='';IMP.res={err:!!err,txt:err?`Внесени ${n}. Грешка: ${err}`:`Готово: внесени ${n}.`};if(IMP.kind==='cli')C.list=null;else P.list=null;await ensureData();meRender();return}});
+document.addEventListener('change',e=>{if(tab!=='me')return;const el=e.target;
+ if('impf' in el.dataset){const f=el.files&&el.files[0];if(f)impFile(f).catch(x=>toast('Не успяхме да прочетем файла: '+x.message));return}
+ if(el.dataset.impc!=null){IMP.map[el.dataset.impc]=el.value||undefined;meRender()}});
+
+// ---------- Contract templates (CRM stage 8) ----------
+// Filled with what the cabinet knows; blanks stay as lines to write by hand. Sample texts: check with a lawyer before first use.
+const CTRK={own:'Договор за посредничество със собственика',buy:'Договор за посредничество с купувача',rent:'Договор за наем',hand:'Приемо-предавателен протокол'};
+function ctrHtml(kind,{p,c,d}){const L=t=>`<span class="ln">${t?esc(t):'&nbsp;'.repeat(40)}</span>`,B=t=>`<div class="lnb">${t?esc(t):'&nbsp;'}</div>`;
+ const ag=AG.st&&AG.st.name,firm=ag||prof.full_name||'',who=prof.full_name||'',today=new Date().toLocaleDateString('bg-BG').replace(/\s*г\.?$/,'');
+ const obj=p?`${p.type||'имот'}${p.rooms?', '+p.rooms+' стаи':''}${p.area?', '+String(p.area).replace('.',',')+' м²':''}${p.floor?', етаж '+p.floor:''}, ${[p.address,p.district,p.city].filter(Boolean).join(', ')}`:'';
+ const price=d&&d.price!=null?d.price:p&&p.price!=null?p.price:null;const rent=p&&p.deal==='Наем';
+ const brok=`<b>${esc(firm)}</b>${ag&&who?`, представлявано от ${esc(who)}`:''}, ЕИК/ЕГН ${L('')}, наричан по-долу ПОСРЕДНИК`;
+ const sg=(a,b)=>`<div class="sg"><div>${a}:<br><br>____________________</div><div>${b}:<br><br>____________________</div></div>`;
+ const head=t=>`<h2>${t}</h2><p class="c">Днес, ${today} г., в гр. ${L(p&&p.city||'')}, между:</p>`;
+ if(kind==='own'){const ex=p&&p.contract==='Ексклузивен';return `${head(CTRK.own.toUpperCase())}
+ <p>1. ${L(p&&p.own_name)}, ЕГН/ЛНЧ ${L('')}, адрес ${L('')}, наричан по-долу ВЪЗЛОЖИТЕЛ, и</p><p>2. ${brok},</p><p>се сключи настоящият договор за следното:</p>
+ <p><b>Чл. 1.</b> ВЪЗЛОЖИТЕЛЯТ възлага, а ПОСРЕДНИКЪТ приема да търси ${rent?'наемател':'купувач'} за собствения на ВЪЗЛОЖИТЕЛЯ имот: <b>${esc(obj)||L('')}</b>.</p>
+ <p><b>Чл. 2.</b> Цена, на която ВЪЗЛОЖИТЕЛЯТ желае да ${rent?'отдаде':'продаде'} имота: <b>${p&&p.own_price!=null?esc(eur(p.own_price)):price!=null?esc(eur(price)):L('')}</b>${rent?' на месец':''}.</p>
+ <p><b>Чл. 3.</b> Договорът е ${ex?'<b>ексклузивен</b>: през срока му ВЪЗЛОЖИТЕЛЯТ не възлага същото на други посредници':'<b>неексклузивен</b>'}. Срок: от ${p&&p.contract_from?fd(p.contract_from):L('')} до ${p&&p.contract_to?fd(p.contract_to):L('')}.</p>
+ <p><b>Чл. 4.</b> ПОСРЕДНИКЪТ се задължава да рекламира имота, да организира огледи, да информира ВЪЗЛОЖИТЕЛЯ за интереса и да съдейства при подготовката на документите.</p>
+ <p><b>Чл. 5.</b> ВЪЗЛОЖИТЕЛЯТ дължи възнаграждение в размер на <b>${p&&p.commission_pct!=null?String(p.commission_pct).replace('.',',')+'%':L('')}</b> ${rent?'от един месечен наем':'от продажната цена'}, платимо при ${rent?'подписване на договора за наем':'подписване на предварителния договор или нотариалния акт'} с лице, намерено от ПОСРЕДНИКА.</p>
+ <p><b>Чл. 6.</b> Възнаграждението се дължи и ако в срок от 12 месеца след прекратяване на договора ВЪЗЛОЖИТЕЛЯТ сключи сделка с лице, на което ПОСРЕДНИКЪТ е показал имота.</p>
+ <p><b>Чл. 7.</b> ВЪЗЛОЖИТЕЛЯТ декларира, че е собственик на имота, че имотът е свободен от тежести, освен: ${L('')}.</p>
+ <p><b>Чл. 8.</b> Личните данни се обработват само за целите на договора и по Закона за мерките срещу изпирането на пари.</p>${sg('ВЪЗЛОЖИТЕЛ','ПОСРЕДНИК')}`}
+ if(kind==='buy')return `${head(CTRK.buy.toUpperCase())}
+ <p>1. ${L(c&&c.name)}, ЕГН/ЛНЧ ${L('')}, тел. ${L(c&&c.phone)}, наричан по-долу ВЪЗЛОЖИТЕЛ, и</p><p>2. ${brok},</p><p>се сключи настоящият договор за следното:</p>
+ <p><b>Чл. 1.</b> ПОСРЕДНИКЪТ се задължава да предложи и покаже на ВЪЗЛОЖИТЕЛЯ имоти ${rent?'под наем':'за покупка'} според неговите изисквания и да съдейства при сделката.</p>
+ <p><b>Чл. 2.</b> Огледани имоти:</p>${p?B(obj):''}${B('')}${B('')}
+ <p><b>Чл. 3.</b> При сключване на сделка за имот, показан от ПОСРЕДНИКА, ВЪЗЛОЖИТЕЛЯТ дължи възнаграждение <b>${d&&d.com_buyer_pct!=null?String(d.com_buyer_pct).replace('.',',')+'%':prof.com_buyer_pct!=null?String(prof.com_buyer_pct).replace('.',',')+'%':L('')}</b> ${rent?'от един месечен наем':'от продажната цена'}, платимо при ${rent?'подписване на договора за наем':'подписване на предварителния договор'}.</p>
+ <p><b>Чл. 4.</b> Възнаграждението се дължи и ако ВЪЗЛОЖИТЕЛЯТ или свързано с него лице сключи сделка за показан имот без участието на ПОСРЕДНИКА в срок от 12 месеца след огледа.</p>
+ <p><b>Чл. 5.</b> ВЪЗЛОЖИТЕЛЯТ не предоставя данните за огледаните имоти на трети лица.</p>${sg('ВЪЗЛОЖИТЕЛ','ПОСРЕДНИК')}`;
+ if(kind==='rent')return `${head(CTRK.rent.toUpperCase())}
+ <p>1. ${L(p&&p.own_name)}, ЕГН/ЛНЧ ${L('')}, наричан по-долу НАЕМОДАТЕЛ, и</p><p>2. ${L(c&&c.name)}, ЕГН/ЛНЧ ${L('')}, наричан по-долу НАЕМАТЕЛ,</p><p>се сключи настоящият договор за следното:</p>
+ <p><b>Чл. 1.</b> НАЕМОДАТЕЛЯТ предоставя на НАЕМАТЕЛЯ за временно и възмездно ползване имот: <b>${esc(obj)||L('')}</b>, за жилищни нужди.</p>
+ <p><b>Чл. 2.</b> Месечен наем: <b>${price!=null?esc(eur(price)):L('')}</b>, платим до ${L('')} число на месеца по сметка ${L('')}.</p>
+ <p><b>Чл. 3.</b> Депозит: <b>${d&&d.deposit!=null?esc(eur(d.deposit)):p&&p.deposit!=null?esc(eur(p.deposit)):L('')}</b>. Връща се при напускане, след приспадане на неплатени сметки и щети извън обичайното износване.</p>
+ <p><b>Чл. 4.</b> Срок: от ${d&&d.lease_from?fd(d.lease_from):L('')} до ${d&&d.lease_to?fd(d.lease_to):L('')}. Всяка страна може да прекрати договора с ${L('30')} дни писмено предизвестие.</p>
+ <p><b>Чл. 5.</b> Сметките за ток, вода, отопление, интернет и вход се плащат от НАЕМАТЕЛЯ. Данъкът за сградата и таксата за битови отпадъци се плащат от НАЕМОДАТЕЛЯ.</p>
+ <p><b>Чл. 6.</b> НАЕМАТЕЛЯТ не преотдава имота и не прави преустройства без писмено съгласие. Домашни любимци: ${p&&p.pets?esc(p.pets):L('')}.</p>
+ <p><b>Чл. 7.</b> Имотът се предава с приемо-предавателен протокол, който е неразделна част от договора.</p>${sg('НАЕМОДАТЕЛ','НАЕМАТЕЛ')}`;
+ return `<h2>${CTRK.hand.toUpperCase()}</h2><p class="c">Днес, ${today} г., за имот: <b>${esc(obj)||L('')}</b></p>
+ <p>Предаде: ${L(p&&p.own_name)} &nbsp; Прие: ${L(c&&c.name)}</p>
+ <p><b>Ключове:</b> ${L(p&&p.keys)} бр.</p>
+ <table><tr><th>Уред</th><th>Номер</th><th>Показание</th></tr><tr><td>Ток (дневна)</td><td></td><td></td></tr><tr><td>Ток (нощна)</td><td></td><td></td></tr><tr><td>Вода</td><td></td><td></td></tr><tr><td>Топлофикация / газ</td><td></td><td></td></tr></table>
+ <p><b>Обзавеждане и техника</b> (състояние):</p>${(p&&p.equipment&&p.equipment.length?p.equipment:['','','','','']).map(x=>B(x)).join('')}
+ <p><b>Забележки</b> (драскотини, повреди):</p>${B('')}${B('')}${sg('ПРЕДАЛ','ПРИЕЛ')}`}
+function ctrPrint(kind,ctx){const html=`<!doctype html><html lang="bg"><head><meta charset="utf-8"><title>${CTRK[kind]}</title><style>body{font:14px/1.6 Georgia,serif;color:#111;max-width:760px;margin:24px auto;padding:0 22px}h2{text-align:center;font-size:18px;letter-spacing:.06em;margin:10px 0 16px}.c{text-align:center}.ln{border-bottom:1px solid #444;display:inline-block;min-width:160px}.lnb{border-bottom:1px solid #444;min-height:24px;margin:6px 0}.sg{display:flex;justify-content:space-between;margin-top:40px}table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid #888;padding:6px 8px;text-align:left;height:22px}.note{font-size:11px;color:#777;border-top:1px solid #ccc;margin-top:30px;padding-top:6px}@media print{.np{display:none}.note{display:none}}</style></head><body><p class="np"><button onclick="print()">Печат / PDF</button></p>${ctrHtml(kind,ctx)}<p class="note">Образец от Огледко. Прегледайте с юрист преди първото използване и допълнете празните полета.</p></body></html>`;
+ const w=window.open('','_blank');if(!w){toast('Разрешете изскачащите прозорци');return}w.document.write(html);w.document.close()}
+function ctrBtns(kinds,attrs){return `<div class="acts ctra" style="margin:10px 0 0;flex-wrap:wrap">${kinds.map(k=>`<button class="sec" data-ctr="${k}" ${attrs}>${IC('doc',16)}${CTRK[k]}</button>`).join('')}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ctr]');if(!b)return;const d=b.dataset.cd&&dealOf(b.dataset.cd),p=(b.dataset.cp&&prop(b.dataset.cp))||(d&&d.property_id&&prop(d.property_id))||null,c=d&&d.client_id?cli(d.client_id):null;ctrPrint(b.dataset.ctr,{p,c,d})});
+
+// ---------- Campaigns: a message to a list of clients, one by one, from the broker's own WhatsApp / Viber / email (CRM stage 8) ----------
+const CMP={open:false,ch:'wa',tpl:'check',text:'',pick:null,q:null,n:0,lang:''};
+const CMPT={check:['Проверка на интереса',{BG:'{име}, здравейте! Още ли търсите имот? Имам нови предложения, кажете ми кога е удобно да поговорим.',RU:'{имя}, здравствуйте! Вы ещё ищете недвижимость? У меня есть новые варианты, напишите, когда удобно поговорить.',EN:'Hi {name}! Are you still looking for a property? I have new options, let me know when you are free to talk.'}],
+ news:['Нови оферти',{BG:'{име}, здравейте! Тази седмица излязоха нови имоти по вашите критерии. Да ви изпратя ли подборка?',RU:'{имя}, здравствуйте! На этой неделе появились новые объекты под ваш запрос. Прислать подборку?',EN:'Hi {name}! New properties matching your search came out this week. Shall I send you a shortlist?'}],
+ holiday:['Поздрав за празник',{BG:'{име}, честити празници! Желая ви здраве и успех. Ако имате нужда от помощ с имот, винаги съм насреща.',RU:'{имя}, с праздником! Желаю здоровья и удачи. Если понадобится помощь с недвижимостью, я на связи.',EN:'Happy holidays, {name}! Wishing you health and success. If you ever need help with property, I am here.'}],
+ own:['Свой текст',null]};
+const cmpLang=c=>{const l=(c.lang||'BG').toUpperCase();return l==='RU'||l==='UA'?'RU':l==='BG'?'BG':'EN'};
+function cmpText(c){const t=CMPT[CMP.tpl][1];const first=(c.name||'').split(' ')[0];const s=t?t[cmpLang(c)]:CMP.text;return (s||'').replace(/\{(име|имя|name)\}/g,first)}
+const cmpOk=c=>CMP.ch==='mail'?!!c.email:!!c.phone;
+function cmpList(){let L=cliFilter().filter(c=>cActive(c)||c.stage==='Отказ');if(CMP.lang)L=L.filter(c=>cmpLang(c)===CMP.lang);return L}
+function cmpView(){const L=cmpList();if(CMP.pick===null)CMP.pick=L.filter(cmpOk).map(c=>c.id);const pk=CMP.pick.filter(id=>L.some(c=>c.id===id&&cmpOk(c)));CMP.pick=pk;const ex=L.find(c=>pk.includes(c.id))||L[0];
+ const q=CMP.q&&CMP.q.length?CMP.q:null;
+ return `<button class="back" data-cmpx>${IC('back')}Клиенти</button><h1 style="margin:6px 0 4px">Съобщение до клиенти</h1><div class="s" style="margin-bottom:12px">Изпращате от своя WhatsApp, Viber или поща, на всеки поотделно. Списъкът е текущият ви изглед в „Клиенти“ (фуния, умен списък, търсене).</div>
+ <div class="card"><div class="cwl">Канал</div><div class="stages" style="margin:4px 0 10px">${[['wa','WhatsApp'],['vb','Viber'],['mail','Имейл']].map(([k,l])=>`<button class="${CMP.ch===k?'on':''}" data-cmpch="${k}">${l}</button>`).join('')}</div>
+ <div class="cwl">Текст</div><div class="stages" style="margin:4px 0 8px">${Object.entries(CMPT).map(([k,[l]])=>`<button class="${CMP.tpl===k?'on':''}" data-cmpt="${k}">${l}</button>`).join('')}</div>
+ ${CMP.tpl==='own'?`<textarea id="cmptx" maxlength="1000" placeholder="{име}, здравейте! …" style="min-height:90px">${esc(CMP.text)}</textarea><div class="s">{име} се заменя с името на клиента.</div>`:`<div class="s">На езика на клиента: BG, RU или EN.</div>`}
+ ${ex?`<div class="cmpx" data-noi18n>${esc(cmpText(ex))}</div>`:''}
+ <div class="cwl" style="margin-top:10px">Език на клиента</div><div class="stages" style="margin:4px 0 0">${[['','Всички'],['BG','BG'],['RU','RU'],['EN','EN']].map(([k,l])=>`<button class="${CMP.lang===k?'on':''}" data-cmpl="${k}">${l}</button>`).join('')}</div></div>
+ <h3>Получатели · ${pk.length} от ${L.length}</h3><div class="card">${L.slice(0,300).map(c=>`<label class="mrow cmpr" style="cursor:pointer"><input type="checkbox" data-cmpp="${c.id}" ${pk.includes(c.id)?'checked':''} ${cmpOk(c)?'':'disabled'}><span class="tx"><span class="t" data-noi18n>${esc(c.name)}</span><span class="why">${esc([c.stage,cmpLang(c),CMP.ch==='mail'?c.email:c.phone].filter(Boolean).join(' · '))}</span></span>${cmpOk(c)?'':`<span class="chip n" style="margin:0">${CMP.ch==='mail'?'няма имейл':'няма телефон'}</span>`}</label>`).join('')||'<div class="s">Списъкът е празен.</div>'}
+ ${q?`<button class="pri" style="width:100%;margin-top:10px" data-cmpnext>${CMP.ch==='mail'?'Имейл':CMP.ch==='vb'?'Viber':'WhatsApp'}: <span data-noi18n>${esc(cli(q[0]).name)}</span> (${CMP.n-q.length+1}/${CMP.n})</button><button class="sec" style="width:100%;margin-top:6px" data-cmpstop>Спри</button>`
+ :`<button class="pri" style="width:100%;margin-top:10px" data-cmpgo ${pk.length&&(CMP.tpl!=='own'||CMP.text.trim())?'':'disabled'}>Започни: ${pk.length} ${pk.length===1?'съобщение':'съобщения'}</button><div class="s" style="margin-top:6px">Отваряме чата с готовия текст, вие натискате „Изпрати“. Всяко изпращане се записва в хронологията на клиента.</div>`}</div>`}
+function cmpOpenOne(c){const tx=cmpText(c),ph=String(c.phone||'').replace(/[^\d+]/g,'');
+ if(CMP.ch==='wa')window.open(`${waHref(c.phone)}?text=${encodeURIComponent(tx)}`,'_blank','noopener');
+ else if(CMP.ch==='vb'){try{navigator.clipboard.writeText(tx)}catch(_){}location.href=`viber://chat?number=${encodeURIComponent(ph.startsWith('+')?ph:'+'+ph)}`;toast('Текстът е копиран: поставете го в Viber')}
+ else location.href=`mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent(prof.full_name||'')}&body=${encodeURIComponent(tx)}`;
+ sb.from('client_events').insert({client_id:c.id,kind:'note',body:`Съобщение (${CMP.ch==='mail'?'имейл':CMP.ch==='vb'?'Viber':'WhatsApp'}): ${tx}`.slice(0,2000)}).then(()=>{if(CRM.ev)delete CRM.ev[c.id]})}
+document.addEventListener('click',e=>{if(tab!=='cli')return;const t=e.target;let b;
+ if(t.closest('[data-cmpopen]')){CMP.open=true;CMP.pick=null;CMP.q=null;cliRender();scrollTo(0,0);return}
+ if(!CMP.open)return;
+ if(t.closest('[data-cmpx]')){CMP.open=false;CMP.q=null;cliRender();return}
+ if(b=t.closest('[data-cmpch]')){CMP.ch=b.dataset.cmpch;CMP.pick=null;cliRender();return}
+ if(b=t.closest('[data-cmpt]')){CMP.tpl=b.dataset.cmpt;cliRender();return}
+ if(b=t.closest('[data-cmpl]')){CMP.lang=b.dataset.cmpl;CMP.pick=null;cliRender();return}
+ if(t.closest('[data-cmpgo]')){CMP.q=[...CMP.pick];CMP.n=CMP.q.length;cliRender();return}
+ if(t.closest('[data-cmpnext]')){const id=CMP.q.shift(),c=C.list.find(x=>x.id===id);if(c)cmpOpenOne(c);if(!CMP.q.length){CMP.q=null;toast('Готово: всички съобщения са отворени')}cliRender();return}
+ if(t.closest('[data-cmpstop]')){CMP.q=null;cliRender();return}});
+document.addEventListener('change',e=>{if(tab!=='cli'||!CMP.open)return;const b=e.target.closest('[data-cmpp]');if(!b)return;const id=b.dataset.cmpp;CMP.pick=b.checked?[...CMP.pick,id]:CMP.pick.filter(x=>x!==id);cliRender()});
+document.addEventListener('input',e=>{if(e.target.id!=='cmptx')return;CMP.text=e.target.value;const x=document.querySelector('.cmpx'),L=cmpList(),c=L.find(c=>CMP.pick.includes(c.id))||L[0];if(x&&c)x.textContent=cmpText(c);const g=document.querySelector('[data-cmpgo]');if(g)g.disabled=!(CMP.pick.length&&CMP.text.trim())});
+
+// ---------- Automations (CRM stage 8): ready recipes that create tasks; the work is done in the database ----------
+const AUTOR=[['show_fb','След оглед','На другия ден в 11:00 задача „Обратна връзка след огледа“.',1],['deposit','Капаро','При етап „Капаро“ задача „Подготви предварителния договор“ след 2 дни.',1],
+ ['quiet30','30 дни тишина','Всяка сутрин задача за активните клиенти, с които не сте говорили 30 дни.',0],['back90','Върни отказалите','След 3 месеца задача да се свържете отново с отказал се клиент.',0]];
+const autoOn=k=>{const a=prof.automations||{};const r=AUTOR.find(x=>x[0]===k);return a[k]!=null?!!a[k]:!!(r&&r[3])};
+function autoBox(){return `<h3>Автоматизации</h3><div class="card"><div class="s" style="margin:0 0 8px">Огледко сам създава задачите. Ще ги видите в „Днес“ и в картата на клиента.</div>${AUTOR.map(([k,t,s])=>`<div class="autor"><span><b>${t}</b><br><small class="s">${s}</small></span><button type="button" class="sw ${autoOn(k)?'on':''}" data-auto="${k}" aria-pressed="${autoOn(k)}" aria-label="${t}"></button></div>`).join('')}</div>`}
+document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.closest('[data-auto]');if(!el||tab!=='me')return;const k=el.dataset.auto,v=!autoOn(k);const a={...(prof.automations||{}),[k]:v};prof.automations=a;el.classList.toggle('on',v);el.setAttribute('aria-pressed',v);
+ const {error}=await sb.from('profiles').update({automations:a}).eq('id',user.id);toast(error?'Грешка: '+error.message:v?'Включено':'Изключено')});
 
 // ---------- Account ----------
 const PLANS=[
@@ -2232,7 +2384,7 @@ async function meRender(){const m=$('main');
  <div class="filt mtabs">${tabs.map(([k,l])=>`<button class="${T===k?'on':''}" data-mt="${k}">${l}</button>`).join('')}</div>`;
  let html='';
  if(T==='card')html=cardTab();
- else if(T==='work')html=workTab()+(AG.st?'':peersBox());
+ else if(T==='work')html=workTab()+autoBox()+(AG.st?'':peersBox());
  else if(T==='agency')html=agencyTab();
  else if(T==='agwiz')html=agPerm('page')?agWizTab():agencyTab();
  else if(T==='agpage')html=agPerm('page')?agPageTab():workTab();
@@ -2276,6 +2428,7 @@ async function meRender(){const m=$('main');
  else html=`
  ${prof.is_admin?`<h3 style="margin-top:0">Администрация</h3><div class="card"><div class="s" style="margin:0 0 10px">Всички брокери, тарифи, отговори на секретаря и разходи за ИИ.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="pri" href="/adm/" style="text-decoration:none">Панел на суперадмина (всички услуги)</a><button class="sec" data-t="adm">Брокери (Pro)</button></div></div>`:''}
   ${INST?`<h3>Приложение</h3><div class="card"><button class="pri" data-install>Инсталирай като приложение</button></div>`:''}
+  ${impBox()}
   ${window.OGSET?OGSET.data({app:'pro',btn:'pri',sec:'sec',login:'/login/'}):''}
 `;
  if(W){const mn=OGSET.menu({me:{name:prof.full_name||user.email,sub:(prof.handle?'@'+prof.handle+' · ':'')+user.email,chip:cur.n,photo:prof.photo_path?bpub(prof.photo_path):'',ini:ini(prof.full_name||user.email||'?')},groups:MG,cur:T,attr:'data-mt',top:prof.is_admin?OGSET.adminRow():'',bottom:'<button class="sec ogm-out" data-logout>Изход</button>'});
@@ -2651,7 +2804,7 @@ function cliList(){
  const cnt=st=>all.filter(c=>c.stage===st).length;
  if(CRM.sm===undefined&&AG){CRM.sm=null;crmLoadSmart()}
  if(!C.list.length&&PIPE.pipe!=='own')return `<div class="bar"><h1 style="margin:0">Клиенти</h1><button class="pri" data-new>+ Нов клиент</button></div>${crmInbox()}${C.err?`<div class="msg err">Грешка: ${esc(C.err)}</div>`:''}<div class="card empty"><b>Още няма клиенти</b>Добавете първия клиент ръчно. Когато секретарят заработи, клиентите от WhatsApp и Telegram ще се появяват тук сами.<div style="margin-top:16px"><button class="pri" data-new>+ Добави клиент</button></div></div>`;
- const head=`<div class="bar"><h1 style="margin:0">Клиенти</h1><button class="pri" data-new>+ Нов клиент</button></div>${agWide()?scopeBar():''}${crmInbox()}${pipeBar()}`;
+ const head=`<div class="bar"><h1 style="margin:0">Клиенти</h1><div style="display:flex;gap:8px">${PIPE.pipe!=='own'?'<button class="sec" data-cmpopen>Съобщение до клиенти</button>':''}<button class="pri" data-new>+ Нов клиент</button></div></div>${agWide()?scopeBar():''}${crmInbox()}${pipeBar()}`;
  if(PIPE.pipe==='own')return head+`<input class="search" id="cq" placeholder="Търсене по имот, собственик или номер" value="${esc(C.q)}" style="width:100%">`+ownKanban();
  const srch=`<input class="search" id="cq" placeholder="Търсене по име, телефон или имот" value="${esc(C.q)}" style="width:100%">`;
  if(PIPE.view==='kan')return head+srch+`<div id="cl">${crmKanban(L)}</div>`;
@@ -2851,7 +3004,7 @@ async function cliRender(){const m=$('main');
  if(C.edit){CRM.dupOk=false;m.innerHTML=cliForm(C.edit==='new'?null:C.list.find(c=>c.id===C.edit));$('c_name').focus();return}
  if(CRM.cid!==C.open){crmReset();CRM.xfer=false;CRM.tlAll=false;CRM.cid=C.open}
  const c=C.open&&C.list.find(x=>x.id===C.open);
- m.innerHTML=c?cliCard(c):cliList()}
+ m.innerHTML=c?cliCard(c):CMP.open?cmpView():cliList()}
 async function cliUpdate(id,patch){const c=C.list.find(x=>x.id===id);const old={...c};Object.assign(c,patch,{updated_at:new Date().toISOString()});if(tab==='cli')cliRender();
  const {error}=await sb.from('clients').update(patch).eq('id',id);if(error){Object.assign(c,old);if(tab==='cli')cliRender();toast('Грешка: '+error.message)}}
 // ---------- CRM for agencies (093–095): client timeline, call log, inbox with timers, common pool, ownership, duplicates ----------
