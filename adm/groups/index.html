@@ -14,7 +14,7 @@ body{background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-se
 .top b{font:700 17px Unbounded,sans-serif}
 .top .crumb{color:var(--mute);font-size:13px}
 .top .sp{flex:1}
-.lay{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 60px)}
+.lay{display:grid;grid-template-columns:290px 1fr;min-height:calc(100vh - 60px)}
 @media(max-width:860px){.lay{grid-template-columns:1fr}.side{display:none}}
 .side{border-right:1px solid var(--line);padding:16px 12px;background:var(--surface)}
 .side h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:14px 8px 6px}
@@ -80,28 +80,65 @@ td .x{border:0;background:none;color:var(--mute);cursor:pointer;font-size:15px}
 .scan b{flex:1}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line-strong);border-top-color:var(--brand-fill);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px}
 @keyframes sp{to{transform:rotate(360deg)}}
+.side .tn{display:flex;width:100%;align-items:center;gap:7px;border:0;background:none;padding:6px 8px;border-radius:9px;font:600 13.5px Manrope;color:var(--ink);cursor:pointer;text-align:left}
+.side .tn:hover{background:var(--bg)}
+.side .tn.a{background:var(--brand-soft);color:var(--brand-strong)}
+.side .tn span{flex:1}.side .tn .car,.side .tn .fl{flex:0 0 auto}
+.side .tn .car{width:14px;color:var(--mute);font-size:10px;text-align:center}
+.side .tn .fl{min-width:18px;text-align:center}
+.side .tn em{font-style:normal;font-size:12px;color:var(--mute);font-weight:700}
+.side .tn em.pl{white-space:nowrap;font-size:10.5px;color:var(--warn);font-weight:700}
+.side .tn.empty{color:var(--faint)}
+.side .tn .dot{width:7px;height:7px;border-radius:50%;background:var(--warn);flex:0 0 auto}.side .tn .dot.r{background:var(--danger)}
+.side .note{font-size:12px;color:var(--mute)}
+.bc{color:var(--mute);font-size:13px;margin-bottom:4px}.bc a{color:inherit;text-decoration:none}.bc a:hover{text-decoration:underline}
+.kp .w b{color:var(--warn)}.kp .r b{color:var(--danger)}
+.nm small{display:block;color:var(--mute);font-size:12px}
+tr[data-card]{cursor:pointer}tr.sel td{background:var(--brand-soft)}tr.off td{opacity:.55}
+.acc{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;white-space:nowrap}
+.acc:before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.acc.ok{color:var(--ok)}.acc.ad{color:var(--warn)}.acc.no{color:var(--danger)}
+.cond{font-size:12px;color:var(--mute);max-width:220px}
+.chk{font-size:12px;white-space:nowrap}.chk.old{color:var(--danger);font-weight:700}
+#card .sec{margin-top:16px}
+#card .sec h5{margin:0 0 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+#card .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#card label{display:grid;gap:4px;font-size:12.5px;font-weight:700;color:var(--mute)}
+#card label.full{margin-top:8px}
+#card textarea{width:100%;min-height:0;font:500 13px Manrope;line-height:1.45;margin:0}
+#card .box{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface-2)}
+#card .box>label{margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:5px}
+.opts button{border:1px solid var(--line-strong);border-radius:99px;padding:4px 10px;font:700 12.5px Manrope;background:var(--surface);color:var(--ink);cursor:pointer}
+.opts button.on{color:#fff;border-color:transparent}.opts button.on.ok{background:var(--ok)}.opts button.on.ad{background:var(--warn)}.opts button.on.no{background:var(--danger)}
+#card .flags{display:flex;flex-wrap:wrap;gap:6px}
+#card .flags label{display:flex;flex-direction:row;align-items:center;gap:6px;font-weight:600;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:5px 9px;background:var(--surface);cursor:pointer}
+#card .flags label.on{background:var(--info-soft);border-color:transparent;color:var(--info)}
+#card .flags input{width:auto;margin:0}
+#card .kp div{min-width:110px}
+.sp{flex:1}
 #gate{display:grid;place-items:center;min-height:100vh;color:var(--mute)}
 </style>
 <body>
 <div id="gate">Зареждане…</div>
 <div id="app" style="display:none">
-<div class="top"><b>Огледко</b><span class="crumb"><a href="/adm/" style="color:inherit">Суперадмин</a> › <strong>Каталог групп и каналов</strong></span><span class="sp"></span><button class="b" id="openFind">🔎 Найти группы (ИИ)</button><button class="b" id="csvb">Импорт CSV</button><input type="file" id="csvf" accept=".csv,.tsv,.txt" hidden><button class="b p" id="openAdd">+ Добавить списком</button></div>
+<div class="top"><b>Огледко</b><span class="crumb"><a href="/adm/" style="color:inherit">Суперадмин</a> › <strong>Каталог групп и каналов</strong></span><span class="sp"></span><input id="q" placeholder="⌕ Найти группу, город, страну или ссылку   /" style="min-width:340px"><button class="b" id="openFind">🔎 Найти группы (ИИ)</button><button class="b" id="csvb">Импорт CSV</button><input type="file" id="csvf" accept=".csv,.tsv,.txt" hidden><button class="b p" id="openAdd">+ Добавить списком</button></div>
 <div class="lay">
  <aside class="side" id="side"></aside>
  <main>
-  <h1 id="ttl">Все регионы</h1>
-  <div class="mute">Собственник в «Опубликовать в группах» видит включённые группы своего города, своей области и «Вся Болгария», подходящие под продажу или аренду.</div>
+  <div class="bc" id="bc"></div>
+  <h1 id="ttl">Весь мир</h1>
+  <div class="mute" id="sub"></div>
   <div class="kp" id="kp"></div>
   <div class="seg" id="fView" style="margin-bottom:8px"><button class="a" data-v="cat">Каталог</button><button data-v="cand">Кандидаты</button></div>
   <div class="bar">
    <div class="seg" id="fNet"><button class="a" data-v="">Все</button><button data-v="fb">Facebook</button><button data-v="tg">Telegram</button><button data-v="vb">Viber</button><button data-v="ig">Instagram</button></div>
-   <div class="seg" id="fCty"><button class="a" data-v="">Все</button><button data-v="loc">Местные</button><button data-v="DE">Германия</button><button data-v="INT">Иностранцы в БГ</button></div>
+   <div class="seg" id="fAcc"><button class="a" data-v="">Все</button><button data-v="b">Брокеру можно</button><button data-v="o">Собственнику можно</button><button data-v="a">Через админа</button><button data-v="n">Нельзя никому</button></div>
    <div class="seg" id="fDeal"><button class="a" data-v="">Продажа и аренда</button><button data-v="s">Продажа</button><button data-v="r">Аренда</button></div>
-   <input id="q" placeholder="Поиск по названию или ссылке" style="flex:1;min-width:180px">
   </div>
   <div id="candBox" style="display:none"></div>
-  <table id="catT"><thead><tr><th style="width:36px"></th><th>Группа / канал</th><th>Где</th><th>Что</th><th>Язык</th><th>Участники</th><th>Правила</th><th>Публикаций</th><th>Вкл.</th><th></th></tr></thead><tbody id="tb"></tbody></table>
-  <div class="note">Нажмите на строку, чтобы изменить. CSV: столбцы ссылка; название; город или область; s/r/sr; язык; участники; правила — первая строка может быть заголовком.</div>
+  <table id="catT"><thead><tr><th style="width:36px"></th><th>Группа / канал</th><th>Что</th><th>Язык</th><th>Участники</th><th>Брокер</th><th>Собственник</th><th>Условия</th><th>Проверено</th><th>Публ.</th><th>Вкл.</th></tr></thead><tbody id="tb"></tbody></table>
+  <div class="note">Нажмите на строку, чтобы открыть карточку группы. Клавиша / — поиск по всему каталогу. CSV: столбцы ссылка; название; город или область; s/r/sr; язык; участники; правила — первая строка может быть заголовком.</div>
  </main>
 </div>
 </div>
@@ -110,7 +147,8 @@ td .x{border:0;background:none;color:var(--mute);cursor:pointer;font-size:15px}
  <div style="display:flex;align-items:flex-start;gap:10px"><div style="flex:1"><h2>Добавить группы списком</h2><div class="mute">Вставьте ссылки — по одной на строку. Можно сразу с названием через « | » или табуляцию (копирование из Excel / Google Таблицы).</div></div><button class="b sm" id="close">✕</button></div>
  <textarea id="ta" spellcheck="false" placeholder="https://www.facebook.com/groups/1343110092697592 | Варна Имоти без посредник&#10;https://t.me/varnarents"></textarea>
  <div class="grid2">
-  <label>Регион или город для всех строк<select id="aReg"></select></label>
+  <label>Где живут участники<select id="aPlace"></select></label>
+  <label>О каких объектах (Болгария)<select id="aReg"></select></label>
   <label>Что публикуют<select id="aDeal"><option value="sr">Продажа и аренда</option><option value="s">Только продажа</option><option value="r">Только аренда</option></select></label>
   <label>Язык группы<select id="aLang"><option>BG</option><option>RU</option><option>EN</option><option>UA</option><option>BG/RU</option><option>BG/EN</option><option>BG/RU/EN</option><option>DE</option><option>DE/EN</option></select></label>
   <label>Правила группы (необязательно)<input id="aRules" placeholder="например: только собственники"></label>
@@ -119,6 +157,7 @@ td .x{border:0;background:none;color:var(--mute);cursor:pointer;font-size:15px}
  <div class="foot"><button class="b p" id="parse">Разобрать</button><span class="mute" id="pst"></span></div>
  <div class="prev" id="prev"></div>
 </div>
+<div class="drawer" id="card"></div>
 <div class="drawer" id="dr2">
  <div style="display:flex;align-items:flex-start;gap:10px"><div style="flex:1"><h2>Найти группы с ИИ</h2><div class="mute">ИИ ищет в интернете группы Facebook и Telegram про недвижимость для выбранного места. Найденное попадает в «Кандидаты»: вы одобряете или отклоняете. В каталог без вашего решения ничего не добавляется.</div></div><button class="b sm" data-close="dr2">✕</button></div>
  <div class="grid2">
@@ -136,5 +175,6 @@ td .x{border:0;background:none;color:var(--mute);cursor:pointer;font-size:15px}
 <script src="/assets/sb.js?v=4"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
 <script src="/assets/social-groups.js?v=9"></script>
-<script src="/adm/groups/groups.js?v=6"></script>
+<script src="/adm/groups/demo.js?v=1"></script>
+<script src="/adm/groups/groups.js?v=7"></script>
 </body></html>
