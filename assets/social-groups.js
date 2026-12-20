@@ -32,32 +32,45 @@ window.OGG = (() => {
     const o = opt || {}, area = areaOf(p.city), rent = p.deal === 'Наем', hub = hubOf(p.city);
     const rank = (g) => g.city === p.city ? 0 : g.city && g.city === hub ? 1 : g.area === ALL ? 3 : 2;
     const LO = { g: 0, y: 1, r: 2 };
-    return (list || []).filter((g) => g.enabled && g.alive !== false && !!g.country === !!o.abroad && light(g, o.owner) !== 'r' && (rent ? g.deal.includes('r') : g.deal.includes('s')) &&
+    return (list || []).filter((g) => g.enabled && g.alive !== false && abroad(g) === !!o.abroad && light(g, o.owner) !== 'r' && (rent ? g.deal.includes('r') : g.deal.includes('s')) &&
       (g.city ? g.city === p.city || g.city === hub : g.area ? g.area === area || g.area === ALL : true))
       .sort((a, b) => (o.abroad ? LO[light(a, o.owner)] - LO[light(b, o.owner)] : 0) || rank(a) - rank(b) || (a.own - b.own) || (b.members || 0) - (a.members || 0));
   }
-  // Traffic light from the group's rules: g = may post, y = ask the admin / paid / only as a reply, r = not allowed.
+  // A group for buyers from abroad: members live outside Bulgaria (place_id, 082_groups_world.sql) or the admin marked it (country).
+  const ctry = (g) => String((g && g.place_id) || 'bg').split('-')[0];
+  const abroad = (g) => !!(g && (g.country || ctry(g) !== 'bg'));
+  // Traffic light: g = may post, y = ask the admin first (also paid / only as a reply), r = not allowed.
+  // 082: broker_access / owner_access (ok | admin | no); older rows: ads + owner_ok.
   function light(g, owner) {
+    const v = g && (owner ? g.owner_access : g.broker_access);
+    if (v) return v === 'ok' ? 'g' : v === 'no' ? 'r' : 'y';
     const a = (g && g.ads) || 'ok';
     if (a === 'no') return 'r';
     if (a === 'ok' || (owner && g.owner_ok)) return 'g';
     return 'y';
   }
-  // Who reads a group for buyers from abroad: Germans, Russian speakers in Germany, expats (English), Russian speakers in Bulgaria.
-  const AUD = { de: 'Германия · на немски', dia: 'Германия · рускоезични', exp: 'Чужденци в България · на английски', ru: 'Рускоезични в България' };
+  // Who reads a group for buyers from abroad, in this order: the countries where the members live, then foreigners living in Bulgaria.
+  const AUD = { de: 'Германия · на немски', dia: 'Германия · рускоезични', fr: 'Франция', gb: 'Великобритания', il: 'Израел',
+    bgde: 'Германци в България', exp: 'Чужденци в България · на английски', ru: 'Рускоезични в България' };
   function aud(g) {
-    const l = langs(g);
-    if (g.country === 'DE') return l.includes('de') ? 'de' : 'dia';
+    const l = langs(g), c = g.place_id ? ctry(g) : (g.country === 'DE' ? 'de' : 'bg');
+    if (c === 'de') return l.includes('de') ? 'de' : 'dia';
+    if (AUD[c]) return c;
+    if (l.includes('de') && !l.includes('ru')) return 'bgde';
     return l.includes('en') && !l.includes('ru') ? 'exp' : 'ru';
   }
   // Days between two posts of one listing in a group.
   const days = (g) => Math.max(1, (g && g.min_days) || 7);
   // Short rule badges shown under the group: [text, kind, value] where kind is '', 'w' (be careful) or 'r' (stop); value is not translated.
   function badges(g, owner) {
-    const b = [], a = g.ads || 'ok';
-    if (a === 'admin' && !(owner && g.owner_ok)) b.push(['Първо питайте админа', 'w']);
-    if (a === 'paid' && !(owner && g.owner_ok)) b.push(['Платено за брокери', 'w']);
-    if (a === 'reply') b.push(['Само като отговор на въпрос', 'w']);
+    const b = [], a = g.ads || 'ok', acc = owner ? g.owner_access : g.broker_access;
+    // acc 'ok' (082): the admin cleared this role, no warning; 'admin' without a reason in ads: just "ask first".
+    if (acc !== 'ok') {
+      if (a === 'admin' && !(owner && g.owner_ok)) b.push(['Първо питайте админа', 'w']);
+      if (a === 'paid' && !(owner && g.owner_ok)) b.push(['Платено за брокери', 'w']);
+      if (a === 'reply') b.push(['Само като отговор на въпрос', 'w']);
+      if (acc === 'admin' && !b.length) b.push(['Първо питайте админа', 'w']);
+    }
     if (g.section) b.push(['Раздел', 'w', g.section]);
     if (g.no_link) b.push(['Без линкове', 'w']);
     if (g.price_req) b.push(['Цената е задължителна', '']);

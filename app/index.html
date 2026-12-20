@@ -13,10 +13,10 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pro">
-<script src="/assets/demo.js?v=15"></script>
+<script src="/assets/demo.js?v=16"></script>
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=1" defer></script>
-<script src="/assets/i18n.js?v=84"></script>
+<script src="/assets/i18n.js?v=85"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
 <script src="/assets/og-founder.js?v=1"></script>
@@ -444,7 +444,7 @@ span.av>svg{width:100%;height:100%;border-radius:50%;display:block}
 <script src="/assets/gmap.js?v=2"></script>
 <script src="/assets/helper.js?v=13"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
-<script src="/assets/social-groups.js?v=9"></script>
+<script src="/assets/social-groups.js?v=10"></script>
 <script src="/assets/og-suggest.js?v=1"></script>
 <script>
 {
@@ -980,12 +980,12 @@ async function fillQr(root){const els=[...root.querySelectorAll('[data-qr]')];if
 function pdfFit(){const v=$('pdfv');if(!v)return;const k=Math.min(1,(v.clientWidth||794)/794);v.querySelector('.pdf4').style.zoom=k}
 // ---------- Публикуване в групи (Facebook/Telegram), каталог /adm/groups/ ----------
 // Facebook не позволява ботове в групите: брокерът копира готовия текст, отваря групата и публикува сам.
-// Групите „само собственици“ (who='owners') брокерът не вижда.
+// Групите, където брокер не може (broker_access='no', по-рано who='owners'), брокерът не вижда.
 const GRPD={list:null,posts:{},state:{},rej:{},views:{}};
 // Visits of the live link per group (?src=g-…), for the groups screen of one listing.
 async function grpViews(pid){if(GRPD.views[pid])return;GRPD.views[pid]={};const {data}=await sb.from('property_views').select('src').eq('property_id',pid).like('src','g-%').limit(2000);for(const x of data||[])GRPD.views[pid][x.src]=(GRPD.views[pid][x.src]||0)+1;if(tab==='obj'&&P.grp&&P.open===pid)objRender()}
 async function grpLoad(){if(GRPD.list)return;const [g,ps]=await Promise.all([sb.from('social_groups').select('*').eq('enabled',true),sb.from('social_posts').select('*').eq('owner_id',user.id)]);
- GRPD.list=(g.data||[]).filter(x=>x.who!=='owners');const mp=OGG.postMaps(ps.data);GRPD.posts=mp.posts;GRPD.state=mp.state;
+ GRPD.list=(g.data||[]).filter(x=>x.broker_access?x.broker_access!=='no':x.who!=='owners');const mp=OGG.postMaps(ps.data);GRPD.posts=mp.posts;GRPD.state=mp.state;
  sb.rpc('group_rejects').then(r=>{GRPD.rej={};for(const x of r.data||[])GRPD.rej[x.group_id]=x.n}).catch(()=>{});
  OGSG.init({sb,toast,rerender:()=>objRender(),groups:()=>g.data||[]});OGSG.load()}
 // Text of a post in a group. g (optional) = the group: its rules shape the text (no link, buyers from abroad), the link counts visits per group.
@@ -1111,7 +1111,7 @@ function objGroups(p){const ab=P.gtab==='ab',gs=OGG.forProperty(GRPD.list,p,{abr
  const byAud=list=>ab?Object.keys(OGG.AUD).map(a=>{const xs=list.filter(g=>OGG.aud(g)===a);return xs.length?`<div class="s" style="margin:10px 0 6px;font-weight:700"><span>${OGG.AUD[a]}</span> · ${xs.length}</div>${xs.map(row).join('')}`:''}).join(''):list.map(row).join('');
  return `<button class="back" data-pgrpback>${IC('back')}Имот</button><h1 style="margin:6px 0 4px">Публикуване в групи</h1>
  <div class="filt" style="padding-top:0;margin-bottom:10px"><button class="${ab?'':'on'}" data-gtab="loc"><span>Групи в България</span> · ${nLoc}</button><button class="${ab?'on':''}" data-gtab="ab"><span>Купувачи от чужбина</span> · ${nAb}</button></div>
- <p class="s" style="margin:0 0 12px">${ab?'Групи на германци, експати и рускоезични в Германия и България. Правилата на всяка група са проверени: зелените приемат обяви, при жълтите първо пишете на админа, забранените не са в списъка. Текстът се прави на езика на групата, а връзката отваря страницата на имота на същия език.':'Facebook не позволява на ботове да публикуват в групи. Текстът и снимките са готови: натиснете „Копирай и отвори“, поставете текста в групата, добавете снимките и публикувайте. После отбележете „Публикувах“. Групите „само собственици“ не са в списъка.'}</p>
+ <p class="s" style="margin:0 0 12px">${ab?'Групи на купувачи от чужбина: в Германия, Франция, Великобритания, Израел и чужденци в България. Правилата на всяка група са проверени: зелените приемат обяви, при жълтите първо пишете на админа, забранените не са в списъка. Текстът се прави на езика на групата, а връзката отваря страницата на имота на същия език.':'Facebook не позволява на ботове да публикуват в групи. Текстът и снимките са готови: натиснете „Копирай и отвори“, поставете текста в групата, добавете снимките и публикувайте. После отбележете „Публикувах“. Групите „само собственици“ не са в списъка.'}</p>
  <div class="card" style="box-shadow:none;margin:0 0 12px;padding:10px 12px;${pc.over||pc.wait?'border-color:var(--brand)':''}"><b><span>Днес</span>: ${pc.today} / ${pc.max} <span>групи</span></b><div class="s">${pc.over?'Достатъчно за днес. Повече публикации от един профил за ден Facebook може да приеме за спам. Продължете утре.':pc.wait?`<span>Следващата група след</span> ${pc.wait} <span>мин. Пауза от 20 минути между групите пази профила от блокиране.</span>`:'До 5 групи на ден и 20 минути между тях: така Facebook не блокира профила.'}</div></div>
  <button class="sec" data-rettip style="margin:0 0 12px;width:100%">${IC('back',16)} <span>Как да се върна тук от Facebook?</span></button>
  <div class="card" style="box-shadow:none"><div class="filt" style="padding-top:0">${LB.map(([k,l])=>`<button class="${L===k?'on':''}" data-glang="${k}">${l}</button>`).join('')}</div>

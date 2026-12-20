@@ -18,10 +18,10 @@
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=1" defer></script>
 <script src="/assets/og-icons.js?v=1"></script>
-<script src="/assets/i18n.js?v=84"></script>
+<script src="/assets/i18n.js?v=85"></script>
 <script src="/assets/i18n-owner.js?v=14"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
-<script src="/assets/social-groups.js?v=9"></script>
+<script src="/assets/social-groups.js?v=10"></script>
 <script src="/assets/og-suggest.js?v=1"></script>
 <script src="/assets/slug.js?v=1"></script>
 <script src="/assets/equip.js?v=1"></script>
@@ -254,7 +254,7 @@ function groupsRender(){const m=$('main'),p=D.props.find(x=>x.id===GRP);if(!p){G
  const LB=ab?[['de','DE'],['en','EN'],['ru','RU']]:[['bg','BG'],['ru','RU'],['en','EN'],['de','DE']],GX=ab?{country:'X'}:null;
  m.innerHTML=`<button class="btn g sm" data-grpback>← Моята обява</button><h1 style="margin:6px 0 4px">Публикуване в групи</h1>
  <div class="seg" style="margin:0 0 10px"><button class="${ab?'':'on'}" data-gtab="loc">${esc(T('Групи в България'))} · ${nLoc}</button><button class="${ab?'on':''}" data-gtab="ab">${esc(T('Купувачи от чужбина'))} · ${nAb}</button></div>
- <p class="mute" style="margin:0 0 14px">${ab?'Групи на германци, експати и рускоезични в Германия и България. Правилата на всяка група са проверени. Където брокерите плащат, частните собственици обикновено публикуват безплатно. Текстът се прави на езика на групата.':'Facebook не позволява на ботове да публикуват в групи. Текстът и снимките са готови: натиснете „Копирай и отвори“, поставете текста в групата, добавете снимките и публикувайте. После отбележете „Публикувах“.'}</p>
+ <p class="mute" style="margin:0 0 14px">${ab?'Групи на купувачи от чужбина: в Германия, Франция, Великобритания, Израел и чужденци в България. Правилата на всяка група са проверени. Където брокерите плащат, частните собственици обикновено публикуват безплатно. Текстът се прави на езика на групата.':'Facebook не позволява на ботове да публикуват в групи. Текстът и снимките са готови: натиснете „Копирай и отвори“, поставете текста в групата, добавете снимките и публикувайте. После отбележете „Публикувах“.'}</p>
  <div class="card" style="box-shadow:none;margin:0 0 12px;padding:10px 12px"><b>${esc(T('Днес'))}: ${pc.today} / ${pc.max} ${esc(T('групи'))}</b><div class="mute" style="font-size:13px">${pc.over?esc(T('Достатъчно за днес. Повече публикации от един профил за ден Facebook може да приеме за спам. Продължете утре.')):pc.wait?esc(T('Следващата група след'))+' '+pc.wait+' '+esc(T('мин. Пауза от 20 минути между групите пази профила от блокиране.')):esc(T('До 5 групи на ден и 20 минути между тях: така Facebook не блокира профила.'))}</div></div>
  <button class="btn s sm" data-rettip style="width:100%;margin:0 0 12px">← ${esc(T('Как да се върна тук от Facebook?'))}</button>
  <div class="card" style="box-shadow:none"><div class="seg" id="glang">${LB.map(([k,l])=>`<button class="${GRP_LANG===k?'on':''}" data-glang="${k}">${l}</button>`).join('')}</div>
