@@ -45,12 +45,18 @@ create index if not exists mail_msgs_other_idx on public.mail_msgs(agency_id, ow
 alter table public.mail_msgs enable row level security;
 -- Писмото на клиент вижда всеки, който вижда клиента. Писмата в „Други“ вижда собственикът на адреса,
 -- а за общия адрес на агенцията ръководителят и управителят.
+-- authenticated не чете agency_members направо: проверката е в security definer функция.
+create or replace function public.mail_ag_lead(ag uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.agency_members m where m.agency_id = ag and m.user_id = auth.uid() and m.role in ('owner','manager'))
+$$;
+revoke all on function public.mail_ag_lead(uuid) from public, anon;
+grant execute on function public.mail_ag_lead(uuid) to authenticated;
 drop policy if exists "mail read" on public.mail_msgs;
 create policy "mail read" on public.mail_msgs for select to authenticated using (
   (client_id is not null and exists (select 1 from public.clients c where c.id = client_id and public.ag_can(c.owner_id, 'clients')))
   or (client_id is null and owner_id = (select auth.uid()))
-  or (client_id is null and agency_id is not null and exists (select 1 from public.agency_members m
-        where m.agency_id = mail_msgs.agency_id and m.user_id = (select auth.uid()) and m.role in ('owner','manager'))));
+  or (client_id is null and agency_id is not null and public.mail_ag_lead(agency_id)));
 grant select on public.mail_msgs to authenticated;
 
 -- Нов вид събитие в хронологията: имейл (meta: dir, subj, from, mail, auto).
