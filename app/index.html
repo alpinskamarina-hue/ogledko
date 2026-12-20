@@ -16,7 +16,7 @@
 <script src="/assets/demo.js?v=22"></script>
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=3" defer></script>
-<script src="/assets/i18n.js?v=91"></script>
+<script src="/assets/i18n.js?v=92"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/price-est.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
@@ -89,7 +89,8 @@ h3::before{content:"";width:20px;height:6px;flex:none;background:var(--brand);op
 .ptabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;border-radius:9px;background:none;color:var(--mute);font-weight:700;font-size:15px}
 .ptabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .ptabs button>span:not(.pbadge){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(max-width:520px){.ptabs button{gap:6px;padding:0 6px;font-size:14px}.ptabs button svg{display:none}}
+@media(max-width:520px){.ptabs{gap:2px;padding:3px}.ptabs button{flex:1 1 auto;min-width:0;gap:4px;padding:0 6px;font-size:14px}.ptabs button svg{display:none}.ptabs .pbadge{font-size:11px;line-height:16px;padding:0 5px}}
+@media(max-width:380px){.ptabs button{padding:0 4px;font-size:13px}}
 .pbadge{flex-shrink:0;line-height:18px;font-size:12px;font-weight:700;background:var(--brand);color:#fff;border-radius:999px;padding:1px 8px}.pbadge.z{background:var(--mute)}
 .gbar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0 4px;display:flex}.gbar i{display:block;height:100%}.gbar .g{background:var(--ok)}.gbar .y{background:var(--warn)}
 .gbl{font-size:12px;font-weight:700}.gbl.r{color:var(--brand)}.gbl.y{color:var(--warn)}.gbl.g{color:var(--ok)}
