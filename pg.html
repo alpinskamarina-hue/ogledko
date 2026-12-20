@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/assets/og-stitch.css?v=1">
 <script src="/assets/og-theme.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
+<script src="/assets/og-svc.js?v=1"></script>
 <script src="/assets/og-founder.js?v=1"></script>
 <script src="/assets/og-captcha.js?v=2" defer></script>
 <script src="/assets/slug.js?v=2"></script>
@@ -107,7 +108,9 @@ section.s{padding:52px 0 6px}
 .mem .ct{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 10px;font-size:12.5px;color:var(--mute);border-top:1px dashed var(--line-strong);padding-top:10px}
 .mem .ct span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mem h3{overflow-wrap:anywhere}
-.serv{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.serv{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.serv .sv{flex:0 0 calc((100% - 32px)/3);min-width:0}
+.serv.n4 .sv{flex-basis:calc((100% - 16px)/2)}
 .sv{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px}
 .sv .ic{width:46px;height:46px;border-radius:13px;background:var(--brand-soft);display:grid;place-items:center;margin-bottom:12px}
 .sv h3{font-size:16px;margin-bottom:6px}
@@ -223,14 +226,16 @@ section.s{padding:52px 0 6px}
 .stars button.on{color:#e0a100}
 .msg{padding:80px 20px;text-align:center}
 @media(max-width:420px){.ofc dl{grid-template-columns:1fr;gap:0}.ofc dt{font-size:13px}.ofc dd{margin-bottom:10px}}
-@media(max-width:900px){.team{grid-template-columns:repeat(2,1fr)}.serv{grid-template-columns:1fr 1fr}.sold{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){.team{grid-template-columns:repeat(2,1fr)}.serv .sv{flex-basis:calc((100% - 16px)/2)}.sold{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){
  .nav,.top .btn{display:none}
  .hin{padding:30px 0 26px}
  .hero h1{font-size:32px}.lead{font-size:16px}
  .cta .btn{flex:1 1 auto}
  .stats{grid-template-columns:1fr 1fr}.stats b{font-size:24px}
- .mapbox,.office,.blay,.serv{grid-template-columns:1fr}
+ .mapbox,.office,.blay{grid-template-columns:1fr}
+ .serv{gap:8px}.serv .sv,.serv.n4 .sv{flex-basis:100%;display:grid;grid-template-columns:40px 1fr;column-gap:12px;align-items:start;padding:14px;border-radius:16px}
+ .serv .sv .ic{width:40px;height:40px;margin:0;grid-row:span 2}.serv .sv h3{font-size:15px;margin:1px 0 3px}.serv .sv p{font-size:13px}
  .grid,.sold,.revs{display:flex;overflow-x:auto;gap:12px;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px 6px;scrollbar-width:none}
  .grid::-webkit-scrollbar,.sold::-webkit-scrollbar,.revs::-webkit-scrollbar{display:none}
  .grid .it{flex:0 0 80%;scroll-snap-align:start}.sold .sd{flex:0 0 80%}.revs .rv{flex:0 0 85%}
@@ -286,7 +291,6 @@ const T={
   radaA:n=>'Рада · '+n,radaHi:n=>'Здравейте! Ще ви помогна с всеки от имотите ('+n+') и ще ви запиша за оглед. Какво търсите?',radaB:n=>'Рада · ИИ асистент',radaHiB:n=>'Здравейте! '+n+' вижда разговора. Ще ви помогна с имотите и с часа за оглед.',
   chatT:'Чат с Рада',chatS:'ИИ асистент · брокерът вижда разговора',chatPh:'Напишете съобщение…',chatHi:'Здравейте! Аз съм Рада, ИИ асистентът. Кажете какво търсите: град, бюджет, стаи.',chatAi:'Рада, ИИ асистент',chatBr:'Брокер',chatWait:'Брокерът ще отговори скоро.',close:'Затвори',e_net:'Няма връзка. Опитайте отново.',e_busy:'Твърде много съобщения. Опитайте след малко.',e_fields:'Попълнете какво търсите и телефон или имейл.',q:['Търся двустаен до морето','Какво има под наем?','Можете ли да помогнете на чужденец?'],
   online:'На линия сега',later:'Отговаря в работно време',areas:'Райони',exp:'в имотите',deals2:'приключени сделки',reply:'Рада отговаря денонощно',about:'За мен',autoTr:'Автоматичен превод',myLink:'Моята връзка',qrS:'QR за визитка, Instagram и подпис във Viber',soldB:'Наскоро продадени',revB:'Отзиви',write:'Пишете ми',call:'Обадете се',
-  svc:{sale:['Продажба','Оценка, снимки и описание, показваме имота на купувачи от България и чужбина.'],rent:['Наеми','Дългосрочен наем: проверка на наемателя, договор, предаване с опис.'],foreign:['За чужденци','Покупка от разстояние: видео оглед, пълномощно, преводач, документи, сметки.'],novo:['Ново строителство','Апартаменти от строителя на неговата цена, контрол на плащанията по акт 14/15/16.'],manage:['Управление на наем','Намираме наематели, събираме наема, решаваме ежедневните въпроси.'],docs:['Проверка на документи','Нотариален акт, тежести, скица, акт 16: преди капарото.'],credit:['Кредит','Помагаме с ипотечен кредит и банките.'],invest:['Инвестиции','Имоти за отдаване и препродажба: доходност и рискове.']},
   rvT:'Как ви помогна',rvS:'Оценете работата. Отзивът ще се вижда на страницата на брокера.',rvName:'Вашето име',rvText:'Няколко думи (по желание)',rvGo:'Изпратете отзива',rvOk:'Благодарим! Отзивът е публикуван.',rvDone:'Този отзив вече е изпратен. Благодарим!',rvBad:'Връзката не е валидна.',rvPick:'Изберете оценка от 1 до 5 и напишете името си.'},
  ru:{nav:['Объекты','Команда','Услуги','Отзывы','Контакты'],contact:'Связаться',pick:'Подобрать жильё',askRada:'Спросить Раду',years:n=>n%10===1&&n%100!==11?'год':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'года':'лет',yOn:y=>'на рынке, с '+y+' года',objs:n=>ruPl(n,'объект','объекта','объектов')+' сейчас',brokers:n=>ruPl(n,'брокер','брокера','брокеров')+' в команде',deals:'сделок',revs:n=>n+' '+ruPl(n,'отзыв','отзыва','отзывов')+' после сделки',ver:(f,e)=>'Проверено Огледко: '+(f?f+', ':'')+'ЕИК '+e,
   objT:'Наши объекты',objS:'Все объекты брокеров агентства в одном поиске.',myObj:'Мои объекты',all:'Все',sale:'Продажа',rent:'Аренда',city:'Город',type:'Тип',anyType:'Любой тип',anyCity:'Все города',pmax:'Цена до',any:'Любая',showAll:n=>'Показать все '+n,none:'По этому выбору объектов нет.',noneAll:'Сейчас нет опубликованных объектов.',fresh:'Новое',dep:'Задаток',per:'/мес',onreq:'Цена по запросу',m2:'м²',floor:'эт.',rooms:n=>n+'-комн.',
@@ -302,7 +306,6 @@ const T={
   radaA:n=>'Рада · '+n,radaHi:n=>'Здравствуйте! Подскажу по любому из объектов ('+n+') и запишу на показ. Что ищете?',radaB:n=>'Рада · ИИ-помощник',radaHiB:n=>'Здравствуйте! '+n+' видит разговор. Подскажу по объектам и запишу на показ.',
   chatT:'Чат с Радой',chatS:'ИИ-помощник · брокер видит разговор',chatPh:'Напишите сообщение…',chatHi:'Здравствуйте! Я Рада, ИИ-помощник. Расскажите, что ищете: город, бюджет, комнаты.',chatAi:'Рада, ИИ-помощник',chatBr:'Брокер',chatWait:'Брокер скоро ответит.',close:'Закрыть',e_net:'Нет связи. Попробуйте ещё раз.',e_busy:'Слишком много сообщений. Попробуйте чуть позже.',e_fields:'Напишите, что ищете, и телефон или email.',q:['Ищу 2-комн. у моря','Что есть в аренду?','Поможете иностранцу купить?'],
   online:'Сейчас на связи',later:'Ответит в рабочее время',areas:'Районы',exp:'в недвижимости',deals2:'закрытых сделок',reply:'Рада отвечает 24/7',about:'Обо мне',autoTr:'Переведено автоматически',myLink:'Моя ссылка',qrS:'QR для визитки, Instagram и подписи в Viber',soldB:'Недавно продано',revB:'Отзывы',write:'Написать',call:'Позвонить',
-  svc:{sale:['Продажа','Оценка, фото и описание, показываем объект покупателям из Болгарии и из-за рубежа.'],rent:['Аренда','Долгосрочная аренда: проверка арендатора, договор, передача по описи.'],foreign:['Для иностранцев','Покупка удалённо: видеопоказ, доверенность, переводчик, документы, счета.'],novo:['Новостройки','Квартиры от застройщика по его цене, контроль платежей по актам 14/15/16.'],manage:['Управление арендой','Ищем жильцов, собираем оплату, решаем бытовые вопросы.'],docs:['Проверка документов','Нотариальный акт, обременения, схема, акт 16 — до задатка.'],credit:['Кредит','Помогаем с ипотекой и банками.'],invest:['Инвестиции','Объекты под аренду и перепродажу: доходность и риски.']},
   rvT:'Как вам помогли',rvS:'Оцените работу. Отзыв появится на странице брокера.',rvName:'Ваше имя',rvText:'Пара слов (по желанию)',rvGo:'Отправить отзыв',rvOk:'Спасибо! Отзыв опубликован.',rvDone:'Этот отзыв уже отправлен. Спасибо!',rvBad:'Ссылка недействительна.',rvPick:'Выберите оценку от 1 до 5 и напишите имя.'},
  en:{nav:['Listings','Team','Services','Reviews','Contact'],contact:'Contact us',pick:'Find me a home',askRada:'Ask Rada',years:n=>n===1?'year':'years',yOn:y=>'in business since '+y,objs:n=>(n===1?'listing':'listings')+' now',brokers:n=>n===1?'agent on the team':'agents on the team',deals:'deals',revs:n=>n+' '+(n===1?'review':'reviews')+' after a deal',ver:(f,e)=>'Verified by Ogledko: '+(f?f+', ':'')+'UIC '+e,
   objT:'Our listings',objS:'Every listing of the agency’s agents in one search.',myObj:'My listings',all:'All',sale:'For sale',rent:'For rent',city:'City',type:'Type',anyType:'Any type',anyCity:'All cities',pmax:'Price up to',any:'Any',showAll:n=>'Show all '+n,none:'No listings for this choice.',noneAll:'No published listings right now.',fresh:'New',dep:'Reserved',per:'/mo',onreq:'Price on request',m2:'m²',floor:'fl.',rooms:n=>n+'-room',
@@ -318,7 +321,6 @@ const T={
   radaA:n=>'Rada · '+n,radaHi:n=>'Hello! I can help with any of the '+n+' listings and book a viewing. What are you looking for?',radaB:n=>'Rada · AI assistant',radaHiB:n=>'Hello! '+n+' sees this chat. I can help with the listings and a viewing time.',
   chatT:'Chat with Rada',chatS:'AI assistant · the agent sees the chat',chatPh:'Write a message…',chatHi:'Hello! I am Rada, the AI assistant. Tell me what you are looking for: city, budget, rooms.',chatAi:'Rada, AI assistant',chatBr:'Agent',chatWait:'The agent will answer soon.',close:'Close',e_net:'No connection. Please try again.',e_busy:'Too many messages. Try again in a moment.',e_fields:'Write what you are looking for and a phone or email.',q:['Looking for a 2-room near the sea','What is for rent?','Can you help a foreign buyer?'],
   online:'Online now',later:'Answers in working hours',areas:'Areas',exp:'in real estate',deals2:'closed deals',reply:'Rada answers 24/7',about:'About me',autoTr:'Translated automatically',myLink:'My link',qrS:'QR for business cards, Instagram and your Viber signature',soldB:'Recently sold',revB:'Reviews',write:'Message me',call:'Call',
-  svc:{sale:['Selling','Valuation, photos and description; we show your home to buyers in Bulgaria and abroad.'],rent:['Renting','Long-term rental: tenant checks, contract, handover with an inventory.'],foreign:['For foreigners','Buy remotely: video viewing, power of attorney, translator, documents, utilities.'],novo:['New builds','Flats from developers at their price, payments by acts 14/15/16 under control.'],manage:['Rental management','We find tenants, collect the rent and handle everyday issues.'],docs:['Document checks','Title deed, encumbrances, plans, act 16: before the deposit.'],credit:['Mortgage','Help with a mortgage and the banks.'],invest:['Investment','Homes to rent out or resell: yield and risks.']},
   rvT:'How did it go',rvS:'Rate the work. Your review will show on the agent’s page.',rvName:'Your name',rvText:'A few words (optional)',rvGo:'Send review',rvOk:'Thank you! Your review is published.',rvDone:'This review was already sent. Thank you!',rvBad:'This link is not valid.',rvPick:'Choose a rating from 1 to 5 and write your name.'}
 };
 const V={ru:{'Апартамент':'Квартира','Къща':'Дом','Мезонет':'Мезонет','Студио':'Студия','Офис':'Офис','Магазин':'Магазин','Парцел':'Участок','Гараж':'Гараж','Вила':'Вилла','Етаж от къща':'Этаж дома'},en:{'Апартамент':'Apartment','Къща':'House','Мезонет':'Maisonette','Студио':'Studio','Офис':'Office','Магазин':'Shop','Парцел':'Plot','Гараж':'Garage','Вила':'Villa','Етаж от къща':'House floor'}};
@@ -404,7 +406,8 @@ function renderAgency(){
  const yrs=a.since?new Date().getFullYear()-a.since:0;
  const cn=a.phone?`tel:${phoneD(a.phone)}`:a.wa?waL(a.wa):'#lfbox';
  const stats=[yrs>0?[yrs+' '+t('years',yrs),t('yOn',a.since)]:null,[items.length,t('objs',items.length)],[team.length,t('brokers',team.length)],a.deals>0?[a.deals+(a.deals>=20?'+':''),t('deals')]:null,rv.n?[String(rv.avg).replace('.',lg==='en'?'.':',')+' ★',t('revs',rv.n)]:null,GR&&GR.google&&GR.google.n?[String(GR.google.rating).replace('.',lg==='en'?'.':',')+' ★',t('gN',GR.google.n)]:null].filter(Boolean);
- const nav=t('nav'),anc=['obj','team',(a.services||[]).length?'serv':null,rv.n||a.google?'rev':null,'office'];
+ const SV=window.OGSVC?OGSVC.from(a).map(x=>OGSVC.view(x,lg)).filter(Boolean):[];
+ const nav=t('nav'),anc=['obj','team',SV.length?'serv':null,rv.n||a.google?'rev':null,'office'];
  const about=trd(a.about,a.about_tr);
  const logo=a.logo?`<span class="alogo" style="background-image:url('${esc(a.logo)}')"></span>`:`<span class="alogo txt">${esc(ini(a.name))}</span>`;
  document.getElementById('root').innerHTML=`${a.draft?`<div class="draft">${esc(t('draft'))}</div>`:''}
@@ -425,7 +428,7 @@ function renderAgency(){
  ${about&&about.length>260?`<section class="s"><div class="w"><div class="sh"><div><h2>${esc(t('aboutT'))}</h2></div></div><div class="about">${esc(about)}</div></div></section>`:''}
  <section class="s" id="team"><div class="w"><div class="sh"><div><h2>${esc(t('team'))}</h2><p>${esc(t('teamS'))}</p></div></div>
   <div class="team">${team.map(m=>`<a class="mem" ${m.handle?`href="/b/${esc(m.handle)}/${lg!=='bg'?'?l='+lg:''}"`:''}>${avatar(m,84)}<h3>${esc(m.name)}</h3><div class="rl">${esc(t('role')[m.role]||'')}</div>${m.city?`<div class="mute" style="font-size:13px">${esc(m.city)}</div>`:''}<div class="tgs">${(m.langs||[]).map(l=>`<span>${esc(l)}</span>`).join('')}</div><div class="ct"><span>${esc(t('nObj',m.n))}</span><span>${m.handle?'@'+esc(m.handle):''}</span></div></a>`).join('')}</div></div></section>
- ${(a.services||[]).length?`<section class="s" id="serv"><div class="w"><div class="sh"><div><h2>${esc(t('servT'))}</h2></div></div><div class="serv">${a.services.filter(k=>t('svc')[k]).map(k=>`<div class="sv"><div class="ic">${IC(SVI[k]||'check',24)}</div><h3>${esc(t('svc')[k][0])}</h3><p>${esc(t('svc')[k][1])}</p></div>`).join('')}</div></div></section>`:''}
+ ${SV.length?`<section class="s" id="serv"><div class="w"><div class="sh"><div><h2>${esc(t('servT'))}</h2></div></div><div class="serv n${SV.length}">${SV.map(v=>`<div class="sv"><div class="ic">${OGSVC.svg(v.icon,24)}</div><h3>${esc(v.t)}</h3><p>${esc(v.d)}</p></div>`).join('')}</div></div></section>`:''}
  <section class="s"><div class="w"><div class="sh"><div><h2>${esc(t('how'))}</h2></div></div><div class="steps">${t('steps').map(([h,p])=>`<div><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('')}</div></div></section>
  ${sold.length?`<section class="s"><div class="w"><div class="sh"><div><h2>${esc(t('soldT'))}</h2><p>${esc(t('soldS'))}</p></div></div><div class="sold">${soldHtml(sold)}</div></div></section>`:''}
  ${rv.n||a.google?`<section class="s" id="rev"><div class="w">${rv.n?`<div class="sh"><div><h2>${esc(t('revT'))}</h2><p>${esc(t('revS'))}</p></div><div class="r score"><b>${esc(String(rv.avg).replace('.',lg==='en'?'.':','))}</b><div><div class="st">${stars(rv.avg)}</div><span class="mute" style="font-size:13px">${esc(t('revN',rv.n))}</span></div></div></div><div class="revs">${revHtml(rv.list)}</div>`:`<div class="sh"><div><h2>${esc(t('gT'))}</h2></div></div>`}${a.google?`<div id="grev">${gRevHtml()}</div>`:''}</div></section>`:''}
@@ -464,7 +467,6 @@ async function gRevLoad(){const a=D.agency;if(!a||!a.google||GR)return;GR={loadi
  try{const r=await api({act:'page_greviews',pv:PV||undefined});const j=r.ok?await r.json():{off:true};GR=j.google?{google:j.google}:{off:true,url:j.url||''}}catch(_){GR={off:true}}
  if(K==='a')renderAgency()}
 
-const SVI={sale:'deal',rent:'key',foreign:'globe',novo:'home',manage:'cal',docs:'doc',credit:'coin',invest:'stat'};
 // ---------- Broker ----------
 function sofiaNow(){const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Sofia',weekday:'short',hour:'numeric',hour12:false}).formatToParts(new Date());const wd=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.find(x=>x.type==='weekday').value);return [wd,+p.find(x=>x.type==='hour').value%24]}
 function onlineNow(wh){if(!wh)return false;const [d,h]=sofiaNow();const v=wh[String(d)];return Array.isArray(v)&&h>=v[0]&&h<v[1]}

@@ -2269,7 +2269,7 @@ async function gReviews(place: string, lang: string) {
     list: ((j.reviews ?? []) as any[]).map((v) => ({ rating: v.rating ?? 0, when: v.relativePublishTimeDescription ?? "", at: v.publishTime ?? "", text: v.text?.text ?? "", tl: v.text?.languageCode ?? "", orig: v.originalText?.text ?? "", ol: v.originalText?.languageCode ?? "",
       author: v.authorAttribution?.displayName ?? "", aurl: v.authorAttribution?.uri ?? "", photo: v.authorAttribution?.photoUri ?? "", url: v.googleMapsUri ?? "", flag: v.flagContentUri ?? "", visit: v.visitDate ?? null })) };
 }
-const AG_PUB = "id,name,slug,logo_path,cover_path,since_year,deals_before,slogan,about,about_tr,city,areas,firm,eik,eik_ok,member,services,langs,addr,hours,phone,email,wa,viber,tg,fb,ig,web,show_sold,show_prices,show_reviews,indexable,lead_mode,published,g_place,g_url,show_greviews";
+const AG_PUB = "id,name,slug,logo_path,cover_path,since_year,deals_before,slogan,about,about_tr,city,areas,firm,eik,eik_ok,member,services,svc,langs,addr,hours,phone,email,wa,viber,tg,fb,ig,web,show_sold,show_prices,show_reviews,indexable,lead_mode,published,g_place,g_url,show_greviews";
 async function pubAgency(slug: string, pv: string) {
   const sl = slug.toLowerCase();
   if (!/^[a-z0-9-]{3,40}$/.test(sl)) return json({ error: "not_found" }, 404);
@@ -2293,7 +2293,7 @@ async function pubAgency(slug: string, pv: string) {
   const tr = a.about_tr && a.about_tr.src === a.about ? { bg: a.about_tr.bg ?? "", ru: a.about_tr.ru ?? "", en: a.about_tr.en ?? "" } : null;
   const str = a.about_tr && a.about_tr.ssrc === a.slogan && a.about_tr.s ? { bg: a.about_tr.s.bg ?? "", ru: a.about_tr.s.ru ?? "", en: a.about_tr.s.en ?? "" } : null;
   const ag = { id: a.published ? undefined : a.id, name: a.name, slug: a.slug, logo: brokerFile(a.logo_path), cover: brokerFile(a.cover_path), since: a.since_year, slogan: a.slogan ?? "", slogan_tr: str, about: a.about ?? "", about_tr: tr,
-    city: a.city ?? "", areas: a.areas ?? "", firm: a.firm ?? "", eik: a.eik ?? "", eik_ok: !!a.eik_ok, member: a.member ?? "", services: a.services ?? [], langs: a.langs?.length ? a.langs : [...new Set(team.flatMap((x) => x.langs ?? []))],
+    city: a.city ?? "", areas: a.areas ?? "", firm: a.firm ?? "", eik: a.eik ?? "", eik_ok: !!a.eik_ok, member: a.member ?? "", services: a.services ?? [], svc: Array.isArray(a.svc) ? a.svc : null, langs: a.langs?.length ? a.langs : [...new Set(team.flatMap((x) => x.langs ?? []))],
     addr: a.addr ?? "", hours: a.hours ?? "", phone: a.phone ?? "", email: a.email ?? "", wa: a.wa ?? "", viber: a.viber ?? "", tg: a.tg ?? "", fb: a.fb ?? "", ig: a.ig ?? "", web: a.web ?? "",
     deals: (a.deals_before ?? 0) + deals, ai, index: !!(a.indexable && a.published), draft: !a.published, lead_mode: a.lead_mode, google: a.g_place && a.show_greviews ? { url: a.g_url ?? "" } : null };
   return json({ apage: true, agency: ag, team, items, sold, reviews: rev });
