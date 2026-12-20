@@ -676,6 +676,23 @@ async function remind() {
   return sent;
 }
 
+async function leadTick() {
+  const a = ((await db.rpc("crm_lead_tick")).data ?? []) as any[];
+  const h = sofiaHour() >= 7 && sofiaHour() < 22 ? ((await db.rpc("crm_hold_tick")).data ?? []) as any[] : [];
+  const APP = "https://ogledko.app/app/#cli";
+  const leadsOf = async (ag: string) => ((await db.from("agency_members").select("user_id").eq("agency_id", ag).in("role", ["owner", "manager"])).data ?? []).map((m: any) => m.user_id as string);
+  const slaOf = async (ag: string) => (((await db.from("agencies").select("route").eq("id", ag).maybeSingle()).data as any)?.route?.sla ?? 15);
+  for (const x of [...a, ...h]) {
+    try {
+      if (x.kind === "pass") await notify(x.to, `🔔 Нова заявка: ${x.name}. Колегата не я пое навреме, сега е ваша. Поемете я до ${await slaOf(x.agency)} мин в Клиенти → Входящи, иначе отива при следващия.`, "new_client", APP);
+      else if (x.kind === "pool") for (const l of await leadsOf(x.agency)) await notify(l, `⚠️ Заявката „${x.name}“ не е поета от никого и отиде в общия басейн на агенцията.`, "new_client", APP);
+      else if (x.kind === "hold_pool") await notify(x.from, `Клиентът „${x.name}“ отиде в общия басейн на агенцията: срокът на закрепване изтече без сделка.`, "reminders", APP);
+      else if (x.kind === "hold_soon") await notify(x.to, `⏳ След 7 дни клиентът „${x.name}“ отива в общия басейн на агенцията, ако няма сделка. Ако работите с него, помолете ръководителя да го задържи.`, "reminders", APP);
+    } catch (e) { console.error("lead notify", e); }
+  }
+  return a.length + h.length;
+}
+
 async function digest() {
   // Runs every hour; each broker gets the digest at the hour chosen in the profile (default 08:00 Sofia).
   const hNow = sofiaHour();
@@ -1235,7 +1252,7 @@ async function priceLink(uid: string, b: any) {
   } catch (_) { return { error: "bad output" }; }
 }
 
-const AI_ACTS = ["translate_desc", "shtab_test", "shtab_review", "shtab_stoyan_ask", "shtab_stoyan_week", "shtab_kalina_ask", "shtab_kalina_brief", "shtab_kalina_check", "shtab_kalina_translate", "describe", "translate_about", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find", "shtab_yavor", "plan_hints", "plan_read", "photo_rooms", "price_link"];
+const AI_ACTS = ["translate_desc", "shtab_test", "shtab_review", "shtab_stoyan_ask", "shtab_stoyan_week", "shtab_kalina_ask", "shtab_kalina_brief", "shtab_kalina_check", "shtab_kalina_translate", "describe", "translate_about", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find", "shtab_yavor", "plan_hints", "plan_read", "photo_rooms", "price_link", "call_summary"];
 async function brokerSend(req: Request) {
   const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   const { data: u } = await db.auth.getUser(jwt);
@@ -1405,6 +1422,43 @@ async function brokerSend(req: Request) {
     if (!text) return json({ error: "empty" }, 502);
     await db.from("properties").update(lg === "de" ? { desc_de: text } : { desc_tr: { ...(p.desc_tr ?? {}), [lg]: text } }).eq("id", pid);
     return json({ text });
+  }
+  if (b.action === "call_summary") { // 093_crm_timeline.sql: the broker dictated how a call went -> short summary + the next step
+    const text = String(b.text ?? "").replace(/[\u0000-\u0008\u000b-\u001f]/g, " ").trim().slice(0, 4000);
+    if (text.length < 3) return json({ error: "empty" }, 400);
+    const ui = ["bg", "ru", "en"].includes(b.lang) ? b.lang : "bg";
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, weekday: "long", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    const res: any = await aiCall({
+      model: MODEL_HELPER, max_tokens: 900, ...fb(MODEL_HELPER),
+      output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false,
+        required: ["summary", "next_text", "next_kind", "next_days", "next_hour", "hot"], properties: {
+          summary: { type: "string", description: "1-2 short sentences: what the client said and wants. Facts only." },
+          next_text: { type: "string", description: "the next step for the broker as a short imperative task, or empty if none was agreed or implied" },
+          next_kind: { type: "string", enum: ["call", "send", "showing", "docs", "other"] },
+          next_days: { type: "number", description: "in how many days from today the next step is due; 0 = today, 1 = tomorrow" },
+          next_hour: { type: "number", description: "hour of day 9-19 for the next step, 10 if not said" },
+          hot: { type: "boolean", description: "the client sounds ready to buy or rent soon" } } } } },
+      system: `You turn a real estate broker's dictated note about a phone call with a client (client: ${String(b.client ?? "").slice(0, 80)}) into a CRM entry. Today is ${today}, Bulgaria. Write summary and next_text in the language of the user interface: ${ui === "bg" ? "Bulgarian" : ui === "ru" ? "Russian" : "English"}. Keep names, prices, districts and dates exactly. Never invent facts.`,
+      messages: [{ role: "user", content: text }],
+    } as any);
+    await logUsage(u.user.id, "call_summary", res);
+    if (res.stop_reason === "refusal") return json({ error: "refused" }, 422);
+    try { return json(JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join(""))); }
+    catch (_) { return json({ error: "bad output" }, 502); }
+  }
+  if (b.action === "crm_transferred") { // 095: tell the broker who just got clients from a colleague or the lead
+    const ids = (Array.isArray(b.ids) ? b.ids : []).map(String).filter((x: string) => /^[0-9a-f-]{36}$/.test(x)).slice(0, 500);
+    const to = String(b.to ?? "");
+    if (!ids.length || !/^[0-9a-f-]{36}$/.test(to)) return json({ error: "bad" }, 400);
+    const since = new Date(Date.now() - 10 * 6e4).toISOString();
+    const ev = ((await db.from("client_events").select("client_id").in("client_id", ids).eq("kind", "owner").eq("owner_id", u.user.id).gte("created_at", since)).data ?? []) as any[];
+    const ok = new Set(ev.map((e) => e.client_id));
+    const cl = ((await db.from("clients").select("id,name").in("id", [...ok]).eq("owner_id", to)).data ?? []) as any[];
+    if (!cl.length) return json({ sent: 0 });
+    const who: any = (await db.from("profiles").select("full_name").eq("id", u.user.id).maybeSingle()).data;
+    const names = cl.slice(0, 5).map((c) => c.name).join(", ") + (cl.length > 5 ? ` и още ${cl.length - 5}` : "");
+    await notify(to, `👥 ${who?.full_name ?? "Колега"} ви предаде ${cl.length === 1 ? "клиент" : cl.length + " клиента"}: ${names}. Вижте ги в Клиенти.`, "new_client", "https://ogledko.app/app/#cli");
+    return json({ sent: cl.length });
   }
   if (b.action === "translate_about") { // broker's "about me": same text in Bulgarian, Russian and English
     const text = String(b.text ?? "").trim().slice(0, 1500);
@@ -2412,6 +2466,10 @@ async function agencyTarget(a: any, lang: string, text: string) {
   const mem = ((await db.from("agency_members").select("user_id,role,joined_at").eq("agency_id", a.id).order("joined_at")).data ?? []) as any[];
   if (!mem.length) return null;
   const lead = mem.find((m) => m.role === "owner") ?? mem.find((m) => m.role === "manager") ?? mem[0];
+  if (a.lead_mode === "rules") { // 094_crm_inbox.sql: the agency's own rules (language, sale/rent), whoever is on shift
+    const { data: pick } = await db.rpc("crm_route_pick", { p_agency: a.id, p_lang: lang.toUpperCase(), p_deal: null, p_exclude: [] });
+    if (pick) return pick as string;
+  }
   if (a.lead_mode === "round") {
     const i = (a.lead_rr ?? 0) % mem.length;
     await db.from("agencies").update({ lead_rr: (a.lead_rr ?? 0) + 1 }).eq("id", a.id);
@@ -4006,6 +4064,11 @@ Deno.serve(async (req) => {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
     if (!ok) return json({ error: "forbidden" }, 403);
     return json({ sent: await flushOutbox() });
+  }
+  if (url.searchParams.has("leads")) { // 094/095: every minute — leads nobody took move on, held clients expire
+    const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
+    if (!ok) return json({ error: "forbidden" }, 403);
+    return json({ moved: await leadTick().catch((e) => { console.error("leads", e); return -1; }) });
   }
   if (url.searchParams.has("digest")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
