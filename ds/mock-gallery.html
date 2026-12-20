@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Галерея фото объекта · варианты · Огледко</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#efe9df;color:#1c1813;font:400 15px/1.5 Manrope,system-ui,sans-serif;color-scheme:light}
+.wrap{max-width:1640px;margin:0 auto;padding:32px 28px 60px}
+h1{font:700 30px/1.15 Unbounded,sans-serif;margin:0 0 6px}
+.lead{color:#6b6259;max-width:900px;margin:0 0 26px}
+.var{background:#fff;border-radius:24px;padding:26px 28px 30px;margin:0 0 28px;box-shadow:0 4px 24px rgba(20,17,13,.06)}
+.vh{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.vh b{font:700 13px Manrope;letter-spacing:.1em;color:#fff;background:#c8102e;border-radius:8px;padding:3px 10px}
+.vh h2{font:700 22px Unbounded,sans-serif;margin:0}
+.vh .rec{font:800 12px Manrope;color:#c8102e;border:1.5px solid #c8102e;border-radius:999px;padding:2px 10px}
+.pc{display:flex;gap:28px;flex-wrap:wrap;margin:8px 0 18px;font-size:14px;color:#4a433b}
+.pc div{flex:1;min-width:280px}.pc i{font-style:normal;font-weight:800;color:#1c1813}
+.row{display:flex;gap:28px;align-items:flex-start}
+.desk{flex:none;width:1120px;border:1px solid #e3dccf;border-radius:18px;overflow:hidden;background:#faf7f2}
+.bar{height:34px;background:#ece6db;display:flex;align-items:center;gap:6px;padding:0 14px}.bar i{width:10px;height:10px;border-radius:50%;background:#d6cdbf}.bar span{margin-left:14px;font-size:12px;color:#8a8076;background:#f6f2ea;border-radius:7px;padding:2px 12px}
+.dp{padding:22px 28px 26px}
+.phone{flex:none;width:375px;height:760px;border:10px solid #1c1813;border-radius:46px;overflow:hidden;position:relative;background:#faf7f2}
+.lab{font:700 11px Manrope;letter-spacing:.08em;text-transform:uppercase;color:#8a8076;margin:0 0 8px}
+img{display:block}
+.cv{width:100%;height:100%;object-fit:cover}
+/* shared page bits */
+.info{display:grid;grid-template-columns:1fr 330px;gap:36px;margin-top:22px}
+.pr{font:700 30px Unbounded,sans-serif}.tt{font-weight:700;font-size:19px;margin-top:2px}.loc{color:#8a8076;font-size:14px}
+.side{background:#fff;border:1px solid #e3dccf;border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(20,17,13,.06)}
+.btn{display:block;text-align:center;background:#c8102e;color:#fff;border-radius:12px;padding:12px;font-weight:800}
+.btn2{display:block;text-align:center;border:1.5px solid #cfc6b8;border-radius:12px;padding:10px;font-weight:700;margin-top:8px}
+.pill{position:absolute;background:rgba(20,17,13,.66);color:#fff;font:700 12px Manrope;padding:6px 11px;border-radius:999px;backdrop-filter:blur(8px)}
+.pillw{position:absolute;background:#fff;color:#1c1813;font:800 13px Manrope;padding:8px 14px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.2);display:flex;gap:7px;align-items:center}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.94);display:grid;place-items:center;font:400 26px/1 Manrope;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.chips{display:flex;gap:7px;overflow:hidden}
+.chip{flex:none;border:1.5px solid #d9d0c2;background:#fff;border-radius:999px;padding:6px 12px;font:700 13px Manrope;white-space:nowrap}
+.chip.on{background:#1c1813;border-color:#1c1813;color:#fff}
+.chip small{font-weight:600;opacity:.6;margin-left:4px}
+.pbody{padding:16px}
+.pbody .pr{font-size:24px}.pbody .tt{font-size:16px}
+.pbar{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e3dccf;padding:10px 14px 18px;display:flex;gap:8px}
+.pbar .btn{flex:1;padding:11px}.pbar .btn2{margin:0;width:96px;padding:9px}
+.note{font-size:12.5px;color:#8a8076;margin-top:10px}
+.ann{position:absolute;background:#c8102e;color:#fff;font:800 11.5px Manrope;border-radius:8px;padding:4px 8px;box-shadow:0 2px 8px rgba(200,16,46,.35);white-space:nowrap;z-index:5}
+.ann:before{content:"";position:absolute;width:8px;height:8px;background:#c8102e;transform:rotate(45deg)}
+.ann.l:before{left:-3px;top:50%;margin-top:-4px}.ann.t:before{top:-3px;left:14px}.ann.b:before{bottom:-3px;left:14px}
+/* fullscreen viewer */
+.fs{background:#0f0d0b;color:#fff;position:relative}
+.thumbs{display:flex;gap:6px}
+.thumbs img{width:86px;height:58px;object-fit:cover;border-radius:8px;opacity:.55}
+.thumbs img.on{opacity:1;outline:2.5px solid #fff;outline-offset:1px}
+.vthumbs{display:flex;flex-direction:column;gap:8px}
+.vthumbs img{width:150px;height:96px;object-fit:cover;border-radius:10px;opacity:.6}
+.vthumbs img.on{opacity:1;outline:3px solid #c8102e;outline-offset:2px}
+.rm{font:700 11px Manrope;letter-spacing:.06em;text-transform:uppercase;color:#8a8076;margin:14px 0 6px}
+.plan rect{fill:#fff;stroke:#1c1813;stroke-width:2}
+.plan .on{fill:#fbe0e4;stroke:#c8102e;stroke-width:3}
+.plan text{font:700 11px Manrope;fill:#4a433b;text-anchor:middle}
+.plan .on+text{fill:#c8102e}
+.cam{fill:#c8102e}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const P=[['living','Гостиная'],['kitchen','Кухня'],['bed1','Спальня'],['balcony','Балкон · вид на море'],['bed2','Детская'],['bath','Санузел'],['hall','Прихожая'],['building','Дом снаружи']];
+const S=k=>'/ds/img/gal/'+k+'.jpg';
+const N=14; // всего фото у объекта
+const info=(extra='')=>`<div class="info"><div><div class="pr">€ 118 000</div><div class="tt">Двухкомнатная, 68 м², 4 этаж</div><div class="loc">Варна · Чайка · адрес после записи на показ</div>${extra}</div><div class="side"><div style="font-weight:800;margin-bottom:10px">Ближайший показ: пт, 11:00</div><span class="btn">Записаться на показ</span><span class="btn2">Вопрос</span></div></div>`;
+const pinfo=`<div class="pbody"><div class="pr">€ 118 000</div><div class="tt">Двухкомнатная, 68 м², 4 этаж</div><div class="loc">Варна · Чайка</div></div><div class="pbar"><span class="btn">Записаться на показ</span><span class="btn2">Вопрос</span></div>`;
+const camera='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg>';
+const grid='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>';
+const rooms=[['Все',N],['Гостиная',3],['Кухня',2],['Спальни',4],['Санузел',2],['Балкон',1],['Дом и двор',2]];
+const chips=(on=1,cls='')=>`<div class="chips ${cls}">${rooms.map((r,i)=>`<span class="chip ${i===on?'on':''}">${r[0]}<small>${r[1]}</small></span>`).join('')}</div>`;
+function plan(on,w=300){ // simple apartment plan, room ids: living kitchen bed1 bed2 bath hall balcony
+ const R={living:[0,0,150,110,'Гостиная'],kitchen:[150,0,90,60,'Кухня'],bed1:[0,110,120,90,'Спальня'],bed2:[120,110,80,90,'Детская'],bath:[200,110,40,90,'С/у'],hall:[150,60,90,50,'Прихожая'],balcony:[0,-34,150,34,'Балкон']};
+ return `<svg class="plan" width="${w}" viewBox="-6 -40 252 246">${Object.entries(R).map(([k,[x,y,a,b,t]])=>`<rect class="${k===on?'on':''}" x="${x}" y="${y}" width="${a}" height="${b}"/><text x="${x+a/2}" y="${y+b/2+4}">${t}</text>`).join('')}${on&&R[on]?`<circle class="cam" cx="${R[on][0]+R[on][2]-14}" cy="${R[on][1]+R[on][3]-12}" r="6"/>`:''}</svg>`;
+}
+const V=[];
+// ---------- A: мозаика ----------
+V.push({k:'A',t:'Мозаика сверху',rec:1,
+pro:'<i>Сразу видно 5 фото</i> вместо одного: покупатель за секунду понимает квартиру целиком. Клик по любому фото открывает полноэкранный просмотр (вариант D). Привычно по Airbnb и Booking.',
+con:'На телефоне мозаика не помещается, там остаётся свайп + кнопка «Все фото». Нужно хотя бы 5 фото, иначе показываем крупное одно фото, как сейчас.',
+desk:`<div style="position:relative;display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:200px 200px;gap:8px;border-radius:20px;overflow:hidden">
+ <img class="cv" style="grid-row:1/3" src="${S('living')}"><img class="cv" src="${S('kitchen')}"><img class="cv" src="${S('bed1')}"><img class="cv" src="${S('balcony')}"><img class="cv" src="${S('bath')}">
+ <span class="pillw" style="right:16px;bottom:16px">${grid} Все ${N} фото</span>
+ <span class="pill" style="left:16px;top:16px">✦ Улучшено ИИ</span>
+ <span class="ann t" style="left:640px;top:170px">клик по фото → полный экран</span>
+</div>${info()}`,
+ph:`<div style="position:relative;height:290px"><img class="cv" src="${S('living')}"><span class="pill" style="right:12px;bottom:12px">1 / ${N}</span><span class="pill" style="left:12px;top:14px">← К поиску</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:4px 0 0"><img class="cv" style="height:84px" src="${S('kitchen')}"><img class="cv" style="height:84px" src="${S('bed1')}"><div style="position:relative;height:84px"><img class="cv" src="${S('balcony')}"><span style="position:absolute;inset:0;background:rgba(20,17,13,.55);color:#fff;display:grid;place-items:center;font:800 15px Manrope">+${N-4} фото</span></div></div>
+${pinfo}`});
+// ---------- B: большое + миниатюры сбоку ----------
+V.push({k:'B',t:'Большое фото + лента миниатюр сбоку',
+pro:'<i>Видно, сколько всего фото и что дальше</i>, можно перейти сразу к нужной (например к санузлу). Лента справа или слева, на ваш выбор; на телефоне миниатюры под фото.',
+con:'Главное фото чуть меньше. Если фото мало (2–3), лента выглядит пусто, тогда её прячем.',
+desk:`<div style="display:grid;grid-template-columns:1fr 160px;gap:10px;height:440px">
+ <div style="position:relative;border-radius:20px;overflow:hidden"><img class="cv" src="${S('bed1')}"><span class="nav" style="left:14px">‹</span><span class="nav" style="right:14px">›</span><span class="pill" style="left:14px;bottom:14px">Спальня</span><span class="pill" style="right:14px;bottom:14px">3 / ${N}</span></div>
+ <div class="vthumbs" style="overflow:hidden;position:relative">${P.slice(0,4).map(([k],i)=>`<img src="${S(k)}" class="${i===2?'on':''}">`).join('')}<div style="position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(transparent,#faf7f2)"></div></div>
+ <span class="ann l" style="position:relative;display:none"></span>
+</div>${info()}`,
+ph:`<div style="position:relative;height:280px"><img class="cv" src="${S('bed1')}"><span class="pill" style="left:12px;bottom:12px">Спальня</span><span class="pill" style="right:12px;bottom:12px">3 / ${N}</span></div>
+<div class="thumbs" style="padding:8px 10px;overflow:hidden;background:#fff;border-bottom:1px solid #e3dccf">${P.slice(0,5).map(([k],i)=>`<img src="${S(k)}" style="width:72px;height:50px;${i===2?'opacity:1;outline:2.5px solid #c8102e':''}">`).join('')}</div>
+${pinfo}`});
+// ---------- C: по комнатам ----------
+V.push({k:'C',t:'Фото по комнатам',
+pro:'<i>Покупатель выбирает комнату</i>: «Кухня», «Санузел», «Балкон» — и видит только эти фото. На «Все фото» открывается лента с заголовками комнат. Комнаты ИИ размечает сам при загрузке (у нас уже есть проверка фото), брокер только поправит.',
+con:'Нужна разметка: ИИ ошибается редко, но брокеру надо глянуть. Для старых объектов разметим разом в фоне.',
+desk:`<div style="position:relative;border-radius:20px;overflow:hidden;height:400px"><img class="cv" src="${S('kitchen')}"><span class="nav" style="left:14px">‹</span><span class="nav" style="right:14px">›</span><span class="pill" style="right:14px;bottom:14px">Кухня · 1 / 2</span></div>
+<div style="margin-top:12px">${chips(2)}</div>
+<div style="position:relative"><span class="ann l" style="left:668px;top:-30px">чип = только фото этой комнаты</span></div>${info()}`,
+ph:`<div style="height:100%;overflow:hidden;background:#fff"><div style="display:flex;justify-content:space-between;align-items:center;padding:14px 14px 8px"><b style="font:700 16px Unbounded">Все фото · ${N}</b><span style="font-size:22px">×</span></div>
+<div style="padding:0 14px 8px">${chips(0)}</div>
+<div style="padding:0 14px">
+ <div class="rm">Гостиная · 3</div><img class="cv" style="height:200px;border-radius:12px" src="${S('living')}">
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"><img class="cv" style="height:110px;border-radius:10px" src="${S('hall')}"><img class="cv" style="height:110px;border-radius:10px" src="${S('living')}"></div>
+ <div class="rm">Кухня · 2</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><img class="cv" style="height:110px;border-radius:10px" src="${S('kitchen')}"><img class="cv" style="height:110px;border-radius:10px" src="${S('kitchen')}"></div>
+ <div class="rm">Спальни · 4</div><img class="cv" style="height:200px;border-radius:12px" src="${S('bed1')}">
+</div></div>
+<div class="pbar"><span class="btn">Записаться на показ</span><span class="btn2">Вопрос</span></div>`});
+// ---------- D: полноэкранный просмотр + план ----------
+V.push({k:'D',t:'Полноэкранный просмотр + план рядом',rec:1,
+pro:'<i>Фото на весь экран, свайп, увеличение двумя пальцами</i>, миниатюры снизу. Рядом план-схема квартиры: подсвечена комната, где сделано фото, — покупатель понимает, «где он стоит». Клик по комнате на плане открывает её фото. Кнопка записи остаётся под рукой.',
+con:'План есть не у всех объектов (его рисует брокер или собственник). Без плана панель справа показывает список комнат.',
+desk:`<div class="fs" style="height:600px;display:grid;grid-template-columns:1fr 330px">
+ <div style="position:relative;display:flex;flex-direction:column">
+  <div style="display:flex;justify-content:space-between;padding:14px 18px;font-weight:700"><span>Балкон · вид на море</span><span>4 / ${N}</span></div>
+  <div style="flex:1;position:relative;padding:0 70px"><img class="cv" style="object-fit:contain" src="${S('balcony')}"><span class="nav" style="left:14px;background:rgba(255,255,255,.14);color:#fff">‹</span><span class="nav" style="right:14px;background:rgba(255,255,255,.14);color:#fff">›</span></div>
+  <div class="thumbs" style="padding:12px 18px;justify-content:center">${P.slice(0,7).map(([k],i)=>`<img src="${S(k)}" class="${i===3?'on':''}">`).join('')}</div>
+ </div>
+ <div style="background:#faf7f2;color:#1c1813;padding:20px 22px;position:relative">
+  <div class="lab">План квартиры</div>${plan('balcony',286)}
+  <div class="note">Красная точка — откуда снято фото. Нажмите на комнату, чтобы увидеть её фото.</div>
+  <div style="margin-top:16px"><span class="btn">Записаться на показ</span><span class="btn2">Вопрос по этому фото</span></div>
+ </div>
+</div>`,
+ph:`<div class="fs" style="height:100%;display:flex;flex-direction:column">
+ <div style="display:flex;justify-content:space-between;padding:16px 16px 8px;font-weight:700"><span>×</span><span>4 / ${N}</span><span>⤴</span></div>
+ <div style="height:260px;margin-top:40px"><img class="cv" src="${S('balcony')}"></div>
+ <div style="padding:10px 16px;font-weight:700">Балкон · вид на море</div>
+ <div class="thumbs" style="padding:0 16px;overflow:hidden">${P.slice(1,6).map(([k],i)=>`<img src="${S(k)}" style="width:62px;height:44px" class="${i===2?'on':''}">`).join('')}</div>
+ <div style="margin:14px 16px 0;background:#faf7f2;border-radius:14px;padding:8px;display:flex;gap:10px;align-items:center;color:#1c1813">${plan('balcony',120)}<div style="font-size:12.5px;font-weight:600">Вы на балконе.<br><span style="color:#8a8076;font-weight:500">Нажмите комнату на плане</span></div></div>
+ <div style="margin-top:auto;padding:12px 16px 18px;display:flex;gap:8px"><span class="btn" style="flex:1">Записаться на показ</span></div>
+</div>`});
+document.getElementById('app').innerHTML=`<h1>Как покупателю смотреть фото объекта</h1><p class="lead">Сейчас на живой ссылке, на портале и на странице агентства одна лента: листаешь по одному фото. Ниже 4 варианта, для компьютера и телефона. Их можно сочетать: например A на странице + D при клике по фото. Фото в макете — примерные.</p>`+
+V.map(v=>`<section class="var" id="v${v.k}"><div class="vh"><b>${v.k}</b><h2>${v.t}</h2>${v.rec?'<span class="rec">советую</span>':''}</div>
+<div class="pc"><div><i style="color:#1f7a3a">Плюс.</i> ${v.pro}</div><div><i style="color:#c8102e">Минус.</i> ${v.con}</div></div>
+<div class="row"><div><div class="lab">Компьютер</div><div class="desk"><div class="bar"><i></i><i></i><i></i><span>ogledko.app/ru/imot/varna/2-staen-chayka-…</span></div><div class="dp">${v.desk}</div></div></div>
+<div><div class="lab">Телефон</div><div class="phone">${v.ph}</div></div></div></section>`).join('');
+</script>
+</body>
+</html>
