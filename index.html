@@ -343,13 +343,14 @@ h2{font:700 24px var(--font-display);margin:34px 0 14px}
 </head>
 <body>
 <div id="app"></div>
-<script src="/assets/slug.js?v=1"></script>
+<script src="/assets/slug.js?v=2"></script>
 <script src="/assets/listing-no.js?v=1"></script>
-<script src="/assets/og-quality.js?v=2"></script>
+<script src="/assets/og-types.js?v=1"></script>
+<script src="/assets/og-quality.js?v=3"></script>
 <script src="/assets/og-flags.js?v=2"></script>
 <script src="/assets/portal-faq.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
-<script src="/assets/og-infra.js?v=1"></script>
+<script src="/assets/og-infra.js?v=2"></script>
 <script>window.OGLEDKO_GMAPS_KEY='AIzaSyBtt3IKjf76uqz1I6jAdjlyX67mevh9Doo';</script>
 <script src="/assets/gmap.js?v=2"></script>
 <script>
@@ -413,7 +414,7 @@ Object.assign(T.en,{subT:'Notify me about new homes',subS:'We will message you i
  remT:'Buy without travelling',remS:'Many buyers on Ogledko live abroad. This is how a purchase works from a distance.',remSt:[['Video viewing','The agent shows the home live on WhatsApp or Viber and you ask anything you want.'],['Deposit and preliminary contract','The contract is signed remotely and the deposit is paid by bank transfer.'],['Power of attorney','You sign it at a notary or a consulate in your country, with an apostille and translation.'],['Notary deed without you','Your representative signs at the notary and you get a copy of the deed.']],remA:'Ask Rada how it works'});
 function pl(n,a,b,c){const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c}
 const CITY={ 'Варна':{ru:'Варна',en:'Varna'},'Бургас':{ru:'Бургас',en:'Burgas'},'София':{ru:'София',en:'Sofia'},'Пловдив':{ru:'Пловдив',en:'Plovdiv'},'Созопол':{ru:'Созопол',en:'Sozopol'},'Несебър':{ru:'Несебр',en:'Nessebar'},'Банско':{ru:'Банско',en:'Bansko'},'Балчик':{ru:'Балчик',en:'Balchik'},'Поморие':{ru:'Поморие',en:'Pomorie'},'Слънчев бряг':{ru:'Солнечный Берег',en:'Sunny Beach'},'Свети Влас':{ru:'Святой Влас',en:'Sveti Vlas'},'Царево':{ru:'Царево',en:'Tsarevo'},'Приморско':{ru:'Приморско',en:'Primorsko'},'Обзор':{ru:'Обзор',en:'Obzor'},'Каварна':{ru:'Каварна',en:'Kavarna'}};
-const TYPE={ru:{'Апартамент':'Квартира','Къща':'Дом','Мезонет':'Мезонет','Студио':'Студия','Парцел':'Участок','Офис':'Офис','Магазин':'Магазин','Гараж':'Гараж'},en:{'Апартамент':'Apartment','Къща':'House','Мезонет':'Maisonette','Студио':'Studio','Парцел':'Plot','Офис':'Office','Магазин':'Shop','Гараж':'Garage'}};
+const TYPE={ru:{'Апартамент':'Квартира','Къща':'Дом','Мезонет':'Мезонет','Студио':'Студия','Парцел':'Участок','Офис':'Офис','Магазин':'Магазин','Гараж':'Гараж','Земеделска земя':'Сельхоз земля','Паркомясто':'Паркоместо'},en:{'Апартамент':'Apartment','Къща':'House','Мезонет':'Maisonette','Студио':'Studio','Парцел':'Plot','Офис':'Office','Магазин':'Shop','Гараж':'Garage','Земеделска земя':'Farmland','Паркомясто':'Parking space'}};
 const LOC={bg:'bg-BG',ru:'ru-RU',en:'en-GB'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const qs=new URLSearchParams(location.search);
@@ -508,7 +509,7 @@ async function guideSend(){const w=window.open('','_blank');const v=id=>(documen
  catch(_){GD.err=t('rqBusy');w&&w.close()}
  GD.busy=false;render()}
 // badges: who can buy, video viewing
-const BLD=['Апартамент','Студио','Мезонет','Офис','Магазин','Гараж'];
+const BLD=['Апартамент','Студио','Мезонет','Офис','Магазин','Гараж','Паркомясто'];
 function badges(p){const r=[];if(p.deal==='Продажба')r.push(BLD.includes(p.type)?['ok',t('bFor')]:['co',t('bForCo')]);if(!(p.b&&p.b.owner))r.push(['vid',t('bVid')]);return `<div class="bdg">${r.map(([k,x])=>`<span class="${k}">${esc(x)}</span>`).join('')}</div>`}
 // subscription to new homes for the current search (Telegram bot, 037_portal_subs.sql)
 const SUB={busy:false,ok:false,err:''};
@@ -557,7 +558,7 @@ function score(p,f){let s=100;
  return Math.max(40,s)}
 // Listing strength (same rules as the broker cabinet, assets/og-quality.js): up to +10 to the match score, so complete listings come first among equal matches.
 function lq(p){if(p._q!=null)return p._q;if(!window.OGQ)return 0;const d=p.desc||{},full=x=>(x||'').length>=200?(x||'').padEnd(300,'.'):x;
- const q=OGQ.score({deal:p.deal,type:p.type,price:p.price,area:p.area,rooms:p.rooms,floor:p.floor,construction:p.constr,furniture:p.furn,district:p.district,lat:p.loc?p.loc.lat:null,address:'-',desc_bg:full(d.bg),desc_ru:d.ru,desc_en:d.en,features:p.feat,equipment:p.eq},{photos:p.nph||0,eqGo:1});
+ const q=OGQ.score({attrs:p.attrs||{},house_floors:p.hfl,deal:p.deal,type:p.type,price:p.price,area:p.area,rooms:p.rooms,floor:p.floor,construction:p.constr,furniture:p.furn,district:p.district,lat:p.loc?p.loc.lat:null,address:'-',desc_bg:full(d.bg),desc_ru:d.ru,desc_en:d.en,features:p.feat,equipment:p.eq},{photos:p.nph||0,eqGo:1});
  return p._q=Math.round(q.pct/10)}
 function results(){const f={deal:S.deal,...S.f};let r=(ALL||[]).map(p=>({p,s:score(p,f)})).filter(x=>x.s>=0);
  if(S.sort==='cheap')r.sort((a,b)=>(a.p.price??1e12)-(b.p.price??1e12));else if(S.sort==='new')r.sort((a,b)=>Date.parse(b.p.at||0)-Date.parse(a.p.at||0));else r.sort((a,b)=>(b.s+lq(b.p))-(a.s+lq(a.p))||(b.p.up||0)-(a.p.up||0)||(a.p.price??0)-(b.p.price??0));
@@ -614,7 +615,7 @@ function alsoLine(p){const a=p.also||[];if(!a.length)return '';const n=a.length,
  const ow={bg:'Предлага го и собственикът',ru:'Предлагает и сам собственник',en:'The owner offers it too'}[lg]||'';
  return `<div class="also">${esc(o&&n===1?ow:txt)}</div>`}
 function card(p,s){const tot=total(p),b=p.b||{};
- const fx=[p.area?p.area+' '+t('m2'):'',p.floor?p.floor+' '+t('fl'):'',p.sea!=null?t('sea')(p.sea):'',p.furn==='Обзаведен'?t('furn'):''].filter(Boolean);
+ const fx=(window.OGT&&!OGT.isFlat(p.type)?[...OGT.key({...p,house_floors:p.hfl,construction:p.constr},lg).map(x=>x[0]),OGT.unit(p,lg)]:[p.area?p.area+' '+t('m2'):'',p.floor?p.floor+' '+t('fl'):'']).concat([p.sea!=null?t('sea')(p.sea):'',p.furn==='Обзаведен'?t('furn'):'']).filter(Boolean).slice(0,4); // по типу недвижимости (assets/og-types.js)
  const ini=(b.name||'?').split(/\s+/).map(x=>x[0]).slice(0,2).join('');
  return `<a class="it ${hot===p.t?'hot':''}" data-t="${esc(p.t)}" href="${esc(OG_SLUG.prop(p,lg==='bg'?'':lg))}?${lg==='bg'?'l=bg&':''}src=portal"><div class="im" style="${p.photo?`background-image:url('${esc(p.photo)}')`:''}">${p.nph?`<span class="m">${esc(t('photos')(p.nph))}</span>`:''}${p.code?`<span class="no">${esc(p.code)}</span>`:''}<span class="hrt ${isFav(p.t)?'on':''}" role="button" tabindex="0" data-fav="${esc(p.t)}" aria-label="${esc(t('favAdd'))}">${HEART}</span></div><div class="tx">
  <div class="pr">${esc(priceTxt(p))}${tot?`<small>${esc(t('withc').replace('{x}',eur(tot)))}</small>`:''}</div><div class="tt">${esc(ttl(p))}</div><div class="loc">${esc([cityName(p.city),p.district].filter(Boolean).join(' · '))}</div>${whyLine(p)}${badges(p)}
