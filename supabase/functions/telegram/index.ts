@@ -949,7 +949,13 @@ async function photoEnhance(uid: string, b: any) {
   }).catch((e) => ({ ok: false, status: 0, json: async () => ({ error: { message: String(e) } }) } as any));
   const j: any = await r.json().catch(() => ({}));
   const part = (j?.candidates?.[0]?.content?.parts ?? []).find((x: any) => x.inlineData?.data || x.inline_data?.data);
-  if (!r.ok || !part) { console.error("photo_enhance", r.status, JSON.stringify(j).slice(0, 400)); return { error: [429, 503].includes(r.status) ? "busy" : j?.candidates?.[0]?.finishReason === "IMAGE_SAFETY" ? "refused" : "failed" }; }
+  if (!r.ok || !part) {
+    console.error("photo_enhance", r.status, JSON.stringify(j).slice(0, 400));
+    // 402 = свършил предплатеният баланс в Google AI Studio (или изключено плащане): не е грешка на брокера
+    const msg = String(j?.error?.message ?? "");
+    if (r.status === 402 || /prepayment|billing|credits are depleted/i.test(msg)) { await enhPausedAlert(msg); return { error: "paused" }; }
+    return { error: [429, 503].includes(r.status) ? "busy" : j?.candidates?.[0]?.finishReason === "IMAGE_SAFETY" ? "refused" : "failed" };
+  }
   const d = part.inlineData ?? part.inline_data;
   const mime = String(d.mimeType ?? d.mime_type ?? "image/png");
   const out = `${uid}/${pid}/ai-${Date.now()}.${mime.includes("jpeg") ? "jpg" : mime.split("/")[1] || "png"}`;
@@ -957,6 +963,19 @@ async function photoEnhance(uid: string, b: any) {
   if (up.error) return { error: "failed" };
   try { await db.from("ai_usage").insert({ owner_id: uid, kind: "photo_enhance", model: IMG_MODEL, in_tokens: 0, out_tokens: 0, cost_usd: IMG_COST, ref: pid }); } catch (_) { /* never break */ }
   return { path: out, source: src, left, scope };
+}
+// известие до админите в Telegram, че ИИ-фотографът спря (свършили кредити в Google), най-много веднъж на 3 часа
+let enhAlertAt = 0;
+async function enhPausedAlert(msg: string) {
+  if (Date.now() - enhAlertAt < 3 * 36e5) return;
+  enhAlertAt = Date.now();
+  try {
+    const ads = ((await db.from("profiles").select("id").eq("is_admin", true)).data ?? []) as any[];
+    if (!ads.length) return;
+    const sets = ((await db.from("secretary_settings").select("notify_chat_id").in("owner_id", ads.map((x) => x.id))).data ?? []) as any[];
+    const text = `⚠️ ИИ-фотограф остановлен: Google AI Studio не принимает запросы (${msg.slice(0, 120) || "402"}). Пополните баланс: aistudio.google.com → Billing. Брокеры сейчас видят «Фотограф временно недоступен».`;
+    for (const x of sets) if (x.notify_chat_id) await tg("sendMessage", { chat_id: x.notify_chat_id, text });
+  } catch (_) { /* never break */ }
 }
 // колко подобрения остават: на обявата (безплатни) или за 30 дни (платени, ранен достъп)
 async function enhUsage(uid: string, pid: string, pr: any) {

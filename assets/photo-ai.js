@@ -23,6 +23,7 @@ window.OG_ADD&&OG_ADD({
  'Подобрения без ограничение по вашия план':['Улучшения без ограничений по вашему тарифу','Unlimited enhancements on your plan'],
  'Всяко „Още веднъж“ също се брои.':['Каждое «Ещё раз» тоже считается.','Each “Try again” counts too.'],
  'Достигнахте месечния лимит за подобряване на снимки.':['Достигнут месячный лимит улучшения фото.','You reached the monthly photo enhancement limit.'],
+ 'ИИ-фотографът временно не работи. Вече го оправяме — опитайте по-късно днес. Снимката ви не е засегната.':['ИИ-фотограф временно не работает. Мы уже чиним — попробуйте позже сегодня. Ваше фото не пострадало.','The AI photographer is temporarily unavailable. We are fixing it — please try again later today. Your photo is not affected.'],
  'Услугата е заета. Опитайте след минута.':['Сервис занят. Попробуйте через минуту.','The service is busy. Try again in a minute.'],
  'Не се получи. Опитайте отново.':['Не получилось. Попробуйте ещё раз.','That did not work. Please try again.'],
  'ИИ отказа да обработи тази снимка.':['ИИ отказался обрабатывать это фото.','The AI declined to process this photo.'],
@@ -103,7 +104,7 @@ const css=`.phai-pro{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:cente
 .phai-sug{margin-top:10px;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}`;
 const st=document.createElement('style');st.textContent=css;document.head.append(st);
 const ICON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" style="color:var(--brand,#c8102e)"><path d="M3.5 7.5h4L9 5h6l1.5 2.5h4V19h-17z"/><path d="M12 9.7l3.3 3.3-3.3 3.3-3.3-3.3z"/></svg>';
-const ERR={not_configured:'ИИ-фотографът още не е включен.',busy:'Услугата е заета. Опитайте след минута.',refused:'ИИ отказа да обработи тази снимка.'};
+const ERR={not_configured:'ИИ-фотографът още не е включен.',busy:'Услугата е заета. Опитайте след минута.',refused:'ИИ отказа да обработи тази снимка.',paused:'ИИ-фотографът временно не работи. Вече го оправяме — опитайте по-късно днес. Снимката ви не е засегната.'};
 const errText=e=>{const m=String(e&&e.message||e);if(m==='limit')return 'Безплатно: 5 подобрени снимки на обява. С Owner Plus — 30 на месец.';if(m==='limit_free')return 'Безплатен план: 5 подобрени снимки на обява. В «Старт» — 50 на месец, в «ИИ секретар» — без ограничение.';if(m==='limit_month')return 'Достигнахте месечния лимит за подобряване на снимки.';return ERR[m]||'Не се получи. Опитайте отново.'};
 
 const P={busy:{},batch:null};
