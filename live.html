@@ -361,7 +361,7 @@ async function chPoll(now){clearTimeout(CH.timer);if(!CH.open)return;
  CH.timer=setTimeout(()=>chPoll(false),CH.wait?4000:8000)}
 async function chSend(text){text=text.trim();if(!text||CH.busy)return;chKey();
  CH.msgs.push({id:'t'+Date.now(),tmp:1,role:'client',text,created_at:'9'});CH.busy=true;chDraw();
- try{const r=await api({act:'chat',k:CH.key,text,lang:lg,c:cid||undefined});const j=await r.json().catch(()=>({}));CH.busy=false;
+ try{const r=await api({act:'chat',k:CH.key,text,lang:lg,c:cid||undefined,src:SRC||undefined});const j=await r.json().catch(()=>({}));CH.busy=false;
   if(!r.ok){CH.msgs=CH.msgs.filter(m=>!(m.tmp&&m.text===text));chDraw();const ta=document.getElementById('ct');if(ta&&!ta.value)ta.value=text;chErr(t(j.error==='busy'?'e_busy':'e_net'));return}
   chMerge(j.msgs);const lastM=CH.msgs[CH.msgs.length-1];CH.wait=!!lastM&&lastM.role==='client';chDraw();chPoll(false)}
  catch(_){CH.busy=false;CH.msgs=CH.msgs.filter(m=>!(m.tmp&&m.text===text));chDraw();chErr(t('e_net'))}}

@@ -92,6 +92,9 @@ h2{font:700 24px var(--font-display);margin:34px 0 14px}
 .fpanel input,.fpanel select{border:1.5px solid var(--line);border-radius:9px;padding:7px 8px;font:500 14px var(--font-text);background:var(--surface-2,var(--surface));color:var(--ink)}
 .it{display:grid;grid-template-columns:210px 1fr;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:12px;text-decoration:none;color:inherit}
 .it:hover,.it.hot{outline:2px solid var(--brand)}
+.it.mine{outline:3px solid var(--brand-fill,#c8102e);outline-offset:-1px}.it .yo{position:absolute;right:8px;bottom:8px;background:var(--brand-fill,#c8102e);color:#fff;font:800 11.5px Manrope,sans-serif;border-radius:7px;padding:3px 8px}
+#ogbm{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#1b1a17;color:#f7f1e6;padding:9px 16px;font:700 13.5px Manrope,sans-serif}
+#ogbm span{flex:1;min-width:220px}#ogbm button{border:1px solid rgba(255,255,255,.35);background:transparent;color:inherit;border-radius:9px;padding:6px 11px;font:700 12.5px Manrope,sans-serif;cursor:pointer}#ogbm button.on{background:#f7f1e6;color:#1b1a17}
 .it .im{background:#cfc6b6 center/cover;min-height:150px;position:relative}
 .it .im .m{position:absolute;left:8px;top:8px;background:rgba(20,17,13,.65);color:#fff;font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px}
 .it .im .no{position:absolute;left:8px;bottom:8px;background:rgba(255,255,255,.92);color:#14110d;font-size:11px;font-weight:800;letter-spacing:.05em;border-radius:6px;padding:2px 7px}
@@ -348,6 +351,7 @@ h2{font:700 24px var(--font-display);margin:34px 0 14px}
 <script src="/assets/listing-no.js?v=1"></script>
 <script src="/assets/og-types.js?v=1"></script>
 <script src="/assets/og-quality.js?v=3"></script>
+<script src="/assets/og-portal-rank.js?v=1"></script>
 <script src="/assets/og-flags.js?v=2"></script>
 <script src="/assets/portal-faq.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
@@ -419,6 +423,12 @@ const TYPE={ru:{'Апартамент':'Квартира','Къща':'Дом','�
 const LOC={bg:'bg-BG',ru:'ru-RU',en:'en-GB'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const qs=new URLSearchParams(location.search);
+// Режим брокера/собственника (вход из вкладки «Портал» в кабинете, ?bm=1): свои объекты подсвечены, «Только мои»,
+// свои открытия не считаются (живая ссылка с ?preview=1, шаги воронки не пишутся). Токены своих объектов кабинет кладёт в localStorage og-mine.
+const BM=(()=>{let on=false,mine=[];try{if(qs.has('bm'))sessionStorage.setItem('og-bm','1');on=sessionStorage.getItem('og-bm')==='1';if(on)mine=(JSON.parse(localStorage.getItem('og-mine')||'{}').tok||[])}catch(_){}
+ return {on,only:on&&qs.has('mine'),hl:qs.get('hl')||'',mine:new Set(mine)}})();
+const isMine=p=>BM.on&&(BM.mine.has(p.t)||(p.also||[]).some(a=>BM.mine.has(a.t)));
+if(BM.on&&(qs.has('bm')||qs.has('mine')||qs.has('hl'))){const u=new URL(location.href);['bm','mine','hl'].forEach(k=>u.searchParams.delete(k));history.replaceState(null,'',u.pathname+u.search+u.hash)}
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(_){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}}};
 const ss={get:k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch(_){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
 const ck=(document.cookie.match(/(?:^|; )og_lang=([a-z]{2})/)||[])[1];
@@ -475,7 +485,7 @@ const FXO=new Set();const fx=k=>` fd ro${FXO.has(k)?' op':''}" data-fx="${k}`;
 const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg>';
 let FAV=(()=>{try{return JSON.parse(ls.get('og-fav')||'[]')}catch(_){return []}})();
 const isFav=tk=>FAV.some(x=>x.t===tk);
-function favToggle(tk){const p=(ALL||[]).find(x=>x.t===tk)||FAV.find(x=>x.t===tk);if(!p)return;if(isFav(tk))FAV=FAV.filter(x=>x.t!==tk);else{FAV.unshift(p);tr('fav')}FAV=FAV.slice(0,50);ls.set('og-fav',JSON.stringify(FAV));render()}
+function favToggle(tk){const p=(ALL||[]).find(x=>x.t===tk)||FAV.find(x=>x.t===tk);if(!p)return;if(isFav(tk))FAV=FAV.filter(x=>x.t!==tk);else{FAV.unshift(p);tr('fav');trp('fav',tk)}FAV=FAV.slice(0,50);ls.set('og-fav',JSON.stringify(FAV));render()}
 const propUrl=p=>location.origin+OG_SLUG.prop(p,lg==='bg'?'':lg)+(lg==='bg'?'?l=bg&':'?')+'src=portal';
 function favText(){return t('favMsg')+'\n\n'+FAV.map(p=>`${priceTxt(p)} · ${ttl(p)} · ${cityName(p.city)}\n${propUrl(p)}`).join('\n\n')}
 function favPage(){const tx=favText(),u=encodeURIComponent(tx);
@@ -535,8 +545,23 @@ function calcBox(){return `<div class="calc${fx('calc')}" id="calc"><h4 class="f
  <div id="crows">${calcRows()}</div><button class="go" data-cgo>${esc(t('calcGo')(eur(CALC.p||0)))}</button><div class="small">${esc(t('calcNote'))}</div></div>`}
 function calcUpd(){const r=document.getElementById('crows');if(r)r.innerHTML=calcRows();const g=document.querySelector('[data-cgo]');if(g)g.textContent=t('calcGo')(eur(CALC.p||0));tr('calc')}
 // visitor steps for the funnel in the admin panel (036_portal_events.sql): once per tab per step, random visitor id only, not in the demo
-function tr(ev,city){if(qs.has('demo'))return;try{const k='og-ev-'+ev;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(_){}
+function tr(ev,city){if(qs.has('demo')||BM.on)return;try{const k='og-ev-'+ev;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(_){}
  try{fetch(FN+'?pub=1',{method:'POST',keepalive:true,headers:{'content-type':'text/plain'},body:JSON.stringify({act:'portal_ev',ev,v:vis,lang:lg,city:city||S.f.city||null})}).catch(()=>{})}catch(_){}}
+// one listing saved to favourites: counted on the owner's «Портал» tab (088_portal_mine.sql), once per listing per browser
+function trp(ev,tk){if(qs.has('demo')||BM.on||!tk||tk==='demo')return;try{const k='og-evp-'+ev+'-'+tk;if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(_){}
+ try{fetch(FN+'?pub=1',{method:'POST',keepalive:true,headers:{'content-type':'text/plain'},body:JSON.stringify({act:'portal_ev',ev,t:tk,v:vis,lang:lg})}).catch(()=>{})}catch(_){}}
+const BMW={bg:{bar:'Режим на брокера: виждате портала като купувач. Вашите имоти са с червена рамка, вашите отваряния не се броят.',only:'Само моите',all:'Всички',exit:'Изход',yours:'Ваш',also:'И вие сте тук'},
+ ru:{bar:'Режим брокера: вы видите портал как покупатель. Ваши объекты в красной рамке, ваши открытия не считаются.',only:'Только мои',all:'Все',exit:'Выйти',yours:'Ваш',also:'Вы тоже здесь'},
+ en:{bar:'Broker mode: you see the portal as a buyer. Your listings have a red frame, your visits are not counted.',only:'Only mine',all:'All',exit:'Exit',yours:'Yours',also:'You are listed too'}};
+const BMT=k=>(BMW[lg]||BMW.bg)[k];
+function bmBar(){if(!BM.on)return;let el=document.getElementById('ogbm');if(!el){el=document.createElement('div');el.id='ogbm';document.body.prepend(el)}
+ el.innerHTML=`<span>${esc(BMT('bar'))}</span><button data-bmonly class="${BM.only?'on':''}">${esc(BMT('only'))}</button><button data-bmall class="${BM.only?'':'on'}">${esc(BMT('all'))}</button><button data-bmx>${esc(BMT('exit'))} ✕</button>`}
+document.addEventListener('click',e=>{const b=e.target.closest('#ogbm button');if(!b)return;
+ if('bmx' in b.dataset){try{sessionStorage.removeItem('og-bm')}catch(_){}location.reload();return}
+ BM.only='bmonly' in b.dataset;if(BM.only){S.view='list'}render();bmBar();scrollTo(0,0)});
+function bmStart(){if(!BM.on)return;bmBar();
+ if(BM.only){S.view='list';render();return}
+ const it=BM.hl&&(ALL||[]).find(x=>x.t===BM.hl);if(it){S.view='list';S.deal=it.deal;S.f={city:it.city};hot=it.t;render();setTimeout(()=>{const a=document.querySelector(`.it[data-t="${CSS.escape(it.t)}"]`);if(a)a.scrollIntoView({block:'center'})},150)}}
 function foot(){return `<div class="foot">${esc(t('foot'))} · <a href="/pro/${lg==='bg'?'':lg+'/'}">Огледко Pro</a><a href="/owner/">Огледко Owner</a><a href="/blog/">${esc(t('guide'))}</a><br><a href="/pravila/">${esc(t('lgT'))}</a><a href="/poveritelnost/">${esc(t('lgP'))}</a><a href="/pravna/">${esc(t('lgL'))}</a></div>`}
 
 // how well a listing fits the filters: 100 minus penalties; listings that break a hard limit are dropped
@@ -558,10 +583,8 @@ function score(p,f){let s=100;
  if(!p.photo)s-=10;
  return Math.max(40,s)}
 // Listing strength (same rules as the broker cabinet, assets/og-quality.js): up to +10 to the match score, so complete listings come first among equal matches.
-function lq(p){if(p._q!=null)return p._q;if(!window.OGQ)return 0;const d=p.desc||{},full=x=>(x||'').length>=200?(x||'').padEnd(300,'.'):x;
- const q=OGQ.score({attrs:p.attrs||{},house_floors:p.hfl,deal:p.deal,type:p.type,price:p.price,area:p.area,rooms:p.rooms,floor:p.floor,construction:p.constr,furniture:p.furn,district:p.district,lat:p.loc?p.loc.lat:null,address:'-',desc_bg:full(d.bg),desc_ru:d.ru,desc_en:d.en,features:p.feat,equipment:p.eq},{photos:p.nph||0,eqGo:1});
- return p._q=Math.round(q.pct/10)}
-function results(){const f={deal:S.deal,...S.f};let r=(ALL||[]).map(p=>({p,s:score(p,f)})).filter(x=>x.s>=0);
+function lq(p){return window.OGPK?OGPK.lq(p):0} // assets/og-portal-rank.js: одна формула и для портала, и для вкладки «Портал» в кабинете
+function results(){const f={deal:S.deal,...S.f};let r=BM.only?(ALL||[]).filter(isMine).map(p=>({p,s:100})):(ALL||[]).map(p=>({p,s:score(p,f)})).filter(x=>x.s>=0);
  if(S.sort==='cheap')r.sort((a,b)=>(a.p.price??1e12)-(b.p.price??1e12));else if(S.sort==='new')r.sort((a,b)=>Date.parse(b.p.at||0)-Date.parse(a.p.at||0));else r.sort((a,b)=>(b.s+lq(b.p))-(a.s+lq(a.p))||(b.p.up||0)-(a.p.up||0)||(a.p.price??0)-(b.p.price??0));
  return r}
 function chips(){const f=S.f,c=[];
@@ -589,7 +612,7 @@ function list(){
   <label>${esc(t('f_pmax'))}<input data-f="price_max" inputmode="numeric" value="${f.price_max||''}"></label>
   <label>${esc(t('f_sea'))}<input data-f="sea_max" inputmode="numeric" value="${f.sea_max||''}"></label>
   ${window.OGINF?`<div class="finf">${FTG.map(k=>{const bg=OGINF.all[k].bg,on=(f.features||[]).includes(bg);return `<button type="button" class="ch${on?' on':''}" data-ftg="${esc(bg)}" aria-pressed="${on}">${OGINF.svg(k,{size:16,mono:on})}${esc(OGINF.label(k,lg))}</button>`}).join('')}</div>`:''}</div>
- ${r.length?r.map(({p,s})=>card(p,s)).join(''):''}${r.length<3?reqForm(r.length):''}${subBox()}
+ ${r.length?r.map(({p,s})=>card(p,s)).join(''):''}${BM.only?'':(r.length<3?reqForm(r.length):'')+subBox()}
  </div><div class="mapbox"><div id="map"></div><button class="area" id="area" data-area hidden>${esc(t('arGo'))}</button><span class="mapnote">${esc(t('mapn'))}</span></div></div>`}
 function reqForm(n,home){const c=!home&&S.f.city?cityName(S.f.city):'';
  if(RQ.done)return `<div class="req done"><h4>${esc(t('rqOk'))}</h4></div>`;
@@ -618,14 +641,15 @@ function alsoLine(p){const a=p.also||[];if(!a.length)return '';const n=a.length,
 function card(p,s){const tot=total(p),b=p.b||{};
  const fx=(window.OGT&&!OGT.isFlat(p.type)?[...OGT.key({...p,house_floors:p.hfl,construction:p.constr},lg).map(x=>x[0]),OGT.unit(p,lg)]:[p.area?p.area+' '+t('m2'):'',p.floor?p.floor+' '+t('fl'):'']).concat([p.sea!=null?t('sea')(p.sea):'',p.furn==='Обзаведен'?t('furn'):'']).filter(Boolean).slice(0,4); // по типу недвижимости (assets/og-types.js)
  const ini=(b.name||'?').split(/\s+/).map(x=>x[0]).slice(0,2).join('');
- return `<a class="it ${hot===p.t?'hot':''}" data-t="${esc(p.t)}" href="${esc(OG_SLUG.prop(p,lg==='bg'?'':lg))}?${lg==='bg'?'l=bg&':''}src=portal"><div class="im" style="${p.photo?`background-image:url('${esc(p.photo)}')`:''}">${p.nph?`<span class="m">${esc(t('photos')(p.nph))}</span>`:''}${p.code?`<span class="no">${esc(p.code)}</span>`:''}<span class="hrt ${isFav(p.t)?'on':''}" role="button" tabindex="0" data-fav="${esc(p.t)}" aria-label="${esc(t('favAdd'))}">${HEART}</span></div><div class="tx">
+ const my=isMine(p),pl=my&&window.OGPK&&BM.mine.has(p.t)?OGPK.place(ALL||[],p):null;
+ return `<a class="it ${hot===p.t?'hot':''}${my?' mine':''}" data-t="${esc(p.t)}" href="${esc(OG_SLUG.prop(p,lg==='bg'?'':lg))}?${lg==='bg'?'l=bg&':''}src=portal${BM.on?'&preview=1':''}"><div class="im" style="${p.photo?`background-image:url('${esc(p.photo)}')`:''}">${my?`<span class="yo">${esc(BMT(BM.mine.has(p.t)?'yours':'also'))}${pl?' · № '+pl.n:''}</span>`:''}${p.nph?`<span class="m">${esc(t('photos')(p.nph))}</span>`:''}${p.code?`<span class="no">${esc(p.code)}</span>`:''}<span class="hrt ${isFav(p.t)?'on':''}" role="button" tabindex="0" data-fav="${esc(p.t)}" aria-label="${esc(t('favAdd'))}">${HEART}</span></div><div class="tx">
  <div class="pr">${esc(priceTxt(p))}${tot?`<small>${esc(t('withc').replace('{x}',eur(tot)))}</small>`:''}</div><div class="tt">${esc(ttl(p))}</div><div class="loc">${esc([cityName(p.city),p.district].filter(Boolean).join(' · '))}</div>${whyLine(p)}${badges(p)}
  ${fx.length?`<div class="fx">${fx.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}${window.OGINF&&(p.feat||[]).length?`<div class="finfp">${OGINF.pills(p.feat,lg,4)}</div>`:''}
  <div class="ft"><span class="bk"><i style="${b.photo?`background-image:url('${esc(b.photo)}')`:''}">${b.photo?'':esc(ini)}</i><span>${esc(b.owner?b.name+' · '+({bg:'от собственика',ru:'от собственника',en:'direct from owner'}[lg]||'от собственика'):[b.name,b.agency].filter(Boolean).join(' · '))}</span></span>${Object.keys(S.f).length&&s?`<span class="match">${esc(t('fit')(s))}</span>`:''}</div>${alsoLine(p)}<span class="bkb" role="button" tabindex="0" data-bk="${esc(p.t)}">${esc(t('bBook'))}</span></div></a>`}
 
 // Google Maps with price pins (the key is restricted to ogledko.app and Vercel previews)
 let gSeq=0;
-const openProp=p=>{if(p.t!=='demo')location.href=OG_SLUG.prop(p,lg==='bg'?'':lg)+(lg==='bg'?'?l=bg&':'?')+'src=portal'};
+const openProp=p=>{if(p.t!=='demo')location.href=OG_SLUG.prop(p,lg==='bg'?'':lg)+(lg==='bg'?'?l=bg&':'?')+'src=portal'+(BM.on?'&preview=1':'')};
 async function drawGMap(el,pts){const my=++gSeq;await OGMAP.load();if(window.OGMAP_FAILED)throw new Error('auth');
  const {Map}=await google.maps.importLibrary('maps');if(my!==gSeq||!el.isConnected)return;
  el.innerHTML='';
@@ -826,7 +850,7 @@ const DEMO=[
 if(qs.has('demo'))document.addEventListener('click',e=>{const a=e.target.closest('a.it');if(a&&a.dataset.t==='demo')e.preventDefault()},true);
 window.OG_TITLE0=document.title;
 if(qs.has('demo')){ALL=DEMO;render();chRender()}
-else{render();chRender();fetch(FN+'?portal=1').then(r=>r.json()).then(j=>{ALL=j.items||[];render();chRender()}).catch(()=>{ALL=[];render();chRender()})}
+else{render();chRender();fetch(FN+'?portal=1').then(r=>r.json()).then(j=>{ALL=j.items||[];render();chRender();bmStart()}).catch(()=>{ALL=[];render();chRender();bmStart()})}
 </script>
 </body>
 </html>
