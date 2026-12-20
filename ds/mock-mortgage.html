@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ипотечный калькулятор на странице объекта · макет · Огледко</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{color-scheme:light}
+body{background:#efe9df;color:var(--ink);font:400 14px/1.5 Manrope,system-ui,sans-serif;margin:0}
+h1,h2,h3{font-family:Unbounded,sans-serif;font-weight:700}
+.wrap{max-width:1640px;margin:0 auto;padding:32px 28px 60px}
+.intro h1{font-size:28px;margin:0 0 8px}
+.intro p{color:var(--mute);max-width:1000px;margin:0 0 6px}
+.lgsw{display:inline-flex;gap:4px;background:#fff;border-radius:99px;padding:4px;margin:14px 0 0;box-shadow:0 2px 10px rgba(20,17,13,.06)}
+.lgsw button{border:0;background:none;font:800 13px Manrope;padding:7px 16px;border-radius:99px;cursor:pointer;color:var(--mute)}
+.lgsw button.on{background:var(--ink-900,#14110d);color:#fff}
+.lbl{font:700 11px Manrope;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);margin:30px 0 10px}
+.row{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.desk{width:1160px;flex:none;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg)}
+.brw{height:32px;background:#ece6db;display:flex;align-items:center;gap:6px;padding:0 14px}.brw i{width:10px;height:10px;border-radius:50%;background:#d6cdbf}.brw span{margin-left:14px;font-size:12px;color:#8a8076;background:#f6f2ea;border-radius:7px;padding:2px 12px}
+.phone{width:390px;flex:none;border:10px solid #1d1915;border-radius:44px;overflow:hidden;background:var(--bg);box-shadow:0 10px 40px rgba(20,17,13,.18)}
+.phone .scr{height:844px;overflow-y:auto;scrollbar-width:none}.phone .scr::-webkit-scrollbar{display:none}
+.notes{background:#fff;border-radius:22px;padding:22px 26px;margin-top:28px;box-shadow:0 4px 24px rgba(20,17,13,.06);max-width:1600px}
+.notes h2{font-size:18px;margin:0 0 10px}.notes h3{font-size:14px;margin:16px 0 4px}
+.notes ul{margin:4px 0 0;padding-left:20px}.notes li{margin:3px 0}
+.notes .g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 32px}
+
+/* ---------- page bits (as in live.html) ---------- */
+.pg{font:400 15px/1.5 var(--font-text,Manrope)}
+.gal{height:260px;background:linear-gradient(135deg,#c9b9a3,#8f7b62 60%,#5c4a37);position:relative}
+.gal .pill{position:absolute;right:12px;bottom:14px}
+.pill{background:rgba(20,17,13,.62);color:#fff;font:600 12px Manrope;padding:6px 10px;border-radius:999px}
+.body{padding:18px 16px 30px;margin-top:-16px;background:var(--bg);border-radius:20px 20px 0 0;position:relative}
+.pr{font:700 28px/1.15 Unbounded}
+.tt{font-weight:700;font-size:18px;margin-top:4px}.loc{color:var(--mute);font-size:14px}
+.teaser{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font:700 13.5px Manrope;color:var(--brand-strong);background:var(--brand-soft);border-radius:999px;padding:5px 12px;border:0;cursor:pointer}
+.teaser small{font-weight:600;color:var(--mute)}
+.card{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.lb{font:700 11px Manrope;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);margin-bottom:6px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 14px;font-size:14px}.kv span{color:var(--mute)}
+.mute{color:var(--mute)}
+.btn{min-height:48px;border-radius:12px;border:0;font:700 15px Manrope;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:0 14px}
+.btn.pri{background:var(--brand-fill);color:#fff}.btn.sec{background:var(--surface-2);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.dk .gal{height:330px;border-radius:22px;margin:24px 32px 0}
+.dk .body{margin:0;padding:24px 32px 40px;border-radius:0;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:0 48px}
+.dk .pr{font-size:34px}.dk .tt{font-size:22px}
+.dk .sd{position:sticky;top:20px;align-self:start}
+.dk .sd .act{padding:20px;box-shadow:0 6px 24px rgba(20,17,13,.06)}
+.hl{outline:2.5px dashed var(--brand);outline-offset:5px;border-radius:16px;position:relative}
+.hl::after{content:attr(data-new);position:absolute;top:-12px;right:12px;font:800 10px Manrope;letter-spacing:.06em;text-transform:uppercase;background:var(--brand-fill);color:#fff;border-radius:99px;padding:2px 9px}
+
+/* ---------- mortgage calculator ---------- */
+.mg .cit{font-size:12px;color:var(--mute);font-weight:700;margin-top:2px}
+.mg .seg{display:flex;background:var(--surface,#f6f2ea);border:1px solid var(--line);border-radius:12px;padding:3px;margin:4px 0 12px}
+.mg .seg button{flex:1;border:0;background:none;font:700 13.5px Manrope;padding:8px 6px;border-radius:9px;cursor:pointer;color:var(--mute)}
+.mg .seg button.on{background:var(--surface-2,#fff);color:var(--ink);box-shadow:0 1px 4px rgba(20,17,13,.12)}
+.mg .big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.mg .big b{font:700 30px/1.1 Unbounded;color:var(--ink)}
+.mg .big span{color:var(--mute);font-weight:600}
+.mg .sub{color:var(--mute);font-size:13px;margin:2px 0 12px}
+.mg .sl{margin:12px 0 2px}
+.mg .sl .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
+.mg .sl .h span{color:var(--mute);font-weight:600}.mg .sl .h b{font-weight:800}
+.mg .sl .h b small{font-weight:600;color:var(--mute);margin-left:6px}
+.mg input[type=range]{width:100%;accent-color:var(--brand-fill);margin:6px 0 0;height:22px}
+.mg .rng{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute)}
+.mg .bnb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:2px}
+.mg .bnb i{font-style:normal;background:var(--ok-soft,#e8f6ee);color:var(--ink);border-radius:99px;padding:1px 8px;font-weight:700}
+.mg .bnb button{border:0;background:none;color:var(--brand);font:700 12px Manrope;cursor:pointer;padding:0}
+.mg .bar2{display:flex;height:10px;border-radius:99px;overflow:hidden;margin:14px 0 6px;background:var(--line)}
+.mg .bar2 i{display:block}.mg .bar2 .a{background:var(--ink-900,#14110d)}.mg .bar2 .b{background:var(--brand-fill)}.mg .bar2 .c{background:#e9b8b3}
+.mg .lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute)}.mg .lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:0}
+.mg .own{border-top:1px dashed var(--line-strong);margin-top:14px;padding-top:12px}
+.mg .own .t{font-weight:800;font-size:14.5px;margin-bottom:6px}
+.mg .tot{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+.mg .tot b{font:700 17px Unbounded}
+.mg .warn{background:var(--warn-soft,#fff4e0);border-radius:10px;padding:9px 11px;font-size:13px;margin:0 0 10px;line-height:1.45}
+.mg .inc{background:var(--surface,#f6f2ea);border-radius:10px;padding:8px 11px;font-size:13px;margin-top:10px}
+.mg .inc b{font-weight:800}
+.mg .disc{font-size:12px;color:var(--mute);margin-top:10px;line-height:1.45}
+.mg .cta{width:100%;margin-top:12px}
+.mg .ctas{font-size:12px;color:var(--mute);text-align:center;margin-top:5px}
+.dk .mg .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+.dk .mg .own{border-top:0;margin-top:0;padding-top:0;border-left:1px dashed var(--line-strong);padding-left:24px}
+
+/* lead sheet */
+.sheet{background:var(--surface-2);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 12px 40px rgba(20,17,13,.16)}
+.sheet h3{font-size:17px;margin:0 0 4px}
+.sheet .f{display:block;margin-top:10px;font-size:13px;color:var(--mute);font-weight:600}
+.sheet .f div{margin-top:4px;border:1.5px solid var(--line-strong);border-radius:11px;padding:10px 12px;color:var(--ink);font-weight:600;background:var(--surface-2)}
+.sheet .sum{background:var(--surface,#f6f2ea);border-radius:11px;padding:10px 12px;margin-top:12px;font-size:13px}
+.sheet .ck{display:flex;gap:8px;font-size:12.5px;color:var(--mute);margin-top:10px;line-height:1.4}.sheet .ck i{flex:none;width:16px;height:16px;border-radius:4px;background:var(--brand-fill);margin-top:1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="intro">
+  <h1>Ипотечный калькулятор на странице объекта</h1>
+  <p>Для всех покупателей: болгар, граждан ЕС и тех, кто не из ЕС. Где: страница объекта на портале и живая ссылка брокера, только для продажи с указанной ценой. Блок стоит сразу под «Сколько всего заплатите», а у цены появляется короткая строка «в ипотеку от €…/мес.», которая прокручивает к нему.</p>
+  <p>Всё считается в браузере по формуле, договор с банками не нужен. Ставка по умолчанию — средняя по новым жилищным кредитам по данным БНБ (октябрь 2026: <b>2,43%</b>, ГПР 2,80%). Ползунки на макете работают, язык переключается.</p>
+  <div class="lgsw" id="lgsw"><button data-l="bg">BG</button><button data-l="ru" class="on">RU</button><button data-l="en">EN</button></div>
+ </div>
+
+ <div class="lbl">Компьютер · страница объекта</div>
+ <div class="row"><div class="desk"><div class="brw"><i></i><i></i><i></i><span>ogledko.app/imot/varna/dvustaen-chayka-k7m2q/</span></div><div class="pg dk" id="desk"></div></div></div>
+
+ <div class="lbl">Телефон · обычный вид, «Не из ЕС» и заявка на консультацию</div>
+ <div class="row">
+  <div class="phone"><div class="scr pg" id="ph1"></div></div>
+  <div class="phone"><div class="scr pg" id="ph2"></div></div>
+  <div class="phone"><div class="scr pg" id="ph3" style="background:rgba(20,17,13,.45);display:flex;align-items:flex-end"></div></div>
+ </div>
+
+ <div class="notes">
+  <h2>Как это устроено</h2>
+  <div class="g">
+   <div><h3>Ставка</h3><ul>
+    <li>По умолчанию средняя ставка БНБ по новым жилищным кредитам за последний месяц. Сейчас это октябрь 2026: 2,43% (ГПР 2,80%).</li>
+    <li>Обновление раз в месяц автоматически: Болгария в еврозоне, тот же ряд публикует ЕЦБ в открытом API (MIR, BG, жилищные кредиты). Функция по расписанию записывает ставку и месяц в одну строку настроек, страница её читает.</li>
+    <li>Покупатель может сдвинуть ставку сам; «вернуть» ставит среднюю БНБ.</li>
+   </ul></div>
+   <div><h3>Правила расчёта</h3><ul>
+    <li>Аннуитетный платёж: кредит × r / (1 − (1 + r)<sup>−n</sup>).</li>
+    <li>Гражданство: Болгария / другая страна ЕС / не из ЕС. На болгарской странице по умолчанию стоит «Болгария», на русской и английской — «другая ЕС».</li><li>Болгария и ЕС: взнос от 15% (лимит БНБ — кредит не больше 85% цены), по умолчанию 20%. Для болгар не считаем перевод и документы (€300), и в блоке расходов эта строка тоже пропадает. Не из ЕС: взнос от 30%, по умолчанию 40%, и честное предупреждение.</li>
+    <li>Срок до 30 лет (тоже лимит БНБ). Доход «от …» — это правило БНБ: платёж не больше 50% дохода.</li>
+    <li>«Свои деньги» = взнос + те же расходы, что в блоке выше (налог ~2,5%, нотариус ~1%, перевод €300) + банк ~€500 (оценка и оформление).</li>
+   </ul></div>
+   <div><h3>Заявка и заработок (задел)</h3><ul>
+    <li>Кнопка «Хочу консультацию по кредиту» открывает короткую форму: имя, телефон, гражданство и расчёт уже подставлены.</li>
+    <li>Пока партнёра нет, заявка уходит брокеру объекта как обычный лид с пометкой «Кредит». Когда появится кредитный брокер-партнёр, заявки пойдут и ему, он платит за клиента.</li>
+    <li>Брокер может выключить калькулятор на своих объектах в Профиле. Конкретные банки и их ставки не показываем, пока нет договорённости.</li>
+   </ul></div>
+  </div>
+ </div>
+</div>
+
+<script>
+const BNB={rate:2.43,apr:2.80,m:{bg:'окт. 2026',ru:'окт. 2026',en:'Oct 2026'}};
+const T={
+ ru:{title:'Двухкомнатная, 68 м²',loc:'Варна · Чайка · адрес после записи на показ',teaser:p=>`в ипотеку от ${p}/мес.`,teaserS:'посчитать',
+  cT:'Сколько всего заплатите',cP:'Цена',cTax:'Местный налог ~2,5%',cNot:'Нотариус ~1%',cTr:'Перевод и документы',cCom:'Комиссия брокера',cComV:'по договорённости',cTot:'Итого примерно',
+  mT:'Ипотечный калькулятор',cit:'Ваше гражданство',cbg:'Болгария',eu:'Другая ЕС',non:'Не из ЕС',oCostBg:'Налог, нотариус',per:'/мес.',pay:'Платёж в месяц',sub:(l,y,r)=>`Кредит ${l} · ${y} · ${r}`,
+  down:'Первый взнос',term:'Срок',rate:'Ставка',yrs:n=>`${n} ${n%10===1&&n%100!==11?'год':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'года':'лет'}`,
+  bnb:(r,m)=>`Средняя по БНБ, ${m}:`,reset:'вернуть',lgL:'Кредит',lgI:'Проценты за весь срок',lgO:'Ваши деньги',
+  own:'Сколько нужно своих денег',oDown:'Первый взнос',oCost:'Налог, нотариус, перевод',oBank:'Банк: оценка и оформление',ownT:'Итого своих',
+  inc:p=>`Банк обычно даёт кредит, если платёж не больше половины дохода. Нужен доход семьи <b>от ${p}/мес.</b>`,
+  nonW:'Гражданам не из ЕС болгарские банки дают кредит реже. Первый взнос обычно 30–50%, нужны подтверждённые доходы и документы. Поэтому здесь взнос от 30%.',
+  disc:'Примерный расчёт, не предложение банка. Ставка — средняя по новым жилищным кредитам по данным БНБ, ваша может отличаться.',
+  cta:'Хочу консультацию по кредиту',ctaS:'Бесплатно. Подскажем банк и проверим, дадут ли вам кредит.',
+  book:'Записаться на показ',ask:'Вопрос',
+  shT:'Консультация по кредиту',shS:'Кредитный консультант свяжется с вами и подберёт банк. Брокер объекта тоже увидит заявку.',fN:'Ваше имя',fP:'Телефон',fC:'Гражданство',vN:'Андрей',vP:'+49 151 234 56 78',vC:'Не из ЕС · Украина',sum:(p,d,y)=>`Расчёт: платёж ${p}/мес., взнос ${d}, срок ${y}`,ck:'Согласен, чтобы мои данные передали кредитному консультанту для ответа на заявку.',send:'Отправить заявку'},
+ bg:{title:'Двустаен, 68 м²',loc:'Варна · Чайка · адресът след записване за оглед',teaser:p=>`с кредит от ${p}/мес.`,teaserS:'изчисли',
+  cT:'Колко ще платите общо',cP:'Цена',cTax:'Местен данък ~2,5%',cNot:'Нотариус ~1%',cTr:'Превод и документи',cCom:'Комисиона на брокера',cComV:'по договаряне',cTot:'Общо приблизително',
+  mT:'Ипотечен калкулатор',cit:'Вашето гражданство',cbg:'България',eu:'Друга от ЕС',non:'Извън ЕС',oCostBg:'Данък, нотариус',per:'/мес.',pay:'Месечна вноска',sub:(l,y,r)=>`Кредит ${l} · ${y} · ${r}`,
+  down:'Самоучастие',term:'Срок',rate:'Лихва',yrs:n=>`${n} ${n===1?'година':'години'}`,
+  bnb:(r,m)=>`Средна по БНБ, ${m}:`,reset:'върни',lgL:'Кредит',lgI:'Лихви за целия срок',lgO:'Ваши пари',
+  own:'Колко собствени пари трябват',oDown:'Самоучастие',oCost:'Данък, нотариус, превод',oBank:'Банка: оценка и такси',ownT:'Общо собствени',
+  inc:p=>`Банката обикновено отпуска кредит, ако вноската е до половината от дохода. Нужен е доход на семейството <b>от ${p}/мес.</b>`,
+  nonW:'На граждани извън ЕС българските банки отпускат кредит по-рядко. Самоучастието обикновено е 30–50%, нужни са доказани доходи и документи. Затова тук е от 30%.',
+  disc:'Ориентировъчно изчисление, не е оферта на банка. Лихвата е средната за нови жилищни кредити по данни на БНБ, вашата може да е различна.',
+  cta:'Искам консултация за кредит',ctaS:'Безплатно. Ще подскажем банка и ще проверим дали ще ви отпуснат кредит.',
+  book:'Запиши се за оглед',ask:'Въпрос',
+  shT:'Консултация за кредит',shS:'Кредитен консултант ще се свърже с вас и ще подбере банка. Брокерът на имота също ще види заявката.',fN:'Вашето име',fP:'Телефон',fC:'Гражданство',vN:'Андрей',vP:'+49 151 234 56 78',vC:'Извън ЕС · Украйна',sum:(p,d,y)=>`Изчисление: вноска ${p}/мес., самоучастие ${d}, срок ${y}`,ck:'Съгласен съм данните ми да се предадат на кредитен консултант, за да отговори на заявката.',send:'Изпрати заявка'},
+ en:{title:'2-room flat, 68 m²',loc:'Varna · Chayka · address after you book a viewing',teaser:p=>`with a mortgage from ${p}/mo`,teaserS:'calculate',
+  cT:'What you will pay in total',cP:'Price',cTax:'Local tax ~2.5%',cNot:'Notary ~1%',cTr:'Translation and documents',cCom:'Agent commission',cComV:'by agreement',cTot:'Total, approx.',
+  mT:'Mortgage calculator',cit:'Your citizenship',cbg:'Bulgaria',eu:'Other EU',non:'Non-EU',oCostBg:'Tax, notary',per:'/mo',pay:'Monthly payment',sub:(l,y,r)=>`Loan ${l} · ${y} · ${r}`,
+  down:'Down payment',term:'Term',rate:'Interest rate',yrs:n=>`${n} ${n===1?'year':'years'}`,
+  bnb:(r,m)=>`BNB average, ${m}:`,reset:'reset',lgL:'Loan',lgI:'Interest over the term',lgO:'Your money',
+  own:'How much of your own money',oDown:'Down payment',oCost:'Tax, notary, translation',oBank:'Bank: valuation and fees',ownT:'Your money in total',
+  inc:p=>`Banks usually lend if the payment is no more than half of your income. You need a household income <b>from ${p}/mo</b>.`,
+  nonW:'Bulgarian banks lend to non-EU citizens less often. The down payment is usually 30–50%, and proof of income and documents are needed. So here it starts at 30%.',
+  disc:'An approximate calculation, not a bank offer. The rate is the BNB average for new housing loans; yours may differ.',
+  cta:'Get advice on a mortgage',ctaS:'Free. We suggest a bank and check whether you are likely to get a loan.',
+  book:'Book a viewing',ask:'Ask',
+  shT:'Mortgage advice',shS:'A mortgage adviser will contact you and suggest a bank. The listing agent will see the request too.',fN:'Your name',fP:'Phone',fC:'Citizenship',vN:'Andrew',vP:'+49 151 234 56 78',vC:'Non-EU · Ukraine',sum:(p,d,y)=>`Estimate: ${p}/mo, down payment ${d}, term ${y}`,ck:'I agree that my details are passed to a mortgage adviser to answer my request.',send:'Send request'}
+};
+const LOC={bg:'bg-BG',ru:'ru-RU',en:'en-GB'};
+let lg='ru';
+const PRICE=145000;
+const S={desk:{c:'bg',d:20,y:25,r:BNB.rate},ph1:{c:'bg',d:20,y:25,r:BNB.rate},ph2:{c:'non',d:40,y:20,r:BNB.rate},ph3:{c:'non',d:40,y:20,r:BNB.rate}};
+const defC=()=>lg==='bg'?'bg':'eu';
+const eur=n=>'€'+Math.round(n).toLocaleString(LOC[lg]).replace(/[\u00a0\u202f ]/g,' ');
+const pct=n=>(+n).toLocaleString(LOC[lg],{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
+function calc(s){const down=PRICE*s.d/100,L=PRICE-down,n=s.y*12,r=s.r/100/12;const m=r?L*r/(1-Math.pow(1+r,-n)):L/n;
+ const costs=PRICE*.025+Math.max(600,PRICE*.01)+(s.c==='bg'?0:300),bank=500;return {down,L,m,int:m*n-L,costs,bank,own:down+costs+bank,inc:m*2}}
+function mg(id){const s=S[id],t=T[lg],c=calc(s),mn=s.c==='non'?30:15,dk=id==='desk';
+ const tot=c.L+c.int+c.own,w=x=>(x/tot*100).toFixed(1)+'%';
+ const left=`${s.c==='non'?`<div class="warn">${t.nonW}</div>`:''}
+  <div class="big"><b>${eur(c.m)}</b><span>${t.per}</span></div>
+  <div class="sub">${t.sub(eur(c.L),t.yrs(s.y),pct(s.r))}</div>
+  <div class="sl"><div class="h"><span>${t.down}</span><b>${s.d}%<small>${eur(c.down)}</small></b></div><input type="range" min="${mn}" max="70" step="1" value="${s.d}" data-k="d" data-id="${id}"><div class="rng"><span>${mn}%</span><span>70%</span></div></div>
+  <div class="sl"><div class="h"><span>${t.term}</span><b>${t.yrs(s.y)}</b></div><input type="range" min="5" max="30" step="1" value="${s.y}" data-k="y" data-id="${id}"><div class="rng"><span>5</span><span>30</span></div></div>
+  <div class="sl"><div class="h"><span>${t.rate}</span><b>${pct(s.r)}</b></div><input type="range" min="1.5" max="6" step="0.05" value="${s.r}" data-k="r" data-id="${id}">
+   <div class="bnb">${t.bnb(0,BNB.m[lg])} <i>${pct(BNB.rate)}</i>${Math.abs(s.r-BNB.rate)>.001?`<button data-reset="${id}">${t.reset}</button>`:''}</div></div>
+  <div class="bar2"><i class="a" style="width:${w(c.own)}"></i><i class="b" style="width:${w(c.L)}"></i><i class="c" style="width:${w(c.int)}"></i></div>
+  <div class="lg"><span><i style="background:var(--ink-900,#14110d)"></i>${t.lgO} ${eur(c.own)}</span><span><i style="background:var(--brand-fill)"></i>${t.lgL} ${eur(c.L)}</span><span><i style="background:#e9b8b3"></i>${t.lgI} ${eur(c.int)}</span></div>`;
+ const right=`<div class="own"><div class="t">${t.own}</div>
+  <div class="kv"><span>${t.oDown} ${s.d}%</span><b>${eur(c.down)}</b><span>${s.c==='bg'?t.oCostBg:t.oCost}</span><b>${eur(c.costs)}</b><span>${t.oBank}</span><b>~${eur(c.bank)}</b></div>
+  <div class="kv tot"><span style="color:var(--ink);font-weight:800">${t.ownT}</span><b>≈ ${eur(c.own)}</b></div>
+  <div class="inc">${t.inc(eur(c.inc))}</div>
+  <button class="btn pri cta">${t.cta}</button><div class="ctas">${t.ctaS}</div>
+  <div class="disc">${t.disc}</div></div>`;
+ return `<div class="card mg hl" data-new="новое"><div class="lb">${t.mT}</div>
+  <div class="cit">${t.cit}</div><div class="seg">${[['bg',t.cbg],['eu',t.eu],['non',t.non]].map(([k,v])=>`<button class="${s.c===k?'on':''}" data-c="${k}" data-id="${id}">${v}</button>`).join('')}</div>
+  ${dk?`<div class="cols"><div>${left}</div>${right}</div>`:left+right}</div>`}
+function costs(id){const t=T[lg],bg=S[id].c==='bg',tr=bg?0:300,tax=PRICE*.025,nt=Math.max(600,PRICE*.01),r=(k,v)=>`<span>${k}</span><b>${v}</b>`;
+ return `<div class="card"><div class="lb">${t.cT}</div><div class="kv">${r(t.cP,eur(PRICE))}${r(t.cTax,eur(tax))}${r(t.cNot,eur(nt))}${bg?'':r(t.cTr,eur(300))}${r(t.cCom,t.cComV)}</div><div class="kv" style="border-top:1px dashed var(--line);margin-top:6px;padding-top:6px"><span>${t.cTot}</span><b>≈ ${eur(PRICE+tax+nt+tr)} +</b></div></div>`}
+function head(id){const t=T[lg],c=calc(S[id]);return `<div class="pr">${eur(PRICE)}</div><div class="tt">${t.title}</div><div class="loc">${t.loc}</div>
+ <button class="teaser hl" data-new="новое">${t.teaser(eur(c.m))} <small>· ${t.teaserS} ↓</small></button>`}
+function page(id){if(id==='desk')return `<div class="gal"><span class="pill">1 / 14</span></div><div class="body"><div>${head(id)}${costs(id)}${mg(id)}</div><aside class="sd"><div class="card act"><button class="btn pri" style="width:100%">${T[lg].book}</button><button class="btn sec" style="width:100%;margin-top:8px">${T[lg].ask}</button></div></aside></div>`;
+ if(id==='ph3'){const t=T[lg],s=S.ph3,c=calc(s);return `<div class="sheet" style="width:100%;border-radius:22px 22px 0 0;padding:20px 18px 26px"><h3>${t.shT}</h3><div class="mute" style="font-size:13px">${t.shS}</div>
+  <label class="f">${t.fN}<div>${t.vN}</div></label><label class="f">${t.fP}<div>${t.vP}</div></label><label class="f">${t.fC}<div>${t.vC}</div></label>
+  <div class="sum">${t.sum(eur(c.m),eur(c.down)+' ('+s.d+'%)',t.yrs(s.y))}</div><div class="ck"><i></i><span>${t.ck}</span></div>
+  <button class="btn pri" style="width:100%;margin-top:14px">${t.send}</button></div>`}
+ return `<div class="gal"><span class="pill">1 / 14</span></div><div class="body">${id==='ph1'?head(id)+costs(id):''}${mg(id)}</div>`}
+function draw(){for(const id of ['desk','ph1','ph2','ph3'])document.getElementById(id).innerHTML=page(id);document.documentElement.lang=lg}
+document.addEventListener('input',e=>{const el=e.target;if(!el.dataset.k)return;const id=el.dataset.id;S[id][el.dataset.k]=+el.value;const y=document.getElementById(id);const sc=y.scrollTop;draw();y.scrollTop=sc;const n=document.querySelector(`#${id} input[data-k="${el.dataset.k}"]`);n&&n.focus()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.l){lg=b.dataset.l;for(const k of ['desk','ph1'])S[k].c=defC();document.querySelectorAll('#lgsw button').forEach(x=>x.classList.toggle('on',x===b));draw();return}
+ if(b.dataset.c){const s=S[b.dataset.id],was=s.c;s.c=b.dataset.c;if(s.c==='non'&&s.d<30)s.d=40;if(s.c!=='non'&&was==='non'&&s.d===40)s.d=20;draw();return}
+ if(b.dataset.reset){S[b.dataset.reset].r=BNB.rate;draw();return}
+ if(b.classList.contains('teaser')){const sc=b.closest('.scr');const m=b.closest('.pg').querySelector('.mg');sc?sc.scrollTo({top:m.offsetTop-10,behavior:'smooth'}):m.scrollIntoView({behavior:'smooth',block:'center'})}
+});
+const q=new URLSearchParams(location.search).get('lang');if(T[q]){lg=q;for(const k of ['desk','ph1'])S[k].c=defC();document.querySelectorAll('#lgsw button').forEach(x=>x.classList.toggle('on',x.dataset.l===q))}
+draw();
+</script>
+</body>
+</html>
