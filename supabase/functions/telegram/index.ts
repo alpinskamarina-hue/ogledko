@@ -3601,6 +3601,36 @@ async function pubPost(req: Request) {
     await notify(p.owner_id, `📅 Нов оглед: ${fmt(at)}, ${known?.name || name}, ${phone} · ${ptitleBg(p)}${p.code ? " (" + p.code + ")" : ""}. Клиентът се записа сам през ${b.src === "portal" ? "портала Огледко" : isGroupSrc(b.src) ? "връзката от група" : "връзката"}${b.video ? " и иска оглед по видео (WhatsApp/Viber)" : ""}, потвърдете с него.`, "booking");
     return json({ ok: true, at });
   }
+  if (b.act === "mortgage") { // «Хочу консультацию по кредиту» from the mortgage calculator (assets/og-mortgage.js): a lead for the broker with the estimate; later also a credit-broker partner
+    if (!PUB_STATUS.includes(p.status)) return json({ error: "inactive" }, 409);
+    const name = String(b.name ?? "").trim().slice(0, 80), phone = String(b.phone ?? "").trim().slice(0, 30);
+    if (name.length < 2 || (phone.match(/\d/g) ?? []).length < 6) return json({ error: "fields" }, 400);
+    if (!await guideAllowed("mg:" + clientIp(req), 5, 3600) || !await guideAllowed("mgp:" + p.id, 10, 3600)) return json({ error: "busy" }, 429);
+    if (!await human(b, req)) return json({ error: "captcha" }, 403);
+    const C: Record<string, string> = { bg: "гражданин на България", eu: "гражданин на ЕС", non: "извън ЕС" };
+    const cit = C[String(b.cit)] ?? "";
+    const n = (x: unknown, lo: number, hi: number) => { const v = Number(x); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : null; };
+    const m = n(b.m, 0, 1e6), d = n(b.d, 0, 100), y = n(b.y, 1, 40), r = n(b.r, 0, 30);
+    const calc = m != null && d != null && y != null && r != null ? `вноска ≈ €${Math.round(m)}/мес., самоучастие ${Math.round(d)}%, ${Math.round(y)} г., лихва ${r.toFixed(2)}%` : "";
+    const line = `Кредит: иска консултация${cit ? " (" + cit + ")" : ""}${calc ? "; " + calc : ""}.`;
+    const digits = phone.replace(/\D/g, "").slice(-9);
+    const known = (await pubClient(p, b.c)) ??
+      ((await db.from("clients").select("id,name,phone,note").eq("owner_id", p.owner_id).not("phone", "is", null).limit(1000)).data ?? [])
+        .find((c: any) => String(c.phone).replace(/\D/g, "").slice(-9) === digits) ?? null;
+    let clientId = known?.id;
+    if (!clientId) {
+      const lang = String(b.lang ?? "").toUpperCase().slice(0, 2) || null;
+      const ins = await db.from("clients").insert({ owner_id: p.owner_id, name, phone, source: b.src === "portal" ? "Портал" : isGroupSrc(b.src) ? "Група" : "Връзка", lang, stage: "Нов", property_id: p.id, interest: ptitleBg(p), note: line }).select("id").single();
+      if (ins.error) return json({ error: ins.error.message }, 500);
+      clientId = ins.data.id;
+    } else {
+      const old = (await db.from("clients").select("note").eq("id", clientId).maybeSingle()).data?.note ?? "";
+      await db.from("clients").update({ note: (old ? old + "\n" : "") + line }).eq("id", clientId);
+    }
+    await db.from("client_tasks").insert({ client_id: clientId, owner_id: p.owner_id, text: "Обадете се за кредита: " + (calc || "иска консултация"), kind: "call", auto: true, due_at: new Date(Date.now() + 2 * 36e5).toISOString() });
+    await notify(p.owner_id, `🏦 Заявка за кредит: ${known?.name || name}, ${phone} · ${ptitleBg(p)}${p.code ? " (" + p.code + ")" : ""}.${cit ? " " + cit[0].toUpperCase() + cit.slice(1) + "." : ""}${calc ? " " + calc[0].toUpperCase() + calc.slice(1) + "." : ""}`);
+    return json({ ok: true });
+  }
   return json({ error: "act" }, 400);
 }
 
