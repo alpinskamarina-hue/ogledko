@@ -159,7 +159,7 @@
   }
   // CRM for agencies in the demo: one new request for you (timer), one waiting at a colleague, one in the common pool, one dispute.
   const DEMO_RT = { route: { on: true, sla: 15, pool: 30, rules: [{ name: 'Руски и украински', when: 'lang', langs: ['RU', 'UA'], to: [UID, 'demo-ag-1'] }, { name: 'Наеми', when: 'rent', langs: [], to: ['demo-ag-2'] }] }, hold_days: 60, shift: { [UID]: true, 'demo-ag-1': true, 'demo-ag-2': false } };
-  let DEMO_SPLIT = null;
+  let DEMO_SPLIT = null, DEMO_TEL = null;
   function crmSeed() {
     DEMO_SPLIT = { deal: 50, list: 10, lead: 10, agents: { 'demo-ag-1': 55 } };
     { const S = (id, sp, po) => { const d = DB.deals.find(x => x.id === id); if (d) { d.split = sp; d.payouts = po || {}; } };
@@ -185,7 +185,12 @@
     DB.clients.push(cl({ id: 'c9', owner_id: 'demo-ag-2', name: 'Мария И.', stage: 'Нов', phone: '0871112233', source: 'Обаждане', interest: 'Двустаен', lead_state: 'taken', taken_at: ago(1), lead_first_at: ago(1), lead_at: ago(1), created_at: ago(1), updated_at: ago(1) }));
     DB.client_events.push({ id: 'e9', owner_id: 'demo-ag-1', client_id: 'c9', kind: 'claim', body: 'Водя я от миналия месец, показвах ѝ Чайка.', meta: { mine: null }, created_at: ago(0.2) });
     DB.client_events.push({ id: 'e8', owner_id: UID, client_id: 'c7', kind: 'lead', meta: { act: 'pass', from: UID, to: 'demo-ag-1', reason: 'sla' }, created_at: ago(0.003) });
+    // Телефония (101): разговор през АТС със запис и резюме, и пропуснато обаждане от нов номер във „Входящи“
+    DB.client_events.push({ id: 'et1', owner_id: UID, client_id: 'c1', kind: 'call', dir: 'in', dur_min: 7, body: '', meta: { tel: 'tc1', ext: '100', phone: '+359871112233', sec: 372, rec: 'c1/tc1.mp3', ai: true, summary: L0 === 'ru' ? 'Понравилась двушка в Чайке, смущает 5-й этаж без лифта. Готова смотреть похожие с лифтом до €135k, второй показ с мужем в субботу.' : L0 === 'en' ? 'She liked the 2-bed in Chayka but the 5th floor has no lift. Ready to see similar ones with a lift up to €135k; second viewing with her husband on Saturday.' : 'Хареса двустайния в Чайка, но 5-и етаж без асансьор я притеснява. Готова е да види подобни с асансьор до €135k, втори оглед със съпруга в събота.', next: L0 === 'ru' ? 'Подобрать 3 варианта с лифтом' : L0 === 'en' ? 'Pick 3 options with a lift' : 'Подбери 3 варианта с асансьор' }, created_at: ago(0.02) });
+    DB.clients.push(cl({ id: 'c10', owner_id: UID, name: '+359888123417', stage: 'Нов', phone: '+359888123417', source: 'Телефон', note: 'Пропуснато обаждане на +35952900000', lead_state: 'new', lead_first_at: ago(0.002), lead_at: ago(0.002), lead_route: true, lead_tried: [UID], created_at: ago(0.002), updated_at: ago(0.002) }));
+    DB.client_events.push({ id: 'et2', owner_id: UID, client_id: 'c10', kind: 'call', dir: 'in', dur_min: 0, body: '', meta: { tel: 'tc2', ext: '100', phone: '+359888123417', missed: true, sec: 0 }, created_at: ago(0.002) });
   }
+  const L0 = (localStorage.getItem('ogledko-lang') || 'bg');
   const crmNorm = p => String(p || '').replace(/\D/g, '').slice(-9);
   let helperN = 0, DEMO_AG = null, DEMO_SG = [{ id: 'sg-1', network: 'tg', name: 'Наеми Варна — чат', url: 't.me/varna_naem_chat', city: 'Варна', area: 'Варна и областта', status: 'approved', at: '2026-12-10T10:00:00Z' }];
   async function api(url, init) {
@@ -284,6 +289,13 @@
     if (b.action === 'gplace_find') { await new Promise(r => setTimeout(r, 700)); return J({ place: { id: 'demo-place-0000001', name: (DEMO_AG && DEMO_AG.page.name) || 'Морски дом Имоти', addr: 'бул. Сливница 12, 9000 Варна', rating: 4.8, n: 36 }, others: [], url: 'https://maps.google.com/' }); }
     if (b.action === 'push_prop') return J({ sent: [] });
     if (b.action === 'crm_transferred') return J({ ok: true });
+    if (b.action === 'tel_state') return J({ acc: DEMO_TEL, can: !DEMO_AG || DEMO_AG.st.role !== 'agent', signup: { zadarma: 'https://zadarma.com/bg/', cloudtalk: 'https://www.cloudtalk.io/', ringostat: 'https://ringostat.com/bg/', ringover: 'https://www.ringover.com/' } });
+    if (b.action === 'tel_connect') { await new Promise(r => setTimeout(r, 900)); if (String(b.key).length < 6) return J({ error: 'zadarma', message: 'Not authorized' }, 400);
+      DEMO_TEL = { provider: 'zadarma', active: true, key: String(b.key).slice(0, 4) + '…' + String(b.key).slice(-3), state: { balance: 14.2, currency: 'USD', numbers: ['+35952900000'], exts: ['100', '101', '102'], hook: 'auto', checked_at: new Date().toISOString() }, settings: { rec: true, phrase: true, ai: true, missed: true, keep: 12 }, ext_map: { 100: UID }, hook: 'https://grjsklkpunjvkdkelkpl.supabase.co/functions/v1/telegram?tel=demo', me_ext: '100', can: true }; return J({ acc: DEMO_TEL }); }
+    if (b.action === 'tel_check') return J({ acc: DEMO_TEL });
+    if (b.action === 'tel_save') { if (DEMO_TEL) { DEMO_TEL.ext_map = b.ext_map || {}; DEMO_TEL.settings = Object.assign({}, b.settings); DEMO_TEL.me_ext = Object.keys(DEMO_TEL.ext_map).find(k => DEMO_TEL.ext_map[k] === UID) || null; } return J({ acc: DEMO_TEL }); }
+    if (b.action === 'tel_off') { DEMO_TEL = null; return J({ acc: null }); }
+    if (b.action === 'tel_dial') return DEMO_TEL && DEMO_TEL.me_ext ? J({ ok: true, ext: DEMO_TEL.me_ext }) : J({ error: 'no ext' }, 400);
     if (b.action === 'call_summary') { await new Promise(r => setTimeout(r, 900)); const t = String(b.text || '');
       return J(L === 'ru' ? { summary: 'Клиент хочет посмотреть ещё 2 варианта ближе к морю, решение примут в субботу.', next_text: 'Отправить 2 варианта у моря', next_kind: 'send', next_days: 1, next_hour: 11, hot: /срочно|сразу|готов/i.test(t) || true }
         : L === 'en' ? { summary: 'The client wants 2 more options closer to the sea and will decide on Saturday.', next_text: 'Send 2 options near the sea', next_kind: 'send', next_days: 1, next_hour: 11, hot: true }

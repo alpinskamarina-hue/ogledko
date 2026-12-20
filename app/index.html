@@ -13,10 +13,10 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pro">
-<script src="/assets/demo.js?v=27"></script>
+<script src="/assets/demo.js?v=28"></script>
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=3" defer></script>
-<script src="/assets/i18n.js?v=99"></script>
+<script src="/assets/i18n.js?v=100"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/price-est.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
@@ -393,6 +393,12 @@ select{display:block;width:100%;margin-top:4px;font:16px var(--font-text);paddin
 .agtc{border:1.5px solid var(--brand)}.agl{width:44px;height:44px;border-radius:12px;background:#fff;border:1.5px dashed var(--line-strong);display:grid;place-items:center;font:800 13px var(--font-display,var(--font-text));color:var(--brand);flex:none;overflow:hidden}.agl img{width:100%;height:100%;object-fit:contain}.agl.sm{width:34px;height:34px;font-size:11px}
 .agpr{height:8px;border-radius:4px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;margin:12px 0 6px}.agpr i{display:block;height:100%;background:var(--brand-fill)}
 .agsl{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:7px;font-size:13px}.agsl li{display:flex;gap:9px;align-items:center}.agsl li:before{content:"";width:9px;height:9px;transform:rotate(45deg);border:1.5px solid var(--line-strong);flex:none}.agsl li.y{color:var(--mute);text-decoration:line-through}.agsl li.y:before{background:var(--ok);border-color:var(--ok)}.agsl li.now{font-weight:700}.agsl li.now:before{background:var(--brand);border-color:var(--brand)}
+.telpv{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.telc{display:flex;flex-direction:column;gap:6px;margin:0}.telc.rec{border:2px solid var(--brand-fill)}.telc ul{margin:4px 0 8px;padding-left:18px;color:var(--muted);font-size:14px;flex:1}.telc .chip{align-self:flex-start}
+.telbar{display:flex;gap:6px;margin:12px 0 14px}.telbar div{flex:1;display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}.telbar i{height:5px;border-radius:3px;background:var(--line)}.telbar .y i{background:var(--ok)}.telbar .on i{background:var(--brand-fill)}.telbar .on span{color:var(--ink);font-weight:600}
+.telw{display:block}.telk{display:flex;gap:8px;flex-wrap:wrap}.telk input{flex:1;min-width:160px}.telok{display:flex;gap:8px;align-items:flex-start;color:var(--ok);margin-top:10px}.telok span{color:var(--ink)}.telh{display:flex;gap:8px}.telh input{flex:1;min-width:0;font-size:13px}
+.telx{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.telx:first-child{border-top:0}.telx b{width:56px}.telx select{flex:1}
+.telpl{margin-top:6px}.telau{width:100%;max-width:420px;margin-top:6px;height:36px}
+.telpop{position:fixed;right:18px;bottom:18px;z-index:60;width:min(360px,calc(100vw - 36px));background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.25);padding:14px}.telpi{width:40px;height:40px;border-radius:12px;background:var(--ok);color:#fff;display:grid;place-items:center;flex:none}.telkv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0;font-size:14px}
 .agst{display:flex;gap:4px;margin:10px 0 4px}.agst i{flex:1;height:5px;border-radius:3px;background:var(--line)}.agst i.y{background:var(--ok)}.agst i.on{background:var(--brand-fill)}
 .agwz h2{font-size:19px;margin:8px 0 4px}.agwf{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.agwf .pri{flex:1}.sec.ghost{border-color:transparent;background:none;color:var(--mute)}
 #ogwm{position:fixed;inset:0;z-index:90}.wmd{position:absolute;inset:0;background:#0b1a2a73}.wms{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(480px,100%);max-height:92vh;overflow:auto;background:var(--surface);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px #0003}
@@ -1852,6 +1858,87 @@ function autoBox(){return `<h3>Автоматизации</h3><div class="card">
 document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.closest('[data-auto]');if(!el||tab!=='me')return;const k=el.dataset.auto,v=!autoOn(k);const a={...(prof.automations||{}),[k]:v};prof.automations=a;el.classList.toggle('on',v);el.setAttribute('aria-pressed',v);
  const {error}=await sb.from('profiles').update({automations:a}).eq('id',user.id);toast(error?'Грешка: '+error.message:v?'Включено':'Изключено')});
 
+// ---------- Телефония (101_telephony.sql): Zadarma по API ключ, пошагово свързване, обаждания в хронологията, изскачащ прозорец ----------
+const TEL={st:undefined,w:null,key:'',sec:'',busy:false,err:'',map:null,set:null,pop:null,rt:null,rec:{}};
+const TELP=[['zadarma','Zadarma','Номер +359 от $3/мес. · АТС безплатно',['Номер във Варна, София, Бургас и др.','Приложение за телефон и компютър','Запис на всички разговори','За самостоятелни брокери и малки агенции'],1],
+ ['cloudtalk','CloudTalk','от $25 на брокер на месец',['Кол център: опашка, пренасочване','Удобни приложения','За агенции с отдел продажби'],0],
+ ['ringostat','Ringostat','тарифа по запитване',['Сайт и поддръжка на български','Показва от коя реклама е обаждането','За агенции с реклама'],0],
+ ['ringover','Ringover','от ~$19 на брокер на месец',['Просто приложение','Български номера: уточняваме'],0]];
+const TELS=['Акаунт','Номер','Ключове','Брокери','Запис'];
+async function telLoad(){if(TEL._l)return;TEL._l=1;try{TEL.st=await fnCall({action:'tel_state'})}catch(_){TEL.st={acc:null,can:false}}TEL._l=0;telSub();
+ if(tab==='me'&&(ME.t==='agency'||ME.t==='work'))meRender();else if(tab==='cli'&&C.open)cliRender()}
+const telAcc=()=>TEL.st&&TEL.st.acc;
+const telMembers=()=>AG.st?AG.st.members.map(m=>[m.user_id,m.name||m.email]):[[user.id,agName(user.id)]];
+function telBar(s){return `<div class="telbar">${TELS.map((l,j)=>`<div class="${j<s?'y':j===s?'on':''}"><i></i><span>${l}</span></div>`).join('')}</div>`}
+function telMapBox(a){const ex=(a.state&&a.state.exts)||[],m=TEL.map||a.ext_map||{},opts=telMembers();
+ if(!ex.length)return `<div class="s">В Zadarma още няма вътрешни номера. Създайте ги в АТС → Вътрешни номера и натиснете „Провери пак“.</div>`;
+ return ex.map(x=>`<div class="telx"><b data-noi18n>${esc(x)}</b><select data-telmap="${esc(x)}"><option value="">—</option>${opts.map(([u,n])=>`<option value="${u}" ${m[x]===u?'selected':''} data-noi18n>${esc(n)}</option>`).join('')}</select></div>`).join('')+'<div class="s" style="margin-top:6px">Обажданията на този вътрешен номер влизат в хронологията на клиентите на брокера.</div>'}
+function telSetBox(a){const s=TEL.set||a.settings||{},on=k=>s[k]!==false,R=(k,t,d)=>`<div class="autor"><span><b>${t}</b>${d?`<br><small class="s">${d}</small>`:''}</span><button type="button" class="sw ${on(k)?'on':''}" data-telset="${k}" aria-pressed="${on(k)}" aria-label="${t}"></button></div>`;
+ return R('rec','Записвай всички разговори','Включваме записа на всички вътрешни номера в Zadarma')
+  +R('ai','Резюме и задача от Рада','След разговора Рада слуша записа, пише резюме и следващата стъпка')
+  +R('missed','Пропуснато от нов номер → „Входящи“','Новият номер става заявка с таймер и правилата на агенцията')
+  +`<div class="autor"><span><b>Пази записите</b></span><select data-telkeep>${[3,6,12,24].map(n=>`<option value="${n}" ${(+s.keep||12)===n?'selected':''}>${n} мес.</option>`).join('')}</select></div>`
+  +`<div class="s" style="margin-top:8px">По закона за личните данни клиентът трябва да чуе, че разговорът се записва. В Zadarma: АТС → Входящи обаждания → Гласово меню, поставете кратко съобщение „Разговорът се записва“.</div>`}
+function telStatus(a){const st=a.state||{};return `<div class="telok">${ICM('check',16)}<span><b>Ключовете работят</b>${st.balance!=null?` · <span>баланс</span> <span data-noi18n>${esc((+st.balance).toFixed(2))} ${esc(st.currency||'')}</span>`:''}${(st.numbers||[]).length?` · <span>номер</span> <span data-noi18n>${esc(st.numbers.join(', '))}</span>`:''}</span></div>
+ ${st.hook==='manual'?`<div class="card crmd" style="margin-top:8px"><b>Поставете адреса за известия</b><div class="s" style="margin:4px 0 6px">Zadarma не ни позволи да го сложим сами. В Zadarma: Настройки → Интеграции и API → Известия → „Известия за обаждания в АТС“, поставете адреса и натиснете „Включи“.</div><div class="telh"><input readonly value="${esc(a.hook||'')}" data-noi18n><button class="sec sm" data-telcopy>Копирай</button></div></div>`:''}`}
+function telProviders(){return `<div class="s" style="margin:0 0 10px">Свържете облачна АТС и всяко обаждане до клиент влиза в хронологията му: кой е звънял, колко сте говорили, запис и кратко резюме от Рада. Договорът и плащането за връзката са директно със сервиза.</div>
+ <div class="telpv">${TELP.map(([k,n,pr,L,rec])=>`<div class="card telc ${rec?'rec':''}">${rec?'<span class="chip">Препоръчваме</span>':''}<b data-noi18n>${n}</b><div class="s"><b>${pr}</b></div><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul>
+  ${k==='zadarma'?'<button class="pri" data-telgo="0">Свържи</button>':k==='ringover'?'<button class="sec" disabled>Скоро</button>':`<a class="btn sec" href="${esc(((TEL.st||{}).signup||{})[k]||'#')}" target="_blank" rel="noopener">Регистрация</a><div class="s" style="margin-top:6px">Връзката с Огледко: скоро. Дотогава записвайте разговорите с „Запиши разговор“.</div>`}</div>`).join('')}</div>
+ <div class="s" style="margin-top:8px">Имате своя АТС? Пишете ни: ще я свържем, ако има API.</div>`}
+function telWizard(){const s=TEL.w,a=telAcc(),nav=(b,n)=>`<div class="row" style="gap:8px;margin-top:12px;justify-content:flex-start">${b?`<button class="sec" data-telgo="${s-1}">Назад</button>`:''}${n||''}</div>`;let h='';
+ if(s===0)h=`<b>Акаунт в Zadarma</b><div class="s" style="margin:4px 0 8px">Регистрирайте се в Zadarma. За български номер е нужен документ за самоличност или на фирмата, така изисква законът.</div><a class="btn sec" href="${esc(((TEL.st||{}).signup||{}).zadarma||'https://zadarma.com/bg/')}" target="_blank" rel="noopener">Отвори Zadarma</a>${nav(0,'<button class="pri" data-telgo="1">Имам акаунт</button>')}`;
+ if(s===1)h=`<b>Номер</b><div class="s" style="margin:4px 0 8px">В Zadarma: Номера → Свържи номер → България и град. Около $3 свързване и $6 на месец. После попълнете баланса.</div><a class="btn sec" href="https://my.zadarma.com/dirnum/" target="_blank" rel="noopener">Към номерата</a>${nav(1,'<button class="pri" data-telgo="2">Номерът е готов</button>')}`;
+ if(s===2)h=`<b>API ключове</b><div class="s" style="margin:4px 0 8px">В Zadarma: Настройки → Интеграции и API → „Ключове“. Копирайте Key и Secret тук. Известията за обаждания Огледко включва сам.</div>
+  <div class="telk"><input id="tel_key" placeholder="Key" autocomplete="off" value="${esc(TEL.key)}" data-noi18n><input id="tel_sec" type="password" placeholder="Secret" autocomplete="off" value="${esc(TEL.sec)}" data-noi18n><button class="pri" data-telchk ${TEL.busy?'disabled':''}>${TEL.busy?'Проверявам…':'Провери'}</button></div>
+  ${TEL.err?`<div class="s" style="color:var(--danger);margin-top:6px">${esc(TEL.err)}</div>`:''}${a?telStatus(a):''}${nav(1,a?'<button class="pri" data-telgo="3">Напред</button>':'')}`;
+ if(s===3)h=`<b>Брокери</b><div class="s" style="margin:4px 0 8px">Кой на кой вътрешен номер в АТС е.</div>${a?telMapBox(a):''}<div class="row" style="gap:8px;margin-top:12px;justify-content:flex-start"><button class="sec" data-telgo="2">Назад</button><button class="sec" data-telrechk>Провери пак</button><button class="pri" data-telsave="4">Напред</button></div>`;
+ if(s===4)h=`<b>Запис и предупреждение</b>${a?telSetBox(a):''}<div class="row" style="gap:8px;margin-top:12px;justify-content:flex-start"><button class="sec" data-telgo="3">Назад</button><button class="pri" data-telsave="done">Готово</button></div>`;
+ return `<div class="row"><b>Свързване на Zadarma</b><span class="chip n">Стъпка <span data-noi18n>${s+1}</span> от 5</span><button class="x" data-telclose aria-label="Затвори">×</button></div>${telBar(s)}<div class="telw">${h}</div>`}
+function telBox(){if(TEL.st===undefined){telLoad();return '<h3>Телефония</h3><div class="card"><div class="s">Зареждане…</div></div>'}
+ const a=telAcc(),st=TEL.st;
+ if(!st.can)return `<h3>Телефония</h3><div class="card">${a?`<div class="telok">${ICM('phone',16)}<span><b>Zadarma е свързана</b> · ${a.me_ext?`<span>Вашият вътрешен номер:</span> <b data-noi18n>${esc(a.me_ext)}</b>`:'<span>Ръководителят още не ви е дал вътрешен номер.</span>'}</span></div><div class="s" style="margin-top:6px">Обажданията ви влизат в хронологията на клиентите със запис и резюме.</div>`:'<div class="s">Ръководителят на агенцията може да свърже облачна АТС. Тогава обажданията ви влизат в хронологията на клиентите със запис и резюме.</div>'}</div>`;
+ if(TEL.w!==null)return `<h3>Телефония</h3><div class="card">${telWizard()}</div>`;
+ if(!a)return `<h3>Телефония <span class="chip n">Не е свързана</span></h3>${telProviders()}`;
+ return `<h3>Телефония <span class="chip ok">Zadarma</span></h3><div class="card">${telStatus(a)}<div class="s" style="margin-top:4px">Ключ <span data-noi18n>${esc(a.key)}</span>${a.state&&a.state.checked_at?` · <span>проверено</span> <span data-noi18n>${esc(fd(a.state.checked_at))}</span>`:''}</div>
+  <h4 style="margin:14px 0 6px">Брокери</h4>${telMapBox(a)}<h4 style="margin:14px 0 6px">Запис</h4>${telSetBox(a)}
+  <div class="row" style="gap:8px;margin-top:12px;justify-content:flex-start;flex-wrap:wrap"><button class="pri" data-telsave="keep">Запази</button><button class="sec" data-telrechk>Провери пак</button><button class="sec" data-telgo="2">Смени ключовете</button><button class="sec" data-teloff>Изключи</button></div></div>`}
+const telRender=()=>{if(tab==='me')meRender()};
+document.addEventListener('click',async e=>{const t=e.target;if(!t.closest||tab!=='me')return;let b;
+ if(b=t.closest('[data-telgo]')){TEL.w=+b.dataset.telgo;TEL.err='';if(TEL.w===2&&telAcc()){TEL.key='';TEL.sec=''}telRender();return}
+ if(t.closest('[data-telclose]')){TEL.w=null;TEL.map=null;TEL.set=null;telRender();return}
+ if(b=t.closest('[data-telset]')){const a=telAcc();TEL.set={...(TEL.set||a.settings||{})};const k=b.dataset.telset;TEL.set[k]=TEL.set[k]===false;b.classList.toggle('on',TEL.set[k]!==false);b.setAttribute('aria-pressed',TEL.set[k]!==false);return}
+ if(t.closest('[data-telcopy]')){const a=telAcc();try{await navigator.clipboard.writeText(a.hook);toast('Копирано')}catch(_){}return}
+ if(t.closest('[data-telchk]')){TEL.key=($('tel_key')||{}).value||'';TEL.sec=($('tel_sec')||{}).value||'';if(TEL.key.trim().length<6||TEL.sec.trim().length<6){TEL.err=OG_T('Поставете Key и Secret от Zadarma.');telRender();return}
+  TEL.busy=true;TEL.err='';telRender();try{const r=await fnCall({action:'tel_connect',key:TEL.key.trim(),secret:TEL.sec.trim()});TEL.st.acc=r.acc;TEL.key='';TEL.sec='';TEL.w=3}catch(err){TEL.err=OG_T('Zadarma не прие ключовете. Проверете ги и опитайте пак.')+' ('+err.message+')'}TEL.busy=false;telRender();return}
+ if(t.closest('[data-telrechk]')){try{const r=await fnCall({action:'tel_check'});TEL.st.acc=r.acc;toast('Проверено')}catch(err){toast('Zadarma: '+err.message)}telRender();return}
+ if(b=t.closest('[data-telsave]')){const a=telAcc();try{const r=await fnCall({action:'tel_save',ext_map:TEL.map||a.ext_map||{},settings:TEL.set||a.settings||{}});TEL.st.acc=r.acc;TEL.map=null;TEL.set=null;const n=b.dataset.telsave;TEL.w=n==='done'||n==='keep'?null:+n;if(n==='done')toast('Телефонията е свързана');else if(n==='keep')toast('Запазено')}catch(err){toast('Грешка: '+err.message)}telRender();return}
+ if(t.closest('[data-teloff]')){if(!confirm(OG_T('Да изключим ли телефонията? Записите в хронологията остават.')))return;try{await fnCall({action:'tel_off'});TEL.st.acc=null;TEL.w=null}catch(err){toast('Грешка: '+err.message)}telRender();return}});
+document.addEventListener('change',e=>{const t=e.target;if(tab!=='me'||!t.dataset)return;const a=telAcc();if(!a)return;
+ if(t.dataset.telmap!==undefined){TEL.map={...(TEL.map||a.ext_map||{})};if(t.value)TEL.map[t.dataset.telmap]=t.value;else delete TEL.map[t.dataset.telmap]}
+ if(t.dataset.telkeep!==undefined){TEL.set={...(TEL.set||a.settings||{}),keep:+t.value}}});
+// Обаждане от картата на клиента през АТС: Zadarma първо звъни на брокера, после на клиента.
+const telCanDial=c=>!!(c&&c.phone&&telAcc()&&telAcc().me_ext);
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-teldial]');if(!b)return;b.disabled=true;
+ try{const r=await fnCall({action:'tel_dial',client:b.dataset.teldial});toast(OG_T('Zadarma звъни на вашия вътрешен номер')+' '+r.ext+'. '+OG_T('Вдигнете, после се свързва клиентът.'))}catch(err){toast(err.message==='no ext'?'Нямате вътрешен номер в АТС.':'Zadarma: '+err.message)}b.disabled=false});
+// Запис в хронологията: връзката към файла е временна (5 мин) и се взима при натискане.
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-telplay]');if(!b)return;const p=b.dataset.telplay;
+ if(window.OG_DEMO){toast('В демото няма истински запис.');return}
+ const {data,error}=await sb.storage.from('call-rec').createSignedUrl(p,300);if(error){toast('Грешка: '+error.message);return}
+ const au=document.createElement('audio');au.controls=true;au.autoplay=true;au.src=data.signedUrl;au.className='telau';b.replaceWith(au)});
+// Изскачащ прозорец при входящо обаждане (Realtime по tel_calls, вижда само своите).
+function telSub(){if(TEL.rt||!telAcc()||!telAcc().me_ext||window.OG_DEMO||!sb.channel)return;
+ TEL.rt=sb.channel('tel-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'tel_calls',filter:'user_id=eq.'+user.id},p=>{const r=p.new||{};
+  if(r.dir==='in'&&(r.state==='ring'||r.state==='talk'))telPop(r);else if(TEL.pop&&TEL.pop.id===r.id&&(r.state==='done'||r.state==='missed')){TEL.pop=null;telPopDraw();if(r.client_id&&CRM.ev[r.client_id])setTimeout(()=>crmLoadEv(r.client_id),1500)}}).subscribe()}
+function telPop(r){TEL.pop=r;telPopDraw()}
+function telPopDraw(){let el=$('telpop');const r=TEL.pop;if(!r){if(el)el.remove();return}
+ if(!el){el=document.createElement('div');el.id='telpop';document.body.append(el)}
+ const c=r.client_id&&(C.list||[]).find(x=>x.id===r.client_id),lv=c&&(V.list||[]).filter(v=>v.client_id===c.id).sort((a,b)=>new Date(b.starts_at)-new Date(a.starts_at))[0];
+ el.className='telpop';el.innerHTML=`<div class="row" style="gap:10px;justify-content:flex-start"><span class="telpi">${ICM('phone',20)}</span><div style="flex:1;min-width:0"><b data-noi18n>${esc(c?c.name:r.phone||'')}</b> <span>${r.state==='talk'?'разговор':'звъни'}</span><div class="s" data-noi18n>${esc(r.phone||'')}${r.ext?' · '+esc(r.ext):''}</div></div></div>
+  ${c?`<div class="telkv">${c.interest||c.budget?`<span class="s">Търси</span><b data-noi18n>${esc([c.interest,c.budget].filter(Boolean).join(', '))}</b>`:''}<span class="s">Етап</span><b>${esc(c.stage)}</b>${lv?`<span class="s">Оглед</span><b data-noi18n>${esc(fd(lv.starts_at))}${lv.place?' · '+esc(lv.place):''}</b>`:''}</div>`:'<div class="s" style="margin:8px 0">Нов номер. След разговора ще стане клиент.</div>'}
+  <div class="row" style="gap:8px;justify-content:flex-start">${c?`<button class="pri" data-telopen="${c.id}">Отвори картата</button>`:''}<button class="sec" data-telhide>Скрий</button></div>`;
+}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let b;if(t.closest('[data-telhide]')){TEL.pop=null;telPopDraw();return}
+ if(b=t.closest('[data-telopen]')){const id=b.dataset.telopen;TEL.pop=null;telPopDraw();tab='cli';C.open=id;C.edit=false;render();scrollTo(0,0)}});
 // ---------- Account ----------
 const PLANS=[
  {k:'free',n:'Безплатен',p:'€0',f:['До 10 имота','PDF презентация и лист за оглед','Базова CRM','ИИ фотограф: 5 снимки на обява','ИИ намира мебелта по снимките']},
@@ -2233,7 +2320,7 @@ function agTodayCard(){if(!isLead()||!AG.st)return '';const a=AGP.d;
 function agBadge(){if(!isLead()||!AG.st)return '';const a=AGP.d;if(a===undefined){loadAgp().then(()=>{if(tab==='me'&&!ME.t)meRender()});return ''}if(!a||a.published)return '';return agSteps(a).filter(x=>x[1]).length+'/6'}
 function agencyTab(){let pg='';if(agPerm('page')){const a=AGP.d;if(a===undefined&&AG.st)loadAgp().then(()=>{if(tab==='me'&&ME.t==='agency')meRender()});
   pg=a&&a.published?`<h3>Страница на агенцията</h3>${agShareBox(a)}<div class="acts" style="margin:10px 0 16px"><button class="sec" data-mt="agpage">${IC('edit',16)} Редактирай страницата</button></div>`:agPageCta()}
- return agBox()+crmRouteBox()+crmSplitBox()+pg+(AG.st?peersBox():'')}
+ return agBox()+(AG.st?telBox():'')+crmRouteBox()+crmSplitBox()+pg+(AG.st?peersBox():'')}
 function agWizTab(){const a=AGP.d;if(!a||!agPerm('page'))return agencyTab();
  const S=agSteps(a),s=Math.min(Math.max(AGW.s,0),5),k=S[s][0],v=x=>esc(a[x]??''),slug=a.slug_draft||a.slug||'';
  const head=`<div class="row" style="gap:10px;align-items:center;margin-bottom:4px"><span class="agl sm">${a.logo_path?`<img src="${esc(bpub(a.logo_path))}" alt="">`:esc(ini(a.name||'А'))}</span><b data-noi18n style="flex:1">${esc(a.name)}</b><button class="sec sm" data-mt="agency" aria-label="Затвори">×</button></div>
@@ -2384,7 +2471,7 @@ async function meRender(){const m=$('main');
  <div class="filt mtabs">${tabs.map(([k,l])=>`<button class="${T===k?'on':''}" data-mt="${k}">${l}</button>`).join('')}</div>`;
  let html='';
  if(T==='card')html=cardTab();
- else if(T==='work')html=workTab()+autoBox()+(AG.st?'':peersBox());
+ else if(T==='work')html=workTab()+autoBox()+(AG.st?'':telBox()+peersBox());
  else if(T==='agency')html=agencyTab();
  else if(T==='agwiz')html=agPerm('page')?agWizTab():agencyTab();
  else if(T==='agpage')html=agPerm('page')?agPageTab():workTab();
@@ -2710,7 +2797,7 @@ function calCard(v){const c=cli(v.client_id),st=ST[v.status];const past=new Date
  return `<button class="back" data-vback>${IC('back')}Огледи</button>
  <div class="row" style="margin:6px 0 2px"><span class="t" style="font-size:19px;text-transform:capitalize">${esc(dlong(v.starts_at))}, ${hm(v.starts_at)}</span><span class="chip ${st[0]}">${st[1]}</span></div>
  <div class="s">${esc(v.place||'Без адрес')} · ${v.duration_min} мин</div>
- <div class="acts">${c.phone?`<a class="btn sec" href="${telHref(c.phone)}">Обади се</a><a class="btn sec" href="${waHref(c.phone)}" target="_blank" rel="noopener">WhatsApp</a>`:'<button class="sec" disabled>Обади се</button><button class="sec" disabled>WhatsApp</button>'}${v.place?`<a class="btn sec" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.place)}" target="_blank" rel="noopener">Маршрут</a>`:'<button class="sec" disabled>Маршрут</button>'}</div>
+ <div class="acts">${TEL.st===undefined?(telLoad(),''):''}${telCanDial(c)?`<button class="pri" data-teldial="${c.id}">${IC('phone',16)}През АТС</button>`:''}${c.phone?`<a class="btn sec" href="${telHref(c.phone)}">Обади се</a><a class="btn sec" href="${waHref(c.phone)}" target="_blank" rel="noopener">WhatsApp</a>`:'<button class="sec" disabled>Обади се</button><button class="sec" disabled>WhatsApp</button>'}${v.place?`<a class="btn sec" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.place)}" target="_blank" rel="noopener">Маршрут</a>`:'<button class="sec" disabled>Маршрут</button>'}</div>
  ${v.property_id&&prop(v.property_id)?`<h3>Имот</h3><div class="card lead" data-goprop="${v.property_id}" style="margin:0"><div class="av" style="border-radius:10px;${prop(v.property_id).photos[0]?`background:center/cover url('${esc(purl(prop(v.property_id).photos[0]))}')`:''}"></div><div style="flex:1"><div class="t">${esc(ptitle(prop(v.property_id)))}</div><div class="s">${esc(pprice(prop(v.property_id)))}</div></div><span class="s">›</span></div>`:''}
  <h3>Клиент</h3><div class="card lead" data-tocli="${c.id||''}" style="margin:0"><div class="av">${esc(ini(c.name))}</div><div style="flex:1"><div class="t">${esc(c.name)}</div><div class="s">${[c.phone,c.budget,c.stage].filter(Boolean).map(esc).join(' · ')}</div></div><span class="s">›</span></div>
  <h3>Статус</h3><div class="stages">${['planned','confirmed','cancelled'].map(k=>`<button class="${v.status===k?'on':''}" data-vst="${k}">${ST[k][1]}</button>`).join('')}</div>
@@ -3043,7 +3130,9 @@ function crmItem(i,c){
  const pn=id=>{const p=prop(id);return p?`<a href="#" data-goprop="${p.id}" data-noi18n>${esc(ptitle(p))}</a>`:''};
  const mine=e=>e.owner_id===user.id&&['call','note'].includes(e.kind)?`<button class="x tlrm" data-crmrm="${e.id}" aria-label="Изтрий">×</button>`:'';
  switch(i.k){
-  case 'call':{const e=i.e,m=e.meta||{};return T('phone',e.dir==='in'?'Входящ разговор':'Изходящ разговор',(m.summary?`<div data-noi18n>${esc(m.summary)}</div>`:'')+(e.body&&e.body!==m.summary?`<div class="s pre" data-noi18n>${esc(e.body)}</div>`:''),`${e.dur_min?`<span class="chip n"><span data-noi18n>${e.dur_min}</span> мин</span>`:''}${m.next?`<span class="chip">Следваща стъпка</span><span class="s" data-noi18n> ${esc(m.next)}</span>`:''}${byWho(e.owner_id)}${mine(e)}`,'call')}
+  case 'call':{const e=i.e,m=e.meta||{};if(m.tel){const ttl=m.missed?(e.dir==='in'?'Пропуснато обаждане':'Не вдигна'):e.dir==='in'?'Входящ разговор':'Изходящ разговор';
+   return T('phone',ttl,(m.summary?`<div class="tlsum"><div class="s">Резюме от Рада</div><div data-noi18n>${esc(m.summary)}</div></div>`:'')+(m.rec?`<button class="sec sm telpl" data-telplay="${esc(m.rec)}">${IC('next',14)}Чуй записа</button>`:m.rec_wait?'<span class="s">Записът идва до минута…</span>':m.rec_gone?'<span class="s">Записът е изтрит по срока за пазене.</span>':''),`<span class="chip n">АТС</span>${m.sec?`<span class="chip n" data-noi18n>${mmss(m.sec)}</span>`:''}${m.phone?`<span class="s" data-noi18n>${esc(m.phone)}${m.ext?' · '+esc(m.ext):''}</span>`:''}${m.next?`<span class="chip">Следваща стъпка</span><span class="s" data-noi18n> ${esc(m.next)}</span>`:''}${byWho(e.owner_id)}`,m.missed?'call warn':'call')}
+   return T('phone',e.dir==='in'?'Входящ разговор':'Изходящ разговор',(m.summary?`<div data-noi18n>${esc(m.summary)}</div>`:'')+(e.body&&e.body!==m.summary?`<div class="s pre" data-noi18n>${esc(e.body)}</div>`:''),`${e.dur_min?`<span class="chip n"><span data-noi18n>${e.dur_min}</span> мин</span>`:''}${m.next?`<span class="chip">Следваща стъпка</span><span class="s" data-noi18n> ${esc(m.next)}</span>`:''}${byWho(e.owner_id)}${mine(e)}`,'call')}
   case 'note':{const e=i.e;return T('edit','Бележка',`<div class="pre" data-noi18n>${esc(e.body)}</div>`,byWho(e.owner_id)+mine(e))}
   case 'stage':{const m=i.e.meta||{};return T('next','Етап',`${m.from?`<span>${esc(m.from)}</span> → `:''}<b>${esc(m.to)}</b>`,m.ai?'<span class="chip n">Секретарят</span>':byWho(i.e.owner_id))}
   case 'owner':{const m=i.e.meta||{};return T('user',m.to===user.id?'Клиентът е при вас':'Нов отговорен брокер',`<span data-noi18n>${esc(m.from?agName(m.from):'—')} → ${esc(agName(m.to))}</span>`,`<span class="chip n">${esc(RSN[m.reason]||RSN.manual)}</span>`)}
@@ -3485,6 +3574,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-t]')
  if(p.kind==='owner'){location.replace('/owner/app/');return}
  if(p.kind==='developer'){location.replace('/build/app/');return}
  try{const nx=localStorage.getItem('og-next');if(nx&&/^\/app\/novo\//.test(nx)){localStorage.removeItem('og-next');location.replace(nx);return}}catch(_){}
- prof=p;if(p.is_admin&&$('padm'))$('padm').style.display='';fndHead();window.OGSET&&OGSET.pending(p);await loadAg();const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h)||h==='deal'||h==='stat'||h==='portal'||(h==='adm'&&p.is_admin))tab=h;else if(['notify','safe','look'].includes(h)){tab='me';ME.t=h}else if(!h&&!window.OG_DEMO){const rs=OGRET.restore();if(navApply(rs)&&rs.tab==='obj'&&(rs.open||rs.qm))setTimeout(()=>{const p=rs.open&&prop(rs.open);toast(OG_T('Върнахте се към')+' „'+(p?ptitle(p):OG_T('Реклама'))+'“')},1200)}show('shell');render();OGRET.init({state:()=>window.OG_DEMO?null:navState(),back:navBack});window.OGH&&OGH.mount();if(window.OG_DEMO_OPEN&&window.OGH)setTimeout(()=>OGH.open(),700)})();
+ prof=p;if(p.is_admin&&$('padm'))$('padm').style.display='';fndHead();window.OGSET&&OGSET.pending(p);await loadAg();telLoad();const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h)||h==='deal'||h==='stat'||h==='portal'||(h==='adm'&&p.is_admin))tab=h;else if(['notify','safe','look'].includes(h)){tab='me';ME.t=h}else if(!h&&!window.OG_DEMO){const rs=OGRET.restore();if(navApply(rs)&&rs.tab==='obj'&&(rs.open||rs.qm))setTimeout(()=>{const p=rs.open&&prop(rs.open);toast(OG_T('Върнахте се към')+' „'+(p?ptitle(p):OG_T('Реклама'))+'“')},1200)}show('shell');render();OGRET.init({state:()=>window.OG_DEMO?null:navState(),back:navBack});window.OGH&&OGH.mount();if(window.OG_DEMO_OPEN&&window.OGH)setTimeout(()=>OGH.open(),700)})();
 }
 </script>
