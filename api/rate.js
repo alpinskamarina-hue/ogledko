@@ -6,7 +6,7 @@ const FALLBACK = { rate: 2.43, month: '2026-10', src: 'fallback' };
 module.exports = async (req, res) => {
   let out = FALLBACK, err = '';
   try {
-    const r = await fetch(SERIES, { headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0 (compatible; Ogledko/1.0; +https://ogledko.app)' }, signal: AbortSignal.timeout(6000) });
+    const r = await fetch(SERIES, { headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0 (compatible; Ogledko/1.0; +https://ogledko.app)' }, signal: AbortSignal.timeout(14000) });
     if (r.ok) {
       const j = await r.json();
       const s = Object.values(j.dataSets[0].series)[0];
