@@ -1044,6 +1044,32 @@ async function photoCheck(owner: string, b: any) {
   catch (_) { return { error: "bad output" }; }
 }
 
+// ── Стаи на снимките (живата връзка групира снимките по стаи: «Кухня», «Баня»…). Haiku, ~0,5 цента за 20 снимки. ──
+const PHOTO_ROOMS = ["Хол", "Кухня", "Спалня", "Детска", "Кабинет", "Баня", "Тоалетна", "Коридор", "Тераса", "Гледка", "Вход и фасад", "Двор", "Паркинг", "Друго"];
+async function photoRooms(owner: string, b: any) {
+  const base = `${URL_}/storage/v1/object/public/property-photos/${owner}/`;
+  const items: string[] = (Array.isArray(b.photos) ? b.photos : []).map((x: any) => String(x ?? ""))
+    .filter((x: string) => x.startsWith(owner + "/") && !x.includes("..")).slice(0, 24);
+  if (!items.length) return { rooms: {} };
+  const content: any[] = [];
+  items.forEach((x, i) => { content.push({ type: "text", text: `Photo ${i + 1}` }); content.push({ type: "image", source: { type: "url", url: base + x.slice(owner.length + 1) } }); });
+  content.push({ type: "text", text: `Type of property: ${String(b.type ?? "Апартамент").slice(0, 30)}. For every photo say which room or part of the property it shows.` });
+  const res: any = await aiCall({
+    model: MODEL_HELPER, max_tokens: 1500, ...fb(MODEL_HELPER),
+    output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["items"], properties: {
+      items: { type: "array", items: { type: "object", additionalProperties: false, required: ["n", "room"], properties: {
+        n: { type: "number" }, room: { type: "string", enum: PHOTO_ROOMS, description: "Хол living room (also with open kitchen if the sofa area dominates); Кухня kitchen or dining; Спалня bedroom; Детска kids room; Кабинет study; Баня bathroom; Тоалетна separate toilet; Коридор hallway or entrance inside; Тераса terrace, balcony, loggia; Гледка view from the window; Вход и фасад building outside, entrance, staircase; Двор yard or garden; Паркинг parking or garage; Друго anything else" } } } } } } } },
+    system: "You sort listing photos of a home in Bulgaria by room. Look only at what is in each photo.",
+    messages: [{ role: "user", content }],
+  } as any);
+  await logUsage(owner, "photo_rooms", res);
+  if (res.stop_reason === "refusal") return { error: "refused" };
+  try { const o = JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); const rooms: Record<string, string> = {};
+    for (const it of o.items ?? []) { const p = items[it.n - 1]; if (p && PHOTO_ROOMS.includes(it.room)) rooms[p] = it.room; }
+    return { rooms }; }
+  catch (_) { return { error: "bad output" }; }
+}
+
 // ── План-схема (assets/floorplan.js): ИИ не рисува, само подсказва по снимките / чете стар план ──
 const FP_TYPES = ["liv", "livk", "kit", "bed", "kid", "off", "bath", "wc", "ward", "store", "cor", "ter", "bal"];
 const FP_TDESC = "liv living room without kitchen; livk living room with open kitchen; kit separate kitchen; bed bedroom; kid kids room; off study/office; bath bathroom (with or without toilet); wc separate toilet; ward walk-in wardrobe; store storage/pantry; cor hallway/entrance/corridor; ter terrace or loggia; bal balcony";
@@ -1103,7 +1129,7 @@ async function planRead(owner: string, b: any) {
   catch (_) { return { error: "bad output" }; }
 }
 
-const AI_ACTS = ["translate_desc", "shtab_test", "shtab_review", "shtab_stoyan_ask", "shtab_stoyan_week", "shtab_kalina_ask", "shtab_kalina_brief", "shtab_kalina_check", "shtab_kalina_translate", "describe", "translate_about", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find", "shtab_yavor", "plan_hints", "plan_read"];
+const AI_ACTS = ["translate_desc", "shtab_test", "shtab_review", "shtab_stoyan_ask", "shtab_stoyan_week", "shtab_kalina_ask", "shtab_kalina_brief", "shtab_kalina_check", "shtab_kalina_translate", "describe", "translate_about", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find", "shtab_yavor", "plan_hints", "plan_read", "photo_rooms"];
 async function brokerSend(req: Request) {
   const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   const { data: u } = await db.auth.getUser(jwt);
@@ -1338,6 +1364,7 @@ async function brokerSend(req: Request) {
   if (b.action === "owner_helper") return json(await ownerHelper(u.user.id, b));
   if (b.action === "photo_check") return json(await photoCheck(u.user.id, b));
   if (b.action === "plan_hints") return json(await planHints(u.user.id, b));
+  if (b.action === "photo_rooms") return json(await photoRooms(u.user.id, b));
   if (b.action === "plan_read") return json(await planRead(u.user.id, b));
   if (b.action === "photo_enhance") return json(await photoEnhance(u.user.id, b));
   if (b.action === "photo_quota") return json(await photoQuota(u.user.id, b));
@@ -2086,6 +2113,8 @@ async function pubGet(token: string) {
     desc: { ...(p.desc_tr ?? {}), bg: p.desc_bg, ru: p.desc_ru, en: p.desc_en, de: p.desc_de ?? null }, photos: shownPhotos(p).map((x) => photo(x.path)),
     // подобрена от ИИ снимка → адрес на оригинала (купувачът вижда метка и може да го отвори); иначе null
     orig: shownPhotos(p).map((x) => x.orig ? photo(x.orig) : null),
+    // стая на всяка снимка (properties.rooms_by {път: «Кухня»}), по реда на photos; null — не е отбелязана
+    photo_rooms: (p.photos ?? []).map((x: string) => { const r = (p.rooms_by ?? {})[x]; return typeof r === "string" && r ? r.slice(0, 30) : null; }),
     equipment: (p.equipment ?? []).slice(0, 60),
     // примерна план-схема (assets/floorplan.js рисува); само ако е включено «Показвай в обявата»
     plan: p.floor_plan && p.floor_plan.show !== false && Array.isArray(p.floor_plan.rooms) && p.floor_plan.rooms.length ? p.floor_plan : null,

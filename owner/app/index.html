@@ -18,7 +18,7 @@
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=3" defer></script>
 <script src="/assets/og-icons.js?v=1"></script>
-<script src="/assets/i18n.js?v=89"></script>
+<script src="/assets/i18n.js?v=90"></script>
 <script src="/assets/i18n-owner.js?v=15"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
 <script src="/assets/social-groups.js?v=11"></script>
@@ -91,7 +91,11 @@ const fmtEur=n=>n==null||n===''?'':'€'+Number(n).toLocaleString('bg-BG').repla
 const TYPES=OGT.TYPES;
 const FEATS=['Паркинг','Асансьор','Морска гледка','Ново строителство'];
 const phaiCfg=()=>({get prop(){return W.p},get rooms(){return W.p.rooms_by},fn,purl,sb,owner:true,plus:plus(),toast,save:async patch=>{Object.assign(W.p,patch);return await wizSave()},done:()=>{if(W)render()}});
-const ROOMS=['Хол','Кухня','Спалня','Баня','Тераса','Гледка','Коридор','Вход и фасад','Двор','Паркинг','Друго'];
+const ROOMS=['Хол','Кухня','Спалня','Детска','Кабинет','Баня','Тоалетна','Тераса','Гледка','Коридор','Вход и фасад','Двор','Паркинг','Друго'];
+// AI marks the room of photos without one (action photo_rooms); the owner can change it in the list under each photo.
+const RBT={};async function roomsAuto(){if(!W||!W.p.id)return;const p=W.p,rb=p.rooms_by||{},need=(p.photos||[]).filter(x=>!rb[x]);const key=p.id+':'+need.join('|');if(!need.length||RBT[key])return;RBT[key]=1;
+ try{const j=await fn({action:'photo_rooms',photos:need,type:p.type});if(!W||W.p!==p)return;const nx={...(p.rooms_by||{})};let n=0;for(const [k,v] of Object.entries(j.rooms||{}))if(!nx[k]&&(p.photos||[]).includes(k)){nx[k]=v;n++}
+  if(n){p.rooms_by=nx;await wizSave();if(W&&W.step===3)render()}}catch(_){}}
 const ptitle=p=>(p.type==='Апартамент'&&p.rooms?p.rooms+'-стаен':p.type||'Имот')+(p.district?', '+p.district:'');
 const isRent=p=>p.deal==='Наем';
 let user=null,prof=null,set=null,tab='home';
@@ -337,7 +341,7 @@ const w2=p=>`<h2 style="font-size:22px">Параметри</h2><p class="mute" s
  <label>Какво още е важно <small>(тераса, мазе, гледка, ремонт…)</small><input id="w_extra" maxlength="300" value="${esc(p.extra||'')}" placeholder="Южно изложение, ремонт 2023, мазе"></label>
  ${isRent(p)?`<h3 style="font-size:17px;margin:10px 0 10px">Условия за наем</h3><div class="grid2"><label>Депозит, €<input id="w_dep" inputmode="numeric" value="${esc(p.deposit??'')}" placeholder="600"></label><label>Минимален срок${osel('w_term',p.lease_term,['от 1 месец','от 6 месеца','от 1 година','по договаряне'])}</label></div>
  <div class="grid2"><label>Домашни любимци${osel('w_pets',p.pets,['Да','Не','По договаряне'])}</label><label>Свободен от<input id="w_from" type="date" value="${esc(p.avail_from||'')}"></label></div>`:''}`;
-function w3(p){const ph=p.photos||[],rb=p.rooms_by||{},ck=W.checks;const have=new Set(Object.values(rb));
+function w3(p){const ph=p.photos||[],rb=p.rooms_by||{},ck=W.checks;if(ph.some(x=>!rb[x]))setTimeout(roomsAuto,0);const have=new Set(Object.values(rb));
  const need=OGT.photoRooms(p.type,isRent(p)).filter(r=>!have.has(r));
  return `<h2 style="font-size:22px">Снимки по стаи</h2><p class="mute" style="margin:4px 0 6px">Поне 5 снимки. Снимайте през деня, с дръпнати пердета, от ъгъла на стаята на височина на гърдите. Първата снимка е корица.</p>
  ${need.length?`<div class="s">Още липсват: ${need.map(esc).join(', ')}</div>`:''}
