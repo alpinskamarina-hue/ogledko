@@ -22,6 +22,7 @@
 <script src="/assets/gmap.js?v=2"></script>
 <script src="/assets/og-gallery.js?v=3"></script>
 <script src="/assets/og-share.js?v=1"></script>
+<script src="/assets/og-mortgage.js?v=1"></script>
 <style>
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--font-text);-webkit-font-smoothing:antialiased}
@@ -268,6 +269,8 @@ const tz='Europe/Sofia';
 const fD=(iso,o)=>new Intl.DateTimeFormat(LOC[lg],{timeZone:tz,...o}).format(new Date(iso));
 const dayKey=iso=>new Intl.DateTimeFormat('en-CA',{timeZone:tz}).format(new Date(iso));
 function eur(n){return '€'+Math.round(n).toLocaleString(LOC[lg]).replace(/ | /g,' ')}
+// Mortgage calculator (assets/og-mortgage.js): sale with a price, active listing.
+const mgOn=()=>D&&D.deal==='Продажба'&&+D.price>=5000&&D.active&&window.OGMG;
 // Portal visitors (mostly from abroad) see the rough total and whether a foreigner can buy. Same rates as the PDF.
 function portalBoxes(){if(D.deal!=='Продажба'||!D.price)return '';const p=+D.price,tax=p*.025,nt=Math.max(600,p*.01),tr=300;
  const r=(k,v,c='')=>`<div class="kv" style="grid-template-columns:1fr auto${c}"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
@@ -336,7 +339,7 @@ function render(){
   ${(g=>g.length>1?`<div class="rch">${g.map(([r,n])=>`<button type="button" data-gvroom="${esc(r)}">${esc(roomName(r))}<small>${n}</small></button>`).join('')}</div>`:'')(roomGroups())}
   <div class="pr">${esc(price())}${ppm()?`<small class="ppm">${esc(ppm())}</small>`:''}</div>
   <div class="tt">${esc(title())}</div>${D.by_owner?`<div style="margin:6px 0 2px"><span style="display:inline-block;background:var(--ink-900);color:#fff;font:800 11px var(--font-text);letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:3px 10px">${esc(t('ownBy'))}</span></div>`:''}
-  <div class="loc">${esc([PL(D.city),PL(D.district)].filter(Boolean).join(' · '))} · ${esc(t('addr'))}</div>
+  <div class="loc">${esc([PL(D.city),PL(D.district)].filter(Boolean).join(' · '))} · ${esc(t('addr'))}</div>${mgOn()?OGMG.teaser(D.price,lg):''}
   ${D.code?`<div class="lno">${esc(t('no'))} <b>${esc(D.code)}</b></div>`:''}
   ${D.active?'':`<div class="inactive">${esc(t('inact'))}</div>`}
   ${facts.length?`<div class="facts">${facts.map(([v,l,ic])=>`<div>${ic?IC(ic,26):''}<b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`:''}
@@ -345,7 +348,7 @@ function render(){
   ${ds?`<div class="card"><div class="lb">${esc(t('about'))}</div><div class="desc ${long&&!open?'cut':''}">${esc(ds)}</div>${long?`<button class="more" data-more>${esc(open?t('less'):t('more'))}</button>`:''}</div>`:''}
   ${(D.equipment||[]).length&&window.OGEQ?`<div class="card"><div class="lb">${esc(t('eqT'))}</div><div class="eqc">${D.equipment.map(k=>`<span>${esc(OGEQ.label(k,lg==='de'||lg==='fr'||lg==='he'?'en':lg))}</span>`).join('')}</div></div>`:''}
   ${D.plan&&window.OGFP?(l=>`<div class="card"><div class="lb">${esc((OGFP.TL[l]||OGFP.TL.en).t)}</div><div style="margin-top:8px;cursor:zoom-in" data-fpz>${OGFP.svg(D.plan,{lang:l,S:innerWidth<560?24:40})}</div><div style="font-size:12px;color:var(--mute);margin-top:8px">${esc((OGFP.TL[l]||OGFP.TL.en).note)}</div></div>`)(['bg','ru','en'].includes(lg)?lg:'en'):''}
-  ${SRC?portalBoxes():''}
+  ${SRC?portalBoxes():''}${mgOn()?OGMG.card(D.price,lg):''}
   ${D.active?`<h2>${esc(t('slots'))}</h2>${days.length?`<div class="days">${days.map(k=>{const iso=D.slots.find(s=>dayKey(s)===k);return `<button data-day="${k}" class="${k===day?'on':''}">${esc(fD(iso,{weekday:'short'}))}<small>${esc(fD(iso,{day:'numeric',month:'short'}))}</small></button>`}).join('')}</div>
   <div class="slots">${D.slots.filter(s=>dayKey(s)===day).map(s=>`<button data-slot="${s}" class="${pick===s?'on':''}">${esc(fD(s,{hour:'2-digit',minute:'2-digit'}))}</button>`).join('')}</div>`:`<div class="card mute">${esc(t('noslots'))}</div>`}`:''}
   ${D.loc?`<h2>${esc(t('nbT'))}</h2>${areaMap(D.loc.lat,D.loc.lng)}<div class="mute" style="font-size:13px;margin:6px 0 10px">${esc(t('nbN'))}</div>${(D.nearby||[]).length?`<div class="card"><ul class="nb">${D.nearby.map(x=>`<li><i>${NBI[x.k]||IC('pin',20)}</i><span>${esc(t('k_'+x.k)||x.k)}${x.n?`<small>${esc(x.n)}</small>`:''}</span><b>${esc(fM(x.m))}${x.m<=2000?`<small>${Math.max(1,Math.round(x.m*1.25/80))} ${esc(t('walk'))}</small>`:''}</b></li>`).join('')}</ul><div class="mute" style="font-size:11px;margin-top:8px">${esc(t('nbS'))}</div></div>`:''}`:''}
@@ -359,6 +362,7 @@ function render(){
  let bar=document.querySelector('.bar');if(!bar){bar=document.createElement('div');bar.className='bar';document.body.appendChild(bar)}
  bar.innerHTML=`<div class="in">${b.name?avatar(b,40):''}<button class="btn sec" data-chat>${IC('chat',18)} ${esc(t('ask'))}<i class="dot" id="chdot" hidden></i></button>${D.active?`<button class="btn pri" data-book>${esc(t('book'))}</button>`:''}</div>`;
  const st=document.getElementById('strip');if(st){st.addEventListener('scroll',()=>{const i=Math.round(st.scrollLeft/st.clientWidth);document.querySelectorAll('.dots i').forEach((d,j)=>d.classList.toggle('on',j===i));const c=document.getElementById('gcnt');if(c)c.textContent=(i+1)+' / '+ph.length;const a=document.getElementById('gai');if(a){a.hidden=!(D.orig||[])[i];const im=st.children[i];const bt=a.querySelector('[data-orig]');if(bt&&im){bt.textContent=t(im.dataset.o?'aiE':'aiO');const sp=a.querySelector('span');if(sp)sp.textContent=im.dataset.o?t('aiO'):'✦ '+t('aiB')}}},{passive:true})}
+ if(mgOn())OGMG.bind({onLead:mgForm});
 }
 // Broker page /b/<nick>: card first, then all active listings.
 function renderBroker(){
@@ -427,6 +431,25 @@ function bookForm(err){
  <label>${esc(t('phone'))}<input id="b_phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="30" value="${esc(sessionStorage.getItem('og-p')||'')}"></label>
  <div class="err" id="b_err" role="alert">${esc(err||'')}</div>
  <div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn sec" data-close>${esc(t('cancel'))}</button><button class="btn pri" id="b_go" ${pick?'':'disabled'}>${esc(pick?t('send')+' · '+fD(pick,{weekday:'short',hour:'2-digit',minute:'2-digit'}):t('pick'))}</button></div></form>`)}
+// «Хочу консультацию по кредиту»: name and phone, the estimate goes along (act mortgage → client + task + Telegram to the broker).
+let MGS=null;
+function mgForm(st,err){if(st)MGS=st;const m=OGMG.T[OGMG.L(lg)],s=MGS||OGMG.state()||{};const c=OGMG.T[OGMG.L(lg)];
+ const cit={bg:c.cbg,eu:c.eu,non:c.non}[s.cit]||'';
+ sheet(`<h3 id="sh_t">${esc(m.shT)}</h3><div class="mute" style="font-size:14px">${esc(m.shS)}</div>
+ <div class="card" style="margin-top:12px;font-size:13.5px"><b>${esc(cit)}</b> · ${esc(m.sum(OGMG.eur(s.m||0,lg),OGMG.eur(s.down||0,lg)+' ('+(s.d||0)+'%)',m.yrs(s.y||25)))} · ${esc(OGMG.pct(s.r||0,lg))}</div>
+ <form id="mgf"><label>${esc(t('name'))}<input id="m_name" autocomplete="name" required maxlength="80" value="${esc(sessionStorage.getItem('og-n')||'')}"></label>
+ <label>${esc(t('phone'))}<input id="m_phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="30" value="${esc(sessionStorage.getItem('og-p')||'')}"></label>
+ <div class="mute" style="font-size:12.5px;margin-top:10px;line-height:1.4">${esc(m.ck)}</div>
+ <div class="err" id="m_err" role="alert">${esc(err||'')}</div>
+ <div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn sec" data-close>${esc(t('cancel'))}</button><button class="btn pri" id="m_go">${esc(m.send)}</button></div></form>`)}
+document.addEventListener('submit',async e=>{if(e.target.id!=='mgf')return;e.preventDefault();const m=OGMG.T[OGMG.L(lg)],s=MGS||{};
+ const name=document.getElementById('m_name').value.trim(),phone=document.getElementById('m_phone').value.trim();
+ try{sessionStorage.setItem('og-n',name);sessionStorage.setItem('og-p',phone)}catch(_){}
+ if(name.length<2||(phone.match(/\d/g)||[]).length<6){document.getElementById('m_err').textContent=t('e_fields');return}
+ const go=document.getElementById('m_go');go.disabled=true;
+ try{const r=await api({act:'mortgage',ts:(window.OGTS?await OGTS.token():''),name,phone,lang:lg,c:cid||undefined,cit:s.cit,d:s.d,y:s.y,r:s.r,m:s.m});const j=await r.json().catch(()=>({}));
+  if(r.ok){sheet(`<div class="ok"><div class="big">${ICM('check',34)}</div><h3 id="sh_t">${esc(m.okT)}</h3><p class="mute">${esc(m.okS)}</p><button class="btn sec" data-close style="width:100%">${esc(t('close'))}</button></div>`);return}
+  mgForm(null,t(j.error==='busy'?'e_busy':j.error==='fields'?'e_fields':'e_net'))}catch(_){mgForm(null,t('e_net'))}});
 // full-screen photo viewer (assets/og-gallery.js): swipe, zoom, thumbnails, plan beside it, booking at hand
 function openGV(i,room){if(!window.OGGV||!D||!(D.photos||[]).length)return;const l=['bg','ru','en'].includes(lg)?lg:'en',FT=window.OGFP&&(OGFP.TL[l]||OGFP.TL.en);
  const planSvg=sel=>D.plan&&window.OGFP?OGFP.svg(D.plan,{lang:l,S:24,stamp:false,sel}):'';

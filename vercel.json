@@ -933,6 +933,9 @@
     "api/p.js": {
       "includeFiles": "{live.html,pg.html}"
     },
+    "api/rate.js": {
+      "maxDuration": 30
+    },
     "api/og.js": {
       "includeFiles": "api/_og/**",
       "memory": 1024,

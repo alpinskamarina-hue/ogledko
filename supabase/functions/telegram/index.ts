@@ -3470,6 +3470,22 @@ ${BUILD_GUIDE}${await trainBlock("build", !!b.__pend)}`;
   catch (_) { return { error: "bad output" }; }
 }
 
+// Mortgage calculator default rate: BNB average on new housing loans in Bulgaria (ECB MIR series), kept 12 h per instance.
+let MRATE: { t: number; v: any } | null = null;
+async function mortgageRate() {
+  if (MRATE && Date.now() - MRATE.t < 12 * 36e5) return MRATE.v;
+  try {
+    const r = await fetch("https://data-api.ecb.europa.eu/service/data/MIR/M.BG.B.A2C.A.R.A.2250.EUR.N?format=jsondata&lastNObservations=1", { headers: { accept: "application/json" }, signal: AbortSignal.timeout(25000) });
+    if (!r.ok) return { error: "http " + r.status };
+    const j: any = await r.json();
+    const sr: any = Object.values(j.dataSets[0].series)[0];
+    const k = Object.keys(sr.observations).pop() as string;
+    const rate = +sr.observations[k][0], month = j.structure.dimensions.observation[0].values[+k].id;
+    if (!(rate > 0 && rate < 30) || !/^\d{4}-\d{2}$/.test(month)) return { error: "data" };
+    MRATE = { t: Date.now(), v: { rate: Math.round(rate * 100) / 100, month, src: "ecb" } };
+    return MRATE.v;
+  } catch (e) { return { error: String((e as Error).message ?? e).slice(0, 120) }; }
+}
 async function pubPost(req: Request) {
   let b: any = {};
   try { b = JSON.parse(await req.text()); } catch (_) { return json({ error: "bad_json" }, 400); }
@@ -3600,6 +3616,36 @@ async function pubPost(req: Request) {
     if (sh.error) return json({ error: sh.error.message }, 500);
     await notify(p.owner_id, `📅 Нов оглед: ${fmt(at)}, ${known?.name || name}, ${phone} · ${ptitleBg(p)}${p.code ? " (" + p.code + ")" : ""}. Клиентът се записа сам през ${b.src === "portal" ? "портала Огледко" : isGroupSrc(b.src) ? "връзката от група" : "връзката"}${b.video ? " и иска оглед по видео (WhatsApp/Viber)" : ""}, потвърдете с него.`, "booking");
     return json({ ok: true, at });
+  }
+  if (b.act === "mortgage") { // «Хочу консультацию по кредиту» from the mortgage calculator (assets/og-mortgage.js): a lead for the broker with the estimate; later also a credit-broker partner
+    if (!PUB_STATUS.includes(p.status)) return json({ error: "inactive" }, 409);
+    const name = String(b.name ?? "").trim().slice(0, 80), phone = String(b.phone ?? "").trim().slice(0, 30);
+    if (name.length < 2 || (phone.match(/\d/g) ?? []).length < 6) return json({ error: "fields" }, 400);
+    if (!await guideAllowed("mg:" + clientIp(req), 5, 3600) || !await guideAllowed("mgp:" + p.id, 10, 3600)) return json({ error: "busy" }, 429);
+    if (!await human(b, req)) return json({ error: "captcha" }, 403);
+    const C: Record<string, string> = { bg: "гражданин на България", eu: "гражданин на ЕС", non: "извън ЕС" };
+    const cit = C[String(b.cit)] ?? "";
+    const n = (x: unknown, lo: number, hi: number) => { const v = Number(x); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : null; };
+    const m = n(b.m, 0, 1e6), d = n(b.d, 0, 100), y = n(b.y, 1, 40), r = n(b.r, 0, 30);
+    const calc = m != null && d != null && y != null && r != null ? `вноска ≈ €${Math.round(m)}/мес., самоучастие ${Math.round(d)}%, ${Math.round(y)} г., лихва ${r.toFixed(2)}%` : "";
+    const line = `Кредит: иска консултация${cit ? " (" + cit + ")" : ""}${calc ? "; " + calc : ""}.`;
+    const digits = phone.replace(/\D/g, "").slice(-9);
+    const known = (await pubClient(p, b.c)) ??
+      ((await db.from("clients").select("id,name,phone,note").eq("owner_id", p.owner_id).not("phone", "is", null).limit(1000)).data ?? [])
+        .find((c: any) => String(c.phone).replace(/\D/g, "").slice(-9) === digits) ?? null;
+    let clientId = known?.id;
+    if (!clientId) {
+      const lang = String(b.lang ?? "").toUpperCase().slice(0, 2) || null;
+      const ins = await db.from("clients").insert({ owner_id: p.owner_id, name, phone, source: b.src === "portal" ? "Портал" : isGroupSrc(b.src) ? "Група" : "Връзка", lang, stage: "Нов", property_id: p.id, interest: ptitleBg(p), note: line }).select("id").single();
+      if (ins.error) return json({ error: ins.error.message }, 500);
+      clientId = ins.data.id;
+    } else {
+      const old = (await db.from("clients").select("note").eq("id", clientId).maybeSingle()).data?.note ?? "";
+      await db.from("clients").update({ note: (old ? old + "\n" : "") + line }).eq("id", clientId);
+    }
+    await db.from("client_tasks").insert({ client_id: clientId, owner_id: p.owner_id, text: "Обадете се за кредита: " + (calc || "иска консултация"), kind: "call", auto: true, due_at: new Date(Date.now() + 2 * 36e5).toISOString() });
+    await notify(p.owner_id, `🏦 Заявка за кредит: ${known?.name || name}, ${phone} · ${ptitleBg(p)}${p.code ? " (" + p.code + ")" : ""}.${cit ? " " + cit[0].toUpperCase() + cit.slice(1) + "." : ""}${calc ? " " + calc[0].toUpperCase() + calc.slice(1) + "." : ""}`);
+    return json({ ok: true });
   }
   return json({ error: "act" }, 400);
 }
@@ -3939,6 +3985,7 @@ Deno.serve(async (req) => {
   if (req.method === "GET" && url.searchParams.has("a")) { try { return await pubAgency(url.searchParams.get("a") ?? "", url.searchParams.get("pv") ?? ""); } catch (e) { console.error("apage", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("b")) { try { return await pubBroker(url.searchParams.get("b") ?? ""); } catch (e) { console.error("bpage", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("s")) { try { return await pubSel(url.searchParams.get("s") ?? ""); } catch (e) { console.error("sel", e); return json({ error: "server" }, 500); } }
+  if (req.method === "GET" && url.searchParams.has("mrate")) return json(await mortgageRate()); // api/rate.js asks here: the ECB API does not answer Vercel's US servers
   if (req.method === "GET" && url.searchParams.has("portal")) { try { return await portalList(url.searchParams.has("n")); } catch (e) { console.error("portal", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("no")) { try { return await pubNo(url.searchParams.get("no") ?? ""); } catch (e) { console.error("no", e); return json({ error: "server" }, 500); } }
   if (req.method === "GET" && url.searchParams.has("p")) { try { return await pubGet(url.searchParams.get("p") ?? ""); } catch (e) { console.error("pub", e); return json({ error: "server" }, 500); } }
