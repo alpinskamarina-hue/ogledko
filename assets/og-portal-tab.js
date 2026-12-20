@@ -69,8 +69,13 @@
     return apt ? r + '-стаен' : p.type || '';
   };
 
-  async function load(o, force) {
-    if (S.busy || (!force && S.items && Date.now() - S.at < 60e3)) return;
+  let LP = null; // one request at a time: renders that come while it runs wait for the same answer
+  function load(o, force) {
+    if (LP) return LP;
+    if (!force && S.items && Date.now() - S.at < 60e3) return Promise.resolve();
+    return LP = load1(o).finally(() => { LP = null; });
+  }
+  async function load1(o) {
     S.busy = true;
     const SB = window.SB_URL || '';
     const [a, b] = await Promise.all([
@@ -232,7 +237,7 @@
     if (!S.items) el.innerHTML = `<div class="ogpt"><h1>${esc(L('Портал Огледко'))}</h1><p class="ogpt-sub">${esc(L('Зареждане…'))}</p></div>`;
     else el.innerHTML = html(o);
     await load(o);
-    if (EL === el && el.isConnected && O === o) el.innerHTML = html(o);
+    if (EL && EL.isConnected && O) EL.innerHTML = html(O);
   }
   document.addEventListener('click', async e => {
     const b = e.target.closest('[data-ogpt]'); if (!b || !O || !EL || !EL.contains(b)) return;
