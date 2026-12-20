@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Макет · Поля по типу недвижимости · Огледко</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<style>
+body{background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;margin:0}
+.wrap{max-width:1320px;margin:0 auto;padding:28px 18px 60px}
+h1.t{font:700 24px Unbounded,sans-serif;margin:0 0 6px}
+h2.s{font:700 18px Unbounded,sans-serif;margin:34px 0 10px}
+.note{font-size:14px;color:var(--mute);margin:0 0 18px;max-width:960px;line-height:1.5}
+.lbl{font:700 12px Manrope;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);margin:0 0 8px}
+.types{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 22px;align-items:flex-start}
+.tg{display:flex;flex-direction:column;gap:6px}
+.tg small{font-size:11px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.tg div{display:flex;gap:6px;flex-wrap:wrap}
+.tb{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font:700 14px Manrope;cursor:pointer}
+.tb.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.tb .nw{font-size:10px;background:var(--amber-50);color:var(--amber-900);border-radius:6px;padding:1px 5px;margin-left:5px;vertical-align:2px}
+.tb.on .nw{background:#fff;color:var(--brand)}
+.screens{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:22px;align-items:start}
+.col .lbl{display:flex;gap:8px;align-items:center}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.05)}
+.phone{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:16px 14px;box-shadow:0 10px 30px rgba(0,0,0,.06);max-width:390px}
+.card h3,.phone h3{font:700 17px Unbounded,sans-serif;margin:0 0 4px}
+.sub{font-size:12.5px;color:var(--mute);margin:0 0 12px;line-height:1.4}
+.sec{font-size:11.5px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 8px;display:flex;align-items:center;gap:8px}
+.sec:after{content:"";flex:1;border-top:1px dashed var(--line-strong)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px 10px}
+.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--ink-700)}
+.f .in{border:1px solid var(--line-strong);border-radius:10px;padding:8px 10px;font-weight:500;font-size:13.5px;color:var(--ink);background:var(--bg);min-height:18px;display:flex;justify-content:space-between;gap:6px}
+.f .in i{font-style:normal;color:var(--faint)}
+.f .in.sel:after{content:"▾";color:var(--mute)}
+.f.req>span:after{content:" *";color:var(--brand)}
+.f.full{grid-column:1/-1}
+.f .auto{font-size:11px;color:var(--ok);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.ch{border:1px solid var(--line-strong);border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:600;background:var(--bg)}
+.ch.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-strong)}
+.seg{display:flex;border:1px solid var(--line-strong);border-radius:10px;overflow:hidden}
+.seg span{flex:1;text-align:center;padding:7px 4px;font-size:12.5px;font-weight:700;background:var(--bg)}
+.seg span.on{background:var(--brand);color:#fff}
+.gone{margin-top:14px;font-size:12px;color:var(--mute);background:var(--surface-2);border-radius:12px;padding:9px 11px;line-height:1.45}
+.gone b{color:var(--ink-700)}
+.ph{height:150px;border-radius:16px;background:linear-gradient(135deg,var(--linen-200),var(--linen-400));display:flex;align-items:flex-end;padding:10px;font-size:12px;font-weight:700;color:var(--ink-700);margin-bottom:12px}
+.price{font:700 22px Unbounded,sans-serif;margin:2px 0 0}
+.pp{font-size:12.5px;color:var(--mute);margin:2px 0 10px}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.kp div{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.kp b{display:block;font-size:15px}.kp small{font-size:11px;color:var(--mute)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px}
+.kv span{color:var(--mute)}.kv b{font-weight:700}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;margin:0 4px 4px 0;background:var(--surface-2)}
+.alo{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:13px;background:var(--surface)}
+.alo b.ok{color:var(--ok)}.alo b.no{color:var(--brand)}
+.tbl{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:18px}
+table{border-collapse:collapse;font-size:12.5px;min-width:1100px;width:100%}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th{font-weight:800;background:var(--surface-2);position:sticky;top:0}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:var(--surface);font-weight:700}
+th:first-child{background:var(--surface-2)}
+td.r{color:var(--brand);font-weight:800}td.o{color:var(--ink-700)}td.n{color:var(--line-strong)}
+tr.grp td{background:var(--surface-2);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:800}
+.where{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.where .card{box-shadow:none;padding:14px}
+.where b{display:block;margin-bottom:4px}
+.where p{margin:0;font-size:13px;color:var(--ink-700);line-height:1.45}
+@media(max-width:1000px){.screens,.where{grid-template-columns:1fr}}
+</style>
+<body><div class="wrap">
+<div class="lbl">Макет · не рабочая версия</div>
+<h1 class="t">Свои поля для каждого типа недвижимости</h1>
+<p class="note">Выберите тип: форма брокера (Pro), шаг «Параметры» у собственника (Owner) и то, что увидит покупатель на живой ссылке и портале, меняются под этот тип. Набор полей сверен с alo.bg (их официальная схема импорта), imot.bg, а также Idealista и ImmoScout24. <b style="color:var(--brand)">*</b> обязательное поле: без него alo.bg не примет объявление.</p>
+
+<div class="types" id="types"></div>
+<div class="screens">
+ <div class="col"><div class="lbl">Pro · форма брокера</div><div class="card" id="pro"></div></div>
+ <div class="col"><div class="lbl">Owner · шаг 2 «Параметры»</div><div class="phone" id="own"></div></div>
+ <div class="col"><div class="lbl">Покупатель · живая ссылка и портал</div><div class="phone" id="buy"></div><div class="alo" id="alo"></div></div>
+</div>
+
+<h2 class="s">Все типы и поля одной таблицей</h2>
+<p class="note"><b style="color:var(--brand)">●</b> обязательное · <b>○</b> по желанию · пусто: поле не показывается для этого типа.</p>
+<div class="tbl" id="mx"></div>
+
+<h2 class="s">Что поменяется и где</h2>
+<div class="where">
+ <div class="card"><b>Формы Pro и Owner</b><p>Поля появляются и прячутся при смене типа. Для участка нет этажа, комнат и мебели, для гаража нет описания комнат. Подсказки в шаге «Фото» у собственника тоже по типу: у участка «Общий вид, Подъезд, Границы, Вид вокруг».</p></div>
+ <div class="card"><b>Сила объявления</b><p>Счётчик полноты считает свои поля для каждого типа: у участка регуляция, ток и вода, у квартиры этаж и строительство. Больше не требует «обзавеждане» у участка.</p></div>
+ <div class="card"><b>Живая ссылка, PDF, портал</b><p>Блок «Параметры» и плашки под ценой по типу; цена за м² у квартир и участков, за декар у земли. На портале фильтры по типу: «в регуляции», «есть ток и вода», «подземное паркоместо».</p></div>
+ <div class="card"><b>Фид alo.bg</b><p>Сейчас уходят только квартиры и дома. Станет 11 разделов alo.bg: участки, земля, офисы и магазины, гаражи и паркоместа, продажа и аренда.</p></div>
+ <div class="card"><b>Рада и ИИ-описание</b><p>Описание пишется из полей своего типа (регуляция, Кинт, лице к улице), Рада отвечает покупателю по ним. Критерии клиента тоже по типу: «участок от 600 м² в регуляции с водой».</p></div>
+ <div class="card"><b>База</b><p>Одна миграция: новое поле properties.attrs (jsonb) для особых полей типа. Старые поля (комнаты, площадь, этаж, строительство, мебель) остаются, объекты не теряют данных. Новые типы: «Земеделска земя» и «Паркомясто».</p></div>
+</div>
+</div>
+
+<script>
+const T=[
+ {g:'Жилые',k:'apt',n:'Квартира',bg:'Апартамент'},
+ {g:'Жилые',k:'studio',n:'Студия',bg:'Студио'},
+ {g:'Жилые',k:'mez',n:'Мезонет',bg:'Мезонет'},
+ {g:'Жилые',k:'house',n:'Дом / вилла',bg:'Къща'},
+ {g:'Земля',k:'plot',n:'Участок',bg:'Парцел'},
+ {g:'Земля',k:'agri',n:'Сельхоз земля',bg:'Земеделска земя',new:1},
+ {g:'Коммерция',k:'office',n:'Офис',bg:'Офис'},
+ {g:'Коммерция',k:'shop',n:'Магазин',bg:'Магазин'},
+ {g:'Парковка',k:'garage',n:'Гараж',bg:'Гараж'},
+ {g:'Парковка',k:'park',n:'Паркоместо',bg:'Паркомясто',new:1},
+];
+// F: id, label, kind (num/sel/seg/chips/text), sample, unit, types → 'r' required | 'o' optional, rentOnly/saleOnly
+const RES=['apt','studio','mez','house'],FLAT=['apt','studio','mez'],COM=['office','shop'],PARK=['garage','park'];
+const all=(ks,v)=>Object.fromEntries(ks.map(k=>[k,v]));
+const F=[
+ // Основное
+ {s:'Основное',id:'rooms',l:'Комнаты',k:'num',v:'3',t:{apt:'r',mez:'r',house:'o',office:'o'},hint:{office:'Помещения'}},
+ {s:'Основное',id:'beds',l:'Спальни',k:'num',v:'2',t:{apt:'o',mez:'o',house:'o'}},
+ {s:'Основное',id:'baths',l:'Санузлы',k:'num',v:'1',t:{...all(RES,'o'),office:'o',shop:'o'}},
+ {s:'Основное',id:'area',l:'Площадь, м²',k:'num',v:'86',t:{...all(FLAT,'r'),...all(COM,'r'),...all(PARK,'r')},vv:{garage:'18',park:'13',office:'64',shop:'48',studio:'38'}},
+ {s:'Основное',id:'rzp',l:'Застроенная площадь (РЗП), м²',k:'num',v:'180',t:{house:'r'}},
+ {s:'Основное',id:'yard',l:'Двор, м²',k:'num',v:'600',t:{house:'o'}},
+ {s:'Основное',id:'parea',l:'Площадь участка, м²',k:'num',v:'850',t:{plot:'r'}},
+ {s:'Основное',id:'dka',l:'Площадь, декаров',k:'num',v:'12,5',t:{agri:'r'},note:'= 12 500 м²'},
+ {s:'Основное',id:'floor',l:'Этаж / этажей в доме',k:'text',v:'5 / 8',t:{...all(FLAT,'o'),...all(COM,'o')},vv:{shop:'Партер',office:'3 / 6'}},
+ {s:'Основное',id:'level',l:'Уровень',k:'sel',v:'−1, подземный',t:{park:'o',garage:'o'}},
+ {s:'Основное',id:'hfl',l:'Этажность',k:'sel',v:'Двуэтажный',t:{house:'r'},opts:'Этаж дома · Одноэтажный · Двухэтажный · Трёх- · 4+'},
+ {s:'Основное',id:'gtype',l:'Вид',k:'sel',v:'Самостоятельный гараж',t:{garage:'r',park:'r'},vv:{park:'Подземное паркоместо'},opts:'Гараж отдельный · Гараж в здании · Паркоместо подземное · Паркоместо открытое · Весь паркинг'},
+ {s:'Основное',id:'atype',l:'Вид земли',k:'sel',v:'Нива (пашня)',t:{agri:'r'},opts:'Нива · Лозе · Сад · Лес · Пастбище'},
+ {s:'Основное',id:'acat',l:'Категория',k:'sel',v:'III',t:{agri:'o'}},
+ {s:'Основное',id:'suit',l:'Подходит для',k:'chips',v:['Офис','Кабинет','Магазин','Салон','Заведение','Склад'],on:{office:['Офис','Кабинет'],shop:['Магазин','Салон']},t:{office:'r',shop:'r'}},
+ // Здание
+ {s:'Здание',id:'constr',l:'Строительство',k:'sel',v:'Тухла',t:{...all(FLAT,'r'),...all(COM,'r'),house:'o',garage:'r'},vv:{garage:'Бетон'},note:'обязательно на alo.bg при продаже'},
+ {s:'Здание',id:'year',l:'Год постройки',k:'num',v:'2019',t:{...all(RES,'o'),...all(COM,'o')}},
+ {s:'Здание',id:'stage',l:'Стадия',k:'seg',v:['Проект','Строится','Акт 14','Акт 15','Акт 16'],on:'Акт 16',t:{...all(RES,'o'),...all(COM,'o')}},
+ {s:'Здание',id:'btype',l:'Вид здания',k:'sel',v:'В жилом доме',t:{office:'o',shop:'o'},vv:{office:'В бизнес-центре'}},
+ {s:'Здание',id:'fee',l:'Такса поддержки, €/мес',k:'num',v:'45',t:{...all(FLAT,'o'),park:'o'}},
+ // Состояние и комфорт
+ {s:'Состояние',id:'cond',l:'Состояние',k:'sel',v:'После ремонта',t:{...all(RES,'o'),...all(COM,'o')},opts:'До ключ · После ремонта · Нужен ремонт · Шпаклёвка и стяжка'},
+ {s:'Состояние',id:'heat',l:'Отопление',k:'chips',v:['ТЕЦ','Газ','Кондиционеры','Тепловой насос','Камин'],on:['Кондиционеры'],t:{...all(RES,'o'),...all(COM,'o')}},
+ {s:'Состояние',id:'expo',l:'Экспозиция',k:'chips',v:['Юг','Восток','Запад','Север'],on:['Юг','Восток'],t:{...all(FLAT,'o'),house:'o'}},
+ {s:'Состояние',id:'terr',l:'Терраса, мазе, чердак',k:'chips',v:['Терраса','2 террасы','Мазе','Чердак'],on:['Терраса','Мазе'],t:all(FLAT,'o')},
+ {s:'Состояние',id:'furn',l:'Обзавеждане',k:'sel',v:'Обставлен',t:{...all(RES,'o'),office:'o'},note:'обязательно на alo.bg при аренде'},
+ // Коммуникации
+ {s:'Коммуникации',id:'util',l:'Коммуникации',k:'chips',v:['Ток','Вода','Канализация','Септик','Колодец','Газ'],on:{house:['Ток','Вода','Канализация'],plot:['Ток','Вода']},t:{house:'o',plot:'o'}},
+ {s:'Коммуникации',id:'autil',l:'Есть рядом',k:'chips',v:['Вода','Поливная','Ток','У дороги','Можно делить','С постройкой'],on:['Ток','У дороги'],t:{agri:'o'}},
+ {s:'Коммуникации',id:'road',l:'Подъезд',k:'seg',v:['Асфальт','Грунтовка','Нет'],on:'Асфальт',t:{plot:'o',agri:'o'}},
+ {s:'Коммуникации',id:'gfeat',l:'Особенности',k:'chips',v:['Автоворота','Ток','Вода','Отдельный счётчик','Зарядка для электромобиля','Охрана / видео','Доступ 24/7','Яма для ремонта'],on:{garage:['Автоворота','Ток','Отдельный счётчик'],park:['Зарядка для электромобиля','Охрана / видео']},t:{garage:'o',park:'o'}},
+ {s:'Коммуникации',id:'cfeat',l:'Особенности',k:'chips',v:['Витрина','Трёхфазный ток','Грузовой вход','Угловой','Туалет','Склад'],on:{shop:['Витрина','Угловой','Туалет'],office:['Туалет']},t:{office:'o',shop:'o'}},
+ // Застройка (участок)
+ {s:'Застройка',id:'reg',l:'Регуляция',k:'seg',v:['В регуляции (УПИ)','Перед регуляцией','Вне регуляции'],on:'В регуляции (УПИ)',t:{plot:'r'}},
+ {s:'Застройка',id:'purp',l:'Назначение',k:'sel',v:'Жилищное',t:{plot:'o'},opts:'Жилищное · Дачное · Туристическое · Производственное · Смешанное'},
+ {s:'Застройка',id:'front',l:'Лицо к улице, м',k:'num',v:'22',t:{plot:'o'}},
+ {s:'Застройка',id:'kint',l:'Кинт',k:'num',v:'1,2',t:{plot:'o'},note:'сколько м² можно построить на 1 м²'},
+ {s:'Застройка',id:'dens',l:'Плотность, %',k:'num',v:'40',t:{plot:'o'}},
+ {s:'Застройка',id:'hmax',l:'Высота до, м',k:'num',v:'10',t:{plot:'o'}},
+ {s:'Застройка',id:'pdoc',l:'Документы на стройку',k:'chips',v:['Скица','Виза','Готов проект','Разрешение на строительство'],on:['Скица','Виза'],t:{plot:'o'}},
+ {s:'Застройка',id:'terrain',l:'Рельеф',k:'seg',v:['Ровный','Склон'],on:'Ровный',t:{plot:'o'}},
+ {s:'Застройка',id:'comp',l:'Можно за обезщетение',k:'seg',v:['Нет','Да, за квартиры'],on:'Нет',t:{plot:'o'},note:'обмен участка на квартиры в будущем доме'},
+ // Доход
+ {s:'Доход',id:'tenant',l:'Сдан, аренда €/мес',k:'num',v:'900',t:{office:'o',shop:'o',park:'o',agri:'o'},vv:{agri:'60 €/дка в год',park:'60'},note:'доходность считается сама'},
+];
+const SAMPLE={apt:{p:'168 000',pp:'1 953 €/м²',title:'3-комнатная квартира, Бриз',city:'Варна'},studio:{p:'79 000',pp:'2 079 €/м²',title:'Студия, Чайка',city:'Варна'},mez:{p:'215 000',pp:'1 790 €/м²',title:'Мезонет, Левски',city:'Варна'},house:{p:'245 000',pp:'двор 600 м²',title:'Двухэтажный дом, Виница',city:'Варна'},plot:{p:'93 500',pp:'110 €/м² · в регуляции',title:'Участок 850 м², Кичево',city:'Аксаково'},agri:{p:'37 500',pp:'3 000 €/дка',title:'Нива 12,5 дка, III категория',city:'с. Кичево'},office:{p:'112 000',pp:'1 750 €/м² · доход 9,6%',title:'Офис 64 м², Център',city:'Варна'},shop:{p:'134 000',pp:'2 790 €/м² · угловой',title:'Магазин 48 м², Чаталджа',city:'Варна'},garage:{p:'24 000',pp:'1 333 €/м²',title:'Гараж 18 м², Бриз',city:'Варна'},park:{p:'14 500',pp:'подземное, уровень −1',title:'Паркоместо, Бриз',city:'Варна'}};
+const KP={apt:[['86 м²','площадь'],['5 / 8','этаж'],['3','комнаты']],studio:[['38 м²','площадь'],['5 / 8','этаж'],['Акт 16','стадия']],mez:[['86 м²','площадь'],['5 / 8','этаж'],['3','комнаты']],house:[['180 м²','РЗП'],['600 м²','двор'],['2','этажа']],plot:[['850 м²','площадь'],['УПИ','регуляция'],['Ток · вода','рядом']],agri:[['12,5 дка','площадь'],['III','категория'],['Нива','вид']],office:[['64 м²','площадь'],['3 / 6','этаж'],['9,6%','доходность']],shop:[['48 м²','площадь'],['Партер','этаж'],['Витрина','угловой']],garage:[['18 м²','площадь'],['Бетон','конструкция'],['Авто','ворота']],park:[['13 м²','площадь'],['−1','уровень'],['EV','зарядка']]};
+const ALO={apt:['456 / 540','Апартаменти','вид по комнатам, площадь, строительство (продажа), обзавеждане (аренда)',1],studio:['456 / 540','Апартаменти · Ателие/Студио','площадь, строительство (продажа)',1],mez:['456 / 540','Апартаменти · Мезонет','площадь, строительство (продажа)',1],house:['457 / 543','Къщи, Вили','РЗП, двор, етажност (аренда), обзавеждане (аренда)',1],plot:['526 / 551','Парцели за застрояване','площадь, регулация, ток, вода, проект, вид сделки (продажа / обезщетение)',0],agri:['531','Земеделска земя','вид, площадь, категория',0],office:['519 / 545','Магазини, Офиси','подходящ за, площадь, строительство, этаж, вид здания',0],shop:['519 / 545','Магазини, Офиси','подходящ за, площадь, строительство, этаж, вид здания',0],garage:['525 / 550','Гаражи, Паркоместа','вид, площадь, конструкция',0],park:['525 / 550','Гаражи, Паркоместа','вид, площадь, конструкция',0]};
+const GONE={apt:'',studio:'комнаты (студия всегда одна), спальни',mez:'',house:'этаж «5/8», такса поддержки, мазе/чердак как отдельные пункты',plot:'комнаты, этаж, строительство, мебель, отопление, план-схема квартиры, «Комплекс» в инфраструктуре',agri:'комнаты, этаж, строительство, мебель, отопление, инфраструктура дома, план-схема',office:'спальни, экспозиция, план-схема квартиры',shop:'спальни, экспозиция, мебель, план-схема квартиры',garage:'комнаты, этаж, мебель, отопление, описание комнат, план-схема, инфраструктура комплекса',park:'комнаты, этаж, строительство, мебель, отопление, описание комнат, план-схема'};
+let cur='plot';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function val(f,k){return (f.vv&&f.vv[k])||f.v}
+function field(f,k,compact){const m=f.t[k];if(!m)return '';const lab=(f.hint&&f.hint[k])||f.l;const v=val(f,k);let inner='';
+ if(f.k==='chips'){const on=Array.isArray(f.on)?f.on:(f.on&&f.on[k])||[];inner=`<div class="chips">${(Array.isArray(v)?v:[]).map(o=>`<span class="ch ${on.includes(o)?'on':''}">${esc(o)}</span>`).join('')}</div>`}
+ else if(f.k==='seg'){inner=`<div class="seg">${v.map(o=>`<span class="${o===f.on?'on':''}">${esc(o)}</span>`).join('')}</div>`}
+ else inner=`<div class="in ${f.k==='sel'?'sel':''}">${esc(v)}</div>`;
+ const wide=f.k==='chips'||f.k==='seg'||(f.note&&!compact);
+ return `<label class="f ${m==='r'?'req':''} ${wide?'full':''}"><span>${esc(lab)}</span>${inner}${f.note?`<span class="auto">${esc(f.note)}</span>`:''}</label>`}
+function form(k,compact){const secs=[...new Set(F.map(f=>f.s))];return secs.map(s=>{const fs=F.filter(f=>f.s===s&&f.t[k]);if(!fs.length)return '';return `<div class="sec">${s}</div><div class="g2">${fs.map(f=>field(f,k,compact)).join('')}</div>`}).join('')}
+function render(){
+ const tps=[...new Set(T.map(t=>t.g))];
+ document.getElementById('types').innerHTML=tps.map(g=>`<div class="tg"><small>${g}</small><div>${T.filter(t=>t.g===g).map(t=>`<button class="tb ${t.k===cur?'on':''}" data-k="${t.k}">${t.n}${t.new?'<span class="nw">новый</span>':''}</button>`).join('')}</div></div>`).join('');
+ const t=T.find(x=>x.k===cur),S=SAMPLE[cur];
+ document.getElementById('pro').innerHTML=`<h3>Новый объект</h3><p class="sub">Сделка: Продажба · Вид: <b>${t.bg}</b> · Цена € · Квартал, город, точка на карте (как сейчас)</p>${form(cur)}${GONE[cur]?`<div class="gone"><b>Скрыто для этого типа:</b> ${GONE[cur]}.</div>`:''}`;
+ document.getElementById('own').innerHTML=`<h3>Параметры</h3><p class="sub">Покупатели ищут по этим полям. Для «${t.n}» Рада спрашивает только нужное.</p>${form(cur,1)}`;
+ const kp=KP[cur],fs=F.filter(f=>f.t[cur]&&f.k!=='chips'&&f.k!=='seg').slice(0,7);
+ const pills=F.filter(f=>f.t[cur]&&f.k==='chips').flatMap(f=>Array.isArray(f.on)?f.on:(f.on&&f.on[cur])||[]).slice(0,6);
+ const segs=F.filter(f=>f.t[cur]&&f.k==='seg');
+ document.getElementById('buy').innerHTML=`<div class="ph">${esc(S.city)} · фото</div><div style="font-weight:700">${esc(S.title)}</div><div class="price">${S.p} €</div><div class="pp">${S.pp}</div>
+ <div class="kp">${kp.map(([a,b])=>`<div><b>${a}</b><small>${b}</small></div>`).join('')}</div>
+ <div class="sec">Параметры</div><div class="kv">${[...fs.map(f=>[(f.hint&&f.hint[cur])||f.l,val(f,cur)]),...segs.map(f=>[f.l,f.on])].slice(0,9).map(([a,b])=>`<span>${esc(a)}</span><b>${esc(b)}</b>`).join('')}</div>
+ ${pills.length?`<div class="sec">Особенности</div>${pills.map(p=>`<span class="pill">${esc(p)}</span>`).join('')}`:''}`;
+ const a=ALO[cur];
+ document.getElementById('alo').innerHTML=`<b>alo.bg:</b> раздел ${a[1]} (${a[0]})<br>${a[3]?'<b class="ok">уходит и сейчас</b>':'<b class="no">сейчас не уходит, станет уходить</b>'}<br><span style="color:var(--mute)">Нужно для alo.bg: ${a[2]}.</span>`;
+ // matrix
+ const rows=[];let last='';
+ for(const f of F){if(f.s!==last){rows.push(`<tr class="grp"><td colspan="${T.length+1}">${f.s}</td></tr>`);last=f.s}
+  rows.push(`<tr><td>${esc(f.l)}</td>${T.map(t=>{const m=f.t[t.k];return `<td class="${m==='r'?'r':m?'o':'n'}">${m==='r'?'●':m?'○':''}</td>`}).join('')}</tr>`)}
+ document.getElementById('mx').innerHTML=`<table><tr><th>Поле</th>${T.map(t=>`<th>${t.n}</th>`).join('')}</tr>${rows.join('')}</table>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){cur=b.dataset.k;history.replaceState(0,'','#'+cur);render()}});
+if(location.hash&&T.some(t=>t.k===location.hash.slice(1)))cur=location.hash.slice(1);
+render();
+</script>
+</body></html>
