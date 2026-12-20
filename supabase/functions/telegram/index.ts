@@ -2690,6 +2690,8 @@ async function webChat(p: any, b: any) {
     const ins = await db.from("conversations").insert({ owner_id: p.owner_id, channel: "web", chat_id: chatId, title: cl?.name ?? (b.src === "portal" ? "Клиент от портала" : isGroupSrc(b.src) ? (own?.kind === "owner" ? "Купувач от група" : "Клиент от група") : own?.kind === "owner" ? "Купувач от сайта" : "Клиент от сайта"), client_id: cl?.id ?? null, status: aiOn ? "ai" : "wait", reason: aiOn ? null : (own?.kind === "owner" ? "Купувач пише" : "Клиент пише на сайта"), last_at: new Date().toISOString() }).select("*").single();
     if (ins.error) return json({ error: ins.error.message }, 500);
     conv = ins.data; isNew = true;
+    // a question about this listing from a portal visitor: counted on the broker's «Портал» tab (088_portal_mine.sql)
+    if (b.src === "portal" && p.share_token) await db.from("portal_events").insert({ v: "c" + String(conv.id).slice(0, 12), ev: "ask", t: p.share_token });
   } else {
     const { count } = await db.from("messages").select("id", { count: "exact", head: true }).eq("conversation_id", conv.id).eq("role", "client").gte("created_at", hourAgo);
     if ((count ?? 0) >= 25) return json({ error: "busy" }, 429);
@@ -3421,7 +3423,8 @@ async function pubPost(req: Request) {
     const v = String(b.v ?? "").replace(/[^a-z0-9]/gi, "").slice(0, 20);
     const ev = String(b.ev ?? "");
     if (!v || !PORTAL_EV.includes(ev) || !await guideAllowed("pev:" + ip, 300) || !await guideAllowed("pevv:" + v, 60) || !await guideAllowed("pevall", 20000)) return json({ ok: false });
-    await db.from("portal_events").insert({ v, ev, lang: ["bg", "ru", "en"].includes(b.lang) ? b.lang : null, city: typeof b.city === "string" ? b.city.slice(0, 60) : null });
+    const tk = typeof b.t === "string" && /^[A-Za-z0-9]{8,32}$/.test(b.t) ? b.t : null; // one listing (fav): counted on the broker's «Портал» tab (088_portal_mine.sql)
+    await db.from("portal_events").insert({ v, ev, t: tk, lang: ["bg", "ru", "en"].includes(b.lang) ? b.lang : null, city: typeof b.city === "string" ? b.city.slice(0, 60) : null });
     return json({ ok: true });
   }
   if (b.act === "demo_helper") { // Рада/Радо inside the public demo cabinet (sample data comes from the browser)

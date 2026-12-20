@@ -131,6 +131,24 @@
     own({ id: 'o5', city: 'Бургас', district: 'Лазур', area: 71, floor: '5/7', price: 132000, photos: [], created_at: ago(1), owner_first: 'Иван', call_broker: true }),
   ];
   const realFetch = window.fetch.bind(window);
+  // вкладка «Портал» в демо: портал Варны из демо-объектов + несколько чужих, один дубль (assets/og-portal-tab.js)
+  function demoPortal() {
+    const it = (p, x) => Object.assign({ t: p.share_token, code: p.code, deal: p.deal, type: p.type, rooms: p.rooms, area: p.area, floor: p.floor, district: p.district, city: p.city, price: p.price,
+      photo: (p.photos || [])[0] || null, nph: (p.photos || []).length, eq: [], feat: p.features || [], desc: { bg: p.desc_bg, ru: p.desc_ru, en: p.desc_en }, attrs: p.attrs || {}, b: { name: 'Иван Петров', agency: 'Имоти Варна' }, also: [] }, x || {});
+    const mine = DB.properties.filter(p => p.status === 'Активен' && p.on_portal && (p.photos || []).length && p.share_token);
+    const out = [], other = (p, i, x) => it(p, Object.assign({ t: 'dmo' + p.id + i, code: '', price: Math.round(p.price * (1 + (i - 1.5) * 0.06)), b: { name: ['Мария Георгиева', 'Петър Колев', 'Елена', 'Стефан Иванов'][i % 4], agency: ['Sea Homes', 'Адрес', '', 'Варна Пропърти'][i % 4], owner: i === 2 } }, x || {}));
+    for (const p of mine) {
+      if (p.id === 'p2') { out.push(other(p, 0, { nph: 9, also: [{ t: p.share_token, price: p.price, name: 'Иван Петров', agency: 'Имоти Варна' }] })); continue; }
+      out.push(it(p));
+      for (let i = 0; i < (p.id === 'p1' ? 5 : 3); i++) out.push(other(p, i, { nph: 4 + i * 3, desc: { bg: i % 2 ? 'Светъл апартамент. '.repeat(14) : '', ru: i % 2 ? 'Светлая квартира. '.repeat(6) : '', en: '' } }));
+    }
+    return { items: out, n: 214, goal: 300 };
+  }
+  function demoPortalMine() {
+    const S = { p1: [47, 12, 5, 2, 2, [3, 5, 2, 7, 6, 9, 11], 21, 14, { ru: 28, en: 12, bg: 7 }], p2: [6, 1, 0, 1, 0, [0, 1, 0, 2, 0, 1, 1], 3, 2, { ru: 4, en: 2 }], p3: [31, 9, 4, 1, 1, [2, 4, 3, 5, 4, 6, 4], 12, 15, { en: 17, ru: 10, bg: 4 }], p5: [18, 3, 2, 3, 1, [1, 2, 4, 3, 2, 3, 3], 9, 7, { bg: 11, en: 7 }] };
+    return DB.properties.map(p => { const s = S[p.id] || [0, 0, 0, 0, 0, [0, 0, 0, 0, 0, 0, 0], 0, 0, {}];
+      return { property_id: p.id, views: s[0], visitors: Math.round(s[0] * 0.8), long_views: s[1], fav: s[2], ask: s[3], book: s[4], d7: s[5], w0: s[6], w1: s[7], langs: s[8] }; });
+  }
   let helperN = 0, DEMO_AG = null, DEMO_SG = [{ id: 'sg-1', network: 'tg', name: 'Наеми Варна — чат', url: 't.me/varna_naem_chat', city: 'Варна', area: 'Варна и областта', status: 'approved', at: '2026-12-10T10:00:00Z' }];
   async function api(url, init) {
     const u = new URL(url), m = (init.method || 'GET').toUpperCase(), H = new Headers(init.headers || {});
@@ -140,9 +158,10 @@
     if (p.startsWith('/auth/v1/')) { if (p.endsWith('/user')) return J({ id: UID, email: 'demo@ogledko.bg', aud: 'authenticated', role: 'authenticated' }); return J({}, 204); }
     if (p.startsWith('/storage/v1/object/public/') && m === 'GET') return realFetch(url, init);
     if (p.startsWith('/storage/v1/')) return J({ Key: 'demo', path: 'demo' });
-    if (p.startsWith('/functions/v1/')) return fn(body);
+    if (p.startsWith('/functions/v1/')) return u.searchParams.has('portal') ? J(demoPortal()) : fn(body);
     if (p.startsWith('/rest/v1/rpc/')) {
       const r = p.split('/').pop();
+      if (r === 'portal_mine') return J(demoPortalMine());
       if (r === 'my_invites') return J([]);
       if (r === 'handle_free') return J(true);
       if (r === 'find_brokers') return J([]);

@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Макет · Вкладка «Портал» в кабинете · Огледко</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<style>
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;margin:0;font-size:14px}
+h1,h2{font-family:Unbounded,sans-serif;font-weight:700}
+.wrap{max-width:1320px;margin:0 auto;padding:28px 24px 60px}
+.intro{max-width:860px}
+.intro h1{font-size:24px;margin:0 0 8px}
+.intro p{color:var(--mute);line-height:1.55;margin:6px 0}
+.lbl{font:700 11px Manrope;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);margin:34px 0 10px}
+/* desktop frame */
+.desk{display:grid;grid-template-columns:220px 1fr;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg);box-shadow:0 10px 40px rgba(0,0,0,.08)}
+.nav{background:var(--surface);border-right:1px solid var(--line);padding:16px 10px}
+.logo{display:flex;align-items:center;gap:9px;font:700 16px Unbounded;margin:0 6px 18px}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--brand-fill);display:grid;place-items:center}
+.logo em{font-style:normal;color:var(--brand)}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;font-weight:700;color:var(--mute)}
+.ni svg{flex:0 0 20px}
+.ni.on{background:var(--brand-soft);color:var(--brand)}
+.ni .new{margin-left:auto;font-size:10px;background:var(--brand-fill);color:#fff;border-radius:99px;padding:1px 7px}
+.ngrp{font:700 10.5px Manrope;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:14px 10px 4px}
+.main{padding:22px 26px}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar h2{font-size:22px;margin:0;flex:1}
+.b{display:inline-flex;align-items:center;gap:7px;border-radius:11px;padding:9px 14px;font:700 13.5px Manrope;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap;text-decoration:none}
+.b.p{background:var(--brand-fill);border-color:var(--brand-fill);color:#fff}
+.b.sm{padding:6px 10px;font-size:12.5px;border-radius:9px}
+.soon{font:700 10.5px Manrope;background:var(--warn-soft);color:var(--warn);border-radius:99px;padding:2px 8px;vertical-align:middle}
+.sub{color:var(--mute);margin:6px 0 16px;line-height:1.5}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.k{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.k b{display:block;font:700 22px Unbounded}
+.k small{color:var(--mute);font-weight:600}
+.k .d{font-size:11.5px;color:var(--ok);font-weight:700}
+.prog{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:18px;display:flex;gap:14px;align-items:center}
+.prog .t{flex:1}
+.track{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px}
+.track i{display:block;height:100%;background:var(--brand-fill)}
+.seg{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.seg span{padding:6px 11px;border-radius:99px;border:1px solid var(--line-strong);font-weight:700;font-size:12.5px;background:var(--surface)}
+.seg span.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg em{font-style:normal;color:var(--mute);margin-left:4px}
+.seg span.on em{color:inherit;opacity:.7}
+/* listing rows */
+.row{display:grid;grid-template-columns:260px 1fr 230px;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px;align-items:start}
+.pc{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface-2);position:relative}
+.pc .im{height:130px;background-size:cover;background-position:center}
+.pc .tag{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:700;border-radius:7px;padding:2px 7px}
+.pc .yours{position:absolute;right:8px;top:8px;background:var(--brand-fill);color:#fff;font-size:11px;font-weight:800;border-radius:7px;padding:2px 7px}
+.pc .tx{padding:8px 10px 10px}
+.pc .pr{font:700 15px Unbounded}
+.pc .pr small{display:block;font:600 11px Manrope;color:var(--mute)}
+.pc .tt{font-weight:700;font-size:13px;margin-top:3px}
+.pc .loc{color:var(--mute);font-size:12px}
+.pc .bk{font-size:11.5px;color:var(--mute);margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
+.cap{font-size:11px;color:var(--faint);text-align:center;margin-top:5px}
+.mid h4{margin:2px 0 6px;font-size:15px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:12px;border-radius:99px;padding:3px 10px}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.w{background:var(--warn-soft);color:var(--warn)}
+.chip.n{background:var(--line);color:var(--mute)}
+.chip.r{background:var(--danger-soft);color:var(--danger)}
+.place{margin:10px 0 4px;display:flex;align-items:baseline;gap:8px}
+.place b{font:700 26px Unbounded;color:var(--brand)}
+.place span{color:var(--mute);font-size:13px;line-height:1.35}
+.tips{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+.tip{display:flex;gap:8px;align-items:center;font-size:12.5px;background:var(--bg);border-radius:9px;padding:6px 9px}
+.tip i{font-style:normal;font-weight:800;color:var(--ok);margin-left:auto;white-space:nowrap}
+.tip .x{color:var(--danger);font-weight:800}
+.st{border-left:1px solid var(--line);padding-left:14px}
+.st .l{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.st .l:last-of-type{border:0}
+.st .l b{font-weight:800}
+.spark{display:flex;gap:3px;align-items:flex-end;height:34px;margin:6px 0 10px}
+.spark i{flex:1;background:var(--brand-soft);border-radius:3px 3px 0 0}
+.spark i.h{background:var(--brand-fill)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.note{font-size:12px;color:var(--mute);margin-top:6px;line-height:1.45}
+.twin{font-size:12.5px;background:var(--bg);border-radius:10px;padding:8px 10px;margin-top:8px;line-height:1.45}
+/* phones */
+.phones{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.ph{width:375px;border:10px solid #1b1a17;border-radius:40px;overflow:hidden;background:var(--bg);box-shadow:0 10px 40px rgba(0,0,0,.12)}
+.ph .scr{height:740px;overflow:hidden;position:relative}
+.ph .hd{display:flex;align-items:center;gap:8px;padding:14px 16px 6px}
+.ph .hd h2{font-size:19px;margin:0;flex:1}
+.ph .in{padding:4px 14px}
+.ph .kpis{grid-template-columns:repeat(3,1fr);gap:7px}
+.ph .k{padding:9px 10px}.ph .k b{font-size:18px}.ph .k small{font-size:11px}
+.mrow{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:9px;display:flex;gap:10px}
+.mrow .im{width:84px;height:84px;border-radius:10px;background-size:cover;background-position:center;flex:0 0 84px}
+.mrow .tx{flex:1;min-width:0}
+.mrow b.pr{font:700 14px Unbounded}
+.mrow .tt{font-size:12.5px;font-weight:700}
+.mrow .mt{font-size:11.5px;color:var(--mute);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap}
+.mrow .mt b{color:var(--ink)}
+.tabbar{position:absolute;left:0;right:0;bottom:0;display:flex;background:var(--surface);border-top:1px solid var(--line);padding:6px 4px 14px}
+.tabbar span{flex:1;text-align:center;font-size:10.5px;font-weight:700;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabbar span.on{color:var(--brand)}
+.cardc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+/* portal-as-buyer frame */
+.pf{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg);box-shadow:0 10px 40px rgba(0,0,0,.08)}
+.ptop{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--surface);border-bottom:1px solid var(--line)}
+.ptop b{font:700 17px Unbounded}
+.ban{display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);padding:10px 20px;font-weight:700}
+.ban .sp{flex:1}
+.ban .b{background:transparent;color:var(--bg);border-color:rgba(255,255,255,.35)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:18px 20px}
+.pc.mine{outline:3px solid var(--brand-fill);outline-offset:-1px}
+.pc.dim{opacity:.45}
+.legend{display:flex;gap:16px;padding:0 20px 18px;color:var(--mute);font-size:12.5px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin-top:30px;max-width:900px}
+.q h3{margin:0 0 8px}
+.q li{margin:5px 0;line-height:1.5}
+</style>
+<body>
+<div class="wrap">
+<div class="intro">
+<h1>Вкладка «Портал» в кабинете брокера и собственника</h1>
+<p>Отдельный пункт меню «Портал» в Pro и в Owner. Из него можно сразу открыть портал, посмотреть свои объекты так, как их видит покупатель, и понять, что с каждым происходит: показывается ли он, на каком он месте среди похожих, сколько раз его открыли и сколько пришло заявок.</p>
+<p>Портал уже на главной ogledko.app, но формально «открывается» (цель около 300 объектов). Поэтому сверху есть полоса прогресса, а цифры просмотров честно покажут ноль, пока покупателей мало.</p>
+</div>
+
+<!-- ============ 1. Pro desktop ============ -->
+<div class="lbl">1 · Огледко Pro, ноутбук: новый пункт меню «Портал»</div>
+<div class="desk" id="pro-desk">
+ <aside class="nav">
+  <div class="logo"><i><svg width="18" height="18" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.6" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/></svg></i>Огледко <em>Pro</em></div>
+  <div class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11l8-7 8 7v9H4z"/></svg>Сегодня</div>
+  <div class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6"/></svg>Клиенты</div>
+  <div class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Показы</div>
+  <div class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6"/></svg>Объекты</div>
+  <div class="ni on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 9-9 9-9-9z"/><path d="M3 12h18M12 3c-3 3-3 15 0 18M12 3c3 3 3 15 0 18"/></svg>Портал<span class="new">новое</span></div>
+  <div class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H8l-4 4z"/></svg>Чаты</div>
+  <div class="ngrp">Ещё</div>
+  <div class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M12 5v14"/></svg>Сделки</div>
+  <div class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Анализ</div>
+ </aside>
+ <main class="main">
+  <div class="bar"><h2>Портал Огледко <span class="soon">открывается</span></h2>
+   <a class="b">Мои объекты глазами покупателя</a>
+   <a class="b p">Открыть портал ↗</a></div>
+  <div class="sub">Портал для покупателей на ogledko.app на русском, болгарском и английском. Ваши активные объекты с фото и ценой попадают туда сами. Заявки и записи на показ приходят вам.</div>
+
+  <div class="prog"><div class="t"><b>На портале 214 объектов из 300</b> — после этого откроем его для рекламы за рубежом
+   <div class="track"><i style="width:71%"></i></div></div><div style="text-align:right"><b style="font:700 20px Unbounded">5 / 6</b><br><small class="s" style="color:var(--mute)">ваших показываются</small></div></div>
+
+  <div class="kpis">
+   <div class="k"><small>Открыли с портала · 30 дн.</small><b>47</b><span class="d">+12 за неделю</span></div>
+   <div class="k"><small>Записались на показ</small><b>3</b><span class="d">+1 за неделю</span></div>
+   <div class="k"><small>Вопросы Раде о ваших</small><b>9</b><span class="d" style="color:var(--mute)">ответил секретарь</span></div>
+   <div class="k"><small>Заявки «подборка» в вашем городе</small><b>4</b><span class="d" style="color:var(--brand)">2 ждут — взять</span></div>
+  </div>
+
+  <div class="seg"><span class="on">Все<em>6</em></span><span>Показываются<em>5</em></span><span>Не готовы<em>1</em></span><span>Дубли<em>1</em></span></div>
+
+  <!-- row 1: visible, good place -->
+  <div class="row">
+   <div><div class="pc"><div class="im" style="background-image:url(/assets/hero/sea.jpg)"></div><span class="tag">12 фото · VAR-10457</span><span class="yours">Ваш</span>
+    <div class="tx"><div class="pr">€118 000<small>с расходами ≈ €123 200</small></div><div class="tt">Двухкомнатная, 64 м²</div><div class="loc">Варна · Бриз</div><div class="bk">Иван Петров · Варна Имоти</div></div></div><div class="cap">так карточку видит покупатель</div></div>
+   <div class="mid"><h4>Двухкомнатная, Бриз</h4><span class="chip ok">● Показывается на портале</span>
+    <div class="place"><b>№ 2</b><span>из 38 двухкомнатных на продажу в Варне<br>при сортировке «Подходящие»</span></div>
+    <div class="tips"><div class="tip">Добавьте видео-тур или ещё 3 фото<i>→ до № 1</i></div></div>
+    <div class="acts"><a class="b sm">Открыть как покупатель ↗</a><a class="b sm">Найти на портале</a><a class="b sm">Редактировать</a></div></div>
+   <div class="st"><div class="spark"><i style="height:30%"></i><i style="height:45%"></i><i style="height:25%"></i><i style="height:60%"></i><i style="height:50%"></i><i style="height:80%"></i><i class="h" style="height:100%"></i></div>
+    <div class="l"><span>Открыли с портала</span><b>21</b></div><div class="l"><span>Смотрели дольше минуты</span><b>9</b></div><div class="l"><span>Добавили в избранное</span><b>4</b></div><div class="l"><span>Записались на показ</span><b>2</b></div>
+    <div class="note">Чаще всего открывают на русском (60%) и английском.</div></div>
+  </div>
+
+  <!-- row 2: not ready -->
+  <div class="row">
+   <div><div class="pc dim"><div class="im" style="background:linear-gradient(135deg,var(--linen-300),var(--linen-200))"></div><span class="tag">0 фото</span><span class="yours">Ваш</span>
+    <div class="tx"><div class="pr">€86 000</div><div class="tt">Однокомнатная, 42 м²</div><div class="loc">Варна · Чайка</div><div class="bk">Иван Петров · Варна Имоти</div></div></div><div class="cap">покупатели пока не видят</div></div>
+   <div class="mid"><h4>Однокомнатная, Чайка</h4><span class="chip w">● Не готов — не показывается</span>
+    <div class="tips"><div class="tip"><span class="x">×</span> Нет ни одного фото<i style="color:var(--danger)">обязательно</i></div><div class="tip"><span class="x">×</span> Не подтверждён как актуальный больше 30 дней<i style="color:var(--danger)">обязательно</i></div><div class="tip">Нет точки на карте<i style="color:var(--mute)">желательно</i></div></div>
+    <div class="acts"><a class="b p sm">Добавить фото</a><a class="b sm">Актуален ✓</a></div></div>
+   <div class="st"><div class="l"><span>Открыли с портала</span><b>—</b></div><div class="note">Как только появится фото, объект сам встанет на портал примерно на № 14 из 22 однокомнатных в Варне.</div></div>
+  </div>
+
+  <!-- row 3: twin -->
+  <div class="row">
+   <div><div class="pc"><div class="im" style="background-image:url(/assets/hero/sea-m.jpg)"></div><span class="tag">8 фото</span>
+    <div class="tx"><div class="pr">€142 000</div><div class="tt">Трёхкомнатная, 88 м²</div><div class="loc">Варна · Левски</div><div class="bk">Другое агентство · <b style="color:var(--brand)">Предлагают и: вы, €145 000</b></div></div></div><div class="cap">главная карточка у другого брокера</div></div>
+   <div class="mid"><h4>Трёхкомнатная, Левски</h4><span class="chip n">● Дубль — вы указаны под чужой карточкой</span>
+    <div class="twin">Тот же объект выставлен ещё у одного агентства, у него эксклюзивный договор, поэтому главная карточка у него. Покупатель видит строку «Предлагают и …» со ссылкой на вас.</div>
+    <div class="acts"><a class="b sm">Это другой объект</a><a class="b sm">Загрузить свой договор</a></div></div>
+   <div class="st"><div class="l"><span>Открыли через «Предлагают и»</span><b>3</b></div><div class="note">Правила дублей (одна цена, присоединение не дороже) — в отдельной задаче.</div></div>
+  </div>
+ </main>
+</div>
+
+<!-- ============ 2. Portal in "my listings" mode ============ -->
+<div class="lbl">2 · «Мои объекты глазами покупателя»: открывается настоящий портал, ваши подсвечены</div>
+<div class="pf" id="portal-mine">
+ <div class="ptop"><b>Огледко</b><span style="color:var(--mute)">Варна · Продажа · Двухкомнатные</span><span style="flex:1"></span><span class="b sm">RU ▾</span></div>
+ <div class="ban"><span>Режим брокера: вы видите портал как покупатель. Ваши объекты в красной рамке, ваши просмотры не считаются.</span><span class="sp"></span><span class="b sm">Только мои</span><span class="b sm">Выйти из режима ✕</span></div>
+ <div class="grid">
+  <div class="pc"><div class="im" style="background-image:url(/assets/hero/sea-m.jpg)"></div><span class="tag">14 фото</span><div class="tx"><div class="pr">€121 500</div><div class="tt">Двухкомнатная, 66 м²</div><div class="loc">Варна · Бриз</div><div class="bk">Мария Г. · Sea Homes</div></div></div>
+  <div class="pc mine"><div class="im" style="background-image:url(/assets/hero/sea.jpg)"></div><span class="tag">12 фото</span><span class="yours">Ваш · № 2</span><div class="tx"><div class="pr">€118 000</div><div class="tt">Двухкомнатная, 64 м²</div><div class="loc">Варна · Бриз</div><div class="bk">Иван Петров · Варна Имоти</div></div></div>
+  <div class="pc"><div class="im" style="background:linear-gradient(135deg,#c9b9a0,#e7dcc8)"></div><span class="tag">9 фото</span><div class="tx"><div class="pr">€109 000</div><div class="tt">Двухкомнатная, 58 м²</div><div class="loc">Варна · Чайка</div><div class="bk">Собственник</div></div></div>
+  <div class="pc mine"><div class="im" style="background-image:url(/assets/hero/sea-m.jpg)"></div><span class="tag">10 фото</span><span class="yours">Ваш · № 4</span><div class="tx"><div class="pr">€132 000</div><div class="tt">Двухкомнатная, 71 м²</div><div class="loc">Варна · Център</div><div class="bk">Иван Петров · Варна Имоти</div></div></div>
+ </div>
+ <div class="legend"><span>Кнопка «Только мои» оставляет на странице только ваши объекты</span><span>Номер «№ 2» — место при обычной сортировке</span></div>
+</div>
+
+<!-- ============ 3. Phones ============ -->
+<div class="lbl">3 · Телефон: Pro (пункт в меню «Ещё») и Owner (новая вкладка)</div>
+<div class="phones">
+ <div class="ph" id="pro-phone"><div class="scr">
+  <div class="hd"><h2>Портал</h2><span class="b p sm">Открыть ↗</span></div>
+  <div class="in">
+   <div class="prog" style="padding:10px 12px"><div class="t" style="font-size:12.5px"><b>214 / 300</b> объектов на портале<div class="track"><i style="width:71%"></i></div></div></div>
+   <div class="kpis"><div class="k"><small>Открыли</small><b>47</b></div><div class="k"><small>Показы</small><b>3</b></div><div class="k"><small>Заявки</small><b>4</b></div></div>
+   <div class="mrow"><div class="im" style="background-image:url(/assets/hero/sea.jpg)"></div><div class="tx"><b class="pr">€118 000</b><div class="tt">Двухкомнатная · Бриз</div><span class="chip ok" style="margin-top:4px">● На портале · № 2 из 38</span><div class="mt"><span>Открыли <b>21</b></span><span>Показ <b>2</b></span></div></div></div>
+   <div class="mrow"><div class="im" style="background:linear-gradient(135deg,var(--linen-300),var(--linen-200))"></div><div class="tx"><b class="pr">€86 000</b><div class="tt">Однокомнатная · Чайка</div><span class="chip w" style="margin-top:4px">● Не готов: нет фото</span><div class="mt"><span style="color:var(--brand);font-weight:800">Добавить фото ›</span></div></div></div>
+   <div class="mrow"><div class="im" style="background-image:url(/assets/hero/sea-m.jpg)"></div><div class="tx"><b class="pr">€145 000</b><div class="tt">Трёхкомнатная · Левски</div><span class="chip n" style="margin-top:4px">● Дубль, под чужой карточкой</span><div class="mt"><span>Открыли <b>3</b></span></div></div></div>
+   <div class="mrow"><div class="im" style="background-image:url(/assets/hero/sea-m.jpg)"></div><div class="tx"><b class="pr">€132 000</b><div class="tt">Двухкомнатная · Център</div><span class="chip ok" style="margin-top:4px">● На портале · № 4 из 38</span><div class="mt"><span>Открыли <b>14</b></span><span>Показ <b>1</b></span></div></div></div>
+  </div>
+  <div class="tabbar"><span>⌂<br>Сегодня</span><span>◇<br>Клиенты</span><span>▦<br>Объекты</span><span class="on">◈<br>Портал</span><span>☰<br>Ещё</span></div>
+ </div></div>
+
+ <div class="ph" id="owner-phone"><div class="scr">
+  <div class="hd"><h2>Портал</h2><span class="b p sm">Открыть ↗</span></div>
+  <div class="in">
+   <div class="cardc"><b>Ваше объявление на портале</b><div style="color:var(--mute);font-size:12.5px;margin-top:4px">Покупатели из Болгарии и из-за рубежа видят его на своём языке. Адрес и телефон не показываются.</div></div>
+   <div class="pc mine" style="margin-bottom:10px"><div class="im" style="height:160px;background-image:url(/assets/hero/sea.jpg)"></div><span class="tag">11 фото</span><span class="yours">Ваш</span><div class="tx"><div class="pr">€99 000<small>с расходами ≈ €103 600</small></div><div class="tt">Двухкомнатная, 61 м²</div><div class="loc">Бургас · Лазур</div><div class="bk">Елена · от собственника</div></div></div>
+   <div class="cardc"><span class="chip ok">● Показывается</span>
+    <div class="place" style="margin:8px 0 2px"><b style="font-size:22px">№ 5</b><span>из 19 двухкомнатных<br>в Бургасе</span></div>
+    <div class="st" style="border:0;padding:0;margin-top:6px"><div class="l"><span>Открыли за 30 дней</span><b>16</b></div><div class="l"><span>Вопросов Раде</span><b>4</b></div><div class="l"><span>Хотят на показ</span><b>1</b></div></div>
+    <div class="tip" style="margin-top:8px">Поставьте точку на карте<i>→ выше в поиске</i></div></div>
+   <div style="display:flex;gap:6px"><span class="b sm" style="flex:1;justify-content:center">Как видит покупатель</span><span class="b sm" style="flex:1;justify-content:center">Изменить</span></div>
+  </div>
+  <div class="tabbar"><span>⌂<br>Главная</span><span class="on">◈<br>Портал</span><span>✉<br>Заявки</span><span>◇<br>Брокеры</span><span>●<br>Профиль</span></div>
+ </div></div>
+</div>
+
+<div class="q">
+<h3>Что для этого нужно в коде</h3>
+<ul>
+ <li><b>Новый экран «Портал»</b> в Pro (/app/#portal) и Owner (вкладка). Карточку «Портал» с «Сегодня» и «Заявки от портала» переносим туда, на «Сегодня» остаётся короткая строка со ссылкой.</li>
+ <li><b>Статус и место</b> считает сервер тем же кодом, что и сам портал: готов / не готов (что не хватает) / дубль (кто главный) / снят админом, и номер среди похожих (город, сделка, тип, комнаты) при обычной сортировке.</li>
+ <li><b>Просмотры</b> уже пишутся (живая ссылка с пометкой «портал»), добавим «смотрели дольше минуты», «избранное» и «вопросы Раде» по объекту. Ваши собственные открытия не считаются.</li>
+ <li><b>«Глазами покупателя»</b> — настоящий портал с плашкой режима брокера, красной рамкой и кнопкой «Только мои».</li>
+ <li>Без новых тарифов и денег. Одна небольшая миграция (счётчики по объекту), правка функции и сайта.</li>
+</ul>
+</div>
+</div>
+</body>
+</html>
