@@ -1101,7 +1101,7 @@ async function brokerSend(req: Request) {
     // Modes: write (no text yet, write from the data), fill (some languages have text: keep it, translate it into the empty ones),
     // improve (rewrite all three from the fullest text). The broker's or owner's text can be in any of the three languages.
     const f = b.property ?? {};
-    const pick = ["deal", "type", "rooms", "area", "floor", "price", "district", "city", "extra"];
+    const pick = ["deal", "type", "rooms", "area", "floor", "district", "city", "extra"]; // no price: it is shown next to the text
     const facts = pick.filter((k) => f[k] != null && f[k] !== "").map((k) => `${k}: ${String(f[k]).slice(0, 600)}`).join("\n");
     const eqTxt = (Array.isArray(f.equipment) ? f.equipment : []).map((x: any) => String(x).slice(0, 40)).slice(0, 40).join(", ");
     const factsAll = facts + (eqTxt ? `\nмебел и техника в имота: ${eqTxt}` : "");
