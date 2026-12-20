@@ -200,7 +200,7 @@ ${noindex ? '<meta name="robots" content="noindex,nofollow">' : '<meta name="rob
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="theme-color" content="#c8102e">
 <script src="/assets/og-theme.js?v=1"></script>
-<script src="/assets/og-consent.js?v=1" defer></script>
+<script src="/assets/og-consent.js?v=3" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tokens.css?v=2">

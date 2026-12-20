@@ -1,5 +1,5 @@
 /* Огледко — согласие на cookies и Google Analytics 4 (режим «basic»: до «Приемам» Google не загружается вообще).
-   Подключать на публичных страницах после og-theme.js: <script src="/assets/og-consent.js?v=1" defer></script>
+   Подключать на публичных страницах после og-theme.js: <script src="/assets/og-consent.js?v=3" defer></script>
    Выбор хранится в localStorage 'og-consent' = {a:'granted'|'denied', t:ms}; через 12 месяцев спрашиваем снова.
    OG_CONSENT.open() — снова показать баннер (кнопка на /biskvitki/), OG_CONSENT.state() — 'granted'|'denied'|null,
    OG_CONSENT.event(name, params) — событие в GA4, только если посетитель согласился. */
@@ -11,13 +11,17 @@
   const T = {
     bg: { t: 'Бисквитки', b: 'Ползваме необходими бисквитки, за да работи сайтът. С ваше съгласие ползваме и Google Analytics, за да виждаме кои страници са полезни. Без реклама.', y: 'Приемам', n: 'Отказвам', m: 'Повече', u: '/biskvitki/' },
     ru: { t: 'Cookies', b: 'Мы используем необходимые cookies, чтобы сайт работал. С вашего согласия также Google Analytics, чтобы видеть, какие страницы полезны. Без рекламы.', y: 'Принять', n: 'Отказаться', m: 'Подробнее', u: '/biskvitki/ru/' },
-    en: { t: 'Cookies', b: 'We use necessary cookies to make the site work. With your consent we also use Google Analytics to see which pages are useful. No advertising.', y: 'Accept', n: 'Decline', m: 'Learn more', u: '/biskvitki/en/' }
+    en: { t: 'Cookies', b: 'We use necessary cookies to make the site work. With your consent we also use Google Analytics to see which pages are useful. No advertising.', y: 'Accept', n: 'Decline', m: 'Learn more', u: '/biskvitki/en/' },
+    de: { t: 'Cookies', b: 'Wir verwenden notwendige Cookies, damit die Seite funktioniert. Mit Ihrer Zustimmung nutzen wir auch Google Analytics, um zu sehen, welche Seiten hilfreich sind. Keine Werbung.', y: 'Akzeptieren', n: 'Ablehnen', m: 'Mehr erfahren', u: '/biskvitki/en/' },
+    fr: { t: 'Cookies', b: 'Nous utilisons des cookies nécessaires au fonctionnement du site. Avec votre accord, nous utilisons aussi Google Analytics pour voir quelles pages sont utiles. Pas de publicité.', y: 'Accepter', n: 'Refuser', m: 'En savoir plus', u: '/biskvitki/en/' },
+    he: { t: 'עוגיות', b: 'אנחנו משתמשים בעוגיות הכרחיות כדי שהאתר יעבוד. בהסכמתכם נשתמש גם ב-Google Analytics כדי לראות אילו דפים מועילים. בלי פרסומות.', y: 'מסכים', n: 'לא, תודה', m: 'מידע נוסף', u: '/biskvitki/en/' }
   };
   function lang() {
     const p = location.pathname.match(/\/(ru|en)(\/|$)/);
     if (p) return p[1];
     const h = (document.documentElement.lang || '').slice(0, 2);
     if (T[h]) return h;
+    if (h && h !== 'bg') return 'en';
     try { const s = localStorage.getItem('ogledko-lang'); if (T[s]) return s; } catch (e) {}
     return 'bg';
   }

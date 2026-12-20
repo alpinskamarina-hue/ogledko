@@ -86,7 +86,7 @@ ${alts}
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="theme-color" content="#c8102e">
 <script src="/assets/og-theme.js?v=1"></script>
-<script src="/assets/og-consent.js?v=1" defer></script>
+<script src="/assets/og-consent.js?v=3" defer></script>
 ${l === 'bg' ? `<script>(function(){try{if(/[?&]lang=bg/.test(location.search))return;var c=(document.cookie.match(/(?:^|; )og_lang=(\\w+)/)||[])[1],s=localStorage.getItem('ogledko-lang'),n=(navigator.language||'').slice(0,2),l=c||s||n;if(l==='ru'||l==='en')location.replace(location.pathname+l+'/'+location.hash)}catch(_){}})()</script>` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
