@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pro">
-<script src="/assets/demo.js?v=18"></script>
+<script src="/assets/demo.js?v=19"></script>
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=3" defer></script>
 <script src="/assets/i18n.js?v=89"></script>
@@ -25,6 +25,7 @@
 <script src="/assets/equip.js?v=1"></script>
 <script src="/assets/og-infra.js?v=1"></script>
 <script src="/assets/photo-ai.js?v=6"></script>
+<script src="/assets/floorplan.js?v=1"></script>
 <script src="/assets/og-quality.js?v=2"></script>
 <script src="/assets/og-preview.js?v=1"></script>
 <script src="/assets/og-sort.js?v=1"></script>
@@ -758,6 +759,7 @@ function objCard(p){const lg=P.dl;const cl=(C.list||[]).filter(c=>c.property_id=
  <h3>Параметри</h3><div class="card"><div class="kv"><span>Вид</span><b>${esc(p.type)}</b>${p.rooms!=null?`<span>Стаи</span><b>${p.rooms}</b>`:''}${p.area!=null?`<span>Площ</span><b>${p.area} м²</b>`:''}${p.floor?`<span>Етаж</span><b>${esc(p.floor)}</b>`:''}<span>Квартал</span><b>${esc([p.district,p.city].filter(Boolean).join(', ')||'—')}</b>${p.extra?`<span>Особености</span><b>${esc(p.extra)}</b>`:''}</div></div>
  ${(p.features||[]).length?`<h3>Инфраструктура</h3><div class="card">${OGINF.view(p.features,'bg',{w3:1})}</div>`:''}
  ${myP(p)?`<h3 id="eq">Мебел и техника</h3>`+PHAI.eqCard(p,{btn:'sec'}):(p.equipment||[]).length?`<h3>Мебел и техника</h3><div class="card"><div class="phai-chips" data-noi18n>${p.equipment.map(k=>`<span class="phai-chip">${esc(OGEQ.label(k))}</span>`).join('')}</div></div>`:''}
+ ${myP(p)?`<h3 id="fp">План-схема</h3><div class="card">${OGFP.card(p,{btn:'pri',btn2:'sec'})}</div>`:p.floor_plan&&p.floor_plan.rooms?`<h3>План-схема</h3><div class="card" data-noi18n>${OGFP.svg(p.floor_plan,{lang:window.OG_LANG||'bg',S:34})}</div>`:''}
  ${p.lat!=null?`<h3>Наблизо</h3><div class="card nbc">${p.nearby&&p.nearby.items&&p.nearby.items.length?`<div class="kv">${p.nearby.items.map(x=>`<span>${NBI[x.k]} ${esc(NBL.bg[x.k])}</span><b>${esc(fmtM(x.m,'bg'))}${x.n?` <small class="s" data-noi18n>${esc(x.n)}</small>`:''}</b>`).join('')}</div>`:'<div class="s">Разстоянията се изчисляват до минута. Ако не се появят, натиснете „Обнови“.</div>'}<div class="acts" style="margin:8px 0 0"><button class="sec" data-pnb>Обнови</button></div></div>`:''}
  <h3>Описание</h3><div class="filt" style="padding-top:0">${[['bg','BG'],['ru','RU'],['en','EN']].map(([k,l])=>`<button class="${lg===k?'on':''}" data-pdl="${k}">${l}</button>`).join('')}</div><div class="card" style="white-space:pre-wrap;font-size:15px">${d?esc(d):'<span class="s">Няма описание на този език. Натиснете „Промени“.</span>'}</div>
  <h3>Клиенти за имота · ${cl.length}</h3>${cl.map(c=>`<div class="card lead" data-gocli="${c.id}" style="margin-top:8px"><div class="av">${esc(ini(c.name))}</div><div style="flex:1"><div class="t">${esc(c.name)}</div><div class="s">${esc(c.stage)}${c.budget?' · '+esc(c.budget):''}</div></div></div>`).join('')||'<div class="card s">Засега никой. Изберете имота в картата на клиента.</div>'}
@@ -958,6 +960,8 @@ function pdfHtml(p){const lg=P.lg,L=PL[lg];const ph=(window.PHAI?PHAI.shown(p):p
  const loc=[p.district,pv(lg,p.city)].filter(Boolean).join(', ');
  const rows=[[L.type,pv(lg,p.type)],[L.ar,p.area?p.area+' '+L.m2:''],[L.fl,p.floor],[L.rm,p.rooms!=null?p.rooms:''],[L.constr,pv(lg,p.construction)],[L.furn,pv(lg,p.furniture)],[L.eqT,window.OGEQ?(p.equipment||[]).map(k=>OGEQ.label(k,lg)).join(', '):''],[L.dist,loc],[L.addr,P.noaddr?L.noaddr:[p.address,loc].filter(Boolean).join(', ')],[L.feat,p.extra]].filter(x=>x[1]!==''&&x[1]!=null);
  const g=ph.slice(1,6);
+ const fpl=p.floor_plan&&p.floor_plan.rooms&&p.floor_plan.rooms.length&&p.floor_plan.show!==0&&window.OGFP?p.floor_plan:null,fpT=window.OGFP?OGFP.TL[lg]||OGFP.TL.en:null;
+ const fpp=fpl?`<div class="pp"><div class="in"><h3>${esc(fpT.t)}</h3><div class="fpw" style="margin-top:14px">${OGFP.svg(fpl,{lang:lg,S:46})}</div><div class="note" style="margin-top:12px">${esc(fpT.note)}</div></div>${wm}${ft(3,'')}</div>`:'';
  const sale=p.deal!=='Наем'&&p.price;const tax=sale?p.price*.025:0,nt=sale?Math.max(600,p.price*.01):0,tr=sale?300:0;
  const cover=`<div class="pp"><div class="cov" ${ph[0]?`style="background-image:url('${esc(ph[0])}')"`:''}><span class="tag">${esc([p.code,p.deal==='Наем'?L.rent:L.sale].filter(Boolean).join(' · '))}</span><div class="t"><span>${esc(pTitleL(p,lg))}${p.city?' · '+esc(pv(lg,p.city)):''}</span><b>${esc(pPriceL(p,lg))}</b></div></div>
   ${kp.length?`<div class="kp">${kp.map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`:''}
@@ -973,13 +977,13 @@ function pdfHtml(p){const lg=P.lg,L=PL[lg];const ph=(window.PHAI?PHAI.shown(p):p
   ${sale?`<h3 style="margin-top:18px">${esc(L.costs)}</h3><table class="cost"><tr><td>${esc(L.price)}</td><td>${eur(p.price)}</td></tr><tr><td>${esc(L.tax)}</td><td>${eur(tax)}</td></tr><tr><td>${esc(L.notary)}</td><td>${eur(nt)}</td></tr><tr><td>${esc(L.transl)}</td><td>${eur(tr)}</td></tr><tr class="tot"><td>${esc(L.total)}</td><td>${eur(p.price+tax+nt+tr)}</td></tr></table><div class="note">${esc(L.costnote)}</div>`
    :`<h3 style="margin-top:18px">${esc(L.rentT)}</h3><table class="cost"><tr><td>${esc(L.rentM)}</td><td>${esc(pPriceL(p,lg))}</td></tr><tr><td>${esc(L.dep)}</td><td>${esc(L.depV)}</td></tr><tr><td>${esc(L.min)}</td><td>${esc(L.minV)}</td></tr></table>`}
   <h3 style="margin-top:26px">${esc(sale?L.stepsS:L.stepsR)}</h3><ol class="st">${(sale?L.stS:L.stR).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>
-  ${wm}${ft(3,P.noaddr?esc(L.noaddr):'')}</div>`;
+  ${wm}${ft(fpp?4:3,P.noaddr?esc(L.noaddr):'')}</div>`;
  const bk=`<div class="pp"><div class="band"></div><div class="bk"><div class="av" ${prof.photo_path?`style="background:#fff url('${esc(bpub(prof.photo_path))}') center/cover"`:''}>${prof.photo_path?'':esc(ini(prof.full_name||'?'))}</div><div style="flex:1"><h2>${esc(prof.full_name||'')}</h2><div class="mt">${esc(L.broker)}${prof.agency?' · '+esc(prof.agency):''}${prof.city?', '+esc(pv(lg,prof.city)):''}</div>${(prof.langs||[]).length?`<div class="bkl">${prof.langs.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}</div>${prof.logo_path?`<img class="bklg" src="${esc(bpub(prof.logo_path))}" crossorigin="anonymous" alt="">`:''}</div>${prof.about?`<div class="bkab">${esc(aboutIn(lg))}</div>`:''}<div class="bkx">
   ${url?`<div class="cta"><div class="qr" data-qr="${esc(url)}"></div><div><b>${esc(L.scanB)}</b><div class="mt">${esc(L.scan)}</div><div class="url">${esc(shortUrl)}</div></div></div>`:''}
   <div class="in"><table>${prof.phone?`<tr><td>${esc(L.phone)}</td><td>${esc(prof.phone)}</td></tr>`:''}${prof.wa?`<tr><td>WhatsApp</td><td>${esc(prof.wa)}</td></tr>`:''}${prof.viber?`<tr><td>Viber</td><td>${esc(prof.viber)}</td></tr>`:''}${prof.tg?`<tr><td>Telegram</td><td>@${esc(prof.tg)}</td></tr>`:''}<tr><td>${esc(L.email)}</td><td>${esc(prof.email_pub||user.email)}</td></tr></table></div>
   <div class="lg"><span>BG</span><span>RU</span><span>EN</span><em>${esc(L.langs)}</em></div></div>
-  ${ft(4,esc(L.made))}<div class="band"></div></div>`;
- return `<div class="pdf4" data-noi18n>${cover}${gal}${area}${bk}</div>`}
+  ${ft(fpp?5:4,esc(L.made))}<div class="band"></div></div>`;
+ return `<div class="pdf4" data-noi18n>${cover}${gal}${fpp}${area}${bk}</div>`}
 const OG_LOC_L=lg=>({bg:'bg-BG',ru:'ru-RU',en:'en-GB'})[lg];
 function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`)&&window.__ls&&window.__ls[src])return ok();const s=document.createElement('script');s.src=src;s.onload=()=>{(window.__ls=window.__ls||{})[src]=1;ok()};s.onerror=no;document.head.append(s)})}
 async function fillQr(root){const els=[...root.querySelectorAll('[data-qr]')];if(!els.length)return;
@@ -1973,8 +1977,11 @@ async function loadAg(){const {data,error}=await sb.rpc('agency_state');AG.st=er
 async function phFn(b){const j=await fnCall({lang:(window.OG_LANG||'bg'),...b});if(j&&j.error)throw new Error(j.error);return j}
 const phaiCfg=p=>({prop:p,fn:phFn,purl,sb,toast,save:async patch=>{const r=await sb.from('properties').update(patch).eq('id',p.id);return !r.error},done:()=>{if(tab==='obj'&&P.open===p.id&&!P.edit)objRender()}});
 const eqLabels=p=>p&&window.OGEQ?(p.equipment||[]).map(k=>OGEQ.label(k,'bg')):[];
+const fpCfg=p=>({prop:p,fn:phFn,toast,save:async patch=>{const r=await sb.from('properties').update(patch).eq('id',p.id);if(!r.error)Object.assign(p,patch);return !r.error},done:()=>{if(tab==='obj'&&P.open===p.id&&!P.edit)objRender()}});
 const phaiSaveEq=async(p,eq)=>{p.equipment=eq;objRender();await sb.from('properties').update({equipment:eq}).eq('id',p.id)};
 document.addEventListener('click',async e=>{const t=e.target;if(tab!=='obj'||P.edit||!P.open)return;const p=prop(P.open);if(!p||!myP(p))return;let b;
+ if(t.closest('[data-fp-open]')){OGFP.open(fpCfg(p));return}
+ if(t.closest('[data-fp-png]')){OGFP.dl(p);return}
  if(t.closest('[data-phai-all]')){PHAI.all(phaiCfg(p),()=>{if(P.open===p.id&&!P.edit)objRender()});return}
  if(t.closest('[data-phai-ok]')){PHAI.approveAll(phaiCfg(p));return}
  if(b=t.closest('[data-phai-show]')){PHAI.setShow(phaiCfg(p),b.dataset.phaiShow);return}

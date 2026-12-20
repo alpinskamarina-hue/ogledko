@@ -17,6 +17,7 @@
 <script src="/assets/slug.js?v=1"></script>
 <script src="/assets/equip.js?v=1"></script>
 <script src="/assets/og-infra.js?v=1"></script>
+<script src="/assets/floorplan.js?v=1"></script>
 <script src="/assets/gmap.js?v=2"></script>
 <style>
 *{box-sizing:border-box;min-width:0}
@@ -259,6 +260,7 @@ const fM=m=>m<1000?Math.round(m/10)*10+' '+t('mU'):(m/1000).toFixed(1).replace('
 function areaMap(lat,lng){setTimeout(()=>drawArea(lat,lng),0);return `<div class="amap" id="amap" aria-label="${esc(t('nbT'))}"></div>`}
 async function drawArea(lat,lng){const el=document.getElementById('amap');if(!el||el._on)return;el._on=1;
  try{await OGMAP.area(el,{lat,lng,r:280,zoom:15})}catch(_){if(el.isConnected)OGMAP.off(el,'',OGMAP.link(lat,lng,15))}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-fpz]')&&D&&D.plan&&window.OGFP)OGFP.zoom(D.plan,['bg','ru','en'].includes(lg)?lg:'en')});
 function render(){
  document.documentElement.lang=lg;document.documentElement.dir=lg==='he'?'rtl':'ltr';
  if(!D){document.getElementById('root').innerHTML=`<div class="msg"><div style="font:700 20px var(--font-display);margin-bottom:8px">Огледко</div><div class="mute">${esc(t(window.OG_NF?'nfNo':'nf'))}</div></div>`;document.querySelector('.bar')?.remove();return}
@@ -285,6 +287,7 @@ function render(){
  </div><div class="mn">
   ${ds?`<div class="card"><div class="lb">${esc(t('about'))}</div><div class="desc ${long&&!open?'cut':''}">${esc(ds)}</div>${long?`<button class="more" data-more>${esc(open?t('less'):t('more'))}</button>`:''}</div>`:''}
   ${(D.equipment||[]).length&&window.OGEQ?`<div class="card"><div class="lb">${esc(t('eqT'))}</div><div class="eqc">${D.equipment.map(k=>`<span>${esc(OGEQ.label(k,lg==='de'||lg==='fr'||lg==='he'?'en':lg))}</span>`).join('')}</div></div>`:''}
+  ${D.plan&&window.OGFP?(l=>`<div class="card"><div class="lb">${esc((OGFP.TL[l]||OGFP.TL.en).t)}</div><div style="margin-top:8px;cursor:zoom-in" data-fpz>${OGFP.svg(D.plan,{lang:l,S:innerWidth<560?24:40})}</div><div style="font-size:12px;color:var(--mute);margin-top:8px">${esc((OGFP.TL[l]||OGFP.TL.en).note)}</div></div>`)(['bg','ru','en'].includes(lg)?lg:'en'):''}
   ${(D.features||[]).length&&window.OGINF?`<div class="card"><div class="lb">${esc(t('infT'))}</div>${OGINF.view(D.features,lg==='de'||lg==='fr'||lg==='he'?'en':lg,{w3:1})}</div>`:''}
   ${SRC?portalBoxes():''}
   ${D.active?`<h2>${esc(t('slots'))}</h2>${days.length?`<div class="days">${days.map(k=>{const iso=D.slots.find(s=>dayKey(s)===k);return `<button data-day="${k}" class="${k===day?'on':''}">${esc(fD(iso,{weekday:'short'}))}<small>${esc(fD(iso,{day:'numeric',month:'short'}))}</small></button>`}).join('')}</div>

@@ -204,6 +204,8 @@
     // ИИ-фотограф в демо: снимката не се променя наистина, само се отбелязва като подобрена
     if (b.action === 'photo_quota') return J({ plan: 'trial', per: null, month: 50, open: false, left: 46 });
     if (b.action === 'photo_enhance') { await new Promise(r => setTimeout(r, 2500)); return J({ path: String(b.path).split('?')[0] + '?ai=' + Date.now(), source: b.path, left: null }); }
+    if (b.action === 'plan_hints') return J({ open_kitchen: 'yes', living_windows: 2, outdoor: 'terrace', bath_window: 'no', separate_wc: 'no', wardrobe_room: 'unknown', bedrooms_seen: 1 });
+    if (b.action === 'plan_read') return J({ is_plan: true, rooms: [{ t: 'livk', name: 'Дневна', area: 28.6 }, { t: 'bed', name: 'Спалня', area: 16.7 }, { t: 'bath', name: 'Баня', area: 4.8 }, { t: 'ward', name: 'Гардероб', area: 2.7 }, { t: 'cor', name: 'Коридор', area: 8.4 }, { t: 'ter', name: 'Тераса', area: 7.1 }], total_area: 78.3, open_kitchen: 'yes', bath_window: 'no' });
     if (b.action === 'photo_check') return J({ score: 82, furnished: 'full', items: [], equipment: [{ k: 'corner_sofa', sure: true }, { k: 'tv', sure: true }, { k: 'ac', sure: true }, { k: 'coffee_table', sure: true }, { k: 'bookcase', sure: true }, { k: 'fridge', sure: true }, { k: 'washer', sure: true }, { k: 'rug', sure: false }, { k: 'dishwasher', sure: false }] });
     return J({ ok: true });
   }

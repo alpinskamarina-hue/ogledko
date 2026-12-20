@@ -1044,7 +1044,66 @@ async function photoCheck(owner: string, b: any) {
   catch (_) { return { error: "bad output" }; }
 }
 
-const AI_ACTS = ["translate_desc", "shtab_test", "shtab_review", "shtab_stoyan_ask", "shtab_stoyan_week", "shtab_kalina_ask", "shtab_kalina_brief", "shtab_kalina_check", "shtab_kalina_translate", "describe", "translate_about", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find", "shtab_yavor"];
+// ── План-схема (assets/floorplan.js): ИИ не рисува, само подсказва по снимките / чете стар план ──
+const FP_TYPES = ["liv", "livk", "kit", "bed", "kid", "off", "bath", "wc", "ward", "store", "cor", "ter", "bal"];
+const FP_TDESC = "liv living room without kitchen; livk living room with open kitchen; kit separate kitchen; bed bedroom; kid kids room; off study/office; bath bathroom (with or without toilet); wc separate toilet; ward walk-in wardrobe; store storage/pantry; cor hallway/entrance/corridor; ter terrace or loggia; bal balcony";
+const yn = { type: "string", enum: ["yes", "no", "unknown"] };
+async function planHints(owner: string, b: any) {
+  const base = `${URL_}/storage/v1/object/public/property-photos/${owner}/`;
+  const items = (Array.isArray(b.photos) ? b.photos : []).slice(0, 8)
+    .map((x: any) => ({ path: String(x.path ?? ""), room: String(x.room ?? "").slice(0, 40) }))
+    .filter((x: any) => x.path.startsWith(owner + "/") && !x.path.includes(".."));
+  if (!items.length) return { error: "no photos" };
+  const content: any[] = [];
+  items.forEach((x: any, i: number) => {
+    content.push({ type: "text", text: `Photo ${i + 1}, room label: ${x.room || "not set"}` });
+    content.push({ type: "image", source: { type: "url", url: base + x.path.slice(owner.length + 1) } });
+  });
+  content.push({ type: "text", text: `The listing says: ${String(b.rooms ?? "?").slice(0, 3)} rooms (Bulgarian count, living room included), ${String(b.area ?? "?").slice(0, 6)} m². Answer only what the photos really show; say unknown when not sure.` });
+  const res: any = await aiCall({
+    model: MODEL_HELPER, max_tokens: 1200, ...fb(MODEL_HELPER),
+    output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false,
+      required: ["open_kitchen", "living_windows", "outdoor", "bath_window", "separate_wc", "wardrobe_room", "bedrooms_seen"], properties: {
+        open_kitchen: { ...yn, description: "kitchen is open to the living room (no wall/door between)" },
+        living_windows: { type: "number", description: "windows or glass doors seen in the living room, 0 if unknown" },
+        outdoor: { type: "string", enum: ["terrace", "balcony", "none", "unknown"], description: "terrace/loggia or balcony seen" },
+        bath_window: { ...yn, description: "the bathroom has a window" },
+        separate_wc: { ...yn, description: "a separate toilet room exists besides the bathroom" },
+        wardrobe_room: { ...yn, description: "a walk-in wardrobe or storage room is seen" },
+        bedrooms_seen: { type: "number", description: "different bedrooms seen" } } } } },
+    system: "You look at listing photos of a home in Bulgaria to help draw an approximate floor plan. Never guess what is outside the frames.",
+    messages: [{ role: "user", content }],
+  } as any);
+  await logUsage(owner, "plan_hints", res);
+  if (res.stop_reason === "refusal") return { error: "refused" };
+  try { return JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); }
+  catch (_) { return { error: "bad output" }; }
+}
+async function planRead(owner: string, b: any) {
+  const data = String(b.image ?? ""), mt = ["image/jpeg", "image/png", "image/webp"].includes(b.mt) ? b.mt : "image/jpeg";
+  if (!data || data.length > 6_000_000 || !/^[A-Za-z0-9+/=]+$/.test(data)) return { error: "bad image" };
+  const res: any = await aiCall({
+    model: MODEL_DESCRIBE, max_tokens: 2000, ...fb(MODEL_DESCRIBE),
+    output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false,
+      required: ["is_plan", "rooms", "total_area", "open_kitchen", "bath_window"], properties: {
+        is_plan: { type: "boolean", description: "the image really is a floor plan of one home" },
+        rooms: { type: "array", items: { type: "object", additionalProperties: false, required: ["t", "name", "area"], properties: {
+          t: { type: "string", enum: FP_TYPES, description: FP_TDESC }, name: { type: "string", description: "label as written on the plan, ≤ 24 chars" },
+          area: { type: "number", description: "m² as written on the plan, 0 if not written" } } } },
+        total_area: { type: "number", description: "total area written on the plan, 0 if none" },
+        open_kitchen: { ...yn }, bath_window: { ...yn } } } } },
+    system: "You read a photo of a paper floor plan of a Bulgarian apartment or house (from a notary deed or developer). List every room once in the order they sit from left to right, top to bottom. Read the written areas exactly (Bulgarian plans write decimals with a comma). Do not invent rooms.",
+    messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: mt, data } }, { type: "text", text: "Read this floor plan." }] }],
+  } as any);
+  await logUsage(owner, "plan_read", res);
+  if (res.stop_reason === "refusal") return { error: "refused" };
+  try { const o = JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join(""));
+    o.rooms = (o.rooms ?? []).filter((r: any) => FP_TYPES.includes(r.t)).slice(0, 20).map((r: any) => ({ t: r.t, name: String(r.name ?? "").slice(0, 24), area: Math.max(0, Math.min(500, Number(r.area) || 0)) }));
+    return o; }
+  catch (_) { return { error: "bad output" }; }
+}
+
+const AI_ACTS = ["translate_desc", "shtab_test", "shtab_review", "shtab_stoyan_ask", "shtab_stoyan_week", "shtab_kalina_ask", "shtab_kalina_brief", "shtab_kalina_check", "shtab_kalina_translate", "describe", "translate_about", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find", "shtab_yavor", "plan_hints", "plan_read"];
 async function brokerSend(req: Request) {
   const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   const { data: u } = await db.auth.getUser(jwt);
@@ -1278,6 +1337,8 @@ async function brokerSend(req: Request) {
   if (b.action === "helper") return json(await helper(u.user.id, b));
   if (b.action === "owner_helper") return json(await ownerHelper(u.user.id, b));
   if (b.action === "photo_check") return json(await photoCheck(u.user.id, b));
+  if (b.action === "plan_hints") return json(await planHints(u.user.id, b));
+  if (b.action === "plan_read") return json(await planRead(u.user.id, b));
   if (b.action === "photo_enhance") return json(await photoEnhance(u.user.id, b));
   if (b.action === "photo_quota") return json(await photoQuota(u.user.id, b));
   if (b.action === "stay_sync") { // owner: pull Booking/Airbnb calendars now
@@ -1954,6 +2015,8 @@ async function pubGet(token: string) {
     // подобрена от ИИ снимка → адрес на оригинала (купувачът вижда метка и може да го отвори); иначе null
     orig: shownPhotos(p).map((x) => x.orig ? photo(x.orig) : null),
     equipment: (p.equipment ?? []).slice(0, 60),
+    // примерна план-схема (assets/floorplan.js рисува); само ако е включено «Показвай в обявата»
+    plan: p.floor_plan && p.floor_plan.show !== false && Array.isArray(p.floor_plan.rooms) && p.floor_plan.rooms.length ? p.floor_plan : null,
     // инфраструктура (assets/og-infra.js): болгарски подписи, страницата ги превежда и рисува иконите
     features: (p.features ?? []).map((x: any) => String(x).slice(0, 40)).slice(0, 40),
     // area only: rounded to ~100 m so the exact address stays private
