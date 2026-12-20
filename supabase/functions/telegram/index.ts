@@ -869,10 +869,18 @@ const EQUIP_KEYS = ["sofa", "corner_sofa", "sofa_bed", "armchair", "coffee_table
   "washer", "dryer", "boiler", "shower", "bathtub", "ac", "radiator", "fireplace", "balcony_furniture", "blinds"];
 
 // ---- ИИ-фотограф: подобряване на снимка (Google Gemini image) ----
-// Secrets: GEMINI_API_KEY (задължителен), PHOTO_AI_MODEL (по подразбиране gemini-3-pro-image; по-евтино: gemini-3.1-flash-image-preview), PHOTO_AI_COST_USD.
+// Secrets: GEMINI_API_KEY (задължителен), PHOTO_AI_MODEL (по подразбиране gemini-nano-banana-2.1 ≈ $0,06 за 2K; по-скъпо: gemini-3-pro-image ≈ $0,134), PHOTO_AI_COST_USD.
+// Тест 2026-12-20 на реални снимки: Nano Banana 2.1 пази ракурса 1:1, Pro понякога сменя ракурса и дорисува гледка.
 const IMG_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
-const IMG_MODEL = Deno.env.get("PHOTO_AI_MODEL") ?? "gemini-3-pro-image";
-const IMG_COST = Number(Deno.env.get("PHOTO_AI_COST_USD") ?? (IMG_MODEL.includes("flash") ? "0.07" : "0.134"));
+const IMG_MODEL = Deno.env.get("PHOTO_AI_MODEL") ?? "gemini-nano-banana-2.1";
+const IMG_COST = Number(Deno.env.get("PHOTO_AI_COST_USD") ?? (IMG_MODEL.includes("pro") ? "0.134" : "0.06"));
+// Реална цена по usageMetadata за Nano Banana 2.1 (Google, платено ниво): вход $1,50/M, текст+мислене $7,50/M, изображение $30/M.
+function imgCost(u: any) {
+  if (!u || IMG_MODEL.includes("pro") || Deno.env.get("PHOTO_AI_COST_USD")) return IMG_COST;
+  const img = (u.candidatesTokensDetails ?? []).filter((d: any) => d.modality === "IMAGE").reduce((a: number, d: any) => a + (d.tokenCount ?? 0), 0);
+  const c = (u.promptTokenCount ?? 0) * 1.5e-6 + ((u.candidatesTokenCount ?? 0) + (u.thoughtsTokenCount ?? 0)) * 7.5e-6 + img * 22.5e-6;
+  return c > 0 ? Math.round(c * 10000) / 10000 : IMG_COST;
+}
 // Лимити по тарифи (одобрени 2026-12-07; 1 подобрение = 1 снимка, «още веднъж» също се брои):
 // безплатен Pro и Owner — 5 на обява; Owner Plus — 30 за 30 дни; Pro «Старт» — 50; ранен достъп/пробни 7 дни — 50;
 // «ИИ секретар» и «Агенция» — за клиента без ограничение, тих таван 150 на брокер за 30 дни.
@@ -910,11 +918,12 @@ function fromB64(s: string) { const bin = atob(s); const u = new Uint8Array(bin.
 
 function enhancePrompt(o: any) {
   const doIt: string[] = [];
-  if (o.light !== false) doIt.push("brighten the room with soft, even, natural daylight (HDR look): no dark corners, the view through the windows is visible and not blown out; neutral white balance, clean whites, natural colours; sharp and noise-free");
-  if (o.lines !== false) doIt.push("straighten the horizon and make vertical lines (walls, door and window frames, furniture edges) truly vertical, as with a tilt-shift lens; keep the same camera position and framing");
-  if (o.sky !== false) doIt.push("if a grey or white overcast sky is visible through a window or outdoors, replace it with a soft light-blue sky with a few light clouds; do not change buildings, trees or the sea");
-  if (o.tidy !== false) doIt.push("remove only small loose clutter and personal items: cups, bottles, remote controls, papers, cables, clothes, towels, shoes and slippers, a laundry drying rack, toiletries, toys, fridge magnets");
-  return `Edit this real-estate listing photo so it looks like the work of a professional interior photographer with a full-frame camera. ${doIt.map((x) => x[0].toUpperCase() + x.slice(1)).join(". ")}.
+  if (o.light !== false) doIt.push("make the room clearly brighter and airy (about one stop more exposure), lift dark corners and shadows, soft even natural daylight (HDR look) while the view through the windows stays visible and not blown out. Correct any yellow, orange, green or blue colour cast to neutral daylight white balance: white walls and ceilings must look clean white, natural colours, sharp and noise-free");
+  if (o.lines !== false) doIt.push("straighten slightly tilted vertical lines (walls, door and window frames) only if it needs no change of framing");
+  if (o.sky !== false) doIt.push("if a grey or white overcast sky is visible through a window or outdoors, make it a soft light-blue sky; do not change buildings, trees, mountains or the sea, and never add a sea, mountain or view that is not in the photo");
+  if (o.tidy !== false) doIt.push("remove only small loose clutter and personal items: cups, bottles, remote controls, papers, cables, clothes, towels, shoes and slippers, a laundry drying rack, toiletries, toys, fridge magnets, a vacuum cleaner");
+  return `Edit this real-estate listing photo so it looks like the work of a professional interior photographer. Keep the exact same camera position, angle, lens, crop and zoom: the result must line up with the input photo pixel for pixel; only light, colour and small clutter change.
+${doIt.map((x) => x[0].toUpperCase() + x.slice(1)).join(".\n")}.
 STRICT RULES — this photo is used to sell or rent a real home, buyers must see the truth:
 - Keep exactly the same room, layout, size, walls, floor, ceiling, doors, windows and view.
 - Keep every piece of furniture and every appliance in place, the same shape, colour and condition. Do not add furniture, plants, decor, art or lamps.
@@ -944,7 +953,7 @@ async function photoEnhance(uid: string, b: any) {
     headers: { "content-type": "application/json", "x-goog-api-key": IMG_KEY },
     body: JSON.stringify({
       contents: [{ role: "user", parts: [{ text: enhancePrompt(b.opts ?? {}) }, { inlineData: { mimeType: dl.data.type || "image/jpeg", data: toB64(bytes) } }] }],
-      generationConfig: { responseModalities: ["IMAGE"], imageConfig: { ...(wh ? { aspectRatio: nearRatio(wh[0], wh[1]) } : {}), ...(IMG_MODEL.includes("pro") ? { imageSize: "2K" } : {}) } },
+      generationConfig: { responseModalities: ["IMAGE"], imageConfig: { ...(wh ? { aspectRatio: nearRatio(wh[0], wh[1]) } : {}), imageSize: "2K" } },
     }),
   }).catch((e) => ({ ok: false, status: 0, json: async () => ({ error: { message: String(e) } }) } as any));
   const j: any = await r.json().catch(() => ({}));
@@ -961,7 +970,7 @@ async function photoEnhance(uid: string, b: any) {
   const out = `${uid}/${pid}/ai-${Date.now()}.${mime.includes("jpeg") ? "jpg" : mime.split("/")[1] || "png"}`;
   const up = await db.storage.from("property-photos").upload(out, fromB64(d.data), { contentType: mime });
   if (up.error) return { error: "failed" };
-  try { await db.from("ai_usage").insert({ owner_id: uid, kind: "photo_enhance", model: IMG_MODEL, in_tokens: 0, out_tokens: 0, cost_usd: IMG_COST, ref: pid }); } catch (_) { /* never break */ }
+  try { await db.from("ai_usage").insert({ owner_id: uid, kind: "photo_enhance", model: IMG_MODEL, in_tokens: j?.usageMetadata?.promptTokenCount ?? 0, out_tokens: j?.usageMetadata?.candidatesTokenCount ?? 0, cost_usd: imgCost(j?.usageMetadata), ref: pid }); } catch (_) { /* never break */ }
   return { path: out, source: src, left, scope };
 }
 // известие до админите в Telegram, че ИИ-фотографът спря (свършили кредити в Google), най-много веднъж на 3 часа
