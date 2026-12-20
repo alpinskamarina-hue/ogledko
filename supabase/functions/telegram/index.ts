@@ -1463,7 +1463,7 @@ async function brokerSend(req: Request) {
       const have = (list.webhooks ?? []).find((w: any) => w.domain === MAIL_DOM || String(w.url ?? "").includes("mail="));
       if (have && !b.force) return json({ ok: true, exists: true, id: have.id, domain: have.domain });
       const r = await fetch("https://api.brevo.com/v3/webhooks", { method: "POST", headers: H, body: JSON.stringify({ type: "inbound", events: ["inboundEmailProcessed"], url: hookUrl, domain: MAIL_DOM, description: "Ogledko email leads" }) });
-      return json({ status: r.status, ...(await r.json().catch(() => ({}))) });
+      return json({ status: r.status, url: hookUrl, domain: MAIL_DOM, ...(await r.json().catch(() => ({}))) }); // url: for manual setup in Brevo when the API key may not manage webhooks
     }
     if (b.action === "mail_test") { // a sample portal inquiry to my address, through the same path as a real letter
       const bx: any = (await db.from("mail_boxes").select("*").eq("slug", String(b.slug ?? "")).maybeSingle()).data;
