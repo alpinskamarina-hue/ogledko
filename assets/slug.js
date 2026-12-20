@@ -6,7 +6,7 @@
   // Bulgarian streamlined transliteration (the one on road signs), lower-case, words joined by "-".
   const lat = s => String(s || '').toLowerCase().replace(/[а-яёіїє]/g, c => TR[c] ?? '')
     .normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-  const TYPE = { 'Апартамент': 'apartament', 'Студио': 'studio', 'Мезонет': 'mezonet', 'Къща': 'kashta', 'Вила': 'vila', 'Офис': 'ofis', 'Магазин': 'magazin', 'Парцел': 'partsel', 'Гараж': 'garazh', 'Етаж от къща': 'etazh-ot-kashta' };
+  const TYPE = { 'Апартамент': 'apartament', 'Студио': 'studio', 'Мезонет': 'mezonet', 'Къща': 'kashta', 'Вила': 'vila', 'Офис': 'ofis', 'Магазин': 'magazin', 'Парцел': 'partsel', 'Гараж': 'garazh', 'Паркомясто': 'parkomyasto', 'Земеделска земя': 'zemedelska-zemya', 'Етаж от къща': 'etazh-ot-kashta' };
   // «2-staen» is how Bulgarians write a two-room flat; other types by name.
   function what(p) {
     const r = parseInt(p.rooms, 10);

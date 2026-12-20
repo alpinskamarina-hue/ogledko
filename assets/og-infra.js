@@ -124,7 +124,7 @@
     let h = GROUPS.map(([id, t, items]) => {
       const on = items.filter(([, bg]) => have.has(bg)).length;
       const chips = `<div class="oginf-ch">${items.map(([k, bg]) => `<label class="oginf-c"><input type="checkbox" name="${name}" value="${esc(bg)}"${have.has(bg) ? ' checked' : ''}><span>${svg(k)}${esc(bg)}</span></label>`).join('')}</div>`;
-      const open = !(id === 'cpx' && NOCPX.test(type || '') && !on);
+      const open = on || !((id === 'cpx' && NOCPX.test(type || '')) || (id !== 'bld' && /Парцел|Земеделска|Гараж|Паркомясто/.test(type || ''))); // участок, земля, гараж: только «Сграда» раскрыта
       return `<details class="oginf-f"${open ? ' open' : ''}><summary><div class="oginf-gl">${t.bg}${on ? `<em>${on}</em>` : ''}</div></summary>${chips}</details>`;
     }).join('');
     for (const v of have) if (!BYBG[v]) h += `<input type="checkbox" name="${name}" value="${esc(v)}" checked hidden>`;

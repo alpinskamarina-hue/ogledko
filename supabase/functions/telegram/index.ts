@@ -257,7 +257,7 @@ const OUT = {
           description: "Search criteria the client stated so far; empty string, empty array or 0 when unknown",
           properties: {
             deal: { type: "string", enum: ["", "Продажба", "Наем"], description: "Продажба = the client buys, Наем = the client rents" },
-            types: { type: "array", items: { type: "string", enum: ["Апартамент", "Студио", "Мезонет", "Къща", "Парцел", "Офис", "Магазин", "Гараж"] } },
+            types: { type: "array", items: { type: "string", enum: ["Апартамент", "Студио", "Мезонет", "Къща", "Парцел", "Земеделска земя", "Офис", "Магазин", "Гараж", "Паркомясто"] } },
             city: { type: "string", description: "City in Bulgarian, e.g. Варна" },
             districts: { type: "array", items: { type: "string" }, description: "District names in Bulgarian as locals write them, e.g. Бриз, Левски, Чайка" },
             budget_min: { type: "integer", description: "EUR; for rent per month" },
@@ -421,7 +421,7 @@ const SITE = "https://ogledko.app";
 const SLUG_TR: Record<string, string> = { а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ж: "zh", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "h", ц: "ts", ч: "ch", ш: "sh", щ: "sht", ъ: "a", ь: "y", ю: "yu", я: "ya", ы: "y", э: "e", ё: "yo", і: "i", ї: "yi", є: "ye" };
 const slugLat = (s: unknown) => String(s || "").toLowerCase().replace(/[а-яёіїє]/g, (c) => SLUG_TR[c] ?? "")
   .normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-const SLUG_TYPE: Record<string, string> = { "Апартамент": "apartament", "Студио": "studio", "Мезонет": "mezonet", "Къща": "kashta", "Вила": "vila", "Офис": "ofis", "Магазин": "magazin", "Парцел": "partsel", "Гараж": "garazh", "Етаж от къща": "etazh-ot-kashta" };
+const SLUG_TYPE: Record<string, string> = { "Апартамент": "apartament", "Студио": "studio", "Мезонет": "mezonet", "Къща": "kashta", "Вила": "vila", "Офис": "ofis", "Магазин": "magazin", "Парцел": "partsel", "Гараж": "garazh", "Паркомясто": "parkomyasto", "Земеделска земя": "zemedelska-zemya", "Етаж от къща": "etazh-ot-kashta" };
 function propPath(p: any) {
   const r = parseInt(p.rooms, 10);
   const what = (p.deal === "Наем" ? "naem-" : "") + (p.type === "Апартамент" && r > 0 && r < 10 ? r + "-staen" : (SLUG_TYPE[p.type] || slugLat(p.type) || "imot"));
@@ -1188,7 +1188,7 @@ async function brokerSend(req: Request) {
     // Modes: write (no text yet, write from the data), fill (some languages have text: keep it, translate it into the empty ones),
     // improve (rewrite all three from the fullest text). The broker's or owner's text can be in any of the three languages.
     const f = b.property ?? {};
-    const pick = ["deal", "type", "rooms", "area", "floor", "district", "city", "extra"]; // no price: it is shown next to the text
+    const pick = ["deal", "type", "rooms", "area", "floor", "district", "city", "extra", "params"]; // no price: it is shown next to the text; params: type-specific fields (OGT.brief)
     const facts = pick.filter((k) => f[k] != null && f[k] !== "").map((k) => `${k}: ${String(f[k]).slice(0, 600)}`).join("\n");
     const eqTxt = (Array.isArray(f.equipment) ? f.equipment : []).map((x: any) => String(x).slice(0, 40)).slice(0, 40).join(", ");
     const factsAll = facts + (eqTxt ? `\nмебел и техника в имота: ${eqTxt}` : "");
@@ -1439,29 +1439,106 @@ async function aloLocations(): Promise<Loc | null> {
   } catch (_) { return null; }
 }
 const low = (s: unknown) => String(s ?? "").trim().toLowerCase().replace(/^(гр\.|град|с\.|село|кк|к\.к\.)\s*/, "");
-const APT_TYPES = ["Апартамент", "Студио", "Мезонет"];
-function aloRoomType(p: any) {
-  if (p.type === "Студио") return "Студио";
-  if (p.type === "Мезонет") return "Мезонет";
-  const r = Number(p.rooms);
-  if (!r) return null;
-  return r <= 1 ? "Едностаен апартамент" : r === 2 ? "Двустаен апартамент" : r === 3 ? "Тристаен апартамент" : "Многостаен апартамент";
+/* alo.bg (схема https://www.alo.bg/import_json_schema.php): раздел, чего не хватает, поля типа. То же в функции telegram (aloTypeFields). */
+const ALO_EN: Record<string, string[]> = {
+  apt: ['Асансьор', 'Газифициран', 'Гараж/Паркомясто', 'До ключ', 'Замяна/Бартер', 'Ипотекиран', 'Камина', 'Лизинг', 'Локално отопление', 'Необзаведен', 'Обзаведен', 'Панорама море', 'Панорама планина', 'Портиер/Охрана', 'Саниран', 'След ремонт', 'ТЕЦ'],
+  aptR: ['Асансьор', 'Близо до детска градина', 'Близо до спирка/станция', 'Близо до училище', 'Портиер/охрана', 'Интернет', 'Кабелна/Сателитна TV', 'Климатик', 'Локално отопление', 'Лукс', 'С гараж', 'Собствено паркомясто', 'СОТ', 'След ремонт', 'ТЕЦ', 'Телефон', 'Телефонна централа'],
+  house: ['Самостоятелна', 'Басейн', 'Барбекю/Беседка', 'След ремонт', 'Допълнителни постройки', 'Канализация', 'Ток', 'Вода', 'Кладенец', 'Локално отопление', 'Газифицирана', 'Слънчеви колектори', 'Гараж', 'Камина', 'Гредоред', 'Сглобяема къща', 'В затворен комплекс', 'Панорама море', 'Панорама планина'],
+  houseR: ['Барбекю/Беседка', 'Басейн', 'Газифициран', 'Допълнителни постройки', 'Интернет', 'Камина', 'Климатик', 'Локално отопление', 'С гараж/и', 'След ремонт', 'Телефон'],
+  com: ['Асансьор', 'Ипотекиран', 'Лизинг', 'Паркинг', 'С гараж', 'Работещ', 'След ремонт', 'Товарен вход', 'Трифазен ток', 'Ъглов', 'Охрана', 'Обзаведен/Оборудван', 'Склад', 'Тоалетна'],
+  comR: ['Асансьор', 'Лукс', 'Обезопасен', 'Паркинг', 'Охрана', 'Работещ', 'Обзаведен/Оборудван', 'След ремонт', 'Тоалетна', 'Товарен вход', 'Трифазен ток', 'Интернет', 'Климатик', 'С гараж', 'Склад', 'Ъглов'],
+  plot: ['Асфалтов път', 'Виза', 'Делим', 'До главен път', 'До регулация', 'До река', 'За жилищно строителство', 'За промишлено строителство', 'Канализация', 'Кладенец', 'Панорамна гледка', 'Първа линия море', 'Равен'],
+  plotR: ['Асфалтов път', 'В регулация', 'Вода', 'Водопровод', 'До главен път', 'Собствен водоизточник', 'Ток'],
+  agri: ['Вода', 'Делима', 'До път', 'До река', 'Подходяща за ветрогенератори', 'Поливна', 'С постройка', 'Ток'],
+  park: ['Автоматична врата', 'Асансьор', 'Бартер', 'Вода', 'Заден', 'Ипотекиран', 'Канал за ремонт', 'Канализация', 'Лизинг', 'Осветен', 'Отделен електромер', 'Отопляем', 'Охрана', 'Преден', 'Ток'],
+  parkR: ['Автоматична врата', 'Асансьор', 'Вода', 'Канал за ремонт', 'Осветен', 'Отделен електромер', 'Отопляем', 'Охрана', 'Ток'],
+};
+const ALO_SYN: Record<string, string> = { 'ЕПК': 'ЕПК/ПК', 'ПК': 'ЕПК/ПК', 'Газ': 'Газифициран', 'Локално': 'Локално отопление', 'Климатици': 'Климатик', 'Охрана/видео': 'Охрана',
+  'Асансьор': 'Асансьор', 'Паркинг': 'Паркинг', 'Гараж': 'Гараж', 'Морска гледка': 'Панорама море', 'Планинска гледка': 'Панорама планина', 'Охрана 24/7': 'Охрана', 'Басейн': 'Басейн', 'Затворен комплекс': 'В затворен комплекс' };
+const ALO_ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'], ALO_CATN = ['първа', 'втора', 'трета', 'четвърта', 'пета', 'шеста', 'седма', 'осма', 'девета', 'десета'];
+function aloTypeFields(p: any): { cat: number | null; missing: string[]; ad: any } {
+  const A: any = p.attrs || {}, rent = p.deal === 'Наем', T = p.type, miss: string[] = [], ad: any = {};
+  const FLATS = ['Апартамент', 'Студио', 'Мезонет'], COMS = ['Офис', 'Магазин'], PARKS = ['Гараж', 'Паркомясто'];
+  const pick = (list: string[], vals: any[]): string[] => [...new Set(vals.map((v: any) => list.includes(v) ? v : ALO_SYN[v]).filter((v: any) => v && list.includes(v)))];
+  const stage = A.stage === 'Акт 16' ? 'Готов (завършен)' : A.stage === 'В проект' ? 'В проект' : A.stage ? 'В строеж' : null;
+  const con = p.construction ? (ALO_SYN[p.construction] || p.construction) : null;
+  const base = [...(p.features || []), ...(A.heat || []), ...(A.util || []), A.cond, A.cond === 'Ново' ? null : null].filter(Boolean);
+  let cat = null;
+  if (FLATS.includes(T)) {
+    cat = rent ? 540 : 456;
+    const r = Number(p.rooms);
+    ad.type = T === 'Студио' ? 'Ателие/Студио' : T === 'Мезонет' ? 'Мезонет' : !r ? null : r <= 1 ? 'Едностаен апартамент' : r === 2 ? 'Двустаен апартамент' : r === 3 ? 'Тристаен апартамент' : 'Многостаен апартамент';
+    if (!ad.type) miss.push('стаи');
+    if (rent) { if (!p.furniture) miss.push('обзавеждане'); else ad.furniture = p.furniture; }
+    else {
+      if (!con) miss.push('строителство'); else ad.construction_type = con;
+      const fl = parseInt(String(p.floor ?? ''), 10); if (!isNaN(fl)) ad.floor_number = fl;
+      if (A.year) ad.construction_year = Number(A.year);
+      if (stage) ad.construction_stage = stage;
+    }
+    const f = pick(rent ? ALO_EN.aptR : ALO_EN.apt, [...base, ...(!rent && p.furniture === 'Обзаведен' ? ['Обзаведен'] : []), ...(!rent && p.furniture === 'Необзаведен' ? ['Необзаведен'] : []), ...((p.features || []).some((x: string) => /Паркинг|Гараж/.test(x)) ? [rent ? 'Собствено паркомясто' : 'Гараж/Паркомясто'] : [])]);
+    if (f.length) ad.features = f;
+  } else if (T === 'Къща') {
+    cat = rent ? 543 : 457;
+    if (p.house_floors) { if (rent) ad.house_floors = p.house_floors; else ad.house_floor = p.house_floors; } else if (rent) miss.push('етажност');
+    if (rent) { if (!p.furniture) miss.push('обзавеждане'); else ad.furniture = ({ 'Необзаведен': 'Необзаведена', 'Обзаведен': 'Обзаведена', 'Частично обзаведен': 'Частично обзаведена' } as Record<string, string>)[p.furniture] || p.furniture; }
+    if (A.yard) ad.area_yard = Number(A.yard);
+    const f = pick(rent ? ALO_EN.houseR : ALO_EN.house, [...base, ...(rent ? [] : (A.util || []).includes('Газ') ? ['Газифицирана'] : []), ...(p.construction === 'Гредоред' && !rent ? ['Гредоред'] : []), ...((p.features || []).some((x: string) => /Гараж/.test(x)) ? [rent ? 'С гараж/и' : 'Гараж'] : [])]);
+    if (f.length) ad.features = f;
+  } else if (COMS.includes(T)) {
+    cat = rent ? 545 : 519;
+    const sl = rent ? ['Магазин', 'Офис', 'Кабинет', 'Салон за красота', 'Място в салон за красота', 'Спорт', 'Друго'] : ['Друго', 'Кабинет', 'Магазин', 'Офис', 'Салон за красота', 'Спорт'];
+    const su = [...new Set((A.suit || []).map((x: string) => sl.includes(x) ? x : 'Друго'))];
+    if (!su.length) miss.push('подходящ за'); else ad.suitable_for = su;
+    if (!rent) { if (!con) miss.push('строителство'); else ad.construction_type = ['Тухла', 'Панел', 'ЕПК/ПК'].includes(con) ? con : 'Друго'; if (stage) ad.construction_stage = stage; }
+    if (A.btype) ad[rent ? 'situation' : 'building_type'] = A.btype;
+    const f = pick(rent ? ALO_EN.comR : ALO_EN.com, [...base, ...(A.cfeat || []), ...(A.cond === 'След ремонт' ? ['След ремонт'] : []), ...(A.rent_in ? ['Работещ'] : []), ...(p.furniture === 'Обзаведен' ? ['Обзаведен/Оборудван'] : [])]);
+    if (f.length) ad.features = f;
+  } else if (T === 'Парцел' || (T === 'Земеделска земя' && rent)) {
+    cat = rent ? 551 : 526;
+    if (rent) {
+      ad.type = T === 'Парцел' ? 'Парцел' : 'Земеделска земя';
+      const u = A.util || A.autil || [];
+      const f = pick(ALO_EN.plotR, [...u, ...(A.road === 'Асфалт' ? ['Асфалтов път'] : []), ...(A.reg === 'В регулация (УПИ)' ? ['В регулация'] : []), ...(u.includes('Вода') ? ['Водопровод'] : []), ...(u.includes('Кладенец') ? ['Собствен водоизточник'] : [])]);
+      if (f.length) ad.features = f;
+    } else {
+      ad.deal_type = A.comp === 'Да, срещу апартаменти' ? 'За обезщетение' : 'Продажба';
+      if (!A.reg) miss.push('регулация'); else ad.regulation = A.reg;
+      const u = A.util || [], d = A.pdoc || [];
+      if (u.length) { ad.has_current = u.includes('Ток') ? 'С ток' : 'Без ток'; ad.has_water = u.includes('Вода') ? 'Водопровод' : u.includes('Кладенец') ? 'Собствен водоизточник' : 'Без вода'; }
+      if (d.length) ad.has_project = d.includes('Готов проект') || d.includes('Разрешение за строеж') ? 'С готов проект' : 'Без проект';
+      const f = pick(ALO_EN.plot, [...u, ...d, ...(A.road === 'Асфалт' ? ['Асфалтов път'] : []), ...(A.terrain === 'Равен' ? ['Равен'] : []),
+        ...(['Жилищно', 'Вилно', 'Туристическо'].includes(A.purp) ? ['За жилищно строителство'] : A.purp === 'Производствено' ? ['За промишлено строителство'] : []),
+        ...(A.reg === 'Пред регулация' ? ['До регулация'] : []), ...((p.features || []).some((x: string) => /Първа линия/.test(x)) ? ['Първа линия море'] : []), ...((p.features || []).some((x: string) => /гледка/i.test(x)) ? ['Панорамна гледка'] : [])]);
+      if (f.length) ad.features = f;
+    }
+  } else if (T === 'Земеделска земя') {
+    cat = 531;
+    const tp = ({ 'Нива': 'Земеделска земя', 'Лозе': 'Лозе', 'Овощна градина': 'Овощна градина', 'Гора': 'Гора', 'Пасище': 'Пасище' } as Record<string, string>)[A.atype];
+    if (!tp) miss.push('вид земя'); else ad.type = tp;
+    const ci = ALO_ROMAN.indexOf(A.acat); ad.land_category = ci >= 0 ? ALO_CATN[ci] + ' категория' : 'Не е посочено';
+    const f = pick(ALO_EN.agri, A.autil || []); if (f.length) ad.features = f;
+  } else if (PARKS.includes(T)) {
+    cat = rent ? 550 : 525;
+    ad.type = A.gtype === 'Цял паркинг' ? 'Цял паркинг' : /паркомясто/i.test(A.gtype || T) ? 'Паркомясто' : 'Гараж (самостоятелен)';
+    if (!rent) {
+      const c = ({ 'Тухла': 'Тухла', 'Бетон/Панел': 'Бетон/Панел', 'Метален': 'Метален', 'На открито': 'На открито/няма', 'Панел': 'Бетон/Панел', 'ЕПК': 'Бетон/Панел', 'ПК': 'Бетон/Панел' } as Record<string, string>)[p.construction] || (A.gtype === 'Открито паркомясто' ? 'На открито/няма' : null);
+      if (!c) miss.push('конструкция'); else ad.construction_type = c;
+    }
+    const f = pick(rent ? ALO_EN.parkR : ALO_EN.park, A.gfeat || []); if (f.length) ad.features = f;
+  }
+  if (!cat) return { cat: null, missing: ['вид имот'], ad };
+  if (!p.price) miss.unshift('цена');
+  if (!p.area && cat !== 550) miss.unshift('площ');
+  if (!p.city) miss.push('град');
+  if (cat !== 550) ad.area = Number(p.area);
+  return { cat, missing: miss, ad };
 }
-// Same rules as aloMissing() in the cabinet: returns the list of missing fields, or the ad object.
+// Same rules as aloMissing() in the cabinet (assets/og-types.js OGT.alo): returns the list of missing fields, or the ad object.
 function aloAd(p: any, prof: any, L: Loc | null): { ad?: any; missing?: string[] } {
-  const apt = APT_TYPES.includes(p.type), house = p.type === "Къща", rent = p.deal === "Наем";
-  if (!apt && !house) return { missing: ["вид имот (засега само апартаменти и къщи)"] };
-  const miss: string[] = [];
-  if (!p.price) miss.push("цена");
-  if (!p.area) miss.push("площ");
-  if (!p.city) miss.push("град");
-  const type = apt ? aloRoomType(p) : null;
-  if (apt && !type) miss.push("стаи");
-  if (apt && !rent && !p.construction) miss.push("строителство");
-  if (rent && !p.furniture) miss.push("обзавеждане");
-  if (house && rent && !p.house_floors) miss.push("етажност");
-  if (miss.length) return { missing: miss };
-
+  const tf = aloTypeFields(p);
+  if (!tf.cat) return { missing: tf.missing };
+  if (tf.missing.length) return { missing: tf.missing };
   let region = p.city, location = p.city, section: string | null = null, sectionStr: string | undefined;
   if (L) {
     const c = low(p.city);
@@ -1474,23 +1551,17 @@ function aloAd(p: any, prof: any, L: Loc | null): { ad?: any; missing?: string[]
     }
   }
   if (!section && p.district) sectionStr = String(p.district);
-  const subcat = apt ? (rent ? 540 : 456) : (rent ? 543 : 457);
   const photos = shownPhotos(p).map((x) => x.path).slice(0, 15).map((x: string) => `${URL_}/storage/v1/object/public/property-photos/${x.split("/").map(encodeURIComponent).join("/")}`);
-  const floorNo = parseInt(String(p.floor ?? ""), 10);
   const ad: any = {
-    out_id: String(p.code || p.id), subcat_id: subcat,
+    ...tf.ad, out_id: String(p.code || p.id), subcat_id: tf.cat,
     region_name: region, location_name: location, section_name: section,
-    price: Number(p.price), currency: "EUR", area: Number(p.area),
+    price: Number(p.price), currency: "EUR",
     images: photos,
   };
   if (sectionStr) ad.section_string = sectionStr;
   if (p.desc_bg) ad.desc = p.desc_bg;
   if (p.desc_ru) ad.desc_ru = p.desc_ru;
   if (p.desc_en) ad.desc_en = p.desc_en;
-  if (apt) ad.type = type;
-  if (apt && !rent) { ad.construction_type = p.construction; if (!isNaN(floorNo)) ad.floor_number = floorNo; }
-  if (rent) ad.furniture = p.furniture;
-  if (house && rent) ad.house_floors = p.house_floors;
   const phone = String(prof?.phone ?? "").trim();
   if (phone) ad.contacts = { phones: [phone], hide_address: true };
   return { ad };
@@ -2011,6 +2082,7 @@ async function pubGet(token: string) {
   return json({
     active, code: p.code, deal: p.deal, type: p.type, rooms: p.rooms, area: p.area, floor: p.floor,
     district: p.district, city: p.city, price: p.price, extra: p.extra, construction: p.construction ?? null, furniture: p.furniture ?? null,
+    house_floors: p.house_floors ?? null, attrs: p.attrs ?? {}, // поля по типу недвижимости (assets/og-types.js рисует)
     desc: { ...(p.desc_tr ?? {}), bg: p.desc_bg, ru: p.desc_ru, en: p.desc_en, de: p.desc_de ?? null }, photos: shownPhotos(p).map((x) => photo(x.path)),
     // подобрена от ИИ снимка → адрес на оригинала (купувачът вижда метка и може да го отвори); иначе null
     orig: shownPhotos(p).map((x) => x.orig ? photo(x.orig) : null),
@@ -2383,7 +2455,7 @@ function portalTwins(list: any[]): any[][] {
 }
 async function portalList(countOnly = false) {
   const since = Date.now() - PORTAL_FRESH_DAYS * 864e5;
-  const rows = ((await db.from("properties").select("id,owner_id,code,deal,type,rooms,area,floor,district,city,price,photos,photos_ai,equipment,share_token,lat,lng,nearby,furniture,construction,features,desc_bg,desc_ru,desc_en,checked_at,updated_at,portal_at,created_at,by_owner,published_at,with_broker,contract")
+  const rows = ((await db.from("properties").select("id,owner_id,code,deal,type,rooms,area,floor,district,city,price,photos,photos_ai,equipment,share_token,lat,lng,nearby,furniture,construction,house_floors,attrs,features,desc_bg,desc_ru,desc_en,checked_at,updated_at,portal_at,created_at,by_owner,published_at,with_broker,contract")
     .eq("on_portal", true).eq("status", "Активен").not("share_token", "is", null).limit(3000)).data ?? []) as any[];
   const all = rows.filter((p) => portalReady(p) && Math.max(Date.parse(p.checked_at ?? 0) || 0, Date.parse(p.updated_at ?? 0) || 0, Date.parse(p.portal_at ?? 0) || 0) >= since);
   const groups = portalTwins(all); // the same flat from several brokers/the owner → one card
@@ -2403,7 +2475,7 @@ async function portalList(countOnly = false) {
       t: p.share_token, code: p.code, deal: p.deal, type: p.type, rooms: p.rooms, area: p.area, floor: p.floor, district: p.district, city: p.city, price: p.price,
       photo: p.photos?.[0] ? `${URL_}/storage/v1/object/public/property-photos/${shownPhotos(p)[0].path}` : null, nph: (p.photos ?? []).length, ai: p.photos?.[0] && shownPhotos(p)[0].orig ? 1 : 0, eq: (p.equipment ?? []).filter((k: string) => EQUIP_KEYS.includes(k)).slice(0, 12),
       loc: p.lat != null && p.lng != null ? { lat: Math.round(p.lat * 1e3) / 1e3, lng: Math.round(p.lng * 1e3) / 1e3 } : null,
-      sea: sea ? Math.round(sea.m) : null, furn: p.furniture ?? null, constr: p.construction ?? null, feat: p.features ?? [],
+      sea: sea ? Math.round(sea.m) : null, furn: p.furniture ?? null, constr: p.construction ?? null, feat: p.features ?? [], hfl: p.house_floors ?? null, attrs: p.attrs ?? {},
       desc: { bg: short(p.desc_bg), ru: short(p.desc_ru), en: short(p.desc_en) },
       at: p.portal_at ?? p.updated_at, up: b.kind === "owner" && ownerPlus(b) ? 1 : 0, // «Owner Plus»: a little higher among equal matches
       b: b.kind === "owner" ? { owner: true, name: String(b.full_name ?? "").split(" ")[0], agency: "", photo: "", langs: b.langs ?? [] } : { name: b.full_name ?? "", agency: b.agency ?? "", photo: st(b.photo_path), langs: b.langs ?? [] },
@@ -2465,7 +2537,7 @@ async function portalAsk(b: any, req: Request) {
   const sOrN = (d: string, e?: string[]) => ({ anyOf: [e ? { type: "string", enum: e } : { type: "string" }, { type: "null" }], description: d });
   const schema = { type: "object", additionalProperties: false, required: ["deal", "city", "district", "type", "rooms_min", "rooms_max", "price_min", "price_max", "area_min", "sea_max", "furnished", "features", "summary", "question", "opts"], properties: {
     deal: sOrN("Sale or rent", ["Продажба", "Наем"]), city: sOrN("City in Bulgarian Cyrillic, e.g. Варна, Бургас, София, Созопол, Несебър, Банско, Пловдив"), district: sOrN("District in Bulgarian Cyrillic if named"),
-    type: sOrN("Property type", ["Апартамент", "Студио", "Къща", "Мезонет", "Парцел", "Офис", "Магазин", "Гараж"]),
+    type: sOrN("Property type", ["Апартамент", "Студио", "Къща", "Мезонет", "Парцел", "Земеделска земя", "Офис", "Магазин", "Гараж", "Паркомясто"]),
     rooms_min: n("Rooms min. A studio is 1, a 'двушка'/two-room flat is 2 (Bulgarian 'двустаен' = 2)"), rooms_max: n("Rooms max"), price_min: n("EUR"), price_max: n("EUR; for rent per month"), area_min: n("m2"),
     sea_max: n("Max distance to the sea in metres if they want it near the sea ('у моря' ≈ 1000, 'first line' ≈ 300)"), furnished: { anyOf: [{ type: "boolean" }, { type: "null" }] },
     features: { type: "array", items: { type: "string", enum: ["Паркинг", "Асансьор", "Морска гледка", "Ново строителство", "Басейн", "Охрана 24/7", "Затворен комплекс", "Първа линия", "Подземен гараж", "Тераса", "Детска площадка", "Фитнес"] } },
