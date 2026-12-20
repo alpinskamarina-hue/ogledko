@@ -886,13 +886,13 @@ function imgCost(u: any) {
 // «ИИ секретар» и «Агенция» — за клиента без ограничение, тих таван 150 на брокер за 30 дни.
 const ENH_FREE = 5;
 const ENH_MONTH = 300;  // общ таван на акаунт за 30 дни (защита от злоупотреба, и за админи)
-const ENH_PLAN: Record<string, number> = { start: 50, sec: 150, ag: 150, oplus: 30, trial: 50 };
+const ENH_PLAN: Record<string, number> = { start: 30, sec: 50, ultra: 220, ag: 150, oplus: 30, trial: 50 };
 // { per } — на обява без срок; { month, open } — за 30 дни (open: показваме като «без ограничение»)
 function enhQuota(pr: any): { per?: number; month?: number; open?: boolean; plan: string } {
   const now = Date.now(), paid = !!pr?.paid_until && Date.parse(pr.paid_until) > now;
   if (pr?.is_admin) return { month: ENH_MONTH, open: true, plan: "admin" };
   if (pr?.kind === "owner") return ownerPlus(pr) ? { month: ENH_PLAN.oplus, plan: "oplus" } : { per: ENH_FREE, plan: "ofree" };
-  if (paid && ENH_PLAN[pr.plan]) return { month: ENH_PLAN[pr.plan], open: pr.plan === "sec" || pr.plan === "ag", plan: pr.plan };
+  if (paid && ENH_PLAN[pr.plan]) return { month: ENH_PLAN[pr.plan], open: pr.plan === "ag", plan: pr.plan };
   const trial = pr?.plan && pr.plan !== "free" && !!pr?.trial_ends_at && Date.parse(pr.trial_ends_at) > now;
   if (trial) return { month: ENH_PLAN.trial, plan: "trial" };
   return { per: ENH_FREE, plan: "free" };
