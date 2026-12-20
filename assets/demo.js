@@ -214,6 +214,14 @@
         return J(j);
       } catch (e) { return J({ error: 'offline' }); }
     }
+    if (b.action === 'price_comps') {
+      const D = ['Чайка', 'Бриз', 'Левски', 'Чайка', 'Цветен квартал', 'Бриз', 'Гръцка махала'], P = [1780, 1850, 1690, 1920, 1720, 1810, 1990], A = [61, 66, 58, 70, 63, 60, 67];
+      return J({ items: P.map((v, i) => ({ id: 'og:demo' + i, src: 'ogledko', code: i < 2 ? 'VAR-100' + (60 + i) : null, price: Math.round(v * A[i] / 500) * 500, area: A[i], floor: (i % 5 + 1) + '/6', rooms: 2, district: D[i], constr: i === 2 ? 'Панел' : 'Тухла', status: i === 4 ? 'Продаден' : 'Активен', sold: i === 4 ? Math.round(v * A[i] * 0.95 / 500) * 500 : null, days: i === 4 ? 41 : null, mine: i < 2 })) });
+    }
+    if (b.action === 'price_link') {
+      let h = 'imot.bg'; try { h = new URL(b.url).hostname.replace(/^www\./, ''); } catch (_) { return J({ error: 'url' }); }
+      return J({ item: { id: 'u:' + Date.now().toString(36), src: h, url: b.url, price: 121000, area: 65, floor: '4/7', rooms: 2, type: 'Двустаен', city: 'Варна', district: 'Чайка', constr: 'Тухла', year: 2012, newb: false, sea: null, deal: 'Продажба' } });
+    }
     if (b.action === 'describe') return J({ bg: 'Светъл апартамент в търсен квартал, близо до морето и градския транспорт. Разпределението е удобно, а терасата гледа на юг.', ru: 'Светлая квартира в востребованном районе, рядом с морем и транспортом. Удобная планировка, терраса на юг.', en: 'A bright apartment in a sought-after area, close to the sea and public transport. Practical layout and a south-facing terrace.' });
     if (b.action === 'translate_about') return J({ src: L, bg: b.text, ru: b.text, en: b.text });
     if (b.action === 'test_secretary') return J({ reply: L === 'ru' ? 'В демо секретарь не подключён. Зарегистрируйтесь: 7 дней бесплатно, и проверьте его на своих объектах.' : L === 'en' ? 'The secretary is not connected in the demo. Start your 7 free days to test it on your own listings.' : 'В демото секретарят не е свързан. Започнете 7 безплатни дни и го пробвайте с вашите имоти.' });

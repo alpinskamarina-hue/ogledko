@@ -1129,7 +1129,113 @@ async function planRead(owner: string, b: any) {
   catch (_) { return { error: "bad output" }; }
 }
 
-const AI_ACTS = ["translate_desc", "shtab_test", "shtab_review", "shtab_stoyan_ask", "shtab_stoyan_week", "shtab_kalina_ask", "shtab_kalina_brief", "shtab_kalina_check", "shtab_kalina_translate", "describe", "translate_about", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find", "shtab_yavor", "plan_hints", "plan_read", "photo_rooms"];
+// ── Оценка на цената за собственика (вкладка «Цена» в имота, assets/price-est.js) ──
+// price_comps: подобни имоти от Огледко (всички брокери и собственици; само безопасни полета) + сделки по тях.
+// price_link: брокерът поставя връзка към подобен имот, който е видял сам; четем само тази една страница и ИИ вади цена, площ, етаж.
+// Нищо не се сваля масово от чужди портали.
+const PE_FLAT = ["Апартамент", "Едностаен", "Двустаен", "Тристаен", "Четиристаен", "Многостаен", "Студио", "Мезонет", "Мансарда"];
+const peKind = (t: string | null) => PE_FLAT.includes(String(t ?? "")) ? "flat" : String(t ?? "");
+const peFloor = (f: any) => { const m = String(f ?? "").match(/(-?\d+)\D+(\d+)/) || String(f ?? "").match(/(-?\d+)/); return m ? { f: Number(m[1]), of: m[2] ? Number(m[2]) : null } : { f: null, of: null }; };
+async function peCanSee(uid: string, owner: string) {
+  if (uid === owner) return true;
+  const a: any = (await db.from("agency_members").select("agency_id").eq("user_id", uid).maybeSingle()).data;
+  if (!a) return false;
+  const b: any = (await db.from("agency_members").select("agency_id").eq("user_id", owner).maybeSingle()).data;
+  return !!b && b.agency_id === a.agency_id;
+}
+async function priceComps(uid: string, b: any) {
+  const p: any = (await db.from("properties").select("id,owner_id,deal,type,rooms,area,floor,city,district,price,lat,lng,nearby,construction,furniture,code").eq("id", String(b.id ?? "")).maybeSingle()).data;
+  if (!p || !await peCanSee(uid, p.owner_id)) return { error: "not found" };
+  const area = Number(p.area) || 0;
+  if (!p.city || !area) return { items: [], need: ["city", "area"].filter((k) => !p[k]) };
+  const rows = ((await db.from("properties").select("id,owner_id,code,deal,type,rooms,area,floor,district,city,price,nearby,construction,furniture,status,created_at,updated_at,on_portal")
+    .eq("deal", p.deal).ilike("city", p.city).in("status", ["Активен", "Капаро", "Продаден", "Отдаден"]).or(`on_portal.eq.true,owner_id.eq.${uid},status.in.(Продаден,Отдаден)`).gte("area", area * 0.7).lte("area", area * 1.3).neq("id", p.id).limit(400)).data ?? []) as any[];
+  const kind = peKind(p.type);
+  const pf = peFloor(p.floor);
+  const sim = rows.filter((x) => peKind(x.type) === kind && Number(x.price) > 0 && Number(x.area) > 0 && (!p.rooms || !x.rooms || Number(x.rooms) === Number(p.rooms)))
+    // the same flat offered by another agency is not a comparable: same area ±2% and the same floor
+    .filter((x) => !(Math.abs(Number(x.area) - area) <= area * 0.02 && pf.f != null && peFloor(x.floor).f === pf.f && (x.district ?? "") === (p.district ?? "")));
+  const ids = sim.map((x) => x.id);
+  const deals = ids.length ? ((await db.from("deals").select("property_id,price,stage,closed_at,created_at").in("property_id", ids).in("stage", ["Нотариален акт", "Комисиона получена"])).data ?? []) as any[] : [];
+  const dm = new Map(deals.filter((d) => Number(d.price) > 0).map((d) => [d.property_id, d]));
+  const items = sim.slice(0, 60).map((x) => {
+    const nb = Array.isArray(x.nearby?.items) ? x.nearby.items : []; const sea = nb.find((n: any) => n.k === "sea");
+    const d: any = dm.get(x.id);
+    const days = d ? Math.max(1, Math.round(((Date.parse(d.closed_at ?? d.created_at) || Date.now()) - (Date.parse(x.created_at) || Date.now())) / 864e5)) : null;
+    const open = x.owner_id === uid || x.on_portal;
+    return { id: "og:" + x.id.slice(0, 8), src: "ogledko", code: open ? x.code ?? null : null, price: Number(x.price), area: Number(x.area), floor: x.floor ?? null, rooms: x.rooms ?? null,
+      district: x.district ?? null, constr: x.construction ?? null, furn: x.furniture ?? null, sea: sea ? Math.round(sea.m) : null,
+      status: x.status, sold: d ? Number(d.price) : null, days, mine: x.owner_id === uid };
+  });
+  return { items };
+}
+function peHostOk(h: string) {
+  h = h.toLowerCase();
+  if (!h.includes(".") || h === "localhost" || h.endsWith(".local") || h.endsWith(".internal")) return false;
+  if (/^[\d.]+$/.test(h) || h.includes(":")) return false; // IP literals
+  if (h.endsWith("supabase.co") || h.endsWith("supabase.in")) return false;
+  return true;
+}
+async function peFetch(url: string) {
+  let u = url;
+  for (let i = 0; i < 4; i++) {
+    const x = new URL(u);
+    if (!/^https?:$/.test(x.protocol) || x.port && !["80", "443"].includes(x.port) || !peHostOk(x.hostname)) throw new Error("bad url");
+    const r = await fetch(x.toString(), { redirect: "manual", signal: AbortSignal.timeout(9000), headers: { "user-agent": "Mozilla/5.0 (compatible; OgledkoBot/1.0; +https://ogledko.app)", "accept-language": "bg,en;q=0.8" } });
+    if (r.status >= 300 && r.status < 400 && r.headers.get("location")) { u = new URL(r.headers.get("location")!, x).toString(); continue; }
+    if (!r.ok) throw new Error("http " + r.status);
+    const buf = new Uint8Array(await r.arrayBuffer()).slice(0, 1_500_000);
+    const ct = r.headers.get("content-type") ?? "";
+    const cs = (ct.match(/charset=([\w-]+)/i)?.[1] ?? "").toLowerCase();
+    let html = new TextDecoder(cs.includes("1251") ? "windows-1251" : "utf-8").decode(buf);
+    if (!cs && /charset=["']?windows-1251/i.test(html.slice(0, 3000))) html = new TextDecoder("windows-1251").decode(buf);
+    return { html, host: x.hostname.replace(/^www\./, "") };
+  }
+  throw new Error("redirects");
+}
+function peText(html: string) {
+  const ld = [...html.matchAll(/<script[^>]+ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).join("\n").slice(0, 5000);
+  const meta = [...html.matchAll(/<meta[^>]+(?:property|name)=["'](?:og:title|og:description|description)["'][^>]*>/gi)].map((m) => (m[0].match(/content=["']([^"']*)/i)?.[1] ?? "")).join("\n");
+  const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "";
+  const body = html.replace(/<(script|style|noscript|svg|head)[\s\S]*?<\/\1>/gi, " ").replace(/<br\s*\/?>|<\/(p|div|li|tr|h\d)>/gi, "\n").replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n))).replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n");
+  return [title, meta, ld, body].join("\n").slice(0, 14000);
+}
+async function priceLink(uid: string, b: any) {
+  const url = String(b.url ?? "").trim().slice(0, 600);
+  if (!/^https?:\/\//i.test(url)) return { error: "url" };
+  let pg: any;
+  try { pg = await peFetch(url); } catch (e) { console.error("price_link fetch", String(e)); return { error: "fetch" }; }
+  const text = peText(pg.html);
+  if (text.replace(/\s/g, "").length < 200) return { error: "empty", host: pg.host };
+  const res: any = await aiCall({
+    model: MODEL_HELPER, max_tokens: 800, ...fb(MODEL_HELPER),
+    output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false,
+      required: ["found", "price", "currency", "area", "floor", "floors", "rooms", "type", "city", "district", "construction", "year", "new_build", "sea_m", "deal"], properties: {
+        found: { type: "boolean", description: "true when the page is ONE property listing with a price" },
+        price: { type: "number", description: "asking price as on the page, 0 if none" }, currency: { type: "string", enum: ["EUR", "BGN", "USD", "other"] },
+        area: { type: "number", description: "total area in m2, 0 if none" }, floor: { type: "number", description: "floor, 0 ground, -1 unknown" }, floors: { type: "number", description: "floors in the building, 0 unknown" },
+        rooms: { type: "number", description: "number of rooms (едностаен=1, двустаен=2, тристаен=3, студио=1), 0 unknown" },
+        type: { type: "string", description: "Bulgarian type word as on the page: Едностаен, Двустаен, Къща, Парцел…" },
+        city: { type: "string" }, district: { type: "string", description: "квартал / area, '' if none" },
+        construction: { type: "string", enum: ["Тухла", "Панел", "ЕПК", "ПК", "Гредоред", "Монолит", ""] },
+        year: { type: "number", description: "year built or completion, 0 unknown" }, new_build: { type: "boolean", description: "not yet finished / act 14-15 / off-plan" },
+        sea_m: { type: "number", description: "distance to the sea or beach in metres if the text says it, 0 unknown" }, deal: { type: "string", enum: ["Продажба", "Наем", ""] } } } } },
+    system: "You read the text of one real estate listing page from Bulgaria and return its facts. Take numbers only from the text; never guess. If the page is a search result list, a login wall or not a listing, set found=false.",
+    messages: [{ role: "user", content: `URL: ${url}\n\n${text}` }],
+  } as any);
+  await logUsage(uid, "price_link", res);
+  try {
+    const o = JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join(""));
+    if (!o.found || !(o.price > 0) || !(o.area > 0)) return { error: "nodata", host: pg.host };
+    const eur = o.currency === "BGN" ? o.price / 1.95583 : o.currency === "USD" ? o.price * 0.92 : o.price;
+    return { item: { id: "u:" + Date.now().toString(36), src: pg.host, url, price: Math.round(eur), area: Math.round(o.area * 10) / 10,
+      floor: o.floor >= 0 ? (o.floors ? `${o.floor}/${o.floors}` : String(o.floor)) : null, rooms: o.rooms || null, type: o.type || null, city: o.city || null, district: o.district || null,
+      constr: o.construction || null, year: o.year || null, newb: !!o.new_build, sea: o.sea_m || null, deal: o.deal || null } };
+  } catch (_) { return { error: "bad output" }; }
+}
+
+const AI_ACTS = ["translate_desc", "shtab_test", "shtab_review", "shtab_stoyan_ask", "shtab_stoyan_week", "shtab_kalina_ask", "shtab_kalina_brief", "shtab_kalina_check", "shtab_kalina_translate", "describe", "translate_about", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find", "shtab_yavor", "plan_hints", "plan_read", "photo_rooms", "price_link"];
 async function brokerSend(req: Request) {
   const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   const { data: u } = await db.auth.getUser(jwt);
@@ -1365,6 +1471,8 @@ async function brokerSend(req: Request) {
   if (b.action === "photo_check") return json(await photoCheck(u.user.id, b));
   if (b.action === "plan_hints") return json(await planHints(u.user.id, b));
   if (b.action === "photo_rooms") return json(await photoRooms(u.user.id, b));
+  if (b.action === "price_comps") return json(await priceComps(u.user.id, b));
+  if (b.action === "price_link") return json(await priceLink(u.user.id, b));
   if (b.action === "plan_read") return json(await planRead(u.user.id, b));
   if (b.action === "photo_enhance") return json(await photoEnhance(u.user.id, b));
   if (b.action === "photo_quota") return json(await photoQuota(u.user.id, b));

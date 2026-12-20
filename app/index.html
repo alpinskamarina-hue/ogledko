@@ -18,6 +18,7 @@
 <script src="/assets/og-consent.js?v=3" defer></script>
 <script src="/assets/i18n.js?v=90"></script>
 <script src="/assets/match.js?v=1"></script>
+<script src="/assets/price-est.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
 <script src="/assets/og-founder.js?v=1"></script>
 <script src="/assets/slug.js?v=2"></script>
@@ -750,20 +751,21 @@ document.addEventListener('change',e=>{if((e.target.id==='p_type'||e.target.id==
  if($('p_unit')&&$('pfm')&&e.target.closest&&e.target.closest('#pfm'))$('p_unit').textContent=OGT.unit({...formVals()},OG_LANG)});
 document.addEventListener('input',e=>{if($('p_unit')&&(e.target.id==='p_price'||e.target.id==='p_area'))$('p_unit').textContent=OGT.unit(formVals(),OG_LANG)});
 function objCard(p){const lg=P.dl;const cl=(C.list||[]).filter(c=>c.property_id===p.id);const sv=(V.list||[]).filter(v=>v.property_id===p.id&&v.status!=='cancelled'&&new Date(v.starts_at)>Date.now()-36e5);const d=p['desc_'+lg];
- const pt=['promo','cli'].includes(P.ptab)?P.ptab:'obj';
+ const pe=window.OGPE&&canEditP(p)&&p.deal==='Продажба';const pt=['promo','cli'].includes(P.ptab)||(pe&&P.ptab==='price')?P.ptab:'obj';
  return `<button class="back" data-pback>${IC('back')}Имоти</button>
  <div class="row"><span class="t" style="font-size:19px">${esc(ptitle(p))}</span><span class="price">${esc(pprice(p))}</span></div>
  <div class="s">${esc(p.deal)} · ${esc([p.address,p.city].filter(Boolean).join(', '))}</div>
  ${p.code||p.internal_no?`<div class="nobox">${p.code?`<span class="s">Обява №</span><b data-noi18n>${esc(p.code)}</b><button type="button" class="sec" data-nocopy="${esc(p.code)}">${IC('copy',16)}Копирай</button>`:''}${p.internal_no?`<span class="s">Вътрешен №</span><b class="inb" data-noi18n>${esc(p.internal_no)}</b><span class="s ins">Само за вас и агенцията</span>`:''}${(p.old_codes||[]).length?`<span class="s"><span>Стар номер, също се намира:</span> <span data-noi18n>${esc(p.old_codes.join(', '))}</span></span>`:''}</div>`:''}
  ${notMine(p)?`<div class="card agn"><span class="s">Имот на колега:</span> <b data-noi18n>${esc(agName(p.owner_id))}</b>${canEditP(p)?'':`<div class="s" style="margin-top:4px">Можете да го предлагате на своите клиенти. Променя го само отговорният брокер.</div>`}</div>`:''}
- <div class="ptabs" role="tablist"><button role="tab" class="${pt==='obj'?'on':''}" data-ptab="obj">${IC('obj',18)}<span>Имот</span></button><button role="tab" class="${pt==='cli'?'on':''}" data-ptab="cli">${IC('cli',18)}<span>Клиенти</span></button><button role="tab" class="${pt==='promo'?'on':''}" data-ptab="promo">${IC('send',18)}<span>Реклама</span>${promoBadge(p)}</button></div>
- ${pt==='promo'?objPromo(p):pt==='cli'?objClients(p):`
+ <div class="ptabs" role="tablist"><button role="tab" class="${pt==='obj'?'on':''}" data-ptab="obj">${IC('obj',18)}<span>Имот</span></button><button role="tab" class="${pt==='cli'?'on':''}" data-ptab="cli">${IC('cli',18)}<span>Клиенти</span></button><button role="tab" class="${pt==='promo'?'on':''}" data-ptab="promo">${IC('send',18)}<span>Реклама</span>${promoBadge(p)}</button>${pe?`<button role="tab" class="${pt==='price'?'on':''}" data-ptab="price">${IC('coin',18)}<span>Цена</span></button>`:''}</div>
+ ${pt==='promo'?objPromo(p):pt==='cli'?objClients(p):pt==='price'?OGPE.tab(p):`
  ${p.photos.length?`<div class="gal">${p.photos.map((x,i)=>myP(p)?`<div class="gw"><img src="${esc(purl(x))}" alt="" loading="lazy">${PHAI.tag(p,x)}${roomSel(p,x)}${PHAI.state.busy[x]||PHAI.state.batch?'':`<button type="button" class="sec" data-phai="${i}">${PHAI.btnText(p,x)}</button>`}</div>`:`<img src="${esc(purl(x))}" alt="" loading="lazy">`).join('')}</div>`:`<div class="cover" style="border-radius:14px;margin:6px 0 12px;display:grid;place-items:center;color:#fff">Няма снимки</div>`}
  ${myP(p)&&p.photos.length>1?`<div style="margin:-4px 0 10px"><button type="button" class="link" data-pedit data-psort>Подреди снимките</button></div>`:''}
  ${myP(p)&&p.photos.length?roomsCard(p):''}
  ${myP(p)&&p.photos.length?PHAI.proCard(p):''}
  ${canEditP(p)&&OGQ.on(p)?(q=>q.pct<100?OGQ.box(q,{max:P.qall?99:3,btn:`<button type="button" class="pri" data-pedit style="flex:none">${OG_T('Допълни')}</button>`}):'')(OGQ.score(p,{eqGo:'eq'})):''}
  ${canEditP(p)?'<div class="acts"><button class="pri" data-pedit>Промени</button></div>':''}
+ ${pe?OGPE.nudge(p):''}
  ${P.justNew===p.id&&myP(p)?`<div class="card nudge" data-ptab="promo"><div style="flex:1;min-width:0"><b>Имотът е запазен. Какво следва?</b><div class="s">Покажете го на купувачите: портал, alo.bg, групи, жива връзка и PDF.</div></div><button class="pri" type="button">Към „Реклама“</button></div>`:''}
  ${canEditP(p)?'':`<h3>Статус</h3><div class="card"><span class="chip ${PST[p.status]}" style="margin:0">${esc(p.status)}</span></div>`}<h3${canEditP(p)?'':' hidden'}>Статус</h3><div class="stages" ${canEditP(p)?'':'hidden'}>${Object.keys(PST).filter(st=>st!=='Отдаден'||p.deal==='Наем'||p.status==='Отдаден').filter(st=>st!=='Продаден'||p.deal!=='Наем'||p.status==='Продаден').map(st=>`<button class="${p.status===st?'on':''}" data-pst="${st}">${st}</button>`).join('')}</div>${rentInfo(p)}
  ${canEditP(p)?ownerBox(p):''}
@@ -1011,6 +1013,9 @@ async function grpLoad(){if(GRPD.list)return;const [g,ps]=await Promise.all([sb.
  GRPD.list=(g.data||[]).filter(x=>x.broker_access?x.broker_access!=='no':x.who!=='owners');const mp=OGG.postMaps(ps.data);GRPD.posts=mp.posts;GRPD.state=mp.state;
  sb.rpc('group_rejects').then(r=>{GRPD.rej={};for(const x of r.data||[])GRPD.rej[x.group_id]=x.n}).catch(()=>{});
  OGSG.init({sb,toast,rerender:()=>objRender(),groups:()=>g.data||[]});OGSG.load();oprInit();await OGPR.loadAsks()}
+window.OGPE&&OGPE.init({sb,fnCall,toast,SB_URL,purl,liveUrl,loadScript,fillQr,canEdit:p=>canEditP(p),prof:()=>prof,cur:()=>tab==='obj'&&P.open?prop(P.open):null,
+ rerender:(p,t)=>{if(tab!=='obj'||!p||P.open!==p.id)return;if(t)P.ptab=t;objRender()},
+ setPrice:async(p,v)=>{await pUpdate(p.id,{price:v})}});
 function oprInit(){OGPR.init({owner:false,sb,uid:()=>user.id,list:()=>GRPD.list,posts:()=>GRPD.posts,state:()=>GRPD.state,rej:()=>GRPD.rej,views:pid=>{grpViews(pid);return GRPD.views[pid]},
  text:(p,lg,g)=>grpText(p,lg,g),mark:grpMark,urls:grpUrls,title:ptitle,prop,go:(u,o)=>OGRET.go(u,o),toast,btn:{pri:'pri',sec:'sec'},backCls:'back',icBack:IC('back'),
  hasDesc:(p,l)=>l==='de'?!!p.desc_de:['bg','ru','en'].includes(l)?!!p['desc_'+l]:!!(p.desc_tr||{})[l],
