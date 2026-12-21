@@ -13,10 +13,10 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pro">
-<script src="/assets/demo.js?v=29"></script>
+<script src="/assets/demo.js?v=30"></script>
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=3" defer></script>
-<script src="/assets/i18n.js?v=101"></script>
+<script src="/assets/i18n.js?v=102"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/price-est.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
@@ -36,6 +36,7 @@
 <link rel="stylesheet" href="/assets/og-voice.css?v=1">
 <script src="/assets/og-preview.js?v=1"></script>
 <script src="/assets/og-sort.js?v=1"></script>
+<script src="/assets/og-video.js?v=1"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 
 <style>
@@ -736,7 +737,7 @@ const PST={'Активен':'ok','Капаро':'w','Продаден':'n','От
 const PSTC={'Всички':'all','Активен':'ok','Капаро':'w','Продаден':'done','Отдаден':'done','Архив':'arch'};
 const TYPES=OGT.TYPES;
 const P={list:null,q:'',f:'Всички',open:null,edit:null,pdf:false,lg:'bg',noaddr:true,pc:null,dl:'bg',files:[],rm:[]};
-const purl=path=>sb.storage.from('property-photos').getPublicUrl(path).data.publicUrl;
+const purl=path=>/^https:/.test(path)?path:sb.storage.from('property-photos').getPublicUrl(path).data.publicUrl;
 const ptitle=p=>{if(!p)return'';const t=p.type==='Апартамент'&&p.rooms?p.rooms+'-стаен':p.type;return t+(p.district?', '+p.district:'')};
 const liveUrl=(p,c)=>location.origin+OG_SLUG.prop(p)+(c?`?c=${c}`:'');
 const pprice=p=>p.price!=null?'€'+Number(p.price).toLocaleString('bg-BG')+(p.deal==='Наем'?'/мес.':''):'Цена по договаряне';
@@ -836,6 +837,7 @@ function objCard(p){const lg=P.dl;const cl=(C.list||[]).filter(c=>c.property_id=
  ${myP(p)&&p.photos.length>1?`<div style="margin:-4px 0 10px"><button type="button" class="link" data-pedit data-psort>Подреди снимките</button></div>`:''}
  ${myP(p)&&p.photos.length?roomsCard(p):''}
  ${myP(p)&&p.photos.length?PHAI.proCard(p):''}
+ ${canEditP(p)?OGVID.card(p):''}
  ${canEditP(p)&&OGQ.on(p)?(q=>q.pct<100?OGQ.box(q,{max:P.qall?99:3,btn:`<button type="button" class="pri" data-pedit style="flex:none">${OG_T('Допълни')}</button>`}):'')(OGQ.score(p,{eqGo:'eq'})):''}
  ${canEditP(p)?'<div class="acts"><button class="pri" data-pedit>Промени</button></div>':''}
  ${pe?OGPE.nudge(p):''}
@@ -1953,9 +1955,9 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let 
 // ---------- Account ----------
 const PLANS=[
  {k:'free',n:'Безплатен',p:'€0',f:['До 10 имота','PDF презентация и лист за оглед','Базова CRM','ИИ фотограф: 5 снимки на обява','ИИ намира мебелта по снимките']},
- {k:'start',n:'Старт',p:'€14',f:['Всичко от безплатния','Имоти без лимит','Публикуване в порталите','ИИ описания: 30 на месец, на 3 езика','ИИ фотограф: 30 снимки на месец','Оценка на цената: 5 отчета на месец']},
- {k:'sec',n:'ИИ секретар',p:'€29,90',f:['Всичко от «Старт»','Реклама в соцмрежи и групи без доплата','ИИ секретар: 200 отговора на клиенти на месец, после продължава в лек режим','Записване за оглед, CRM се попълва сама','ИИ фотограф: 50 снимки на месец','Оценка на цената: 10 отчета на месец'],tag:'Най-избиран'},
- {k:'ultra',n:'Ultra',p:'€99',f:['Всичко от «ИИ секретар»','ИИ описания и преводи без ограничение','Оценки на цената, план-схеми и мебел без ограничение','ИИ фотограф: 220 снимки на месец','ИИ секретар: 600 отговора на месец и още 3000 в лек режим']},
+ {k:'start',n:'Старт',p:'€14',f:['Всичко от безплатния','Имоти без лимит','Публикуване в порталите','ИИ описания: 30 на месец, на 3 езика','ИИ фотограф: 30 снимки на месец','Видео от снимките: 5 на месец','Оценка на цената: 5 отчета на месец']},
+ {k:'sec',n:'ИИ секретар',p:'€29,90',f:['Всичко от «Старт»','Реклама в соцмрежи и групи без доплата','ИИ секретар: 200 отговора на клиенти на месец, после продължава в лек режим','Записване за оглед, CRM се попълва сама','ИИ фотограф: 50 снимки на месец','Видео от снимките: 30 на месец','Оценка на цената: 10 отчета на месец'],tag:'Най-избиран'},
+ {k:'ultra',n:'Ultra',p:'€99',f:['Всичко от «ИИ секретар»','ИИ описания и преводи без ограничение','Оценки на цената, план-схеми и мебел без ограничение','ИИ фотограф: 220 снимки на месец','Видео от снимките без ограничение','ИИ секретар: 600 отговора на месец и още 3000 в лек режим']},
  {k:'ag',n:'Агенция',p:'€39',per:'на месец + места',f:['Страница на агенцията с търсене и екипа','Роли, достъпи и разпределяне на заявките','Отчети и анализ за ръководителя','Място на брокер: Старт €12, ИИ секретар €26, Ultra €89','Общ пакет ИИ снимки и отговори за екипа','Една фактура за всички'],team:1}];
 const ME={inv:null,ai:null,del:false};
 const EARLY_ALL='Вие сте в ранния достъп: всичко е включено безплатно, без карта. В ранния достъп ИИ фотографът подобрява до 50 снимки на месец. Ще ви пишем поне 30 дни преди първото плащане, а като ранен брокер запазвате отстъпка 30% завинаги.';
@@ -2624,6 +2626,7 @@ const phaiCfg=p=>({prop:p,fn:phFn,purl,sb,toast,save:async patch=>{const r=await
 const eqLabels=p=>p&&window.OGEQ?(p.equipment||[]).map(k=>OGEQ.label(k,'bg')):[];
 const fpCfg=p=>({prop:p,fn:phFn,toast,save:async patch=>{const r=await sb.from('properties').update(patch).eq('id',p.id);if(!r.error)Object.assign(p,patch);return !r.error},done:()=>{if(tab==='obj'&&P.open===p.id&&!P.edit)objRender()}});
 const phaiSaveEq=async(p,eq)=>{p.equipment=eq;objRender();await sb.from('properties').update({equipment:eq}).eq('id',p.id)};
+document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('[data-ogvid]'))return;const p=prop(P.open);if(p&&canEditP(p))OGVID.open({prop:p,sb,purl,prof,toast,plans:()=>{ME.t='plan';tab='me';render();scrollTo(0,0)}})});
 document.addEventListener('click',async e=>{const t=e.target;if(tab!=='obj'||P.edit||!P.open)return;const p=prop(P.open);if(!p||!myP(p))return;let b;
  if(t.closest('[data-prooms]')){roomsAuto(p,true);return}
  if(t.closest('[data-fp-open]')){OGFP.open(fpCfg(p));return}

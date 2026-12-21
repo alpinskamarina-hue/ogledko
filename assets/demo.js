@@ -11,6 +11,7 @@
   window.OG_DEMO = true;
   const SB = 'https://grjsklkpunjvkdkelkpl.supabase.co';
   const UID = '00000000-0000-4000-8000-00000000de30';
+  const DEMO_VID = new Set();
   const PH = n => SB + '/storage/v1/object/public/site/home-' + n + '.jpg';
   const now = new Date();
   const at = (d, h, m = 0) => { const x = new Date(now); x.setDate(x.getDate() + d); x.setHours(h, m, 0, 0); return x.toISOString(); };
@@ -42,7 +43,7 @@
       { id: 's4', owner_id: UID, client_id: 'c6', property_id: 'p4', starts_at: at(-12, 14), duration_min: 60, status: 'done', place: 'Виница', outcome: 'Хареса', created_at: ago(14) },
     ],
     properties: [
-      pr({ id: 'p1', code: 'VAR-10112', listing_no: 10112, internal_no: 'МД-0417', own_name: 'Стефка Ганева', contract_from: day(-30), contract_to: day(60), type: 'Двустаен', rooms: 2, district: 'Чайка', price: 118000, area: 64, floor: '3 от 6', photos: [PH(1), PH(2)], features: ['Асансьор', 'Тераса', 'Паркинг', 'Затворен комплекс', 'Охрана 24/7', 'Басейн', 'Детска площадка', 'Централно отопление'], share_token: 'demo112', desc_bg: 'Светъл двустаен апартамент на 10 минути пеша от морето, с тераса и асансьор. Обзаведен, готов за нанасяне.' }),
+      pr({ id: 'p1', code: 'VAR-10112', listing_no: 10112, internal_no: 'МД-0417', own_name: 'Стефка Ганева', contract_from: day(-30), contract_to: day(60), type: 'Двустаен', rooms: 2, district: 'Чайка', price: 118000, area: 64, floor: '3 от 6', photos: [PH(1), PH(2), PH(3), PH(4)], features: ['Асансьор', 'Тераса', 'Паркинг', 'Затворен комплекс', 'Охрана 24/7', 'Басейн', 'Детска площадка', 'Централно отопление'], share_token: 'demo112', desc_bg: 'Светъл двустаен апартамент на 10 минути пеша от морето, с тераса и асансьор. Обзаведен, готов за нанасяне.' }),
       pr({ id: 'p2', code: 'VAR-10097', listing_no: 10097, type: 'Едностаен', rooms: 1, district: 'Морска градина', price: 68000, area: 38, floor: '4 от 5', photos: [PH(3)], features: ['Тераса'], share_token: 'demo097' }),
       pr({ id: 'p3', code: 'VAR-10134', listing_no: 10134, internal_no: 'МД-0388', own_name: 'Петър Русев', contract_from: day(-80), contract_to: day(10), type: 'Тристаен', rooms: 3, district: 'Бриз', price: 152000, area: 96, floor: '5 от 7', photos: [PH(4), PH(1)], features: ['Асансьор', 'Подземен гараж', 'Морска гледка', 'Ново строителство', 'Акт 16', 'Тераса', 'Видеонаблюдение'], share_token: 'demo134', contract: 'Ексклузивен' }),
       pr({ id: 'p4', code: 'VAR-10081', listing_no: 10081, type: 'Къща', rooms: 4, district: 'Виница', price: 210000, area: 160, status: 'Продаден', photos: [PH(2)], share_token: 'demo081' }),
@@ -228,6 +229,8 @@
       if (r === 'pro_voice_save') { const p = body.p || {}; if (String(p.body || '').trim().length < 20) return E('Напишете поне едно-две изречения (от 20 знака)'); if (p.status === 'sent' && !p.mine) return E('Отбележете „Това са моите думи и моят опит“'); const a = DEMO_V.open.find(x => x.id === p.article_id); let v = p.id && DEMO_V.mine.find(x => x.id === p.id); if (!v) { v = { id: uid(), article_id: p.article_id, title: a ? a.title : '', url: a && a.url, stage: a && a.stage, section: p.section || '' }; DEMO_V.mine.unshift(v); if (a) a.mine_n++; } Object.assign(v, { body: p.body, kind: p.kind, checked: !!p.checked, status: p.status, at: new Date().toISOString() }); return J(v); }
       if (r === 'pro_voice_delete') { const i = DEMO_V.mine.findIndex(x => x.id === body.p_id); if (i >= 0) { const a = DEMO_V.open.find(x => x.id === DEMO_V.mine[i].article_id); if (a) a.mine_n--; DEMO_V.mine.splice(i, 1); } return J({ ok: true }); }
       if (r === 'my_invites') return J([]);
+      if (r === 'video_quota') return J({ limit: 30, used: DEMO_VID.size, again: DEMO_VID.has(body.p_id) });
+      if (r === 'video_take') { DEMO_VID.add(body.p_id); return J({ limit: 30, used: DEMO_VID.size, again: true, ok: true }); }
       if (r === 'handle_free') return J(true);
       if (r === 'find_brokers') return J([]);
       if (r === 'page_stats') return J({ b: { views: 46, leads: 3, reviews: 0 } });
