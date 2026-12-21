@@ -419,6 +419,7 @@ Disallow: /login/
 Disallow: /ds/
 
 Sitemap: ${SITE}/sitemap.xml
+Sitemap: ${SITE}/voprosy/sitemap.xml
 `);
 
 const pub = posts.filter(p => !p.draft).length, dr = posts.length - pub;

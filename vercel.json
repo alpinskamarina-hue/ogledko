@@ -37,6 +37,36 @@
       "permanent": true
     },
     {
+      "source": "/blog",
+      "destination": "/voprosy/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/:path(.*)",
+      "destination": "/voprosy/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/blog",
+      "destination": "/ru/voprosy/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/blog/:path(.*)",
+      "destination": "/ru/voprosy/",
+      "permanent": true
+    },
+    {
+      "source": "/en/blog",
+      "destination": "/en/questions/",
+      "permanent": true
+    },
+    {
+      "source": "/en/blog/:path(.*)",
+      "destination": "/en/questions/",
+      "permanent": true
+    },
+    {
       "source": "/ceni",
       "destination": "/pro/ceni/",
       "permanent": true
@@ -809,6 +839,34 @@
   ],
   "rewrites": [
     {
+      "source": "/voprosy/sitemap.xml",
+      "destination": "/api/q?sitemap=1"
+    },
+    {
+      "source": "/voprosy/",
+      "destination": "/api/q?lang=bg"
+    },
+    {
+      "source": "/voprosy/:slug([a-z0-9-]+)/",
+      "destination": "/api/q?lang=bg&slug=:slug"
+    },
+    {
+      "source": "/ru/voprosy/",
+      "destination": "/api/q?lang=ru"
+    },
+    {
+      "source": "/ru/voprosy/:slug([a-z0-9-]+)/",
+      "destination": "/api/q?lang=ru&slug=:slug"
+    },
+    {
+      "source": "/en/questions/",
+      "destination": "/api/q?lang=en"
+    },
+    {
+      "source": "/en/questions/:slug([a-z0-9-]+)/",
+      "destination": "/api/q?lang=en&slug=:slug"
+    },
+    {
       "source": "/og/:k(a|b)/:id",
       "destination": "/api/og?k=:k&id=:id"
     },
@@ -939,6 +997,10 @@
     "api/og.js": {
       "includeFiles": "api/_og/**",
       "memory": 1024,
+      "maxDuration": 15
+    },
+    "api/q.js": {
+      "includeFiles": "api/_q/**",
       "maxDuration": 15
     }
   }

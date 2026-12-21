@@ -6,3 +6,4 @@ Disallow: /login/
 Disallow: /ds/
 
 Sitemap: https://ogledko.app/sitemap.xml
+Sitemap: https://ogledko.app/voprosy/sitemap.xml
