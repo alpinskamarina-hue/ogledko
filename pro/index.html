@@ -27,7 +27,7 @@
 <script src="/assets/og-theme.js?v=1"></script>
 <script src="/assets/og-consent.js?v=3" defer></script>
 <script src="/assets/i18n.js?v=71"></script>
-<script src="/assets/i18n-landing.js?v=29"></script>
+<script src="/assets/i18n-landing.js?v=30"></script>
 <style>
 :root{/* Landing aliases on top of tokens.css: one source of colour for site and app */
  --paper:var(--surface);--red:var(--brand);--redd:var(--brand-strong);--rose:var(--brand-soft);--g:var(--ok);
@@ -70,6 +70,14 @@ header .w{display:flex;align-items:center;justify-content:space-between;gap:16px
 .hero .lead{margin:20px 0 30px}
 .hero .sub{margin:14px 0 0;font:700 clamp(20px,2.4vw,28px)/1.2 Unbounded,var(--font-display,sans-serif);color:var(--ink,inherit);letter-spacing:-.01em}
 .hero .sub::before{content:"";display:inline-block;width:28px;height:3px;background:var(--red);vertical-align:middle;margin:-4px 12px 0 0}
+.hero .lead{margin:16px 0 18px}
+.vals{list-style:none;padding:0;margin:0 0 28px;display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;max-width:620px}
+.vals li{display:flex;gap:10px;align-items:flex-start}
+.vals i{flex:none;width:24px;height:24px;display:grid;place-items:center;background:var(--red);color:#fff;transform:rotate(45deg);border-radius:5px;margin-top:2px}
+.vals i svg{transform:rotate(-45deg)}
+.vals b{display:block;font:700 16px/1.25 Manrope,sans-serif}
+.vals span{display:block;font-size:14px;line-height:1.35;color:var(--mute)}
+@media(max-width:600px){.vals{grid-template-columns:1fr;gap:9px}}
 .ctas{display:flex;gap:12px;flex-wrap:wrap}
 .trust{display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:26px;font-size:var(--fs-14);color:var(--mute);font-weight:600}
 .trust span::before{content:"✓ ";color:var(--g)}
@@ -184,7 +192,8 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
   <span class="eyebrow">За брокери на имоти в България</span>
   <h1 style="margin-top:16px">Брокер <em>на автопилот</em></h1>
   <p class="sub">От запитване до комисиона</p>
-  <p class="lead">ИИ поема рутината: отговаря на клиентите в Telegram на български, руски и английски, записва огледи в свободните ви часове, сам попълва CRM и пише обявите. На вас остават огледите и сделките.</p>
+  <p class="lead">ИИ поема рутината, на вас остават огледите и сделките.</p>
+  <ul class="vals"><li><i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.8 4.8L19.5 7"/></svg></i><div><b>Отговаря 24/7</b><span>Telegram, а скоро WhatsApp и Viber</span></div></li><li><i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.8 4.8L19.5 7"/></svg></i><div><b>Записва огледи</b><span>само в свободните ви часове</span></div></li><li><i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.8 4.8L19.5 7"/></svg></i><div><b>Пълна CRM</b><span>клиенти, сделки и комисиони се попълват сами</span></div></li><li><i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.8 4.8L19.5 7"/></svg></i><div><b>Обяви на 3 езика</b><span>ИИ пише текста и ги качва в порталите</span></div></li><li><i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.8 4.8L19.5 7"/></svg></i><div><b>Реклама в соцмрежите</b><span>готови постове за групи във Facebook и Telegram</span></div></li><li><i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.8 4.8L19.5 7"/></svg></i><div><b>PDF и живи линкове</b><span>презентация с QR за клиента за минута</span></div></li></ul>
   <div class="ctas"><a class="btn pri" href="/login/">Започни безплатно</a><a class="btn sec" href="/app/?demo" data-demo>Виж демото</a></div>
   <div class="chn"><span class="ok"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="12" fill="#2aa3df"/><path d="M5.5 11.8l11-4.3c.5-.2 1 .1.8.9l-1.9 8.8c-.1.6-.5.8-1 .5l-2.8-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-2.9 5.2-4.7c.2-.2 0-.3-.3-.1l-6.4 4-2.8-.9c-.6-.2-.6-.6.1-.9z" fill="#fff"/></svg>Telegram</span><span><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="12" fill="#25d366"/><path d="M12 5.5a6.5 6.5 0 00-5.6 9.8L5.5 18.5l3.3-.9A6.5 6.5 0 1012 5.5z" fill="none" stroke="#fff" stroke-width="1.5"/><path d="M9.6 9.3c.2-.4.4-.4.6-.4h.4c.1 0 .3 0 .4.3l.6 1.3c0 .1.1.3 0 .4l-.4.5c-.1.1-.1.2 0 .4.4.7 1.1 1.4 1.9 1.8.1.1.3.1.4 0l.5-.6c.1-.2.3-.2.4-.1l1.3.6c.2.1.3.2.3.3 0 .5-.2 1-.6 1.2-.5.3-1.2.4-2.6-.2-1.5-.7-2.6-2.1-3-2.9-.4-.9-.3-1.6 0-2z" fill="#fff"/></svg>WhatsApp <em>скоро</em></span><span><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="12" fill="#7360f2"/><path d="M12 5.8c3.4 0 6 2 6 5.2s-2.6 5.2-6 5.2c-.6 0-1.1 0-1.6-.2L8 17.6v-2.4C6.8 14.3 6 12.8 6 11c0-3.2 2.6-5.2 6-5.2z" fill="none" stroke="#fff" stroke-width="1.5"/><path d="M12.6 8.6a2.4 2.4 0 012.2 2.2M12.5 9.9c.5.1.8.4.9.9" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>Viber <em>скоро</em></span></div>
   <div class="trust"><span>Без карта</span><span>Настройка за 5 минути</span><span>Данните са в ЕС</span></div>
