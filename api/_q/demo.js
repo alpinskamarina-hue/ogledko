@@ -88,7 +88,7 @@ faq:
 Многие комплексы зимой стоят полупустыми, часть магазинов закрыта до мая.
 `;
 const B = {
-  m: { name: 'Мария Георгиева', city: 'Варна', handle: 'demo-maria', photo: null, since: 2015, langs: ['BG', 'RU', 'DE'], agency: 'Варна Имоти' },
+  m: { name: 'Мария Георгиева', city: 'Варна', handle: 'demo-maria', photo: null, since: 2015, langs: ['BG', 'RU', 'DE'], agency: 'Варна Имоти', expert: true },
   i: { name: 'Иван Петров', city: 'София', handle: 'demo-ivan', photo: null, since: 2019, langs: ['BG', 'EN'], agency: null },
   e: { name: 'Елена Димитрова', city: 'Бургас', handle: 'demo-elena', photo: null, since: 2017, langs: ['BG', 'RU'], agency: 'Море Имоти' },
 };

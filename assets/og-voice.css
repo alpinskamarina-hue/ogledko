@@ -1,0 +1,45 @@
+/* Огледко Pro → «Глас» (assets/og-voice.js) */
+#ogv h3{margin:22px 0 8px}
+.ogv-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,2fr);gap:10px;margin:14px 0 6px}
+.ogv-st>div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.ogv-st b{font-size:24px;font-family:var(--font-display)}
+.ogv-st span{font-size:13px;color:var(--faint)}
+.ogv-st .xp{flex-direction:row;align-items:center;gap:10px}
+.ogv-st .xp svg{flex:none;color:var(--faint)}
+.ogv-st .xp.on{border-color:var(--brand);background:var(--brand-soft)}
+.ogv-st .xp.on svg{color:var(--brand)}
+.ogv-st .xp.on span{color:var(--ink)}
+@media(max-width:720px){.ogv-st{grid-template-columns:repeat(3,1fr)}.ogv-st .xp{grid-column:1/-1}}
+.ogv-a{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px 14px;margin-bottom:8px;cursor:pointer;font:inherit;color:inherit}
+.ogv-a:hover{border-color:var(--brand)}
+.ogv-a .t{font-weight:700}
+.ogv-a .s{grid-column:1;font-size:13px;color:var(--faint)}
+.ogv-a .go{grid-row:1/3;grid-column:2;align-self:center;color:var(--faint);font-size:20px}
+.ogv-m{display:flex;gap:12px;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px 14px;margin-bottom:8px}
+.ogv-m p{margin:4px 0 0;font-size:14px;color:var(--faint)}
+.ogv-m .r{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none;font-size:13px}
+.ogv-chip{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--surface-2);border:1px solid var(--line);white-space:nowrap}
+.ogv-chip.w{background:var(--amber-50);border-color:var(--amber-500);color:var(--amber-900)}
+.ogv-chip.ok{background:var(--green-50);border-color:var(--green-500);color:var(--green-900)}
+.ogv-chip.x{opacity:.6}
+.ogv-head h2{margin:10px 0 4px}
+.ogv-sec{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;margin-top:14px}
+.ogv-sec .h{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.ogv-sec .tx{font-size:14px;color:var(--faint);margin:8px 0}
+.ogv-o{font-size:13.5px;border-left:3px solid var(--line);padding:4px 10px;margin:6px 0;color:var(--faint)}
+.ogv-hint{display:flex;gap:8px;align-items:flex-start;background:var(--brand-soft);border-radius:10px;padding:9px 12px;margin:10px 0;font-size:14px}
+.ogv-hint svg{flex:none;margin-top:2px;color:var(--brand)}
+.ogv-k{display:flex;gap:16px;margin:8px 0;font-size:14px}
+.ogv-ta{position:relative}
+.ogv-ta textarea{width:100%;box-sizing:border-box;padding-right:52px;min-height:96px}
+.ogv-ta .mic{position:absolute;right:8px;top:8px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.ogv-ta .mic.on{background:var(--brand);border-color:var(--brand);color:#fff;animation:ogvp 1.2s infinite}
+@keyframes ogvp{50%{box-shadow:0 0 0 6px var(--brand-soft)}}
+.ogv-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.ogv-row .s{font-size:12px;color:var(--faint)}
+.ogv-c{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:8px}
+.ogv-note{display:flex;gap:8px;margin-top:16px;font-size:13.5px;color:var(--faint)}
+#ogv .lnk{background:none;border:0;color:var(--brand);cursor:pointer;font:inherit;padding:0;display:inline-flex;gap:4px;align-items:center}
+#ogv input[type=radio],#ogv input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none;accent-color:var(--brand)}
+.ogv-k label,.ogv-c{cursor:pointer}
+.ogv-k label{display:flex;gap:6px;align-items:center}

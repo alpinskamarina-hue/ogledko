@@ -1253,7 +1253,7 @@ async function priceLink(uid: string, b: any) {
   } catch (_) { return { error: "bad output" }; }
 }
 
-const AI_ACTS = ["translate_desc", "shtab_test", "shtab_review", "shtab_stoyan_ask", "shtab_stoyan_week", "shtab_kalina_ask", "shtab_kalina_brief", "shtab_kalina_check", "shtab_kalina_translate", "shtab_kalina_questions", "describe", "translate_about", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find", "shtab_yavor", "plan_hints", "plan_read", "photo_rooms", "price_link", "call_summary", "mail_draft", "mail_lead"];
+const AI_ACTS = ["translate_desc", "shtab_test", "shtab_review", "shtab_stoyan_ask", "shtab_stoyan_week", "shtab_kalina_ask", "shtab_kalina_brief", "shtab_kalina_check", "shtab_kalina_translate", "shtab_kalina_questions", "describe", "translate_about", "voice_tidy", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find", "shtab_yavor", "plan_hints", "plan_read", "photo_rooms", "price_link", "call_summary", "mail_draft", "mail_lead"];
 // Резюме на разговор: диктовка на брокера (093) или текст на записан разговор от АТС (101).
 async function callSumAI(text: string, client: string, ui: string, owner: string, transcript: boolean) {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, weekday: "long", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -1537,6 +1537,20 @@ async function brokerSend(req: Request) {
     const names = cl.slice(0, 5).map((c) => c.name).join(", ") + (cl.length > 5 ? ` и още ${cl.length - 5}` : "");
     await notify(to, `👥 ${who?.full_name ?? "Колега"} ви предаде ${cl.length === 1 ? "клиент" : cl.length + " клиента"}: ${names}. Вижте ги в Клиенти.`, "new_client", "https://ogledko.app/app/#cli");
     return json({ sent: cl.length });
+  }
+  if (b.action === "voice_tidy") { // «Голос» в Pro (106): убрать «эээ», повторы и ошибки распознавания, но оставить слова и мысли брокера
+    const text = String(b.text ?? "").trim().slice(0, 2500);
+    if (text.length < 10) return json({ error: "empty" }, 400);
+    const res: any = await aiCall({
+      model: MODEL_HELPER, max_tokens: 1200, ...fb(MODEL_HELPER),
+      output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["text", "removed"],
+        properties: { text: { type: "string" }, removed: { type: "array", items: { type: "string" }, description: "what was removed as personal data: client names, phone numbers, exact addresses, exact deal sums" } } } } },
+      system: "A real estate broker in Bulgaria dictated a short comment for a public article that answers a buyer's question" + (b.section ? ` (section: «${String(b.section).slice(0, 120)}»)` : "") + ". Clean up the speech-to-text: remove filler words (эээ, ну, значит, ъъъ, um), false starts, repeats and obvious recognition errors, add punctuation and paragraphs. Keep the broker's own words, first person, opinions, numbers and examples; do not add facts, advice, greetings or marketing. Keep the language it was spoken in. Remove personal data of third parties (client names, phone numbers, exact addresses, exact sums of specific deals) and list what you removed. Keep it 2-6 sentences if possible.",
+      messages: [{ role: "user", content: text }],
+    } as any);
+    await logUsage(u.user.id, "voice_tidy", res);
+    if (res.stop_reason === "refusal") return json({ error: "refused" }, 422);
+    return json(JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")));
   }
   if (b.action === "translate_about") { // broker's "about me": same text in Bulgarian, Russian and English
     const text = String(b.text ?? "").trim().slice(0, 1500);
@@ -2459,9 +2473,10 @@ async function pubBroker(handle: string) {
     db.from("secretary_settings").select("slug,enabled").eq("owner_id", pr.id).maybeSingle(),
     pubAgencyOf(pr.id), pubSold([pr.id], false), pubReviews([pr.id]), closedDeals([pr.id]),
   ]);
+  const ex: any = (await db.rpc("qa_expert", { p_handle: h }).then((r) => r, () => ({ data: null }))).data; // 106: значок «Эксперт» во «Вопросах»
   const bot = sec.data?.slug && sec.data?.enabled ? await botName() : "";
   const items = ((props.data ?? []) as any[]).map(pubItem);
-  const broker = { ...brokerPub(pr, bot ? `https://t.me/${bot}?start=${sec.data!.slug}` : ""), since: pr.since_year ?? null, ai: !!sec.data?.enabled, deals };
+  const broker = { ...brokerPub(pr, bot ? `https://t.me/${bot}?start=${sec.data!.slug}` : ""), since: pr.since_year ?? null, ai: !!sec.data?.enabled, deals, expert: ex && ex.n > 0 ? { n: ex.n, items: (ex.items ?? []).slice(0, 5) } : null };
   return json({ bpage: true, items, broker, agency: ag, sold, reviews: rev });
 }
 // ---------- Google reviews on the agency page ----------
@@ -2822,10 +2837,15 @@ async function pageAct(b: any, req: Request) {
     const owner = tg.kind === "b" ? tg.owner! : await agencyTarget(tg.agency, lang ?? "bg", want);
     if (!owner) return json({ error: "not_found" }, 404);
     const phone = /@/.test(contact) ? null : contact, email = /@/.test(contact) ? contact : null;
-    const ins = await db.from("clients").insert({ owner_id: owner, name: name || "Клиент от страницата", phone, email, source: tg.kind === "a" ? "Страница на агенцията" : "Страница", lang: lang ? lang.toUpperCase() : null, stage: "Нов", interest: want.slice(0, 200), note: want }).select("id").single();
+    // «Спросить брокера» со статьи «Вопросов» (106): /b/<ник>/?q=<slug>#lf → источник «Наръчник» и вопрос статьи в заметке
+    const qSlug = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(String(b.q ?? "")) ? String(b.q).slice(0, 90) : "";
+    const qArt: any = qSlug ? (await db.from("kalina_articles").select("title").eq("slug", qSlug).eq("stage", "published").limit(1).maybeSingle()).data : null;
+    const src = qArt ? "Наръчник" : tg.kind === "a" ? "Страница на агенцията" : "Страница";
+    const note = qArt ? `Вопрос со статьи «${qArt.title}»:\n${want}` : want;
+    const ins = await db.from("clients").insert({ owner_id: owner, name: name || "Клиент от страницата", phone, email, source: src, lang: lang ? lang.toUpperCase() : null, stage: "Нов", interest: want.slice(0, 200), note }).select("id").single();
     if (ins.error) { console.error("page_lead", ins.error); return json({ error: "db" }, 500); }
     await db.from("client_tasks").insert({ owner_id: owner, client_id: ins.data.id, text: "Изпратете подборка по заявката от страницата", due_at: new Date(Date.now() + 4 * 36e5).toISOString(), kind: "send", auto: true }).then(() => {}, () => {});
-    await notify(owner, `📩 Заявка от ${tg.kind === "a" ? "страницата на агенция „" + tg.name + "“" : "вашата страница"}: ${name || "клиент"}, ${contact}\n„${want.slice(0, 300)}“\nКлиентът е в CRM, пратете му подборка.`, "new_client");
+    await notify(owner, `📩 Заявка от ${qArt ? "статията „" + qArt.title + "“ във „Въпроси“" : tg.kind === "a" ? "страницата на агенция „" + tg.name + "“" : "вашата страница"}: ${name || "клиент"}, ${contact}\n„${want.slice(0, 300)}“\nКлиентът е в CRM, пратете му подборка.`, "new_client");
     return json({ ok: true });
   }
   if (b.act === "page_chat" || b.act === "page_chat_get") {

@@ -130,6 +130,7 @@
   const uid = () => 'n' + Math.random().toString(36).slice(2, 10);
   let DEMO_MB = { opts: {} };
   const J = (body, status = 200, headers = {}) => new Response(body === undefined ? null : JSON.stringify(body), { status, headers: Object.assign({ 'content-type': 'application/json' }, headers) });
+  const E = msg => J({ code: 'P0001', message: msg, details: null, hint: null }, 400); // ошибка RPC, как у PostgREST
   // «Собственици»: sample listings from private owners (Огледко Owner)
   const own = o => Object.assign({ deal: 'Продажба', type: 'Двустаен', rooms: 2, floor: '', district: '', city: 'Варна', construction: 'Тухла', furniture: 'Обзаведен', features: [], photos: [], share_token: 'demo', call_broker: false, owner_phone: null, my_offers: [], offers_n: 0, deposit: null, avail_from: null }, o);
   const OWNF = [
@@ -223,6 +224,9 @@
     if (p.startsWith('/rest/v1/rpc/')) {
       const r = p.split('/').pop();
       if (r === 'portal_mine') return J(demoPortalMine());
+      if (r === 'pro_voice_list') return J(demoVoice());
+      if (r === 'pro_voice_save') { const p = body.p || {}; if (String(p.body || '').trim().length < 20) return E('Напишете поне едно-две изречения (от 20 знака)'); if (p.status === 'sent' && !p.mine) return E('Отбележете „Това са моите думи и моят опит“'); const a = DEMO_V.open.find(x => x.id === p.article_id); let v = p.id && DEMO_V.mine.find(x => x.id === p.id); if (!v) { v = { id: uid(), article_id: p.article_id, title: a ? a.title : '', url: a && a.url, stage: a && a.stage, section: p.section || '' }; DEMO_V.mine.unshift(v); if (a) a.mine_n++; } Object.assign(v, { body: p.body, kind: p.kind, checked: !!p.checked, status: p.status, at: new Date().toISOString() }); return J(v); }
+      if (r === 'pro_voice_delete') { const i = DEMO_V.mine.findIndex(x => x.id === body.p_id); if (i >= 0) { const a = DEMO_V.open.find(x => x.id === DEMO_V.mine[i].article_id); if (a) a.mine_n--; DEMO_V.mine.splice(i, 1); } return J({ ok: true }); }
       if (r === 'my_invites') return J([]);
       if (r === 'handle_free') return J(true);
       if (r === 'find_brokers') return J([]);
@@ -285,6 +289,24 @@
     if (m === 'DELETE') { const r = pick(rows, sp); DB[t] = rows.filter(x => !r.includes(x)); return single ? J(r[0] || null) : J(r); }
     return J([]);
   }
+  // «Глас» в Pro (assets/og-voice.js): статии от „Въпроси“, които чакат глас
+  let DEMO_V = null;
+  function demoVoice() {
+    if (!DEMO_V) {
+      const md1 = '---\nshort: Да. Граждани на ЕС купуват апартаменти и земя, останалите — апартаменти свободно, земя чрез фирма.\n---\n\nДа, чужденец може да купи апартамент в България.\n\n> [!GOLOS] Какво най-често забавя вашите купувачи от чужбина?\n\n## Кой какво може да купи\n\nГраждани на ЕС — апартаменти и земя. Граждани извън ЕС — апартаменти свободно, земя само чрез българска фирма.\n\n> [!GOLOS] Има ли купувачи, които са избрали фирма заради двор?\n\n## Какви документи трябват\n\nПаспорт, ЛНЧ при нужда, банкова сметка в България, превод на документите.\n\n> [!GOLOS] На кое спъват клиентите ви най-често?\n\n## Покупка от разстояние\n\nПълномощно пред консул, видео оглед, нотариус в България.\n\n> [!GOLOS] Случай от практиката: клиент, който купи, без да идва. Без имена.';
+      const md2 = '## Колко струва поддръжката на година\n\nТакса за поддръжка в комплекс: обикновено €8–15 на м² на година. Данък сгради и такса смет: около 0,1–0,3% от данъчната оценка.\n\n> [!GOLOS] Каква е реалната такса в комплексите, с които работите?\n\n## Какво още да се предвиди\n\nТок и вода през зимата, застраховка, ремонт след сезона.';
+      DEMO_V = {
+        handle: 'ivan', stats: { ok: 2, wait: 1, leads: 3, leads30: 2 },
+        open: [
+          { id: 'va1', title: 'Може ли чужденец да купи апартамент в България?', lang: 'bg', audience: 'abroad', category: 'chuzhdenci', stage: 'wait', url: null, md: md1, v_ok: 1, mine_n: 0, others: [{ section: 'Кой какво може да купи', kind: 'voice', body: 'Половината ми купувачи са от Германия и Украйна. Най-дълго им отнема не самата покупка, а сметката в българска банка.', name: 'Мария Георгиева' }] },
+          { id: 'va2', title: 'Колко струва поддръжката на апартамент на морето?', lang: 'bg', audience: 'both', category: 'pokupka', stage: 'wait', url: null, md: md2, v_ok: 0, mine_n: 0, others: [] },
+          { id: 'va3', title: 'Как да проверя дали имотът няма тежести?', lang: 'bg', audience: 'in', category: 'dokumenti', stage: 'published', url: 'https://ogledko.app/voprosy/kak-da-proverya-tezhesti/', md: '## Справка в Имотния регистър\n\nСправка по партида на собственика.', v_ok: 2, mine_n: 1, others: [] },
+        ],
+        mine: [{ id: 'vm1', article_id: 'va3', title: 'Как да проверя дали имотът няма тежести?', url: 'https://ogledko.app/voprosy/kak-da-proverya-tezhesti/', stage: 'published', section: 'Справка в Имотния регистър', kind: 'voice', body: 'Винаги вадя справка в деня на предварителния договор и още веднъж преди нотариуса. Веднъж между двете се появи възбрана.', status: 'ok', checked: true, at: new Date().toISOString() }],
+      };
+    }
+    return DEMO_V;
+  }
   async function fn(b) {
     const L = (localStorage.getItem('ogledko-lang') || 'bg');
     if (b.action === 'helper') {
@@ -305,6 +327,7 @@
     }
     if (b.action === 'describe') return J({ bg: 'Светъл апартамент в търсен квартал, близо до морето и градския транспорт. Разпределението е удобно, а терасата гледа на юг.', ru: 'Светлая квартира в востребованном районе, рядом с морем и транспортом. Удобная планировка, терраса на юг.', en: 'A bright apartment in a sought-after area, close to the sea and public transport. Practical layout and a south-facing terrace.' });
     if (b.action === 'translate_about') return J({ src: L, bg: b.text, ru: b.text, en: b.text });
+    if (b.action === 'voice_tidy') return J({ text: String(b.text || '').replace(/(^|\s)(ъъъ|эээ|ммм|ну|значи)(?=[\s,.]|$)/gi, ' ').replace(/\s{2,}/g, ' ').replace(/^[\s,.]+/, '').trim(), removed: [] });
     if (b.action === 'test_secretary') return J({ reply: L === 'ru' ? 'В демо секретарь не подключён. Зарегистрируйтесь: 7 дней бесплатно, и проверьте его на своих объектах.' : L === 'en' ? 'The secretary is not connected in the demo. Start your 7 free days to test it on your own listings.' : 'В демото секретарят не е свързан. Започнете 7 безплатни дни и го пробвайте с вашите имоти.' });
     if (b.action === 'gplace_find') { await new Promise(r => setTimeout(r, 700)); return J({ place: { id: 'demo-place-0000001', name: (DEMO_AG && DEMO_AG.page.name) || 'Морски дом Имоти', addr: 'бул. Сливница 12, 9000 Варна', rating: 4.8, n: 36 }, others: [], url: 'https://maps.google.com/' }); }
     if (b.action === 'mail_test') { await new Promise(r => setTimeout(r, 700)); const id = uid(); DB.clients.unshift(cl({ id, owner_id: UID, name: 'Елена Смирнова (тест)', stage: 'Нов', lang: 'RU', source: 'Имейл · imot.bg', email: 'test.client@example.com', phone: '+359 88 000 0000', interest: '2-стаен, оглед в събота · №10457', lead_state: 'new', lead_first_at: new Date().toISOString(), lead_at: new Date().toISOString(), created_at: new Date().toISOString(), updated_at: new Date().toISOString() }));

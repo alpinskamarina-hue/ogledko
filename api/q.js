@@ -21,7 +21,7 @@ const T = {
     ask: 'Напишете въпроса си, например: може ли чужденец да купи апартамент?', find: 'Търси', all: 'Всички въпроси', aud: { in: 'Купувам в България', abroad: 'Купувам от чужбина' },
     answered: n => n === 1 ? '1 брокер отговори' : n + ' брокери отговориха', upd: 'Обновено', min: 'мин', experts: 'Експерти на Наръчника', answers: n => n === 1 ? '1 отговор' : n + ' отговора',
     fresh: 'Нови въпроси', brk: 'Брокер ли сте?', brkP: 'Отговорете със своя глас на въпрос на купувач. Името, снимката и страницата ви ще са в статията и в Google.', brkB: 'Отговорете в Огледко Pro',
-    short: 'Кратък отговор', voice: 'Гласът на брокера', case: 'Случай от практиката', page: 'Страницата на брокера', askB: 'Попитайте брокера', checkedF: 'Проверено', src: 'Източници', checkedV: 'провери фактите',
+    short: 'Кратък отговор', voice: 'Гласът на брокера', case: 'Случай от практиката', page: 'Страницата на брокера', askB: 'Попитайте брокера', expert: 'Експерт', checkedF: 'Проверено', src: 'Източници', checkedV: 'провери фактите',
     tabA: 'Статия', tabV: 'Гласове на брокерите', tabF: 'Въпроси', toc: 'В статията', faq: 'Често задавани въпроси', rel: 'Подобни въпроси', allV: 'Всички гласове',
     noAns: 'Не намерихте отговор за вашия случай?', noAnsP: 'Попитайте Рада на портала или брокер, който работи в нужния град.', rada: 'Попитайте Рада', props: 'Вижте обяви',
     by: 'Отговарят', years: n => n + ' г. опит', speaks: 'говори', empty: 'Първите отговори идват скоро.', emptyP: 'Събираме въпросите на купувачите и ги даваме на брокери да отговорят.',
@@ -31,7 +31,7 @@ const T = {
     ask: 'Напишите вопрос, например: может ли иностранец купить квартиру?', find: 'Найти', all: 'Все вопросы', aud: { in: 'Покупаю в Болгарии', abroad: 'Покупаю из-за рубежа' },
     answered: n => n + ' ' + ru(n, 'брокер ответил', 'брокера ответили', 'брокеров ответили'), upd: 'Обновлено', min: 'мин', experts: 'Эксперты Наръчника', answers: n => n + ' ' + ru(n, 'ответ', 'ответа', 'ответов'),
     fresh: 'Новые вопросы', brk: 'Вы брокер?', brkP: 'Ответьте своим голосом на вопрос покупателя. Ваше имя, фото и страница будут в статье и в Google.', brkB: 'Ответить в Огледко Pro',
-    short: 'Короткий ответ', voice: 'Голос брокера', case: 'Случай из практики', page: 'Страница брокера', askB: 'Спросить брокера', checkedF: 'Проверено', src: 'Источники', checkedV: 'проверил факты',
+    short: 'Короткий ответ', voice: 'Голос брокера', case: 'Случай из практики', page: 'Страница брокера', askB: 'Спросить брокера', expert: 'Эксперт', checkedF: 'Проверено', src: 'Источники', checkedV: 'проверил факты',
     tabA: 'Статья', tabV: 'Голоса брокеров', tabF: 'Вопросы', toc: 'В статье', faq: 'Частые вопросы', rel: 'Похожие вопросы', allV: 'Все голоса',
     noAns: 'Не нашли ответ на свой случай?', noAnsP: 'Спросите Раду на портале или брокера, который работает в нужном городе.', rada: 'Спросить Раду', props: 'Смотреть объекты',
     by: 'Отвечают', years: n => 'опыт ' + n + ' ' + ru(n, 'год', 'года', 'лет'), speaks: 'говорит', empty: 'Первые ответы скоро.', emptyP: 'Собираем вопросы покупателей и отдаём брокерам, чтобы ответили.',
@@ -41,7 +41,7 @@ const T = {
     ask: 'Type your question, e.g. can a foreigner buy an apartment?', find: 'Search', all: 'All questions', aud: { in: 'Buying in Bulgaria', abroad: 'Buying from abroad' },
     answered: n => n === 1 ? '1 broker answered' : n + ' brokers answered', upd: 'Updated', min: 'min', experts: 'Guide experts', answers: n => n === 1 ? '1 answer' : n + ' answers',
     fresh: 'New questions', brk: 'Are you a broker?', brkP: 'Answer a buyer’s question in your own voice. Your name, photo and page appear in the article and in Google.', brkB: 'Answer in Ogledko Pro',
-    short: 'Short answer', voice: 'Broker’s voice', case: 'From practice', page: 'Broker’s page', askB: 'Ask the broker', checkedF: 'Checked', src: 'Sources', checkedV: 'checked the facts',
+    short: 'Short answer', voice: 'Broker’s voice', case: 'From practice', page: 'Broker’s page', askB: 'Ask the broker', expert: 'Expert', checkedF: 'Checked', src: 'Sources', checkedV: 'checked the facts',
     tabA: 'Article', tabV: 'Brokers’ voices', tabF: 'Questions', toc: 'In this article', faq: 'Frequently asked questions', rel: 'Similar questions', allV: 'All voices',
     noAns: 'No answer for your case?', noAnsP: 'Ask Rada on the portal or a broker who works in the city you need.', rada: 'Ask Rada', props: 'See listings',
     by: 'Answered by', years: n => n + (n === 1 ? ' year' : ' years') + ' in the trade', speaks: 'speaks', empty: 'The first answers are coming soon.', emptyP: 'We collect buyers’ questions and give them to brokers to answer.',
@@ -146,13 +146,15 @@ function av(v, cls = '') {
   const b = who(v), ph = photo(b.photo);
   return `<span class="qa-av ${cls}"${ph ? ` style="background-image:url('${esc(ph)}')"` : ''}>${ph ? '' : esc(ini(b.name))}<i></i></span>`;
 }
+let QSL = ''; // адрес текущей статьи: «Спросить брокера» → /b/<ник>/?q=<slug>#lf, заявка в CRM с источником «Наръчник»
+const askUrl = h => `/b/${encodeURIComponent(h)}/${QSL ? '?q=' + encodeURIComponent(QSL) : ''}#lf`;
 function voiceHtml(v, lg) {
   const t = T[lg], b = who(v), y = yrs(b), name = b.name || t.team;
   const meta = [b.city ? (lg === 'en' ? 'broker, ' : 'брокер, ') + b.city : '', y ? t.years(y) : '', b.langs && b.langs.length > 1 ? t.speaks + ' ' + b.langs.join(', ') : '', b.agency || ''].filter(Boolean).join(' · ');
   const link = b.handle ? `/b/${encodeURIComponent(b.handle)}/` : '';
   return `<figure class="qa-voice${v.kind === 'case' ? ' case' : ''}" itemscope itemtype="https://schema.org/Comment"><span class="k">${v.kind === 'case' ? t.case : t.voice}</span>${av(v, 'l')}<div>
-<figcaption class="who" itemprop="author" itemscope itemtype="https://schema.org/Person"><b itemprop="name">${esc(name)}</b>${meta ? ' · ' + esc(meta) : ''}${v.checked ? ` · <span class="chk">◆ ${t.checkedV}</span>` : ''}${link ? `<link itemprop="url" href="${SITE}${link}">` : ''}</figcaption>
-<blockquote itemprop="text">${esc(v.body).replace(/\n+/g, '<br>')}</blockquote>${link ? `<div class="ft"><a href="${link}">${t.page} →</a><a href="${link}#contact">${t.askB}</a></div>` : ''}</div></figure>`;
+<figcaption class="who" itemprop="author" itemscope itemtype="https://schema.org/Person"><b itemprop="name">${esc(name)}</b>${meta ? ' · ' + esc(meta) : ''}${b.expert ? ` · <span class="chk">◆ ${t.expert}</span>` : ''}${v.checked ? ` · <span class="chk">${t.checkedV}</span>` : ''}${link ? `<link itemprop="url" href="${SITE}${link}">` : ''}</figcaption>
+<blockquote itemprop="text">${esc(v.body).replace(/\n+/g, '<br>')}</blockquote>${link ? `<div class="ft"><a href="${link}">${t.page} →</a><a href="${askUrl(b.handle)}">${t.askB}</a></div>` : ''}</div></figure>`;
 }
 
 /* ---------- Данные ---------- */
@@ -252,6 +254,7 @@ q&&q.addEventListener('input',run);document.querySelector('.qa-ask').addEventLis
 
 /* ---------- Статья ---------- */
 async function articlePage(lg, a, all, demo) {
+  QSL = a.slug || '';
   const t = T[lg], q = demo ? '?demo' : '';
   const { html, toc } = await render(a.body, lg);
   const body = weave(html, toc, a.voices, lg);
@@ -286,10 +289,10 @@ ${faq}
 <a class="qa-btn o qa-props" href="${PORTAL[lg]}#all">${t.props} →</a>
 </article>
 <aside class="qa-aside">${toc.length > 2 ? `<div class="qa-box qa-toc"><h3>${t.toc}</h3>${toc.map(x => `<a href="#${x.id}">${esc(x.text)}</a>`).join('')}</div>` : ''}
-<div class="qa-box"><b class="h">${t.noAns}</b><p>${t.noAnsP}</p>${first ? `<a class="qa-btn" href="/b/${encodeURIComponent(who(first.v).handle)}/#contact">${t.askB}</a>` : ''}<a class="qa-btn o" href="${PORTAL[lg]}">${t.rada}</a></div>
+<div class="qa-box"><b class="h">${t.noAns}</b><p>${t.noAnsP}</p>${first ? `<a class="qa-btn" href="${askUrl(who(first.v).handle)}">${t.askB}</a>` : ''}<a class="qa-btn o" href="${PORTAL[lg]}">${t.rada}</a></div>
 ${rel.length ? `<div class="qa-box"><h3>${t.rel}</h3><ol class="qa-ol">${rel.map(x => `<li><a href="${x.url}${q}">${esc(x.title)}</a></li>`).join('')}</ol></div>` : ''}
 <div class="qa-cta"><b>${t.brk}</b><p>${t.brkP}</p><a href="/pro/${lg === 'bg' ? '' : lg + '/'}">${t.brkB}</a></div></aside></main>
-<div class="qa-mbar"><a href="${PORTAL[lg]}">${t.rada}</a>${first ? `<a class="p" href="/b/${encodeURIComponent(who(first.v).handle)}/#contact">${t.askB}</a>` : `<a class="p" href="${PORTAL[lg]}#all">${t.props}</a>`}</div>
+<div class="qa-mbar"><a href="${PORTAL[lg]}">${t.rada}</a>${first ? `<a class="p" href="${askUrl(who(first.v).handle)}">${t.askB}</a>` : `<a class="p" href="${PORTAL[lg]}#all">${t.props}</a>`}</div>
 ${footer(lg)}`;
 }
 
