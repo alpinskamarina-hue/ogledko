@@ -13,7 +13,7 @@ const KEY = 'sb_publishable_YDsfWsPIasDTPFGsI93vmQ_ItzxsO8v';
 const LANGS = ['bg', 'ru', 'en'];
 const BASE = { bg: '/voprosy/', ru: '/ru/voprosy/', en: '/en/questions/' };
 const PORTAL = { bg: '/', ru: '/ru/', en: '/en/' };
-const V = 2; // версия voprosy.css
+const V = 3; // версия voprosy.css
 
 const T = {
   bg: { sec: 'Въпроси', h1: 'Въпроси за покупка на жилище в България', sub: 'Отговарят брокери, които правят сделки всеки ден. Фактите са проверени, всяка статия има дата и име.',
@@ -175,12 +175,13 @@ function prep(a, lg) {
   const brokers = []; for (const v of a.voices) { const k = (v.b && v.b.handle) || who(v).name; if (!brokers.some(x => x.k === k)) brokers.push({ k, v }); }
   return { ...a, fm: data, body, title, short, desc: data.description || short.slice(0, 155), minutes: Math.max(1, Math.round(words / 200)),
     brokers, url: BASE[lg] + a.slug + '/', aud: data.audience || a.audience || 'both', cat: data.category || a.category || 'drugi',
-    faq: Array.isArray(data.faq) ? data.faq.filter(q => q && q.q && q.a) : [], at: a.at || a.published_at };
+    faq: Array.isArray(data.faq) ? data.faq.filter(q => q && q.q && q.a) : [], at: a.at || a.published_at,
+    cover: typeof data.image === 'string' && /^https?:\/\//.test(data.image) ? data.image : '', coverAlt: typeof data.image_alt === 'string' ? data.image_alt : '' };
 }
 
 /* ---------- Общие куски ---------- */
 const LOGO = `<svg width="22" height="22" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg>`;
-function head({ lg, title, desc, url, alts = [], noindex, ld = [], type = 'website' }) {
+function head({ lg, title, desc, url, alts = [], noindex, ld = [], type = 'website', image = '' }) {
   const loc = { bg: 'bg_BG', ru: 'ru_RU', en: 'en_GB' }[lg];
   const al = alts.length ? alts.map(x => `<link rel="alternate" hreflang="${x.lang}" href="${SITE}${x.url}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${SITE}${(alts.find(x => x.lang === 'bg') || alts[0]).url}">` : '';
   return `<!doctype html>
@@ -193,7 +194,7 @@ function head({ lg, title, desc, url, alts = [], noindex, ld = [], type = 'websi
 <meta name="robots" content="${noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large,max-snippet:-1'}">
 <meta property="og:type" content="${type}"><meta property="og:site_name" content="Огледко"><meta property="og:locale" content="${loc}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}${url}">
-<meta property="og:image" content="${SITE}/assets/blog/og-blog.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="${image ? esc(image) : SITE + '/assets/blog/og-blog.png'}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png"><link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="theme-color" content="#c8102e">
 <script src="/assets/og-theme.js?v=1"></script>
@@ -223,7 +224,7 @@ function listPage(lg, items, demo) {
   const chips = `<button class="on" data-f="">${t.all} · ${items.length}</button>` + ['in', 'abroad'].map(k => { const n = items.filter(a => a.aud === k || a.aud === 'both').length; return n ? `<button data-f="a:${k}">${t.aud[k]} · ${n}</button>` : ''; }).join('')
     + cats.map(c => `<button data-f="c:${c}">${esc((CAT[c] || CAT.drugi)[lg])} · ${items.filter(a => a.cat === c).length}</button>`).join('');
   const card = a => { const v = a.voices[0], b = v ? who(v) : null;
-    return `<article class="qa-card" data-a="${a.aud}" data-c="${a.cat}" data-s="${esc(norm(a.title + ' ' + a.short + ' ' + (a.fm.tags || []).join(' ')))}"><div class="tx">${audTag(a, lg)}<span class="qa-tag">${esc((CAT[a.cat] || CAT.drugi)[lg])}</span>
+    return `<article class="qa-card" data-a="${a.aud}" data-c="${a.cat}" data-s="${esc(norm(a.title + ' ' + a.short + ' ' + (a.fm.tags || []).join(' ')))}">${a.cover ? `<a class="th" href="${a.url}${q}" tabindex="-1" aria-hidden="true"><img src="${esc(a.cover)}" alt="" loading="lazy" decoding="async"></a>` : ''}<div class="tx">${audTag(a, lg)}<span class="qa-tag">${esc((CAT[a.cat] || CAT.drugi)[lg])}</span>
 <h2><a href="${a.url}${q}">${esc(a.title)}</a></h2><p>${esc(a.short)}</p><div class="mt">${avs(a)}<span>${t.answered(a.brokers.length)} · ${t.upd} ${fmt(a.at, lg)} · ${a.minutes} ${t.min}</span></div></div>
 ${v ? `<a class="vq" href="${a.url}${q}"><span class="w">${av(v, 's')}<span><b>${esc(b.name || t.team)}</b><small>${esc([b.city, yrs(b) ? t.years(yrs(b)) : ''].filter(Boolean).join(' · '))}</small></span></span>«${esc(v.body.length > 170 ? v.body.slice(0, 165).replace(/\s+\S*$/, '') + '…' : v.body)}»</a>` : ''}</article>`; };
   const ex = new Map(); for (const a of items) for (const x of a.brokers) { const b = who(x.v); const k = b.handle || b.name; const e = ex.get(k) || { v: x.v, n: 0 }; e.n++; ex.set(k, e); }
@@ -266,7 +267,7 @@ async function articlePage(lg, a, all, demo) {
   const langUrls = Object.fromEntries(alts.map(x => [x.lang, x.url]));
   const persons = a.brokers.map(x => { const b = who(x.v); return { '@type': 'Person', name: b.name || t.team, ...(b.handle ? { url: `${SITE}/b/${encodeURIComponent(b.handle)}/` } : {}), ...(b.city ? { address: { '@type': 'PostalAddress', addressLocality: b.city, addressCountry: 'BG' } } : {}), jobTitle: lg === 'en' ? 'Real estate broker' : 'Брокер на недвижими имоти', ...(photo(b.photo) ? { image: photo(b.photo) } : {}) }; });
   const ld = [
-    { '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.desc, inLanguage: lg, mainEntityOfPage: SITE + a.url,
+    { '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.desc, inLanguage: lg, ...(a.cover ? { image: [a.cover] } : {}), mainEntityOfPage: SITE + a.url,
       datePublished: a.published_at || a.at, dateModified: a.at, author: persons.length ? persons : [{ '@type': 'Organization', name: 'Огледко', url: SITE }],
       publisher: { '@type': 'Organization', name: 'Огледко', url: SITE, logo: { '@type': 'ImageObject', url: SITE + '/assets/icons/apple-180.png' } },
       ...(a.fm.reviewed_by ? { reviewedBy: { '@type': 'Person', name: a.fm.reviewed_by } } : {}), about: { '@type': 'Thing', name: (CAT[a.cat] || CAT.drugi)[lg] },
@@ -276,10 +277,11 @@ async function articlePage(lg, a, all, demo) {
   ];
   if (a.faq.length || a.short) ld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [...(a.short ? [{ q: a.title, a: a.short }] : []), ...a.faq].map(x => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })) });
   const first = a.brokers.find(x => who(x.v).handle);
-  return head({ lg, title: `${a.title} · Огледко`, desc: a.desc, url: a.url, alts: alts.length > 1 ? alts : [], noindex: demo, ld, type: 'article' }) + header(lg, langUrls) + demoBar(lg, demo) + `
+  return head({ lg, title: `${a.title} · Огледко`, desc: a.desc, url: a.url, alts: alts.length > 1 ? alts : [], noindex: demo, ld, type: 'article', image: a.cover }) + header(lg, langUrls) + demoBar(lg, demo) + `
 <main class="qa-art"><article><nav class="qa-crumb"><a href="${PORTAL[lg]}">Огледко</a> › <a href="${BASE[lg]}${q}">${t.sec}</a> › ${esc((CAT[a.cat] || CAT.drugi)[lg])}</nav>
 <h1>${esc(a.title)}</h1>
 <div class="qa-by">${avs(a)}<span>${t.by} ${names}</span><span>·</span><span>${t.upd} <time datetime="${esc(String(a.at).slice(0, 10))}">${fmt(a.at, lg)}</time></span>${a.fm.reviewed_by ? `<span class="qa-tag g">◆ ${t.checkedF}</span>` : ''}</div>
+${a.cover ? `<figure class="qa-cover"><img src="${esc(a.cover)}" alt="${esc(a.coverAlt || a.title)}" width="1344" height="756" fetchpriority="high" decoding="async"></figure>` : ''}
 ${a.short ? `<div class="qa-short"><span class="k">${t.short}</span><p>${esc(a.short)}</p></div>` : ''}
 <nav class="qa-tabs"><a class="on" href="#statya">${t.tabA}</a><a href="#golosa">${t.tabV}<em>${a.voices.length}</em></a>${a.faq.length ? `<a href="#faq">${t.tabF}<em>${a.faq.length}</em></a>` : ''}</nav>
 <div class="qa-body" id="statya">${body}</div>${rev}
@@ -301,6 +303,21 @@ module.exports = async (req, res) => {
   const lg = LANGS.includes(q.lang) ? q.lang : 'bg';
   const demo = q.demo !== undefined;
   try {
+    // Предпросмотр из Штаба: неопубликованная статья в настоящем шаблоне. Только POST JSON, ответ JSON {html} — Штаб показывает его в песочнице (iframe без скриптов)
+    if (q.preview) {
+      res.setHeader('cache-control', 'no-store');
+      if (req.method !== 'POST' || !/application\/json/.test(req.headers['content-type'] || '')) return res.status(405).json({ error: 'POST JSON' });
+      const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+      const pl = LANGS.includes(b.lang) ? b.lang : 'bg', md = String(b.md || '');
+      if (!md.trim() || md.length > 120000) return res.status(400).json({ error: 'md' });
+      const voices = (Array.isArray(b.voices) ? b.voices : []).slice(0, 30).map(v => ({ section: String(v.section || ''), kind: v.kind === 'case' ? 'case' : 'voice', body: String(v.body || '').slice(0, 2000), checked: !!v.checked, name: v.name || null, b: v.b && typeof v.b === 'object' ? v.b : null, at: v.at || null }));
+      const now = new Date().toISOString(), slug = String(b.slug || 'chernova').toLowerCase().replace(/[^a-z0-9-]/g, '') || 'chernova';
+      const a = prep({ md, title: String(b.title || ''), slug, lang: pl, category: b.category, audience: b.audience, voices, twins: [], at: now, published_at: now }, pl);
+      const all = (await list(pl, false).catch(() => [])).map(x => prep(x, pl));
+      let html = await articlePage(pl, a, all, false);
+      html = html.replace(/<meta name="robots" content="[^"]*">/, '<meta name="robots" content="noindex,nofollow">');
+      return res.status(200).json({ html });
+    }
     if (q.sitemap) {
       const urls = [];
       for (const l of LANGS) { const items = await list(l, false).catch(() => []); if (items.length) urls.push(`<url><loc>${SITE}${BASE[l]}</loc></url>`); for (const a of items) urls.push(`<url><loc>${SITE}${BASE[l]}${esc(a.slug)}/</loc><lastmod>${esc(String(a.at).slice(0, 10))}</lastmod></url>`); }

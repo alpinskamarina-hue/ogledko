@@ -94,3 +94,9 @@ a.ex:hover b{color:var(--brand)}
 .qa-av.s{font-size:10px;letter-spacing:-.02em}
 @media (max-width:900px){.qa-by>span:nth-of-type(2){display:none}}
 .qa-send{max-width:780px;margin-top:10px;background:var(--surface);border:1.5px dashed var(--line-strong);border-radius:14px;padding:10px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.qa-send[hidden]{display:none}.qa-send p{margin:0;flex:1;min-width:200px;font-size:14px}.qa-send .qa-btn{display:inline-block;margin:0;cursor:pointer;font-family:Manrope,sans-serif}.qa-send .qa-btn:disabled{opacity:.6}
+
+/* Картинки Калины (Nano Banana): обложка, иллюстрации с подписью, миниатюра в списке */
+.qa-cover{margin:0 0 16px}.qa-cover img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:16px;background:var(--surface-2)}
+.qa-body figure img{display:block;width:100%;height:auto;max-height:560px;object-fit:cover}.qa-body figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+.qa-card .th{display:block;flex:0 0 190px}.qa-card .th img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
+@media (max-width:900px){.qa-card .th{flex:none}.qa-card .th img{aspect-ratio:16/9}}

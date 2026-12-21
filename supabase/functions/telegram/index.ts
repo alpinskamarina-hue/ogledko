@@ -1253,7 +1253,7 @@ async function priceLink(uid: string, b: any) {
   } catch (_) { return { error: "bad output" }; }
 }
 
-const AI_ACTS = ["translate_desc", "shtab_test", "shtab_review", "shtab_rada_advice", "shtab_stoyan_ask", "shtab_stoyan_week", "shtab_kalina_ask", "shtab_kalina_brief", "shtab_kalina_check", "shtab_kalina_write", "shtab_kalina_translate", "shtab_kalina_questions", "describe", "translate_about", "voice_tidy", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find", "shtab_yavor", "plan_hints", "plan_read", "photo_rooms", "price_link", "call_summary", "mail_draft", "mail_lead"];
+const AI_ACTS = ["translate_desc", "shtab_test", "shtab_review", "shtab_rada_advice", "shtab_stoyan_ask", "shtab_stoyan_week", "shtab_kalina_ask", "shtab_kalina_brief", "shtab_kalina_check", "shtab_kalina_write", "shtab_kalina_images", "shtab_kalina_translate", "shtab_kalina_questions", "describe", "translate_about", "voice_tidy", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find", "shtab_yavor", "plan_hints", "plan_read", "photo_rooms", "price_link", "call_summary", "mail_draft", "mail_lead"];
 // Резюме на разговор: диктовка на брокера (093) или текст на записан разговор от АТС (101).
 async function callSumAI(text: string, client: string, ui: string, owner: string, transcript: boolean) {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, weekday: "long", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -1344,6 +1344,7 @@ async function brokerSend(req: Request) {
       if (b.action === "shtab_kalina_brief") return json(await kalinaBrief(String(b.id ?? "")));
       if (b.action === "shtab_kalina_check") return json(await kalinaCheck(String(b.id ?? "")));
       if (b.action === "shtab_kalina_write") return json(await kalinaWrite(String(b.id ?? "")));
+      if (b.action === "shtab_kalina_images") return json(await kalinaImages(String(b.id ?? ""), !!b.force));
       if (b.action === "shtab_kalina_translate") return json(await kalinaTranslate(String(b.id ?? ""), String(b.lang ?? "")));
     } catch (e) { return json({ error: String((e as any)?.message ?? e) }, e instanceof AiCapError ? 429 : 500); }
     return json({ error: "action" }, 400);
@@ -4033,6 +4034,83 @@ async function kalinaAutoPlan() {
   const a = await kGet(art.id); await kSetAuto(a, { on: true, at: new Date().toISOString() });
   return art.id;
 }
+// ---------- Картинки к статье: обложка + до 2 иллюстраций по смыслу разделов (Nano Banana), бакет site/voprosy/<id>/ ----------
+// Решение пользователя 2026-12-21: «добавь картинки из нано банана по смыслу». ~$0,04–0,07 за картинку (1K), ai_usage kind shtab_kalina_img.
+async function kImgGen(prompt: string, ratio: string): Promise<{ bytes: Uint8Array; mime: string; cost: number } | { error: string }> {
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${IMG_MODEL}:generateContent?fields=candidates(content(parts(text,inlineData)),finishReason),usageMetadata`, {
+    method: "POST", signal: AbortSignal.timeout(120_000),
+    headers: { "content-type": "application/json", "x-goog-api-key": IMG_KEY },
+    body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: ratio, imageSize: "1K" } } }),
+  }).catch((e) => ({ ok: false, status: 0, json: async () => ({ error: { message: String(e) } }) } as any));
+  const j: any = await r.json().catch(() => ({}));
+  const part = (j?.candidates?.[0]?.content?.parts ?? []).find((x: any) => x.inlineData?.data || x.inline_data?.data);
+  if (!r.ok || !part) {
+    console.error("kalina_img", r.status, JSON.stringify(j).slice(0, 300));
+    const msg = String(j?.error?.message ?? "");
+    if (r.status === 402 || /prepayment|billing|credits are depleted/i.test(msg)) { await enhPausedAlert(msg); return { error: "paused" }; }
+    return { error: j?.candidates?.[0]?.finishReason === "IMAGE_SAFETY" ? "refused" : "failed" };
+  }
+  const d = part.inlineData ?? part.inline_data;
+  const cost = imgCost(j.usageMetadata);
+  await db.from("ai_usage").insert({ owner_id: null, kind: "shtab_kalina_img", model: IMG_MODEL, in_tokens: j.usageMetadata?.promptTokenCount ?? 0, out_tokens: j.usageMetadata?.candidatesTokenCount ?? 0, cost_usd: cost }).then(() => {}, () => {});
+  return { bytes: fromB64(d.data), mime: String(d.mimeType ?? d.mime_type ?? "image/png"), cost };
+}
+const K_IMG_STYLE = "Editorial photograph for a property guide about Bulgaria. Photorealistic, natural daylight, calm warm colours, shallow depth of field, like a quality magazine photo. Real Bulgarian places and everyday life where it fits (Varna, Burgas, Sofia, Plovdiv, Black Sea coast, Balkan villages). STRICT: no text, no letters, no numbers, no signs with writing, no logos, no watermarks, no documents with readable writing, no recognisable faces (people only from behind, far away or hands), nothing unrealistic.";
+async function kalinaImages(id: string, force = false) {
+  if (!IMG_KEY) return { error: "Картинки не настроены: нет ключа Google (GEMINI_API_KEY)" };
+  const a = await kGet(id);
+  let md = String(a.draft_md ?? "");
+  const { fm, body, ok } = kFront(md);
+  if (!ok) return { error: "Нет текста статьи" };
+  if (fm.image && !force) return { skip: "already" };
+  const heads = (body.match(/^##\s+.+$/gm) ?? []).map((h) => h.replace(/^##\s+/, "").trim()).slice(0, 14);
+  const L = K_LANG[a.lang] ?? "Bulgarian";
+  const schema = { type: "object", additionalProperties: false, required: ["cover", "items"], properties: {
+    cover: { type: "object", additionalProperties: false, required: ["prompt", "alt"], properties: { prompt: { type: "string", description: "English scene description for the cover photo, 1-3 sentences" }, alt: { type: "string", description: `Alt text in ${L}, max 120 chars` } } },
+    items: { type: "array", maxItems: 2, items: { type: "object", additionalProperties: false, required: ["after", "prompt", "alt", "caption"], properties: {
+      after: { type: "string", description: "Exact heading text from the list after which the picture goes" },
+      prompt: { type: "string", description: "English scene description, 1-3 sentences" },
+      alt: { type: "string", description: `Alt text in ${L}, max 120 chars` },
+      caption: { type: "string", description: `Short caption in ${L}, max 80 chars, no facts or numbers` } } } } } };
+  const plan: any = await aiCall({
+    model: MODEL_HELPER, max_tokens: 1200, ...fb(MODEL_HELPER),
+    output_config: { format: { type: "json_schema", schema } },
+    system: `You pick photos for an article on the Огледко property portal in Bulgaria. Give one cover photo for the whole question and up to 2 photos for the sections where a picture really helps the reader understand (a place, a kind of home, a situation). Do not illustrate sections about laws, taxes or numbers with fake documents. Scenes must be concrete and true to Bulgaria (architecture, climate, season that fits the text). Never put text or numbers in the scene.`,
+    messages: [{ role: "user", content: `Вопрос: ${fm.title || a.title}\nКороткий ответ: ${fm.short || ""}\nРазделы:\n${heads.map((h) => "- " + h).join("\n")}\n\nТекст (начало):\n${body.replace(/^>\s*\[!GOLOS\].*$/gm, "").slice(0, 6000)}` }],
+  } as any);
+  await logUsage(null, "shtab_kalina_img", plan);
+  let p: any; try { p = JSON.parse(kText(plan)); } catch (_) { return { error: "Не получилось подобрать картинки" }; }
+  const jobs = [{ kind: "cover", ratio: "16:9", ...p.cover }, ...(p.items ?? []).filter((x: any) => heads.includes(String(x.after).trim())).slice(0, 2).map((x: any) => ({ kind: "inline", ratio: "3:2", ...x }))];
+  const base = `${URL_}/storage/v1/object/public/site/`, ts = Date.now();
+  const done: any[] = []; let cost = 0, err = "";
+  for (let i = 0; i < jobs.length; i++) {
+    const jb = jobs[i];
+    const g = await kImgGen(`${K_IMG_STYLE}\nScene: ${String(jb.prompt).slice(0, 600)}`, jb.ratio);
+    if ("error" in g) { err = g.error; if (g.error === "paused") break; continue; }
+    const path = `voprosy/${a.id}/${i ? "img" + i : "cover"}-${ts}.${g.mime.includes("jpeg") ? "jpg" : g.mime.split("/")[1] || "png"}`;
+    const up = await db.storage.from("site").upload(path, g.bytes, { contentType: g.mime, cacheControl: "31536000", upsert: true });
+    if (up.error) { console.error("kalina_img upload", up.error.message); err = "upload"; continue; }
+    cost += g.cost; done.push({ ...jb, url: base + path });
+  }
+  if (!done.length) return { error: err === "paused" ? "Баланс Google для картинок закончился" : err === "refused" ? "Google отказался рисовать эту тему" : "Картинки не получились, попробуй ещё раз" };
+  const q = (s: string) => `"${String(s).replace(/["\n\\]/g, " ").trim().slice(0, 160)}"`;
+  // убираем прошлые картинки Калины (при «переделать»), чтобы не копились
+  md = md.replace(/^!\[[^\]]*\]\([^)]*\/site\/voprosy\/[^)]*\)\n?/gm, "");
+  const cov = done.find((x) => x.kind === "cover");
+  if (cov) md = md.replace(/^---\n([\s\S]*?)\n---/, (_, f) => `---\n${f.replace(/^image(?:_alt)?:.*\n?/gm, "").replace(/\n$/, "")}\nimage: ${q(cov.url)}\nimage_alt: ${q(cov.alt)}\n---`);
+  for (const x of done.filter((y) => y.kind === "inline")) {
+    const lines = md.split("\n"); const hi = lines.findIndex((l) => /^##\s/.test(l) && l.replace(/^##\s+/, "").trim() === String(x.after).trim());
+    if (hi < 0) continue;
+    // после первого абзаца раздела
+    let k = hi + 1; while (k < lines.length && !lines[k].trim()) k++;
+    while (k < lines.length && lines[k].trim() && !/^#{2,}\s/.test(lines[k])) k++;
+    lines.splice(k, 0, "", `![${String(x.alt).replace(/[\]\n]/g, " ").slice(0, 120)}](${x.url} ${q(x.caption)})`);
+    md = lines.join("\n");
+  }
+  await db.from("kalina_articles").update({ draft_md: md, updated_at: new Date().toISOString() }).eq("id", a.id);
+  a.draft_md = md; await kSetAuto(a, { images: new Date().toISOString(), img_n: done.length });
+  return { ok: true, n: done.length, cost: Math.round(cost * 1000) / 1000 };
+}
 async function kalinaAutoTick() {
   const ag: any = (await db.from("shtab_agents").select("on_,settings,daily_usd").eq("key", "kalina").maybeSingle()).data;
   if (!ag?.on_) return { skip: "off" };
@@ -4047,6 +4125,8 @@ async function kalinaAutoTick() {
   if (c) { await kalinaCheck(c.id); return { check: c.id }; }
   const fresh = arts.find((x) => x.draft_md && x.brief?.auto?.on && !x.check_ && ["review"].includes(x.stage));
   if (fresh) { await kalinaCheck(fresh.id); return { check: fresh.id }; }
+  const im = ag.settings?.img !== false && IMG_KEY && arts.find((x) => x.draft_md && x.check_ && !x.brief?.auto?.images && !/^image:/m.test(x.draft_md.slice(0, 3000)));
+  if (im) { const r = await kalinaImages(im.id); if ("error" in r) await kSetAuto(im, { images: "err", img_err: r.error }); return { images: im.id, ...r }; }
   const s = kSofia(), h = s.getHours(), day = s.toISOString().slice(0, 10);
   if (h >= 10 && h < 20) { const n = await kalinaAskVoices(ag); if (n) return { voices: n }; }
   if (per > 0 && h >= 8 && h < 20) {

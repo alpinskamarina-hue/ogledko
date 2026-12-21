@@ -143,6 +143,12 @@ tr:last-child td{border-bottom:0}
 @keyframes sp{to{transform:rotate(360deg)}}
 .soon{border:1px dashed var(--line-strong);border-radius:16px;padding:18px;color:var(--mute);line-height:1.55}
 @media(max-width:900px){.chl{grid-template-columns:1fr}.side{display:flex;overflow-x:auto;gap:4px;border-right:0;border-bottom:1px solid var(--line);padding:8px 10px}.side h4,.side .add{display:none}.side a{white-space:nowrap;flex:none}}
+#kpv{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column}
+.kpv-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line-strong);background:var(--surface)}
+.kpv-bar .mute{font-size:12.5px}.kpv-bar .sp{flex:1}
+.kpv-wrap{flex:1;overflow:auto;background:var(--surface-2);display:flex;justify-content:center}
+.kpv-wrap iframe{width:100%;height:100%;border:0;background:#fff;transition:width .2s}
+button.b[disabled]{opacity:.5;cursor:not-allowed}
 </style>
 <body>
 <div id="gate">Загрузка…</div>
@@ -157,5 +163,5 @@ tr:last-child td{border-bottom:0}
 <div id="toast"></div>
 <script src="/assets/supabase.js"></script>
 <script src="/assets/sb.js?v=5"></script>
-<script src="/shtab/shtab.js?v=13"></script>
+<script src="/shtab/shtab.js?v=14"></script>
 </body></html>
