@@ -3402,9 +3402,10 @@ ${know.map((k) => `- [${k.scope}/${k.kind}] ${k.q ? k.q + " → " : ""}${k.a}`).
   let n = 0;
   for (const p of (o.proposals ?? []).slice(0, 5)) {
     if (!String(p.a ?? "").trim()) continue;
-    const { data: k } = await db.from("rada_knowledge").insert({ scope: p.scope, kind: p.kind, q: String(p.q ?? "").slice(0, 500), a: String(p.a).slice(0, 3000), status: ask ? "pending" : "active", source: "review", chat_id: ids.has(p.chat_id) ? p.chat_id : null }).select("id").single();
+    const self = !ask || radaSelf(ag, p.kind);
+    const { data: k } = await db.from("rada_knowledge").insert({ scope: p.scope, kind: p.kind, q: String(p.q ?? "").slice(0, 500), a: String(p.a).slice(0, 3000), status: self ? "active" : "pending", source: "review", chat_id: ids.has(p.chat_id) ? p.chat_id : null }).select("id").single();
     if (!k) continue;
-    await db.from("shtab_decisions").insert({ agent: "rada", kind: ask ? "knowledge" : "info", title: `Рада ${ask ? "хочет запомнить" : "запомнила"} ${KN[p.kind] ?? "знание"}${p.q ? ": «" + String(p.q).slice(0, 80) + "»" : ""}`, body: `${p.a}\n\nПочему: ${p.why ?? ""}`, payload: { kid: k.id, chat_id: ids.has(p.chat_id) ? p.chat_id : null, scope: p.scope, kind: p.kind } });
+    await db.from("shtab_decisions").insert({ agent: "rada", kind: self ? "info" : "knowledge", title: `Рада ${self ? "запомнила" : "хочет запомнить"} ${KN[p.kind] ?? "знание"}${p.q ? ": «" + String(p.q).slice(0, 80) + "»" : ""}`, body: `${p.a}\n\nПочему: ${p.why ?? ""}`, payload: { kid: k.id, chat_id: ids.has(p.chat_id) ? p.chat_id : null, scope: p.scope, kind: p.kind, undo: self } });
     n++;
   }
   TRAIN.clear();
@@ -3447,8 +3448,10 @@ async function qaBlock(lang: string) {
   if (!xs.length) return "";
   return `\nARTICLES on the portal («Вопросы», written with real brokers). When the visitor asks something one of them answers, give the short answer in your own words and add the link as a plain URL on its own line. Do not invent articles that are not listed:\n` + xs.map((x) => `- ${x.title}${x.short ? " — " + x.short : ""} → ${x.url}`).join("\n") + "\n";
 }
+// Рада сама запоминает новые ответы и ответы на возражения (с «Отменить» в Штабе); запреты и факты о продукте — через владельца.
+const radaSelf = (ag: any, kind: string) => ag?.settings?.auto_learn !== false && ["example", "objection"].includes(kind);
 // Совет Стояна (to=rada) → Рада сама предлагает до 3 правок обучения; каждая идёт в «Решить» как обычная карточка знания.
-async function radaFromAdvice(id: string, admin: string) {
+async function radaFromAdvice(id: string, admin: string | null) {
   const d: any = (await db.from("shtab_decisions").select("*").eq("id", id).maybeSingle()).data;
   if (!d || d.kind !== "advice") return { error: "not found" };
   const know: any[] = (await db.from("rada_knowledge").select("scope,kind,q,a").in("status", ["active", "pending"]).limit(200)).data ?? [];
@@ -3473,14 +3476,17 @@ ${know.map((k) => `- [${k.scope}/${k.kind}] ${k.q ? k.q + " → " : ""}${k.a}`).
   await logUsage(null, "shtab_rada_advice", res);
   let o: any; try { o = JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); } catch (_) { return { error: "bad output" }; }
   const KN: any = { fact: "факт", ban: "запрет", objection: "ответ на возражение", example: "новый ответ" };
+  const rag: any = (await db.from("shtab_agents").select("settings").eq("key", "rada").maybeSingle()).data;
   let n = 0;
   for (const p of (o.proposals ?? []).slice(0, 3)) {
     if (!String(p.a ?? "").trim()) continue;
-    const { data: k } = await db.from("rada_knowledge").insert({ scope: p.scope, kind: p.kind, q: String(p.q ?? "").slice(0, 500), a: String(p.a).slice(0, 3000), status: "pending", source: "review" }).select("id").single();
+    const self = radaSelf(rag, p.kind);
+    const { data: k } = await db.from("rada_knowledge").insert({ scope: p.scope, kind: p.kind, q: String(p.q ?? "").slice(0, 500), a: String(p.a).slice(0, 3000), status: self ? "active" : "pending", source: "review" }).select("id").single();
     if (!k) continue;
-    await db.from("shtab_decisions").insert({ agent: "rada", kind: "knowledge", title: `Рада по совету Стояна: ${KN[p.kind] ?? "знание"}${p.q ? " «" + String(p.q).slice(0, 80) + "»" : ""}`, body: `${p.a}\n\nПочему: ${p.why ?? ""}`, payload: { kid: k.id, scope: p.scope, kind: p.kind, from: "stoyan", src: d.id } });
+    await db.from("shtab_decisions").insert({ agent: "rada", kind: self ? "info" : "knowledge", title: `Рада по совету Стояна ${self ? "запомнила" : "предлагает"}: ${KN[p.kind] ?? "знание"}${p.q ? " «" + String(p.q).slice(0, 80) + "»" : ""}`, body: `${p.a}\n\nПочему: ${p.why ?? ""}`, payload: { kid: k.id, scope: p.scope, kind: p.kind, from: "stoyan", src: d.id, undo: self } });
     n++;
   }
+  TRAIN.clear();
   if (!n) await db.from("shtab_decisions").insert({ agent: "rada", kind: "info", title: "От Стояна: " + d.title, body: `${d.body ?? ""}\n\nРада: ${o.note ?? ""}`, payload: { from: "stoyan", src: d.id } });
   await db.from("shtab_decisions").update({ status: "done", decided_at: new Date().toISOString(), payload: { ...(d.payload ?? {}), forwarded: "rada", proposals: n } }).eq("id", d.id);
   await db.from("admin_log").insert({ admin_id: admin, service: "shtab", action: "forward", details: { id: d.id, to: "rada", proposals: n } });
@@ -3623,12 +3629,26 @@ async function stoyanWeekly(force = false) {
   let o: any; try { o = JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); } catch (_) { return { error: "bad output" }; }
   const { data: rep } = await db.from("stoyan_reports").insert({ kind: "weekly", days: 7, data: snap, summary: o }).select("id").single();
   for (const it of (o.items ?? []).slice(0, 3)) {
-    await db.from("shtab_decisions").insert({ agent: "stoyan", kind: "advice", title: String(it.title ?? "").slice(0, 120), body: String(it.text ?? "").slice(0, 1500), payload: { to: it.to, report: rep?.id } });
+    const { data: adv } = await db.from("shtab_decisions").insert({ agent: "stoyan", kind: "advice", title: String(it.title ?? "").slice(0, 120), body: String(it.text ?? "").slice(0, 1500), payload: { to: it.to, report: rep?.id } }).select("*").single();
+    if (adv && ag.settings?.auto_fwd !== false) await stoyanForward(adv).catch((e) => console.error("stoyan fwd", e));
   }
   const admins: any[] = (await db.from("profiles").select("id").eq("is_admin", true)).data ?? [];
   const msg = `📊 Стоян, сводка недели\n${o.headline ?? ""}\n\n` + (o.items ?? []).map((it: any, i: number) => `${i + 1}. ${it.title}\n${it.text}`).join("\n\n") + "\n\nШтаб: https://ogledko.app/shtab/#stoyan";
   for (const a of admins) await notify(a.id, msg).catch((e) => console.error("stoyan notify", e));
   return { ok: true, items: (o.items ?? []).length };
+}
+// Совет сам уходит адресату: Раде — правки ответов, Калине — статья с заданием (автопилот её допишет). «Решить» и Велин — как раньше.
+async function stoyanForward(adv: any) {
+  const to = adv.payload?.to;
+  if (to === "rada") { if (!(await agentOverBudget("rada"))) await radaFromAdvice(adv.id, null); return; }
+  if (to !== "kalina") return;
+  const { data: art } = await db.from("kalina_articles").insert({ title: String(adv.title).slice(0, 160), source: "stoyan", notes: `Совет Стояна: ${adv.body ?? ""}`, src_decision: adv.id }).select("id").single();
+  if (!art) return;
+  await db.from("shtab_decisions").update({ status: "done", decided_at: new Date().toISOString(), payload: { ...(adv.payload ?? {}), forwarded: "kalina", article: art.id, auto: true } }).eq("id", adv.id);
+  await db.from("shtab_decisions").insert({ agent: "kalina", kind: "info", title: "От Стояна: " + adv.title, body: adv.body, payload: { from: "stoyan", src: adv.id, article: art.id, auto: true } });
+  if (await agentOverBudget("kalina")) return;
+  await kalinaBrief(art.id);
+  const a = await kGet(art.id); await kSetAuto(a, { on: true, at: new Date().toISOString(), from: "stoyan" });
 }
 async function stoyanDue() {
   const ag: any = (await db.from("shtab_agents").select("on_,review_hour,settings").eq("key", "stoyan").maybeSingle()).data;
@@ -3700,8 +3720,8 @@ function kAutoCheck(a: any) {
   else if (/(€|eur|евро)\s?(9|12|14|15|26|29|29[,.]90|39|89|99)(?![\d\s.,]*\d{3})\b[^\n]{0,40}(мес|month|месец)|(9|12|14|15|26|29|29[,.]90|39|89|99)\s?(€|eur|евро)\s?(\/|на|в|per|a)\s?(мес|month|месец)/i.test(md)) add("warn", "Сумма как у тарифов Огледко", "Проверь, что это не цена Огледко (€14, €29,90, €99, €39). Если это такса или расход по объекту, всё в порядке.");
   fm.short ? add(fm.short.length <= 420 ? "ok" : "warn", "Есть короткий ответ", fm.short.length > 420 ? "Короткий ответ длинноват: 2–3 предложения." : "") : add("bad", "Нет short", "Нужно поле short: прямой ответ в 2–3 предложениях, он стоит первым на странице.");
   if (!["in", "abroad", "both"].includes(fm.audience ?? "")) add("warn", "Нет audience", "audience: in (в Болгарии), abroad (из-за рубежа) или both.");
-  const chk = (md.match(/\((проверить|провери|check)\)/gi) ?? []).length;
-  if (chk) add("bad", `Цифр «(проверить)»: ${chk}`, "Калина не уверена в этих цифрах. Проверь по источнику, исправь и убери пометку «(проверить)».");
+  const chk = (md.match(K_MARK) ?? []).length;
+  if (chk) add("bad", `Цифр «(проверить)»: ${chk}`, "Калина не нашла подтверждения в Google. Проверь по источнику, исправь и убери пометку «(проверить)».");
   const golos = (body.match(/^>\s*\[!GOLOS\]/gim) ?? []).length;
   add(golos >= 2 ? "ok" : "warn", `Мест для голоса брокера: ${golos}`, golos < 2 ? "Добавить строки «> [!GOLOS] что спросить у брокера» после 2–3 разделов." : "");
   if (["dokumenti", "pokupka", "prodazhba", "naem", "chuzhdenci"].includes(fm.category ?? "") && !fm.reviewed_by) add("warn", "Нет проверки брокером или юристом", "Тема про деньги и право: лучше добавить reviewed_by.");
@@ -3905,6 +3925,155 @@ async function kalinaQuestions() {
   await db.from("shtab_agents").update({ settings: { ...(ag?.settings ?? {}), q_last: now, q_stat: { at: now, seen: said.length, paa: paa.lines.length, paa_q: paa.n, items: items.length, added, merged } } }).eq("key", "kalina");
   if (added) await db.from("shtab_decisions").insert({ agent: "kalina", kind: "info", title: `Калина собрала ${added} ${added === 1 ? "новый вопрос" : added < 5 ? "новых вопроса" : "новых вопросов"} покупателей`, body: `Из разговоров Рады на портале, поля «Задайте вопрос», Search Console${paa.n ? " и Google «Люди также спрашивают»" : ""}. Похожие склеены${merged ? `, ещё ${merged} добавлены к уже собранным` : ""}. Выбери, какие взять в план статей: Штаб → Калина → Вопросы.`, payload: { questions: added } });
   return { added, merged, seen: said.length };
+}
+// ---------- Автопилот Калины: шаг за шагом в кроне Штаба (каждые 10 мин один тяжёлый шаг) ----------
+const K_MARK = /\((?:проверить|провери|проверка|verify|check)[^)\n]{0,80}\)/gi;
+const kSofia = () => new Date(new Date().toLocaleString("en-US", { timeZone: TZ }));
+async function kSetAuto(a: any, patch: any) {
+  const brief = { ...(a.brief ?? {}), auto: { ...(a.brief?.auto ?? {}), ...patch } };
+  await db.from("kalina_articles").update({ brief }).eq("id", a.id);
+  a.brief = brief;
+}
+// Пометки «(проверить)» → поиск в Google (Serper) → Калина исправляет только то, что подтверждают источники.
+async function kalinaVerify(id: string) {
+  const a = await kGet(id);
+  const md = String(a.draft_md ?? "");
+  const lines = [...new Set(md.split("\n").filter((l) => { K_MARK.lastIndex = 0; return K_MARK.test(l); }))].slice(0, 8);
+  if (!lines.length) { await kSetAuto(a, { verified: new Date().toISOString(), fixed: 0 }); return { fixed: 0, left: 0 }; }
+  if (!SERPER_KEY) return { error: "no serper" };
+  const L = K_LANG[a.lang] ?? "Bulgarian";
+  const qs: any = await aiCall({
+    model: MODEL_HELPER, max_tokens: 800, ...fb(MODEL_HELPER),
+    output_config: { format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["q"], properties: { q: { type: "array", items: { type: "string" }, description: "One Google query per line, same order" } } } } },
+    system: "For each line of an article about property in Bulgaria, write one short Google query (in Bulgarian when an official Bulgarian source is likely, else in the line's language) that finds an official or reliable source for the fact marked (проверить)/(verify). Add 2026 when the fact depends on the year.",
+    messages: [{ role: "user", content: lines.map((l, i) => `${i + 1}. ${l.slice(0, 400)}`).join("\n") }],
+  } as any);
+  await logUsage(null, "shtab_kalina_verify", qs);
+  let qq: string[] = []; try { qq = JSON.parse(kText(qs)).q ?? []; } catch (_) { /* */ }
+  const found: string[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const q = String(qq[i] ?? lines[i].replace(K_MARK, "")).slice(0, 160);
+    try {
+      const r = await fetch("https://google.serper.dev/search", { method: "POST", headers: { "X-API-KEY": SERPER_KEY, "content-type": "application/json" }, body: JSON.stringify({ q, gl: "bg", hl: a.lang === "bg" ? "bg" : a.lang, num: 6 }), signal: AbortSignal.timeout(12000) });
+      if (!r.ok) { found.push(`${i + 1}. (поиск не удался)`); continue; }
+      const j: any = await r.json();
+      const sn = [j.answerBox ? `ANSWER: ${j.answerBox.snippet ?? j.answerBox.answer ?? ""} (${j.answerBox.link ?? ""})` : "", ...(j.organic ?? []).slice(0, 5).map((o: any) => `- ${o.title} | ${o.link} | ${o.snippet ?? ""}`)].filter(Boolean).join("\n");
+      found.push(`${i + 1}. QUERY: ${q}\n${sn}`);
+    } catch (_) { found.push(`${i + 1}. (поиск не удался)`); }
+  }
+  const schema = { type: "object", additionalProperties: false, required: ["items"], properties: { items: { type: "array", items: { type: "object", additionalProperties: false, required: ["n", "ok", "line", "src_title", "src_url"], properties: {
+    n: { type: "integer" }, ok: { type: "boolean", description: "true only if the search results clearly confirm or correct the fact" },
+    line: { type: "string", description: "The corrected line: same Markdown, the marker removed, the number fixed to what the source says. Empty when ok is false" },
+    src_title: { type: "string" }, src_url: { type: "string", description: "URL from the results that confirms it; empty when ok is false" } } } } } };
+  const res: any = await aiCall({
+    model: MODEL_KALINA_PRO, max_tokens: 4000, ...fb(MODEL_KALINA_PRO),
+    output_config: { effort: "medium", format: { type: "json_schema", schema } },
+    system: `Today is ${new Date().toISOString().slice(0, 10)}. You are Калина, the editor of «Вопросы» on the Огледко portal. Each numbered line of the article (${L}) has a fact marked (проверить)/(verify), and Google results for it. Fix a line ONLY when a result from an official or reliable source (law, ministry, НСИ, НАП, municipality, agency, big media, a large property portal for prices) clearly states the fact: keep the line's wording and Markdown, put the right number, remove the marker. Ranges for prices are fine ("около €1 800 за м², по данным …"). If results are weak, contradictory or old, ok=false and the marker stays. Never invent numbers or URLs.`,
+    messages: [{ role: "user", content: lines.map((l, i) => `LINE ${i + 1}: ${l}`).join("\n") + "\n\nRESULTS:\n" + found.join("\n\n").slice(0, 30000) }],
+  } as any);
+  await logUsage(null, "shtab_kalina_verify", res);
+  let items: any[] = []; try { items = JSON.parse(kText(res)).items ?? []; } catch (_) { return { error: "parse" }; }
+  let out = md, fixed = 0; const srcs: string[] = [];
+  for (const it of items) {
+    const old = lines[(+it.n || 0) - 1]; const nl = String(it.line ?? "");
+    if (!it.ok || !old || !nl.trim() || !/^https?:\/\//.test(String(it.src_url ?? ""))) continue;
+    K_MARK.lastIndex = 0; if (K_MARK.test(nl)) continue;
+    out = out.split(old).join(nl); fixed++;
+    srcs.push(`${String(it.src_title || it.src_url).replace(/["\n]/g, "").slice(0, 100)} — ${it.src_url}`);
+  }
+  if (srcs.length) { // источники в шапку: sources: [ … ]
+    const m = /^---\n([\s\S]*?)\n---/.exec(out);
+    if (m) {
+      let fm = m[1];
+      if (/^sources:\s*$/m.test(fm)) fm = fm.replace(/^sources:\s*$((?:\n\s*-\s.*)*)/m, (x) => x + srcs.map((u) => `\n  - "${u}"`).join(""));
+      else if (!/^sources:/m.test(fm)) fm += "\nsources:" + srcs.map((u) => `\n  - "${u}"`).join("");
+      out = out.replace(m[0], `---\n${fm}\n---`);
+    }
+  }
+  await db.from("ai_usage").insert({ owner_id: null, kind: "shtab_kalina_verify", model: "serper", in_tokens: lines.length, out_tokens: 0, cost_usd: lines.length * 0.001 }).then(() => {}, () => {});
+  const left = (out.match(K_MARK) ?? []).length;
+  await db.from("kalina_articles").update({ draft_md: out, notes: [a.notes, `${new Date().toISOString().slice(0, 10)}: Калина проверила по Google: исправлено ${fixed}, осталось «(проверить)» ${left}`].filter(Boolean).join("\n").slice(-4000), updated_at: new Date().toISOString() }).eq("id", id);
+  await kSetAuto(a, { verified: new Date().toISOString(), fixed, left });
+  return { fixed, left };
+}
+// Брокерам в Telegram: «есть вопрос покупателей, ответьте своими словами» — не чаще раза в день, до 3 статей в письме.
+async function kalinaAskVoices(ag: any) {
+  const day = kSofia().toISOString().slice(0, 10);
+  if (ag?.settings?.voice_day === day) return 0;
+  const arts: any[] = (await db.from("kalina_articles").select("id,title,lang,brief,stage").in("stage", ["wait", "ready"]).not("draft_md", "is", null).order("updated_at", { ascending: false }).limit(30)).data ?? [];
+  if (!arts.length) return 0;
+  const okv = new Set(((await db.from("qa_voices").select("article_id").eq("status", "ok").in("article_id", arts.map((x) => x.id))).data ?? []).map((x: any) => x.article_id));
+  const need = arts.filter((x) => !okv.has(x.id) && !x.brief?.auto?.asked).slice(0, 3);
+  if (!need.length) return 0;
+  const brokers: any[] = (await db.from("profiles").select("id,lang").eq("kind", "broker").not("handle", "is", null).limit(200)).data ?? [];
+  const T: any = {
+    bg: (l: string) => `✍️ Калина: купувачи питат и чакат отговор от практик:\n${l}\n\nДва-три изречения с ваши думи (може и с диктовка) — излизат на портала с вашата визитка, а въпросите на читателите идват при вас като заявки.\nОгледко Pro → Още → Глас`,
+    ru: (l: string) => `✍️ Калина: покупатели спрашивают и ждут ответа практика:\n${l}\n\nДва-три предложения своими словами (можно голосом) — они выйдут на портале с вашей визиткой, а вопросы читателей придут к вам заявками.\nОгледко Pro → Ещё → Голос`,
+    en: (l: string) => `✍️ Kalina: buyers are asking and want a practitioner's answer:\n${l}\n\nTwo or three sentences in your own words (dictation works) — they go on the portal with your card, and readers' questions come to you as leads.\nОгледко Pro → More → Voice`,
+  };
+  const list = need.map((x) => `• ${x.title}`).join("\n");
+  let n = 0;
+  for (const b of brokers) { await notify(b.id, (T[b.lang] ?? T.bg)(list), "", "https://ogledko.app/app/#voice").then(() => n++, (e) => console.error("voice ask", e)); }
+  for (const x of need) await kSetAuto(x, { asked: new Date().toISOString(), asked_n: n });
+  await db.from("shtab_agents").update({ settings: { ...(ag.settings ?? {}), voice_day: day } }).eq("key", "kalina");
+  await db.from("shtab_decisions").insert({ agent: "kalina", kind: "info", title: `Калина попросила голос у брокеров: ${need.length} ${need.length === 1 ? "статья" : "статьи"}`, body: `Написала ${n} брокерам в Telegram:\n${list}`, payload: { auto: true } });
+  return need.length;
+}
+// Новая статья из самого частого вопроса: как «В план статьи» + задание.
+async function kalinaAutoPlan() {
+  const qs: any[] = (await db.from("qa_questions").select("*").eq("status", "new").is("article_id", null).order("hits", { ascending: false }).order("volume", { ascending: false, nullsFirst: false }).limit(1)).data ?? [];
+  const q = qs[0]; if (!q || (q.hits ?? 0) < 2) return null;
+  const notes = `Вопрос покупателей: спросили ${q.hits} раз` + ((q.variants ?? []).length ? ". Похожие: " + (q.variants ?? []).slice(0, 5).join("; ") : "") + "\nВзяла сама (автопилот).";
+  const { data: art } = await db.from("kalina_articles").insert({ title: String(q.text).slice(0, 160), lang: q.lang, category: q.category, query: "", volume: q.volume, source: "kalina", notes, audience: q.aud, question_id: q.id }).select("id").single();
+  if (!art) return null;
+  await db.from("qa_questions").update({ status: "plan", article_id: art.id, updated_at: new Date().toISOString() }).eq("id", q.id);
+  await kalinaBrief(art.id);
+  const a = await kGet(art.id); await kSetAuto(a, { on: true, at: new Date().toISOString() });
+  return art.id;
+}
+async function kalinaAutoTick() {
+  const ag: any = (await db.from("shtab_agents").select("on_,settings,daily_usd").eq("key", "kalina").maybeSingle()).data;
+  if (!ag?.on_) return { skip: "off" };
+  if (await agentOverBudget("kalina", ag)) return { skip: "budget" };
+  const per = ag.settings?.auto ?? 2; // статей в день; 0 = автопилот выключен (проверка «(проверить)» и голоса работают всегда)
+  const arts: any[] = (await db.from("kalina_articles").select("id,stage,brief,draft_md,check_").in("stage", ["brief", "review", "wait", "ready"]).order("updated_at").limit(60)).data ?? [];
+  const w = arts.find((x) => x.stage === "brief" && x.brief?.auto?.on);
+  if (w) { const r = await kalinaWrite(w.id); return { write: w.id, ...r }; }
+  const v = arts.find((x) => x.draft_md && x.brief && !x.brief?.auto?.verified && /\((?:проверить|провери|проверка|verify|check)/i.test(x.draft_md));
+  if (v) { const r = await kalinaVerify(v.id); return { verify: v.id, ...r }; }
+  const c = arts.find((x) => x.draft_md && x.brief?.auto?.verified && (!x.check_ || x.check_.at < x.brief.auto.verified));
+  if (c) { await kalinaCheck(c.id); return { check: c.id }; }
+  const fresh = arts.find((x) => x.draft_md && x.brief?.auto?.on && !x.check_ && ["review"].includes(x.stage));
+  if (fresh) { await kalinaCheck(fresh.id); return { check: fresh.id }; }
+  const s = kSofia(), h = s.getHours(), day = s.toISOString().slice(0, 10);
+  if (h >= 10 && h < 20) { const n = await kalinaAskVoices(ag); if (n) return { voices: n }; }
+  if (per > 0 && h >= 8 && h < 20) {
+    const cnt = ag.settings?.auto_day === day ? +(ag.settings?.auto_cnt ?? 0) : 0;
+    if (cnt < per) {
+      const id = await kalinaAutoPlan();
+      if (id) { await db.from("shtab_agents").update({ settings: { ...(ag.settings ?? {}), auto_day: day, auto_cnt: cnt + 1 } }).eq("key", "kalina"); return { plan: id }; }
+    }
+  }
+  return { idle: true };
+}
+// ---------- Сводка Штаба: раз в день в 20:00 по Софии одно сообщение; «к сведению» закрываются через 3 дня ----------
+async function shtabDigest() {
+  const ag: any = (await db.from("shtab_agents").select("settings").eq("key", "rada").maybeSingle()).data;
+  const s = kSofia(), day = s.toISOString().slice(0, 10);
+  await db.from("shtab_decisions").update({ status: "done", decided_at: new Date().toISOString() }).eq("status", "open").eq("kind", "info").lt("created_at", new Date(Date.now() - 3 * 864e5).toISOString());
+  if (s.getHours() < 20 || ag?.settings?.digest_day === day) return 0;
+  await db.from("shtab_agents").update({ settings: { ...(ag?.settings ?? {}), digest_day: day } }).eq("key", "rada");
+  const since = new Date(Date.now() - 24 * 36e5).toISOString();
+  const news: any[] = (await db.from("shtab_decisions").select("agent,kind,title,status").gte("created_at", since).order("created_at").limit(60)).data ?? [];
+  const open: any[] = (await db.from("shtab_decisions").select("id").eq("status", "open").neq("kind", "info").limit(100)).data ?? [];
+  if (!news.length && !open.length) return 0;
+  const by: Record<string, string[]> = {};
+  for (const d of news) (by[d.agent] ??= []).push(d.title);
+  const msg = `🗂 Штаб за день\n\n` + Object.entries(by).map(([k, xs]) => `${SHTAB_NAME[k] ?? (k === "yavor" ? "Явор" : k)}:\n` + xs.slice(0, 6).map((t) => "• " + t).join("\n") + (xs.length > 6 ? `\n• и ещё ${xs.length - 6}` : "")).join("\n\n") +
+    `\n\n${open.length ? `Ждут твоего решения: ${open.length}` : "Решений от тебя не ждём."}\nhttps://ogledko.app/shtab/`;
+  const admins: any[] = (await db.from("profiles").select("id").eq("is_admin", true)).data ?? [];
+  for (const a of admins) await notify(a.id, msg).catch((e) => console.error("digest", e));
+  return news.length;
 }
 // Раз в день в 7:00 по Софии (крон Штаба ?shtab)
 async function kalinaDue() {
@@ -4899,7 +5068,10 @@ Deno.serve(async (req) => {
       stoyanDue().catch((e) => { console.error("stoyan", e); return { error: String(e) }; }),
       kalinaDue().catch((e) => { console.error("kalina", e); return { error: String(e) }; }),
     ]);
-    return json({ rada, stoyan, kalina });
+    // после сбора вопросов: один шаг автопилота Калины и сводка дня (последовательно, чтобы не упереться в лимит времени)
+    const auto = kalina ? { skip: "questions" } : await kalinaAutoTick().catch((e) => { console.error("kalina auto", e); return { error: String(e) }; });
+    const digest = await shtabDigest().catch((e) => { console.error("digest", e); return { error: String(e) }; });
+    return json({ rada, stoyan, kalina, auto, digest });
   }
   if (url.searchParams.has("groups")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
