@@ -3701,7 +3701,8 @@ async function kalinaPaa(ag: any, have: any[]) {
   const seeds: [string, string][] = [];
   for (const q of have.slice(0, 15)) seeds.push([q.lang, String(q.text).replace(/\?$/, "")]);
   for (const [l, xs] of Object.entries(PAA_SEEDS)) for (const x of xs) seeds.push([l, x]);
-  const GL: Record<string, [string, string]> = { bg: ["bg", "bg"], ru: ["bg", "ru"], en: ["gb", "en"] };
+  // gl=bg с hl=ru/en почти не даёт «Люди также спрашивают»; для RU/EN берём выдачу gl=us (так ищут и из-за рубежа)
+  const GL: Record<string, [string, string]> = { bg: ["bg", "bg"], ru: ["us", "ru"], en: ["us", "en"] };
   const lines: string[] = []; let n = 0;
   for (const [l, q] of seeds.slice(0, 30)) {
     try {
@@ -3710,6 +3711,7 @@ async function kalinaPaa(ag: any, have: any[]) {
       n++;
       const j: any = await r.json();
       for (const x of (j.peopleAlsoAsk ?? []).slice(0, 6)) if (x?.question) lines.push(`[paa ${l}] ${String(x.question).slice(0, 220)}`);
+      for (const x of (j.relatedSearches ?? []).slice(0, 8)) if (x?.query && /^(как|какво|какви|колко|може|можно|мога|трябва|нужно|нужен|кога|когда|где|къде|кой|коя|кто|сколько|что|защо|зачем|почему|why|how|what|when|where|can|do|does|is|are|should|which)\s|\?$/i.test(x.query)) lines.push(`[paa ${l}] ${String(x.query).slice(0, 220)}`);
     } catch (e) { console.error("serper", e); }
   }
   if (n) await db.from("ai_usage").insert({ owner_id: null, kind: "shtab_kalina_paa", model: "serper", in_tokens: n, out_tokens: 0, cost_usd: n * 0.001 }).then(() => {}, () => {});
@@ -3730,7 +3732,7 @@ async function kalinaQuestions() {
   const have: any[] = (await db.from("qa_questions").select("id,text,lang").neq("status", "dropped").order("hits", { ascending: false }).limit(150)).data ?? [];
   const paa = await kalinaPaa(ag, have); said.push(...paa.lines);
   if (ag && paa.n) ag.settings = { ...(ag.settings ?? {}), paa_week: (await db.from("shtab_agents").select("settings").eq("key", "kalina").maybeSingle()).data?.settings?.paa_week };
-  if (!said.length) { await db.from("shtab_agents").update({ settings: { ...(ag?.settings ?? {}), q_last: now } }).eq("key", "kalina"); return { added: 0, merged: 0, seen: 0 }; }
+  if (!said.length) { await db.from("shtab_agents").update({ settings: { ...(ag?.settings ?? {}), q_last: now, q_stat: { at: now, seen: 0, paa: 0, paa_q: paa.n, items: 0, added: 0, merged: 0 } } }).eq("key", "kalina"); return { added: 0, merged: 0, seen: 0 }; }
   const schema = { type: "object", additionalProperties: false, required: ["items"], properties: { items: { type: "array", description: "up to 30", items: { type: "object", additionalProperties: false,
     required: ["id", "text", "lang", "aud", "countries", "category", "variants", "rada", "ask", "sc", "paa", "impr"], properties: {
       id: { type: "string", description: "id of an existing question if this is the same question, else empty" },
@@ -3768,7 +3770,7 @@ async function kalinaQuestions() {
     }
   }
   if (asks.length) await db.from("qa_asks").update({ handled_at: now }).in("id", asks.map((x) => x.id));
-  await db.from("shtab_agents").update({ settings: { ...(ag?.settings ?? {}), q_last: now, q_stat: { at: now, seen: said.length, paa: paa.lines.length, items: items.length, added, merged } } }).eq("key", "kalina");
+  await db.from("shtab_agents").update({ settings: { ...(ag?.settings ?? {}), q_last: now, q_stat: { at: now, seen: said.length, paa: paa.lines.length, paa_q: paa.n, items: items.length, added, merged } } }).eq("key", "kalina");
   if (added) await db.from("shtab_decisions").insert({ agent: "kalina", kind: "info", title: `Калина собрала ${added} ${added === 1 ? "новый вопрос" : added < 5 ? "новых вопроса" : "новых вопросов"} покупателей`, body: `Из разговоров Рады на портале, поля «Задайте вопрос», Search Console${paa.n ? " и Google «Люди также спрашивают»" : ""}. Похожие склеены${merged ? `, ещё ${merged} добавлены к уже собранным` : ""}. Выбери, какие взять в план статей: Штаб → Калина → Вопросы.`, payload: { questions: added } });
   return { added, merged, seen: said.length };
 }
