@@ -4067,7 +4067,7 @@ async function kalinaImages(id: string, force = false) {
   const L = K_LANG[a.lang] ?? "Bulgarian";
   const schema = { type: "object", additionalProperties: false, required: ["cover", "items"], properties: {
     cover: { type: "object", additionalProperties: false, required: ["prompt", "alt"], properties: { prompt: { type: "string", description: "English scene description for the cover photo, 1-3 sentences" }, alt: { type: "string", description: `Alt text in ${L}, max 120 chars` } } },
-    items: { type: "array", maxItems: 2, items: { type: "object", additionalProperties: false, required: ["after", "prompt", "alt", "caption"], properties: {
+    items: { type: "array", description: "0-2 items", items: { type: "object", additionalProperties: false, required: ["after", "prompt", "alt", "caption"], properties: {
       after: { type: "string", description: "Exact heading text from the list after which the picture goes" },
       prompt: { type: "string", description: "English scene description, 1-3 sentences" },
       alt: { type: "string", description: `Alt text in ${L}, max 120 chars` },
@@ -4125,8 +4125,8 @@ async function kalinaAutoTick() {
   if (c) { await kalinaCheck(c.id); return { check: c.id }; }
   const fresh = arts.find((x) => x.draft_md && x.brief?.auto?.on && !x.check_ && ["review"].includes(x.stage));
   if (fresh) { await kalinaCheck(fresh.id); return { check: fresh.id }; }
-  const im = ag.settings?.img !== false && IMG_KEY && arts.find((x) => x.draft_md && x.check_ && !x.brief?.auto?.images && !/^image:/m.test(x.draft_md.slice(0, 3000)));
-  if (im) { const r = await kalinaImages(im.id); if ("error" in r) await kSetAuto(im, { images: "err", img_err: r.error }); return { images: im.id, ...r }; }
+  const im = ag.settings?.img !== false && IMG_KEY && arts.find((x) => x.draft_md && x.check_ && (!x.brief?.auto?.images || (x.brief.auto.images === "err" && Date.now() - Date.parse(x.brief.auto.img_at ?? 0) > 6 * 36e5)) && !/^image:/m.test(x.draft_md.slice(0, 3000)));
+  if (im) { const r = await kalinaImages(im.id); if ("error" in r) await kSetAuto(im, { images: "err", img_err: r.error, img_at: new Date().toISOString() }); return { images: im.id, ...r }; }
   const s = kSofia(), h = s.getHours(), day = s.toISOString().slice(0, 10);
   if (h >= 10 && h < 20) { const n = await kalinaAskVoices(ag); if (n) return { voices: n }; }
   if (per > 0 && h >= 8 && h < 20) {
