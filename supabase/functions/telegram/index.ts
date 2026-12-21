@@ -1253,7 +1253,7 @@ async function priceLink(uid: string, b: any) {
   } catch (_) { return { error: "bad output" }; }
 }
 
-const AI_ACTS = ["translate_desc", "shtab_test", "shtab_review", "shtab_stoyan_ask", "shtab_stoyan_week", "shtab_kalina_ask", "shtab_kalina_brief", "shtab_kalina_check", "shtab_kalina_translate", "shtab_kalina_questions", "describe", "translate_about", "voice_tidy", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find", "shtab_yavor", "plan_hints", "plan_read", "photo_rooms", "price_link", "call_summary", "mail_draft", "mail_lead"];
+const AI_ACTS = ["translate_desc", "shtab_test", "shtab_review", "shtab_stoyan_ask", "shtab_stoyan_week", "shtab_kalina_ask", "shtab_kalina_brief", "shtab_kalina_check", "shtab_kalina_write", "shtab_kalina_translate", "shtab_kalina_questions", "describe", "translate_about", "voice_tidy", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find", "shtab_yavor", "plan_hints", "plan_read", "photo_rooms", "price_link", "call_summary", "mail_draft", "mail_lead"];
 // Резюме на разговор: диктовка на брокера (093) или текст на записан разговор от АТС (101).
 async function callSumAI(text: string, client: string, ui: string, owner: string, transcript: boolean) {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, weekday: "long", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -1332,6 +1332,7 @@ async function brokerSend(req: Request) {
       if (b.action === "shtab_kalina_ask") return json(await kalinaAsk(String(b.q ?? ""), b.msgs));
       if (b.action === "shtab_kalina_brief") return json(await kalinaBrief(String(b.id ?? "")));
       if (b.action === "shtab_kalina_check") return json(await kalinaCheck(String(b.id ?? "")));
+      if (b.action === "shtab_kalina_write") return json(await kalinaWrite(String(b.id ?? "")));
       if (b.action === "shtab_kalina_translate") return json(await kalinaTranslate(String(b.id ?? ""), String(b.lang ?? "")));
     } catch (e) { return json({ error: String((e as any)?.message ?? e) }, e instanceof AiCapError ? 429 : 500); }
     return json({ error: "action" }, 400);
@@ -3612,6 +3613,8 @@ function kAutoCheck(a: any) {
   else if (/(€|eur|евро)\s?(9|12|14|15|26|29|29[,.]90|39|89|99)(?![\d\s.,]*\d{3})\b[^\n]{0,40}(мес|month|месец)|(9|12|14|15|26|29|29[,.]90|39|89|99)\s?(€|eur|евро)\s?(\/|на|в|per|a)\s?(мес|month|месец)/i.test(md)) add("warn", "Сумма как у тарифов Огледко", "Проверь, что это не цена Огледко (€14, €29,90, €99, €39). Если это такса или расход по объекту, всё в порядке.");
   fm.short ? add(fm.short.length <= 420 ? "ok" : "warn", "Есть короткий ответ", fm.short.length > 420 ? "Короткий ответ длинноват: 2–3 предложения." : "") : add("bad", "Нет short", "Нужно поле short: прямой ответ в 2–3 предложениях, он стоит первым на странице.");
   if (!["in", "abroad", "both"].includes(fm.audience ?? "")) add("warn", "Нет audience", "audience: in (в Болгарии), abroad (из-за рубежа) или both.");
+  const chk = (md.match(/\((проверить|провери|check)\)/gi) ?? []).length;
+  if (chk) add("bad", `Цифр «(проверить)»: ${chk}`, "Калина не уверена в этих цифрах. Проверь по источнику, исправь и убери пометку «(проверить)».");
   const golos = (body.match(/^>\s*\[!GOLOS\]/gim) ?? []).length;
   add(golos >= 2 ? "ok" : "warn", `Мест для голоса брокера: ${golos}`, golos < 2 ? "Добавить строки «> [!GOLOS] что спросить у брокера» после 2–3 разделов." : "");
   if (["dokumenti", "pokupka", "prodazhba", "naem", "chuzhdenci"].includes(fm.category ?? "") && !fm.reviewed_by) add("warn", "Нет проверки брокером или юристом", "Тема про деньги и право: лучше добавить reviewed_by.");
@@ -3671,6 +3674,32 @@ async function kalinaBrief(id: string) {
   const brief = JSON.parse(kText(res));
   await db.from("kalina_articles").update({ brief, stage: a.stage === "idea" ? "brief" : a.stage, query: a.query || brief.query, audience: ["in", "abroad", "both"].includes(brief.audience) && a.audience === "both" ? brief.audience : a.audience, updated_at: new Date().toISOString() }).eq("id", id);
   return { brief };
+}
+// Черновик статьи пишет сама Калина по своему заданию (вместо проекта SEO GEO). Сомнительные цифры помечает «(проверить)» —
+// проверка ставит на них «исправить», и без правки статья не опубликуется. Голоса брокеров не придумывает.
+async function kalinaWrite(id: string) {
+  const a = await kGet(id);
+  if (!a.brief) throw new Error("Сначала сделай задание");
+  const b = a.brief, today = new Date().toISOString().slice(0, 10), L = K_LANG[a.lang] ?? "Bulgarian";
+  const res: any = await aiCall({
+    model: MODEL_KALINA_PRO, max_tokens: 16000, ...fb(MODEL_KALINA_PRO),
+    system: `You are Калина, the editor of «Вопросы» on the Огледко property portal in Bulgaria. Write the article in ${L} by the brief, as a native writer: clear, warm, concrete, no fluff, no marketing. Output ONLY the Markdown file, starting with front matter between --- lines.
+${K_RULES}
+Front matter keys in this order: title, description, date (${today}), short, category (${a.category || b.category || "drugi"}), audience (${a.audience || b.audience || "both"}), tags (list), translation (a latin key like "zhizn-v-bolgarii-byudzhet"), sources (list of "Name — URL or law"), faq (list of "- q: …" and "  a: …"). YAML must be valid: quote strings that contain a colon.
+FACTS: you have no internet. Write only numbers, rules and amounts you are sure are right for Bulgaria in 2026 (euro since 2026-01-01). When unsure, give a range with the word "примерно/около/approximately" and the source to check, or write "(проверить)" right after the number: the owner will check it before publishing. Never invent statistics, quotes, names, broker opinions or cases.
+Put the "> [!GOLOS] …" hint lines exactly where the brief says (the voice_asks), one line each.`,
+    messages: [{ role: "user", content: `Вопрос: ${a.title}
+Язык: ${L}
+ЗАДАНИЕ (JSON):
+${JSON.stringify(b).slice(0, 12000)}` }],
+  } as any);
+  await logUsage(null, "shtab_kalina_write", res);
+  if (res.stop_reason === "refusal") throw new Error("Калина отказалась писать эту тему");
+  const md = kText(res).replace(/^```(?:markdown|md)?\n|\n```$/g, "").trim();
+  if (!kFront(md).ok || md.length < 800) throw new Error("Черновик не получился, попробуй ещё раз");
+  const fm = kFront(md).fm;
+  await db.from("kalina_articles").update({ draft_md: md, stage: "review", source: a.source === "manual" ? "kalina" : a.source, translation: a.translation || fm.translation || null, notes: [a.notes, `Черновик написала Калина ${today}`].filter(Boolean).join("\n").slice(0, 2000), updated_at: new Date().toISOString() }).eq("id", id);
+  return { ok: true, len: md.length, truncated: res.stop_reason === "max_tokens" };
 }
 async function kalinaTranslate(id: string, lang: string) {
   const a = await kGet(id);

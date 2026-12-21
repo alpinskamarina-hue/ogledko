@@ -56,7 +56,7 @@ const API = {
 const AG = {
   rada: { role: 'Продажи и консультации', what: 'Консультант на /pro/, /owner/, /build/ и портале. Отвечает посетителям, каждый вечер разбирает свои разговоры и предлагает новые ответы.' },
   stoyan: { role: 'Аналитик', what: 'Каждый понедельник сводка: посетители из Google Analytics, регистрации, воронка, что выросло и упало, и 3 совета команде.', stage: 'Подключим после Google Analytics (этап 2).' },
-  kalina: { role: 'Статьи Наръчника', what: 'Темы по запросам, задания для «Огледко SEO GEO», проверка и перевод статей. Публикация только после твоего «да».' },
+  kalina: { role: 'Статьи Наръчника', what: 'Вопросы покупателей, задания и черновики статей, проверка и перевод. Публикация только после твоего «да».' },
   yavor: { role: 'Каталог групп', what: 'Ищет группы Facebook и Telegram по странам, читает их правила и ставит светофор «брокеру / собственнику». Сам ничего не включает: всё новое ждёт твоего «да».' },
   velin: { role: 'Реклама и соцсети', what: 'Посты и объявления для Facebook, Instagram, Threads и Google: текст и картинка. Любой запуск и любые деньги только с твоего «да».', stage: 'Посты готовим на этапе 4, запуск рекламы после верификации Meta.' },
 };
@@ -378,8 +378,8 @@ async function saveStoyan(p) { const r = await API.rpc('shtab_agent_set', { p_ke
 
 // ---------- Калина: редактор Наръчника (071_kalina.sql) ----------
 const KCAT = { prodazhba: 'Продавам имот', pokupka: 'Купувам имот', dokumenti: 'Документи и такси', naem: 'Наем', chuzhdenci: 'За чужденци', pazar: 'Пазар и цени', brokeri: 'За брокери', drugi: 'Други' };
-const KST = { idea: 'Идея', brief: 'Задание готово', writing: 'Пишет SEO GEO', review: 'На проверке', wait: 'Ждёт тебя', ready: 'Одобрена', published: 'На портале', dropped: 'Отказались' };
-const KCOL = [['Идеи', ['idea']], ['Структура в SEO GEO', ['brief', 'writing']], ['Проверка Калины', ['review']], ['Ждёт тебя', ['wait', 'ready']], ['На портале', ['published']]];
+const KST = { idea: 'Идея', brief: 'Задание готово', writing: 'Пишется', review: 'На проверке', wait: 'Ждёт тебя', ready: 'Одобрена', published: 'На портале', dropped: 'Отказались' };
+const KCOL = [['Идеи', ['idea']], ['Задание и черновик', ['brief', 'writing']], ['Проверка Калины', ['review']], ['Ждёт тебя', ['wait', 'ready']], ['На портале', ['published']]];
 let KA = null, KTAB = 'q', KQ = [], KF = '', KQF = 'new';
 const KAUD = { in: 'В Болгарии', abroad: 'Из-за рубежа', both: 'Всем' };
 const QSRC = { rada: 'Рада', ask: '«Задайте вопрос»', sc: 'Search Console', paa: 'Google ЛТС' };
@@ -406,7 +406,7 @@ function kalina() {
 }
 function kQuestions() {
   const qs = KA.questions || [], it = KA.items.filter((a) => a.stage !== 'dropped'), st = (k) => it.filter((a) => kStep(a) === k);
-  const steps = [['Вопрос', `${qs.length} собрано`, qs.filter((q) => q.status === 'new').length], ['Структура', 'SEO GEO пишет', st('struct').length], ['Голос брокеров', 'ждём ответов', st('voice').length], ['Проверка Калины', 'факты, цены, ссылки', st('check').length], ['Опубликовать', 'твоё «да»', st('go').length]];
+  const steps = [['Вопрос', `${qs.length} собрано`, qs.filter((q) => q.status === 'new').length], ['Черновик', 'пишет Калина', st('struct').length], ['Голос брокеров', 'ждём ответов', st('voice').length], ['Проверка Калины', 'факты, цены, ссылки', st('check').length], ['Опубликовать', 'твоё «да»', st('go').length]];
   const f = [['new', 'Новые'], ['plan', 'В плане'], ['later', 'Позже'], ['', 'Все']].map(([k, n]) => `<button class="${KQF === k ? 'a' : ''}" data-kqf="${k}">${n}</button>`).join('');
   const rows = qs.filter((q) => !KQF ? q.status !== 'dropped' : q.status === KQF);
   const art = (id) => it.find((a) => a.id === id);
@@ -441,7 +441,7 @@ function kWork() {
     <div class="card kp"><span>В работе</span><b>${work}</b><span class="mute" style="font-size:12px">${by(['writing']).length} пишутся · ${by(['review']).length} на проверке</span></div>
     <div class="card kp"><span>Ждёт тебя</span><b>${wait.length}</b><span class="mute" style="font-size:12px">${by(['ready']).length} к выкладке</span></div>
     <div class="card kp"><span>Идей в запасе</span><b>${by(['idea']).length}</b><span class="mute" style="font-size:12px">темп: ${((OV.agents.find((x) => x.key === 'kalina') || {}).settings || {}).pace || 2} в неделю</span></div></div>
-   <div class="card" style="margin-bottom:14px"><h2 style="display:flex;align-items:center;flex-wrap:wrap;gap:6px">Путь статьи <span class="sp"></span><span class="mute" style="font-size:12px;font-weight:600">тексты пишет «Огледко SEO GEO», Калина ведёт и проверяет</span></h2><div class="kb">${kb}</div></div>
+   <div class="card" style="margin-bottom:14px"><h2 style="display:flex;align-items:center;flex-wrap:wrap;gap:6px">Путь статьи <span class="sp"></span><span class="mute" style="font-size:12px;font-weight:600">черновик пишет Калина, голос добавляют брокеры</span></h2><div class="kb">${kb}</div></div>
    <div class="g g2"><div class="g">
     <div class="card"><h2>Ждёт тебя ${wait.length ? `<span class="tag r">${wait.length}</span>` : ''}</h2>${wait.length ? wait.map(kWaitHtml).join('') : '<div class="empty">Сейчас ничего. Когда Калина проверит статью, она появится здесь.</div>'}</div>
     <div class="card"><h2>Темы от Стояна</h2>
@@ -487,18 +487,18 @@ function kRules() {
    <div class="rule"><span>Калина</span><button class="b sm" data-kon>${g.on_ ? 'Выключить' : 'Включить'}</button></div>
    <div class="rule"><span>Публикация</span><span class="mute">только после твоего «Опубликовать»</span></div>
    <div class="rule"><span>Вопросы покупателей</span><span class="mute">каждый день в 7:00: Рада на портале, «Задайте вопрос», Search Console; раз в неделю Google «Люди также спрашивают» (Serper)</span></div>
-   <div class="rule"><span>Задания в SEO GEO</span>${seg('briefs', [['ask', 'Спрашивать'], ['self', 'Сама']], s.briefs || 'ask')}</div>
+   <div class="rule"><span>Задания и черновики</span>${seg('briefs', [['ask', 'Спрашивать'], ['self', 'Сама']], s.briefs || 'ask')}</div>
    <div class="rule"><span>Темп</span>${seg('pace', [[1, '1 в неделю'], [2, '2 в неделю'], [4, '4 в неделю']], s.pace || 2)}</div>
    <div class="rule"><span>Языки</span><span>BG сначала, RU и EN переводом</span></div>
    <div class="rule"><span>Как статья попадает на сайт</span><span class="mute">«Опубликовать» — и статья сразу на портале /voprosy/. Только с голосом брокера и проверкой без «исправить»</span></div>
    ${limRule(g, 'data-kl')}
-   <p class="note">Как задания попадают в «Огледко SEO GEO» и как возвращаются тексты: пока вручную, кнопками «Скопировать задание» и «Вставить текст». Потом свяжем напрямую.</p></div>
+   <p class="note">Черновик Калина пишет сама по заданию (кнопка «Написать статью», ~$0,07 за статью). Спорные цифры она помечает «(проверить)», и пока они есть, статью не опубликовать. Если хочешь, задание можно по-прежнему скопировать в «Огледко SEO GEO» и вставить готовый текст.</p></div>
    <div class="card"><h2>Модель и расходы</h2>
    <div class="rule"><span>Чат</span><span>Claude Haiku · меньше $0,01 за ответ</span></div>
    <div class="rule"><span>Задание и проверка</span><span>Claude Sonnet · ~$0,03–0,06 за статью</span></div>
    <div class="rule"><span>Сбор вопросов</span><span>Claude Sonnet · ~$0,02–0,05 в день</span></div>
    <div class="rule"><span>Перевод BG → RU/EN</span><span>Claude Sonnet · ~$0,10–0,15 за статью</span></div>
-   <div class="rule"><span>Сами тексты</span><span class="mute">пишет SEO GEO, сюда не входит</span></div>
+   <div class="rule"><span>Сами тексты</span><span class="mute">черновик Калины, Sonnet</span></div>
    <div class="rule"><span>Этот месяц, Калина</span><b>${usd(KA.month)}</b></div></div></div>`;
 }
 function briefMd(a) {
@@ -511,7 +511,7 @@ function kVoicesHtml(a) {
   const VS = { ok: ['на сайте', 'ok'], sent: ['ждёт тебя', 'r'], draft: ['черновик', ''], hidden: ['скрыт', ''] };
   return `<div class="card" style="margin:10px 0"><b>Голос брокеров</b> <span class="mute" style="font-size:12px">без хотя бы одного голоса статья не выходит</span>
    ${vs.map((v) => `<div class="rule" style="align-items:flex-start"><span style="flex:1"><b>${esc((v.b && v.b.name) || v.name || 'Брокер')}</b> <span class="tag ${(VS[v.status] || [])[1] || ''}">${(VS[v.status] || [v.status])[0]}</span> <span class="mute" style="font-size:12px">${v.kind === 'case' ? 'случай из практики' : 'голос'} · ${esc(v.section || 'после короткого ответа')}</span><br><span style="font-size:13px">${esc(v.body)}</span></span>
-     <span class="row" style="flex:0 0 auto">${v.status !== 'ok' ? `<button class="b sm p" data-kvst="${v.id}" data-st="ok">Принять</button>` : ''}${v.status !== 'hidden' ? `<button class="b sm" data-kvst="${v.id}" data-st="hidden">Скрыть</button>` : ''}</span></div>`).join('') || '<p class="mute" style="font-size:13px;margin:6px 0">Пока нет. Брокеры будут добавлять голос во вкладке «Голос» в Pro (следующий шаг). Сейчас можно вписать слова брокера здесь, с его согласия.</p>'}
+     <span class="row" style="flex:0 0 auto">${v.status !== 'ok' ? `<button class="b sm p" data-kvst="${v.id}" data-st="ok">Принять</button>` : ''}${v.status !== 'hidden' ? `<button class="b sm" data-kvst="${v.id}" data-st="hidden">Скрыть</button>` : ''}</span></div>`).join('') || '<p class="mute" style="font-size:13px;margin:6px 0">Пока нет. Брокеры будут добавлять голос во вкладке «Глас» в Pro. Сейчас можно вписать слова брокера здесь, с его согласия.</p>'}
    <details style="margin-top:6px"><summary class="mute" style="font-size:13px;cursor:pointer">+ Вписать голос брокера</summary>
     <div class="row"><label style="flex:1">Кто говорит<input id="kvn" placeholder="Мария Георгиева, брокер, Варна"></label><label style="flex:1">После раздела<select id="kvs">${secs.map((h) => `<option value="${esc(h)}">${esc(h || 'после короткого ответа')}</option>`).join('')}</select></label><label style="flex:0 0 150px">Вид<select id="kvk"><option value="voice">Голос</option><option value="case">Случай из практики</option></select></label></div>
     <label>Слова брокера (20–1500 знаков)<textarea id="kvb" style="min-height:80px"></textarea></label><button class="b p sm" data-kvadd="${a.id}">Добавить голос</button></details></div>`;
@@ -522,8 +522,8 @@ async function kOpen(id) {
   const opt = (o, cur) => Object.entries(o).map(([k, n]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${n}</option>`).join('');
   const acts = {
     idea: `<button class="b p" data-kbrief="${a.id}">Сделать задание для SEO GEO</button>`,
-    brief: `<button class="b p" data-kcopy="${a.id}">Скопировать задание</button><button class="b" data-kst="${a.id}" data-to="writing">Отправил в SEO GEO</button><button class="b" data-kbrief="${a.id}">Переделать задание</button>`,
-    writing: `<span class="mute" style="font-size:13px">Когда SEO GEO вернёт текст, вставь его ниже и нажми «Сохранить текст».</span>`,
+    brief: `<button class="b p" data-kwrite="${a.id}">Написать статью</button><button class="b" data-kbrief="${a.id}">Переделать задание</button><button class="b" data-kcopy="${a.id}">Скопировать для SEO GEO</button><button class="b" data-kst="${a.id}" data-to="writing">Отправил в SEO GEO</button>`,
+    writing: `<button class="b p" data-kwrite="${a.id}">Пусть напишет Калина</button><span class="mute" style="font-size:13px">Или вставь текст от SEO GEO ниже и нажми «Сохранить текст».</span>`,
     review: `<button class="b p" data-kcheck="${a.id}">Проверить</button>`,
     wait: `<button class="b p" data-kpubq="${a.id}">Опубликовать на портале</button><button class="b" data-kback="${a.id}">Вернуть с замечанием</button><button class="b" data-kcheck="${a.id}">Проверить ещё раз</button>`,
     ready: `<button class="b p" data-kpubq="${a.id}">Опубликовать на портале</button><button class="b" data-kcheck="${a.id}">Проверить ещё раз</button>`,
@@ -535,7 +535,7 @@ async function kOpen(id) {
   modal(`<h3>${esc(a.title)}</h3><div class="row" style="margin-bottom:8px"><span class="tag r" style="margin:0">${KST[a.stage]}</span>${klang(a.lang)}<span class="mute" style="font-size:12px">${esc(KCAT[a.category] || '')}</span></div>
    <div class="row" style="margin:10px 0">${acts}</div>
    ${c ? `<div class="card" style="margin:10px 0"><b>Проверка Калины</b> <span class="mute" style="font-size:12px">${dtm(c.at)}</span><p style="margin:6px 0">${esc(c.summary || '')}</p>${(c.items || []).map((x) => `<div class="rule"><span><b class="${x.level === 'ok' ? 'up' : x.level === 'bad' ? 'dn' : ''}">${x.level === 'ok' ? '✓' : '!'}</b> ${esc(x.label)}</span><span class="mute" style="text-align:right;max-width:60%">${esc(x.note)}</span></div>`).join('')}</div>` : ''}
-   ${b ? `<details ${a.stage === 'brief' ? 'open' : ''} style="margin:10px 0"><summary><b>Задание для SEO GEO</b></summary><pre style="white-space:pre-wrap;font:500 12.5px/1.5 Manrope;background:var(--surface-2);padding:10px;border-radius:10px">${esc(briefMd(a))}</pre></details>` : ''}
+   ${b ? `<details ${a.stage === 'brief' ? 'open' : ''} style="margin:10px 0"><summary><b>Задание</b></summary><pre style="white-space:pre-wrap;font:500 12.5px/1.5 Manrope;background:var(--surface-2);padding:10px;border-radius:10px">${esc(briefMd(a))}</pre></details>` : ''}
    ${a.draft_md ? kVoicesHtml(a) : ''}
    <label>Название (вопрос, как его задают люди)<input id="kt" value="${esc(a.title)}"></label>
    <div class="row"><label style="flex:2">Адрес на портале · ogledko.app${KBASE[a.lang] || '/voprosy/'}<input id="ksl" value="${esc(a.slug || slugOf((a.draft_md && (/^title:\s*"?([^"\n]+)/m.exec(a.draft_md) || [])[1]) || a.title))}" ${a.stage === 'published' ? 'readonly' : ''}></label><label style="flex:1">Для кого<select id="kau">${opt(KAUD, a.audience || 'both')}</select></label></div>
@@ -578,11 +578,15 @@ document.addEventListener('click', async (e) => {
     if (x = b('[data-ksave]')) { const p = { id: x.dataset.ksave, title: $('#kt').value, lang: $('#kl').value, category: $('#kc').value, query: $('#kqq').value.trim(), volume: $('#kv').value, notes: $('#kn').value, draft_md: $('#kmd').value.trim(), audience: $('#kau') ? $('#kau').value : undefined }; const r = await API.rpc('shtab_kalina_save', { p }); toast(r.stage === 'review' && p.draft_md ? 'Сохранено. Нажми «Проверить»' : 'Сохранено'); await kReload(); return kOpen(p.id) }
     if (x = b('[data-kbrief]')) { busy(x, 'Калина пишет задание…'); await API.fn({ action: 'shtab_kalina_brief', id: x.dataset.kbrief }); await kReload(); return kOpen(x.dataset.kbrief) }
     if (x = b('[data-kcopy]')) { await navigator.clipboard.writeText(briefMd(window._KCUR)); return toast('Задание скопировано: вставь его в «Огледко SEO GEO»') }
+    if (x = b('[data-kwrite]')) { const id = x.dataset.kwrite; busy(x, 'Калина пишет статью… 1–2 минуты');
+      const r = await API.fn({ action: 'shtab_kalina_write', id }); toast(r.truncated ? 'Черновик готов, но обрезан: проверь конец' : 'Черновик готов, Калина проверяет…');
+      try { const c = await API.fn({ action: 'shtab_kalina_check', id }); toast(c.check.bad ? `Черновик готов. Исправить: ${c.check.bad}, например цифры «(проверить)»` : 'Черновик готов и проверен. Дальше нужен голос брокера.') } catch (er) { toast('Черновик готов, проверка не прошла: ' + er.message) }
+      await kReload(); return kOpen(id) }
     if (x = b('[data-kcheck]')) { busy(x, 'Калина проверяет… до минуты'); const r = await API.fn({ action: 'shtab_kalina_check', id: x.dataset.kcheck }); toast(r.check.bad ? `Проверила: исправить ${r.check.bad}` : 'Проверила: можно публиковать'); await kReload(); return kOpen(x.dataset.kcheck) }
     if (x = b('[data-ktr]')) { busy(x, 'Перевожу… 1–2 минуты'); const r = await API.fn({ action: 'shtab_kalina_translate', id: x.dataset.ktr, lang: x.dataset.l }); toast('Перевод готов, он на проверке'); await kReload(); return kOpen(r.id) }
-    if (x = b('[data-kst]')) { await API.rpc('shtab_kalina_stage', { p_id: x.dataset.kst, p_stage: x.dataset.to, p_note: x.dataset.to === 'ready' ? 'одобрено к публикации' : null }); closeModal(); toast({ ready: 'Одобрено: статья в «К выкладке»', writing: 'Отмечено: пишет SEO GEO', dropped: 'Убрала из плана', idea: 'Вернула в идеи' }[x.dataset.to] || 'Готово'); return kReload() }
-    if (x = b('[data-kback]')) return modal(`<h3>Вернуть с замечанием</h3><p class="mute" style="margin:0 0 6px">Статья вернётся в «Пишет SEO GEO», замечание сохранится в заметках.</p><textarea id="kbn" style="width:100%;min-height:110px" placeholder="Что исправить"></textarea><div class="row" style="margin-top:12px"><button class="b p" data-kbsave="${x.dataset.kback}">Вернуть</button><button class="b" data-close>Отмена</button></div>`);
-    if (x = b('[data-kbsave]')) { await API.rpc('shtab_kalina_stage', { p_id: x.dataset.kbsave, p_stage: 'writing', p_note: 'вернули: ' + $('#kbn').value.trim() }); closeModal(); toast('Вернула в SEO GEO'); return kReload() }
+    if (x = b('[data-kst]')) { await API.rpc('shtab_kalina_stage', { p_id: x.dataset.kst, p_stage: x.dataset.to, p_note: x.dataset.to === 'ready' ? 'одобрено к публикации' : null }); closeModal(); toast({ ready: 'Одобрено: статья в «К выкладке»', writing: 'Отмечено: пишется', dropped: 'Убрала из плана', idea: 'Вернула в идеи' }[x.dataset.to] || 'Готово'); return kReload() }
+    if (x = b('[data-kback]')) return modal(`<h3>Вернуть с замечанием</h3><p class="mute" style="margin:0 0 6px">Статья вернётся в «Пишется», замечание сохранится в заметках.</p><textarea id="kbn" style="width:100%;min-height:110px" placeholder="Что исправить"></textarea><div class="row" style="margin-top:12px"><button class="b p" data-kbsave="${x.dataset.kback}">Вернуть</button><button class="b" data-close>Отмена</button></div>`);
+    if (x = b('[data-kbsave]')) { await API.rpc('shtab_kalina_stage', { p_id: x.dataset.kbsave, p_stage: 'writing', p_note: 'вернули: ' + $('#kbn').value.trim() }); closeModal(); toast('Вернула на доработку'); return kReload() }
     if (x = b('[data-kdl]')) { const a = window._KCUR, fm = /^---[\s\S]*?\ntranslation:\s*"?([a-z0-9-]+)/m.exec(a.draft_md || ''); const name = (a.slug || (fm && fm[1]) || 'statya') + '.md';
       const u = URL.createObjectURL(new Blob([a.draft_md || ''], { type: 'text/markdown' })); const l = document.createElement('a'); l.href = u; l.download = name; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); return toast(`Файл ${name}: положить в content/blog/${a.lang}/`) }
     if (x = b('[data-kpub]')) return modal(`<h3>Статья на сайте</h3><label>Адрес статьи<input id="kurl" placeholder="https://ogledko.app/blog/…/"></label><div class="row" style="margin-top:12px"><button class="b p" data-kpsave="${x.dataset.kpub}">Отметить</button><button class="b" data-close>Отмена</button></div>`);
@@ -843,8 +847,9 @@ function demoApi() {
     if (b.action === 'shtab_stoyan_week') return { ok: true, items: 2 };
     if (b.action === 'shtab_yavor') { if (b.what === 'scan') { const p = yp.find((x) => x.id === b.place); p.scans[b.network] = { last_at: new Date().toISOString(), found: 3, error: null }; p.cand += 3; if (p.plan === 'queued') p.plan = 'searching'; return { place: p.name, network: b.network, added: 3, again: 1 } } return { recheck: { same: 1, changed: 0, noinfo: 0 } } }
     if (b.action === 'shtab_kalina_questions') { qq.forEach((q) => { if (q.status === 'new') { q.src.rada = (q.src.rada || 0) + 1; q.hits++ } }); return { added: 0, merged: 3, seen: 9 } }
-    if (b.action === 'shtab_kalina_ask') return { reply: 'Дальше **договор аренды**: по нему ищут ~2 600 раз в месяц, и это те же люди, что снимают через брокеров.\n\n- задание уже готово, осталось отправить в SEO GEO\n- потом ЛНЧ (он уже пишется)\n\nНотариальные таксы ждут тебя: там одна правка.' };
+    if (b.action === 'shtab_kalina_ask') return { reply: 'Дальше **договор аренды**: по нему ищут ~2 600 раз в месяц, и это те же люди, что снимают через брокеров.\n\n- задание уже готово, осталось нажать «Написать статью»\n- потом ЛНЧ (он уже пишется)\n\nНотариальные таксы ждут тебя: там одна правка.' };
     if (b.action === 'shtab_kalina_brief') { const a = ka.find((y) => y.id === b.id); a.brief = { title: a.title, query: a.query || a.title, also: [], answer_first: 'Главный вопрос читателя и ключевая цифра', outline: ['Накратко', 'Как работи', 'Колко струва', 'Чести грешки'], must: ['таблица', 'FAQ'], must_not: ['цены Огледко'], links: ['/imoti/ — портал'], faq: ['Колко време отнема?'], sources: ['НАП'], words: 1200 }; if (a.stage === 'idea') a.stage = 'brief'; return { brief: a.brief } }
+    if (b.action === 'shtab_kalina_write') { const a = ka.find((y) => y.id === b.id); a.draft_md = `---\ntitle: ${a.title}\ndescription: Короткий ответ и разбор по разделам.\ndate: 2026-12-21\nshort: Пример черновика Калины для демо.\ncategory: drugi\naudience: both\n---\n\nПример текста.\n\n## Раздел 1\n\nТекст раздела.\n\n> [!GOLOS] Что сказать брокеру?\n\n## Раздел 2\n\nАренда около €500 (проверить).\n\n> [!GOLOS] Как на практике?\n\n## Раздел 3\n\nИтог.`; a.stage = 'review'; return { ok: true, len: a.draft_md.length } }
     if (b.action === 'shtab_kalina_check') { const a = ka.find((y) => y.id === b.id); a.check_ = { at: new Date().toISOString(), summary: 'Можно публиковать: факты с источниками, структура понятная.', bad: 0, warn: 1, items: [{ level: 'ok', label: 'Факты с источником', note: '' }, { level: 'warn', label: 'Нет проверки брокером', note: 'Лучше добавить reviewed_by.' }] }; a.stage = 'wait'; return { check: a.check_, stage: 'wait' } }
     if (b.action === 'shtab_kalina_translate') { const a = ka.find((y) => y.id === b.id), n = { ...a, id: 'a' + Math.random(), lang: b.lang, stage: 'review', source: 'translation', check_: null, notes: 'Перевод с ' + a.lang.toUpperCase() }; ka.unshift(n); return { id: n.id } }
 
