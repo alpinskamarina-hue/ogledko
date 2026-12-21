@@ -13,7 +13,7 @@ const KEY = 'sb_publishable_YDsfWsPIasDTPFGsI93vmQ_ItzxsO8v';
 const LANGS = ['bg', 'ru', 'en'];
 const BASE = { bg: '/voprosy/', ru: '/ru/voprosy/', en: '/en/questions/' };
 const PORTAL = { bg: '/', ru: '/ru/', en: '/en/' };
-const V = 1; // версия voprosy.css
+const V = 2; // версия voprosy.css
 
 const T = {
   bg: { sec: 'Въпроси', h1: 'Въпроси за покупка на жилище в България', sub: 'Отговарят брокери, които правят сделки всеки ден. Фактите са проверени, всяка статия има дата и име.',
@@ -25,7 +25,7 @@ const T = {
     tabA: 'Статия', tabV: 'Гласове на брокерите', tabF: 'Въпроси', toc: 'В статията', faq: 'Често задавани въпроси', rel: 'Подобни въпроси', allV: 'Всички гласове',
     noAns: 'Не намерихте отговор за вашия случай?', noAnsP: 'Попитайте Рада на портала или брокер, който работи в нужния град.', rada: 'Попитайте Рада', props: 'Вижте обяви',
     by: 'Отговарят', years: n => n + ' г. опит', speaks: 'говори', empty: 'Първите отговори идват скоро.', emptyP: 'Събираме въпросите на купувачите и ги даваме на брокери да отговорят.',
-    nores: 'Няма такъв въпрос още. Попитайте Рада, а ние ще го дадем на брокерите.', team: 'Екипът на Огледко', home: 'Огледко', props2: 'Всички обяви', nb: 'Ново строителство', own: 'За собственици', pro: 'За брокери', demo: 'Демо: примерни текстове, не са проверени и не се показват в Google.', dl: 'bg-BG' },
+    sendQ: 'Не намирате своя въпрос? Изпратете го: брокерите ще отговорят в нова статия. Без име и телефон.', sendB: 'Изпрати въпроса', sentQ: 'Благодарим! Въпросът е при нас.', nores: 'Няма такъв въпрос още. Попитайте Рада, а ние ще го дадем на брокерите.', team: 'Екипът на Огледко', home: 'Огледко', props2: 'Всички обяви', nb: 'Ново строителство', own: 'За собственици', pro: 'За брокери', demo: 'Демо: примерни текстове, не са проверени и не се показват в Google.', dl: 'bg-BG' },
   ru: { sec: 'Вопросы', h1: 'Вопросы о покупке жилья в Болгарии', sub: 'Отвечают брокеры, которые каждый день проводят сделки. Факты проверены, у каждой статьи дата и имя.',
     desc: 'Ответы на вопросы покупателей недвижимости в Болгарии: документы, расходы, аренда, районы. С комментариями практикующих брокеров.',
     ask: 'Напишите вопрос, например: может ли иностранец купить квартиру?', find: 'Найти', all: 'Все вопросы', aud: { in: 'Покупаю в Болгарии', abroad: 'Покупаю из-за рубежа' },
@@ -35,7 +35,7 @@ const T = {
     tabA: 'Статья', tabV: 'Голоса брокеров', tabF: 'Вопросы', toc: 'В статье', faq: 'Частые вопросы', rel: 'Похожие вопросы', allV: 'Все голоса',
     noAns: 'Не нашли ответ на свой случай?', noAnsP: 'Спросите Раду на портале или брокера, который работает в нужном городе.', rada: 'Спросить Раду', props: 'Смотреть объекты',
     by: 'Отвечают', years: n => 'опыт ' + n + ' ' + ru(n, 'год', 'года', 'лет'), speaks: 'говорит', empty: 'Первые ответы скоро.', emptyP: 'Собираем вопросы покупателей и отдаём брокерам, чтобы ответили.',
-    nores: 'Такого вопроса пока нет. Спросите Раду, а мы передадим его брокерам.', team: 'Команда Огледко', home: 'Огледко', props2: 'Все объекты', nb: 'Новостройки', own: 'Собственникам', pro: 'Для брокеров', demo: 'Демо: примерные тексты, не проверены и не показываются в Google.', dl: 'ru-RU' },
+    sendQ: 'Не нашли свой вопрос? Отправьте его: брокеры ответят на него в новой статье. Без имени и телефона.', sendB: 'Отправить вопрос', sentQ: 'Спасибо! Вопрос у нас.', nores: 'Такого вопроса пока нет. Спросите Раду, а мы передадим его брокерам.', team: 'Команда Огледко', home: 'Огледко', props2: 'Все объекты', nb: 'Новостройки', own: 'Собственникам', pro: 'Для брокеров', demo: 'Демо: примерные тексты, не проверены и не показываются в Google.', dl: 'ru-RU' },
   en: { sec: 'Questions', h1: 'Questions about buying a home in Bulgaria', sub: 'Answered by brokers who close deals every day. Facts checked, every article has a date and a name.',
     desc: 'Answers to the questions of property buyers in Bulgaria: documents, costs, renting, areas. With comments from working brokers.',
     ask: 'Type your question, e.g. can a foreigner buy an apartment?', find: 'Search', all: 'All questions', aud: { in: 'Buying in Bulgaria', abroad: 'Buying from abroad' },
@@ -45,7 +45,7 @@ const T = {
     tabA: 'Article', tabV: 'Brokers’ voices', tabF: 'Questions', toc: 'In this article', faq: 'Frequently asked questions', rel: 'Similar questions', allV: 'All voices',
     noAns: 'No answer for your case?', noAnsP: 'Ask Rada on the portal or a broker who works in the city you need.', rada: 'Ask Rada', props: 'See listings',
     by: 'Answered by', years: n => n + (n === 1 ? ' year' : ' years') + ' in the trade', speaks: 'speaks', empty: 'The first answers are coming soon.', emptyP: 'We collect buyers’ questions and give them to brokers to answer.',
-    nores: 'No such question yet. Ask Rada and we will pass it to the brokers.', team: 'The Ogledko team', home: 'Ogledko', props2: 'All listings', nb: 'New builds', own: 'For owners', pro: 'For brokers', demo: 'Demo: sample texts, not checked and hidden from Google.', dl: 'en-GB' },
+    sendQ: 'Did not find your question? Send it: brokers will answer it in a new article. No name or phone needed.', sendB: 'Send the question', sentQ: 'Thank you! We have your question.', nores: 'No such question yet. Ask Rada and we will pass it to the brokers.', team: 'The Ogledko team', home: 'Ogledko', props2: 'All listings', nb: 'New builds', own: 'For owners', pro: 'For brokers', demo: 'Demo: sample texts, not checked and hidden from Google.', dl: 'en-GB' },
 };
 // Темы статьи словами покупателя (ключи как в блоге / kalina_articles.category)
 const CAT = {
@@ -233,7 +233,8 @@ ${v ? `<a class="vq" href="${a.url}${q}"><span class="w">${av(v, 's')}<span><b>$
   return head({ lg, title: `${t.h1} · Огледко`, desc: t.desc, url: BASE[lg], alts, noindex: demo || !items.length, ld }) + header(lg, BASE) + demoBar(lg, demo) + `
 <main class="qa-list"><section class="qa-hero"><h1>${t.h1}</h1><p>${t.sub}</p>
 <form class="qa-ask" role="search" onsubmit="return false"><input id="qa-q" type="search" placeholder="${esc(t.ask)}" aria-label="${esc(t.ask)}" autocomplete="off"><button type="submit">${t.find}</button></form>
-${items.length ? `<div class="qa-chips">${chips}</div>` : ''}</section>
+${items.length ? `<div class="qa-chips">${chips}</div>` : ''}
+<div class="qa-send" hidden><p>${t.sendQ}</p><button type="button" class="qa-btn">${t.sendB}</button></div></section>
 ${items.length ? `<div class="qa-grid"><div id="qa-cards">${items.map(card).join('')}<div class="qa-nores" hidden><p>${t.nores}</p><a class="qa-btn" href="${PORTAL[lg]}">${t.rada}</a></div></div>
 <aside class="qa-side">${exHtml ? `<div class="qa-box"><h3>${t.experts}</h3>${exHtml}</div>` : ''}
 <div class="qa-box"><h3>${t.fresh}</h3><ol class="qa-ol">${items.slice(0, 5).map(a => `<li><a href="${a.url}${q}">${esc(a.title)}</a></li>`).join('')}</ol></div>
@@ -241,9 +242,12 @@ ${items.length ? `<div class="qa-grid"><div id="qa-cards">${items.map(card).join
     : `<div class="qa-empty"><b>${t.empty}</b><p>${t.emptyP}</p><a class="qa-btn" href="${PORTAL[lg]}">${t.props}</a></div>`}
 </main>${footer(lg)}
 <script>(function(){var q=document.getElementById('qa-q'),f='',cs=[].slice.call(document.querySelectorAll('.qa-card')),nr=document.querySelector('.qa-nores');
+var sd=document.querySelector('.qa-send'),sb=sd&&sd.querySelector('button'),sent=0;
+function showSend(){if(sd)sd.hidden=sent||!q||q.value.trim().length<8}
+sb&&sb.addEventListener('click',function(){var v=q.value.trim();if(v.length<8)return;sb.disabled=true;if(${demo?1:0}){sent=1;sd.innerHTML='<p><b>${t.sentQ}</b></p>';return}fetch('${SB}/functions/v1/telegram?pub=1',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({act:'qa_ask',q:v,lang:'${lg}'})}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok){sent=1;sd.innerHTML='<p><b>${t.sentQ}</b></p>'}else sb.disabled=false}).catch(function(){sb.disabled=false})});
 function run(){var w=(q&&q.value||'').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,' ').trim().split(' ').filter(function(x){return x.length>2}),n=0;
-cs.forEach(function(c){var ok=!f||(f[0]==='a'?(c.dataset.a===f.slice(2)||c.dataset.a==='both'):c.dataset.c===f.slice(2));if(ok&&w.length)ok=w.some(function(x){return c.dataset.s.indexOf(x.slice(0,Math.max(4,x.length-2)))>=0});c.hidden=!ok;if(ok)n++});if(nr)nr.hidden=n>0}
-q&&q.addEventListener('input',run);document.querySelectorAll('.qa-chips button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.qa-chips button').forEach(function(x){x.classList.toggle('on',x===b)});f=b.dataset.f;run()})})})();</script>`;
+cs.forEach(function(c){var ok=!f||(f[0]==='a'?(c.dataset.a===f.slice(2)||c.dataset.a==='both'):c.dataset.c===f.slice(2));if(ok&&w.length)ok=w.some(function(x){return c.dataset.s.indexOf(x.slice(0,Math.max(4,x.length-2)))>=0});c.hidden=!ok;if(ok)n++});if(nr)nr.hidden=n>0||!cs.length;showSend(w.length&&cs.length?n:0)}
+q&&q.addEventListener('input',run);document.querySelector('.qa-ask').addEventListener('submit',function(){run();showSend(cs.length&&q.value.trim()?[].filter.call(cs,function(c){return!c.hidden}).length:0)});document.querySelectorAll('.qa-chips button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.qa-chips button').forEach(function(x){x.classList.toggle('on',x===b)});f=b.dataset.f;run()})})})();</script>`;
 }
 
 /* ---------- Статья ---------- */

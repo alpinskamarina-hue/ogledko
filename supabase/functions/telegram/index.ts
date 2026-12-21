@@ -1253,7 +1253,7 @@ async function priceLink(uid: string, b: any) {
   } catch (_) { return { error: "bad output" }; }
 }
 
-const AI_ACTS = ["translate_desc", "shtab_test", "shtab_review", "shtab_stoyan_ask", "shtab_stoyan_week", "shtab_kalina_ask", "shtab_kalina_brief", "shtab_kalina_check", "shtab_kalina_translate", "describe", "translate_about", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find", "shtab_yavor", "plan_hints", "plan_read", "photo_rooms", "price_link", "call_summary", "mail_draft", "mail_lead"];
+const AI_ACTS = ["translate_desc", "shtab_test", "shtab_review", "shtab_stoyan_ask", "shtab_stoyan_week", "shtab_kalina_ask", "shtab_kalina_brief", "shtab_kalina_check", "shtab_kalina_translate", "shtab_kalina_questions", "describe", "translate_about", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find", "shtab_yavor", "plan_hints", "plan_read", "photo_rooms", "price_link", "call_summary", "mail_draft", "mail_lead"];
 // Резюме на разговор: диктовка на брокера (093) или текст на записан разговор от АТС (101).
 async function callSumAI(text: string, client: string, ui: string, owner: string, transcript: boolean) {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, weekday: "long", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -1322,6 +1322,7 @@ async function brokerSend(req: Request) {
     if (!pr?.is_admin) return json({ error: "forbidden" }, 403);
     try {
       if (AI_ACTS.includes(b.action)) { const over = await agentOverBudget("kalina"); if (over) return json({ error: "budget", msg: over }, 429); }
+      if (b.action === "shtab_kalina_questions") return json(await kalinaQuestions());
       if (b.action === "shtab_kalina_ask") return json(await kalinaAsk(String(b.q ?? ""), b.msgs));
       if (b.action === "shtab_kalina_brief") return json(await kalinaBrief(String(b.id ?? "")));
       if (b.action === "shtab_kalina_check") return json(await kalinaCheck(String(b.id ?? "")));
@@ -3519,20 +3520,23 @@ async function stoyanDue() {
 
 // ---------- Калина: редактор Наръчника (071_kalina.sql) ----------
 // Тексты пишет отдельный проект «Огледко SEO GEO». Калина: задания для него, проверка готового Markdown, перевод, чат.
-// Публикация на сайт идёт через репозиторий (docs/BLOG.md): «Опубликовать» в Штабе ставит статью в «к выкладке».
+// С шага 3 (105_kalina_questions.sql) статьи — ответы на вопросы покупателей на портале /voprosy/ (api/q.js рисует их прямо из базы):
+// Калина собирает вопросы (разговоры Рады на портале, поле «Задайте вопрос», Search Console), брокеры добавляют «Голос»,
+// «Опубликовать» в Штабе сразу выводит статью, но только с голосом брокера и проверкой без «исправить».
 const MODEL_KALINA = Deno.env.get("ANTHROPIC_MODEL_KALINA") ?? MODEL;             // чат: Haiku
 const MODEL_KALINA_PRO = Deno.env.get("ANTHROPIC_MODEL_KALINA_PRO") ?? MODEL_LANDING; // задание, проверка, перевод: Sonnet
 const K_CATS: Record<string, string> = { prodazhba: "Продавам имот", pokupka: "Купувам имот", dokumenti: "Документи и такси", naem: "Наем", chuzhdenci: "За чужденци", pazar: "Пазар и цени", brokeri: "За брокери", drugi: "Други" };
 const K_LANG: Record<string, string> = { bg: "Bulgarian", ru: "Russian", en: "English" };
-const K_RULES = `RULES OF THE BLOG «Наръчник» (ogledko.app/blog/):
-- Audience: people who buy, sell or rent property in Bulgaria (and their brokers), also foreigners. The article must be useful by itself, not an ad.
-- The first paragraph answers the main question directly with the key number. Then "## " sections (at least 3), short paragraphs, lists, tables for numbers, FAQ in the front matter.
-- Every amount, percent, deadline or legal rule needs a source in the text (law, tariff, municipality, НАП, Агенция по вписванията) and must be correct for Bulgaria in 2026; amounts in euro (Bulgaria uses the euro since 2026-01-01).
-- Topics about money and law (documents, taxes, contracts, foreigners) should have reviewed_by (a broker or lawyer) before publishing.
-- NEVER name prices or plans of Огледко itself (no €15/€29/€39, no "7 days free", no "trial"). Say "ранен достъп / ранний доступ / early access: free for the first brokers, no card". Prices of property, taxes and broker commissions are fine.
-- Links: 2–4 natural links to Огледко (portal /imoti/, Owner /owner/, Pro /pro/) or other articles /blog/<slug>/; no keyword stuffing.
-- Front matter fields: title (≤65 chars), description (≤155 chars), date YYYY-MM-DD, category (${Object.keys(K_CATS).join(", ")}), tags, translation, faq (q/a). No "# " heading in the body.
-- Good for AI search (GEO): clear definitions, numbers with dates, a "Накратко" list, FAQ, the date of update, who checked.`;
+const OG_PRICES = "€9, €12, €14, €15, €26, €29, €29,90, €39, €89, €99 a month, «Старт», «ИИ секретар», «Ultra», «Агенция», 7 days free, trial";
+const K_RULES = `RULES OF «Въпроси / Вопросы / Questions» on the Огледко portal (ogledko.app/voprosy/, /ru/voprosy/, /en/questions/):
+- Each article answers ONE real question of people who buy or rent a home in Bulgaria: from inside Bulgaria or from abroad (foreigners, diaspora). title = the question the way people ask it (≤65 chars). Useful by itself, not an ad.
+- Front matter: title, description (≤155 chars), short (the direct answer in 2–3 sentences with the key number; shown first on the page), category (${Object.keys(K_CATS).join(", ")}), audience (in | abroad | both), tags, translation (shared key of BG/RU/EN versions), sources (list), faq (3–6 q/a), reviewed_by when a broker or lawyer checked it. No "# " heading in the body.
+- Body: "## " sections (at least 3), short paragraphs, lists, tables for numbers, a "Накратко/Коротко/In short" list.
+- Broker voice: after the sections where a living broker's experience matters (prices in practice, mistakes buyers make, how it really goes at the notary), put a hint line "> [!GOLOS] <what to ask the broker>" (at least 2). Brokers add their own words there; the hint is hidden on the site. NEVER invent quotes, names, cases or opinions of brokers.
+- Every amount, percent, deadline or legal rule needs a source (law, tariff, municipality, НАП, Агенция по вписванията) and must be correct for Bulgaria in 2026; amounts in euro (Bulgaria uses the euro since 2026-01-01).
+- NEVER name prices or plans of Огледко itself (${OG_PRICES}). Say "ранен достъп / ранний доступ / early access" if needed. Prices of property, taxes and broker commissions are fine.
+- Links: 2–4 natural links to Огледко (portal /, new builds /novo/, other questions /voprosy/<slug>/, owners /owner/); no keyword stuffing.
+- Good for AI search (GEO): the answer first, clear definitions, numbers with dates, FAQ, the date of update, who checked.`;
 const kText = (res: any) => res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("").trim();
 async function kGet(id: string) {
   const a: any = (await db.from("kalina_articles").select("*").eq("id", id).maybeSingle()).data;
@@ -3566,8 +3570,14 @@ function kAutoCheck(a: any) {
   if (/^#\s/m.test(body)) add("warn", "Есть заголовок «# » в тексте", "Заголовок страницы берётся из title, «# » в тексте не нужен.");
   add(faq >= 3 ? "ok" : "warn", `Вопросов FAQ: ${faq}`, faq < 3 ? "3–6 вопросов помогают Google и ИИ-поиску." : "");
   const links = (body.match(/\]\((\/[^)]*|https?:\/\/(www\.)?ogledko\.app[^)]*)\)/g) ?? []).length;
-  add(links >= 2 ? "ok" : "warn", `Ссылок на Огледко: ${links}`, links < 2 ? "Добавить 2–4 ссылки: портал /imoti/, /owner/, другие статьи." : "");
-  if (/(€|eur|евро)\s?(15|19|29|39|49)\b[^\n]{0,40}(мес|month|месец)|пробн|7 (дни|дней|days) безплат|7 days free|free trial/i.test(a.draft_md)) add("bad", "Похоже на цену или пробный период Огледко", "Цены Огледко в статьях не называем, только «ранний доступ».");
+  add(links >= 2 ? "ok" : "warn", `Ссылок на Огледко: ${links}`, links < 2 ? "Добавить 2–4 ссылки: портал /, /novo/, другие вопросы /voprosy/…" : "");
+  const md = String(a.draft_md);
+  if (/огледко[^\n]{0,60}(ultra|тариф|план|plan|абонамент|подписк|subscription|€\s?\d)|пробн|7 (дни|дней|days) безплат|7 days free|free trial/i.test(md)) add("bad", "Похоже на тариф или пробный период Огледко", "Цены и тарифы Огледко (€14, €29,90, €99, Агенция €39 и старые) в статьях не называем.");
+  else if (/(€|eur|евро)\s?(9|12|14|15|26|29|29[,.]90|39|89|99)(?![\d\s.,]*\d{3})\b[^\n]{0,40}(мес|month|месец)|(9|12|14|15|26|29|29[,.]90|39|89|99)\s?(€|eur|евро)\s?(\/|на|в|per|a)\s?(мес|month|месец)/i.test(md)) add("warn", "Сумма как у тарифов Огледко", "Проверь, что это не цена Огледко (€14, €29,90, €99, €39). Если это такса или расход по объекту, всё в порядке.");
+  fm.short ? add(fm.short.length <= 420 ? "ok" : "warn", "Есть короткий ответ", fm.short.length > 420 ? "Короткий ответ длинноват: 2–3 предложения." : "") : add("bad", "Нет short", "Нужно поле short: прямой ответ в 2–3 предложениях, он стоит первым на странице.");
+  if (!["in", "abroad", "both"].includes(fm.audience ?? "")) add("warn", "Нет audience", "audience: in (в Болгарии), abroad (из-за рубежа) или both.");
+  const golos = (body.match(/^>\s*\[!GOLOS\]/gim) ?? []).length;
+  add(golos >= 2 ? "ok" : "warn", `Мест для голоса брокера: ${golos}`, golos < 2 ? "Добавить строки «> [!GOLOS] что спросить у брокера» после 2–3 разделов." : "");
   if (["dokumenti", "pokupka", "prodazhba", "naem", "chuzhdenci"].includes(fm.category ?? "") && !fm.reviewed_by) add("warn", "Нет проверки брокером или юристом", "Тема про деньги и право: лучше добавить reviewed_by.");
   if (fm.draft === "true") add("ok", "Стоит draft: true", "Уберём при выкладке.");
   if (!fm.translation) add("warn", "Нет translation", "Общий ключ нужен, чтобы связать BG/RU/EN версии.");
@@ -3584,7 +3594,7 @@ async function kalinaCheck(id: string) {
   const res: any = await aiCall({
     model: MODEL_KALINA_PRO, max_tokens: 3000, ...fb(MODEL_KALINA_PRO),
     output_config: { effort: "medium", format: { type: "json_schema", schema } },
-    system: `You are Калина, the editor of the Огледко blog. You check an article before the owner publishes it. Write in Russian, "ты" to the owner Ильгиз.\n${K_RULES}\nCheck: facts and amounts (do they look right for Bulgaria 2026, are sources named; flag anything doubtful, do not invent corrections you are not sure of), the first paragraph answers the question, structure, tone (useful, not an ad), the Огледко price rule, links, language quality (${K_LANG[a.lang] ?? "Bulgarian"}). Mark as "ok" the important things that are fine (2–3 items), "warn" what should be improved, "bad" what must be fixed before publishing. Automatic checks are already done separately (length of title, FAQ count, links), do not repeat them.`,
+    system: `You are Калина, the editor of the Огледко blog. You check an article before the owner publishes it. Write in Russian, "ты" to the owner Ильгиз.\n${K_RULES}\nCheck: facts and amounts (do they look right for Bulgaria 2026, are sources named; flag anything doubtful, do not invent corrections you are not sure of), the first paragraph answers the question, structure, tone (useful, not an ad), the Огледко price rule, links, language quality (${K_LANG[a.lang] ?? "Bulgarian"}), whether "> [!GOLOS]" hints stand where a broker's own experience matters and that there are NO invented broker quotes, names or cases (that is "bad"). Mark as "ok" the important things that are fine (2–3 items), "warn" what should be improved, "bad" what must be fixed before publishing. Automatic checks are already done separately (length of title, FAQ count, links), do not repeat them.`,
     messages: [{ role: "user", content: `Главный запрос: ${a.query || "—"}\nРубрика: ${K_CATS[a.category] ?? a.category}\n\n${String(a.draft_md).slice(0, 40000)}` }],
   } as any);
   await logUsage(null, "shtab_kalina_check", res);
@@ -3601,8 +3611,11 @@ async function kalinaCheck(id: string) {
 async function kalinaBrief(id: string) {
   const a = await kGet(id);
   const sc = await kScTopics();
-  const schema = { type: "object", additionalProperties: false, required: ["title", "query", "also", "answer_first", "outline", "must", "must_not", "links", "faq", "sources", "words"], properties: {
-    title: { type: "string", description: `Working headline in ${K_LANG[a.lang] ?? "Bulgarian"}, ≤65 chars` },
+  const schema = { type: "object", additionalProperties: false, required: ["title", "query", "also", "audience", "answer_first", "outline", "voice_asks", "must", "must_not", "links", "faq", "sources", "words"], properties: {
+    title: { type: "string", description: `The buyer's question as people ask it, in ${K_LANG[a.lang] ?? "Bulgarian"}, ≤65 chars` },
+    audience: { type: "string", enum: ["in", "abroad", "both"], description: "in = people in Bulgaria, abroad = buying from abroad" },
+    voice_asks: { type: "array", description: "2–4 places for a broker's own words", items: { type: "object", additionalProperties: false, required: ["section", "ask"], properties: {
+      section: { type: "string", description: "One of the outline headings" }, ask: { type: "string", description: `What to ask the broker, in ${K_LANG[a.lang] ?? "Bulgarian"}, one sentence` } } } },
     query: { type: "string" }, also: { type: "array", items: { type: "string" }, description: "Up to 6. Related search phrases in the article language" },
     answer_first: { type: "string", description: "In Russian: what the first paragraph must answer, with the key number to find" },
     outline: { type: "array", items: { type: "string" }, description: "Up to 8. ## section headings in the article language" },
@@ -3615,12 +3628,12 @@ async function kalinaBrief(id: string) {
   const res: any = await aiCall({
     model: MODEL_KALINA_PRO, max_tokens: 2500, ...fb(MODEL_KALINA_PRO),
     output_config: { effort: "medium", format: { type: "json_schema", schema } },
-    system: `You are Калина, the editor of the Огледко blog. Prepare a writing brief for the separate SEO/GEO writing team. Be concrete, no fluff.\n${K_RULES}`,
-    messages: [{ role: "user", content: `Тема: ${a.title}\nЯзык статьи: ${K_LANG[a.lang]}\nРубрика: ${K_CATS[a.category] ?? a.category}\nГлавный запрос: ${a.query || "подбери сама"}${a.volume ? ` (~${a.volume} поисков/мес)` : ""}\nЗаметки: ${a.notes || "—"}\nSearch Console (последний снимок Стояна): ${sc ? JSON.stringify(sc.queries ?? []).slice(0, 3000) : "нет данных"}` }],
+    system: `You are Калина, the editor of the Огледко portal section «Вопросы». Prepare a writing brief for the separate SEO/GEO writing team: the structure of the answer to a real buyer question; brokers will add their own words in the "voice" places. Be concrete, no fluff.\n${K_RULES}`,
+    messages: [{ role: "user", content: `Вопрос покупателей: ${a.title}\nАудитория: ${a.audience ?? "both"}\nЯзык статьи: ${K_LANG[a.lang]}\nРубрика: ${K_CATS[a.category] ?? a.category}\nГлавный запрос: ${a.query || "подбери сама"}${a.volume ? ` (~${a.volume} поисков/мес)` : ""}\nЗаметки: ${a.notes || "—"}\nSearch Console (последний снимок Стояна): ${sc ? JSON.stringify(sc.queries ?? []).slice(0, 3000) : "нет данных"}` }],
   } as any);
   await logUsage(null, "shtab_kalina_brief", res);
   const brief = JSON.parse(kText(res));
-  await db.from("kalina_articles").update({ brief, stage: a.stage === "idea" ? "brief" : a.stage, query: a.query || brief.query, updated_at: new Date().toISOString() }).eq("id", id);
+  await db.from("kalina_articles").update({ brief, stage: a.stage === "idea" ? "brief" : a.stage, query: a.query || brief.query, audience: ["in", "abroad", "both"].includes(brief.audience) && a.audience === "both" ? brief.audience : a.audience, updated_at: new Date().toISOString() }).eq("id", id);
   return { brief };
 }
 async function kalinaTranslate(id: string, lang: string) {
@@ -3650,6 +3663,73 @@ async function kalinaAsk(q: string, hist: any[]) {
   } as any);
   await logUsage(null, "shtab_kalina", res);
   return { reply: kText(res) };
+}
+// Вопросы покупателей (105_kalina_questions.sql): что спрашивали Раду на портале, что написали в «Задайте вопрос» на /voprosy/,
+// вопросы из Search Console. Похожие склеиваются с уже собранными; Калина ничего не публикует сама.
+const Q_WORDS = /^(как|какво|какви|колко|може|можно|мога|трябва|нужно|нужен|нужна|кога|когда|где|къде|кой|коя|кто|сколько|что|чем|зачем|why|how|what|when|where|can|do|does|is|are|should|which)\b|\?$/i;
+async function kalinaQuestions() {
+  const ag: any = (await db.from("shtab_agents").select("*").eq("key", "kalina").maybeSingle()).data;
+  const over = await agentOverBudget("kalina", ag); if (over) return { error: "budget", msg: over };
+  const since = ag?.settings?.q_last ?? new Date(Date.now() - 30 * 864e5).toISOString(), now = new Date().toISOString();
+  const chats: any[] = (await db.from("rada_chats").select("id,lang,msgs").eq("page", "portal").gte("updated_at", since).order("updated_at", { ascending: false }).limit(200)).data ?? [];
+  const said: string[] = [];
+  for (const c of chats) for (const m of (c.msgs ?? []).filter((x: any) => x.role !== "ai").slice(0, 3)) { const t = String(m.text ?? "").replace(/\s+/g, " ").trim(); if (t.length >= 12) said.push(`[rada ${c.lang ?? "?"}] ${t.slice(0, 220)}`); }
+  const asks: any[] = (await db.from("qa_asks").select("id,q,lang").is("handled_at", null).order("created_at").limit(200)).data ?? [];
+  for (const x of asks) said.push(`[ask ${x.lang}] ${String(x.q).slice(0, 300)}`);
+  const sc = await kScTopics();
+  for (const q of (sc?.queries ?? [])) if (String(q.key).split(/\s+/).length >= 3 && (Q_WORDS.test(q.key) || String(q.key).split(/\s+/).length >= 4)) said.push(`[sc impr ${q.impr}] ${q.key}`);
+  if (!said.length) { await db.from("shtab_agents").update({ settings: { ...(ag?.settings ?? {}), q_last: now } }).eq("key", "kalina"); return { added: 0, merged: 0, seen: 0 }; }
+  const have: any[] = (await db.from("qa_questions").select("id,text,lang").neq("status", "dropped").order("hits", { ascending: false }).limit(150)).data ?? [];
+  const schema = { type: "object", additionalProperties: false, required: ["items"], properties: { items: { type: "array", description: "up to 30", items: { type: "object", additionalProperties: false,
+    required: ["id", "text", "lang", "aud", "countries", "category", "variants", "rada", "ask", "sc", "impr"], properties: {
+      id: { type: "string", description: "id of an existing question if this is the same question, else empty" },
+      text: { type: "string", description: "The question in the words people use, one line, in its language, ending with ?" },
+      lang: { type: "string", enum: ["bg", "ru", "en"] }, aud: { type: "string", enum: ["in", "abroad", "both"] },
+      countries: { type: "array", items: { type: "string" }, description: "ISO-2 codes only if the people say where they are from, else empty" },
+      category: { type: "string", enum: Object.keys(K_CATS) },
+      variants: { type: "array", items: { type: "string" }, description: "Up to 3 other phrasings from the input, short" },
+      rada: { type: "integer", description: "how many [rada] lines ask this" }, ask: { type: "integer", description: "how many [ask] lines" }, sc: { type: "integer", description: "how many [sc] lines" },
+      impr: { type: "integer", description: "sum of impr of those [sc] lines, else 0" } } } } } };
+  const res: any = await aiCall({
+    model: MODEL_KALINA_PRO, max_tokens: 6000, ...fb(MODEL_KALINA_PRO),
+    output_config: { effort: "low", format: { type: "json_schema", schema } },
+    system: `You are Калина, the editor of «Вопросы» on the Огледко property portal in Bulgaria. From what buyers and tenants wrote, pull out real QUESTIONS about buying or renting a home in Bulgaria (from inside Bulgaria or from abroad): documents, taxes, costs, areas, life, foreigners, mortgages, rent. Skip greetings, search requests for a specific listing ("2-room in Varna up to 90k"), complaints, spam, personal data, questions about Огледко itself. Glue the same question asked in different words into one; if it is the same as an existing question, return its id. Keep the people's wording, do not make it formal. Never include names, phones or emails.\nExisting questions (id | lang | text):\n${have.map((q) => `${q.id} | ${q.lang} | ${q.text}`).join("\n").slice(0, 12000)}`,
+    messages: [{ role: "user", content: said.join("\n").slice(0, 40000) }],
+  } as any);
+  await logUsage(null, "shtab_kalina_q", res);
+  let items: any[] = []; try { items = JSON.parse(kText(res)).items ?? []; } catch (_) { return { error: "parse" }; }
+  const ids = new Set(have.map((q) => q.id)); let added = 0, merged = 0;
+  for (const it of items.slice(0, 30)) {
+    const add = { rada: Math.max(0, +it.rada || 0), ask: Math.max(0, +it.ask || 0), sc: Math.max(0, +it.sc || 0) };
+    const n = add.rada + add.ask + add.sc || 1, text = String(it.text ?? "").trim().slice(0, 240);
+    if (text.length < 8) continue;
+    if (it.id && ids.has(it.id)) {
+      const q: any = (await db.from("qa_questions").select("*").eq("id", it.id).maybeSingle()).data; if (!q) continue;
+      const src = { ...(q.src ?? {}) }; for (const k of Object.keys(add)) src[k] = (+src[k] || 0) + (add as any)[k];
+      const variants = [...new Set([...(q.variants ?? []), ...(it.variants ?? []).map((v: any) => String(v).slice(0, 200))])].filter((v) => v.toLowerCase() !== q.text.toLowerCase()).slice(0, 10);
+      await db.from("qa_questions").update({ src, hits: (q.hits ?? 0) + n, variants, langs: [...new Set([...(q.langs ?? []), it.lang])], countries: [...new Set([...(q.countries ?? []), ...(it.countries ?? [])])].slice(0, 12),
+        volume: it.impr ? Math.max(q.volume ?? 0, +it.impr) : q.volume, aud: q.aud === "both" || q.aud === it.aud ? (q.aud === "both" ? it.aud : q.aud) : "both", updated_at: now }).eq("id", q.id);
+      merged++;
+    } else {
+      await db.from("qa_questions").insert({ text, lang: it.lang, aud: it.aud, langs: [it.lang], countries: (it.countries ?? []).slice(0, 12), category: K_CATS[it.category] ? it.category : "pokupka",
+        variants: (it.variants ?? []).map((v: any) => String(v).slice(0, 200)).slice(0, 10), src: add, hits: n, volume: it.impr || null });
+      added++;
+    }
+  }
+  if (asks.length) await db.from("qa_asks").update({ handled_at: now }).in("id", asks.map((x) => x.id));
+  await db.from("shtab_agents").update({ settings: { ...(ag?.settings ?? {}), q_last: now } }).eq("key", "kalina");
+  if (added) await db.from("shtab_decisions").insert({ agent: "kalina", kind: "info", title: `Калина собрала ${added} ${added === 1 ? "новый вопрос" : added < 5 ? "новых вопроса" : "новых вопросов"} покупателей`, body: `Из разговоров Рады на портале, поля «Задайте вопрос» и Search Console. Похожие склеены${merged ? `, ещё ${merged} добавлены к уже собранным` : ""}. Выбери, какие взять в план статей: Штаб → Калина → Вопросы.`, payload: { questions: added } });
+  return { added, merged, seen: said.length };
+}
+// Раз в день в 7:00 по Софии (крон Штаба ?shtab)
+async function kalinaDue() {
+  const ag: any = (await db.from("shtab_agents").select("on_,settings").eq("key", "kalina").maybeSingle()).data;
+  if (!ag?.on_) return 0;
+  const sofia = new Date(new Date().toLocaleString("en-US", { timeZone: TZ })), day = sofia.toISOString().slice(0, 10);
+  if (sofia.getHours() < 7 || ag.settings?.q_day === day) return 0;
+  await db.from("shtab_agents").update({ settings: { ...(ag.settings ?? {}), q_day: day } }).eq("key", "kalina");
+  const r: any = await kalinaQuestions();
+  return r?.added ?? 0;
 }
 
 const L_FACTS = `ОГЛЕДКО (ogledko.app) — AI secretary + CRM for real estate brokers in Bulgaria. Slogan of Огледко Pro: «Брокер на автопилот» (RU «Брокер на автопилоте», EN «Broker on autopilot») — «От запитване до комисиона» (RU «От заявки до комиссии», EN «From inquiry to commission»): AI does the routine, the broker keeps the viewings and the deals. Made in Bulgaria. Works in the browser on phone and laptop, installs as an app from the browser (no app store).
@@ -3855,6 +3935,13 @@ async function pubPost(req: Request) {
   if (b.act === "owner_guide") return json(await radaLog("owner", b, await ownerLandingGuide(b, req)));
   if (b.act === "build_guide") return json(await radaLog("build", b, await buildLandingGuide(b, req)));
   if (b.act === "portal_ask") return json(await portalAsk(b, req));
+  if (b.act === "qa_ask") { // /voprosy/: «Задайте вопрос», когда ответа ещё нет (Калина соберёт его утром)
+    const q = String(b.q ?? "").replace(/\s+/g, " ").trim().slice(0, 400), lang = ["bg", "ru", "en"].includes(b.lang) ? b.lang : "ru";
+    if (q.length < 8 || /https?:\/\/|@\S+\.\S+|\+?\d[\d\s()-]{8,}/.test(q)) return json({ error: "bad" }, 400);
+    if (!await guideAllowed("qa:" + clientIp(req), 5) || !await guideAllowed("qaall", 300)) return json({ error: "busy" }, 429);
+    await db.from("qa_asks").insert({ q, lang });
+    return json({ ok: true });
+  }
   if (b.act === "portal_chat") return json(await radaLog("portal", b, await portalChat(b, req)));
   if (b.act === "rada_cta") { // the visitor pressed a button Рада offered (Штаб: «нажали Регистрация»)
     const page = String(b.page ?? ""), v = String(b.v ?? "").slice(0, 40), cta = String(b.cta ?? "").slice(0, 20);
@@ -4622,11 +4709,12 @@ Deno.serve(async (req) => {
   if (url.searchParams.has("shtab")) { // Штаб: свой крон ogledko-shtab каждые 10 минут (104_shtab_limits.sql), отдельно от напоминаний брокерам
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
     if (!ok) return json({ error: "forbidden" }, 403);
-    const [rada, stoyan] = await Promise.all([
+    const [rada, stoyan, kalina] = await Promise.all([
       shtabDue().catch((e) => { console.error("shtab", e); return { error: String(e) }; }),
       stoyanDue().catch((e) => { console.error("stoyan", e); return { error: String(e) }; }),
+      kalinaDue().catch((e) => { console.error("kalina", e); return { error: String(e) }; }),
     ]);
-    return json({ rada, stoyan });
+    return json({ rada, stoyan, kalina });
   }
   if (url.searchParams.has("groups")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });

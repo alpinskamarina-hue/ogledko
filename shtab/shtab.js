@@ -88,7 +88,7 @@ async function go() {
   const [v, t] = (location.hash.slice(1) || 'today').split('/');
   VIEW = ['today', 'rada', 'stoyan', 'kalina', 'yavor', 'velin'].includes(v) ? v : 'today';
   if (VIEW === 'stoyan') { STAB = ['work', 'weekly', 'search', 'rules'].includes(t) ? t : 'work'; if (!SN) { draw(); loadStoyan().then(() => VIEW === 'stoyan' && draw()).catch((e) => toast('Ошибка: ' + e.message)); return } }
-  if (VIEW === 'kalina') { KTAB = ['work', 'plan', 'rules'].includes(t) ? t : 'work'; if (!KA) { draw(); loadKalina().then(() => VIEW === 'kalina' && draw()).catch((e) => toast('Ошибка: ' + e.message)); return } }
+  if (VIEW === 'kalina') { KTAB = ['q', 'work', 'plan', 'rules'].includes(t) ? t : 'q'; if (!KA) { draw(); loadKalina().then(() => VIEW === 'kalina' && draw()).catch((e) => toast('Ошибка: ' + e.message)); return } }
   if (VIEW === 'yavor') { YTAB = ['work', 'queue', 'rules'].includes(t) ? t : 'work'; draw(); loadYavor().then(() => VIEW === 'yavor' && draw()).catch((e) => toast('Ошибка: ' + e.message)); return }
   if (VIEW === 'rada') { TAB = ['work', 'know', 'chats', 'test', 'rules'].includes(t) ? t : 'work'; try { await loadRada() } catch (e) { toast('Ошибка: ' + e.message) } }
   draw(); scrollTo(0, 0);
@@ -354,21 +354,54 @@ async function saveStoyan(p) { const r = await API.rpc('shtab_agent_set', { p_ke
 
 // ---------- Калина: редактор Наръчника (071_kalina.sql) ----------
 const KCAT = { prodazhba: 'Продавам имот', pokupka: 'Купувам имот', dokumenti: 'Документи и такси', naem: 'Наем', chuzhdenci: 'За чужденци', pazar: 'Пазар и цени', brokeri: 'За брокери', drugi: 'Други' };
-const KST = { idea: 'Идея', brief: 'Задание готово', writing: 'Пишет SEO GEO', review: 'На проверке', wait: 'Ждёт тебя', ready: 'К выкладке', published: 'На сайте', dropped: 'Отказались' };
-const KCOL = [['Идеи', ['idea']], ['Задание в SEO GEO', ['brief', 'writing']], ['Проверка Калины', ['review']], ['Ждёт тебя', ['wait']], ['К выкладке и на сайте', ['ready', 'published']]];
-let KA = null, KTAB = 'work', KQ = [], KF = '';
+const KST = { idea: 'Идея', brief: 'Задание готово', writing: 'Пишет SEO GEO', review: 'На проверке', wait: 'Ждёт тебя', ready: 'Одобрена', published: 'На портале', dropped: 'Отказались' };
+const KCOL = [['Идеи', ['idea']], ['Структура в SEO GEO', ['brief', 'writing']], ['Проверка Калины', ['review']], ['Ждёт тебя', ['wait', 'ready']], ['На портале', ['published']]];
+let KA = null, KTAB = 'q', KQ = [], KF = '', KQF = 'new';
+const KAUD = { in: 'В Болгарии', abroad: 'Из-за рубежа', both: 'Всем' };
+const QSRC = { rada: 'Рада', ask: '«Задайте вопрос»', sc: 'Search Console' };
+const KBASE = { bg: '/voprosy/', ru: '/ru/voprosy/', en: '/en/questions/' };
+const TR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sht', ъ: 'a', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya' };
+const slugOf = (t) => String(t || '').toLowerCase().split('').map((c) => TR[c] ?? c).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').split('-').slice(0, 8).join('-').slice(0, 80);
+// Где статья на пути «Вопрос → Структура → Голос брокеров → Проверка → Опубликовать»
+function kStep(a) {
+  if (a.stage === 'published') return 'pub';
+  if (['idea', 'brief', 'writing'].includes(a.stage) || !a.has_draft) return 'struct';
+  if (!a.v_ok) return 'voice';
+  if (a.stage === 'review' || !a.check_) return 'check';
+  return 'go';
+}
 const klang = (l) => `<span class="tag">${String(l || 'bg').toUpperCase()}</span>`;
 async function loadKalina() { KA = await API.rpc('shtab_kalina_list') }
 function kalina() {
   const g = OV.agents.find((x) => x.key === 'kalina') || {}, it = (KA && KA.items) || [], wait = it.filter((a) => a.stage === 'wait').length;
   const t = (k, n, x) => `<a href="#kalina/${k}" class="${KTAB === k ? 'a' : ''}">${n}${x ? ` <span class="tag r">${x}</span>` : ''}</a>`;
-  $('#main').innerHTML = `<div class="hero">${AV('kalina')}<div><h1>Калина</h1><div class="mute">Редактор Наръчника: темы, задания для «Огледко SEO GEO», проверка и перевод · <span class="dot" style="background:${wait ? 'var(--warn)' : g.on_ ? 'var(--ok)' : 'var(--mute)'}"></span>${wait ? `ждёт тебя: ${wait}` : g.on_ ? 'работает' : 'выключена'}</div></div><span class="sp"></span><button class="b p" data-knew>+ Идея статьи</button></div>
-  <div class="tabs">${t('work', 'Работа')}${t('plan', 'План статей')}${t('rules', 'Правила и модель')}</div><div id="tab"></div>`;
+  $('#main').innerHTML = `<div class="hero">${AV('kalina')}<div><h1>Калина</h1><div class="mute">Собирает вопросы покупателей и ведёт статьи до публикации на портале · <span class="dot" style="background:${wait ? 'var(--warn)' : g.on_ ? 'var(--ok)' : 'var(--mute)'}"></span>${wait ? `ждёт тебя: ${wait}` : g.on_ ? 'работает' : 'выключена'}</div></div><span class="sp"></span><button class="b p" data-knew>+ Идея статьи</button></div>
+  <div class="tabs">${t('q', 'Вопросы', KA && (KA.questions || []).filter((q) => q.status === 'new').length)}${t('work', 'Статьи')}${t('plan', 'План статей')}${t('rules', 'Правила и модель')}</div><div id="tab"></div>`;
   if (!KA) { $('#tab').innerHTML = '<div class="soon"><span class="spin"></span> Калина собирает план…</div>'; return }
-  ({ work: kWork, plan: kPlan, rules: kRules })[KTAB]();
+  ({ q: kQuestions, work: kWork, plan: kPlan, rules: kRules })[KTAB]();
+}
+function kQuestions() {
+  const qs = KA.questions || [], it = KA.items.filter((a) => a.stage !== 'dropped'), st = (k) => it.filter((a) => kStep(a) === k);
+  const steps = [['Вопрос', `${qs.length} собрано`, qs.filter((q) => q.status === 'new').length], ['Структура', 'SEO GEO пишет', st('struct').length], ['Голос брокеров', 'ждём ответов', st('voice').length], ['Проверка Калины', 'факты, цены, ссылки', st('check').length], ['Опубликовать', 'твоё «да»', st('go').length]];
+  const f = [['new', 'Новые'], ['plan', 'В плане'], ['later', 'Позже'], ['', 'Все']].map(([k, n]) => `<button class="${KQF === k ? 'a' : ''}" data-kqf="${k}">${n}</button>`).join('');
+  const rows = qs.filter((q) => !KQF ? q.status !== 'dropped' : q.status === KQF);
+  const art = (id) => it.find((a) => a.id === id);
+  const act = (q) => {
+    if (q.status === 'plan') { const a = art(q.article_id); return a ? `<button class="b sm ${kStep(a) === 'go' ? 'p' : ''}" data-kopen="${a.id}">${a.stage === 'published' ? 'На портале' : 'Статья'} · голосов ${a.v_ok || 0}</button>` : '<span class="mute">статья удалена</span>' }
+    return `<button class="b p sm" data-kqset="${q.id}" data-st="plan">В план статьи</button>${q.status === 'new' ? `<button class="b sm" data-kqset="${q.id}" data-st="later">Позже</button>` : ''}<button class="b sm" title="Убрать" data-kqset="${q.id}" data-st="dropped">×</button>`;
+  };
+  const src = (q) => Object.entries(q.src || {}).filter(([, n]) => +n > 0).map(([k, n]) => `<span class="tag ${k === 'rada' ? 'r' : ''}" style="margin:0 4px 4px 0">${QSRC[k] || k} ${n}</span>`).join('');
+  $('#tab').innerHTML = `<div class="kpath">${steps.map(([n, sub, c], i) => `<div class="${i === 0 ? 'on' : ''}"><b>${n}${c ? ` <span class="tag r">${c}</span>` : ''}</b><small>${sub}</small></div>`).join('')}</div>
+   <div class="card"><div class="tw" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><span class="seg">${f}</span><span class="sp"></span>
+    <span class="mute" style="font-size:12px">${KA.q_last ? 'собирала ' + dtm(KA.q_last) : 'ещё не собирала'}${KA.asks ? ` · ждут разбора с портала: ${KA.asks}` : ''} · сама каждый день в 7:00</span><button class="b sm" data-kqrun>Собрать вопросы сейчас</button></div>
+   <div class="tw"><table class="kq"><tr><th>Вопрос (склеено похожих)</th><th>Кто спрашивает</th><th>Откуда</th><th>Спрос</th><th></th></tr>
+   ${rows.map((q) => `<tr><td><b>${esc(q.text)}</b>${(q.variants || []).length ? `<small>+${q.variants.length} похожих: ${(q.variants || []).slice(0, 2).map((v) => '«' + esc(v) + '»').join(', ')}</small>` : ''}</td>
+     <td>${KAUD[q.aud] || ''}${(q.countries || []).length ? ' · ' + q.countries.map((c) => esc(String(c).toUpperCase())).join(', ') : ''}<br><span class="tag" style="margin:4px 0 0">${[...new Set([q.lang, ...(q.langs || [])])].map((l) => String(l).toUpperCase()).join(' · ')}</span></td>
+     <td>${src(q)}</td><td><b>${num(q.hits)}</b> ${q.hits === 1 ? 'раз' : 'раз'}${q.volume ? `<br><span class="mute" style="font-size:12px">${num(q.volume)} показов в Google</span>` : ''}</td><td class="acts">${act(q)}</td></tr>`).join('') || `<tr><td colspan="5"><div class="empty">${qs.length ? 'Здесь пусто.' : 'Вопросов пока нет. Калина собирает их каждое утро из разговоров Рады на портале, поля «Задайте вопрос» на /voprosy/ и запросов Search Console.'}</div></td></tr>`}</table></div>
+   <p class="note">Похожие вопросы склеиваются в один. Статья появляется на портале, только когда в ней есть хотя бы один голос брокера и проверка Калины без пунктов «исправить».</p></div>`;
 }
 function kItem(a) {
-  const sub = a.stage === 'wait' && a.check_ ? `${a.check_.bad ? `исправить ${a.check_.bad}` : 'готово'}${a.check_.warn ? ` · улучшить ${a.check_.warn}` : ''}` : a.stage === 'published' ? 'на сайте' : a.stage === 'ready' ? 'к выкладке' : [a.volume ? num(a.volume) + ' поисков/мес' : '', a.source === 'stoyan' ? 'от Стояна' : a.source === 'translation' ? 'перевод' : ''].filter(Boolean).join(' · ') || KCAT[a.category];
+  const sub = a.stage === 'wait' && a.check_ ? `${a.check_.bad ? `исправить ${a.check_.bad}` : 'готово'}${a.check_.warn ? ` · улучшить ${a.check_.warn}` : ''}` : a.stage === 'published' ? 'на портале' : a.has_draft && !a.v_ok ? 'ждёт голоса брокера' : [a.volume ? num(a.volume) + ' поисков/мес' : '', a.source === 'stoyan' ? 'от Стояна' : a.source === 'translation' ? 'перевод' : ''].filter(Boolean).join(' · ') || KCAT[a.category];
   return `<div class="it ${a.stage === 'wait' ? 'on' : ''}" data-kopen="${a.id}"><b>${esc(a.title)}</b><small>${a.lang !== 'bg' ? a.lang.toUpperCase() + ' · ' : ''}${esc(sub)}</small></div>`;
 }
 function kWork() {
@@ -408,7 +441,8 @@ function kChecks(c, max) {
 function kWaitHtml(a) {
   const c = a.check_ || {};
   return `<div class="dec">${AV('kalina')}<div class="t"><b>«${esc(a.title)}»</b> ${klang(a.lang)}<p>${esc(c.summary || 'Проверено.')} ${a.words ? `${num(a.words)} слов.` : ''}</p>${kChecks(c, 6)}
-   <div class="acts"><button class="b p sm" data-kst="${a.id}" data-to="ready">Опубликовать</button><button class="b sm" data-kopen="${a.id}">Открыть</button><button class="b sm" data-kback="${a.id}">Вернуть с замечанием</button></div></div></div>`;
+   <p class="mute" style="font-size:12px;margin:4px 0 0">Голосов брокеров: ${a.v_ok || 0}${a.v_wait ? `, ждут тебя ${a.v_wait}` : ''}</p>
+   <div class="acts"><button class="b p sm" data-kopen="${a.id}">${a.v_ok ? 'Опубликовать…' : 'Добавить голос…'}</button><button class="b sm" data-kback="${a.id}">Вернуть с замечанием</button></div></div></div>`;
 }
 function kChat() {
   const chips = ['Что писать дальше?', 'Какие темы ищут иностранцы?', 'Что сейчас в работе?', 'Какая статья приведёт брокеров?'];
@@ -428,22 +462,35 @@ function kRules() {
   $('#tab').innerHTML = `<div class="g g2"><div class="card"><h2>Правила</h2>
    <div class="rule"><span>Калина</span><button class="b sm" data-kon>${g.on_ ? 'Выключить' : 'Включить'}</button></div>
    <div class="rule"><span>Публикация</span><span class="mute">только после твоего «Опубликовать»</span></div>
+   <div class="rule"><span>Вопросы покупателей</span><span class="mute">каждый день в 7:00: Рада на портале, «Задайте вопрос», Search Console</span></div>
    <div class="rule"><span>Задания в SEO GEO</span>${seg('briefs', [['ask', 'Спрашивать'], ['self', 'Сама']], s.briefs || 'ask')}</div>
    <div class="rule"><span>Темп</span>${seg('pace', [[1, '1 в неделю'], [2, '2 в неделю'], [4, '4 в неделю']], s.pace || 2)}</div>
    <div class="rule"><span>Языки</span><span>BG сначала, RU и EN переводом</span></div>
-   <div class="rule"><span>Как статья попадает на сайт</span><span class="mute">«Опубликовать» → «К выкладке»: файл .md уходит в репозиторий по docs/BLOG.md, потом «Выложено»</span></div>
+   <div class="rule"><span>Как статья попадает на сайт</span><span class="mute">«Опубликовать» — и статья сразу на портале /voprosy/. Только с голосом брокера и проверкой без «исправить»</span></div>
    ${limRule(g, 'data-kl')}
    <p class="note">Как задания попадают в «Огледко SEO GEO» и как возвращаются тексты: пока вручную, кнопками «Скопировать задание» и «Вставить текст». Потом свяжем напрямую.</p></div>
    <div class="card"><h2>Модель и расходы</h2>
    <div class="rule"><span>Чат</span><span>Claude Haiku · меньше $0,01 за ответ</span></div>
    <div class="rule"><span>Задание и проверка</span><span>Claude Sonnet · ~$0,03–0,06 за статью</span></div>
+   <div class="rule"><span>Сбор вопросов</span><span>Claude Sonnet · ~$0,02–0,05 в день</span></div>
    <div class="rule"><span>Перевод BG → RU/EN</span><span>Claude Sonnet · ~$0,10–0,15 за статью</span></div>
    <div class="rule"><span>Сами тексты</span><span class="mute">пишет SEO GEO, сюда не входит</span></div>
    <div class="rule"><span>Этот месяц, Калина</span><b>${usd(KA.month)}</b></div></div></div>`;
 }
 function briefMd(a) {
   const b = a.brief || {}, L = (xs) => (xs || []).map((x) => '- ' + x).join('\n');
-  return `# Задание для статьи Наръчника (ogledko.app/blog/)\n\nТема: ${b.title || a.title}\nЯзык: ${a.lang.toUpperCase()} · Рубрика: ${a.category} (${KCAT[a.category] || ''})\nГлавный запрос: ${b.query || a.query}${a.volume ? ` (~${a.volume}/мес)` : ''}\nПохожие запросы: ${(b.also || []).join(', ')}\nОбъём: ~${b.words || 1200} слов\n\nПервый абзац должен ответить: ${b.answer_first || ''}\n\nРазделы:\n${L(b.outline)}\n\nОбязательно:\n${L(b.must)}\n\nНельзя:\n${L(b.must_not)}\n- называть цены и тарифы Огледко (только «ранний доступ»)\n\nСсылки на Огледко:\n${L(b.links)}\n\nFAQ:\n${L(b.faq)}\n\nПроверить по источникам:\n${L(b.sources)}\n\nФормат: Markdown-файл по docs/BLOG.md (шапка title, description, date, category, tags, translation, faq). Вернуть файл целиком.`;
+  const V = (b.voice_asks || []).map((x) => `- после «${x.section}»: > [!GOLOS] ${x.ask}`).join('\n');
+  return `# Задание: ответ на вопрос покупателей (портал Огледко, ${KBASE[a.lang] || '/voprosy/'})\n\nВопрос: ${b.title || a.title}\nЯзык: ${a.lang.toUpperCase()} · Рубрика: ${a.category} (${KCAT[a.category] || ''}) · Для кого: ${KAUD[b.audience || a.audience] || 'всем'}\nКак ещё спрашивают: ${(b.also || []).join(', ')}\nОбъём: ~${b.words || 1200} слов\n\nКороткий ответ (поле short, 2–3 предложения) должен сказать: ${b.answer_first || ''}\n\nРазделы:\n${L(b.outline)}\n\nМеста для голоса брокера (строки-подсказки, на сайте скрыты; слова брокеров НЕ придумывать):\n${V || '- после 2–3 разделов: > [!GOLOS] что спросить у брокера'}\n\nОбязательно:\n${L(b.must)}\n\nНельзя:\n${L(b.must_not)}\n- называть цены и тарифы Огледко\n- придумывать цитаты, имена и случаи брокеров\n\nСсылки на Огледко:\n${L(b.links)}\n\nFAQ:\n${L(b.faq)}\n\nПроверить по источникам:\n${L(b.sources)}\n\nФормат: Markdown целиком, шапка --- с полями title, description, short, category, audience, tags, translation, sources, faq. Без «# » в тексте.`;
+}
+function kVoicesHtml(a) {
+  const vs = a._voices || [], secs = ['', ...((a.draft_md || '').match(/^##\s+(.+)$/gm) || []).map((h) => h.replace(/^##\s+/, '').trim())];
+  const VS = { ok: ['на сайте', 'ok'], sent: ['ждёт тебя', 'r'], draft: ['черновик', ''], hidden: ['скрыт', ''] };
+  return `<div class="card" style="margin:10px 0"><b>Голос брокеров</b> <span class="mute" style="font-size:12px">без хотя бы одного голоса статья не выходит</span>
+   ${vs.map((v) => `<div class="rule" style="align-items:flex-start"><span style="flex:1"><b>${esc((v.b && v.b.name) || v.name || 'Брокер')}</b> <span class="tag ${(VS[v.status] || [])[1] || ''}">${(VS[v.status] || [v.status])[0]}</span> <span class="mute" style="font-size:12px">${v.kind === 'case' ? 'случай из практики' : 'голос'} · ${esc(v.section || 'после короткого ответа')}</span><br><span style="font-size:13px">${esc(v.body)}</span></span>
+     <span class="row" style="flex:0 0 auto">${v.status !== 'ok' ? `<button class="b sm p" data-kvst="${v.id}" data-st="ok">Принять</button>` : ''}${v.status !== 'hidden' ? `<button class="b sm" data-kvst="${v.id}" data-st="hidden">Скрыть</button>` : ''}</span></div>`).join('') || '<p class="mute" style="font-size:13px;margin:6px 0">Пока нет. Брокеры будут добавлять голос во вкладке «Голос» в Pro (следующий шаг). Сейчас можно вписать слова брокера здесь, с его согласия.</p>'}
+   <details style="margin-top:6px"><summary class="mute" style="font-size:13px;cursor:pointer">+ Вписать голос брокера</summary>
+    <div class="row"><label style="flex:1">Кто говорит<input id="kvn" placeholder="Мария Георгиева, брокер, Варна"></label><label style="flex:1">После раздела<select id="kvs">${secs.map((h) => `<option value="${esc(h)}">${esc(h || 'после короткого ответа')}</option>`).join('')}</select></label><label style="flex:0 0 150px">Вид<select id="kvk"><option value="voice">Голос</option><option value="case">Случай из практики</option></select></label></div>
+    <label>Слова брокера (20–1500 знаков)<textarea id="kvb" style="min-height:80px"></textarea></label><button class="b p sm" data-kvadd="${a.id}">Добавить голос</button></details></div>`;
 }
 async function kOpen(id) {
   const a = await API.rpc('shtab_kalina_get', { p_id: id }); if (!a) return toast('Не найдено');
@@ -454,17 +501,20 @@ async function kOpen(id) {
     brief: `<button class="b p" data-kcopy="${a.id}">Скопировать задание</button><button class="b" data-kst="${a.id}" data-to="writing">Отправил в SEO GEO</button><button class="b" data-kbrief="${a.id}">Переделать задание</button>`,
     writing: `<span class="mute" style="font-size:13px">Когда SEO GEO вернёт текст, вставь его ниже и нажми «Сохранить текст».</span>`,
     review: `<button class="b p" data-kcheck="${a.id}">Проверить</button>`,
-    wait: `<button class="b p" data-kst="${a.id}" data-to="ready">Опубликовать</button><button class="b" data-kback="${a.id}">Вернуть с замечанием</button><button class="b" data-kcheck="${a.id}">Проверить ещё раз</button>`,
-    ready: `<button class="b p" data-kdl="${a.id}">Скачать .md</button><button class="b" data-kpub="${a.id}">Выложено на сайт</button>`,
-    published: a.url ? `<a class="b" href="${esc(a.url)}" target="_blank" rel="noopener">Открыть на сайте</a>` : '',
+    wait: `<button class="b p" data-kpubq="${a.id}">Опубликовать на портале</button><button class="b" data-kback="${a.id}">Вернуть с замечанием</button><button class="b" data-kcheck="${a.id}">Проверить ещё раз</button>`,
+    ready: `<button class="b p" data-kpubq="${a.id}">Опубликовать на портале</button><button class="b" data-kcheck="${a.id}">Проверить ещё раз</button>`,
+    published: `${a.url ? `<a class="b p" href="${esc(a.url)}" target="_blank" rel="noopener">Открыть на портале</a>` : ''}<button class="b" data-kunpub="${a.id}">Снять с сайта</button>`,
     dropped: `<button class="b" data-kst="${a.id}" data-to="idea">Вернуть в идеи</button>`,
   }[a.stage] || '';
   window._KCUR = a;
+  a._voices = a.draft_md ? await API.rpc('shtab_qa_voices', { p_article: a.id }).catch(() => []) : [];
   modal(`<h3>${esc(a.title)}</h3><div class="row" style="margin-bottom:8px"><span class="tag r" style="margin:0">${KST[a.stage]}</span>${klang(a.lang)}<span class="mute" style="font-size:12px">${esc(KCAT[a.category] || '')}</span></div>
    <div class="row" style="margin:10px 0">${acts}</div>
    ${c ? `<div class="card" style="margin:10px 0"><b>Проверка Калины</b> <span class="mute" style="font-size:12px">${dtm(c.at)}</span><p style="margin:6px 0">${esc(c.summary || '')}</p>${(c.items || []).map((x) => `<div class="rule"><span><b class="${x.level === 'ok' ? 'up' : x.level === 'bad' ? 'dn' : ''}">${x.level === 'ok' ? '✓' : '!'}</b> ${esc(x.label)}</span><span class="mute" style="text-align:right;max-width:60%">${esc(x.note)}</span></div>`).join('')}</div>` : ''}
    ${b ? `<details ${a.stage === 'brief' ? 'open' : ''} style="margin:10px 0"><summary><b>Задание для SEO GEO</b></summary><pre style="white-space:pre-wrap;font:500 12.5px/1.5 Manrope;background:var(--surface-2);padding:10px;border-radius:10px">${esc(briefMd(a))}</pre></details>` : ''}
-   <label>Название<input id="kt" value="${esc(a.title)}"></label>
+   ${a.draft_md ? kVoicesHtml(a) : ''}
+   <label>Название (вопрос, как его задают люди)<input id="kt" value="${esc(a.title)}"></label>
+   <div class="row"><label style="flex:2">Адрес на портале · ogledko.app${KBASE[a.lang] || '/voprosy/'}<input id="ksl" value="${esc(a.slug || slugOf((a.draft_md && (/^title:\s*"?([^"\n]+)/m.exec(a.draft_md) || [])[1]) || a.title))}" ${a.stage === 'published' ? 'readonly' : ''}></label><label style="flex:1">Для кого<select id="kau">${opt(KAUD, a.audience || 'both')}</select></label></div>
    <div class="row"><label style="flex:1">Язык<select id="kl">${opt({ bg: 'Български', ru: 'Русский', en: 'English' }, a.lang)}</select></label><label style="flex:1">Рубрика<select id="kc">${opt(KCAT, a.category)}</select></label></div>
    <div class="row"><label style="flex:2">Главный запрос<input id="kqq" value="${esc(a.query)}"></label><label style="flex:1">Поисков/мес<input id="kv" type="number" value="${a.volume ?? ''}"></label></div>
    <label>Заметки<textarea id="kn" style="min-height:60px">${esc(a.notes)}</textarea></label>
@@ -485,6 +535,13 @@ document.addEventListener('click', async (e) => {
   const b = (s) => e.target.closest(s); let x;
   try {
     if (x = b('[data-kopen]')) return kOpen(x.dataset.kopen);
+    if (x = b('[data-kqf]')) { KQF = x.dataset.kqf; return kQuestions() }
+    if (x = b('[data-kqset]')) { const r = await API.rpc('shtab_q_set', { p_id: x.dataset.kqset, p: { status: x.dataset.st } }); toast({ plan: 'Вопрос в плане: статья-идея создана', later: 'Отложила', dropped: 'Убрала' }[x.dataset.st]); await kReload(); return x.dataset.st === 'plan' && r.article_id ? kOpen(r.article_id) : null }
+    if (x = b('[data-kqrun]')) { busy(x, 'собираю… до минуты'); const r = await API.fn({ action: 'shtab_kalina_questions' }); toast(r.error ? (r.msg || 'Ошибка: ' + r.error) : r.seen ? `Новых вопросов ${r.added}, добавлено к собранным ${r.merged}` : 'Новых вопросов нет'); return kReload() }
+    if (x = b('[data-kpubq]')) { const sl = $('#ksl').value.trim(); const r = await API.rpc('shtab_kalina_publish', { p_id: x.dataset.kpubq, p_slug: sl, p_aud: $('#kau').value }); closeModal(); toast('Опубликовано: ' + r.url.replace('https://', '')); await kReload(); return kOpen(r.id) }
+    if (x = b('[data-kunpub]')) { await API.rpc('shtab_kalina_unpublish', { p_id: x.dataset.kunpub }); toast('Снято с сайта, статья ждёт тебя'); await kReload(); return kOpen(x.dataset.kunpub) }
+    if (x = b('[data-kvst]')) { await API.rpc('shtab_qa_voice_save', { p: { id: x.dataset.kvst, status: x.dataset.st, checked: x.dataset.st === 'ok' } }); toast(x.dataset.st === 'ok' ? 'Голос принят' : 'Голос скрыт'); await kReload(); return kOpen(window._KCUR.id) }
+    if (x = b('[data-kvadd]')) { const body = $('#kvb').value.trim(), name = $('#kvn').value.trim(); if (body.length < 20) return toast('Слова брокера: хотя бы 20 знаков'); if (!name) return toast('Напиши, кто говорит'); await API.rpc('shtab_qa_voice_save', { p: { article_id: x.dataset.kvadd, name, section: $('#kvs').value, kind: $('#kvk').value, body, status: 'ok', checked: true } }); toast('Голос добавлен'); await kReload(); return kOpen(x.dataset.kvadd) }
     if (x = b('[data-kf]')) { KF = x.dataset.kf; return kPlan() }
     if (x = b('[data-kq]')) return kalinaSend(x.dataset.kq);
     if (b('[data-ksend]')) return kalinaSend();
@@ -494,7 +551,7 @@ document.addEventListener('click', async (e) => {
       <div class="row" style="margin-top:12px"><button class="b p" data-kadd>Добавить</button><button class="b" data-close>Отмена</button></div>`);
     if (b('[data-kadd]')) { const t = $('#kt').value.trim(); if (!t) return toast('Напиши тему'); await API.rpc('shtab_kalina_save', { p: { title: t, lang: $('#kl').value, category: $('#kc').value, query: $('#kqq').value.trim(), notes: $('#kn').value.trim() } }); closeModal(); toast('Добавила в идеи'); return kReload() }
     if (x = b('[data-ktopic]')) { await API.rpc('shtab_kalina_save', { p: { title: x.dataset.ktopic, query: x.dataset.ktopic, lang: /[a-z]/i.test(x.dataset.ktopic) ? 'en' : /[ыэё]/i.test(x.dataset.ktopic) ? 'ru' : 'bg', source: 'stoyan', notes: `Search Console: ${x.dataset.kimpr} показов, место ${x.dataset.kpos}` } }); toast('Добавила в идеи'); return kReload() }
-    if (x = b('[data-ksave]')) { const p = { id: x.dataset.ksave, title: $('#kt').value, lang: $('#kl').value, category: $('#kc').value, query: $('#kqq').value.trim(), volume: $('#kv').value, notes: $('#kn').value, draft_md: $('#kmd').value.trim() }; const r = await API.rpc('shtab_kalina_save', { p }); toast(r.stage === 'review' && p.draft_md ? 'Сохранено. Нажми «Проверить»' : 'Сохранено'); await kReload(); return kOpen(p.id) }
+    if (x = b('[data-ksave]')) { const p = { id: x.dataset.ksave, title: $('#kt').value, lang: $('#kl').value, category: $('#kc').value, query: $('#kqq').value.trim(), volume: $('#kv').value, notes: $('#kn').value, draft_md: $('#kmd').value.trim(), audience: $('#kau') ? $('#kau').value : undefined }; const r = await API.rpc('shtab_kalina_save', { p }); toast(r.stage === 'review' && p.draft_md ? 'Сохранено. Нажми «Проверить»' : 'Сохранено'); await kReload(); return kOpen(p.id) }
     if (x = b('[data-kbrief]')) { busy(x, 'Калина пишет задание…'); await API.fn({ action: 'shtab_kalina_brief', id: x.dataset.kbrief }); await kReload(); return kOpen(x.dataset.kbrief) }
     if (x = b('[data-kcopy]')) { await navigator.clipboard.writeText(briefMd(window._KCUR)); return toast('Задание скопировано: вставь его в «Огледко SEO GEO»') }
     if (x = b('[data-kcheck]')) { busy(x, 'Калина проверяет… до минуты'); const r = await API.fn({ action: 'shtab_kalina_check', id: x.dataset.kcheck }); toast(r.check.bad ? `Проверила: исправить ${r.check.bad}` : 'Проверила: можно публиковать'); await kReload(); return kOpen(x.dataset.kcheck) }
@@ -701,7 +758,21 @@ function demoApi() {
     { id: 'a5', title: 'Купить квартиру в Болгарии у моря: с чего начать', lang: 'ru', category: 'chuzhdenci', query: 'купить квартиру в болгарии', volume: 2400, source: 'plan', stage: 'idea', notes: '', updated_at: iso(60) },
     { id: 'a6', title: 'Как да стана брокер на недвижими имоти', lang: 'bg', category: 'brokeri', query: 'как да стана брокер', volume: 600, source: 'plan', stage: 'idea', notes: '', updated_at: iso(70) },
     { id: 'a7', title: 'Предварителен договор за покупко-продажба', lang: 'bg', category: 'pokupka', query: 'предварителен договор', volume: null, source: 'plan', stage: 'idea', notes: '', updated_at: iso(80) },
+    { id: 'a8', title: 'Может ли иностранец купить квартиру в Болгарии?', lang: 'ru', category: 'chuzhdenci', audience: 'abroad', query: '', volume: 2400, source: 'kalina', stage: 'wait', notes: 'Вопрос покупателей: спросили 21 раз', has_draft: true, words: 980, updated_at: iso(2), question_id: 'q1',
+      draft_md: '---\ntitle: "Может ли иностранец купить квартиру в Болгарии?"\ndescription: "Да: квартиру в здании может купить гражданин любой страны."\nshort: "Да. Квартиру в здании может купить гражданин любой страны, землю не из ЕС — через болгарскую фирму."\ncategory: chuzhdenci\naudience: abroad\n---\n\n## Кто и что может купить\n\n…\n\n> [!GOLOS] Часто ли покупатели из-за рубежа оформляют фирму ради дома с участком?\n\n## Какие нужны документы\n\n…\n\n## Как купить, не прилетая\n\n…',
+      check_: { at: iso(2), summary: 'Факты сходятся с Конституцией и Законом за собствеността. Можно публиковать.', bad: 0, warn: 1, items: [{ level: 'ok', label: 'Есть короткий ответ', note: '' }, { level: 'warn', label: 'Мест для голоса брокера: 1', note: 'Добавить ещё одно после раздела о документах.' }] } },
   ];
+  ka.forEach((a) => { a.v_ok = a.id === 'a8' ? 1 : 0; a.v_wait = a.id === 'a8' ? 1 : 0; a.audience = a.audience || 'both' });
+  const qv = [{ id: 'v1', article_id: 'a8', name: 'Мария Георгиева, брокер, Варна', section: 'Кто и что может купить', kind: 'voice', status: 'ok', body: 'Из моих покупателей из Германии и Израиля фирму ради дома с участком открывает примерно каждый третий. Это занимает около недели и стоит меньше, чем люди думают.' },
+    { id: 'v2', article_id: 'a8', name: 'Иван Петров, брокер, София', section: 'Как купить, не прилетая', kind: 'case', status: 'sent', body: 'Прошлой весной покупатель из Тель-Авива купил квартиру по доверенности, ни разу не прилетев. Важно: доверенность у консула, перевод у присяжного переводчика.' }];
+  const qq = [
+    ['q1', 'Может ли иностранец купить квартиру в Болгарии?', 'ru', 'abroad', ['ru', 'en'], ['de', 'gb', 'il'], ['купить квартиру не гражданину ЕС', 'can I buy property in Bulgaria as UK citizen'], { rada: 14, ask: 2, sc: 5 }, 2400, 'plan', 'a8'],
+    ['q2', 'Где жить у моря зимой, чтобы не было пусто?', 'ru', 'abroad', ['ru', 'en', 'pl'], ['de', 'pl'], ['какой курорт живой зимой', 'Sunny Beach in winter empty?'], { rada: 11, ask: 3 }, null, 'new', null],
+    ['q3', 'Сколько стоит содержание квартиры у моря в год?', 'ru', 'both', ['bg', 'ru'], [], ['такса поддръжка', 'налог, ток, вода у моря'], { rada: 6, sc: 4 }, 880, 'new', null],
+    ['q4', 'Нужен ли ЛНЧ, чтобы купить квартиру?', 'ru', 'abroad', ['ru', 'en'], [], [], { ask: 2, sc: 3 }, 1300, 'new', null],
+    ['q5', 'Наем без договор — какво рискувам?', 'bg', 'in', ['bg'], [], ['без договор за наем'], { rada: 3, sc: 1 }, 600, 'new', null],
+    ['q6', 'Какви документи да поискам от продавача?', 'bg', 'in', ['bg'], [], ['документи при покупка на апартамент'], { rada: 4 }, null, 'later', null],
+  ].map(([id, text, lang, aud, langs, countries, variants, src, volume, status, article_id]) => ({ id, text, lang, aud, langs, countries, variants, src, hits: Object.values(src).reduce((x, y) => x + y, 0), volume, status, article_id, category: 'pokupka', updated_at: iso(3) }));
   dec.push({ id: 'd5', agent: 'yavor', kind: 'info', title: 'Явор нашёл 4 группы: 🇫🇷 Франция, Facebook', body: 'Они в каталоге среди кандидатов, с оценкой правил для брокера и собственника. Проверь и включи в каталоге групп, вкладка «Кандидаты».', payload: { place: 'fr' }, created_at: iso(4) });
   const yp = [['bg', 'Болгария', '🇧🇬', 'ready', 122, 97, 103, 108, 14, 0], ['de', 'Германия', '🇩🇪', 'ready', 15, 9, 11, 15, 0, 1], ['fr', 'Франция', '🇫🇷', 'searching', 0, 0, 0, 0, 0, 4], ['gb', 'Великобритания', '🇬🇧', 'queued', 0, 0, 0, 0, 0, 0], ['il', 'Израиль', '🇮🇱', 'queued', 0, 0, 0, 0, 0, 1]]
     .map(([id, name, flag, plan, groups, broker_ok, owner_ok, f, t, cand], i) => ({ id, name, flag, plan, sort: i * 10, groups, broker_ok, owner_ok, fb: f, tg: t, cand, scans: id === 'fr' ? { fb: { last_at: iso(4), found: 4, error: null } } : id === 'de' ? { fb: { last_at: iso(50), found: 2, error: null }, tg: { last_at: iso(49), found: 0, error: null } } : {} }));
@@ -727,7 +798,12 @@ function demoApi() {
     admin_place_plan: ({ p_id, p_plan }) => { yp.find((p) => p.id === p_id).plan = p_plan },
     shtab_agent_set: ({ p_key, p }) => { const a = agents.find((x) => x.key === p_key); const st = Object.assign({}, a.settings, p.settings || {}); Object.assign(a, p, { settings: st }); return a },
     shtab_stoyan_last: () => ({ weekly: [{ id: 'w1', created_at: iso(30), summary: { headline: 'Посетителей +12%, регистраций 34. Больше всего теряем людей до разговора с Радой.', items: [{ title: 'Поиск растёт, но статей мало', text: 'Запросы про нотариальные таксы показывают нас, но мы на 18-м месте.' }] } }] }),
-    shtab_kalina_list: () => ({ items: ka, sc: snap.sc, month: 0.42 }),
+    shtab_kalina_list: () => ({ items: ka, questions: qq, asks: 2, q_last: iso(9), sc: snap.sc, month: 0.42 }),
+    shtab_q_set: ({ p_id, p }) => { const q = qq.find((y) => y.id === p_id); Object.assign(q, p); if (p.status === 'plan' && !q.article_id) { const a = { id: 'a' + Math.random().toString(36).slice(2, 7), title: q.text, lang: q.lang, category: q.category, audience: q.aud, query: '', source: 'kalina', stage: 'idea', notes: 'Вопрос покупателей: спросили ' + q.hits + ' раз', v_ok: 0, v_wait: 0, updated_at: new Date().toISOString() }; ka.unshift(a); q.article_id = a.id } return q },
+    shtab_qa_voices: ({ p_article }) => qv.filter((v) => v.article_id === p_article),
+    shtab_qa_voice_save: ({ p }) => { let v = p.id && qv.find((y) => y.id === p.id); if (v) Object.assign(v, p); else qv.push(v = { ...p, id: 'v' + Math.random() }); const a = ka.find((y) => y.id === v.article_id); a.v_ok = qv.filter((y) => y.article_id === a.id && y.status === 'ok').length; a.v_wait = qv.filter((y) => y.article_id === a.id && y.status === 'sent').length; return v },
+    shtab_kalina_publish: ({ p_id, p_slug }) => { const a = ka.find((y) => y.id === p_id); if (!a.v_ok) throw new Error('Нужен хотя бы один голос брокера'); if (a.check_ && a.check_.bad) throw new Error('В проверке есть пункты «исправить»'); Object.assign(a, { stage: 'published', slug: p_slug, url: 'https://ogledko.app' + KBASE[a.lang] + p_slug + '/' }); return a },
+    shtab_kalina_unpublish: ({ p_id }) => { const a = ka.find((y) => y.id === p_id); a.stage = 'wait'; return a },
     shtab_kalina_get: ({ p_id }) => ka.find((a) => a.id === p_id),
     shtab_kalina_save: ({ p }) => { let a = p.id && ka.find((y) => y.id === p.id); if (a) { Object.assign(a, p, { updated_at: new Date().toISOString() }); if (p.draft_md && ['idea', 'brief', 'writing', 'wait'].includes(a.stage)) { a.stage = 'review'; a.check_ = null } a.has_draft = !!a.draft_md } else ka.unshift(a = { id: 'a' + Math.random(), stage: 'idea', source: 'manual', notes: '', ...p, updated_at: new Date().toISOString() }); return a },
     shtab_kalina_stage: ({ p_id, p_stage }) => { const a = ka.find((y) => y.id === p_id); a.stage = p_stage; a.updated_at = new Date().toISOString(); return a },
@@ -738,6 +814,7 @@ function demoApi() {
     if (b.action === 'shtab_stoyan') return JSON.parse(JSON.stringify(snap));
     if (b.action === 'shtab_stoyan_week') return { ok: true, items: 2 };
     if (b.action === 'shtab_yavor') { if (b.what === 'scan') { const p = yp.find((x) => x.id === b.place); p.scans[b.network] = { last_at: new Date().toISOString(), found: 3, error: null }; p.cand += 3; if (p.plan === 'queued') p.plan = 'searching'; return { place: p.name, network: b.network, added: 3, again: 1 } } return { recheck: { same: 1, changed: 0, noinfo: 0 } } }
+    if (b.action === 'shtab_kalina_questions') { qq.forEach((q) => { if (q.status === 'new') { q.src.rada = (q.src.rada || 0) + 1; q.hits++ } }); return { added: 0, merged: 3, seen: 9 } }
     if (b.action === 'shtab_kalina_ask') return { reply: 'Дальше **договор аренды**: по нему ищут ~2 600 раз в месяц, и это те же люди, что снимают через брокеров.\n\n- задание уже готово, осталось отправить в SEO GEO\n- потом ЛНЧ (он уже пишется)\n\nНотариальные таксы ждут тебя: там одна правка.' };
     if (b.action === 'shtab_kalina_brief') { const a = ka.find((y) => y.id === b.id); a.brief = { title: a.title, query: a.query || a.title, also: [], answer_first: 'Главный вопрос читателя и ключевая цифра', outline: ['Накратко', 'Как работи', 'Колко струва', 'Чести грешки'], must: ['таблица', 'FAQ'], must_not: ['цены Огледко'], links: ['/imoti/ — портал'], faq: ['Колко време отнема?'], sources: ['НАП'], words: 1200 }; if (a.stage === 'idea') a.stage = 'brief'; return { brief: a.brief } }
     if (b.action === 'shtab_kalina_check') { const a = ka.find((y) => y.id === b.id); a.check_ = { at: new Date().toISOString(), summary: 'Можно публиковать: факты с источниками, структура понятная.', bad: 0, warn: 1, items: [{ level: 'ok', label: 'Факты с источником', note: '' }, { level: 'warn', label: 'Нет проверки брокером', note: 'Лучше добавить reviewed_by.' }] }; a.stage = 'wait'; return { check: a.check_, stage: 'wait' } }
