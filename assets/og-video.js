@@ -12,7 +12,7 @@ window.OG_ADD && OG_ADD({
  'Направи видео': ['Сделать видео', 'Make a video'],
  'За видео са нужни поне 3 снимки.': ['Для видео нужно минимум 3 фото.', 'A video needs at least 3 photos.'],
  'Език на надписите': ['Язык подписей', 'Caption language'], 'Звук': ['Звук', 'Sound'],
- 'Прибой': ['Прибой', 'Sea waves'], 'Птици': ['Птицы', 'Birds'], 'Вечер, щурци': ['Вечер, сверчки', 'Evening crickets'], 'Поток': ['Ручей', 'Stream'], 'Тиха мелодия': ['Тихая мелодия', 'Soft melody'], 'Без звук': ['Без звука', 'No sound'],
+ 'Без звук': ['Без звука', 'No sound'], 'Видеото ще е без звук': ['Видео будет без звука', 'The video will be silent'], 'Смени': ['Сменить', 'Change'], 'Скрий': ['Скрыть', 'Hide'],
  'Чуй': ['Послушать', 'Listen'], 'Спри звука': ['Остановить звук', 'Stop sound'],
  'Кадри и надписи': ['Кадры и подписи', 'Shots and captions'], 'от 3 до 8 снимки': ['от 3 до 8 фото', '3 to 8 photos'],
  'Заглавие': ['Заголовок', 'Title'], 'Втори ред': ['Вторая строка', 'Second line'], 'Първи кадър: вид, цена и площ': ['Первый кадр: тип, цена и площадь', 'First shot: type, price and area'],
@@ -136,7 +136,49 @@ function frame(g, st, L, t) {
   a(1);
 }
 // ---------- звук ----------
-const SND = [['surf', 'Прибой'], ['birds', 'Птици'], ['crickets', 'Вечер, щурци'], ['stream', 'Поток'], ['melody', 'Тиха мелодия'], ['', 'Без звук']];
+// библиотека звуци: [файл, група, [име bg, ru, en], [настроение bg, ru, en]]
+const SGR = [['fit', ['Подходящи', 'Подходит', 'Best match']], ['sea', ['Море', 'Море', 'Sea']], ['nat', ['Природа', 'Природа', 'Nature']], ['eve', ['Вечер и уют', 'Вечер и уют', 'Cosy evening']], ['mus', ['Музика', 'Музыка', 'Music']], ['mix', ['Микс', 'Микс', 'Mix']]];
+const SND = [
+ ['surf', 'sea', ['Прибой', 'Прибой', 'Sea waves'], ['Спокоен морски ритъм', 'Спокойный ритм моря', 'Steady rhythm of the sea']],
+ ['calm', 'sea', ['Тихо море', 'Тихое море', 'Calm sea'], ['Ранна сутрин на брега', 'Раннее утро на берегу', 'Early morning on the shore']],
+ ['gulls', 'sea', ['Чайки и прибой', 'Чайки и прибой', 'Gulls and waves'], ['Ваканция, плаж, лято', 'Отпуск, пляж, лето', 'Holiday, beach, summer']],
+ ['bigsea', 'sea', ['Големи вълни', 'Большие волны', 'Big waves'], ['Простор и сила', 'Простор и сила', 'Space and power']],
+ ['marina', 'sea', ['Яхтено пристанище', 'Яхтенная марина', 'Yacht marina'], ['Вода до борда, звън на мачти', 'Вода у борта, звон мачт', 'Water on hulls, ringing masts']],
+ ['birds', 'nat', ['Птици', 'Птицы', 'Birds'], ['Светла и свежа сутрин', 'Светлое свежее утро', 'Bright fresh morning']],
+ ['forest', 'nat', ['Гора и кукувица', 'Лес и кукушка', 'Forest and cuckoo'], ['Вятър в листата, тишина', 'Ветер в листве, тишина', 'Wind in the leaves, quiet']],
+ ['garden', 'nat', ['Лятна градина', 'Летний сад', 'Summer garden'], ['Птици, пчели, топлина', 'Птицы, пчёлы, тепло', 'Birds, bees, warmth']],
+ ['stream', 'nat', ['Поток', 'Ручей', 'Stream'], ['Прохлада и чистота', 'Прохлада и чистота', 'Cool and clear']],
+ ['fountain', 'nat', ['Фонтан', 'Фонтан', 'Fountain'], ['Двор на хубав комплекс', 'Двор хорошего комплекса', 'Courtyard of a smart complex']],
+ ['rain', 'nat', ['Летен дъжд', 'Летний дождь', 'Summer rain'], ['Свежест и спокойствие', 'Свежесть и покой', 'Freshness and calm']],
+ ['chimes', 'nat', ['Вятърни камбанки', 'Колокольчики на ветру', 'Wind chimes'], ['Тераса, лек бриз', 'Терраса, лёгкий бриз', 'Terrace, light breeze']],
+ ['crickets', 'eve', ['Вечер, щурци', 'Вечер, сверчки', 'Evening crickets'], ['Топла лятна вечер', 'Тёплый летний вечер', 'Warm summer evening']],
+ ['fire', 'eve', ['Камина', 'Камин', 'Fireplace'], ['Топлина и домашен уют', 'Тепло и домашний уют', 'Warmth and home comfort']],
+ ['winrain', 'eve', ['Дъжд зад прозореца', 'Дождь за окном', 'Rain on the window'], ['Вътре е сухо и уютно', 'Внутри сухо и уютно', 'Dry and cosy inside']],
+ ['nightsea', 'eve', ['Нощ край морето', 'Ночь у моря', 'Night by the sea'], ['Вълни и щурци', 'Волны и сверчки', 'Waves and crickets']],
+ ['nightforest', 'eve', ['Нощна гора', 'Ночной лес', 'Night forest'], ['Бухал в далечината', 'Сова вдалеке', 'An owl far away']],
+ ['melody', 'mus', ['Тихо пиано', 'Тихое пианино', 'Soft piano'], ['Нежно и спокойно', 'Нежно и спокойно', 'Gentle and calm']],
+ ['guitar', 'mus', ['Акустична китара', 'Акустическая гитара', 'Acoustic guitar'], ['Топло, по домашному', 'Тепло, по-домашнему', 'Warm and homely']],
+ ['ukulele', 'mus', ['Укулеле', 'Укулеле', 'Ukulele'], ['Радост и слънце', 'Радость и солнце', 'Joy and sunshine']],
+ ['lounge', 'mus', ['Лаундж', 'Лаундж', 'Lounge'], ['Градски стил, ново жилище', 'Город, стиль, новое жильё', 'City style, modern home']],
+ ['strings', 'mus', ['Струнни', 'Струнные', 'Strings'], ['Тържествено, скъп имот', 'Торжественно, дорогой объект', 'Grand, premium property']],
+ ['harp', 'mus', ['Арфа', 'Арфа', 'Harp'], ['Въздух и светлина', 'Воздух и свет', 'Air and light']],
+ ['handpan', 'mus', ['Ханг', 'Ханг', 'Handpan'], ['Медитация, спа', 'Медитация, спа', 'Meditation, spa']],
+ ['kalimba', 'mus', ['Калимба', 'Калимба', 'Kalimba'], ['Леко и мечтателно', 'Легко и мечтательно', 'Light and dreamy']],
+ ['musicbox', 'mus', ['Музикална кутийка', 'Музыкальная шкатулка', 'Music box'], ['Детска стая, семейство', 'Детская, семья', 'Kids’ room, family']],
+ ['pianosea', 'mix', ['Пиано и прибой', 'Пианино и прибой', 'Piano and waves'], ['Романтика край морето', 'Романтика у моря', 'Romance by the sea']],
+ ['ukesea', 'mix', ['Укулеле и чайки', 'Укулеле и чайки', 'Ukulele and gulls'], ['Весела ваканция', 'Весёлый отпуск', 'Happy holiday']],
+ ['guitarfire', 'mix', ['Китара край камината', 'Гитара у камина', 'Guitar by the fire'], ['Зимна вечер вкъщи', 'Зимний вечер дома', 'Winter evening at home']],
+ ['kalimbabirds', 'mix', ['Калимба и птици', 'Калимба и птицы', 'Kalimba and birds'], ['Утро в градината', 'Утро в саду', 'Morning in the garden']],
+ ['harpstream', 'mix', ['Арфа и поток', 'Арфа и ручей', 'Harp and stream'], ['Чистота и покой', 'Чистота и покой', 'Purity and peace']],
+ ['stringsrain', 'mix', ['Струнни и дъжд', 'Струнные и дождь', 'Strings and rain'], ['Уют и дълбочина', 'Уют и глубина', 'Cosy and deep']],
+];
+const SB = Object.fromEntries(SND.map(x => [x[0], x])), tl = a => a[ix[window.OG_LANG] || 0];
+// кои звуци подхождат: по стаите на снимките, удобствата и мястото (по един от всяко правило, после вторите)
+function fit(p) {
+  const rooms = new Set(Object.values(p.rooms_by || {})), ft = new Set((p.features || []).map(f => window.OGINF ? OGINF.key(f) || f : f)), eq = new Set(p.equipment || []), has = (s, ...k) => k.some(x => s.has(x));
+  const R = [[SEA.test(p.city || '') || has(ft, 'seaview', 'beach'), ['surf', 'pianosea', 'gulls', 'ukesea']], [eq.has('fireplace'), ['guitarfire', 'fire']], [has(ft, 'garden', 'bbq') || rooms.has('Двор') || /Къща|Вила|Парцел/.test(p.type || ''), ['garden', 'kalimbabirds']],
+    [ft.has('mtnview'), ['forest', 'harpstream']], [has(ft, 'pool', 'spa'), ['fountain', 'handpan']], [rooms.has('Детска') || ft.has('kids'), ['musicbox', 'ukulele']], [has(rooms, 'Тераса', 'Гледка') || ft.has('balcony'), ['chimes', 'birds']], [+p.price >= 250000 && p.deal !== 'Наем', ['strings', 'harp']], [true, ['lounge', 'guitar', 'melody', 'birds']]].filter(x => x[0]).map(x => x[1]);
+  const o = []; for (let i = 0; i < 4; i++) for (const a of R) if (a[i] && !o.includes(a[i])) o.push(a[i]); return o.slice(0, 6); }
 const BODY = 1310, TAIL = 110, AF = {};
 async function sound(k) { // → масив от ADTS кадри
   if (AF[k]) return AF[k]; const r = await fetch('/assets/video/' + k + '.aac?v=1'); if (!r.ok) throw Error('sound'); const b = new Uint8Array(await r.arrayBuffer()), o = [];
@@ -176,6 +218,11 @@ const css = `.ogvd-card{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:ce
 .ogvd-l{background:#1b1a17;display:grid;place-items:center;padding:16px;position:sticky;top:0;align-self:start;height:100%;max-height:calc(100vh - 32px);box-sizing:border-box}.ogvd-l canvas,.ogvd-l video{display:block;width:100%;max-width:308px;aspect-ratio:9/16;border-radius:14px;background:#000;object-fit:contain}
 .ogvd-r{padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}.ogvd-h{display:flex;align-items:center;gap:10px}.ogvd-h h3{margin:0;flex:1;font-size:18px}.ogvd-r h4{margin:0 0 6px;font-size:14px}.ogvd-r h4 small{font-weight:500;color:var(--mute)}
 .ogvd-seg{display:flex;flex-wrap:wrap;gap:6px}.ogvd-seg button{min-height:40px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line-strong,#cfc0a6);background:none;color:var(--ink);font:600 13.5px var(--font-text,sans-serif)}.ogvd-seg button.on{border-color:var(--brand-fill,#c8102e);background:var(--brand-soft,#fbe7e6)}
+.ogvd-n{border:1.5px solid var(--line-strong,#cfc0a6);border-radius:14px;overflow:hidden}.ogvd-n .cur{display:flex;align-items:center;gap:10px;padding:8px}.ogvd-n .cur .tg{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;border:0;background:none;color:inherit;text-align:left;font:inherit}.ogvd-n .tg>span:first-child{flex:1;min-width:0}
+.ogvd-n b{display:block;font-size:14.5px}.ogvd-n small{display:block;font-size:12.5px;color:var(--mute)}.ogvd-n .tg svg{flex:none;transition:transform .15s}.ogvd-n .tg[aria-expanded=true] svg{transform:rotate(180deg)}
+.ogvd-pl{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:var(--brand-fill,#c8102e);color:#fff}.ogvd-pl:disabled{opacity:.35}
+.ogvd-tb{display:flex;gap:6px;overflow-x:auto;padding:8px;border-top:1px solid var(--line);scrollbar-width:none}.ogvd-tb::-webkit-scrollbar{display:none}.ogvd-tb button{flex:none;min-height:36px;padding:4px 12px;border-radius:999px;border:0;background:none;color:var(--ink);font:600 13px var(--font-text,sans-serif)}.ogvd-tb button.on{background:var(--brand-soft,#fbe7e6)}
+.ogvd-li{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 8px 8px;max-height:236px;overflow:auto}.ogvd-li button{display:flex;gap:8px;align-items:center;min-height:52px;padding:6px 10px;border:1.5px solid transparent;border-radius:10px;background:var(--linen-100,#f7f1e6);color:var(--ink);text-align:left;font:inherit}.ogvd-li button.on{border-color:var(--brand-fill,#c8102e);background:var(--brand-soft,#fbe7e6)}.ogvd-no{display:block;width:100%;min-height:40px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:600 13px var(--font-text,sans-serif)}.ogvd-no.on{background:var(--brand-soft,#fbe7e6)}.ogvd-li span{min-width:0;flex:1}.ogvd-li svg{flex:none;color:var(--brand,#c8102e)}
 .ogvd-s{display:grid;grid-template-columns:22px 48px minmax(0,1fr) 40px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.ogvd-s:first-child{border:0}.ogvd-s input[type=checkbox]{width:20px;height:20px;margin:0}.ogvd-s img{width:48px;height:64px;object-fit:cover;border-radius:8px}.ogvd-s.off img{opacity:.45}
 .ogvd-s .f{display:grid;gap:4px}.ogvd-s .f input{margin:0;min-height:36px;padding:5px 9px;font-size:14px}.ogvd-s .mv{display:grid;gap:4px}.ogvd-s .mv button{min-height:30px;padding:0;width:40px;justify-content:center}
 .ogvd-ck{display:flex;gap:8px;align-items:center;font-size:14px;margin:0}.ogvd-ck input{width:20px;height:20px;margin:0}.ogvd-ft{position:sticky;bottom:0;background:var(--surface,#fffdf8);padding:10px 0 2px;display:grid;gap:8px}.ogvd-ft .pri,.ogvd-ft .sec{width:100%;justify-content:center}
@@ -187,7 +234,7 @@ const card = p => (p.photos || []).length ? `<div class="ogvd-card"><div class="
 const SEA = /^(Варна|Бургас|Бяла|Обзор|Несебър|Равда|Поморие|Созопол|Приморско|Китен|Лозенец|Царево|Ахтопол|Синеморец|Балчик|Каварна|Шабла|Свети Влас|Слънчев бряг|Златни пясъци|Черноморец|Албена|Елените|Шкорпиловци)/;
 function open(cfg) {
   const p = cfg.prop, prof = cfg.prof || {}, all = window.PHAI ? PHAI.shown(p) : p.photos.slice(), ai = x => !!(window.PHAI && PHAI.isAi(p, x) && PHAI.showMode(p) === 'ai');
-  const M0 = { lg: ['bg', 'ru', 'en'].includes(window.OG_LANG) ? OG_LANG : 'bg', snd: SEA.test(p.city || '') ? 'surf' : 'birds', phone: !!prof.phone, order: all.slice(), on: new Set(pick(p, all)), txt: { bg: {}, ru: {}, en: {} }, q: null, busy: false, stop: false, url: null, blob: null, err: '' };
+  const M0 = { lg: ['bg', 'ru', 'en'].includes(window.OG_LANG) ? OG_LANG : 'bg', snd: '', sgr: 'fit', sop: false, phone: !!prof.phone, order: all.slice(), on: new Set(pick(p, all)), txt: { bg: {}, ru: {}, en: {} }, q: null, busy: false, stop: false, url: null, blob: null, err: '' };
   // оригиналната снимка (режим «само оригиналите») носи стаята на подобрената
   const rb = { ...(p.rooms_by || {}) }; all.forEach((x, i) => { if (!rb[x] && rb[p.photos[i]]) rb[x] = rb[p.photos[i]]; }); const pp = { ...p, rooms_by: rb };
   const ov = document.createElement('div'); ov.className = 'ogvd'; ov.setAttribute('data-noi18n', ''); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', T('Видео от снимките')); document.body.append(ov); const oldOv = document.body.style.overflow; document.body.style.overflow = 'hidden';
@@ -201,8 +248,15 @@ function open(cfg) {
       const nw = { p: pp, lg: M0.lg, phone: M0.phone, prof, sound: M0.snd, shots: s.map((x, i) => ({ img: im[i], ai: ai(x), a: c[x].a, b: c[x].b })) }; L = build(nw); if (!st) t0 = performance.now(); st = nw; M0.err = M0.err === 'photo' ? '' : M0.err; foot(); }
     catch (e) { console.error('video', e); if (v === ver) { M0.err = 'photo'; foot(); } } }
   function play() { raf = requestAnimationFrame(play); const c = $('canvas'); if (!c || !st || M0.busy) return; const g = c.getContext('2d', { alpha: false }); g.setTransform(c.width / W, 0, 0, c.height / H, 0, 0); g.imageSmoothingQuality = 'medium'; frame(g, st, L, ((performance.now() - t0) / 1000) % dur(st.shots.length)); }
-  const quiet = () => { if (au) { au.pause(); URL.revokeObjectURL(au.src); au = null; const b = $('[data-vplay]'); if (b) b.textContent = T('Чуй'); } };
-  async function listen() { if (au) return quiet(); const k = M0.snd; if (!k) return; try { const f = await sound(k); if (!alive() || k !== M0.snd) return; quiet(); au = new Audio(URL.createObjectURL(new Blob(f.slice(0, BODY), { type: 'audio/aac' }))); au.onended = quiet; await au.play(); const b = $('[data-vplay]'); if (b) b.textContent = T('Спри звука'); } catch (e) { quiet(); } }
+  const PL = '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>', PS = '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>';
+  const FIT = fit(p); M0.snd = FIT[0];
+  const sndHtml = () => { const c = SB[M0.snd], on = !!au || M0.snl, ls = M0.sgr === 'fit' ? FIT.map(k => SB[k]) : SND.filter(x => x[1] === M0.sgr);
+    return `<div class="cur"><button type="button" class="ogvd-pl" data-vplay aria-label="${esc(T(on ? 'Спри звука' : 'Чуй'))}" ${c ? '' : 'disabled'}>${on ? PS : PL}</button><button type="button" class="tg" data-vsop aria-expanded="${M0.sop}"><span><b>${esc(c ? tl(c[2]) : T('Без звук'))}</b><small>${esc(c ? tl(c[3]) : T('Видеото ще е без звук'))}</small></span><small>${esc(T(M0.sop ? 'Скрий' : 'Смени'))}</small><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button></div>` +
+      (M0.sop ? `<div class="ogvd-tb">${SGR.map(([k, l]) => `<button type="button" class="${k === M0.sgr ? 'on' : ''}" aria-pressed="${k === M0.sgr}" data-vsgr="${k}">${esc(tl(l))}</button>`).join('')}</div><div class="ogvd-li">${ls.map(x => `<button type="button" class="${x[0] === M0.snd ? 'on' : ''}" aria-pressed="${x[0] === M0.snd}" data-vsnd="${x[0]}"><span><b>${esc(tl(x[2]))}</b><small>${esc(tl(x[3]))}</small></span>${x[0] === M0.snd && on ? PS : PL}</button>`).join('')}</div><button type="button" class="ogvd-no ${c ? '' : 'on'}" aria-pressed="${!c}" data-vsnd="">${esc(T('Без звук'))}</button>` : ''); };
+  const snds = () => { const e = $('#ogvn'); if (!e || M0.busy) return; const f = document.activeElement, at = e.contains(f) && ['data-vsnd', 'data-vsgr', 'data-vsop', 'data-vplay'].find(a => f.hasAttribute(a)), v = at && f.getAttribute(at), y = $('.ogvd-li')?.scrollTop || 0, x = $('.ogvd-tb')?.scrollLeft || 0;
+    e.innerHTML = sndHtml(); if ($('.ogvd-li')) { $('.ogvd-li').scrollTop = y; $('.ogvd-tb').scrollLeft = x; } if (at) e.querySelector(`[${at}="${v}"]`)?.focus({ preventScroll: true }); };
+  const quiet = () => { M0.snl = false; if (au) { au.pause(); URL.revokeObjectURL(au.src); au = null; } };
+  async function listen() { quiet(); const k = M0.snd; if (!k) return snds(); M0.snl = true; snds(); try { const f = await sound(k); if (!alive() || k !== M0.snd || !M0.snl) return; const a = new Audio(URL.createObjectURL(new Blob(f.slice(0, BODY), { type: 'audio/aac' }))); quiet(); au = a; a.onended = () => { quiet(); snds(); }; await a.play(); } catch (e) { if (k === M0.snd) quiet(); } snds(); }
   const shotsHtml = () => { const c = caps(), n = M0.on.size, first = sel()[0]; return M0.order.map((x, i) => { const on = M0.on.has(x), k = c[x] || {}; return `<div class="ogvd-s ${on ? '' : 'off'}"><input type="checkbox" data-von="${i}" ${on ? 'checked' : ''} ${!on && n >= MAX || on && n <= MIN ? 'disabled' : ''} aria-label="${esc(T('Във видеото'))}"><img src="${esc(cfg.purl(x))}" alt="" loading="lazy"><div class="f">${!on ? '' : x === first ? `<span class="s">${esc(T('Първи кадър: вид, цена и площ'))}</span>` : `<input data-va="${i}" value="${esc(k.a)}" maxlength="40" placeholder="${esc(T('Заглавие'))}" aria-label="${esc(T('Заглавие'))}"><input data-vb="${i}" value="${esc(k.b)}" maxlength="60" placeholder="${esc(T('Втори ред'))}" aria-label="${esc(T('Втори ред'))}">`}</div><div class="mv"><button type="button" class="sec" data-vup="${i}" ${i ? '' : 'disabled'} aria-label="${esc(T('Нагоре'))}">↑</button><button type="button" class="sec" data-vdn="${i}" ${i < M0.order.length - 1 ? '' : 'disabled'} aria-label="${esc(T('Надолу'))}">↓</button></div></div>`; }).join(''); };
   const seg = (a, k, d) => `<div class="ogvd-seg">${a.map(([v, l]) => `<button type="button" class="${v === k ? 'on' : ''}" aria-pressed="${v === k}" ${d}="${v}">${esc(l)}</button>`).join('')}</div>`;
   const blocked = () => { const q = M0.q; return !!q && q.limit != null && q.used >= q.limit && !q.again; };
@@ -218,7 +272,7 @@ function open(cfg) {
     if (M0.url) { ov.innerHTML = `<div class="ogvd-m"><div class="ogvd-l"><video src="${M0.url}" controls playsinline autoplay loop></video></div><div class="ogvd-r">${head('Видеото е готово')}<div class="s">${esc(T('Видеото не се пази в Огледко. Свалете го или го изпратете сега.'))} ${(M0.blob.size / 1048576).toFixed(1)} MB</div><div class="ogvd-ft">${canShare() ? `<button type="button" class="pri" data-vshare>${esc(T('Сподели'))}</button>` : ''}<a class="btn ${canShare() ? 'sec' : 'pri'}" style="width:100%;justify-content:center;box-sizing:border-box" href="${M0.url}" download="${fname()}">${esc(T('Свали видеото'))}</a><button type="button" class="sec" data-vagain>${esc(T('Промени и направи отново'))}</button></div></div></div>`; return; }
     ov.innerHTML = `<div class="ogvd-m"><div class="ogvd-l"><canvas width="540" height="960"></canvas></div><div class="ogvd-r">${head('Видео от снимките')}
      <div><h4>${esc(T('Език на надписите'))}</h4>${seg([['bg', 'Български'], ['ru', 'Русский'], ['en', 'English']], M0.lg, 'data-vlg')}</div>
-     <div><h4>${esc(T('Звук'))}</h4>${seg(SND.map(([k, l]) => [k, T(l)]), M0.snd, 'data-vsnd')}<button type="button" class="link" data-vplay style="margin-top:6px" ${M0.snd ? '' : 'hidden'}>${esc(T('Чуй'))}</button></div>
+     <div><h4>${esc(T('Звук'))}</h4><div class="ogvd-n" id="ogvn">${sndHtml()}</div></div>
      ${prof.phone ? `<label class="ogvd-ck"><input type="checkbox" data-vph ${M0.phone ? 'checked' : ''}>${esc(T('Покажи телефона ми накрая'))}</label>` : ''}
      <div><h4>${esc(T('Кадри и надписи'))} <small>${esc(T('от 3 до 8 снимки'))}</small></h4><div id="ogvs">${shotsHtml()}</div></div><div class="ogvd-ft">${footHtml()}</div></div></div>`; }
   const fname = () => `ogledko-${(p.code || 'video').replace(/[^\w-]/g, '')}-${M0.lg}.mp4`, file = () => new File([M0.blob], fname(), { type: 'video/mp4' });
@@ -239,8 +293,10 @@ function open(cfg) {
   ov.addEventListener('click', async e => { const t = e.target; let b; e.stopPropagation();
     if (t.closest('[data-vx]') || t === ov && !M0.busy && !M0.url) return close();
     if (b = t.closest('[data-vlg]')) { M0.lg = b.dataset.vlg; draw(); return refresh(); }
-    if (b = t.closest('[data-vsnd]')) { const was = !!au; quiet(); M0.snd = b.dataset.vsnd; draw(); if (was || M0.snd) listen(); return; }
-    if (t.closest('[data-vplay]')) return listen();
+    if (t.closest('[data-vsop]')) { M0.sop = !M0.sop; return snds(); }
+    if (b = t.closest('[data-vsgr]')) { M0.sgr = b.dataset.vsgr; const l = $('.ogvd-li'); if (l) l.scrollTop = 0; return snds(); }
+    if (b = t.closest('[data-vsnd]')) { const k = b.dataset.vsnd, was = k === M0.snd && (au || M0.snl); M0.snd = k; if (was) { quiet(); return snds(); } return listen(); }
+    if (t.closest('[data-vplay]')) { if (au || M0.snl) { quiet(); return snds(); } return listen(); }
     if (b = t.closest('[data-vup],[data-vdn]')) { const i = +(b.dataset.vup ?? b.dataset.vdn), j = 'vup' in b.dataset ? i - 1 : i + 1, o = M0.order; if (o[j]) { [o[i], o[j]] = [o[j], o[i]]; shots(); } return; }
     if (t.closest('[data-vgo]')) return go();
     if (t.closest('[data-vplans]')) { close(); return cfg.plans && cfg.plans(); }
