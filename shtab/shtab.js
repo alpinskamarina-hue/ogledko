@@ -534,9 +534,32 @@ function kVoicesHtml(a) {
   return `<div class="card" style="margin:10px 0"><b>Голос брокеров</b> <span class="mute" style="font-size:12px">без хотя бы одного голоса статья не выходит</span>
    ${vs.map((v) => `<div class="rule" style="align-items:flex-start"><span style="flex:1"><b>${esc((v.b && v.b.name) || v.name || 'Брокер')}</b> <span class="tag ${(VS[v.status] || [])[1] || ''}">${(VS[v.status] || [v.status])[0]}</span> <span class="mute" style="font-size:12px">${v.kind === 'case' ? 'случай из практики' : 'голос'} · ${esc(v.section || 'после короткого ответа')}</span><br><span style="font-size:13px">${esc(v.body)}</span></span>
      <span class="row" style="flex:0 0 auto">${v.status !== 'ok' ? `<button class="b sm p" data-kvst="${v.id}" data-st="ok">Принять</button>` : ''}${v.status !== 'hidden' ? `<button class="b sm" data-kvst="${v.id}" data-st="hidden">Скрыть</button>` : ''}</span></div>`).join('') || '<p class="mute" style="font-size:13px;margin:6px 0">Пока нет. Брокеры будут добавлять голос во вкладке «Глас» в Pro. Сейчас можно вписать слова брокера здесь, с его согласия.</p>'}
-   <details style="margin-top:6px"><summary class="mute" style="font-size:13px;cursor:pointer">+ Вписать голос брокера</summary>
-    <div class="row"><label style="flex:1">Кто говорит<input id="kvn" placeholder="Мария Георгиева, брокер, Варна"></label><label style="flex:1">После раздела<select id="kvs">${secs.map((h) => `<option value="${esc(h)}">${esc(h || 'после короткого ответа')}</option>`).join('')}</select></label><label style="flex:0 0 150px">Вид<select id="kvk"><option value="voice">Голос</option><option value="case">Случай из практики</option></select></label></div>
-    <label>Слова брокера (20–1500 знаков)<textarea id="kvb" style="min-height:80px"></textarea></label><button class="b p sm" data-kvadd="${a.id}">Добавить голос</button></details></div>`;
+   <div class="kv-add">
+    <div class="row" style="align-items:center;margin:4px 0 8px"><b style="font-size:14px">Добавить голос</b><span class="seg"><button class="${KV.me ? 'a' : ''}" data-kvme="1">От себя</button><button class="${KV.me ? '' : 'a'}" data-kvme="0">Со слов брокера</button></span>${KV.me ? '<span class="mute" style="font-size:12px">под твоим профилем брокера: имя, фото, ссылка на страницу</span>' : ''}</div>
+    <div class="row">${KV.me ? '' : '<label style="flex:1">Кто говорит<input id="kvn" placeholder="Мария Георгиева, брокер, Варна"></label>'}<label style="flex:1">После раздела<select id="kvs">${secs.map((h) => `<option value="${esc(h)}">${esc(h || 'после короткого ответа')}</option>`).join('')}</select></label><label style="flex:0 0 150px">Вид<select id="kvk"><option value="voice">Голос</option><option value="case">Случай из практики</option></select></label></div>
+    <p class="mute" id="kvhint" style="font-size:12.5px;margin:2px 0 6px">${esc(kvHint(a, secs[0]) ? 'Калина спрашивает: ' + kvHint(a, secs[0]) : '')}</p>
+    <label>${KV.me ? 'Твои слова' : 'Слова брокера'} (20–1500 знаков): надиктуй или напиши<textarea id="kvb" style="min-height:90px" placeholder="Как это бывает на практике, частые ошибки покупателей, случай из работы (без имён клиентов и точных сумм)"></textarea></label>
+    <div class="row">${(window.SpeechRecognition || window.webkitSpeechRecognition) ? `<button class="b sm" data-kvmic>${KV.rec ? '■ Остановить' : '🎤 Надиктовать'}</button>` : '<span class="mute" style="font-size:12px">микрофон работает в Chrome и Safari</span>'}<button class="b sm" data-kvtidy>Причесать текст</button><span class="sp"></span><button class="b p sm" data-kvadd="${a.id}">Добавить голос</button></div></div></div>`;
+}
+// Подсказка Калины «> [!GOLOS] …» для раздела (где её строка стоит внутри раздела)
+function kvHint(a, sec) {
+  const md = a.draft_md || ''; let cur = '', out = '';
+  for (const l of md.split('\n')) { const h = /^##\s+(.+)$/.exec(l); if (h) { cur = h[1].trim(); continue } const g = /^>\s*\[!GOLOS\]\s*(.+)$/i.exec(l); if (g && cur === (sec || '') && !out) out = g[1].trim() }
+  return out;
+}
+const KV = { me: true, rec: null };
+// Статья уже на сайте и голоса изменились → сообщаем поисковикам (IndexNow), что страница обновилась
+const kPing = () => { const a = window._KCUR; if (a && a.stage === 'published') API.fn({ action: 'shtab_indexnow', id: a.id }).catch(() => {}) };
+function kvMic(btn) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return;
+  if (KV.rec) { try { KV.rec.stop() } catch (_) {} return }
+  const ta = document.getElementById('kvb'), a = window._KCUR || {}; if (!ta) return;
+  const r = new SR(); r.lang = ({ ru: 'ru-RU', en: 'en-US' })[a.lang] || 'bg-BG'; r.continuous = true; r.interimResults = true;
+  const base = ta.value ? ta.value.replace(/\s*$/, ' ') : ''; let fin = '';
+  r.onresult = (ev) => { let im = ''; for (let i = ev.resultIndex; i < ev.results.length; i++) { const x = ev.results[i]; if (x.isFinal) fin += x[0].transcript + ' '; else im += x[0].transcript } ta.value = (base + fin + im).trimStart().slice(0, 1500) };
+  r.onerror = (ev) => { if (ev.error === 'not-allowed') toast('Разреши микрофон в браузере') };
+  r.onend = () => { KV.rec = null; ta.value = (base + fin).trim() || ta.value; btn.textContent = '🎤 Надиктовать' };
+  KV.rec = r; try { r.start(); btn.textContent = '■ Остановить' } catch (_) { KV.rec = null }
 }
 // Предпросмотр: статья в настоящем шаблоне портала (api/q.js ?preview=1); «Опубликовать» открывается только после просмотра этой версии текста
 const kHash = (t) => { let h = 5381; t = String(t || ''); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + t.length };
@@ -587,9 +610,9 @@ async function kOpen(id) {
   a._voices = a.draft_md ? await API.rpc('shtab_qa_voices', { p_article: a.id }).catch(() => []) : [];
   modal(`<h3>${esc(a.title)}</h3><div class="row" style="margin-bottom:8px"><span class="tag r" style="margin:0">${KST[a.stage]}</span>${klang(a.lang)}<span class="mute" style="font-size:12px">${esc(KCAT[a.category] || '')}</span></div>
    <div class="row" style="margin:10px 0">${acts}</div>
+   ${a.draft_md ? kVoicesHtml(a) : ''}
    ${c ? `<div class="card" style="margin:10px 0"><b>Проверка Калины</b> <span class="mute" style="font-size:12px">${dtm(c.at)}</span><p style="margin:6px 0">${esc(c.summary || '')}</p>${(c.items || []).map((x) => `<div class="rule"><span><b class="${x.level === 'ok' ? 'up' : x.level === 'bad' ? 'dn' : ''}">${x.level === 'ok' ? '✓' : '!'}</b> ${esc(x.label)}</span><span class="mute" style="text-align:right;max-width:60%">${esc(x.note)}</span></div>`).join('')}</div>` : ''}
    ${b ? `<details ${a.stage === 'brief' ? 'open' : ''} style="margin:10px 0"><summary><b>Задание</b></summary><pre style="white-space:pre-wrap;font:500 12.5px/1.5 Manrope;background:var(--surface-2);padding:10px;border-radius:10px">${esc(briefMd(a))}</pre></details>` : ''}
-   ${a.draft_md ? kVoicesHtml(a) : ''}
    <label>Название (вопрос, как его задают люди)<input id="kt" value="${esc(a.title)}"></label>
    <div class="row"><label style="flex:2">Адрес на портале · ogledko.app${KBASE[a.lang] || '/voprosy/'}<input id="ksl" value="${esc(a.slug || slugOf((a.draft_md && (/^title:\s*"?([^"\n]+)/m.exec(a.draft_md) || [])[1]) || a.title))}" ${a.stage === 'published' ? 'readonly' : ''}></label><label style="flex:1">Для кого<select id="kau">${opt(KAUD, a.audience || 'both')}</select></label></div>
    <div class="row"><label style="flex:1">Язык<select id="kl">${opt({ bg: 'Български', ru: 'Русский', en: 'English' }, a.lang)}</select></label><label style="flex:1">Рубрика<select id="kc">${opt(KCAT, a.category)}</select></label></div>
@@ -620,8 +643,11 @@ document.addEventListener('click', async (e) => {
     if (b('[data-kpvx]')) return kPvClose();
     if (x = b('[data-kpubq]')) { if (x.disabled) return; if (!kSeen(window._KCUR || {})) return toast('Сначала посмотри статью'); kPvClose(); const sl = $('#ksl').value.trim(); const r = await API.rpc('shtab_kalina_publish', { p_id: x.dataset.kpubq, p_slug: sl, p_aud: $('#kau').value }); closeModal(); API.fn({ action: 'shtab_indexnow', id: x.dataset.kpubq }).catch(() => {}); toast('Опубликовано: ' + r.url.replace('https://', '')); await kReload(); return kOpen(r.id) }
     if (x = b('[data-kunpub]')) { await API.rpc('shtab_kalina_unpublish', { p_id: x.dataset.kunpub }); API.fn({ action: 'shtab_indexnow', id: x.dataset.kunpub }).catch(() => {}); toast('Снято с сайта, статья ждёт тебя'); await kReload(); return kOpen(x.dataset.kunpub) }
-    if (x = b('[data-kvst]')) { await API.rpc('shtab_qa_voice_save', { p: { id: x.dataset.kvst, status: x.dataset.st, checked: x.dataset.st === 'ok' } }); toast(x.dataset.st === 'ok' ? 'Голос принят' : 'Голос скрыт'); await kReload(); return kOpen(window._KCUR.id) }
-    if (x = b('[data-kvadd]')) { const body = $('#kvb').value.trim(), name = $('#kvn').value.trim(); if (body.length < 20) return toast('Слова брокера: хотя бы 20 знаков'); if (!name) return toast('Напиши, кто говорит'); await API.rpc('shtab_qa_voice_save', { p: { article_id: x.dataset.kvadd, name, section: $('#kvs').value, kind: $('#kvk').value, body, status: 'ok', checked: true } }); toast('Голос добавлен'); await kReload(); return kOpen(x.dataset.kvadd) }
+    if (x = b('[data-kvst]')) { await API.rpc('shtab_qa_voice_save', { p: { id: x.dataset.kvst, status: x.dataset.st, checked: x.dataset.st === 'ok' } }); toast(x.dataset.st === 'ok' ? 'Голос принят' : 'Голос скрыт'); kPing(); await kReload(); return kOpen(window._KCUR.id) }
+    if (x = b('[data-kvme]')) { const keep = ($('#kvb') || {}).value || ''; KV.me = x.dataset.kvme === '1'; await kOpen(window._KCUR.id); const t = $('#kvb'); if (t) t.value = keep; return }
+    if (x = b('[data-kvmic]')) return kvMic(x);
+    if (x = b('[data-kvtidy]')) { const t = $('#kvb'); if (!t || t.value.trim().length < 20) return toast('Сначала надиктуй или напиши пару предложений'); const tx = x.textContent; busy(x, 'Причёсываю…'); try { const j = await API.fn({ action: 'voice_tidy', text: t.value, section: $('#kvs').value }); if (j.text) t.value = j.text.slice(0, 1500); if (j.removed && j.removed.length) toast('Убрала личные данные: ' + j.removed.join(', ')) } catch (er) { toast(er.message) } x.disabled = false; x.textContent = tx; return }
+    if (x = b('[data-kvadd]')) { if (KV.rec) try { KV.rec.stop() } catch (_) {} const body = $('#kvb').value.trim(), name = KV.me ? '' : $('#kvn').value.trim(); if (body.length < 20) return toast('Слова: хотя бы 20 знаков'); if (!KV.me && !name) return toast('Напиши, кто говорит'); await API.rpc('shtab_qa_voice_save', { p: { article_id: x.dataset.kvadd, ...(KV.me ? { owner_id: ME.id } : { name }), section: $('#kvs').value, kind: $('#kvk').value, body, status: 'ok', checked: true } }); toast('Голос добавлен'); kPing(); await kReload(); return kOpen(x.dataset.kvadd) }
     if (x = b('[data-kf]')) { KF = x.dataset.kf; return kPlan() }
     if (x = b('[data-kq]')) return kalinaSend(x.dataset.kq);
     if (b('[data-ksend]')) return kalinaSend();
@@ -914,6 +940,7 @@ function demoApi() {
     if (b.action === 'shtab_kalina_brief') { const a = ka.find((y) => y.id === b.id); a.brief = { title: a.title, query: a.query || a.title, also: [], answer_first: 'Главный вопрос читателя и ключевая цифра', outline: ['Накратко', 'Как работи', 'Колко струва', 'Чести грешки'], must: ['таблица', 'FAQ'], must_not: ['цены Огледко'], links: ['/imoti/ — портал'], faq: ['Колко време отнема?'], sources: ['НАП'], words: 1200 }; if (a.stage === 'idea') a.stage = 'brief'; return { brief: a.brief } }
     if (b.action === 'shtab_indexnow') return { ok: true, status: 200 };
     if (b.action === 'shtab_rada_advice') { const d = dec.find((y) => y.id === b.id); d.done = true; kn.unshift({ id: 'k9', scope: 'owner', kind: 'example', q: 'Сколько я заплачу, если сдам квартиру через Огледко?', a: 'Сразу назвать главное: кабинет собственника бесплатный, комиссию берёт только брокер, если вы его выберете. Потом одним вопросом уточнить город.', status: 'pending', source: 'review', updated_at: new Date().toISOString() }); dec.unshift({ id: 'd9', agent: 'rada', kind: 'knowledge', title: 'Рада по совету Стояна: новый ответ «Сколько я заплачу, если сдам квартиру через Огледко?»', body: 'Сразу назвать главное: кабинет собственника бесплатный, комиссию берёт только брокер, если вы его выберете. Потом одним вопросом уточнить город.\n\nПочему: на /owner/ru/ 72% уходят с первого экрана, а первый вопрос в чате почти всегда про деньги.', payload: { kid: 'k9', scope: 'owner', kind: 'example', from: 'stoyan' }, created_at: new Date().toISOString() }); return { ok: true, proposals: 1 } }
+    if (b.action === 'voice_tidy') return { text: String(b.text).replace(/\s*(ну|эээ|значит),?\s*/gi, ' ').trim(), removed: [] };
     if (b.action === 'shtab_kalina_style') { const a = ka.find((y) => y.id === b.id); const n = (a.draft_md || '').length; a.draft_md = (a.draft_md || '').replace(/В целом, |Стоит отметить, что /g, ''); return { ok: true, before: n, after: Math.round(n * 0.86) } }
     if (b.action === 'shtab_kalina_images') { const a = ka.find((y) => y.id === b.id); let md = (a.draft_md || '').replace(/^!\[[^\]]*\]\([^)]*\)\n?/gm, '').replace(/^image(?:_alt)?:.*\n/gm, ''); md = md.replace(/^---\n/, '---\nimage: "' + location.origin + '/assets/hero/sea.jpg"\nimage_alt: "Морето край Варна"\n'); const m = /^## .+$/m.exec(md); if (m) { const i = md.indexOf('\n\n', m.index + m[0].length + 2); md = md.slice(0, i) + '\n\n![Жилищна сграда в Болгарии](' + location.origin + '/guide/cover.jpg "Так выглядят новые дома у моря")' + md.slice(i) } a.draft_md = md; return { ok: true, n: 2, cost: 0.11 } }
     if (b.action === 'shtab_kalina_write') { const a = ka.find((y) => y.id === b.id); a.draft_md = `---\ntitle: ${a.title}\ndescription: Короткий ответ и разбор по разделам.\ndate: 2026-12-21\nshort: Пример черновика Калины для демо.\ncategory: drugi\naudience: both\n---\n\nПример текста.\n\n## Раздел 1\n\nТекст раздела.\n\n> [!GOLOS] Что сказать брокеру?\n\n## Раздел 2\n\nАренда около €500 (проверить).\n\n> [!GOLOS] Как на практике?\n\n## Раздел 3\n\nИтог.`; a.stage = 'review'; return { ok: true, len: a.draft_md.length } }
@@ -926,16 +953,17 @@ function demoApi() {
 
 // ---------- start ----------
 (async () => {
-  if (DEMO) { demoApi(); window.ME = { first: 'Ильгиз' }; $('#demo').innerHTML = '<div class="demo">Демо: примерные данные, ничего не сохраняется.</div>'; $('#admLink').href = '/adm/?demo' }
+  if (DEMO) { demoApi(); window.ME = { first: 'Ильгиз', id: 'me' }; $('#demo').innerHTML = '<div class="demo">Демо: примерные данные, ничего не сохраняется.</div>'; $('#admLink').href = '/adm/?demo' }
   else {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) { $('#gate').innerHTML = 'Войди в кабинет Огледко (<a href="/login/?next=/shtab/">вход</a>) и открой эту страницу снова.'; return }
     const { data: p } = await sb.from('profiles').select('is_admin,full_name').eq('id', session.user.id).maybeSingle();
     if (!p || !p.is_admin) { $('#gate').textContent = 'Только для владельца Огледко.'; return }
-    window.ME = { first: String(p.full_name || '').split(' ')[0] };
+    window.ME = { first: String(p.full_name || '').split(' ')[0], id: session.user.id };
   }
   try { await loadOV() } catch (e) { $('#gate').textContent = 'Ошибка: ' + e.message + (/function|schema cache/i.test(e.message) ? ' (нужна миграция 069_shtab.sql)' : ''); return }
   $('#hello').textContent = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
   $('#gate').style.display = 'none'; $('#app').style.display = 'block';
   await go();
 })();
+document.addEventListener('change', (e) => { if (e.target && e.target.id === 'kvs') { const h = kvHint(window._KCUR || {}, e.target.value), el = document.getElementById('kvhint'); if (el) el.textContent = h ? 'Калина спрашивает: ' + h : '' } });
