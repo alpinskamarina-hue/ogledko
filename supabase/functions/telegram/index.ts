@@ -1253,7 +1253,7 @@ async function priceLink(uid: string, b: any) {
   } catch (_) { return { error: "bad output" }; }
 }
 
-const AI_ACTS = ["translate_desc", "shtab_test", "shtab_review", "shtab_rada_advice", "shtab_stoyan_ask", "shtab_stoyan_week", "shtab_kalina_ask", "shtab_kalina_brief", "shtab_kalina_check", "shtab_kalina_write", "shtab_kalina_images", "shtab_kalina_translate", "shtab_kalina_questions", "describe", "translate_about", "voice_tidy", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find", "shtab_yavor", "plan_hints", "plan_read", "photo_rooms", "price_link", "call_summary", "mail_draft", "mail_lead"];
+const AI_ACTS = ["translate_desc", "shtab_test", "shtab_review", "shtab_rada_advice", "shtab_stoyan_ask", "shtab_stoyan_week", "shtab_kalina_ask", "shtab_kalina_brief", "shtab_kalina_check", "shtab_kalina_write", "shtab_kalina_images", "shtab_kalina_style", "shtab_kalina_translate", "shtab_kalina_questions", "describe", "translate_about", "voice_tidy", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find", "shtab_yavor", "plan_hints", "plan_read", "photo_rooms", "price_link", "call_summary", "mail_draft", "mail_lead"];
 // Резюме на разговор: диктовка на брокера (093) или текст на записан разговор от АТС (101).
 async function callSumAI(text: string, client: string, ui: string, owner: string, transcript: boolean) {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, weekday: "long", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -1344,6 +1344,7 @@ async function brokerSend(req: Request) {
       if (b.action === "shtab_kalina_brief") return json(await kalinaBrief(String(b.id ?? "")));
       if (b.action === "shtab_kalina_check") return json(await kalinaCheck(String(b.id ?? "")));
       if (b.action === "shtab_kalina_write") return json(await kalinaWrite(String(b.id ?? "")));
+      if (b.action === "shtab_kalina_style") return json(await kalinaStyle(String(b.id ?? "")));
       if (b.action === "shtab_kalina_images") return json(await kalinaImages(String(b.id ?? ""), !!b.force));
       if (b.action === "shtab_kalina_translate") return json(await kalinaTranslate(String(b.id ?? ""), String(b.lang ?? "")));
     } catch (e) { return json({ error: String((e as any)?.message ?? e) }, e instanceof AiCapError ? 429 : 500); }
@@ -3673,6 +3674,18 @@ const MODEL_KALINA_PRO = Deno.env.get("ANTHROPIC_MODEL_KALINA_PRO") ?? MODEL_LAN
 const K_CATS: Record<string, string> = { prodazhba: "Продавам имот", pokupka: "Купувам имот", dokumenti: "Документи и такси", naem: "Наем", chuzhdenci: "За чужденци", pazar: "Пазар и цени", brokeri: "За брокери", drugi: "Други" };
 const K_LANG: Record<string, string> = { bg: "Bulgarian", ru: "Russian", en: "English" };
 const OG_PRICES = "€9, €12, €14, €15, €26, €29, €29,90, €39, €89, €99 a month, «Старт», «ИИ секретар», «Ultra», «Агенция», 7 days free, trial";
+// Стиль статей: информационный стиль по книге «Пиши, сокращай» (Ильяхов, Сарычева) — решение пользователя 2026-12-21.
+// Принципы пересказаны своими словами; текст книги в промпт не вставляем.
+const K_STYLE = `WRITING STYLE — "information style" (the principles of the book «Пиши, сокращай» by Maxim Ilyakhov and Lyudmila Sarycheva). Apply them in any language of the article:
+- Respect the reader: write for a smart adult who has little time. Every sentence must give a fact, a step or a reason; delete sentences that give nothing.
+- Facts instead of evaluations: not "низкие налоги / огромный выбор / очень выгодно", but the number, the date, the rule, the example. If there is no fact, cut the claim.
+- Cut stop words: introductory and filler words (как известно, в целом, стоит отметить, следует сказать, на самом деле, it is worth noting, in fact), empty intensifiers (очень, крайне, максимально, really), unneeded "является/осуществляется/производится", weak verbs turned into nouns ("осуществить покупку" → "купить"), vague time and place ("в настоящее время" → "сейчас" or the date), clichés and bureaucratic language.
+- Honesty: no exaggerations, no "лучший/уникальный/идеальный", no promises; say the limits and risks plainly; when unsure, say so.
+- Speak to the reader: "вы" (BG "вие", EN "you"), active voice, concrete subject ("нотариус проверяет…", not "проверка осуществляется").
+- Simple syntax: short sentences (mostly up to ~20 words), one idea per paragraph, paragraphs of 1–4 sentences; lists for steps and options; a table when there are several numbers to compare.
+- Structure for skimming: the answer first, then details; each "## " heading says what is in the section (often a question or a statement), not a teaser.
+- Tell what to do: where it helps, give the next step (which document, whom to call, what to check).
+- Warm and human, not dry: plain words, examples from life in Bulgaria; no jokes that waste time, no pathos, no marketing.`;
 const K_RULES = `RULES OF «Въпроси / Вопросы / Questions» on the Огледко portal (ogledko.app/voprosy/, /ru/voprosy/, /en/questions/):
 - Each article answers ONE real question of people who buy or rent a home in Bulgaria: from inside Bulgaria or from abroad (foreigners, diaspora). title = the question the way people ask it (≤65 chars). Useful by itself, not an ad.
 - Front matter: title, description (≤155 chars), short (the direct answer in 2–3 sentences with the key number; shown first on the page), category (${Object.keys(K_CATS).join(", ")}), audience (in | abroad | both), tags, translation (shared key of BG/RU/EN versions), sources (list), faq (3–6 q/a), reviewed_by when a broker or lawyer checked it. No "# " heading in the body.
@@ -3681,7 +3694,8 @@ const K_RULES = `RULES OF «Въпроси / Вопросы / Questions» on the
 - Every amount, percent, deadline or legal rule needs a source (law, tariff, municipality, НАП, Агенция по вписванията) and must be correct for Bulgaria in 2026; amounts in euro (Bulgaria uses the euro since 2026-01-01).
 - NEVER name prices or plans of Огледко itself (${OG_PRICES}). Say "ранен достъп / ранний доступ / early access" if needed. Prices of property, taxes and broker commissions are fine.
 - Links: 2–4 natural links to Огледко (portal /, new builds /novo/, other questions /voprosy/<slug>/, owners /owner/); no keyword stuffing.
-- Good for AI search (GEO): the answer first, clear definitions, numbers with dates, FAQ, the date of update, who checked.`;
+- Good for AI search (GEO): the answer first, clear definitions, numbers with dates, FAQ, the date of update, who checked.
+${K_STYLE}`;
 const kText = (res: any) => res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("").trim();
 async function kGet(id: string) {
   const a: any = (await db.from("kalina_articles").select("*").eq("id", id).maybeSingle()).data;
@@ -3741,7 +3755,7 @@ async function kalinaCheck(id: string) {
   const res: any = await aiCall({
     model: MODEL_KALINA_PRO, max_tokens: 3000, ...fb(MODEL_KALINA_PRO),
     output_config: { effort: "medium", format: { type: "json_schema", schema } },
-    system: `Today is ${new Date().toISOString().slice(0, 10)} (dates up to today are not in the future). You are Калина, the editor of the Огледко blog. You check an article before the owner publishes it. Write in Russian, "ты" to the owner Ильгиз.\n${K_RULES}\nCheck: facts and amounts (do they look right for Bulgaria 2026, are sources named; flag anything doubtful, do not invent corrections you are not sure of), the first paragraph answers the question, structure, tone (useful, not an ad), the Огледко price rule, links, language quality (${K_LANG[a.lang] ?? "Bulgarian"}), whether "> [!GOLOS]" hints stand where a broker's own experience matters and that there are NO invented broker quotes, names or cases (that is "bad"). Mark as "ok" the important things that are fine (2–3 items), "warn" what should be improved, "bad" what must be fixed before publishing. Automatic checks are already done separately (length of title, FAQ count, links), do not repeat them.`,
+    system: `Today is ${new Date().toISOString().slice(0, 10)} (dates up to today are not in the future). You are Калина, the editor of the Огледко blog. You check an article before the owner publishes it. Write in Russian, "ты" to the owner Ильгиз.\n${K_RULES}\nCheck: facts and amounts (do they look right for Bulgaria 2026, are sources named; flag anything doubtful, do not invent corrections you are not sure of), the first paragraph answers the question, structure, tone (useful, not an ad), the Огледко price rule, links, the WRITING STYLE (one item labelled "Стиль «Пиши, сокращай»": ok, or warn with 2–4 concrete phrases from the text and how to say them shorter: stop words, evaluations without facts, long sentences, bureaucratic phrases), language quality (${K_LANG[a.lang] ?? "Bulgarian"}), whether "> [!GOLOS]" hints stand where a broker's own experience matters and that there are NO invented broker quotes, names or cases (that is "bad"). Mark as "ok" the important things that are fine (2–3 items), "warn" what should be improved, "bad" what must be fixed before publishing. Automatic checks are already done separately (length of title, FAQ count, links), do not repeat them.`,
     messages: [{ role: "user", content: `Главный запрос: ${a.query || "—"}\nРубрика: ${K_CATS[a.category] ?? a.category}\n\n${String(a.draft_md).slice(0, 40000)}` }],
   } as any);
   await logUsage(null, "shtab_kalina_check", res);
@@ -3816,7 +3830,7 @@ async function kalinaTranslate(id: string, lang: string) {
   const key = a.translation || kFront(a.draft_md).fm.translation || a.slug || null;
   const res: any = await aiCall({
     model: MODEL_KALINA_PRO, max_tokens: 16000, ...fb(MODEL_KALINA_PRO),
-    system: `You translate articles of the Огледко blog from ${K_LANG[a.lang]} to ${K_LANG[lang]} for people who buy or rent property in Bulgaria. Keep the Markdown and the front matter structure exactly (same keys, same order); translate title, description, tags, faq and the text naturally, as a native writer, not word by word. Keep amounts, laws and Bulgarian terms (add the Bulgarian term in brackets the first time, e.g. "нотариальный акт (нотариален акт)"). Keep category, date, translation key and links; links to /blog/x/ become /${lang === "bg" ? "" : lang + "/"}blog/x/ and /pro/ etc. stay. Add "draft: true". ${lang === "ru" ? "Early access phrase: «Огледко сейчас в раннем доступе: для первых брокеров всё бесплатно, без карты»." : lang === "en" ? "Early access phrase: «Ogledko is in early access: free for the first brokers, no card»." : ""} Output only the translated Markdown file.`,
+    system: `You translate articles of the Огледко blog from ${K_LANG[a.lang]} to ${K_LANG[lang]} for people who buy or rent property in Bulgaria. Keep the Markdown and the front matter structure exactly (same keys, same order); translate title, description, tags, faq and the text naturally, as a native writer, not word by word. Keep amounts, laws and Bulgarian terms (add the Bulgarian term in brackets the first time, e.g. "нотариальный акт (нотариален акт)"). Keep category, date, translation key and links; links to /blog/x/ become /${lang === "bg" ? "" : lang + "/"}blog/x/ and /pro/ etc. stay. Add "draft: true". Write the translation in the same information style: ${K_STYLE} ${lang === "ru" ? "Early access phrase: «Огледко сейчас в раннем доступе: для первых брокеров всё бесплатно, без карты»." : lang === "en" ? "Early access phrase: «Ogledko is in early access: free for the first brokers, no card»." : ""} Output only the translated Markdown file.`,
     messages: [{ role: "user", content: String(a.draft_md).slice(0, 40000) }],
   } as any);
   await logUsage(null, "shtab_kalina_translate", res);
@@ -4110,6 +4124,29 @@ async function kalinaImages(id: string, force = false) {
   await db.from("kalina_articles").update({ draft_md: md, updated_at: new Date().toISOString() }).eq("id", a.id);
   a.draft_md = md; await kSetAuto(a, { images: new Date().toISOString(), img_n: done.length });
   return { ok: true, n: done.length, cost: Math.round(cost * 1000) / 1000 };
+}
+// «Почистить по стилю»: редактура готового текста по информационному стилю, факты/цифры/пометки/картинки/голоса не трогаем
+async function kalinaStyle(id: string) {
+  const a = await kGet(id);
+  const md = String(a.draft_md ?? "");
+  if (!kFront(md).ok) throw new Error("Нет текста статьи");
+  const L = K_LANG[a.lang] ?? "Bulgarian";
+  const res: any = await aiCall({
+    model: MODEL_KALINA_PRO, max_tokens: 16000, ...fb(MODEL_KALINA_PRO),
+    system: `You are Калина, the editor of «Вопросы» on the Огледко portal. Edit this ${L} article so it follows the writing style below. It is an EDIT, not a new article: keep the meaning, every fact, number, amount, date, law, source and link exactly; keep every "(проверить)/(verify)" marker; keep every "> [!GOLOS] …" line, every image line "![…](…)" and every table in place; keep the front matter keys and their values (you may only shorten description/short wording without changing facts). Keep the "## " headings in the same order (you may make a heading clearer). Do not add new facts. Output ONLY the full Markdown file.
+${K_STYLE}`,
+    messages: [{ role: "user", content: md.slice(0, 60000) }],
+  } as any);
+  await logUsage(null, "shtab_kalina_style", res);
+  if (res.stop_reason === "max_tokens" || res.stop_reason === "refusal") throw new Error("Не получилось, текст не изменён");
+  const out = kText(res).replace(/^```(?:markdown|md)?\n|\n```$/g, "").trim();
+  const cnt = (t: string, re: RegExp) => (t.match(re) ?? []).length;
+  // защита: голоса, картинки, пометки и разделы должны остаться
+  for (const re of [/^>\s*\[!GOLOS\]/gim, /!\[[^\]]*\]\(/g, /^##\s/gm, K_MARK]) if (cnt(out, re) < cnt(md, re)) throw new Error("Калина потеряла часть текста, оставила как было");
+  if (!kFront(out).ok || out.length < md.length * 0.55) throw new Error("Не получилось, текст не изменён");
+  const before = md.length;
+  await db.from("kalina_articles").update({ draft_md: out, notes: [a.notes, `Почищено по стилю «Пиши, сокращай» ${new Date().toISOString().slice(0, 10)}`].filter(Boolean).join("\n").slice(0, 2000), updated_at: new Date().toISOString() }).eq("id", id);
+  return { ok: true, before, after: out.length };
 }
 async function kalinaAutoTick() {
   const ag: any = (await db.from("shtab_agents").select("on_,settings,daily_usd").eq("key", "kalina").maybeSingle()).data;
