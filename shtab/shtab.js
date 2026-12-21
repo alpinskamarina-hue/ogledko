@@ -4,6 +4,16 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DEMO = new URLSearchParams(location.search).has('demo');
 const usd = (n) => '$' + Number(n || 0).toFixed(2).replace('.', ',');
+// Свой лимит у каждого агента (104_shtab_limits.sql): OV.spent[key] = { today, month }; у Явора лимит на месяц.
+const SP = (k) => ((OV && OV.spent) || {})[k] || { today: 0, month: 0 };
+function limLine(g) {
+  if (g.key === 'yavor') { const lim = +((g.settings || {}).month_usd || 10), m = SP('yavor').month; return `<span class="lim${m >= lim ? ' over' : ''}">месяц ${usd(m)} из ${usd(lim)}</span>` }
+  if (g.key === 'velin') return '';
+  const lim = +(g.daily_usd ?? 1.5), t = SP(g.key).today;
+  return `<span class="lim${t >= lim ? ' over' : ''}">сегодня ${usd(t)} из ${usd(lim)}</span>`;
+}
+const limRule = (g, attr) => `<div class="rule"><span>Лимит в день</span><span class="row">$<input ${attr} type="number" min="0.2" max="20" step="0.1" value="${g.daily_usd ?? 1.5}" style="width:80px"></span></div>
+   <div class="rule"><span>Сегодня потрачено</span>${limLine(g).replace('>сегодня ', '>')}</div>`;
 const num = (n) => Number(n || 0).toLocaleString('ru-RU');
 const dtm = (s) => s ? new Date(s).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
 const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
@@ -40,7 +50,7 @@ const API = {
   async fn(body) {
     const { data: { session } } = await sb.auth.getSession();
     const r = await fetch(SB_URL + '/functions/v1/telegram', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + session.access_token }, body: JSON.stringify(body) });
-    const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.error || r.status); return j;
+    const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.msg || j.error || r.status); return j;
   },
 };
 const AG = {
@@ -109,7 +119,7 @@ function today() {
   const team = OV.agents.map((g) => {
     const st = g.key === 'stoyan' && g.on_ ? (ds.some((d) => d.agent === 'stoyan') ? '<span class="dot" style="background:var(--warn)"></span>Есть советы' : `<span class="dot" style="background:var(--ok)"></span>Сводка ${(g.settings || {}).weekly === 'day' ? 'каждый день' : 'в пн'} ${g.review_hour ?? 9}:00`) : g.key === 'kalina' && g.on_ ? (ds.some((d) => d.agent === 'kalina') ? '<span class="dot" style="background:var(--warn)"></span>Ждёт тебя' : '<span class="dot" style="background:var(--ok)"></span>Ведёт план статей') : g.key === 'yavor' && g.on_ ? (ds.some((d) => d.agent === 'yavor') ? '<span class="dot" style="background:var(--warn)"></span>Есть новости' : '<span class="dot" style="background:var(--ok)"></span>Ведёт каталог групп') : g.key === 'rada' ? (g.on_ ? `<span class="dot" style="background:var(--ok)"></span>${num(c.today)} разговоров сегодня` : '<span class="dot" style="background:var(--mute)"></span>выключена')
       : ds.some((d) => d.agent === g.key) ? '<span class="dot" style="background:var(--warn)"></span>Ждёт тебя' : '<span class="dot" style="background:var(--mute)"></span>Скоро';
-    return `<a class="mem" href="#${g.key}">${AV(g.key)}<b>${esc(g.name)}</b><small>${esc(g.role)}</small><div class="st">${st}</div></a>`;
+    return `<a class="mem" href="#${g.key}">${AV(g.key)}<b>${esc(g.name)}</b><small>${esc(g.role)}</small><div class="st">${st}</div>${limLine(g)}</a>`;
   }).join('');
   $('#main').innerHTML = `<h1>${hi}, ${esc((window.ME && ME.first) || 'Ильгиз')}</h1>
   <p class="mute" style="margin:0 0 16px">${ds.length ? `Команда ждёт тебя в ${ds.length} ${ds.length === 1 ? 'деле' : 'делах'}. Остальное идёт само.` : 'Сейчас ничего не ждёт твоего решения.'}</p>
@@ -126,7 +136,10 @@ function today() {
      <div class="axis"><span>${days[0] ? days[0].d.slice(5).split('-').reverse().join('.') : ''}</span><span>тёмное: нажали кнопку</span><span>сегодня</span></div></div>
     <div class="card cost"><h2>Расходы ИИ, этот месяц</h2>
      <div>${AV('rada')}<span>Рада: ответы посетителям</span><b>${usd(ai.rada)}</b></div>
-     <div>${AV('rada')}<span>Рада: вечерний разбор</span><b>${usd(ai.rada_coach)}</b></div>
+     <div>${AV('rada')}<span>Рада: вечерний разбор</span><b>${usd(SP('rada').month)}</b></div>
+     <div>${AV('stoyan')}<span>Стоян: цифры, чат, сводки</span><b>${usd(SP('stoyan').month)}</b></div>
+     <div>${AV('kalina')}<span>Калина: задания, проверка, перевод</span><b>${usd(SP('kalina').month)}</b></div>
+     <div>${AV('yavor')}<span>Явор: поиск групп и правила</span><b>${usd(SP('yavor').month)}</b></div>
      <div><i class="av" style="background:var(--bg);border-radius:50%"></i><span>Кабинеты пользователей (секретарь, описания, фото)</span><b>${usd(ai.users)}</b></div>
      <div><i class="av"></i><span><b>Всего</b></span><b>${usd(ai.month)}</b></div></div>
    </div>
@@ -197,8 +210,8 @@ function rRules() {
    <div class="rule"><span>Вечерний разбор диалогов</span><button class="tog ${g.on_ ? 'on' : ''}" data-ron></button></div>
    <div class="rule"><span>Новые знания из разбора</span><span class="seg"><button data-trust="ask" class="${g.trust !== 'report' ? 'a' : ''}">Спрашивать меня</button><button data-trust="report" class="${g.trust === 'report' ? 'a' : ''}">Сразу, с отчётом</button></span></div>
    <div class="rule"><span>Время разбора (София)</span><select data-rh>${Array.from({ length: 24 }, (_, h) => `<option ${h === g.review_hour ? 'selected' : ''} value="${h}">${String(h).padStart(2, '0')}:00</option>`).join('')}</select></div>
-   <div class="rule"><span>Лимит на разбор в день</span><span class="row">$<input data-rl type="number" min="0.2" max="20" step="0.1" value="${g.daily_usd}" style="width:80px"></span></div>
-   <p class="note">Лимит касается только работы самой Рады в Штабе. Ответы посетителям ограничены отдельно, по числу сообщений с одного адреса.</p></div>
+   ${limRule(g, 'data-rl')}
+   <p class="note">Лимит только на работу самой Рады в Штабе (разбор диалогов). У Стояна, Калины и Явора свои лимиты, они друг у друга не забирают. Ответы посетителям ограничены отдельно, по числу сообщений с одного адреса.</p></div>
    <div class="card"><h2>Модель и расходы</h2>
    <div class="rule"><span>Ответы на сайте</span><span>Claude Sonnet · около $0,008 за ответ</span></div>
    <div class="rule"><span>Вечерний разбор</span><span>Claude Sonnet · ~$0,05–0,15 за 40 разговоров</span></div>
@@ -303,12 +316,13 @@ function sRules() {
    <div class="rule"><span>Сводка</span><span class="seg">${[['mon', 'Каждый пн'], ['day', 'Каждый день'], ['off', 'Выкл.']].map(([k, n]) => `<button class="${wk === k ? 'a' : ''}" data-swk="${k}">${n}</button>`).join('')}</span></div>
    <div class="rule"><span>Время сводки (София)</span><select data-sh>${hours}</select></div>
    <div class="rule"><span>Куда приходит</span><span class="mute">Штаб и Telegram (как твои уведомления)</span></div>
-   <div class="rule"><span>Советы другим агентам</span><span class="mute">через тебя: кнопка «Передать»</span></div></div>
+   <div class="rule"><span>Советы другим агентам</span><span class="mute">через тебя: кнопка «Передать»</span></div>
+   ${limRule(g, 'data-sl')}</div>
    <div class="card"><h2>Модель и расходы</h2>
    <div class="rule"><span>Ответы в чате</span><span>Claude Haiku · меньше $0,01 за ответ</span></div>
    <div class="rule"><span>Недельная сводка</span><span>Claude Sonnet · ~$0,03 за сводку</span></div>
    <div class="rule"><span>Google Analytics и Search Console</span><span>бесплатно</span></div>
-   <div class="rule"><span>Этот месяц, весь Штаб</span><b>${usd(OV.ai.rada_coach)}</b></div></div></div>`;
+   <div class="rule"><span>Этот месяц, Стоян</span><b>${usd(SP('stoyan').month)}</b></div></div></div>`;
 }
 async function stoyanSend(q) {
   q = (q || $('#si').value || '').trim(); if (!q) return;
@@ -330,7 +344,11 @@ document.addEventListener('click', async (e) => {
     if (x = b('[data-swk]')) { const g = OV.agents.find((y) => y.key === 'stoyan'); return saveStoyan({ settings: { weekly: x.dataset.swk } }) }
   } catch (er) { toast('Ошибка: ' + er.message) }
 });
-document.addEventListener('change', (e) => { if (e.target.matches('[data-sh]')) saveStoyan({ review_hour: +e.target.value }).catch((er) => toast('Ошибка: ' + er.message)) });
+document.addEventListener('change', (e) => {
+  if (e.target.matches('[data-sh]')) saveStoyan({ review_hour: +e.target.value }).catch((er) => toast('Ошибка: ' + er.message));
+  if (e.target.matches('[data-sl]')) saveStoyan({ daily_usd: Math.max(0.2, Math.min(20, +e.target.value || 1.5)) }).catch((er) => toast('Ошибка: ' + er.message));
+  if (e.target.matches('[data-kl]')) saveKalina({ daily_usd: Math.max(0.2, Math.min(20, +e.target.value || 1.5)) }).catch((er) => toast('Ошибка: ' + er.message));
+});
 document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'si') stoyanSend() });
 async function saveStoyan(p) { const r = await API.rpc('shtab_agent_set', { p_key: 'stoyan', p }); const i = OV.agents.findIndex((y) => y.key === 'stoyan'); OV.agents[i] = r; toast('Сохранено'); draw() }
 
@@ -414,6 +432,7 @@ function kRules() {
    <div class="rule"><span>Темп</span>${seg('pace', [[1, '1 в неделю'], [2, '2 в неделю'], [4, '4 в неделю']], s.pace || 2)}</div>
    <div class="rule"><span>Языки</span><span>BG сначала, RU и EN переводом</span></div>
    <div class="rule"><span>Как статья попадает на сайт</span><span class="mute">«Опубликовать» → «К выкладке»: файл .md уходит в репозиторий по docs/BLOG.md, потом «Выложено»</span></div>
+   ${limRule(g, 'data-kl')}
    <p class="note">Как задания попадают в «Огледко SEO GEO» и как возвращаются тексты: пока вручную, кнопками «Скопировать задание» и «Вставить текст». Потом свяжем напрямую.</p></div>
    <div class="card"><h2>Модель и расходы</h2>
    <div class="rule"><span>Чат</span><span>Claude Haiku · меньше $0,01 за ответ</span></div>
@@ -694,7 +713,7 @@ function demoApi() {
   const ylog = [{ at: iso(4), what: 'scan', place: 'fr', network: 'fb', found: 4 }, { at: iso(6), what: 'rules', group: yr[0].group.name, status: 'new' }, { at: iso(20), what: 'rejects', group: 'Expats in Bourgas', status: 'new' }, { at: iso(49), what: 'scan', place: 'de', network: 'tg', found: 0 }, { at: iso(50), what: 'scan', place: 'de', network: 'fb', found: 2 }];
   const days = Array.from({ length: 30 }, (_, i) => { const d = new Date(now - (29 - i) * 864e5); const n = Math.round(12 + i * 1.1 + 6 * Math.sin(i / 2)); return { d: d.toISOString().slice(0, 10), n, c: Math.round(n * 0.12) } });
   const F = {
-    shtab_overview: () => ({ reg: { broker: { now: 23, prev: 17 }, owner: { now: 9, prev: 6 }, developer: { now: 1, prev: 0 } }, chats: { now: 214, prev: 180, click: 24, clickp: 23, today: 42 }, days, ai: { month: 18.4, rada: 11.2, rada_coach: 0.9, users: 6.3, today: 0.7 }, agents, decisions: dec.filter((d) => !d.done), pending: kn.filter((k) => k.status === 'pending').length }),
+    shtab_overview: () => ({ reg: { broker: { now: 23, prev: 17 }, owner: { now: 9, prev: 6 }, developer: { now: 1, prev: 0 } }, chats: { now: 214, prev: 180, click: 24, clickp: 23, today: 42 }, days, ai: { month: 18.4, rada: 11.2, rada_coach: 0.9, users: 6.3, today: 0.7 }, spent: { rada: { today: 0.12, month: 0.6 }, stoyan: { today: 0.03, month: 0.14 }, kalina: { today: 1.52, month: 0.42 }, yavor: { today: 0, month: 0.04 } }, agents, decisions: dec.filter((d) => !d.done), pending: kn.filter((k) => k.status === 'pending').length }),
     shtab_rada_stats: () => ({ pro: { chats: 126, deep: 61, click: 18, signup: 14, errors: 1 }, owner: { chats: 58, deep: 30, click: 5, signup: 5, errors: 2 }, build: { chats: 9, deep: 4, click: 1, signup: 0, errors: 0 }, portal: { chats: 21, deep: 12, click: 3, signup: 0, errors: 0 } }),
     shtab_know_list: () => kn.filter((k) => k.status !== 'off'),
     shtab_know_save: ({ p }) => { let k = kn.find((y) => y.id === p.id); if (k) Object.assign(k, p); else kn.unshift(k = { ...p, id: 'k' + Math.random(), status: p.status || 'active', updated_at: new Date().toISOString() }); return k },

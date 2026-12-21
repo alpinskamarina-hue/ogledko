@@ -1295,6 +1295,7 @@ async function brokerSend(req: Request) {
     if (!pr?.is_admin) return json({ error: "forbidden" }, 403);
     try {
       if (b.action === "shtab_stoyan") return json(await stoyanSnap(+b.days || 7, !!b.force));
+      if (b.action === "shtab_stoyan_ask" || b.action === "shtab_stoyan_week") { const over = await agentOverBudget("stoyan"); if (over) return json({ error: "budget", msg: over }, 429); }
       if (b.action === "shtab_stoyan_ask") return json(await stoyanAsk(String(b.q ?? ""), +b.days || 7, b.msgs));
       if (b.action === "shtab_stoyan_week") return json(await stoyanWeekly(true));
       if (b.action === "shtab_stoyan_scverify") { // Search Console через подтверждение домена DNS TXT от имени сервисного аккаунта
@@ -1320,6 +1321,7 @@ async function brokerSend(req: Request) {
     const pr: any = (await db.from("profiles").select("is_admin").eq("id", u.user.id).maybeSingle()).data;
     if (!pr?.is_admin) return json({ error: "forbidden" }, 403);
     try {
+      if (AI_ACTS.includes(b.action)) { const over = await agentOverBudget("kalina"); if (over) return json({ error: "budget", msg: over }, 429); }
       if (b.action === "shtab_kalina_ask") return json(await kalinaAsk(String(b.q ?? ""), b.msgs));
       if (b.action === "shtab_kalina_brief") return json(await kalinaBrief(String(b.id ?? "")));
       if (b.action === "shtab_kalina_check") return json(await kalinaCheck(String(b.id ?? "")));
@@ -3287,21 +3289,35 @@ async function radaClick(page: string, v: unknown, cta: string) {
     if (c) await db.from("rada_chats").update({ cta_click: cta }).eq("id", c.id);
   } catch (_) { /* never breaks the page */ }
 }
-async function shtabSpentToday() {
-  const d = new Date(Date.now() - 864e5).toISOString();
-  const rows: any[] = (await db.from("ai_usage").select("cost_usd").like("kind", "shtab%").gte("created_at", d)).data ?? [];
+// Штаб: у каждого агента свой дневной лимит (shtab_agents.daily_usd), день считается с полуночи по Софии (104_shtab_limits.sql).
+const SHTAB_KINDS: Record<string, string[]> = { rada: ["shtab_review", "shtab_rada%"], stoyan: ["shtab_stoyan%"], kalina: ["shtab_kalina%"], velin: ["shtab_velin%"] };
+const SHTAB_NAME: Record<string, string> = { rada: "Рада", stoyan: "Стоян", kalina: "Калина", velin: "Велин" };
+function sofiaDayStart() {
+  const now = new Date(), s = new Date(now.toLocaleString("en-US", { timeZone: TZ }));
+  const off = Math.round((s.getTime() - now.getTime()) / 60e3) * 60e3;
+  s.setHours(0, 0, 0, 0);
+  return new Date(s.getTime() - off).toISOString();
+}
+async function agentSpentToday(key: string) {
+  const or = (SHTAB_KINDS[key] ?? ["shtab_" + key + "%"]).map((k) => k.includes("%") ? `kind.like.${k}` : `kind.eq.${k}`).join(",");
+  const rows: any[] = (await db.from("ai_usage").select("cost_usd").or(or).gte("created_at", sofiaDayStart()).limit(5000)).data ?? [];
   return rows.reduce((a, x) => a + Number(x.cost_usd || 0), 0);
+}
+// null = can work; otherwise the limit is spent: one card a day in «Решить», and the reason for the caller.
+async function agentOverBudget(key: string, ag?: any) {
+  ag = ag ?? (await db.from("shtab_agents").select("daily_usd").eq("key", key).maybeSingle()).data;
+  const lim = Number(ag?.daily_usd ?? 1.5), spent = await agentSpentToday(key);
+  if (spent < lim) return null;
+  const name = SHTAB_NAME[key] ?? key, l = lim.toFixed(2).replace(".", ",");
+  const had = (await db.from("shtab_decisions").select("id").eq("agent", key).eq("kind", "budget").gte("created_at", sofiaDayStart()).limit(1)).data ?? [];
+  if (!had.length) await db.from("shtab_decisions").insert({ agent: key, kind: "budget", title: `${name}: дневной лимит исчерпан`, body: `Сегодня ${name} потратил${key === "rada" || key === "kalina" ? "а" : ""} $${spent.toFixed(2).replace(".", ",")} из $${l}. Работа продолжится завтра после полуночи по Софии, или подними лимит в Правилах агента. Другие агенты работают по своим лимитам.` });
+  return `Лимит ${name === "Рада" ? "Рады" : name === "Калина" ? "Калины" : name === "Стоян" ? "Стояна" : name} на сегодня исчерпан ($${l}). Поднять можно в Правилах.`;
 }
 // Рада reads her own recent chats as a coach: marks mistakes, lost visitors and good ones, proposes new knowledge.
 async function shtabReview(force = false) {
   const ag: any = (await db.from("shtab_agents").select("*").eq("key", "rada").maybeSingle()).data;
   if (!ag || (!ag.on_ && !force)) return { skipped: "off" };
-  if (await shtabSpentToday() >= Number(ag.daily_usd ?? 1.5)) {
-    const today = new Date().toISOString().slice(0, 10);
-    const had = (await db.from("shtab_decisions").select("id").eq("agent", "rada").eq("kind", "budget").gte("created_at", today).limit(1)).data ?? [];
-    if (!had.length) await db.from("shtab_decisions").insert({ agent: "rada", kind: "budget", title: "Рада: дневной лимит на разбор исчерпан", body: `Сегодня на разбор диалогов ушло больше $${ag.daily_usd}. Разбор продолжится завтра, или подними лимит в Правилах.` });
-    return { skipped: "budget" };
-  }
+  if (await agentOverBudget("rada", ag)) return { skipped: "budget" };
   const old = new Date(Date.now() - 30 * 60e3).toISOString();
   const chats: any[] = (await db.from("rada_chats").select("id,page,lang,msgs,cta_click").is("reviewed_at", null).lt("updated_at", old).order("updated_at").limit(40)).data ?? [];
   if (!chats.length) return { reviewed: 0 };
@@ -3345,7 +3361,7 @@ ${know.map((k) => `- [${k.scope}/${k.kind}] ${k.q ? k.q + " → " : ""}${k.a}`).
   TRAIN.clear();
   return { reviewed: ids.size, proposals: n };
 }
-// Called by the 5-minute cron: once a day at Рада's review hour (Sofia) + purge chats older than 90 days.
+// Called by the Штаб cron (?shtab, every 10 min): once a day at Рада's review hour (Sofia) + purge chats older than 90 days.
 async function shtabDue() {
   const ag: any = (await db.from("shtab_agents").select("on_,review_hour,settings").eq("key", "rada").maybeSingle()).data;
   if (!ag?.on_) return 0;
@@ -3463,7 +3479,7 @@ async function stoyanAsk(q: string, days: number, hist: any[]) {
 async function stoyanWeekly(force = false) {
   const ag: any = (await db.from("shtab_agents").select("*").eq("key", "stoyan").maybeSingle()).data;
   if (!ag || (!ag.on_ && !force)) return { skipped: "off" };
-  if (await shtabSpentToday() >= Number(ag.daily_usd ?? 1.5) * 2) return { skipped: "budget" };
+  if (await agentOverBudget("stoyan", ag)) return { skipped: "budget" };
   const snap = await stoyanSnap(7, true);
   const schema = { type: "object", additionalProperties: false, required: ["headline", "items"], properties: {
     headline: { type: "string", description: "One line in Russian: the main thing about the week, with numbers" },
@@ -4601,7 +4617,16 @@ Deno.serve(async (req) => {
   if (url.searchParams.has("remind")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
     if (!ok) return json({ error: "forbidden" }, 403);
-    return json({ sent: await remind(), queued: await flushQueue().catch(() => 0), outbox: await flushOutbox().catch((e) => { console.error("outbox", e); return 0; }), purged: await purgeDeleted().catch((e) => { console.error("purge", e); return 0; }), subs: await portalSubsSend().catch((e) => { console.error("subs", e); return 0; }), stay: await staySyncDue().catch((e) => { console.error("stay", e); return 0; }), clean: await stayCleanWarn().catch((e) => { console.error("clean", e); return 0; }), guests: await stayGuestDue().catch((e) => { console.error("guests", e); return 0; }), shtab: await shtabDue().catch((e) => { console.error("shtab", e); return 0; }), stoyan: await stoyanDue().catch((e) => { console.error("stoyan", e); return 0; }) });
+    return json({ sent: await remind(), queued: await flushQueue().catch(() => 0), outbox: await flushOutbox().catch((e) => { console.error("outbox", e); return 0; }), purged: await purgeDeleted().catch((e) => { console.error("purge", e); return 0; }), subs: await portalSubsSend().catch((e) => { console.error("subs", e); return 0; }), stay: await staySyncDue().catch((e) => { console.error("stay", e); return 0; }), clean: await stayCleanWarn().catch((e) => { console.error("clean", e); return 0; }), guests: await stayGuestDue().catch((e) => { console.error("guests", e); return 0; }) });
+  }
+  if (url.searchParams.has("shtab")) { // Штаб: свой крон ogledko-shtab каждые 10 минут (104_shtab_limits.sql), отдельно от напоминаний брокерам
+    const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
+    if (!ok) return json({ error: "forbidden" }, 403);
+    const [rada, stoyan] = await Promise.all([
+      shtabDue().catch((e) => { console.error("shtab", e); return { error: String(e) }; }),
+      stoyanDue().catch((e) => { console.error("stoyan", e); return { error: String(e) }; }),
+    ]);
+    return json({ rada, stoyan });
   }
   if (url.searchParams.has("groups")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
