@@ -3667,6 +3667,35 @@ async function kalinaAsk(q: string, hist: any[]) {
 // Вопросы покупателей (105_kalina_questions.sql): что спрашивали Раду на портале, что написали в «Задайте вопрос» на /voprosy/,
 // вопросы из Search Console. Похожие склеиваются с уже собранными; Калина ничего не публикует сама.
 const Q_WORDS = /^(как|какво|какви|колко|може|можно|мога|трябва|нужно|нужен|нужна|кога|когда|где|къде|кой|коя|кто|сколько|что|чем|зачем|why|how|what|when|where|can|do|does|is|are|should|which)\b|\?$/i;
+// Google «Люди также спрашивают» через Serper (секрет SERPER_API_KEY, ~$0,001 за запрос): раз в неделю, до 30 запросов.
+const SERPER_KEY = Deno.env.get("SERPER_API_KEY") ?? "";
+const PAA_SEEDS: Record<string, string[]> = {
+  bg: ["покупка на имот", "нотариални такси", "договор за наем", "данък при продажба на имот", "ипотечен кредит"],
+  ru: ["купить квартиру в Болгарии", "недвижимость в Болгарии для иностранцев", "жизнь в Болгарии у моря", "аренда квартиры в Болгарии"],
+  en: ["buy property in Bulgaria", "living in Bulgaria", "rent apartment in Bulgaria"],
+};
+async function kalinaPaa(ag: any, have: any[]) {
+  if (!SERPER_KEY) return { lines: [] as string[], n: 0 };
+  const wk = new Date(); wk.setUTCDate(wk.getUTCDate() - ((wk.getUTCDay() + 6) % 7)); const week = wk.toISOString().slice(0, 10);
+  if (ag?.settings?.paa_week === week) return { lines: [] as string[], n: 0 };
+  const seeds: [string, string][] = [];
+  for (const q of have.slice(0, 15)) seeds.push([q.lang, String(q.text).replace(/\?$/, "")]);
+  for (const [l, xs] of Object.entries(PAA_SEEDS)) for (const x of xs) seeds.push([l, x]);
+  const GL: Record<string, [string, string]> = { bg: ["bg", "bg"], ru: ["bg", "ru"], en: ["gb", "en"] };
+  const lines: string[] = []; let n = 0;
+  for (const [l, q] of seeds.slice(0, 30)) {
+    try {
+      const r = await fetch("https://google.serper.dev/search", { method: "POST", headers: { "X-API-KEY": SERPER_KEY, "content-type": "application/json" }, body: JSON.stringify({ q, gl: GL[l]?.[0] ?? "bg", hl: GL[l]?.[1] ?? l, num: 10 }), signal: AbortSignal.timeout(10000) });
+      if (!r.ok) { console.error("serper", r.status); if (r.status === 401 || r.status === 403) break; continue; }
+      n++;
+      const j: any = await r.json();
+      for (const x of (j.peopleAlsoAsk ?? []).slice(0, 6)) if (x?.question) lines.push(`[paa ${l}] ${String(x.question).slice(0, 220)}`);
+    } catch (e) { console.error("serper", e); }
+  }
+  if (n) await db.from("ai_usage").insert({ owner_id: null, kind: "shtab_kalina_paa", model: "serper", in_tokens: n, out_tokens: 0, cost_usd: n * 0.001 }).then(() => {}, () => {});
+  await db.from("shtab_agents").update({ settings: { ...(ag?.settings ?? {}), paa_week: week } }).eq("key", "kalina");
+  return { lines, n };
+}
 async function kalinaQuestions() {
   const ag: any = (await db.from("shtab_agents").select("*").eq("key", "kalina").maybeSingle()).data;
   const over = await agentOverBudget("kalina", ag); if (over) return { error: "budget", msg: over };
@@ -3678,17 +3707,19 @@ async function kalinaQuestions() {
   for (const x of asks) said.push(`[ask ${x.lang}] ${String(x.q).slice(0, 300)}`);
   const sc = await kScTopics();
   for (const q of (sc?.queries ?? [])) if (String(q.key).split(/\s+/).length >= 3 && (Q_WORDS.test(q.key) || String(q.key).split(/\s+/).length >= 4)) said.push(`[sc impr ${q.impr}] ${q.key}`);
-  if (!said.length) { await db.from("shtab_agents").update({ settings: { ...(ag?.settings ?? {}), q_last: now } }).eq("key", "kalina"); return { added: 0, merged: 0, seen: 0 }; }
   const have: any[] = (await db.from("qa_questions").select("id,text,lang").neq("status", "dropped").order("hits", { ascending: false }).limit(150)).data ?? [];
+  const paa = await kalinaPaa(ag, have); said.push(...paa.lines);
+  if (ag && paa.n) ag.settings = { ...(ag.settings ?? {}), paa_week: (await db.from("shtab_agents").select("settings").eq("key", "kalina").maybeSingle()).data?.settings?.paa_week };
+  if (!said.length) { await db.from("shtab_agents").update({ settings: { ...(ag?.settings ?? {}), q_last: now } }).eq("key", "kalina"); return { added: 0, merged: 0, seen: 0 }; }
   const schema = { type: "object", additionalProperties: false, required: ["items"], properties: { items: { type: "array", description: "up to 30", items: { type: "object", additionalProperties: false,
-    required: ["id", "text", "lang", "aud", "countries", "category", "variants", "rada", "ask", "sc", "impr"], properties: {
+    required: ["id", "text", "lang", "aud", "countries", "category", "variants", "rada", "ask", "sc", "paa", "impr"], properties: {
       id: { type: "string", description: "id of an existing question if this is the same question, else empty" },
       text: { type: "string", description: "The question in the words people use, one line, in its language, ending with ?" },
       lang: { type: "string", enum: ["bg", "ru", "en"] }, aud: { type: "string", enum: ["in", "abroad", "both"] },
       countries: { type: "array", items: { type: "string" }, description: "ISO-2 codes only if the people say where they are from, else empty" },
       category: { type: "string", enum: Object.keys(K_CATS) },
       variants: { type: "array", items: { type: "string" }, description: "Up to 3 other phrasings from the input, short" },
-      rada: { type: "integer", description: "how many [rada] lines ask this" }, ask: { type: "integer", description: "how many [ask] lines" }, sc: { type: "integer", description: "how many [sc] lines" },
+      rada: { type: "integer", description: "how many [rada] lines ask this" }, ask: { type: "integer", description: "how many [ask] lines" }, sc: { type: "integer", description: "how many [sc] lines" }, paa: { type: "integer", description: "how many [paa] lines (Google «People also ask»)" },
       impr: { type: "integer", description: "sum of impr of those [sc] lines, else 0" } } } } } };
   const res: any = await aiCall({
     model: MODEL_KALINA_PRO, max_tokens: 6000, ...fb(MODEL_KALINA_PRO),
@@ -3700,8 +3731,8 @@ async function kalinaQuestions() {
   let items: any[] = []; try { items = JSON.parse(kText(res)).items ?? []; } catch (_) { return { error: "parse" }; }
   const ids = new Set(have.map((q) => q.id)); let added = 0, merged = 0;
   for (const it of items.slice(0, 30)) {
-    const add = { rada: Math.max(0, +it.rada || 0), ask: Math.max(0, +it.ask || 0), sc: Math.max(0, +it.sc || 0) };
-    const n = add.rada + add.ask + add.sc || 1, text = String(it.text ?? "").trim().slice(0, 240);
+    const add = { rada: Math.max(0, +it.rada || 0), ask: Math.max(0, +it.ask || 0), sc: Math.max(0, +it.sc || 0), paa: Math.max(0, +it.paa || 0) };
+    const n = add.rada + add.ask + add.sc + add.paa || 1, text = String(it.text ?? "").trim().slice(0, 240);
     if (text.length < 8) continue;
     if (it.id && ids.has(it.id)) {
       const q: any = (await db.from("qa_questions").select("*").eq("id", it.id).maybeSingle()).data; if (!q) continue;
@@ -3718,7 +3749,7 @@ async function kalinaQuestions() {
   }
   if (asks.length) await db.from("qa_asks").update({ handled_at: now }).in("id", asks.map((x) => x.id));
   await db.from("shtab_agents").update({ settings: { ...(ag?.settings ?? {}), q_last: now } }).eq("key", "kalina");
-  if (added) await db.from("shtab_decisions").insert({ agent: "kalina", kind: "info", title: `Калина собрала ${added} ${added === 1 ? "новый вопрос" : added < 5 ? "новых вопроса" : "новых вопросов"} покупателей`, body: `Из разговоров Рады на портале, поля «Задайте вопрос» и Search Console. Похожие склеены${merged ? `, ещё ${merged} добавлены к уже собранным` : ""}. Выбери, какие взять в план статей: Штаб → Калина → Вопросы.`, payload: { questions: added } });
+  if (added) await db.from("shtab_decisions").insert({ agent: "kalina", kind: "info", title: `Калина собрала ${added} ${added === 1 ? "новый вопрос" : added < 5 ? "новых вопроса" : "новых вопросов"} покупателей`, body: `Из разговоров Рады на портале, поля «Задайте вопрос», Search Console${paa.n ? " и Google «Люди также спрашивают»" : ""}. Похожие склеены${merged ? `, ещё ${merged} добавлены к уже собранным` : ""}. Выбери, какие взять в план статей: Штаб → Калина → Вопросы.`, payload: { questions: added } });
   return { added, merged, seen: said.length };
 }
 // Раз в день в 7:00 по Софии (крон Штаба ?shtab)

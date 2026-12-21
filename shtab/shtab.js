@@ -358,7 +358,7 @@ const KST = { idea: 'Идея', brief: 'Задание готово', writing: '
 const KCOL = [['Идеи', ['idea']], ['Структура в SEO GEO', ['brief', 'writing']], ['Проверка Калины', ['review']], ['Ждёт тебя', ['wait', 'ready']], ['На портале', ['published']]];
 let KA = null, KTAB = 'q', KQ = [], KF = '', KQF = 'new';
 const KAUD = { in: 'В Болгарии', abroad: 'Из-за рубежа', both: 'Всем' };
-const QSRC = { rada: 'Рада', ask: '«Задайте вопрос»', sc: 'Search Console' };
+const QSRC = { rada: 'Рада', ask: '«Задайте вопрос»', sc: 'Search Console', paa: 'Google ЛТС' };
 const KBASE = { bg: '/voprosy/', ru: '/ru/voprosy/', en: '/en/questions/' };
 const TR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sht', ъ: 'a', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya' };
 const slugOf = (t) => String(t || '').toLowerCase().split('').map((c) => TR[c] ?? c).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').split('-').slice(0, 8).join('-').slice(0, 80);
@@ -462,7 +462,7 @@ function kRules() {
   $('#tab').innerHTML = `<div class="g g2"><div class="card"><h2>Правила</h2>
    <div class="rule"><span>Калина</span><button class="b sm" data-kon>${g.on_ ? 'Выключить' : 'Включить'}</button></div>
    <div class="rule"><span>Публикация</span><span class="mute">только после твоего «Опубликовать»</span></div>
-   <div class="rule"><span>Вопросы покупателей</span><span class="mute">каждый день в 7:00: Рада на портале, «Задайте вопрос», Search Console</span></div>
+   <div class="rule"><span>Вопросы покупателей</span><span class="mute">каждый день в 7:00: Рада на портале, «Задайте вопрос», Search Console; раз в неделю Google «Люди также спрашивают» (Serper)</span></div>
    <div class="rule"><span>Задания в SEO GEO</span>${seg('briefs', [['ask', 'Спрашивать'], ['self', 'Сама']], s.briefs || 'ask')}</div>
    <div class="rule"><span>Темп</span>${seg('pace', [[1, '1 в неделю'], [2, '2 в неделю'], [4, '4 в неделю']], s.pace || 2)}</div>
    <div class="rule"><span>Языки</span><span>BG сначала, RU и EN переводом</span></div>
