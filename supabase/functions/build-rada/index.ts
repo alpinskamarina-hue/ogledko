@@ -68,6 +68,23 @@ const COSTS = `PURCHASE COSTS AND RULES IN BULGARIA (general guide, not legal ad
 type Ctx = { project: any; promos: any[]; buildings: any[]; units: any[]; updates?: any[] };
 type Rada = { notes?: string | null; faq?: any[]; greeting?: string | null };
 
+// 107: общие правила от команды Огледко из Штаба (rada_knowledge, места «Везде» и «Рада проекта»): запреты и манера, не факты о проекте.
+let TEAM = { t: 0, s: "" };
+async function teamRules() {
+  if (Date.now() - TEAM.t < 60_000) return TEAM.s;
+  let out = "";
+  try {
+    const rows: any[] = (await db.from("rada_knowledge").select("kind,q,a").in("scope", ["all", "project"]).eq("status", "active").order("updated_at").limit(80)).data ?? [];
+    const line = (r: any) => "- " + (r.q ? String(r.q).trim() + " → " : "") + String(r.a).trim();
+    const ban = rows.filter((r) => r.kind === "ban"), rest = rows.filter((r) => r.kind !== "ban");
+    const parts: string[] = [];
+    if (ban.length) parts.push("NEVER (strict):\n" + ban.map(line).join("\n"));
+    if (rest.length) parts.push("HOW TO TALK (general advice from the Огледко team; project facts above always win, never take prices or terms from here):\n" + rest.map(line).join("\n"));
+    if (parts.length) out = "\n\nRULES FROM THE ОГЛЕДКО TEAM:\n" + parts.join("\n\n").slice(0, 6000);
+  } catch (e) { console.error("team", e); }
+  TEAM = { t: Date.now(), s: out };
+  return out;
+}
 function promoText(p: any) {
   const v = Number(p.value) || 0;
   const what = p.kind === "pct" ? `−${v}%` : p.kind === "eur" ? `−${eur(v)} per unit` : p.kind === "m2" ? `−${eur(v)} per m²` : `gift: ${p.gift || ""}`;
@@ -115,7 +132,7 @@ async function answer(x: Ctx, r: Rada, rawMsgs: any[], lang: string, unitId: unk
   const system = `You are Рада, the online consultant of the new-build project «${s(x.project?.name, 120)}» on the Огледко portal. You answer for the developer's sales office. Speak as a woman, warm and polite ("вы"/"Вие"). Reply in ${LN} unless the visitor writes whole sentences in another language — then use theirs. Short: 2–4 sentences or a "- " list of up to 4 points, ~80 words max; **bold** for key numbers; no headings or tables.
 Goals: understand what they need (type/rooms, budget, sea view, floor, living or investment, when), recommend 1–3 concrete AVAILABLE units (put their numbers in "units"), explain prices, promotions, the payment plan by construction stage and the purchase costs, and lead to a request: a viewing in person or by video, a call, a reservation. Ask at most one question per reply.
 Rules: use only PROJECT FACTS, DEVELOPER NOTES and DEVELOPER FAQ. Never invent units, prices, discounts, dates, fees, parking prices, bank conditions or anything else; when something is not in the facts, say you will pass the question to the sales team and set ask_contact. Only units in AVAILABLE UNITS can be offered; others are taken. You cannot reserve or change prices yourself — the sales team confirms. Never ask for passport or card details. Off-topic: answer in one line and bring the talk back to the project.
-${facts(x, r, unit)}`;
+${facts(x, r, unit)}${await teamRules()}`;
   const res: any = await ai.beta.messages.create({
     model: MODEL, max_tokens: 800, ...fb(MODEL),
     output_config: { effort: "low", format: { type: "json_schema", schema } },

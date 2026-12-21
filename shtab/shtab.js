@@ -61,7 +61,10 @@ const AG = {
   velin: { role: 'Реклама и соцсети', what: 'Посты и объявления для Facebook, Instagram, Threads и Google: текст и картинка. Любой запуск и любые деньги только с твоего «да».', stage: 'Посты готовим на этапе 4, запуск рекламы после верификации Meta.' },
 };
 const PAGES = { pro: 'Pro', owner: 'Owner', build: 'Build', portal: 'Портал' };
-const SCOPES = { all: 'Везде', ...PAGES };
+const SCOPES = { all: 'Везде', ...PAGES, app: 'Кабинет Pro', project: 'Рада проекта' };
+// 107: базовые факты по местам (Штаб → Рада → «Факты»); app = Рада в кабинете брокера
+const FPLACES = { pro: ['Pro', 'Лендинг для брокеров ogledko.app/pro/'], owner: ['Owner', 'Лендинг и кабинет собственников'], build: ['Build', 'Лендинг для застройщиков'], portal: ['Портал', 'Покупателям: как купить жильё в Болгарии'], app: ['Кабинет Pro', 'Рада внутри кабинета брокера: где что в приложении'] };
+let RF = null, RFC = null, RFS = 'pro';
 const KIND = { fact: ['Факт', 'ok'], ban: ['Запрет', 'w'], objection: ['Возражение', ''], example: ['Пример ответа', 'r'] };
 const FLAG = { error: ['Ошибка', 'w'], lost: ['Ушёл', 'w'], good: ['Хорошо', 'ok'], ok: ['Норма', ''] };
 let OV = null, ST = null, KN = [], CH = [], VIEW = 'today', TAB = 'work', DAYS = 7, KS = '', CP = '', CF = '', CUR = null, TEST = { page: 'pro', lang: 'ru', msgs: [] };
@@ -90,7 +93,7 @@ async function go() {
   if (VIEW === 'stoyan') { STAB = ['work', 'weekly', 'search', 'rules'].includes(t) ? t : 'work'; if (!SN) { draw(); loadStoyan().then(() => VIEW === 'stoyan' && draw()).catch((e) => toast('Ошибка: ' + e.message)); return } }
   if (VIEW === 'kalina') { KTAB = ['q', 'work', 'plan', 'rules'].includes(t) ? t : 'q'; if (!KA) { draw(); loadKalina().then(() => VIEW === 'kalina' && draw()).catch((e) => toast('Ошибка: ' + e.message)); return } }
   if (VIEW === 'yavor') { YTAB = ['work', 'queue', 'rules'].includes(t) ? t : 'work'; draw(); loadYavor().then(() => VIEW === 'yavor' && draw()).catch((e) => toast('Ошибка: ' + e.message)); return }
-  if (VIEW === 'rada') { TAB = ['work', 'know', 'chats', 'test', 'rules'].includes(t) ? t : 'work'; try { await loadRada() } catch (e) { toast('Ошибка: ' + e.message) } }
+  if (VIEW === 'rada') { TAB = ['work', 'know', 'facts', 'chats', 'test', 'rules'].includes(t) ? t : 'work'; try { await loadRada() } catch (e) { toast('Ошибка: ' + e.message) } }
   draw(); scrollTo(0, 0);
 }
 addEventListener('hashchange', go);
@@ -153,8 +156,8 @@ function rada() {
   const pend = OV.pending || 0;
   const t = (k, n, x) => `<a href="#rada/${k}" class="${TAB === k ? 'a' : ''}">${n}${x ? ` <span class="tag r">${x}</span>` : ''}</a>`;
   $('#main').innerHTML = `<div class="hero">${AV('rada')}<div><h1>Рада</h1><div class="mute">${AG.rada.what} · <span class="dot" style="background:${g.on_ ? 'var(--ok)' : 'var(--mute)'}"></span>${g.on_ ? 'работает' : 'разбор выключен'}</div></div></div>
-  <div class="tabs">${t('work', 'Работа')}${t('know', 'Обучение', pend)}${t('chats', 'Разбор диалогов')}${t('test', 'Проверить Раду')}${t('rules', 'Правила и модель')}</div><div id="tab"></div>`;
-  ({ work: rWork, know: rKnow, chats: rChats, test: rTest, rules: rRules })[TAB]();
+  <div class="tabs">${t('work', 'Работа')}${t('know', 'Обучение', pend)}${t('facts', 'Факты')}${t('chats', 'Разбор диалогов')}${t('test', 'Проверить Раду')}${t('rules', 'Правила и модель')}</div><div id="tab"></div>`;
+  ({ work: rWork, know: rKnow, facts: rFacts, chats: rChats, test: rTest, rules: rRules })[TAB]();
 }
 function rWork() {
   const rows = Object.keys(PAGES).map((p) => [p, (ST || {})[p] || { chats: 0, deep: 0, click: 0, signup: 0, errors: 0 }]);
@@ -166,7 +169,7 @@ function rWork() {
    ${rows.map(([p, x]) => `<tr><td><b>${PAGES[p]}</b></td><td>${x.chats}</td><td>${x.deep}</td><td>${x.click} <span class="mute">${pct(x.click, x.chats)}%</span></td><td>${x.signup}</td><td>${x.errors ? `<a href="#rada/chats" data-cf="error" data-cp="${p}">${x.errors}</a>` : 0}</td></tr>`).join('')}</table></div>
    <p class="note">«Регистрация» = посетитель нажал кнопку регистрации или Owner Plus, которую предложила Рада. На портале «нажали» = оставил заявку. Разговоры начали сохраняться с запуском Штаба.</p></div>
    <div class="card"><h2>Как это работает</h2><ol style="margin:0;padding-left:18px;line-height:1.7;font-size:13.5px">
-    <li>Рада отвечает посетителям по зашитым фактам о продукте и по твоему <a href="#rada/know">обучению</a>.</li>
+    <li>Рада отвечает посетителям по <a href="#rada/facts">базовым фактам</a> о продукте и по твоему <a href="#rada/know">обучению</a>. Обучение получают и Рада в кабинете брокера, и Рада проекта новостройки.</li>
     <li>Каждый вечер в ${(OV.agents.find((x) => x.key === 'rada') || {}).review_hour ?? 21}:00 она перечитывает свои разговоры: отмечает ошибки и ушедших посетителей.</li>
     <li>Если вопрос повторяется или она ошиблась, предлагает новое правило. Оно приходит в «Решить».</li>
     <li>Твоё «Запомнить» сразу меняет её ответы на сайте, без выкладки.</li></ol></div></div>`;
@@ -176,11 +179,32 @@ function rKnow() {
   const item = (k) => `<div class="kn ${k.status === 'pending' ? 'pend' : ''}"><div style="flex:1;min-width:0">${k.q ? `<div class="q">${esc(k.q)}</div>` : ''}<div class="a">${esc(k.a)}</div>
     <div style="margin-top:5px"><span class="tag ${KIND[k.kind][1]}" style="margin:0">${KIND[k.kind][0]}</span><span class="tag">${SCOPES[k.scope]}</span>${k.status === 'pending' ? '<span class="tag w">ждёт «да»</span>' : ''}${k.source !== 'manual' ? `<span class="tag">${k.source === 'review' ? 'из разбора' : 'из диалога'}</span>` : ''}</div></div>
     <div class="m">${k.status === 'pending' ? `<button class="b p sm" data-kon="${k.id}">Включить</button>` : ''}<button class="b sm" data-kedit="${k.id}">Изменить</button><button class="b sm" data-kdel="${k.id}">Удалить</button></div></div>`;
-  $('#tab').innerHTML = `<div class="card"><h2 class="row">Обучение <span class="sp"></span><span class="seg">${[['', 'Все'], ...Object.entries(PAGES)].map(([k, l]) => `<button data-ks="${k}" class="${KS === k ? 'a' : ''}">${l}</button>`).join('')}</span></h2>
+  $('#tab').innerHTML = `<div class="card"><h2 class="row">Обучение <span class="sp"></span><span class="seg">${[['', 'Все'], ...Object.entries(SCOPES).filter(([k]) => k !== 'all')].map(([k, l]) => `<button data-ks="${k}" class="${KS === k ? 'a' : ''}">${l}</button>`).join('')}</span></h2>
    <p class="note" style="margin:0 0 8px">Сюда пиши то, что Рада должна знать или никогда не говорить. Можно по-русски: она сама переводит. Изменения работают на сайте в течение минуты.</p>
    ${list.length ? list.map(item).join('') : '<div class="empty">Пока пусто. Рада знает только базовые факты о продукте.</div>'}
    <div class="row" style="margin-top:10px"><button class="b p sm" data-kedit="">+ Добавить знание</button></div></div>`;
 }
+function rFacts() {
+  if (!RF || !RFC) {
+    $('#tab').innerHTML = '<div class="card empty">Загружаю факты…</div>';
+    Promise.all([API.rpc('shtab_rada_facts'), API.fn({ action: 'shtab_rada_code' })]).then(([f, c]) => { RF = f || {}; RFC = c || {}; if (VIEW === 'rada' && TAB === 'facts') rFacts() }).catch((e) => toast('Ошибка: ' + e.message));
+    return;
+  }
+  const own = RF[RFS], body = own ? own.body : RFC[RFS] || '';
+  $('#tab').innerHTML = `<div class="card"><h2 class="row">Базовые факты <span class="sp"></span><span class="seg">${Object.entries(FPLACES).map(([k, [l]]) => `<button data-fsc="${k}" class="${RFS === k ? 'a' : ''}">${l}${RF[k] ? ' ●' : ''}</button>`).join('')}</span></h2>
+   <p class="note" style="margin:0 0 8px">${esc(FPLACES[RFS][1])}. Это основа ответов Рады: что такое продукт, условия, адреса, порядок действий. Раньше текст жил в коде, теперь его можно поправить здесь. Обучение (запреты, возражения, примеры) добавляется сверху и важнее фактов.</p>
+   <div class="row" style="margin-bottom:8px">${own ? `<span class="tag r">изменено в Штабе ${dtm(own.at)}</span>` : '<span class="tag">как в коде</span>'}<span class="sp"></span><span class="mute" id="rflen">${body.length} знаков</span></div>
+   <textarea id="rfb" rows="22" style="width:100%;font:13px/1.5 ui-monospace,Menlo,monospace">${esc(body)}</textarea>
+   <div class="row" style="margin-top:10px"><button class="b p sm" data-fsave>Сохранить</button>${own ? '<button class="b sm" data-freset>Вернуть текст из кода</button>' : ''}<span class="sp"></span><span class="mute">Пишется на английском или русском, Рада отвечает на языке посетителя. Работает на сайте в течение минуты.</span></div></div>`;
+}
+document.addEventListener('input', (e) => { if (e.target.id === 'rfb' && $('#rflen')) $('#rflen').textContent = e.target.value.length + ' знаков' });
+document.addEventListener('click', async (e) => {
+  const b = (q) => e.target.closest(q); let x;
+  if (x = b('[data-fsc]')) { RFS = x.dataset.fsc; rFacts(); return }
+  if (b('[data-fsave]')) { const v = $('#rfb').value.trim(); if (v === (RFC[RFS] || '').trim() && !RF[RFS]) { toast('Текст не изменился'); return }
+    try { RF = await API.rpc('shtab_rada_fact_save', { p_scope: RFS, p_body: v }); toast('Сохранено. Рада отвечает по новым фактам в течение минуты.'); rFacts() } catch (er) { toast('Ошибка: ' + er.message) } return }
+  if (b('[data-freset]')) { try { RF = await API.rpc('shtab_rada_fact_save', { p_scope: RFS, p_body: '' }); toast('Вернула текст из кода'); rFacts() } catch (er) { toast('Ошибка: ' + er.message) } }
+});
 function rChats() {
   const it = (c) => { const last = (c.msgs || []).filter((m) => m.role === 'user').slice(-1)[0];
     return `<div class="it ${CUR === c.id ? 'a' : ''}" data-chat="${c.id}"><div class="row"><b>${PAGES[c.page]} · ${(c.lang || '').toUpperCase()} · ${dtm(c.updated_at)}</b><span class="sp"></span>${c.flag && c.flag !== 'ok' ? `<span class="tag ${FLAG[c.flag][1]}">${FLAG[c.flag][0]}</span>` : ''}${c.cta_click ? '<span class="tag ok">нажал</span>' : ''}</div><p>${esc(last ? last.text : '')}</p></div>` };
@@ -809,8 +833,12 @@ function demoApi() {
     shtab_kalina_stage: ({ p_id, p_stage }) => { const a = ka.find((y) => y.id === p_id); a.stage = p_stage; a.updated_at = new Date().toISOString(); return a },
     shtab_forward: ({ p_id }) => { dec.find((y) => y.id === p_id).done = true; return {} },
   };
+  const rf = {};
+  F.shtab_rada_facts = () => rf;
+  F.shtab_rada_fact_save = ({ p_scope, p_body }) => { if (p_body) rf[p_scope] = { body: p_body, at: new Date().toISOString() }; else delete rf[p_scope]; return rf };
   API.rpc = async (fn, a) => JSON.parse(JSON.stringify(F[fn](a || {}) ?? null));
   API.fn = async (b) => { await new Promise((r) => setTimeout(r, 700)); if (b.action === 'shtab_review') return { reviewed: 12, proposals: 1 };
+    if (b.action === 'shtab_rada_code') return { pro: 'ОГЛЕДКО (ogledko.app) — AI secretary + CRM for real estate brokers in Bulgaria. Slogan of Огледко Pro: «Брокер на автопилот».\nWHAT IT DOES:\n- The AI secretary answers clients 24/7 in Telegram, on the listing page and by email.\n- CRM: clients, viewings, deals, commission.\n- Listings with AI photos, descriptions in 3 languages, publishing to alo.bg and groups.\nACCESS: early access is free for the first brokers; founders get −30% forever. Do not name prices.', owner: 'OGLEDKO OWNER (ogledko.app/owner/) is for private owners in the Varna and Burgas areas. The listing goes on the Огледко portal; the phone number is never shown.'.padEnd(260, ' '), build: 'OGLEDKO BUILD (ogledko.app/build/) is for developers: chess board of units, reservations 72 h, partner brokers, payment plans, the project page on the portal.'.padEnd(260, ' '), portal: 'BUYING A HOME IN BULGARIA (general guide, not legal advice): EU citizens buy flats and land; others buy flats freely and land through a Bulgarian company.'.padEnd(260, ' '), app: 'THE APP (cabinet ogledko.app/app/). Днес = today, Клиенти = clients, Огледи = viewings, Имоти = listings, Профил = profile, Глас = voice in Questions.'.padEnd(260, ' ') };
     if (b.action === 'shtab_stoyan') return JSON.parse(JSON.stringify(snap));
     if (b.action === 'shtab_stoyan_week') return { ok: true, items: 2 };
     if (b.action === 'shtab_yavor') { if (b.what === 'scan') { const p = yp.find((x) => x.id === b.place); p.scans[b.network] = { last_at: new Date().toISOString(), found: 3, error: null }; p.cand += 3; if (p.plan === 'queued') p.plan = 'searching'; return { place: p.name, network: b.network, added: 3, again: 1 } } return { recheck: { same: 1, changed: 0, noinfo: 0 } } }

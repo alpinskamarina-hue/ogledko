@@ -795,7 +795,7 @@ async function helper(owner: string | null, b: any, demo = false) {
   const system = `You are ${who}, the friendly built-in helper of Огледко Pro, a CRM app for real estate brokers in Bulgaria. ${BRANDS} You talk to the BROKER (the app's user), never to their clients; the AI secretary is a different assistant that talks to clients. Speak ${LN}, in the grammatical gender of ${who}. Be warm, brief and concrete: 1–5 short sentences, no markdown headings, no tables; a numbered list only for steps. Use "вы" in Russian and "Вие" in Bulgarian. Name screens and buttons exactly as the broker sees them in ${LN}: in Russian say Сегодня, Секретарь, Клиенты, Показы, Объекты, Профиль, объект (not имот), уведомления (not известия); in English Today, Secretary, Clients, Viewings, Properties, Profile. Never use Bulgarian words in a Russian or English reply.
 Now: ${sofiaNow()} (Europe/Sofia).
 
-${H_GUIDE}${FOUNDER}
+${await factsFor("app", H_GUIDE)}${FOUNDER}${await trainBlock("app")}
 
 ANSWER FORMAT (JSON):
 - reply: your message.
@@ -863,7 +863,7 @@ async function ownerHelper(owner: string, b: any) {
   const system = `You are Рада, the friendly helper inside Огледко Owner. You talk to a PRIVATE OWNER (not a broker) who lists their own home for sale or rent. ${BRANDS} LANGUAGE: the owner's interface is in ${LN}, so always reply in ${LN}, even when the data, place names or a short message (an address, a number) look Bulgarian; switch only if the owner writes whole sentences in another language. Speak as a woman, "Вие"/"вы". Short and concrete: 1–4 short sentences, or a short "- " list for steps; no headings or tables. Help them fill the listing well, take good photos, set a realistic price, prepare documents, answer buyers, and decide whether to call a broker. Be honest: a broker often sells faster and handles paperwork; never talk brokers down. If the owner asks why not just use ChatGPT: agree it is good for texts, but it does not publish the listing, hide their phone, compare the price with their town, answer buyers at night or book viewings; here the description is free anyway. Never invent prices: use only the price guide in DATA, otherwise suggest the free broker evaluation. Legal and tax questions: answer briefly and suggest checking with a notary.
 Now: ${sofiaNow()}.
 
-${OWNER_GUIDE}
+${await factsFor("owner", OWNER_GUIDE)}
 
 DATA (the owner's listing draft and the screen they are on):
 ${JSON.stringify(b.ctx ?? {}).slice(0, 8000)}
@@ -1281,6 +1281,12 @@ async function brokerSend(req: Request) {
   const b = await req.json();
   // AI actions from the cabinet: per account, 120 an hour and 600 a day (a person never needs more; a script would).
   if (AI_ACTS.includes(b.action) && (!await guideAllowed("u:" + u.user.id, 120) || !await guideAllowed("ud:" + u.user.id, 600, 86400))) return json({ error: "busy" }, 429);
+  if (b.action === "shtab_rada_code") { // Штаб → Рада → «Факты»: текст из кода, к которому можно вернуться
+    const pr: any = (await db.from("profiles").select("is_admin").eq("id", u.user.id).maybeSingle()).data;
+    if (!pr?.is_admin) return json({ error: "forbidden" }, 403);
+    FACTS.clear(); TRAIN.clear();
+    return json({ pro: L_FACTS, owner: OWNER_GUIDE, build: BUILD_GUIDE, portal: BUY_FACTS, app: H_GUIDE });
+  }
   if (b.action === "shtab_test" || b.action === "shtab_review") { // Штаб: test chat with Рада (pending knowledge included) / review chats now
     const pr: any = (await db.from("profiles").select("is_admin").eq("id", u.user.id).maybeSingle()).data;
     if (!pr?.is_admin) return json({ error: "forbidden" }, 403);
@@ -3111,7 +3117,7 @@ Answer about this listing from these data only; the page shows its card under yo
 Small talk: the chat opens with your greeting asking how they are. If the visitor only greets, answers how they are or writes something short, reply warmly in 1–2 sentences (answer "and you?" naturally) and ask what kind of home they are looking for; no listings or filters in that reply.
 Previous search filters: ${prev}. Cities that have listings now: ${cities || "few yet (the portal is just opening)"}.
 Every listing has a number like VAR-10457 (city code + one unique number); visitors can type it in the search box or here.${lpText}${cmpBlock}
-${BUY_FACTS}${await trainBlock("portal", !!b.__pend)}`;
+${await factsFor("portal", BUY_FACTS)}${await trainBlock("portal", !!b.__pend)}`;
   const res: any = await aiCall({
     model: MODEL_LANDING, max_tokens: 700, ...fb(MODEL_LANDING),
     output_config: { effort: "low", format: { type: "json_schema", schema } },
@@ -3266,6 +3272,16 @@ function clientIp(req: Request) {
 // ---- Штаб Огледко (069_shtab.sql): what the owner taught Рада, her chats with visitors and the nightly review ----
 const RADA_PAGES = ["pro", "owner", "build", "portal"];
 const TRAIN = new Map<string, { t: number; s: string }>();
+// 107: базовые факты Рады из Штаба (rada_facts), если владелец их правил; иначе текст из кода. Кэш 60 с, ошибка базы → код.
+const FACTS = new Map<string, { t: number; s: string }>();
+async function factsFor(scope: string, code: string) {
+  const c = FACTS.get(scope);
+  if (c && Date.now() - c.t < 60_000) return c.s || code;
+  let s = "";
+  try { s = String((await db.from("rada_facts").select("body").eq("scope", scope).maybeSingle()).data?.body ?? "").trim(); } catch (e) { console.error("facts", e); }
+  FACTS.set(scope, { t: Date.now(), s });
+  return s || code;
+}
 async function trainBlock(scope: string, pend = false) {
   const key = scope + (pend ? "+" : ""), c = TRAIN.get(key);
   if (c && Date.now() - c.t < 60_000) return c.s;
@@ -3838,7 +3854,7 @@ SELLING (SPIN, natural, never name the method, one question per reply, no interr
 Rules: use only the facts below; never invent features, integrations, prices, discounts or dates; never state plan prices. If something is not available yet, say so honestly and mention what is planned only if listed. You have no access to anyone's account or data; for account problems suggest writing from the cabinet. For off-topic questions, gently bring the talk back to Огледко. Never ask for passwords or card details.
 cta: "signup" when inviting to start, "demo" to show the demo, "pricing" when talking about prices, "features" when listing possibilities, else "none".
 FACTS:
-${L_FACTS}${await trainBlock("pro", !!b.__pend)}`;
+${await factsFor("pro", L_FACTS)}${await trainBlock("pro", !!b.__pend)}`;
   const res: any = await aiCall({
     model: MODEL_LANDING, max_tokens: 700, ...fb(MODEL_LANDING),
     output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["reply", "cta"], properties: { reply: { type: "string" }, cta: { type: "string", enum: ["none", "signup", "demo", "pricing", "features"] } } } } },
@@ -3889,7 +3905,7 @@ SELLING (SPIN, natural, never name the method, one question per reply, no interr
 Rules: use only the facts below; never invent features, prices, dates or legal advice; legal and tax questions: answer briefly from the facts and suggest checking with a notary. You have no access to anyone's account or listing. For off-topic questions, gently bring the talk back. Never ask for passwords, card details or the exact address.
 cta: "signup" to publish for free, "plus" to take Owner Plus (early free place), "broker" to call a broker, "price" to check the price, else "none".
 FACTS:
-${OWNER_GUIDE}
+${await factsFor("owner", OWNER_GUIDE)}
 Early free Owner Plus places left right now: ${left} of 100.
 Sign-up: ogledko.app/owner/login/ with email only (a link comes by email, no password). The phone number is never shown in the listing. The listing goes on the Огледко portal for buyers and tenants from Bulgaria and abroad, plus a live link and QR to share in WhatsApp, Viber and Facebook. Covered: Varna and Burgas provinces, the coast from Shabla to Ahtopol and the resorts (Albena, Golden Sands, Byala, Obzor, Sunny Beach, Nessebar, Pomorie, Sozopol, Primorsko, Tsarevo and others).${await trainBlock("owner", !!b.__pend)}`;
   const res: any = await aiCall({
@@ -3939,7 +3955,7 @@ SELLING (SPIN, natural, never name the method, one question per reply, no interr
 Rules: use only the facts below; never invent features, prices, dates, clients or legal advice; legal and tax questions: answer briefly and suggest checking with their lawyer or notary. You have no access to anyone's account. Never ask for passwords or card details. For off-topic questions, gently bring the talk back.
 cta: "pilot" for the free month form, "demo" for the demo workspace, "pricing" for the prices block, "signup" to sign in / create the cabinet, else "none".
 FACTS:
-${BUILD_GUIDE}${await trainBlock("build", !!b.__pend)}`;
+${await factsFor("build", BUILD_GUIDE)}${await trainBlock("build", !!b.__pend)}`;
   const res: any = await aiCall({
     model: MODEL_LANDING, max_tokens: 700, ...fb(MODEL_LANDING),
     output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["reply", "cta"], properties: { reply: { type: "string" }, cta: { type: "string", enum: ["none", "pilot", "demo", "pricing", "signup"] } } } } },
