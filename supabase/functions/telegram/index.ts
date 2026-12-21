@@ -1253,7 +1253,7 @@ async function priceLink(uid: string, b: any) {
   } catch (_) { return { error: "bad output" }; }
 }
 
-const AI_ACTS = ["translate_desc", "shtab_test", "shtab_review", "shtab_stoyan_ask", "shtab_stoyan_week", "shtab_kalina_ask", "shtab_kalina_brief", "shtab_kalina_check", "shtab_kalina_write", "shtab_kalina_translate", "shtab_kalina_questions", "describe", "translate_about", "voice_tidy", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find", "shtab_yavor", "plan_hints", "plan_read", "photo_rooms", "price_link", "call_summary", "mail_draft", "mail_lead"];
+const AI_ACTS = ["translate_desc", "shtab_test", "shtab_review", "shtab_rada_advice", "shtab_stoyan_ask", "shtab_stoyan_week", "shtab_kalina_ask", "shtab_kalina_brief", "shtab_kalina_check", "shtab_kalina_write", "shtab_kalina_translate", "shtab_kalina_questions", "describe", "translate_about", "voice_tidy", "test_secretary", "helper", "owner_helper", "photo_check", "photo_enhance", "stay_advice", "groups_find", "shtab_yavor", "plan_hints", "plan_read", "photo_rooms", "price_link", "call_summary", "mail_draft", "mail_lead"];
 // Резюме на разговор: диктовка на брокера (093) или текст на записан разговор от АТС (101).
 async function callSumAI(text: string, client: string, ui: string, owner: string, transcript: boolean) {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, weekday: "long", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -1286,6 +1286,12 @@ async function brokerSend(req: Request) {
     if (!pr?.is_admin) return json({ error: "forbidden" }, 403);
     FACTS.clear(); TRAIN.clear();
     return json({ pro: L_FACTS, owner: OWNER_GUIDE, build: BUILD_GUIDE, portal: BUY_FACTS, app: H_GUIDE });
+  }
+  if (b.action === "shtab_rada_advice") { // Штаб: совет Стояна → Рада предлагает, что запомнить (карточки «Решить»)
+    const pr: any = (await db.from("profiles").select("is_admin").eq("id", u.user.id).maybeSingle()).data;
+    if (!pr?.is_admin) return json({ error: "forbidden" }, 403);
+    const over = await agentOverBudget("rada"); if (over) return json({ error: "budget", msg: over }, 429);
+    return json(await radaFromAdvice(String(b.id ?? ""), u.user.id));
   }
   if (b.action === "shtab_test" || b.action === "shtab_review") { // Штаб: test chat with Рада (pending knowledge included) / review chats now
     const pr: any = (await db.from("profiles").select("is_admin").eq("id", u.user.id).maybeSingle()).data;
@@ -3398,6 +3404,45 @@ ${know.map((k) => `- [${k.scope}/${k.kind}] ${k.q ? k.q + " → " : ""}${k.a}`).
   }
   TRAIN.clear();
   return { reviewed: ids.size, proposals: n };
+}
+// Совет Стояна (to=rada) → Рада сама предлагает до 3 правок обучения; каждая идёт в «Решить» как обычная карточка знания.
+async function radaFromAdvice(id: string, admin: string) {
+  const d: any = (await db.from("shtab_decisions").select("*").eq("id", id).maybeSingle()).data;
+  if (!d || d.kind !== "advice") return { error: "not found" };
+  const know: any[] = (await db.from("rada_knowledge").select("scope,kind,q,a").in("status", ["active", "pending"]).limit(200)).data ?? [];
+  const facts = (await Promise.all(([["pro", L_FACTS], ["owner", OWNER_GUIDE], ["build", BUILD_GUIDE], ["portal", BUY_FACTS]] as [string, string][]).map(async ([sc, code]) => `### ${sc}\n` + String(await factsFor(sc, code)).slice(0, 3500)))).join("\n\n");
+  const schema = { type: "object", additionalProperties: false, required: ["proposals", "note"], properties: {
+    note: { type: "string", description: "One line in Russian for the owner: what Рада will change and why, or why nothing can be done in her answers" },
+    proposals: { type: "array", description: "0–3 items", items: { type: "object", additionalProperties: false, required: ["scope", "kind", "q", "a", "why"], properties: {
+      scope: { type: "string", enum: ["all", "pro", "owner", "build", "portal"] }, kind: { type: "string", enum: ["fact", "ban", "objection", "example"] },
+      q: { type: "string", description: "Visitor question or situation, Russian, short" }, a: { type: "string", description: "What Рада should say or never do, Russian, 1–3 sentences" },
+      why: { type: "string", description: "One line in Russian: which number from Стоян this fixes" } } } },
+  } };
+  const res: any = await aiCall({
+    model: MODEL_LANDING, max_tokens: 2500, ...fb(MODEL_LANDING),
+    output_config: { effort: "medium", format: { type: "json_schema", schema } },
+    system: `You are Рада, the AI consultant on the websites of Огледко (pro = brokers, owner = private owners, build = developers, portal = home seekers). Стоян, the analyst, sent advice with numbers. Turn it into at most 3 concrete changes to how YOU talk to visitors: a better answer to a common question ("example"), how to handle a doubt ("objection"), a thing to never do ("ban"), or a missing fact ("fact", only if it is in the product facts below). Pick the scope from the page the advice is about. Do not repeat what the training already says. Never invent product facts, prices or dates. If the advice is about page design, ads or something outside your answers, return no proposals and say so in note. Russian.
+Product facts:
+${facts.slice(0, 14000)}
+Current training:
+${know.map((k) => `- [${k.scope}/${k.kind}] ${k.q ? k.q + " → " : ""}${k.a}`).join("\n").slice(0, 8000) || "(empty)"}`,
+    messages: [{ role: "user", content: `Совет Стояна: ${d.title}\n${d.body ?? ""}` }],
+  } as any);
+  await logUsage(null, "shtab_rada_advice", res);
+  let o: any; try { o = JSON.parse(res.content.filter((x: any) => x.type === "text").map((x: any) => x.text).join("")); } catch (_) { return { error: "bad output" }; }
+  const KN: any = { fact: "факт", ban: "запрет", objection: "ответ на возражение", example: "новый ответ" };
+  let n = 0;
+  for (const p of (o.proposals ?? []).slice(0, 3)) {
+    if (!String(p.a ?? "").trim()) continue;
+    const { data: k } = await db.from("rada_knowledge").insert({ scope: p.scope, kind: p.kind, q: String(p.q ?? "").slice(0, 500), a: String(p.a).slice(0, 3000), status: "pending", source: "review" }).select("id").single();
+    if (!k) continue;
+    await db.from("shtab_decisions").insert({ agent: "rada", kind: "knowledge", title: `Рада по совету Стояна: ${KN[p.kind] ?? "знание"}${p.q ? " «" + String(p.q).slice(0, 80) + "»" : ""}`, body: `${p.a}\n\nПочему: ${p.why ?? ""}`, payload: { kid: k.id, scope: p.scope, kind: p.kind, from: "stoyan", src: d.id } });
+    n++;
+  }
+  if (!n) await db.from("shtab_decisions").insert({ agent: "rada", kind: "info", title: "От Стояна: " + d.title, body: `${d.body ?? ""}\n\nРада: ${o.note ?? ""}`, payload: { from: "stoyan", src: d.id } });
+  await db.from("shtab_decisions").update({ status: "done", decided_at: new Date().toISOString(), payload: { ...(d.payload ?? {}), forwarded: "rada", proposals: n } }).eq("id", d.id);
+  await db.from("admin_log").insert({ admin_id: admin, service: "shtab", action: "forward", details: { id: d.id, to: "rada", proposals: n } });
+  return { ok: true, proposals: n, note: o.note ?? "" };
 }
 // Called by the Штаб cron (?shtab, every 10 min): once a day at Рада's review hour (Sofia) + purge chats older than 90 days.
 async function shtabDue() {

@@ -260,7 +260,8 @@ async function loadStoyan(force) {
 }
 function adviceHtml(d) {
   const to = d.payload && d.payload.to;
-  const fw = AGN[to] ? `<button class="b p sm" data-fwd="${d.id}" data-to="${to}">Передать ${AGN[to]}</button>` : '';
+  const FWL = { rada: 'Раде: что изменить в ответах', kalina: 'Калине: сделать задание статьи', velin: 'Передать Велину' };
+  const fw = AGN[to] ? `<button class="b p sm" data-fwd="${d.id}" data-to="${to}">${FWL[to]}</button>` : '';
   return `<div class="dec">${AV('stoyan')}<div class="t"><b>${esc(d.title)}</b><p>${esc(d.body).replace(/\n/g, '<br>')}</p><div class="acts">${fw}<button class="b sm" data-dec="${d.id}" data-ok="1">Понятно</button></div></div></div>`;
 }
 function stoyan() {
@@ -340,7 +341,7 @@ function sRules() {
    <div class="rule"><span>Сводка</span><span class="seg">${[['mon', 'Каждый пн'], ['day', 'Каждый день'], ['off', 'Выкл.']].map(([k, n]) => `<button class="${wk === k ? 'a' : ''}" data-swk="${k}">${n}</button>`).join('')}</span></div>
    <div class="rule"><span>Время сводки (София)</span><select data-sh>${hours}</select></div>
    <div class="rule"><span>Куда приходит</span><span class="mute">Штаб и Telegram (как твои уведомления)</span></div>
-   <div class="rule"><span>Советы другим агентам</span><span class="mute">через тебя: кнопка «Передать»</span></div>
+   <div class="rule"><span>Советы другим агентам</span><span class="mute">через тебя: Рада предлагает правки ответов, Калина делает задание статьи</span></div>
    ${limRule(g, 'data-sl')}</div>
    <div class="card"><h2>Модель и расходы</h2>
    <div class="rule"><span>Ответы в чате</span><span>Claude Haiku · меньше $0,01 за ответ</span></div>
@@ -363,7 +364,12 @@ document.addEventListener('click', async (e) => {
     if (x = b('[data-sq]')) return stoyanSend(x.dataset.sq);
     if (b('[data-ssend]')) return stoyanSend();
     if (x = b('[data-sweek]')) { x.disabled = true; x.innerHTML = '<span class="spin"></span> собираю…'; const r = await API.fn({ action: 'shtab_stoyan_week' }); toast(r.skipped ? 'Сейчас нельзя: ' + r.skipped : 'Сводка готова'); await loadOV(); await loadStoyan(); return draw() }
-    if (x = b('[data-fwd]')) { await API.rpc('shtab_forward', { p_id: x.dataset.fwd, p_to: x.dataset.to }); toast('Передал ' + AGN[x.dataset.to]); await loadOV(); return draw() }
+    if (x = b('[data-fwd]')) {
+      const to = x.dataset.to, id = x.dataset.fwd;
+      if (to === 'rada') { busy(x, 'Рада думает…'); const r = await API.fn({ action: 'shtab_rada_advice', id }); toast(r.proposals ? `Рада предлагает ${r.proposals} ${r.proposals === 1 ? 'правку' : 'правки'}: смотри «Решить»` : 'Рада: ' + (r.note || 'в ответах менять нечего')); await loadOV(); return draw() }
+      if (to === 'kalina') { busy(x, 'Калина пишет задание…'); const r = await API.rpc('shtab_forward', { p_id: id, p_to: to }); if (r && r.article) { try { await API.fn({ action: 'shtab_kalina_brief', id: r.article }); toast('Калина сделала задание: статья ждёт в «Статьях»') } catch (e) { toast('Идея у Калины, задание сделаешь в карточке статьи') } } else toast('Передал Калине'); KA = null; await loadOV(); return draw() }
+      await API.rpc('shtab_forward', { p_id: id, p_to: to }); toast('Передал ' + AGN[to]); await loadOV(); return draw()
+    }
     if (b('[data-son]')) { const g = OV.agents.find((y) => y.key === 'stoyan'); return saveStoyan({ on_: !g.on_ }) }
     if (x = b('[data-swk]')) { const g = OV.agents.find((y) => y.key === 'stoyan'); return saveStoyan({ settings: { weekly: x.dataset.swk } }) }
   } catch (er) { toast('Ошибка: ' + er.message) }
@@ -835,7 +841,7 @@ function demoApi() {
     shtab_kalina_get: ({ p_id }) => ka.find((a) => a.id === p_id),
     shtab_kalina_save: ({ p }) => { let a = p.id && ka.find((y) => y.id === p.id); if (a) { Object.assign(a, p, { updated_at: new Date().toISOString() }); if (p.draft_md && ['idea', 'brief', 'writing', 'wait'].includes(a.stage)) { a.stage = 'review'; a.check_ = null } a.has_draft = !!a.draft_md } else ka.unshift(a = { id: 'a' + Math.random(), stage: 'idea', source: 'manual', notes: '', ...p, updated_at: new Date().toISOString() }); return a },
     shtab_kalina_stage: ({ p_id, p_stage }) => { const a = ka.find((y) => y.id === p_id); a.stage = p_stage; a.updated_at = new Date().toISOString(); return a },
-    shtab_forward: ({ p_id }) => { dec.find((y) => y.id === p_id).done = true; return {} },
+    shtab_forward: ({ p_id, p_to }) => { const d = dec.find((y) => y.id === p_id); d.done = true; if (p_to !== 'kalina') return {}; const a = { id: 'a' + (ka.length + 10), title: d.title, lang: 'bg', category: 'pazar', query: '', volume: 0, source: 'stoyan', stage: 'idea', notes: d.body, updated_at: new Date().toISOString() }; ka.unshift(a); return { article: a.id } },
   };
   const rf = {};
   F.shtab_rada_facts = () => rf;
@@ -849,6 +855,7 @@ function demoApi() {
     if (b.action === 'shtab_kalina_questions') { qq.forEach((q) => { if (q.status === 'new') { q.src.rada = (q.src.rada || 0) + 1; q.hits++ } }); return { added: 0, merged: 3, seen: 9 } }
     if (b.action === 'shtab_kalina_ask') return { reply: 'Дальше **договор аренды**: по нему ищут ~2 600 раз в месяц, и это те же люди, что снимают через брокеров.\n\n- задание уже готово, осталось нажать «Написать статью»\n- потом ЛНЧ (он уже пишется)\n\nНотариальные таксы ждут тебя: там одна правка.' };
     if (b.action === 'shtab_kalina_brief') { const a = ka.find((y) => y.id === b.id); a.brief = { title: a.title, query: a.query || a.title, also: [], answer_first: 'Главный вопрос читателя и ключевая цифра', outline: ['Накратко', 'Как работи', 'Колко струва', 'Чести грешки'], must: ['таблица', 'FAQ'], must_not: ['цены Огледко'], links: ['/imoti/ — портал'], faq: ['Колко време отнема?'], sources: ['НАП'], words: 1200 }; if (a.stage === 'idea') a.stage = 'brief'; return { brief: a.brief } }
+    if (b.action === 'shtab_rada_advice') { const d = dec.find((y) => y.id === b.id); d.done = true; kn.unshift({ id: 'k9', scope: 'owner', kind: 'example', q: 'Сколько я заплачу, если сдам квартиру через Огледко?', a: 'Сразу назвать главное: кабинет собственника бесплатный, комиссию берёт только брокер, если вы его выберете. Потом одним вопросом уточнить город.', status: 'pending', source: 'review', updated_at: new Date().toISOString() }); dec.unshift({ id: 'd9', agent: 'rada', kind: 'knowledge', title: 'Рада по совету Стояна: новый ответ «Сколько я заплачу, если сдам квартиру через Огледко?»', body: 'Сразу назвать главное: кабинет собственника бесплатный, комиссию берёт только брокер, если вы его выберете. Потом одним вопросом уточнить город.\n\nПочему: на /owner/ru/ 72% уходят с первого экрана, а первый вопрос в чате почти всегда про деньги.', payload: { kid: 'k9', scope: 'owner', kind: 'example', from: 'stoyan' }, created_at: new Date().toISOString() }); return { ok: true, proposals: 1 } }
     if (b.action === 'shtab_kalina_write') { const a = ka.find((y) => y.id === b.id); a.draft_md = `---\ntitle: ${a.title}\ndescription: Короткий ответ и разбор по разделам.\ndate: 2026-12-21\nshort: Пример черновика Калины для демо.\ncategory: drugi\naudience: both\n---\n\nПример текста.\n\n## Раздел 1\n\nТекст раздела.\n\n> [!GOLOS] Что сказать брокеру?\n\n## Раздел 2\n\nАренда около €500 (проверить).\n\n> [!GOLOS] Как на практике?\n\n## Раздел 3\n\nИтог.`; a.stage = 'review'; return { ok: true, len: a.draft_md.length } }
     if (b.action === 'shtab_kalina_check') { const a = ka.find((y) => y.id === b.id); a.check_ = { at: new Date().toISOString(), summary: 'Можно публиковать: факты с источниками, структура понятная.', bad: 0, warn: 1, items: [{ level: 'ok', label: 'Факты с источником', note: '' }, { level: 'warn', label: 'Нет проверки брокером', note: 'Лучше добавить reviewed_by.' }] }; a.stage = 'wait'; return { check: a.check_, stage: 'wait' } }
     if (b.action === 'shtab_kalina_translate') { const a = ka.find((y) => y.id === b.id), n = { ...a, id: 'a' + Math.random(), lang: b.lang, stage: 'review', source: 'translation', check_: null, notes: 'Перевод с ' + a.lang.toUpperCase() }; ka.unshift(n); return { id: n.id } }
