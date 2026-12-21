@@ -1287,6 +1287,11 @@ async function brokerSend(req: Request) {
     FACTS.clear(); TRAIN.clear();
     return json({ pro: L_FACTS, owner: OWNER_GUIDE, build: BUILD_GUIDE, portal: BUY_FACTS, app: H_GUIDE });
   }
+  if (b.action === "shtab_indexnow") { // Штаб: статья опубликована или снята → сообщить Bing/Яндексу (IndexNow)
+    const pr: any = (await db.from("profiles").select("is_admin").eq("id", u.user.id).maybeSingle()).data;
+    if (!pr?.is_admin) return json({ error: "forbidden" }, 403);
+    return json(await indexNowArticle(String(b.id ?? "")));
+  }
   if (b.action === "shtab_rada_advice") { // Штаб: совет Стояна → Рада предлагает, что запомнить (карточки «Решить»)
     const pr: any = (await db.from("profiles").select("is_admin").eq("id", u.user.id).maybeSingle()).data;
     if (!pr?.is_admin) return json({ error: "forbidden" }, 403);
@@ -3124,7 +3129,7 @@ Answer about this listing from these data only; the page shows its card under yo
 Small talk: the chat opens with your greeting asking how they are. If the visitor only greets, answers how they are or writes something short, reply warmly in 1–2 sentences (answer "and you?" naturally) and ask what kind of home they are looking for; no listings or filters in that reply.
 Previous search filters: ${prev}. Cities that have listings now: ${cities || "few yet (the portal is just opening)"}.
 Every listing has a number like VAR-10457 (city code + one unique number); visitors can type it in the search box or here.${lpText}${cmpBlock}
-${await factsFor("portal", BUY_FACTS)}${await trainBlock("portal", !!b.__pend)}`;
+${await factsFor("portal", BUY_FACTS)}${await qaBlock(lang)}${await trainBlock("portal", !!b.__pend)}`;
   const res: any = await aiCall({
     model: MODEL_LANDING, max_tokens: 700, ...fb(MODEL_LANDING),
     output_config: { effort: "low", format: { type: "json_schema", schema } },
@@ -3404,6 +3409,43 @@ ${know.map((k) => `- [${k.scope}/${k.kind}] ${k.q ? k.q + " → " : ""}${k.a}`).
   }
   TRAIN.clear();
   return { reviewed: ids.size, proposals: n };
+}
+// ---------- «Вопросы» на портале: IndexNow и статьи для Рады ----------
+const INDEXNOW_KEY = "1f6ed1f6667b79748a46ca0e738db73e"; // файл https://ogledko.app/<key>.txt лежит в корне сайта
+const QA_BASE: Record<string, string> = { bg: "/voprosy/", ru: "/ru/voprosy/", en: "/en/questions/" };
+async function indexNow(urls: string[]) {
+  const r = await fetch("https://api.indexnow.org/indexnow", { method: "POST", headers: { "content-type": "application/json; charset=utf-8" },
+    body: JSON.stringify({ host: "ogledko.app", key: INDEXNOW_KEY, keyLocation: `https://ogledko.app/${INDEXNOW_KEY}.txt`, urlList: urls.slice(0, 100) }) });
+  return r.status;
+}
+async function indexNowArticle(id: string) {
+  const a: any = (await db.from("kalina_articles").select("slug,lang,translation").eq("id", id).maybeSingle()).data;
+  if (!a?.slug) return { error: "no slug" };
+  const urls = new Set<string>();
+  const add = (lg: string, slug: string) => { if (QA_BASE[lg] && slug) { urls.add(`https://ogledko.app${QA_BASE[lg]}${slug}/`); urls.add(`https://ogledko.app${QA_BASE[lg]}`); } };
+  add(a.lang, a.slug);
+  for (const [lg, t] of Object.entries(a.translation ?? {})) add(lg, (t as any)?.slug ?? "");
+  QA_ART.t = 0;
+  try { return { ok: true, status: await indexNow([...urls]), urls: [...urls] }; } catch (e) { return { error: String(e) }; }
+}
+// Опубликованные статьи (с голосом брокера) — Рада на портале отвечает по ним и даёт ссылку.
+const QA_ART: { t: number; v: Record<string, any[]> } = { t: 0, v: {} };
+async function qaArticles(lang: string) {
+  if (Date.now() - QA_ART.t > 10 * 60e3) {
+    const { data } = await db.rpc("qa_public_list", { p_lang: null });
+    const v: Record<string, any[]> = {};
+    for (const a of (data ?? []) as any[]) {
+      const sh = (String(a.md ?? "").match(/^short:\s*(.+)$/m)?.[1] ?? "").replace(/^["']|["']$/g, "").slice(0, 300);
+      (v[a.lang] ??= []).push({ title: a.title, short: sh, url: `https://ogledko.app${QA_BASE[a.lang] ?? "/voprosy/"}${a.slug}/` });
+    }
+    QA_ART.v = v; QA_ART.t = Date.now();
+  }
+  return (QA_ART.v[lang] ?? []).concat(lang === "bg" ? [] : (QA_ART.v.bg ?? [])).slice(0, 40);
+}
+async function qaBlock(lang: string) {
+  const xs = await qaArticles(lang);
+  if (!xs.length) return "";
+  return `\nARTICLES on the portal («Вопросы», written with real brokers). When the visitor asks something one of them answers, give the short answer in your own words and add the link as a plain URL on its own line. Do not invent articles that are not listed:\n` + xs.map((x) => `- ${x.title}${x.short ? " — " + x.short : ""} → ${x.url}`).join("\n") + "\n";
 }
 // Совет Стояна (to=rada) → Рада сама предлагает до 3 правок обучения; каждая идёт в «Решить» как обычная карточка знания.
 async function radaFromAdvice(id: string, admin: string) {
