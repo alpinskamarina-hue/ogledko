@@ -3961,19 +3961,21 @@ async function kalinaVerify(id: string) {
       found.push(`${i + 1}. QUERY: ${q}\n${sn}`);
     } catch (_) { found.push(`${i + 1}. (поиск не удался)`); }
   }
-  const schema = { type: "object", additionalProperties: false, required: ["items"], properties: { items: { type: "array", items: { type: "object", additionalProperties: false, required: ["n", "ok", "line", "src_title", "src_url"], properties: {
-    n: { type: "integer" }, ok: { type: "boolean", description: "true only if the search results clearly confirm or correct the fact" },
+  const schema = { type: "object", additionalProperties: false, required: ["items"], properties: { items: { type: "array", items: { type: "object", additionalProperties: false, required: ["n", "ok", "line", "src_title", "src_url", "why"], properties: {
+    n: { type: "integer" }, ok: { type: "boolean", description: "true when a reliable result gives the fact or a close figure for it" },
+    why: { type: "string", description: "Russian, max 12 words: what the source says, or why not confirmed" },
     line: { type: "string", description: "The corrected line: same Markdown, the marker removed, the number fixed to what the source says. Empty when ok is false" },
     src_title: { type: "string" }, src_url: { type: "string", description: "URL from the results that confirms it; empty when ok is false" } } } } } };
   const res: any = await aiCall({
     model: MODEL_KALINA_PRO, max_tokens: 4000, ...fb(MODEL_KALINA_PRO),
     output_config: { effort: "medium", format: { type: "json_schema", schema } },
-    system: `Today is ${new Date().toISOString().slice(0, 10)}. You are Калина, the editor of «Вопросы» on the Огледко portal. Each numbered line of the article (${L}) has a fact marked (проверить)/(verify), and Google results for it. Fix a line ONLY when a result from an official or reliable source (law, ministry, НСИ, НАП, municipality, agency, big media, a large property portal for prices) clearly states the fact: keep the line's wording and Markdown, put the right number, remove the marker. Ranges for prices are fine ("около €1 800 за м², по данным …"). If results are weak, contradictory or old, ok=false and the marker stays. Never invent numbers or URLs.`,
+    system: `Today is ${new Date().toISOString().slice(0, 10)}. You are Калина, the editor of «Вопросы» on the Огледко portal. Each numbered line of the article (${L}) has a fact marked (проверить)/(verify), and Google results for it. Fix a line when a result from an official or reliable source (law, ministry, НСИ, НАП, municipality, agency, big media; for prices a large property portal or agency report) gives the fact or a close figure: keep the line's wording and Markdown, put the number the source gives (a rounded range is fine: "около €1 800 за м² (по данным imot.bg, 2026)"), remove the marker. The source does not need to match word for word; a figure from 2025–2026 is fine for prices. Only if no result says anything about it, or results contradict each other strongly, ok=false and the marker stays. Never invent numbers or URLs; src_url must be one of the result links.`,
     messages: [{ role: "user", content: lines.map((l, i) => `LINE ${i + 1}: ${l}`).join("\n") + "\n\nRESULTS:\n" + found.join("\n\n").slice(0, 30000) }],
   } as any);
   await logUsage(null, "shtab_kalina_verify", res);
   let items: any[] = []; try { items = JSON.parse(kText(res)).items ?? []; } catch (_) { return { error: "parse" }; }
   let out = md, fixed = 0; const srcs: string[] = [];
+  const why = items.filter((x) => !x.ok).map((x) => `${x.n}: ${String(x.why ?? "").slice(0, 80)}`).slice(0, 8);
   for (const it of items) {
     const old = lines[(+it.n || 0) - 1]; const nl = String(it.line ?? "");
     if (!it.ok || !old || !nl.trim() || !/^https?:\/\//.test(String(it.src_url ?? ""))) continue;
@@ -3993,7 +3995,7 @@ async function kalinaVerify(id: string) {
   await db.from("ai_usage").insert({ owner_id: null, kind: "shtab_kalina_verify", model: "serper", in_tokens: lines.length, out_tokens: 0, cost_usd: lines.length * 0.001 }).then(() => {}, () => {});
   const left = (out.match(K_MARK) ?? []).length;
   await db.from("kalina_articles").update({ draft_md: out, notes: [a.notes, `${new Date().toISOString().slice(0, 10)}: Калина проверила по Google: исправлено ${fixed}, осталось «(проверить)» ${left}`].filter(Boolean).join("\n").slice(-4000), updated_at: new Date().toISOString() }).eq("id", id);
-  await kSetAuto(a, { verified: new Date().toISOString(), fixed, left });
+  await kSetAuto(a, { verified: new Date().toISOString(), fixed, left, ok_n: items.filter((x) => x.ok).length, why });
   return { fixed, left };
 }
 // Брокерам в Telegram: «есть вопрос покупателей, ответьте своими словами» — не чаще раза в день, до 3 статей в письме.
