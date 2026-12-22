@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Макет · Подбор групп под объект · Огледко</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<script src="/assets/og-icons.js"></script>
+<style>
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,system-ui,sans-serif;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+svg{width:18px;height:18px;flex:none}
+/* mock controls, outside the product */
+.lab{border-bottom:1px solid var(--line);background:var(--surface);padding:14px 16px}
+.lab .in{max-width:1080px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:end}
+.lab p{margin:0;flex:1 1 100%;font-size:14px;color:var(--mute)}.lab p b{color:var(--ink)}
+.lab label{min-width:0;max-width:100%;font-size:13px;color:var(--mute);display:grid;gap:4px}
+.lab select{width:100%;font:600 15px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line-strong);border-radius:10px;padding:0 10px;height:44px;max-width:100%}
+/* product */
+.app{margin:0 auto;padding:18px 16px 48px;max-width:430px}
+.app.lap{max-width:1080px}
+.back{background:none;border:0;padding:8px 0;color:var(--brand);display:inline-flex;gap:6px;align-items:center;min-height:44px}
+h1{font:700 22px/1.2 Unbounded,sans-serif;margin:2px 0 6px;text-wrap:balance}
+h2{font:800 16px/1.3 Manrope,sans-serif;margin:0}
+.s{font-size:13.5px;color:var(--mute)}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.top b{font-size:18px}.top .pr{font:700 17px Unbounded,sans-serif;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--line);border-radius:14px;padding:3px;margin:12px 0 0}
+.tabs span{text-align:center;font-weight:700;font-size:13.5px;padding:10px 2px;border-radius:11px;color:var(--mute)}.tabs .on{background:var(--surface);color:var(--ink)}
+.cd{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+.cd.main{border-color:var(--brand)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.seg button{background:var(--bg);border:1px solid var(--line-strong);border-radius:12px;padding:10px 4px;min-height:62px;font-weight:700;font-size:14px;line-height:1.25}
+.seg button small{display:block;font-weight:500;font-size:12.5px;color:var(--mute);margin-top:2px}
+.seg .on{background:var(--brand-fill);border-color:var(--brand-fill);color:#fff}.seg .on small{color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border:1px solid var(--line-strong);background:var(--surface);border-radius:99px;padding:0 12px;min-height:44px;font-weight:700;font-size:14px;display:inline-flex;gap:6px;align-items:center}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}.chip svg{width:14px;height:14px}
+.chip[disabled]{color:var(--mute);border-style:dashed;cursor:default;font-weight:500}
+.rada{display:flex;gap:10px;background:var(--brand-soft);border-radius:14px;padding:11px 12px;margin-top:10px;font-size:14px}
+.rada>i{width:28px;height:28px;border-radius:50%;background:var(--brand-fill);color:#fff;font:800 13px/28px Manrope;text-align:center;font-style:normal;flex:none}
+.lnk{background:none;border:0;padding:0;color:var(--brand);font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.r{display:flex;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}.r:first-child{border-top:0}
+.r .t{flex:1;min-width:0}.r .t b{display:block;text-align:left;font-size:15px;overflow-wrap:anywhere}.r .t small{display:block;font-size:13px;color:var(--mute);line-height:1.4}
+.fl{font-size:21px;width:26px;text-align:center;flex:none}
+.why{color:var(--ink)!important}
+.tag{font-size:12.5px;font-weight:700;border:1px solid currentColor;border-radius:99px;padding:3px 9px;white-space:nowrap;color:var(--mute)}
+.tag.ok{color:var(--ok)}.tag.w{color:var(--warn)}
+.b{display:flex;width:100%;justify-content:center;align-items:center;gap:8px;min-height:48px;border-radius:12px;border:0;background:var(--brand-fill);color:#fff;font-weight:700;margin-top:10px}
+.nav{display:flex;width:100%;text-align:left;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-top:10px}
+.nav span{flex:1}.nav b{display:block}.nav svg{color:var(--mute)}
+details.g{border-top:1px solid var(--line)}details.g:first-child{border-top:0}
+details.g>summary{list-style:none;cursor:pointer}details.g>summary::-webkit-details-marker{display:none}
+details.g>summary .r{border:0}
+.sc{text-align:center;flex:none;width:38px}.sc b{font:700 17px Unbounded,sans-serif;display:block}
+.sc svg{width:13px;height:13px;color:var(--mute);display:block;margin:1px auto 0}details[open]>summary .sc svg{transform:rotate(180deg)}
+.br{display:grid;grid-template-columns:minmax(0,1fr) 76px 34px;gap:4px 10px;align-items:center;font-size:13.5px;padding:2px 0 14px 36px}
+.br i{height:6px;border-radius:9px;background:var(--line);overflow:hidden}.br i u{display:block;height:100%;background:var(--ok)}.br i u.neg{background:var(--warn)}
+.br em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.br p{grid-column:1/-1;margin:6px 0 0;color:var(--mute)}
+.cap{font-weight:800;font-size:14.5px;margin:20px 2px 0;display:flex;justify-content:space-between}.cap span{color:var(--mute);font-weight:600}
+.cd.fl0{padding:2px 14px}
+.off>summary{cursor:pointer;font-weight:700;padding:6px 0;min-height:32px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 16px;font-size:14px;max-width:calc(100% - 32px);width:max-content}
+@media(max-width:350px){.app{padding-inline:10px}.r .tag{padding:2px 6px}.fl{width:22px}.sc{width:34px}.sc b{font-size:15px}.cd.fl0{padding-inline:10px}.r{gap:7px}}
+.lap .cols{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:22px;align-items:start}
+</style>
+<body>
+<div class="lab"><div class="in">
+<p><b>Макет, который считает.</b> Группы и цифры примерные, но подбор настоящий: поменяйте объект или роль, и список пересоберётся.</p>
+<label>Объект<select id="o"></select></label>
+<label>Кто публикует<select id="role"><option value="br">Брокер (Pro)</option><option value="ow">Собственник (Owner)</option></select></label>
+<label>Вид<select id="w"><option value="ph">Телефон</option><option value="lap">Ноутбук</option></select></label>
+</div></div>
+<main id="app" class="app"></main>
+<script>
+const $ = (s) => document.querySelector(s), I = (n) => window.OGI ? OGI.svg(n) : '';
+const C = { bg: ['🇧🇬', 'Болгария'], de: ['🇩🇪', 'Германия'], gb: ['🇬🇧', 'Великобритания'], il: ['🇮🇱', 'Израиль'], lt: ['🇱🇹', 'Литва'], fr: ['🇫🇷', 'Франция'], pl: ['🇵🇱', 'Польша'] };
+const LN = { bg: 'болгарском', ru: 'русском', en: 'английском', de: 'немецком', fr: 'французском', he: 'иврите', lt: 'литовском' };
+const HUB = { 'Балчик': 'Варна', 'Поморие': 'Бургас' }, AREA = { 'Варна': 'Черноморие', 'Балчик': 'Черноморие', 'Бургас': 'Черноморие', 'Поморие': 'Черноморие', 'София': 'София-област' };
+const O = [
+  { t: 'Двухкомнатная, Чайка', city: 'Варна', type: 'flat', deal: 's', price: 118000, sea: 1, hint: 'lt', views: 40 },
+  { t: 'Квартира в аренду, Лозенец', city: 'София', type: 'flat', deal: 'r', price: 650 },
+  { t: 'Вилла с видом на море', city: 'Балчик', type: 'house', deal: 's', price: 620000, sea: 1, hint: 'fr', views: 17 },
+  { t: 'Участок 600 м²', city: 'Поморие', type: 'plot', deal: 's', price: 38000 },
+];
+const TY = { flat: 'квартиры', house: 'дома', plot: 'участки', com: 'коммерцию' };
+/* n name, c country, city/area = what the listings are about, k: re (property) | com (community) | flea, ty: types (none = any), d deals,
+   m members, a posts a week, p/v/l = posts, views, leads of all Ogledko users in 90 days, x rejects, u posts today by all users */
+const G = [
+  ['Имоти Варна: продажби', 'bg', { city: 'Варна', ty: 'flat house', d: 's', m: 38000, a: 90, p: 41, v: 610, l: 9, u: 1 }],
+  ['Имоти Варна без посредник', 'bg', { city: 'Варна', d: 'sr', m: 24000, a: 60, br: 'no', p: 12, v: 210, l: 5 }],
+  ['Варна: купува и продава', 'bg', { city: 'Варна', k: 'flea', d: 'sr', m: 61000, a: 240, p: 22, v: 90, l: 0 }],
+  ['Русские в Варне: недвижимость', 'bg', { city: 'Варна', d: 'sr', m: 12500, a: 45, lg: 'ru', p: 30, v: 520, l: 11, u: 3 }],
+  ['Русскоязычная Варна', 'bg', { city: 'Варна', k: 'com', d: 'sr', m: 19000, a: 110, lg: 'ru', p: 9, v: 95, l: 1 }],
+  ['Expats in Varna', 'bg', { city: 'Варна', k: 'com', d: 'sr', m: 8200, a: 25, lg: 'en', br: 'admin', p: 3, v: 60, l: 2 }],
+  ['Апартаменти на морето', 'bg', { area: 'Черноморие', ty: 'flat', d: 's', m: 15500, a: 35, p: 18, v: 260, l: 4 }],
+  ['Къщи и вили край морето', 'bg', { area: 'Черноморие', ty: 'house', d: 's', m: 9800, a: 18, p: 6, v: 120, l: 2 }],
+  ['Парцели и земя: Черноморие', 'bg', { area: 'Черноморие', ty: 'plot', d: 's', m: 7300, a: 14, p: 8, v: 110, l: 3 }],
+  ['Нощувки на морето', 'bg', { area: 'Черноморие', d: 'd', m: 44000, a: 150 }],
+  ['Имоти Бургас', 'bg', { city: 'Бургас', d: 'sr', m: 29000, a: 70, p: 19, v: 280, l: 4 }],
+  ['Парцели Бургас и региона', 'bg', { city: 'Бургас', ty: 'plot', d: 's', m: 5100, a: 9 }],
+  ['Русский Бургас', 'bg', { city: 'Бургас', k: 'com', d: 'sr', m: 11000, a: 55, lg: 'ru', p: 4, v: 38, l: 0 }],
+  ['Балчик: обяви', 'bg', { city: 'Балчик', k: 'flea', d: 'sr', m: 1900, a: 12 }],
+  ['Квартири под наем София', 'bg', { city: 'София', ty: 'flat', d: 'r', m: 88000, a: 400, p: 52, v: 900, l: 21, u: 5 }],
+  ['Наеми София: от собственици', 'bg', { city: 'София', ty: 'flat', d: 'r', m: 53000, a: 210, br: 'no', p: 14, v: 330, l: 9 }],
+  ['Имоти София', 'bg', { city: 'София', d: 'sr', m: 47000, a: 130, p: 25, v: 310, l: 4 }],
+  ['Sofia flats and rooms', 'bg', { city: 'София', ty: 'flat', d: 'r', m: 31000, a: 120, lg: 'en', p: 11, v: 240, l: 7 }],
+  ['Студенти София: квартири', 'bg', { city: 'София', ty: 'flat', d: 'r', m: 26000, a: 95 }],
+  ['Русскоязычные в Софии', 'bg', { city: 'София', k: 'com', d: 'sr', m: 14000, a: 60, lg: 'ru', p: 6, v: 70, l: 1 }],
+  ['Имоти в цяла България', 'bg', { d: 'sr', m: 120000, a: 500, p: 60, v: 420, l: 5, u: 2 }],
+  ['Земя и парцели България', 'bg', { ty: 'plot', d: 's', m: 34000, a: 65, p: 13, v: 190, l: 4 }],
+  ['Луксозни имоти България', 'bg', { ty: 'house flat', seg: 'hi', d: 's', m: 6400, a: 8, p: 3, v: 55, l: 1 }],
+  ['Недвижимость в Болгарии', 'bg', { d: 'sr', m: 41000, a: 85, lg: 'ru', p: 37, v: 480, l: 8 }],
+  ['Нови строежи България', 'bg', { ty: 'new', d: 's', m: 22000, a: 40 }],
+  ['Търговски имоти България', 'bg', { ty: 'com', d: 'sr', m: 9000, a: 11 }],
+  ['Бързи обяви имоти', 'bg', { d: 'sr', m: 15000, a: 300, p: 9, v: 12, l: 0, x: 3 }],
+  ['Immobilien in Bulgarien', 'de', { d: 's', m: 18500, a: 30, lg: 'de', p: 16, v: 340, l: 7 }],
+  ['Auswandern nach Bulgarien', 'de', { k: 'com', d: 'sr', m: 42000, a: 140, lg: 'de', br: 'admin', p: 5, v: 160, l: 3 }],
+  ['Schwarzes Meer: Haus und Wohnung', 'de', { area: 'Черноморие', ty: 'flat house', d: 's', m: 6900, a: 12, lg: 'de' }],
+  ['Болгария из Германии', 'de', { k: 'com', d: 's', m: 9300, a: 20, lg: 'ru', p: 4, v: 44, l: 1 }],
+  ['Property in Bulgaria UK', 'gb', { d: 's', m: 27000, a: 38, lg: 'en', p: 12, v: 230, l: 4 }],
+  ['Brits buying in Bulgaria', 'gb', { ty: 'house plot', d: 's', m: 16000, a: 22, lg: 'en', br: 'no', p: 4, v: 90, l: 3 }],
+  ['נדל״ן בבולגריה', 'il', { d: 's', m: 13800, a: 48, lg: 'he', p: 7, v: 190, l: 5 }],
+  ['Израиль: недвижимость за рубежом', 'il', { k: 're', gen: 1, d: 's', m: 21000, a: 60, lg: 'ru' }],
+  ['Nekilnojamasis turtas Bulgarijoje', 'lt', { d: 's', m: 5400, a: 10, lg: 'lt' }],
+  ['Литва: недвижимость у моря', 'lt', { gen: 1, d: 's', m: 8800, a: 16, lg: 'ru', p: 2, v: 41, l: 1 }],
+  ['Acheter en Bulgarie', 'fr', { d: 's', m: 6200, a: 9, lg: 'fr', p: 3, v: 48, l: 1 }],
+].map(([n, c, o], i) => Object.assign({ id: i, n, c, k: 're', lg: 'bg', p: 0, v: 0, l: 0, x: 0, u: 0, br: 'ok', ow: 'ok' }, o));
+
+const q = new URLSearchParams(location.search);
+const S = { o: +q.get('o') || 0, role: q.get('role') || 'br', w: q.get('w') || (innerWidth > 1000 ? 'lap' : 'ph'), v: q.get('v') || 'home', m: q.get('m'), cs: null, open: q.get('open'), fold: q.get('fold') === '1' };
+const rec = (p) => p.sea && p.deal === 's' ? 'all' : 'bg';
+const defCs = (p) => p.sea ? ['de', 'gb', 'il'] : ['de', 'gb'];
+const quota = (g) => g.m < 2000 ? 1 : g.m > 50000 && g.a > 100 ? 5 : 3;
+const pl = (n, a, b, c) => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c);
+const num = (n) => n.toLocaleString('ru-RU');
+
+/* step 2: why a group is out; null = stays */
+function out(p, g) {
+  if (g.x >= 2) return 'Удаляют объявления';
+  if (g[S.role] === 'no') return S.role === 'br' ? 'Брокерам нельзя' : 'Собственникам нельзя';
+  if (!g.d.includes(p.deal)) return g.d === 'd' ? 'Только посуточная аренда' : p.deal === 's' ? 'Только аренда' : 'Только продажа';
+  if (g.city && g.city !== p.city && g.city !== HUB[p.city]) return 'Про другой город';
+  if (g.area && g.area !== AREA[p.city]) return 'Про другой город';
+  if (g.ty && !g.ty.split(' ').includes(p.type)) return 'Про другой тип недвижимости';
+  if (g.seg === 'hi' && p.price < 300000) return 'Про другую цену';
+  return null;
+}
+/* step 3: 30 + 30 + 15 + 25, minus up to 30 */
+function score(p, g) {
+  const place = g.city ? (g.city === p.city ? 30 : 22) : g.area ? (g.c === 'bg' ? 18 : 30) : g.c === 'bg' ? 12 : g.gen || g.k === 'com' ? 12 : 22;
+  const fit = g.k === 'flea' ? 8 : g.k === 'com' ? 14 : g.ty || g.seg ? 30 : 22;
+  const act = Math.round(15 * Math.min(1, Math.log(1 + g.a) / Math.log(121)));
+  const res = Math.round(25 * Math.min(1, (g.v + 25 * g.l + 3 * 12) / (g.p + 3) / 24));
+  const risk = -Math.min(30, g.x * 10);
+  const where = g.city === p.city ? 'Ваш город' : g.city ? 'Ближайший большой город: ' + g.city : g.area ? 'Про Черноморие' : g.c === 'bg' ? 'Вся Болгария' : g.gen || g.k === 'com' ? 'Живут в стране, интересуются зарубежьем' : 'Про недвижимость в Болгарии';
+  const why = g.l >= 2 ? pl(g.l, 'заявка', 'заявки', 'заявок') + ' за 90 дней' : !g.p ? 'новая группа, пробуем' : g.ty ? 'здесь ищут ' + TY[p.type] : g.k === 're' ? 'группа о недвижимости' : g.k === 'com' ? 'живое сообщество' : 'много участников';
+  return { sum: place + fit + act + res + risk, parts: [['Место', place, 30, where], ['Подходит объекту', fit, 30], ['Живая группа', act, 15], ['Результат объявлений', res, 25]].concat(risk ? [['Отказы', risk, 30]] : []), where, why };
+}
+function calc() {
+  const p = O[S.o], m = S.m || rec(p), cs = S.cs || defCs(p), off = {}, adm = [], ok = [], no = {};
+  for (const g of G) {
+    const r = out(p, g);
+    if (!r && g.c !== 'bg') no[g.c] = (no[g.c] || 0) + 1;
+    if (g.c === 'bg' ? m === 'out' : m === 'bg' || !cs.includes(g.c)) continue;
+    if (r) { off[r] = (off[r] || 0) + 1; continue; }
+    const x = Object.assign({ g }, score(p, g));
+    if (g[S.role] === 'admin') adm.push(x); else if (x.sum < 35) off['Слишком мало общего с объектом'] = (off['Слишком мало общего с объектом'] || 0) + 1; else ok.push(x);
+  }
+  ok.sort((a, b) => b.sum - a.sum);
+  const IN = ok.filter((x) => x.g.c === 'bg'), OUT = ok.filter((x) => x.g.c !== 'bg');
+  let nIn = Math.min(IN.length, m === 'all' ? 8 : 14), nOut = Math.min(OUT.length, 14 - nIn);
+  nIn = Math.min(IN.length, 14 - nOut);
+  const list = IN.slice(0, nIn).concat(OUT.slice(0, nOut));
+  // steps 4 and 5: full groups wait for tomorrow; 3 + 2 by market; one place for a new group
+  const free = list.filter((x) => x.g.u < quota(x.g)), fin = free.filter((x) => x.g.c === 'bg'), fout = free.filter((x) => x.g.c !== 'bg');
+  let b = Math.min(2, fout.length); if (m === 'out') b = 5;
+  let day = fin.slice(0, 5 - Math.min(b, fout.length)).concat(fout.slice(0, b));
+  for (const x of free) if (day.length < 5 && !day.includes(x)) day.push(x);
+  if (day.length === 5 && !day.some((x) => !x.g.p)) { const nw = free.find((x) => !x.g.p && !day.includes(x)); if (nw) { const same = day.filter((x) => (x.g.c === 'bg') === (nw.g.c === 'bg')); if (same.length) day[day.indexOf(same[same.length - 1])] = nw; } }
+  const full = list.filter((x) => !free.includes(x)), rest = list.filter((x) => !day.includes(x) && !full.includes(x));
+  const later = full.concat(rest);
+  const tom = full.slice(0, 5), quotaOut = m === 'all' ? 2 : m === 'out' ? 5 : 0;
+  for (const x of rest) if (tom.length < 5 && (x.g.c === 'bg' ? tom.filter((y) => y.g.c === 'bg').length < 5 - quotaOut : tom.filter((y) => y.g.c !== 'bg').length < quotaOut)) tom.push(x);
+  for (const x of rest) if (tom.length < 5 && !tom.includes(x)) tom.push(x);
+  return { p, m, cs, off, adm, list, IN: list.filter((x) => x.g.c === 'bg'), OUT: list.filter((x) => x.g.c !== 'bg'), day, tom, rest: later.filter((x) => !tom.includes(x)), full, no };
+}
+
+const sub = (x) => `${x.where} · ${x.why}`;
+const dayRow = (x, R) => `<div class="r"><span class="fl">${C[x.g.c][0]}</span><div class="t"><b dir="auto">${x.g.n}</b><small>${sub(x)}</small>${R && R.full.includes(x) ? `<small style="color:var(--warn)">Сегодня здесь уже ${pl(x.g.u, 'объявление', 'объявления', 'объявлений')} из Огледко, ставим на завтра</small>` : ''}</div><span class="tag">${x.g.lg.toUpperCase()}</span></div>`;
+function gRow(x, R) {
+  const st = R.day.includes(x) ? '<span class="tag ok">сегодня</span>' : R.tom.includes(x) ? '<span class="tag">завтра</span>' : '';
+  return `<details class="g" ${S.open == x.g.id ? 'open' : ''}><summary><div class="r"><span class="fl">${C[x.g.c][0]}</span><div class="t"><b dir="auto">${x.g.n}</b><small>${sub(x)}</small></div>${st}<div class="sc"><b>${x.sum}</b>${I('down')}</div></div></summary>
+<div class="br">${x.parts.map(([l, v, mx]) => `<span>${l}</span><i><u class="${v < 0 ? 'neg' : ''}" style="width:${Math.abs(v) / mx * 100}%"></u></i><em>${v < 0 ? '−' + -v : v}</em>`).join('')}
+<p>${num(x.g.m)} участников, около ${pl(x.g.a, 'пост', 'поста', 'постов')} в неделю. ${x.g.p ? `Объявления из Огледко за 90 дней: ${x.g.p}, просмотров ${x.g.v}, заявок ${x.g.l}.` : 'Из Огледко сюда ещё не писали.'} Текст будет на ${LN[x.g.lg]}.</p></div></details>`;
+}
+function market(R) {
+  if (S.fold) return `<div class="cd"><div class="top"><h2>Ищем ${R.m === 'bg' ? 'в Болгарии' : R.m === 'out' ? 'за рубежом' : 'везде'}</h2><button class="lnk" data-f="0">Изменить</button></div>${R.m === 'bg' ? '' : `<div class="s">${R.cs.map((c) => C[c][1]).join(', ') || 'Страны не выбраны'}</div>`}</div>`;
+  const { p, m, cs, no } = R, r = rec(p), b = (k, l, s) => `<button data-m="${k}" class="${m === k ? 'on' : ''}" aria-pressed="${m === k}">${l}<small>${s}</small></button>`;
+  const T = p.deal === 'r' ? 'Аренду в Софии ищут те, кто уже здесь, поэтому предлагаю искать в Болгарии.' : p.type === 'plot' ? 'Участки чаще ищут местные, поэтому предлагаю искать в Болгарии.' : p.price > 300000 ? 'Виллу у моря по такой цене берут и иностранцы. Предлагаю искать везде.' : 'Квартиры у моря покупают и местные, и иностранцы. Предлагаю искать везде.';
+  const all = Object.keys(C).filter((c) => c !== 'bg');
+  return `<div class="cd"><h2>Где ищем ${p.deal === 'r' ? 'арендатора' : 'покупателя'}</h2>
+<div class="seg">${b('bg', 'В Болгарии', 'все, кто здесь')}${b('out', 'За рубежом', 'по странам')}${b('all', 'Везде', 'и там, и там')}</div>
+<div class="rada"><i>Р</i><div>${m === r ? T : `Выбрали сами. ${T}`}${m !== r ? ` <button class="lnk" data-m="${r}">Вернуть</button>` : ''}${m !== 'bg' && p.hint && !cs.includes(p.hint) ? `<div style="margin-top:6px">Похожие объекты у нас на портале ${pl(p.views, 'раз', 'раза', 'раз')} смотрели на ${LN[p.hint]}. <button class="lnk" data-c="${p.hint}">Добавить страну: ${C[p.hint][1]}</button></div>` : ''}</div></div>
+${m !== 'bg' ? `<div class="s" style="margin-top:12px">Страны</div><div class="chips">${all.map((c) => no[c] ? `<button class="chip ${cs.includes(c) ? 'on' : ''}" data-c="${c}" aria-pressed="${cs.includes(c)}">${C[c][0]} ${C[c][1]} ${cs.includes(c) ? I('check') : no[c]}</button>` : `<button class="chip" disabled>${C[c][0]} ${C[c][1]}: групп пока нет</button>`).join('')}</div>` : ''}<button class="lnk" data-f="1" style="margin-top:10px">Готово, свернуть</button></div>`;
+}
+function today(R) {
+  const n = R.day.length;
+  if (!n) return `<div class="cd main"><h2>Подходящих групп нет</h2><p class="s" style="margin:4px 0 0">${R.m === 'out' ? 'В выбранных странах нет групп для такого объекта. Добавьте страну или ищите в Болгарии.' : 'Для этого объекта пока нет групп, куда можно писать.'}</p></div>`;
+  return `<div class="cd main"><div class="top"><h2>Сегодня: ${pl(n, 'группа', 'группы', 'групп')}</h2><span class="s">около ${n * 2} мин</span></div>
+<div style="margin-top:4px">${R.day.map((x) => dayRow(x)).join('')}</div><button class="b" data-t="Дальше открывается публикация по одной группе. Этот экран на сайте уже есть.">Начать публикацию</button></div>`;
+}
+const nav = (v, t, s) => `<button class="nav" data-v="${v}"><span><b>${t}</b><small class="s">${s}</small></span>${I('next')}</button>`;
+function links(R, lap) {
+  return (lap ? '' : nav('rec', `Рекомендовано: ${R.list.length}`, 'Все подобранные группы и почему они подходят')) + nav('plan', 'План по дням', `Завтра ${R.tom.length}, потом ещё ${R.rest.length}`)
+    + (R.adm.length ? `<button class="nav" data-t="Письма админам: этот экран на сайте уже есть."><span><b>Спросить админа: ${R.adm.length}</b><small class="s">Подходят, но сначала нужно разрешение. Письмо готово</small></span>${I('next')}</button>` : '')
+    + `<button class="nav" data-t="Полный каталог с поиском: этот экран на сайте уже есть."><span><b>Все группы</b><small class="s">Если хотите выбрать сами</small></span>${I('next')}</button>`;
+}
+function recs(R) {
+  const n = Object.values(R.off).reduce((a, b) => a + b, 0);
+  const sec = (t, L) => L.length ? `<div class="cap">${t}<span>${L.length}</span></div><div class="cd fl0" style="margin-top:6px">${L.map((x) => gRow(x, R)).join('')}</div>` : '';
+  return `<p class="s" style="margin:0">Чем больше число, тем лучше группа подходит этому объекту. Нажмите, чтобы увидеть, из чего оно сложилось.</p>${sec('В Болгарии', R.IN)}${sec('За рубежом', R.OUT)}
+${n ? `<div class="cd"><details class="off" ${S.open === 'off' ? 'open' : ''}><summary>Не подошли: ${n}</summary>${Object.entries(R.off).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="r" style="padding:8px 0"><div class="t">${k}</div><span class="s">${v}</span></div>`).join('')}</details></div>` : ''}`;
+}
+function plan(R) {
+  const sec = (t, L, s) => L.length ? `<div class="cap">${t}<span>${L.length}</span></div>${s ? `<div class="s" style="margin:0 2px">${s}</div>` : ''}<div class="cd fl0" style="margin-top:6px">${L.map((x) => dayRow(x, R)).join('')}</div>` : '';
+  return `${sec('Сегодня', R.day)}${sec('Завтра', R.tom)}${sec('Послезавтра', R.rest)}
+<div class="cap">Через неделю</div><div class="cd" style="margin-top:6px">Повторим только там, где объявление открывали. Группы без просмотров заменим следующими по списку.</div>`;
+}
+function R() {
+  const r = calc(), lap = S.w === 'lap', p = r.p, app = $('#app');
+  app.className = 'app' + (lap ? ' lap' : '');
+  const head = `<button class="back" data-t="Возврат к списку объектов.">${I('back')} Объекты</button><div class="top"><b>${p.t}</b><span class="pr">€${num(p.price)}${p.deal === 'r' ? '/мес' : ''}</span></div><div class="s">${p.deal === 'r' ? 'Аренда' : 'Продажа'} · ${p.city}</div><div class="tabs"><span>Объект</span><span>Клиенты</span><span class="on">Реклама</span><span>Цена</span></div>`;
+  const bk = `<button class="back" data-v="home">${I('back')} Реклама</button>`;
+  if (lap && S.v === 'rec') S.v = 'home';
+  app.innerHTML = S.v === 'rec' ? `${bk}<h1>Рекомендовано: ${r.list.length}</h1>${recs(r)}`
+    : S.v === 'plan' ? `${bk}<h1>План по дням</h1><p class="s" style="margin:0">До 5 групп в день с паузой 20 минут, чтобы Facebook не ограничил профиль.</p>${plan(r)}`
+    : lap ? `${head}<div class="cols"><div>${market(r)}${today(r)}${links(r, 1)}</div><div style="padding-top:12px"><h1>Рекомендовано: ${r.list.length}</h1>${recs(r)}</div></div>`
+    : head + market(r) + today(r) + links(r);
+}
+$('#o').innerHTML = O.map((p, i) => `<option value="${i}">${p.t}, ${p.city}</option>`).join('');
+$('#o').value = S.o; $('#role').value = S.role; $('#w').value = S.w;
+$('#o').onchange = (e) => { S.o = +e.target.value; S.m = S.cs = null; S.v = 'home'; S.fold = false; R(); };
+$('#role').onchange = (e) => { S.role = e.target.value; R(); };
+$('#w').onchange = (e) => { S.w = e.target.value; R(); };
+let tm; const toast = (t) => { document.querySelector('.toast')?.remove(); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.append(d); clearTimeout(tm); tm = setTimeout(() => d.remove(), 3000); };
+$('#app').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.t) return toast(d.t);
+  if (d.f) { S.fold = d.f === '1'; R(); }
+  if (d.m) { S.m = d.m; R(); }
+  if (d.c) { const cs = S.cs || defCs(O[S.o]); S.cs = cs.includes(d.c) ? cs.filter((c) => c !== d.c) : cs.concat(d.c); R(); }
+  if (d.v) { S.v = d.v; R(); scrollTo(0, 0); }
+};
+R();
+</script>
+</body>
+</html>
