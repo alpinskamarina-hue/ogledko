@@ -13,10 +13,10 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pro">
-<script src="/assets/demo.js?v=32"></script>
+<script src="/assets/demo.js?v=33"></script>
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=3" defer></script>
-<script src="/assets/i18n.js?v=104"></script>
+<script src="/assets/i18n.js?v=105"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/price-est.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
@@ -527,7 +527,7 @@ span.av>svg{width:100%;height:100%;border-radius:50%;display:block}
 <script src="/assets/owner-cities.js?v=1"></script>
 <script src="/assets/social-groups.js?v=13"></script>
 <script src="/assets/og-suggest.js?v=1"></script>
-<script src="/assets/og-promo.js?v=3"></script>
+<script src="/assets/og-promo.js?v=4"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1124,13 +1124,13 @@ async function grpMark(pid,gid,st){const k=pid+'|'+gid,at=new Date().toISOString
 function grpProg(p){if(!GRPD.list||!p||!myP(p)||!['Активен','Капаро'].includes(p.status))return null;return OGPR.prog(p)}
 function grpNeed(x){return !!x&&(x.done<x.n/3||x.due>0)}
 function grpBar(p){const x=grpProg(p);if(!x)return '';const c=x.done>=x.n?'g':x.done<x.n/3?'r':'y',W=v=>Math.round(v/x.n*100);
- return `<div class="gbar"><i class="g" style="width:${W(x.done)}%"></i><i class="y" style="width:${W(x.pend)}%"></i></div><div class="gbl ${c}">${x.done>=x.n?`✓ <span>Във всички групи</span> · ${x.n}/${x.n}`:x.done+x.pend===0?`<span>Още не е рекламиран</span> · 0/${x.n}`:`<span>Групи</span> ${x.done}/${x.n}${x.pend?` · ${x.pend} <span>чакат одобрение</span>`:''}`}</div>`}
+ return `<div class="gbar"><i class="g" style="width:${W(x.done)}%"></i><i class="y" style="width:${W(x.pend)}%"></i></div><div class="gbl ${c}">${x.done>=x.n?`✓ <span>Във всички препоръчани групи</span> · ${x.n}/${x.n}`:x.done+x.pend===0?`<span>Още не е рекламиран</span> · 0/${x.n}`:`<span>Групи</span> ${x.done}/${x.n}${x.pend?` · ${x.pend} <span>чакат одобрение</span>`:''}`}</div>`}
 function grpScore(p,x){const age=(Date.now()-new Date(p.created_at||0))/864e5;return (x.done+x.pend===0?1000:0)+(1-x.done/x.n)*300+(age<14?200:0)+Math.min(200,(+p.price||0)/1000)+(x.pend?50:0)}
 function grpPlan(){return (P.list||[]).filter(p=>pIn(p)).map(p=>[p,grpProg(p)]).filter(([p,x])=>x&&x.plan).sort((a,b)=>grpScore(b[0],b[1])-grpScore(a[0],a[1]))}
 function homePromo(){if(!GRPD.list){grpLoad().then(()=>{if(tab==='home')homeRender()}).catch(()=>{});return ''}
  const xs=(P.list||[]).filter(p=>pIn(p)).map(p=>[p,grpProg(p)]).filter(a=>a[1]);if(!xs.length)return '';
  const none=xs.filter(([,x])=>x.done+x.pend===0).length,pend=xs.reduce((a,[,x])=>a+x.pend,0),due=xs.reduce((a,[,x])=>a+x.due,0),plan=grpPlan();
- if(!plan.length)return `<h3>Реклама в групи</h3><div class="card s">✓ Всички активни имоти са публикувани във всички групи.</div>`;
+ if(!plan.length)return `<h3>Реклама в групи</h3><div class="card s">${xs.some(([,x])=>x.later)?'За днес групите са заети. Продължаваме утре.':xs.every(([,x])=>x.done+x.pend>=x.n)?'✓ Всички активни имоти са публикувани в препоръчаните групи.':'Няма свободни групи днес. Добавете държави или пишете на админите.'}</div>`;
  const [p0,x0]=plan[0];
  return `<h3>Реклама за днес</h3><div class="card">
   <div style="display:flex;gap:10px;align-items:center"><span class="av" style="width:36px;height:36px;border-radius:50%;background:var(--brand-fill);color:#fff;display:grid;place-items:center;font-weight:800;flex:none;padding:2px">${window.OGH?OGH.avatar(prof&&prof.helper==='m'?'m':'f'):'Р'}</span><div><b>Рада избра какво е най-важно</b><div class="s">Групи във Facebook и Telegram</div></div></div>

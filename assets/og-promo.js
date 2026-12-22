@@ -5,7 +5,7 @@
 // properties.promo_market и social_groups.types/segment (111); държавите са от geo_places.
 window.OGPR = (() => {
   let H = null;
-  const S = { view: null, pid: null, q: null, f: 'all', hid: false, edit: {}, asks: null, busy: null, open: {}, today: {}, todayAt: 0 };
+  const S = { view: null, pid: null, q: null, f: 'all', hid: false, edit: {}, asks: null, busy: null, open: {}, today: {}, todayAt: 0, langs: null };
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const sp = (t) => `<span>${esc(t)}</span>`;
   const raw = (t) => `<span data-noi18n>${esc(t)}</span>`;
@@ -90,9 +90,34 @@ window.OGPR = (() => {
     const sel = new Set(selAud(p));
     return all(p).map((g) => ({ g, a: audOf(g), lt: lt(g), st: st(p, g) })).filter((x) => x.lt !== 'r' && (every || sel.has(x.a)));
   }
-  function score(p, x) {
-    const v = (H.views(p.id) || {})[OGG.src(x.g)] || 0;
-    return (x.st === 'open' ? 600 : 0) + (x.st === 'todo' ? 400 : 0) + Math.log10((x.g.members || 0) + 10) * 60 + v * 25 - ((H.rej() || {})[x.g.id] || 0) * 80;
+  // ---------- score 0-100: how well a group fits the listing ----------
+  // place 30, about such property 30, size 15 (activity joins later), results 25, minus up to 30 for rejects and a risk of a ban.
+  const REC = 14, MIN = 35; // recommended groups per listing, and the lowest score that gets there
+  const SEEK = { flat: 'тук търсят апартаменти', house: 'тук търсят къщи', plot: 'тук търсят парцели', com: 'тук търсят офиси и магазини', park: 'тук търсят гаражи' };
+  function score(p, g) {
+    const bg = ctry(g) === 'bg', t = OGG.typeOf(p), m = g.members || 0, v = (H.views(p.id) || {})[OGG.src(g)] || 0;
+    const area = g.area && g.area !== OGG.ALL, typed = !!(t && Array.isArray(g.types) && g.types.includes(t)), own = !!g.own;
+    const [place, where] = g.city ? (g.city === p.city ? [30, 'градът на имота'] : [22, 'най-близкият голям град']) : area ? [bg ? 18 : 30, 'областта на имота']
+      : bg ? [12, 'цяла България'] : [g.kind === 're' ? 22 : 12, 'живеят в чужбина'];
+    const fit = typed || g.segment ? 30 : g.kind === 're' || own ? 22 : g.kind === 'flea' ? 8 : 14;
+    const size = m ? Math.round(15 * Math.min(1, Math.max(0, Math.log10(m / 300) / Math.log10(100000 / 300)))) : 5;
+    // No posts yet = an average mark; then the visits this listing got from the group decide.
+    const posted = H.posts()[p.id + '|' + g.id] ? 1 : 0, res = Math.round(25 * Math.min(1, (v + 36) / (posted + 3) / 24));
+    const rej = (H.rej() || {})[g.id] || 0, risk = own ? 0 : -Math.min(30, rej * 10 + (g.risk === 'high' ? 30 : g.risk === 'mid' ? 8 : 0));
+    const why = v ? null : typed ? SEEK[t] : g.segment === 'high' ? 'за скъпи имоти' : g.segment === 'low' ? 'за изгодни имоти' : g.kind === 're' || own ? 'група за имоти' : g.kind === 'flea' ? 'обяви за всичко' : m >= 20000 ? 'голяма общност' : 'общност';
+    return { sum: Math.max(0, Math.min(100, place + fit + size + res + risk)), where, why, v, rej, posted,
+      parts: [['Място', place, 30], ['Подходящ имот', fit, 30], ['Размер на групата', size, 15], ['Резултат', res, 25]].concat(risk ? [['Риск и откази', risk, 30]] : []) };
+  }
+  const reason = (s) => `${sp(s.where)} · ${s.why ? sp(s.why) : `${raw(String(s.v))} ${sp('прегледа')}`}`;
+  // Recommended groups: up to 14 that may be posted to, best first. Groups already used for this listing keep their place (up to 9),
+  // so the progress does not jump; "everywhere" keeps about 8 groups in Bulgaria and 6 abroad.
+  function rec(p) {
+    const L = items(p).filter((x) => x.lt === 'g' && x.st !== 'rej' && !risky(x.g) && !blocked(p, x.g)).map((x) => Object.assign(x, { s: score(p, x.g) }))
+      .sort((a, b) => b.s.sum - a.s.sum || (b.g.members || 0) - (a.g.members || 0));
+    const out = L.filter((x) => x.st !== 'todo').slice(0, 9), left = L.filter((x) => x.st === 'todo' && x.s.sum >= MIN), abroad = (x) => ctry(x.g) !== 'bg';
+    if (selM(p) === 'all') for (const x of left) { const f = abroad(x); if (out.length < REC && out.filter((y) => abroad(y) === f).length < (f ? 6 : 8)) out.push(x); }
+    for (const x of left) if (out.length < REC && !out.includes(x)) out.push(x);
+    return out.sort((a, b) => b.s.sum - a.s.sum || (b.g.members || 0) - (a.g.members || 0));
   }
   // Why a group is closed until tomorrow: my own post today, a colleague's, or the limit shared by all users.
   function full(g) {
@@ -104,13 +129,13 @@ window.OGPR = (() => {
     return x.team ? 'team' : x.n >= OGG.quota(g) ? 'all' : null;
   }
   const FULL = { me: 'Днес вече публикувахте тук', team: 'Днес тук публикува ваш колега', all: 'Днес тук вече има достатъчно обяви от Огледко' };
-  // The plan for one listing: green groups not posted (or due again), safest first. plan = can go today, later = wait for tomorrow.
+  // The plan for one listing: recommended groups not posted yet (or due again), best score first. plan = can go today, later = wait for tomorrow.
   const plan = (p) => queue(p).filter((x) => !full(x.g));
   const later = (p) => queue(p).filter((x) => full(x.g));
   // Today, tomorrow and after: tomorrow starts with the groups that were full today.
   function byDays(p) { const a = plan(p), n = left(), rest = later(p).concat(a.slice(n)); return { now: a.slice(0, n), tom: rest.slice(0, pace().max), rest: rest.slice(pace().max) }; }
   function queue(p) {
-    const L = items(p).filter((x) => x.lt === 'g' && ['todo', 'due', 'open'].includes(x.st) && !risky(x.g) && !blocked(p, x.g)).sort((a, b) => score(p, b) - score(p, a));
+    const O = { open: 0, todo: 1, due: 2 }, L = rec(p).filter((x) => x.st in O).sort((a, b) => O[a.st] - O[b.st]); // the sort is stable: the score order stays
     if (selM(p) !== 'all') return L;
     // Everywhere: of every five posts three go to Bulgaria and two abroad, while both have groups left.
     const i = L.filter((x) => ctry(x.g) === 'bg'), o = L.filter((x) => ctry(x.g) !== 'bg'), out = [];
@@ -130,8 +155,9 @@ window.OGPR = (() => {
   function prog(p) {
     const xs = items(p);
     if (!xs.length) return null;
-    const c = (s) => xs.filter((x) => x.st === s).length;
-    return { n: xs.length, done: c('done'), pend: c('pend'), due: c('due'), adm: xs.filter((x) => x.lt === 'y').length, plan: plan(p).length, later: later(p).length, todo: xs.length - c('done') - c('pend') };
+    // progress counts the recommended groups; without them (all through admins) every suitable one. all = suitable groups.
+    const r = rec(p), base = r.length ? r : xs, c = (s) => base.filter((x) => x.st === s).length;
+    return { n: base.length, rec: r.length, all: xs.length, done: c('done'), pend: c('pend'), due: c('due'), adm: xs.filter((x) => x.lt === 'y').length, plan: plan(p).length, later: later(p).length, todo: base.length - c('done') - c('pend') };
   }
   const pace = () => OGG.pace(H.posts(), H.state());
   const left = () => Math.max(0, pace().max - pace().today);
@@ -140,9 +166,11 @@ window.OGPR = (() => {
   async function loadAsks() {
     if (S.asks) return;
     S.asks = {};
-    await Promise.all([loadPlaces(), loadToday(60)]);
+    await Promise.all([loadPlaces(), loadToday(60), loadLangs()]);
     try { const { data } = await H.sb.from('group_asks').select('group_id,status,at'); for (const x of data || []) S.asks[x.group_id] = x; } catch (_) {}
   }
+  // Languages in which buyers opened my listings on the portal in 90 days (088_portal_mine.sql).
+  async function loadLangs() { try { const { data } = await H.sb.rpc('portal_mine', { days: 90 }); S.langs = Array.isArray(data) ? data : null; } catch (_) {} }
   // Posts of all users today; read again when older than `age` seconds. True when the numbers were refreshed.
   async function loadToday(age) {
     if (Date.now() - S.todayAt < age * 1000) return false;
@@ -192,6 +220,10 @@ window.OGPR = (() => {
 .opr .octs .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.opr .octs [disabled]{color:var(--mute);border-style:dashed;font-weight:500;cursor:default}
 .opr .otp2{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .opr .omk button:focus-visible,.opr .octs button:focus-visible,.opr .link:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.opr .oscr{border-top:1px solid var(--line);padding:10px 0}.opr .oscr:first-child{border-top:0}.opr .oscr>summary{display:flex;gap:10px;align-items:center;list-style:none;color:inherit;min-height:44px}.opr .oscr>summary::-webkit-details-marker{display:none}
+.opr .oscr .otx{flex:1;min-width:0}.opr .oscr .otx b{display:block;font-size:15px;overflow-wrap:anywhere}.opr .oscr .otx small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px;line-height:1.35}
+.opr .oscr>summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:8px}.opr .osum{font:700 17px Unbounded,Manrope,sans-serif;min-width:30px;text-align:right;color:var(--ink)}
+.opr .obrk{display:grid;grid-template-columns:auto 1fr 28px;gap:6px 10px;align-items:center;font-size:13px;margin:10px 0 8px}.opr .obrk i{display:block;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.opr .obrk u{display:block;height:100%;background:var(--ok)}.opr .obrk u.neg{background:var(--danger)}.opr .obrk em{font-style:normal;font-weight:700;text-align:right}
 .opr .okpi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.opr .okpi div{background:var(--bg);border-radius:12px;padding:8px 4px;text-align:center}.opr .okpi b{display:block;font:700 19px Unbounded,Manrope,sans-serif}.opr .okpi span{font-size:12px;color:var(--mute)}`;
   function css() { if (document.getElementById('opr-css')) return; const s = document.createElement('style'); s.id = 'opr-css'; s.textContent = CSS; document.head.append(s); }
   const B = (k) => (H && H.btn && H.btn[k]) || (k === 'pri' ? 'pri' : 'sec');
@@ -206,6 +238,15 @@ window.OGPR = (() => {
     if (recM(p) === 'all') return t === 'house' ? 'Къщи на морето купуват и местни, и чужденци. Предлагам да търсим навсякъде.' : 'Апартаменти на морето купуват и местни, и чужденци. Предлагам да търсим навсякъде.';
     return 'Купувачите за такъв имот са най-вече тук. Предлагам да търсим в България.';
   }
+  // Buyers open my listings in this city on the portal in some language: offer the country, if it has suitable groups and is not chosen.
+  const LC = { en: 'gb', he: 'il', cs: 'cz', el: 'gr', sv: 'se', da: 'dk', et: 'ee' }, MIN_VIEWS = 5;
+  function hint(p, m, cs, n) {
+    if (m === 'bg' || !S.langs) return '';
+    const sum = {};
+    for (const x of S.langs) { const q = H.prop(x.property_id); if (q && q.city === p.city && q.deal === p.deal) for (const l in x.langs || {}) sum[l] = (sum[l] || 0) + x.langs[l]; }
+    const best = Object.entries(sum).map(([l, v]) => [LC[l] || l, v, l]).filter(([c, v, l]) => !['bg', 'ru', '?'].includes(l) && v >= MIN_VIEWS && n[c] && !cs.includes(c)).sort((a, b) => b[1] - a[1])[0];
+    return best ? `<div class="s" style="margin-top:10px">${sp('Обявите ви в този град гледат в портала и на')} ${raw(best[2].toUpperCase())} (${raw(String(best[1]))}). <button class="link" data-opr-c="${esc(best[0])}" data-opr-p="${esc(p.id)}">${sp('Добави:')} ${cname(best[0])}</button></div>` : '';
+  }
   const MK = { bg: ['В България', 'всички, които са тук', 'Търсим в България'], out: ['В чужбина', 'по държави', 'Търсим в чужбина'], all: ['Навсякъде', 'и тук, и там', 'Търсим навсякъде'] };
   // Where we look for buyers: three buttons and the countries; one line once the person has chosen.
   function market(p) {
@@ -218,7 +259,7 @@ window.OGPR = (() => {
     return `<div class="ocd"><b style="font-size:16px">${sp(sale(p) ? 'Къде търсим купувач' : 'Къде търсим наемател')}</b>
  <div class="omk">${Object.keys(MK).map((k) => `<button class="${m === k ? 'on' : ''}" aria-pressed="${m === k}" data-opr-m="${k}" data-opr-p="${id}">${sp(MK[k][0])}<small>${sp(MK[k][1])}</small></button>`).join('')}</div>
  <div class="orada"><i>Р</i><div>${m === r ? '' : sp('Вие избрахте друго.') + ' '}${sp(radaText(p))}${m === r ? '' : ` <button class="link" data-opr-m="${r}" data-opr-p="${id}">${sp('Върни')}</button>`}</div></div>
- ${m === 'bg' ? '' : `<div class="s" style="margin-top:12px">${sp('Държави')}</div><div class="octs">${chips.join('')}</div>`}
+ ${hint(p, m, cs, n)}${m === 'bg' ? '' : `<div class="s" style="margin-top:12px">${sp('Държави')}</div><div class="octs">${chips.join('')}</div>`}
  ${lost.length ? `<div class="s" style="margin-top:10px">${sp('Изключени в България:')} ${lost.map((k) => k === 'city' ? raw(p.city) : sp(AUD[k].l)).join(', ')} · <button class="link" data-opr-m="${m}" data-opr-p="${id}">${sp('Включи ги')}</button></div>` : ''}
  <button class="link" style="margin-top:10px;min-height:32px" data-opr-open="0" data-opr-p="${id}">${sp('Готово, скрий')}</button></div>`;
   }
@@ -233,12 +274,12 @@ window.OGPR = (() => {
     const langs = new Set(); for (const it of plan(p).slice(0, n || 5)) langs.add(OGG.postLang(it.g));
     return `<div class="opr">${market(p)}<div class="ocd" style="border-color:var(--brand)">
  <div class="otp2"><b style="font-size:16px">${sp('Групи за днес')}</b>${n ? `<span class="s">≈ ${n * 2} ${sp('мин.')}</span>` : ''}</div>
- <div class="s">${n ? `${n} / ${x.n} ${sp('групи')}${langs.size ? ' · ' + raw([...langs].map((l) => l.toUpperCase()).join(', ')) : ''}` : x.plan ? sp('Достатъчно за днес. Продължете утре: така Facebook не блокира профила.') : x.later ? sp('За днес групите са заети. Продължаваме утре.') : sp('Няма свободни групи днес. Добавете държави или пишете на админите.')}</div>
+ <div class="s">${n ? `${n} / ${x.n} ${sp('групи')}${langs.size ? ' · ' + raw([...langs].map((l) => l.toUpperCase()).join(', ')) : ''}` : x.plan ? sp('Достатъчно за днес. Продължете утре: така Facebook не блокира профила.') : x.later ? sp('За днес групите са заети. Продължаваме утре.') : x.rec && x.done + x.pend >= x.n ? sp('Всички препоръчани групи са готови. Когато мине паузата, ще се появят отново.') : sp('Няма свободни групи днес. Добавете държави или пишете на админите.')}</div>
  <div class="obar"><i class="g" style="width:${W(x.done)}%"></i><i class="y" style="width:${W(x.pend)}%"></i></div>
  <div class="s">${x.done} ${sp('публикувано')}${x.pend ? ` · ${x.pend} ${sp('чакат одобрение')}` : ''}${x.due ? ` · ${x.due} ${sp('за повторение')}` : ''} · ${x.plan + x.later} ${sp('предстоят')}</div>
  ${x.later ? `<div class="s">${x.later} ${sp('чакат за утре: днес там вече има обяви от Огледко')}</div>` : ''}
  <div class="oacts">${n ? `<button class="${B('pri')} w" data-opr-run="${p.id}"><span>${sp('Започни:')} ${n} ${sp('групи')}</span></button>` : x.plan ? `<button class="${B('sec')} w" data-opr-run="${p.id}" data-opr-force>${sp('Продължи въпреки това')}</button>` : ''}
- <button class="${B('sec')} w" data-opr-v="all" data-opr-p="${p.id}"><span>${sp('Подходящи групи')} · ${x.n}</span></button></div></div>
+ <button class="${B('sec')} w" data-opr-v="${x.rec ? 'rec' : 'all'}" data-opr-p="${p.id}"><span>${sp(x.rec ? 'Препоръчани групи' : 'Подходящи групи')} · ${x.rec || x.all}</span></button></div></div>
  ${dayRow(p)}${adminRow(p)}${langRow(p)}</div>`;
   }
   function dayRow(p) {
@@ -247,10 +288,26 @@ window.OGPR = (() => {
   }
   function vDays(p) {
     const d = byDays(p);
-    const row = (x) => { const f = full(x.g); return `<div class="orw"><span class="oflag">${flag(ctry(x.g) === 'bg' ? 'bg' : ctry(x.g))}</span><div class="otx"><b>${gname(x.g)}</b><small>${x.g.members ? `${raw(num(x.g.members))} ${sp('участници')}` : ''}</small>${f ? `<small style="color:var(--warn)">${sp(FULL[f])}</small>` : ''}</div><span class="otag k">${raw(OGG.postLang(x.g).toUpperCase())}</span></div>`; };
+    const row = (x) => { const f = full(x.g); return `<div class="orw"><span class="oflag">${flag(ctry(x.g) === 'bg' ? 'bg' : ctry(x.g))}</span><div class="otx"><b>${gname(x.g)}</b><small>${reason(x.s)}</small>${f ? `<small style="color:var(--warn)">${sp(FULL[f])}</small>` : ''}</div><span class="otag k">${raw(OGG.postLang(x.g).toUpperCase())}</span></div>`; };
     const sec = (t, L, none) => L.length || none ? `<div class="otree"><span>${sp(t)}</span><span class="n">${L.length}</span></div><div class="ocd" style="margin-top:4px">${L.map(row).join('') || `<span class="s">${sp(none)}</span>`}</div>` : '';
     return `${back('Реклама')}<h1>${sp('План по дни')}</h1><p class="s" style="margin:0">${sp('До 5 групи на ден. В една група от Огледко излизат само няколко обяви на ден, за да не я дразним.')}</p>
  ${sec('Днес', d.now, pace().over ? 'Достатъчно за днес. Продължете утре: така Facebook не блокира профила.' : 'За днес групите са заети. Продължаваме утре.')}${sec('Утре', d.tom)}${sec('След това', d.rest)}`;
+  }
+  // Recommended groups with the score and its parts.
+  function vRec(p) {
+    const L = rec(p), d = byDays(p), has = (l, x) => l.some((y) => y.g.id === x.g.id), all = items(p).length;
+    const row = (x) => {
+      const g = x.g, s = x.s, f = full(g), now = has(d.now, x), tom = has(d.tom, x), can = ['todo', 'due', 'open'].includes(x.st);
+      const tag = x.st === 'done' ? `<span class="otag ok">✓ ${raw(OGG.ddmm(H.posts()[p.id + '|' + g.id]))}</span>` : x.st === 'pend' ? '<span class="otag w">⏳</span>' : now ? `<span class="otag ok">${sp('днес')}</span>` : tom ? `<span class="otag k">${sp('утре')}</span>` : '';
+      const note = [g.members ? `${raw(num(g.members))} ${sp('участници')}` : '', `${sp('Текст на')} ${raw(OGG.postLang(g).toUpperCase())}`, s.v ? `${raw(String(s.v))} ${sp('прегледа на този имот')}` : sp(s.posted ? 'още няма прегледи оттук' : 'още не сте публикували тук: оценка по средата'), s.rej ? `${sp('откази:')} ${raw(String(s.rej))}` : '', f ? sp(FULL[f]) : ''].filter(Boolean).join(' · ');
+      return `<details class="oscr"><summary><span class="oflag">${flag(ctry(g))}</span><span class="otx"><b>${gname(g)}</b><small>${reason(s)}</small></span>${tag}<span class="osum" data-noi18n>${s.sum}</span></summary>
+<div class="obrk">${s.parts.map(([l, v, mx]) => `${sp(l)}<i><u class="${v < 0 ? 'neg' : ''}" style="width:${Math.round(Math.abs(v) / mx * 100)}%"></u></i><em data-noi18n>${v < 0 ? '−' + -v : v}</em>`).join('')}</div>
+<div class="s">${note}</div>${can && !f ? `<div class="oacts"><button class="${B('sec')}" data-opr-one="${g.id}">${sp(x.st === 'due' ? 'Вдигни отново' : 'Отвори')}</button></div>` : ''}</details>`;
+    };
+    const sec = (t, xs) => xs.length ? `<div class="otree"><span>${sp(t)}</span><span class="n">${xs.length}</span></div><div class="ocd" style="margin-top:4px">${xs.map(row).join('')}</div>` : '';
+    return `${back('Реклама')}<h1 style="font-size:clamp(19px,6vw,28px)">${sp('Препоръчани групи')} · ${L.length}</h1><p class="s" style="margin:0">${sp('Оценката е до 100. Докоснете група, за да видите защо е тук.')}</p>
+ ${sec('В България', L.filter((x) => ctry(x.g) === 'bg'))}${sec('В чужбина', L.filter((x) => ctry(x.g) !== 'bg'))}
+ <div class="oacts" style="margin-top:14px"><button class="${B('sec')} w" data-opr-v="all" data-opr-p="${p.id}"><span>${sp('Всички подходящи групи')} · ${all}</span></button></div>`;
   }
   function langRow(p) {
     const L = needLangs(p), ok = L.filter((x) => x[1]).length;
@@ -271,7 +328,7 @@ window.OGPR = (() => {
  <div class="oacts" style="margin-top:14px"><button class="${B('pri')} w" data-opr-close>${sp('Готово')}</button></div>`;
   }
   // Languages the plan will post in, and whether the description is translated (bg/ru/en/de/fr/he).
-  const needLangs = (p) => [...new Set(items(p).map((x) => OGG.postLang(x.g)))].map((l) => [l, H.hasDesc(p, l)]);
+  const needLangs = (p) => [...new Set((rec(p).length ? rec(p) : items(p)).map((x) => OGG.postLang(x.g)))].map((l) => [l, H.hasDesc(p, l)]);
 
   function placeLabel(g, p) {
     const c = ctry(g);
@@ -283,7 +340,7 @@ window.OGPR = (() => {
   const STL = { done: ['ok', 'Публикувано'], pend: ['w', 'Чака одобрение'], due: ['k', 'За повторение'], open: ['k', 'Отваряно'], rej: ['k', 'Отказано'] };
   function gRow(p, x) {
     const g = x.g, a = asks()[g.id], v = (H.views(p.id) || {})[OGG.src(g)] || 0, lg = OGG.langs(g);
-    const sub = [g.members ? raw(num(g.members)) : '', lg.length ? raw(lg.map((l) => l.toUpperCase()).join(', ')) : g.lang ? `${raw(String(g.lang).toUpperCase())}: ${sp('публикуваме на английски')}` : '', x.lt === 'y' ? sp(a && a.status === 'asked' ? 'писахте на админа' : 'чрез админа') : '', v ? raw(String(v)) + ' ' + sp('прегледа') : '', ((H.rej() || {})[g.id] || 0) >= 2 ? '⚠ ' + sp('откази:') + ' ' + raw(String(H.rej()[g.id])) : '', blocked(p, g) ? sp('изисква цена') : '', x.lt === 'g' && ['todo', 'due', 'open'].includes(x.st) && full(g) ? sp(FULL[full(g)]) : ''].filter(Boolean);
+    const sub = [x.rec ? `<b style="display:inline;font-size:inherit;color:var(--brand)">${sp('препоръчана')}</b>` : '', g.members ? raw(num(g.members)) : '', lg.length ? raw(lg.map((l) => l.toUpperCase()).join(', ')) : g.lang ? `${raw(String(g.lang).toUpperCase())}: ${sp('публикуваме на английски')}` : '', x.lt === 'y' ? sp(a && a.status === 'asked' ? 'писахте на админа' : 'чрез админа') : '', v ? raw(String(v)) + ' ' + sp('прегледа') : '', ((H.rej() || {})[g.id] || 0) >= 2 ? '⚠ ' + sp('откази:') + ' ' + raw(String(H.rej()[g.id])) : '', blocked(p, g) ? sp('изисква цена') : '', x.lt === 'g' && ['todo', 'due', 'open'].includes(x.st) && full(g) ? sp(FULL[full(g)]) : ''].filter(Boolean);
     const right = x.st === 'done' ? `<span class="otag ok">✓ ${raw(OGG.ddmm(H.posts()[p.id + '|' + g.id]))}</span>`
       : x.lt === 'y' ? `<button class="${B('sec')}" data-opr-v="adm" data-opr-p="${p.id}">${sp(a && a.status === 'asked' ? 'Отговориха?' : 'Питай')}</button>`
       : x.st === 'pend' ? `<span class="otag w">⏳</span>` : full(g) ? `<span class="otag k">${sp('утре')}</span>` : `<button class="${B('sec')}" data-opr-one="${g.id}">${sp(x.st === 'due' ? 'Вдигни отново' : 'Отвори')}</button>`;
@@ -291,7 +348,7 @@ window.OGPR = (() => {
     return `<div class="orw"><span class="odot ${x.st === 'done' ? 'd' : x.lt}"></span>${net(g)}<div class="otx"><b>${gname(g)}</b><small>${sub.join(' · ')}${x.st !== 'todo' && x.st !== 'done' && STL[x.st] ? ' · ' + sp(STL[x.st][1]) : ''}</small>${rules ? `<details><summary>${sp('Правила на групата')}</summary>${rules}</details>` : ''}</div>${right}</div>`;
   }
   function vAll(p) {
-    const on = items(p);
+    const ids = new Set(rec(p).map((x) => x.g.id)), on = items(p).map((x) => Object.assign(x, { s: score(p, x.g), rec: ids.has(x.g.id) })).sort((a, b) => b.rec - a.rec || b.s.sum - a.s.sum);
     const hidden = on.filter((x) => x.lt === 'g' && risky(x.g));
     const F = { all: () => true, todo: (x) => ['todo', 'due', 'open'].includes(x.st) && x.lt === 'g', adm: (x) => x.lt === 'y', done: (x) => x.st === 'done' || x.st === 'pend', due: (x) => x.st === 'due' };
     const cnt = (k) => on.filter(F[k]).length;
@@ -311,7 +368,7 @@ window.OGPR = (() => {
  ${window.OGSG ? OGSG.html(p, { pri: B('pri'), sec: B('sec') }) : ''}`;
   }
   function vAdm(p) {
-    const ys = items(p, true).filter((x) => x.lt === 'y' || (asks()[x.g.id] && ['allowed', 'refused'].includes(asks()[x.g.id].status)));
+    const ys = items(p, true).filter((x) => x.lt === 'y' || (asks()[x.g.id] && ['allowed', 'refused'].includes(asks()[x.g.id].status))).sort((a, b) => score(p, b.g).sum - score(p, a.g).sum);
     const row = (x) => {
       const a = asks()[x.g.id], s = a ? a.status : '';
       const sub = s === 'asked' ? `${sp('Писахте')} ${raw(OGG.ddmm(a.at))} · ${sp('чакаме отговор')}` : s === 'allowed' ? `${sp('Админът разреши')} ${raw(OGG.ddmm(a.at))}` : s === 'refused' ? `${sp('Админът отказа')} ${raw(OGG.ddmm(a.at))}` : x.g.ads === 'paid' ? sp('За брокери е платено. Попитайте за цената.') : sp('Писмото още не е изпратено');
@@ -329,7 +386,7 @@ window.OGPR = (() => {
   // S.q = { list: [{pid, gid}], i, done, from }
   function build(pids, force) {
     const out = [], lim = force ? 5 : left();
-    for (const pid of pids) { const p = H.prop(pid); if (!p) continue; for (const x of plan(p)) out.push({ pid, gid: x.g.id, sc: score(p, x) }); }
+    for (const pid of pids) { const p = H.prop(pid); if (!p) continue; for (const x of plan(p)) out.push({ pid, gid: x.g.id }); }
     // several listings: take the best groups of each in turn, so the first listing does not eat the whole day
     // and never two listings in one group on the same day
     if (pids.length > 1) { const by = {}, used = new Set(); out.forEach((o) => (by[o.pid] = by[o.pid] || []).push(o)); const r = []; let more = true; while (more) { more = false; for (const pid of pids) { const a = by[pid] || []; let o; while ((o = a.shift()) && used.has(o.gid)); if (o) { used.add(o.gid); r.push(o); more = true; } } } out.splice(0, out.length, ...r); }
@@ -400,7 +457,7 @@ window.OGPR = (() => {
     css(); const p = H.prop(S.pid);
     if (S.view === 'run') return `<div class="opr">${vRun()}</div>`;
     if (!p) { S.view = null; return ''; }
-    return `<div class="opr">${S.view === 'aud' ? vAud(p) : S.view === 'adm' ? vAdm(p) : S.view === 'days' ? vDays(p) : vAll(p)}</div>`;
+    return `<div class="opr">${S.view === 'aud' ? vAud(p) : S.view === 'adm' ? vAdm(p) : S.view === 'days' ? vDays(p) : S.view === 'rec' ? vRec(p) : vAll(p)}</div>`;
   }
 
   document.addEventListener('input', (e) => { const t = e.target; if (t && t.id === 'opr-text' && t.dataset.oprK) S.edit[t.dataset.oprK] = t.value; });
@@ -452,5 +509,5 @@ window.OGPR = (() => {
   const nav = () => S.view ? { view: S.view, pid: S.pid, q: S.q, f: S.f } : null;
   function navApply(s) { if (!s || !s.view) return false; S.view = s.view; S.pid = s.pid; S.q = s.q || null; S.f = s.f || 'all'; return true; }
 
-  return { init(h) { H = h; css(); }, loadAsks, audOf, selAud, selM, items, offs, plan, prog, card, adminRow, open, close, active, html, start, after, nav, navApply, left, S };
+  return { init(h) { H = h; css(); }, loadAsks, audOf, selAud, selM, items, rec, score, byDays, offs, plan, prog, card, adminRow, open, close, active, html, start, after, nav, navApply, left, S };
 })();
