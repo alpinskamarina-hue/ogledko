@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Макет · Здравко, технический директор Штаба</title><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2"><script src="/assets/og-theme.js?v=2"></script>
+<style>
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;margin:0;font-size:14px}
+.top{display:flex;align-items:center;gap:12px;padding:12px 22px;border-bottom:1px solid var(--line);background:var(--surface);position:sticky;top:0;z-index:5}
+.logo{display:flex;align-items:center;gap:8px;font:700 17px Unbounded,sans-serif}
+.logo i{width:26px;height:26px;border-radius:8px;background:var(--brand-fill);display:grid;place-items:center;color:#fff;font:800 12px Manrope;font-style:normal}
+.sw{display:inline-flex;border:1px solid var(--line-strong);border-radius:11px;overflow:hidden;margin-left:10px}
+.sw a{padding:6px 12px;font:700 13px Manrope;color:var(--ink);text-decoration:none}
+.sw a.a{background:var(--ink);color:var(--bg)}
+.sp{flex:1}.mute{color:var(--mute)}
+.lay{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 54px)}
+.side{border-right:1px solid var(--line);padding:14px 12px;background:var(--surface)}
+.side h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:14px 8px 6px}
+.side a{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:10px;font:600 14px Manrope;color:var(--ink);text-decoration:none}
+.side a:hover{background:var(--bg)}.side a.a{background:var(--brand-soft);color:var(--brand-strong)}
+.side a span{flex:1}.side a em{font-style:normal;font-size:11px;font-weight:800;background:var(--brand-fill);color:#fff;border-radius:99px;padding:1px 7px}
+.side a .av{width:26px;height:26px}
+.side .add{color:var(--mute);border:1px dashed var(--line-strong);margin-top:6px}
+main{padding:20px 24px 60px;min-width:0;max-width:1180px}
+h1{font:700 22px Unbounded,sans-serif;margin:0 0 4px}
+h2{font:700 15px Manrope;margin:0 0 10px}
+.av{width:44px;height:44px;border-radius:50%;flex:none;display:block}
+.av svg{width:100%;height:100%;display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.g{display:grid;gap:14px}
+.g2{grid-template-columns:1.25fr 1fr;align-items:start}
+a{color:var(--brand-strong)}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+.kp b{display:block;font:700 22px Unbounded,sans-serif}.kp span{font-size:12px;color:var(--mute)}
+.kp .d{font-size:12px;font-weight:800}.up{color:var(--ok)}.dn{color:var(--danger)}
+.b{display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:7px 11px;font:700 13px Manrope;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none}
+.b.p{background:var(--brand-fill);border-color:var(--brand-fill);color:#fff}
+.b.sm{padding:4px 9px;font-size:12px}
+.dec{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.dec:first-of-type{border-top:0}
+.dec .av{width:38px;height:38px}
+.dec .t{flex:1;min-width:0}.dec .t b{display:block;font-size:14px}.dec .t p{margin:3px 0 8px;color:var(--mute);font-size:13px;line-height:1.45}
+.dec .acts{display:flex;gap:6px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--mute);margin-left:6px;vertical-align:1px}
+.tag.w{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.tag.r{background:var(--brand-soft);color:var(--brand-strong);border-color:transparent}
+.team{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.mem{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center;text-decoration:none;color:var(--ink)}
+.mem .av{width:64px;height:64px;margin:0 auto 8px}
+.mem b{display:block;font:700 14px Unbounded,sans-serif}.mem small{display:block;color:var(--mute);font-size:12px;margin:2px 0 8px}
+.mem .st{font-size:12px;font-weight:700}
+.mem.new{border-style:dashed;display:grid;place-items:center;color:var(--mute)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:2px;transform:rotate(45deg);margin-right:5px;vertical-align:1px}
+.chart{display:flex;align-items:flex-end;gap:5px;height:120px;padding-top:8px}
+.chart i{flex:1;background:var(--brand-soft);border-radius:4px 4px 0 0;position:relative}
+.chart i b{position:absolute;inset:auto 0 0 0;background:var(--brand-fill);border-radius:4px 4px 0 0}
+.axis{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:4px}
+.src div{display:flex;align-items:center;gap:8px;font-size:13px;margin:7px 0}
+.src span{width:110px}.src em{flex:1;height:8px;border-radius:99px;background:var(--bg);overflow:hidden;font-style:normal}
+.src em i{display:block;height:100%;background:var(--ink)}
+.src b{width:44px;text-align:right}
+.cost div{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.cost div:last-child{border:0}.cost .av{width:24px;height:24px}.cost span{flex:1}
+.ga{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mute);font-weight:700}
+.ga i{width:10px;height:10px;border-radius:3px;background:conic-gradient(#f9ab00 0 33%,#e37400 0 66%,#f9ab00 0)}
+/* room */
+.hero{display:flex;gap:16px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+table th{font-weight:700}
+.hero .av{width:72px;height:72px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:6px 0 16px}
+.tabs a{padding:9px 13px;font:700 13.5px Manrope;color:var(--mute);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a.a{color:var(--ink);border-color:var(--brand-fill)}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:6px 10px;font:700 12.5px Manrope;color:var(--ink)}
+.seg button.a{background:var(--ink);color:var(--bg)}
+.kn{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+.kn:first-of-type{border:0}
+.kn .q{font-weight:800;margin-bottom:3px}.kn .a{color:var(--mute);line-height:1.45}
+.kn .m{margin-left:auto;display:flex;gap:6px;align-items:flex-start;white-space:nowrap}
+.dl{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13px}
+.dl .h{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.bub{padding:7px 10px;border-radius:12px;margin:4px 0;max-width:88%;line-height:1.45}
+.bub.v{background:var(--bg)}.bub.r{background:var(--brand-soft);margin-left:auto}
+.bub.bad{outline:2px solid var(--danger);outline-offset:1px}
+.fix{background:var(--warn-soft);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:12.5px}
+.chat{display:flex;flex-direction:column;height:100%}
+.chat .msgs{flex:1}
+.chat .in{display:flex;gap:6px;margin-top:10px}
+.chat input{flex:1;font:500 13px Manrope;padding:8px 10px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chips span{font-size:12px;font-weight:700;border:1px solid var(--line-strong);border-radius:99px;padding:4px 9px}
+.rule{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:13px;gap:10px}
+.rule:first-of-type{border:0}
+.fun{display:flex;gap:6px;align-items:flex-end;margin-top:6px}
+.fun div{flex:1;text-align:center;font-size:11.5px;color:var(--mute)}
+.fun div i{display:block;background:var(--brand-fill);border-radius:6px 6px 0 0;margin-bottom:4px}
+.fun div b{display:block;color:var(--ink);font-size:15px}
+.note{font-size:12px;color:var(--mute);margin-top:10px;line-height:1.5}
+section{display:none}section.on{display:block}
+@media(max-width:900px){.lay{grid-template-columns:1fr}.side{display:none}.g2,.g4,.g3{grid-template-columns:1fr 1fr}.team{grid-template-columns:repeat(3,1fr)}main{padding:14px}}
+@media(max-width:560px){.g2,.g3{grid-template-columns:1fr}.team{grid-template-columns:repeat(2,1fr)}.top .sw{display:none}}
+.kb{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.kb .col{background:var(--surface-2);border-radius:12px;padding:10px;min-width:0}.kb .col.w{outline:2px solid var(--warn)}.kb h3{margin:0 0 8px;font:700 12.5px Manrope;display:flex;justify-content:space-between}.kb h3 em{font-style:normal;color:var(--mute)}.kb .it{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:6px;font-size:12.5px}.kb .it.on{border-color:var(--warn)}.kb .it b{display:block;line-height:1.3}.kb .it small{color:var(--mute);font-size:11.5px}
+.chk{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px;font-size:12px}.chk span{padding:3px 8px;border-radius:99px;background:var(--surface-2)}.chk .ok{color:var(--ok)}.chk .w{color:var(--warn);background:var(--warn-soft)}
+@media(max-width:900px){.kb{grid-template-columns:repeat(5,minmax(170px,1fr));overflow-x:auto}}
+</style>
+<style>
+.lights{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.hero>div:nth-child(2){flex:1;min-width:260px}.cost .cl{flex:none}.lvl{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grp h3{margin:0 0 8px;font:700 12.5px Manrope;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between}
+.chkrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--line);font-size:13px}
+.chkrow:first-of-type{border:0}.chkrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chkrow small{color:var(--mute);font-size:11.5px;white-space:nowrap}
+.lt{width:9px;height:9px;border-radius:2px;transform:rotate(45deg);flex:none;background:var(--ok)}
+.lt.w{background:var(--warn)}.lt.r{background:var(--danger)}.lt.m{background:var(--mute)}
+.big{display:flex;gap:16px;align-items:center;padding:16px 18px}
+.big .ok{width:54px;height:54px;border-radius:16px;background:var(--ok-soft);display:grid;place-items:center;flex:none}
+.big .ok i{width:22px;height:22px;background:var(--ok);border-radius:4px;transform:rotate(45deg)}
+.big b{font:700 19px Unbounded,sans-serif;display:block}
+.spark{display:flex;align-items:flex-end;gap:2px;height:38px;margin-top:6px}
+.spark i{flex:1;background:var(--ok);opacity:.55;border-radius:2px 2px 0 0}.spark i.w{background:var(--warn);opacity:1}.spark i.r{background:var(--danger);opacity:1}
+.lvl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.lvl .card h3{margin:0 0 4px;font:700 14px Unbounded,sans-serif}
+.lvl .card p{margin:0 0 8px;color:var(--mute);font-size:12.5px;line-height:1.45}
+.lvl ul{margin:0;padding-left:17px;font-size:13px;line-height:1.6}
+.lvl .c1{border-top:4px solid var(--ok)}.lvl .c2{border-top:4px solid var(--warn)}.lvl .c3{border-top:4px solid var(--brand-fill)}
+.tl{position:relative;padding-left:18px}
+.tl:before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.ev{position:relative;padding:0 0 14px;font-size:13px;line-height:1.5}
+.ev:before{content:"";position:absolute;left:-17px;top:5px;width:10px;height:10px;border-radius:2px;transform:rotate(45deg);background:var(--ok)}
+.ev.w:before{background:var(--warn)}.ev.r:before{background:var(--danger)}.ev.c:before{background:#6b5bd6}
+.ev b{display:block}.ev time{color:var(--mute);font-size:11.5px;font-weight:700}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.steps span{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line)}
+.steps span.d{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.steps span.n{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.tg{background:#e7eef6;border-radius:14px;padding:12px;max-width:360px}
+[data-theme=dark] .tg{background:#17212b}
+.tg .m{background:var(--surface);border-radius:12px 12px 12px 4px;padding:9px 11px;font-size:13px;line-height:1.45;margin-bottom:8px}
+.tg .m small{display:block;color:var(--mute);font-size:11px;text-align:right}
+.tg .kb2{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px}
+.tg .kb2 span{background:var(--surface-2);text-align:center;border-radius:8px;padding:6px;font-size:12px;font-weight:700;color:var(--brand-strong)}
+.sec div{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px dashed var(--line);font-size:13px}
+.sec div:first-of-type{border:0}.sec span{flex:1}.sec small{color:var(--mute)}
+.who{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--mute)}
+.who .av{width:20px;height:20px}
+.cl{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#d97757;color:#fff;font:800 11px Manrope}
+@media(max-width:900px){.lights{grid-template-columns:1fr 1fr}.lvl{grid-template-columns:1fr}}
+@media(max-width:560px){.tabs{overflow-x:auto;white-space:nowrap}.tabs a{flex:none}.lights{grid-template-columns:1fr}.big b{font-size:16px}}
+</style>
+<body>
+<div class="top"><div class="logo"><i>ш</i>Штаб Огледко</div>
+<div class="sw"><a href="#today">Штаб</a><a href="#">Порядок</a></div>
+<div class="sp"></div><span class="mute" style="font-size:13px">Ильгиз · вторник, 22 декабря</span></div>
+<div class="lay">
+<nav class="side">
+<a href="#today" data-n="today"><span>Сегодня</span><em>2</em></a>
+<a href="#today"><span>Цифры сайта</span></a>
+<a href="#today"><span>Расходы ИИ</span></a>
+<h4>Команда</h4>
+<a href="#today"><i class="av" data-av="rada"></i><span>Рада</span></a>
+<a href="#today"><i class="av" data-av="stoyan"></i><span>Стоян</span></a>
+<a href="#today"><i class="av" data-av="kalina"></i><span>Калина</span><em>1</em></a>
+<a href="#today"><i class="av" data-av="yavor"></i><span>Явор</span></a>
+<a href="#today"><i class="av" data-av="velin"></i><span>Велин</span></a>
+<a href="#zdravko" data-n="zdravko"><i class="av" data-av="zdravko"></i><span>Здравко</span><em>1</em></a>
+</nav>
+<main>
+
+<!-- ============ СЕГОДНЯ (что меняется) ============ -->
+<section id="s-today">
+<h1>Добрый день, Ильгиз</h1>
+<p class="mute" style="margin:0 0 16px">На «Сегодня» появляется полоска здоровья сайта и одна новая карточка. Остальное как сейчас.</p>
+<a class="card big" href="#zdravko" style="text-decoration:none;color:var(--ink);margin-bottom:14px"><div class="ok"><i></i></div><div style="flex:1"><b>Всё работает</b><span class="mute">Здравко проверил 31 адрес и сервис 4 минуты назад · за 7 дней 2 сбоя, оба починил сам</span></div><span class="b sm">Комната Здравко</span></a>
+<div class="g g2">
+<div class="card"><h2>Решить <span class="tag r">2</span></h2>
+<div class="dec"><i class="av" data-av="zdravko"></i><div class="t"><b>Нужен твой ключ: Vercel перестал пускать Здравко</b><p>Токен Vercel истёк. Без него я не вижу ошибки сайта и не могу откатить выкладку. Это 1 минута: открой ссылку, нажми «Create», вставь ключ в секрет VERCEL_TOKEN. Всё остальное сделаю сам.</p><div class="acts"><button class="b p sm">Показать, куда нажать</button><button class="b sm">Завтра</button></div></div></div>
+<div class="dec"><i class="av" data-av="kalina"></i><div class="t"><b>Статья готова: «ЛНЧ для иностранцев»</b><p>BG, проверена. Опубликовать?</p><div class="acts"><button class="b p sm">Открыть</button></div></div></div>
+</div>
+<div class="card"><h2>Команда сделала сама</h2>
+<div class="dec"><i class="av" data-av="zdravko"></i><div class="t"><b>Ночью упал крон напоминаний, перезапустил</b><p>03:10–03:25 брокерам не уходили напоминания. Повторил, 4 пропущенных отправил. Причина: таймаут базы, правка не нужна.</p><div class="acts"><button class="b sm">Понятно</button></div></div></div>
+<div class="dec"><i class="av" data-av="zdravko"></i><div class="t"><b>Исправлена ошибка на живой ссылке</b><p>У объектов без фото страница /p/ падала. Нашёл, передал Claude, правка проверена на превью и выложена. Внешне ничего не поменялось.</p><div class="acts"><button class="b sm">Что изменили</button><button class="b sm">Понятно</button></div></div></div>
+</div>
+</div>
+<h2 style="margin:22px 0 10px">Команда</h2>
+<div class="team" style="grid-template-columns:repeat(6,1fr)">
+<a class="mem" href="#today"><i class="av" data-av="rada"></i><b>Рада</b><small>Продажи</small><div class="st"><span class="dot" style="background:var(--ok)"></span>5 разговоров</div></a>
+<a class="mem" href="#today"><i class="av" data-av="stoyan"></i><b>Стоян</b><small>Аналитик</small><div class="st"><span class="dot" style="background:var(--ok)"></span>Сводка в пн</div></a>
+<a class="mem" href="#today"><i class="av" data-av="kalina"></i><b>Калина</b><small>Статьи</small><div class="st"><span class="dot" style="background:var(--warn)"></span>Ждёт тебя</div></a>
+<a class="mem" href="#today"><i class="av" data-av="yavor"></i><b>Явор</b><small>Каталог групп</small><div class="st"><span class="dot" style="background:var(--ok)"></span>Ведёт каталог</div></a>
+<a class="mem" href="#today"><i class="av" data-av="velin"></i><b>Велин</b><small>Реклама</small><div class="st"><span class="dot" style="background:var(--mute)"></span>Ждёт соцсети</div></a>
+<a class="mem" href="#zdravko" style="outline:2px solid var(--brand-fill)"><i class="av" data-av="zdravko"></i><b>Здравко</b><small>Технический директор</small><div class="st"><span class="dot" style="background:var(--ok)"></span>Всё работает</div><span class="tag r" style="margin:6px 0 0">новый</span></a>
+</div>
+</section>
+
+<!-- ============ КОМНАТА ЗДРАВКО ============ -->
+<section id="s-zdravko">
+<div class="hero"><i class="av" data-av="zdravko"></i><div><h1>Здравко</h1><div class="mute">Технический директор: следит, чтобы всё открывалось, работало и было защищено. Мелкое чинит сам, код правит вместе с Claude, тебя зовёт только по важному · <span class="dot" style="background:var(--ok)"></span>работает</div></div><span class="sp"></span><button class="b">Проверить сейчас</button></div>
+<div class="tabs"><a class="a" href="#zdravko">Сейчас</a><a href="#zdravko">Сбои и починки <span class="tag">7 дн.</span></a><a href="#zdravko">Защита <span class="tag w">2</span></a><a href="#zdravko">Что можно без тебя</a><a href="#zdravko">Модель и расходы</a></div>
+
+<div class="card big" style="margin-bottom:14px"><div class="ok"><i></i></div><div style="flex:1"><b>Всё работает</b><span class="mute">Последняя проверка 09:46 · следующая через 1 мин · за 30 дней доступность 99,96%</span>
+<div class="spark" id="sp"></div><div class="axis"><span>23 ноя</span><span>8 дек</span><span>сегодня</span></div></div></div>
+
+<div class="lights" style="margin-bottom:14px">
+<div class="card grp"><h3>Сайты <span>7/7</span></h3>
+<div class="chkrow"><i class="lt"></i><span>ogledko.app (портал)</span><small>0,31 с</small></div>
+<div class="chkrow"><i class="lt"></i><span>/pro/ · /owner/ · /build/</span><small>0,28 с</small></div>
+<div class="chkrow"><i class="lt"></i><span>Языки /ru/ /en/</span><small>0,30 с</small></div>
+<div class="chkrow"><i class="lt"></i><span>Портал /imoti/ и поиск</span><small>0,52 с</small></div>
+<div class="chkrow"><i class="lt"></i><span>Блог и /voprosy/</span><small>0,26 с</small></div>
+<div class="chkrow"><i class="lt"></i><span>Цены /ceni/</span><small>0,25 с</small></div>
+<div class="chkrow"><i class="lt"></i><span>sitemap.xml, robots</span><small>ок</small></div>
+</div>
+<div class="card grp"><h3>Кабинеты и ссылки <span>7/7</span></h3>
+<div class="chkrow"><i class="lt"></i><span>Вход по почте и паролю</span><small>письмо 6 с</small></div>
+<div class="chkrow"><i class="lt"></i><span>Кабинет Pro /app/</span><small>0,40 с</small></div>
+<div class="chkrow"><i class="lt"></i><span>Кабинет Owner</span><small>0,38 с</small></div>
+<div class="chkrow"><i class="lt"></i><span>Кабинет Build</span><small>0,44 с</small></div>
+<div class="chkrow"><i class="lt"></i><span>Живые ссылки /p/ /imot/</span><small>0,61 с</small></div>
+<div class="chkrow"><i class="lt"></i><span>Подборки /s/</span><small>0,47 с</small></div>
+<div class="chkrow"><i class="lt"></i><span>Демо-кабинет</span><small>0,35 с</small></div>
+</div>
+<div class="card grp"><h3>Сервисы <span>8/9</span></h3>
+<div class="chkrow"><i class="lt"></i><span>База Supabase</span><small>12 мс</small></div>
+<div class="chkrow"><i class="lt"></i><span>Функция telegram</span><small>0,6 с</small></div>
+<div class="chkrow"><i class="lt"></i><span>Рада проекта Build</span><small>0,7 с</small></div>
+<div class="chkrow"><i class="lt"></i><span>Telegram-бот (вебхук)</span><small>ок</small></div>
+<div class="chkrow"><i class="lt"></i><span>Рада и ИИ (Anthropic)</span><small>4,8 с</small></div>
+<div class="chkrow"><i class="lt"></i><span>Почта Brevo</span><small>ок</small></div>
+<div class="chkrow"><i class="lt"></i><span>Карты Google</span><small>ок</small></div>
+<div class="chkrow"><i class="lt"></i><span>Фид alo.bg</span><small>214 объектов</small></div>
+<div class="chkrow"><i class="lt w"></i><span>Vercel (ошибки сайта)</span><small>нет ключа</small></div>
+</div>
+<div class="card grp"><h3>Кроны <span>8/8</span></h3>
+<div class="chkrow"><i class="lt"></i><span>Напоминания</span><small>5 мин · 09:45</small></div>
+<div class="chkrow"><i class="lt"></i><span>Штаб (Рада, Стоян, Калина)</span><small>10 мин · 09:40</small></div>
+<div class="chkrow"><i class="lt"></i><span>Заявки (почта)</span><small>1 мин · 09:46</small></div>
+<div class="chkrow"><i class="lt"></i><span>Группы (Явор)</span><small>час · 09:23</small></div>
+<div class="chkrow"><i class="lt"></i><span>Сводки брокерам</span><small>час · 09:00</small></div>
+<div class="chkrow"><i class="lt"></i><span>CRM авто-задачи</span><small>день · 06:00</small></div>
+<div class="chkrow"><i class="lt"></i><span>Брони Build</span><small>5 мин · 09:45</small></div>
+<div class="chkrow"><i class="lt"></i><span>Здравко сам (сторож)</span><small>1 мин · 09:46</small></div>
+</div>
+</div>
+
+<div class="g g2">
+<div class="card"><h2>Сбои и починки за 7 дней</h2>
+<div class="tl">
+<div class="ev c"><time>сегодня 08:12</time><b>Ошибка в коде → починили с Claude, без тебя</b>Живая ссылка /p/ падала у объектов без фото (TypeError в live.html).
+<div class="steps"><span class="d">Нашёл в логах</span><span class="d">Задача Claude</span><span class="d">Правка на ветке</span><span class="d">Превью проверено</span><span class="d">Выложено</span><span class="d">Перепроверил</span></div>
+<span class="who"><span class="cl">C</span>Claude, 34 мин · правка 6 строк · <a href="#zdravko">что изменили</a></span></div>
+<div class="ev w"><time>сегодня 03:10</time><b>Упал крон напоминаний → перезапустил сам</b>Таймаут базы 15 мин. Повтор прошёл, 4 пропущенных напоминания отправлены.</div>
+<div class="ev w"><time>вчера 19:02</time><b>Сайт после выкладки отдавал 500 на /owner/ru/ → откатил сам</b>Вернул прошлую рабочую версию за 40 секунд, передал Claude причину. Новая версия выложена в 19:40 после проверки.</div>
+<div class="ev r"><time>20 дек 14:30</time><b>Всплеск: 900 запросов к Раде с одного адреса</b>Лимит сработал, деньги не ушли. Адрес закрыт на сутки. Если повторится, включу защиту Vercel «Challenge» на /pro/.</div>
+<div class="ev"><time>18 дек</time><b>Неделя без сбоев</b></div>
+</div></div>
+
+<div class="g">
+<div class="card"><h2>Тревога в Telegram</h2>
+<p class="mute" style="margin:0 0 10px;font-size:12.5px">Пишет, только если не смог починить сам или нужен ты. Ночью (23–8) будит только при «сайт не открывается».</p>
+<div class="tg">
+<div class="m"><b>Здравко · Огледко</b><br>Сайт ogledko.app не открывается уже 3 минуты (Vercel 502). Откатил на вчерашнюю версию, не помогло: сбой у самого Vercel. Слежу и напишу, когда поднимется.<small>09:12</small></div>
+<div class="m">Поднялся в 09:19. Простой 7 минут, данные целы.<small>09:19</small></div>
+<div class="kb2"><span>Подробнее</span><span>Понятно</span></div>
+</div></div>
+<div class="card sec"><h2>Защита <span class="tag w">2 совета</span></h2>
+<div><i class="lt"></i><span>RLS на всех таблицах</span><small>118 из 118</small></div>
+<div><i class="lt w"></i><span>Советы Supabase</span><small>2: индекс, search_path</small></div>
+<div><i class="lt"></i><span>Открытые бакеты</span><small>site, brokers · ожидаемо</small></div>
+<div><i class="lt"></i><span>SSL ogledko.app</span><small>до 21 фев · сам продлевается</small></div>
+<div><i class="lt"></i><span>Домен ogledko.app</span><small>до 3 дек 2027</small></div>
+<div><i class="lt"></i><span>Капча Turnstile, Bot Protection</span><small>включены</small></div>
+<div><i class="lt"></i><span>Входы: подозрительных нет</span><small>3 неудачных за сутки</small></div>
+<div><i class="lt"></i><span>Исходники не видны с сайта</span><small>/supabase/ → 404</small></div>
+<p class="note">Советы Supabase Здравко исправляет сам через Claude, если это не меняет данные. Пароли и ключи никогда не трогает.</p>
+</div>
+</div>
+</div>
+
+<h2 style="margin:22px 0 10px">Что Здравко делает без тебя</h2>
+<div class="lvl">
+<div class="card c1"><h3>Чинит сам, сразу</h3><p>Безопасные шаги, которые можно отменить за секунду. Потом пишет в «Команда сделала сама».</p>
+<ul><li>Повторяет упавший крон и пропущенные напоминания</li><li>Откатывает сайт на прошлую рабочую версию</li><li>Возвращает прошлую рабочую версию функции</li><li>Закрывает адрес, с которого идёт атака, на сутки</li><li>Чистит кэш, перепроверяет через 5 минут</li></ul></div>
+<div class="card c2"><h3>Чинит вместе с Claude</h3><p>Ошибка в коде. Здравко ставит задачу, Claude правит на ветке, Здравко проверяет превью, и правка выходит без тебя.</p>
+<ul><li>Ошибки в страницах и кабинетах</li><li>Падения функции, медленные места</li><li>Советы Supabase по защите и скорости</li><li>Сломанные ссылки, картинки, переводы</li><li>Условие: внешне ничего не меняется, данные не удаляются</li></ul></div>
+<div class="card c3"><h3>Только с твоим «да»</h3><p>Здесь он готовит всё сам и приносит одну карточку с кнопкой.</p>
+<ul><li>Всё, что видно клиентам: вид, тексты, цены</li><li>Деньги: платные сервисы, лимит ИИ выше потолка</li><li>Ключи и пароли (вставляешь ты, он подскажет куда)</li><li>Удаление данных и изменения таблиц с данными</li><li>Юридические тексты</li></ul></div>
+</div>
+
+<div class="g g2" style="margin-top:14px">
+<div class="card"><h2>Правила</h2>
+<div class="rule"><span>Проверять сайты и сервисы</span><span class="seg"><button>1 мин</button><button class="a">5 мин</button><button>15 мин</button></span></div>
+<div class="rule"><span>Тревога, если не открывается дольше</span><b>3 мин</b></div>
+<div class="rule"><span>Тихие часы (будить только при падении сайта)</span><b>23:00–8:00</b></div>
+<div class="rule"><span>Правки кода без меня (невидимые)</span><span class="seg"><button class="a">Да</button><button>Сначала покажи</button></span></div>
+<div class="rule"><span>Короткий отчёт в вечерней сводке</span><span class="seg"><button class="a">Да</button><button>Только сбои</button></span></div>
+<div class="rule"><span>Кого будить</span><b>Telegram владельца</b></div>
+</div>
+<div class="card cost"><h2>Модель и расходы</h2>
+<div><i class="av" data-av="zdravko"></i><span>Проверки (без ИИ, обычные запросы)</span><b>$0</b></div>
+<div><i class="av" data-av="zdravko"></i><span>Разбор сбоя и отчёт (Haiku)</span><b>~$0,40/мес</b></div>
+<div><span class="cl">C</span><span>Правки кода с Claude (по подписке)</span><b>$0</b></div>
+<p class="note">Сторож живёт отдельно от того, что сторожит: проверки идут с Vercel, а база проверяет сам Vercel. Если Здравко замолчит больше 10 минут, второй сторож пришлёт тревогу. Нужны 2 ключа: VERCEL_TOKEN и SUPABASE_ACCESS_TOKEN (Здравко покажет, куда вставить).</p>
+</div>
+</div>
+</section>
+</main></div>
+<script>
+function av(k) {
+  const P = { rada: { bg: '#f5c6c4', hair: '#3b2620', f: 1 }, kalina: { bg: '#f4dcb0', hair: '#7a4a2a', f: 1 }, stoyan: { bg: '#c9dbe9', hair: '#2e231c', gl: 1 }, velin: { bg: '#cfe3c9', hair: '#1f1b18', vest: 1 }, yavor: { bg: '#d6d0ec', hair: '#6a4526', cap: 1 }, zdravko: { bg: '#bfe0d8', hair: '#2b2b2b', hs: 1 } }[k] || { bg: '#ddd', hair: '#333' };
+  const skin = '#efc8a6', skin2 = '#dcae8a', red = '#c8102e', h = P.hair, id = 'a' + Math.random().toString(36).slice(2);
+  const x = (cx, cy, s) => `M${cx - s} ${cy - s}L${cx + s} ${cy + s}M${cx + s} ${cy - s}L${cx - s} ${cy + s}`;
+  const st = [[38, 79], [42, 83], [46, 87], [62, 79], [58, 83], [54, 87], [50, 91], [34, 84], [66, 84], [30, 90], [70, 90]].map((p) => x(p[0], p[1], 1.6)).join('');
+  const back = P.f ? `<path d="M27 46Q24 74 31 84L69 84Q76 74 73 46Q72 22 50 21Q28 22 27 46Z" fill="${h}"/>` : '';
+  const front = P.f ? (k === 'rada' ? `<circle cx="50" cy="20" r="8" fill="${h}"/><path d="M33 47Q32 25 50 25Q68 25 67 47Q63 33 52 31Q44 36 33 47Z" fill="${h}"/><circle cx="66" cy="39" r="2.2" fill="${red}"/><circle cx="68" cy="35" r="1.8" fill="#fff"/>` : `<path d="M33 47Q32 25 50 25Q68 25 67 47Q60 30 50 31Q40 30 33 47Z" fill="${h}"/><path d="M30 40Q50 24 70 40" stroke="${red}" stroke-width="3" fill="none"/>`)
+    : `<path d="M33 44Q31 23 50 23Q69 23 67 44Q66 34 60 31Q50 35 38 33Q34 37 33 44Z" fill="${h}"/>`;
+  const gl = P.gl ? '<g stroke="#1b1a17" stroke-width="1.4" fill="none"><rect x="38.5" y="43" width="11" height="8" rx="2.5"/><rect x="50.5" y="43" width="11" height="8" rx="2.5"/><path d="M49.5 46.5h1"/></g>' : '';
+  const vest = P.vest ? '<path d="M18 100Q19 80 34 74L44 100Z M82 100Q81 80 66 74L56 100Z" fill="#1b1a17"/>' : '';
+  const beard = k === 'velin' ? `<path d="M35 50Q37 66 50 67Q63 66 65 50Q63 60 50 61Q37 60 35 50Z" fill="${h}" opacity=".3"/>` : '';
+  const cap = P.cap ? `<path d="M30 39Q29 10 50 9Q71 10 70 39Q60 31 50 31Q40 31 30 39Z" fill="#5a3b26"/><path d="M31 35Q50 25 69 35" stroke="${red}" stroke-width="2.2" fill="none" stroke-dasharray="2.5 2"/>` : '';
+  const hs = P.hs ? `<path d="M31 47Q30 20 50 20Q70 20 69 47" stroke="#1b1a17" stroke-width="3" fill="none"/><rect x="27" y="42" width="8" height="12" rx="3" fill="${red}"/><rect x="65" y="42" width="8" height="12" rx="3" fill="${red}"/><path d="M31 54Q33 62 42 61" stroke="#1b1a17" stroke-width="1.8" fill="none"/><circle cx="43" cy="61" r="2" fill="#1b1a17"/>` : '';
+  const my = P.f ? 55 : 57;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#${id})"><circle cx="50" cy="50" r="50" fill="${P.bg}"/>${back}<rect x="43.5" y="58" width="13" height="16" rx="5" fill="${skin2}"/><path d="M14 104Q16 76 50 72Q84 76 86 104Z" fill="#fffdf8"/><path d="${st}" stroke="${red}" stroke-width="1.5" stroke-linecap="round"/>${vest}<ellipse cx="50" cy="46" rx="16.5" ry="19" fill="${skin}"/>${beard}<circle cx="44" cy="47" r="1.9" fill="#1b1a17"/><circle cx="56" cy="47" r="1.9" fill="#1b1a17"/><path d="M41 42.5Q44 41 47 42.5M53 42.5Q56 41 59 42.5" stroke="${h}" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="40" cy="53" r="3" fill="#f19a95" opacity=".55"/><circle cx="60" cy="53" r="3" fill="#f19a95" opacity=".55"/><path d="M45.5 ${my}Q50 ${my + 3.5} 54.5 ${my}" stroke="#7a091c" stroke-width="1.6" fill="none" stroke-linecap="round"/>${gl}${front}${cap}${hs}</g></svg>`;
+}
+document.querySelectorAll('[data-av]').forEach(e=>e.innerHTML=av(e.dataset.av));
+const sp=[...Array(30)].map((_,i)=>i==22?'w':i==28?'w':i==11?'r':'');
+document.getElementById('sp').innerHTML=sp.map((c,i)=>`<i class="${c}" style="height:${c?100:70+((i*37)%30)}%"></i>`).join('');
+function go(){const h=(location.hash||'#zdravko').slice(1);const s=document.getElementById('s-'+h)?h:'zdravko';
+ document.querySelectorAll('section').forEach(e=>e.classList.toggle('on',e.id==='s-'+s));
+ document.querySelectorAll('.side a[data-n]').forEach(e=>e.classList.toggle('a',e.dataset.n===s));scrollTo(0,0)}
+addEventListener('hashchange',go);go();
+</script>
+</body></html>
