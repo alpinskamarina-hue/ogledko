@@ -1,4 +1,4 @@
-// Огледко — Здравко, технический директор Штаба (109_zdravko.sql).
+// Огледко — Здравко, технический директор Штаба (110_zdravko.sql).
 // Каждые 5 минут (крон ogledko-tech → ?tick=1) проверяет сайты, кабинеты, живые ссылки, сервисы, кроны и защиту.
 // Сам чинит безопасное: повторяет упавший крон, откатывает сайт на прошлую рабочую версию Vercel (если есть ключ).
 // Ошибки в коде помечает need_code — их правит Claude. Владельца в Telegram зовёт, только если не смог сам или нужен он.
@@ -128,7 +128,7 @@ async function runChecks(st: any): Promise<Res[]> {
   const pub = (st?.buckets ?? []).filter((b: any) => b.public).map((b: any) => b.id);
   const risky = pub.filter((id: string) => /doc|deal|priv|contract|passport/i.test(id));
   out.push({ key: "sec:buckets", grp: "sec", label: "Открытые хранилища", ok: true, warn: risky.length > 0, info: risky.length ? "открыты: " + risky.join(", ") : pub.join(", ") + " · ожидаемо", code: risky.length > 0 });
-  jobs.push(http(SITE + "/supabase/109_zdravko.sql", { ok: (r) => r.status === 404 || r.status === 403 }).then((x) => out.push({ key: "sec:src", grp: "sec", label: "Исходники не видны с сайта", ok: true, warn: !x.ok, info: x.ok ? "/supabase/ → 404" : "сайт отдаёт исходники!", code: !x.ok })));
+  jobs.push(http(SITE + "/supabase/110_zdravko.sql", { ok: (r) => r.status === 404 || r.status === 403 }).then((x) => out.push({ key: "sec:src", grp: "sec", label: "Исходники не видны с сайта", ok: true, warn: !x.ok, info: x.ok ? "/supabase/ → 404" : "сайт отдаёт исходники!", code: !x.ok })));
   jobs.push(http(SITE + "/", {}).then((x) => {
     const h = x.r?.headers; const okH = !!h && /nosniff/i.test(h.get("x-content-type-options") ?? "") && !!h.get("x-frame-options");
     const hsts = !!h?.get("strict-transport-security");

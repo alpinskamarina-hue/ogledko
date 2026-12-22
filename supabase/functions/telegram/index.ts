@@ -5243,7 +5243,7 @@ async function telPurge() {
   return n;
 }
 
-// 109: второй сторож. Здравко (функция zdravko, крон ogledko-tech) проверяет всё остальное; здесь проверяем самого Здравко.
+// 110: второй сторож. Здравко (функция zdravko, крон ogledko-tech) проверяет всё остальное; здесь проверяем самого Здравко.
 // Если его обходов нет больше 20 минут — одно сообщение владельцу в час.
 async function zdravkoWatch() {
   const ag: any = (await db.from("shtab_agents").select("on_,settings").eq("key", "zdravko").maybeSingle()).data;

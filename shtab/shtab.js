@@ -53,7 +53,7 @@ const API = {
     const r = await fetch(SB_URL + '/functions/v1/telegram', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + session.access_token }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.msg || j.error || r.status); return j;
   },
-  async zd(body) { // 109: функция zdravko (отдельно от telegram)
+  async zd(body) { // 110: функция zdravko (отдельно от telegram)
     const { data: { session } } = await sb.auth.getSession();
     const r = await fetch(SB_URL + '/functions/v1/zdravko', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + session.access_token }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.error || r.status); return j;
@@ -771,7 +771,7 @@ async function testSend() {
   rTest();
 }
 
-// ---------- Здравко: технический директор (109_zdravko.sql, функция zdravko) ----------
+// ---------- Здравко: технический директор (110_zdravko.sql, функция zdravko) ----------
 const ZG = { site: 'Сайты', cab: 'Кабинеты и ссылки', svc: 'Сервисы', cron: 'Кроны', sec: 'Защита' };
 const ZST = { open: ['идёт', 'w'], fixed: ['починил сам', 'ok'], gone: ['прошло само', ''], code: ['правка кода', 'r'], owner: ['нужен ты', 'w'] };
 const ZACT = { rerun: 'повтор крона', rollback: 'откат сайта', closed: 'закрыто' };
@@ -1010,7 +1010,7 @@ function demoApi() {
   const ylog = [{ at: iso(4), what: 'scan', place: 'fr', network: 'fb', found: 4 }, { at: iso(6), what: 'rules', group: yr[0].group.name, status: 'new' }, { at: iso(20), what: 'rejects', group: 'Expats in Bourgas', status: 'new' }, { at: iso(49), what: 'scan', place: 'de', network: 'tg', found: 0 }, { at: iso(50), what: 'scan', place: 'de', network: 'fb', found: 2 }];
   const days = Array.from({ length: 30 }, (_, i) => { const d = new Date(now - (29 - i) * 864e5); const n = Math.round(12 + i * 1.1 + 6 * Math.sin(i / 2)); return { d: d.toISOString().slice(0, 10), n, c: Math.round(n * 0.12) } });
 
-  // 109: Здравко — примерный обход
+  // 110: Здравко — примерный обход
   const zc = [['site', '/', 'ogledko.app (портал)', 310], ['site', '/pro/', 'Pro для брокеров', 280], ['site', '/owner/', 'Owner для собственников', 290], ['site', '/build/', 'Build для застройщиков', 300], ['site', '/ru/', 'Русская версия', 300], ['site', '/en/', 'Английская версия', 290], ['site', '/blog/', 'Блог', 260], ['site', '/voprosy/', 'Вопросы', 270], ['site', '/ceni/', 'Цены', 250], ['site', '/sitemap.xml', 'sitemap.xml', 120],
     ['cab', '/login/', 'Вход', 240], ['cab', '/app/', 'Кабинет Pro', 400], ['cab', '/owner/app/', 'Кабинет Owner', 380], ['cab', '/build/app/', 'Кабинет Build', 440], ['cab', '/shtab/', 'Штаб', 300], ['cab', 'live', 'Живая ссылка объекта', 610],
     ['svc', 'db', 'База Supabase', 40], ['svc', 'auth', 'Вход по почте и паролю', 120], ['svc', 'storage', 'Фото и файлы', 90], ['svc', 'fn-telegram', 'Функция telegram (Рада, бот, кабинеты)', 600], ['svc', 'fn-build', 'Рада проекта Build', 300], ['svc', 'tg', 'Telegram-бот', 200], ['svc', 'ai', 'ИИ (Anthropic)', 180], ['svc', 'ai-cap', 'Расход ИИ за сутки', null, '$1,42 из $40'], ['svc', 'mail', 'Почта Brevo', 220], ['svc', 'vercel', 'Vercel (выкладки)', null, 'нет ключа VERCEL_TOKEN', 1],
