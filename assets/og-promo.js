@@ -163,7 +163,7 @@ window.OGPR = (() => {
 .opr .omk small{display:block;font-weight:500;font-size:12.5px;color:var(--mute);margin-top:2px}.opr .omk .on{background:var(--brand-fill);border-color:var(--brand-fill);color:#fff}.opr .omk .on small{color:#fff}
 .opr .octs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.opr .octs button{font:700 14px Manrope,sans-serif;padding:0 12px;min-height:44px;border-radius:99px;border:1px solid var(--line-strong);background:var(--surface,#fff);color:var(--ink);cursor:pointer}
 .opr .octs .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.opr .octs [disabled]{color:var(--mute);border-style:dashed;font-weight:500;cursor:default}
-.opr .otop{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.opr .otp2{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .opr .omk button:focus-visible,.opr .octs button:focus-visible,.opr .link:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .opr .okpi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.opr .okpi div{background:var(--bg);border-radius:12px;padding:8px 4px;text-align:center}.opr .okpi b{display:block;font:700 19px Unbounded,Manrope,sans-serif}.opr .okpi span{font-size:12px;color:var(--mute)}`;
   function css() { if (document.getElementById('opr-css')) return; const s = document.createElement('style'); s.id = 'opr-css'; s.textContent = CSS; document.head.append(s); }
@@ -184,7 +184,7 @@ window.OGPR = (() => {
   function market(p) {
     const m = selM(p), cs = selC(p), id = esc(p.id), open = S.open[p.id] ?? !p.promo_market;
     const lost = m === 'out' ? [] : IN.filter((k) => !selIn(p).includes(k));
-    if (!open) return `<div class="ocd"><div class="otop"><b style="font-size:16px">${sp(MK[m][2])}</b><button class="link" data-opr-open="1" data-opr-p="${id}">${sp('Промени')}</button></div>${m === 'bg' ? '' : `<div class="s">${cs.map(cname).join(', ') || sp('Не са избрани държави')}</div>`}</div>`;
+    if (!open) return `<div class="ocd"><div class="otp2"><b style="font-size:16px">${sp(MK[m][2])}</b><button class="link" data-opr-open="1" data-opr-p="${id}">${sp('Промени')}</button></div>${m === 'bg' ? '' : `<div class="s">${cs.map(cname).join(', ') || sp('Не са избрани държави')}</div>`}</div>`;
     const r = recM(p), n = perCountry(p), known = CO.concat(Object.keys(n).filter((c) => !CO.includes(c)));
     const chips = known.filter((c) => n[c]).map((c) => { const on = cs.includes(c); return `<button class="${on ? 'on' : ''}" aria-pressed="${on}" data-opr-c="${esc(c)}" data-opr-p="${id}">${flag(c)} ${cname(c)} ${on ? '✓' : n[c]}</button>`; })
       .concat(known.filter((c) => !n[c]).slice(0, 4).map((c) => `<button disabled>${flag(c)} <span>${cname(c)}: ${sp('още няма групи')}</span></button>`));
@@ -205,7 +205,7 @@ window.OGPR = (() => {
     const n = Math.min(left(), x.plan), W = (v) => Math.round(v / x.n * 100);
     const langs = new Set(); for (const it of plan(p).slice(0, n || 5)) langs.add(OGG.postLang(it.g));
     return `<div class="opr">${market(p)}<div class="ocd" style="border-color:var(--brand)">
- <div class="otop"><b style="font-size:16px">${sp('Групи за днес')}</b>${n ? `<span class="s">≈ ${n * 2} ${sp('мин.')}</span>` : ''}</div>
+ <div class="otp2"><b style="font-size:16px">${sp('Групи за днес')}</b>${n ? `<span class="s">≈ ${n * 2} ${sp('мин.')}</span>` : ''}</div>
  <div class="s">${n ? `${n} / ${x.n} ${sp('групи')}${langs.size ? ' · ' + raw([...langs].map((l) => l.toUpperCase()).join(', ')) : ''}` : x.plan ? sp('Достатъчно за днес. Продължете утре: така Facebook не блокира профила.') : sp('Няма свободни групи днес. Добавете държави или пишете на админите.')}</div>
  <div class="obar"><i class="g" style="width:${W(x.done)}%"></i><i class="y" style="width:${W(x.pend)}%"></i></div>
  <div class="s">${x.done} ${sp('публикувано')}${x.pend ? ` · ${x.pend} ${sp('чакат одобрение')}` : ''}${x.due ? ` · ${x.due} ${sp('за повторение')}` : ''} · ${x.plan} ${sp('предстоят')}</div>
