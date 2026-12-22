@@ -151,6 +151,26 @@ tr:last-child td{border-bottom:0}
 .kpv-wrap{flex:1;overflow:auto;background:var(--surface-2);display:flex;justify-content:center}
 .kpv-wrap iframe{width:100%;height:100%;border:0;background:#fff;transition:width .2s}
 button.b[disabled]{opacity:.5;cursor:not-allowed}
+/* 109 Здравко */
+.zbig{display:flex;gap:16px;align-items:center;padding:14px 16px;text-decoration:none;color:var(--ink);margin-bottom:14px}
+.zbig b{font:700 18px Unbounded,sans-serif;display:block}.zbig .mute{font-size:13px}
+.zok{width:50px;height:50px;border-radius:15px;background:var(--ok-soft);display:grid;place-items:center;flex:none}
+.zok i{width:20px;height:20px;background:var(--ok);border-radius:4px;transform:rotate(45deg)}
+.zok.w{background:var(--warn-soft)}.zok.w i{background:var(--warn)}.zok.r{background:var(--brand-soft)}.zok.r i{background:var(--danger)}.zok.m{background:var(--bg)}.zok.m i{background:var(--mute)}
+.zl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.zl.one{grid-template-columns:minmax(0,720px)}
+.zg h3{margin:0 0 8px;font:700 12px Manrope;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between}
+.zr{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--line);font-size:13px}.zr:first-of-type{border:0}
+.zr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.zr small{color:var(--mute);font-size:11.5px;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lt{width:9px;height:9px;border-radius:2px;transform:rotate(45deg);flex:none;background:var(--ok)}.lt.w{background:var(--warn)}.lt.r{background:var(--danger)}
+.zsp{display:flex;align-items:flex-end;gap:2px;height:34px;margin-top:8px}.zsp i{flex:1;background:var(--ok);opacity:.55;border-radius:2px 2px 0 0}.zsp i.w{background:var(--warn);opacity:1}.zsp i.r{background:var(--danger);opacity:1}
+.ztl{position:relative;padding-left:18px}.ztl:before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.zev{position:relative;padding:0 0 14px;font-size:13px;line-height:1.5}.zev:before{content:"";position:absolute;left:-17px;top:5px;width:10px;height:10px;border-radius:2px;transform:rotate(45deg);background:var(--ok)}
+.zev.w:before{background:var(--warn)}.zev.r:before{background:var(--danger)}.zev.c:before{background:#6b5bd6}.zev b{display:block}.zev time{color:var(--mute);font-size:11.5px;font-weight:700}
+.zlv{display:grid;gap:2px;padding:8px 0 8px 10px;border-left:4px solid var(--ok);margin-bottom:8px;font-size:13px}.zlv span{color:var(--mute);line-height:1.45}
+.zlv:has(.c2){border-color:var(--warn)}.zlv:has(.c3){border-color:var(--brand-fill)}
+@media(max-width:1100px){.zl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.zl{grid-template-columns:minmax(0,1fr)}.zbig b{font-size:15px}.tabs{overflow-x:auto;white-space:nowrap}}
+
 </style>
 <body>
 <div id="gate">Загрузка…</div>
@@ -165,5 +185,5 @@ button.b[disabled]{opacity:.5;cursor:not-allowed}
 <div id="toast"></div>
 <script src="/assets/supabase.js"></script>
 <script src="/assets/sb.js?v=5"></script>
-<script src="/shtab/shtab.js?v=17"></script>
+<script src="/shtab/shtab.js?v=18"></script>
 </body></html>

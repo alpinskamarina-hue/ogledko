@@ -8,7 +8,7 @@ const usd = (n) => '$' + Number(n || 0).toFixed(2).replace('.', ',');
 const SP = (k) => ((OV && OV.spent) || {})[k] || { today: 0, month: 0 };
 function limLine(g) {
   if (g.key === 'yavor') { const lim = +((g.settings || {}).month_usd || 10), m = SP('yavor').month; return `<span class="lim${m >= lim ? ' over' : ''}">месяц ${usd(m)} из ${usd(lim)}</span>` }
-  if (g.key === 'velin') return '';
+  if (g.key === 'velin' || g.key === 'zdravko') return '';
   const lim = +(g.daily_usd ?? 1.5), t = SP(g.key).today;
   return `<span class="lim${t >= lim ? ' over' : ''}">сегодня ${usd(t)} из ${usd(lim)}</span>`;
 }
@@ -28,7 +28,7 @@ function rich(t) { // the same light markdown Рада writes on the site: parag
 
 // ---------- avatars: flat portraits in Рада's style, each agent with own background and detail ----------
 function av(k) {
-  const P = { rada: { bg: '#f5c6c4', hair: '#3b2620', f: 1 }, kalina: { bg: '#f4dcb0', hair: '#7a4a2a', f: 1 }, stoyan: { bg: '#c9dbe9', hair: '#2e231c', gl: 1 }, velin: { bg: '#cfe3c9', hair: '#1f1b18', vest: 1 }, yavor: { bg: '#d6d0ec', hair: '#6a4526', cap: 1 } }[k] || { bg: '#ddd', hair: '#333' };
+  const P = { rada: { bg: '#f5c6c4', hair: '#3b2620', f: 1 }, kalina: { bg: '#f4dcb0', hair: '#7a4a2a', f: 1 }, stoyan: { bg: '#c9dbe9', hair: '#2e231c', gl: 1 }, velin: { bg: '#cfe3c9', hair: '#1f1b18', vest: 1 }, yavor: { bg: '#d6d0ec', hair: '#6a4526', cap: 1 }, zdravko: { bg: '#bfe0d8', hair: '#2b2b2b', hs: 1 } }[k] || { bg: '#ddd', hair: '#333' };
   const skin = '#efc8a6', skin2 = '#dcae8a', red = '#c8102e', h = P.hair, id = 'a' + Math.random().toString(36).slice(2);
   const x = (cx, cy, s) => `M${cx - s} ${cy - s}L${cx + s} ${cy + s}M${cx + s} ${cy - s}L${cx - s} ${cy + s}`;
   const st = [[38, 79], [42, 83], [46, 87], [62, 79], [58, 83], [54, 87], [50, 91], [34, 84], [66, 84], [30, 90], [70, 90]].map((p) => x(p[0], p[1], 1.6)).join('');
@@ -39,8 +39,9 @@ function av(k) {
   const vest = P.vest ? '<path d="M18 100Q19 80 34 74L44 100Z M82 100Q81 80 66 74L56 100Z" fill="#1b1a17"/>' : '';
   const beard = k === 'velin' ? `<path d="M35 50Q37 66 50 67Q63 66 65 50Q63 60 50 61Q37 60 35 50Z" fill="${h}" opacity=".3"/>` : '';
   const cap = P.cap ? `<path d="M30 39Q29 10 50 9Q71 10 70 39Q60 31 50 31Q40 31 30 39Z" fill="#5a3b26"/><path d="M31 35Q50 25 69 35" stroke="${red}" stroke-width="2.2" fill="none" stroke-dasharray="2.5 2"/>` : '';
+  const hs = P.hs ? `<path d="M31 47Q30 20 50 20Q70 20 69 47" stroke="#1b1a17" stroke-width="3" fill="none"/><rect x="27" y="42" width="8" height="12" rx="3" fill="${red}"/><rect x="65" y="42" width="8" height="12" rx="3" fill="${red}"/><path d="M31 54Q33 62 42 61" stroke="#1b1a17" stroke-width="1.8" fill="none"/><circle cx="43" cy="61" r="2" fill="#1b1a17"/>` : '';
   const my = P.f ? 55 : 57;
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#${id})"><circle cx="50" cy="50" r="50" fill="${P.bg}"/>${back}<rect x="43.5" y="58" width="13" height="16" rx="5" fill="${skin2}"/><path d="M14 104Q16 76 50 72Q84 76 86 104Z" fill="#fffdf8"/><path d="${st}" stroke="${red}" stroke-width="1.5" stroke-linecap="round"/>${vest}<ellipse cx="50" cy="46" rx="16.5" ry="19" fill="${skin}"/>${beard}<circle cx="44" cy="47" r="1.9" fill="#1b1a17"/><circle cx="56" cy="47" r="1.9" fill="#1b1a17"/><path d="M41 42.5Q44 41 47 42.5M53 42.5Q56 41 59 42.5" stroke="${h}" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="40" cy="53" r="3" fill="#f19a95" opacity=".55"/><circle cx="60" cy="53" r="3" fill="#f19a95" opacity=".55"/><path d="M45.5 ${my}Q50 ${my + 3.5} 54.5 ${my}" stroke="#7a091c" stroke-width="1.6" fill="none" stroke-linecap="round"/>${gl}${front}${cap}</g></svg>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#${id})"><circle cx="50" cy="50" r="50" fill="${P.bg}"/>${back}<rect x="43.5" y="58" width="13" height="16" rx="5" fill="${skin2}"/><path d="M14 104Q16 76 50 72Q84 76 86 104Z" fill="#fffdf8"/><path d="${st}" stroke="${red}" stroke-width="1.5" stroke-linecap="round"/>${vest}<ellipse cx="50" cy="46" rx="16.5" ry="19" fill="${skin}"/>${beard}<circle cx="44" cy="47" r="1.9" fill="#1b1a17"/><circle cx="56" cy="47" r="1.9" fill="#1b1a17"/><path d="M41 42.5Q44 41 47 42.5M53 42.5Q56 41 59 42.5" stroke="${h}" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="40" cy="53" r="3" fill="#f19a95" opacity=".55"/><circle cx="60" cy="53" r="3" fill="#f19a95" opacity=".55"/><path d="M45.5 ${my}Q50 ${my + 3.5} 54.5 ${my}" stroke="#7a091c" stroke-width="1.6" fill="none" stroke-linecap="round"/>${gl}${front}${cap}${hs}</g></svg>`;
 }
 const AV = (k, cls = '') => `<i class="av ${cls}">${av(k)}</i>`;
 
@@ -52,12 +53,18 @@ const API = {
     const r = await fetch(SB_URL + '/functions/v1/telegram', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + session.access_token }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.msg || j.error || r.status); return j;
   },
+  async zd(body) { // 109: функция zdravko (отдельно от telegram)
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch(SB_URL + '/functions/v1/zdravko', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + session.access_token }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.error || r.status); return j;
+  },
 };
 const AG = {
   rada: { role: 'Продажи и консультации', what: 'Консультант на /pro/, /owner/, /build/ и портале. Отвечает посетителям, каждый вечер разбирает свои разговоры и предлагает новые ответы.' },
   stoyan: { role: 'Аналитик', what: 'Каждый понедельник сводка: посетители из Google Analytics, регистрации, воронка, что выросло и упало, и 3 совета команде.', stage: 'Подключим после Google Analytics (этап 2).' },
   kalina: { role: 'Статьи Наръчника', what: 'Вопросы покупателей, задания и черновики статей, проверка и перевод. Публикация только после твоего «да».' },
   yavor: { role: 'Каталог групп', what: 'Ищет группы Facebook и Telegram по странам, читает их правила и ставит светофор «брокеру / собственнику». Сам ничего не включает: всё новое ждёт твоего «да».' },
+  zdravko: { role: 'Технический директор', what: 'Каждые 5 минут проверяет сайты, кабинеты, живые ссылки, сервисы, кроны и защиту. Мелкое чинит сам, код правит с Claude, тебя зовёт только по важному.' },
   velin: { role: 'Реклама и соцсети', what: 'Посты и объявления для Facebook, Instagram, Threads и Google: текст и картинка. Любой запуск и любые деньги только с твоего «да».', stage: 'Посты готовим на этапе 4, запуск рекламы после верификации Meta.' },
 };
 const PAGES = { pro: 'Pro', owner: 'Owner', build: 'Build', portal: 'Портал' };
@@ -69,7 +76,8 @@ const KIND = { fact: ['Факт', 'ok'], ban: ['Запрет', 'w'], objection: 
 const FLAG = { error: ['Ошибка', 'w'], lost: ['Ушёл', 'w'], good: ['Хорошо', 'ok'], ok: ['Норма', ''] };
 let OV = null, ST = null, KN = [], CH = [], VIEW = 'today', TAB = 'work', DAYS = 7, KS = '', CP = '', CF = '', CUR = null, TEST = { page: 'pro', lang: 'ru', msgs: [] };
 
-async function loadOV() { OV = await API.rpc('shtab_overview') }
+async function loadOV() { const [o, t] = await Promise.all([API.rpc('shtab_overview'), API.rpc('shtab_tech_state').catch(() => null)]); OV = o; TS = t }
+let TS = null, ZTAB = 'now', ZRUN = false;
 async function loadRada() {
   const jobs = [];
   if (TAB === 'work') jobs.push(API.rpc('shtab_rada_stats', { p_days: DAYS }).then((x) => ST = x));
@@ -86,10 +94,11 @@ function side() {
     OV.agents.map((g) => a(g.key, `${AV(g.key)}<span>${esc(g.name)}</span>`, by(g.key) + (g.key === 'rada' ? 0 : 0))).join('') +
     `<a class="add" href="#today" data-new><span>+ Новый агент</span></a>`;
 }
-function draw() { side(); VIEW === 'today' ? today() : VIEW === 'rada' ? rada() : VIEW === 'stoyan' ? stoyan() : VIEW === 'kalina' ? kalina() : VIEW === 'yavor' ? yavor() : soon(VIEW); }
+function draw() { side(); VIEW === 'today' ? today() : VIEW === 'rada' ? rada() : VIEW === 'stoyan' ? stoyan() : VIEW === 'kalina' ? kalina() : VIEW === 'yavor' ? yavor() : VIEW === 'zdravko' ? zdravko() : soon(VIEW); }
 async function go() {
   const [v, t] = (location.hash.slice(1) || 'today').split('/');
-  VIEW = ['today', 'rada', 'stoyan', 'kalina', 'yavor', 'velin'].includes(v) ? v : 'today';
+  VIEW = ['today', 'rada', 'stoyan', 'kalina', 'yavor', 'velin', 'zdravko'].includes(v) ? v : 'today';
+  if (VIEW === 'zdravko') { ZTAB = ['now', 'inc', 'sec', 'rules'].includes(t) ? t : 'now'; draw(); API.rpc('shtab_tech_state').then((x) => { TS = x; VIEW === 'zdravko' && draw() }).catch((e) => toast('Ошибка: ' + e.message)); scrollTo(0, 0); return }
   if (VIEW === 'stoyan') { STAB = ['work', 'weekly', 'search', 'rules'].includes(t) ? t : 'work'; if (!SN) { draw(); loadStoyan().then(() => VIEW === 'stoyan' && draw()).catch((e) => toast('Ошибка: ' + e.message)); return } }
   if (VIEW === 'kalina') { KTAB = ['q', 'work', 'plan', 'rules'].includes(t) ? t : 'q'; if (!KA) { draw(); loadKalina().then(() => VIEW === 'kalina' && draw()).catch((e) => toast('Ошибка: ' + e.message)); return } }
   if (VIEW === 'yavor') { YTAB = ['work', 'queue', 'rules'].includes(t) ? t : 'work'; draw(); loadYavor().then(() => VIEW === 'yavor' && draw()).catch((e) => toast('Ошибка: ' + e.message)); return }
@@ -113,6 +122,7 @@ function decisionHtml(d) {
     ? `<button class="b p sm" data-dec="${d.id}" data-ok="1">Запомнить</button><button class="b sm" data-decfix="${d.id}">Поправить</button><button class="b sm" data-dec="${d.id}" data-ok="0">Нет</button>`
     : `<button class="b sm" data-dec="${d.id}" data-ok="1">Понятно</button>`;
   if (d.agent === 'kalina' && d.payload && d.payload.article) return `<div class="dec">${AV(d.agent)}<div class="t"><b>${esc(d.title)}</b><p>${esc(d.body).replace(/\n/g, '<br>')}</p><div class="acts"><a class="b p sm" href="#kalina" data-kopen="${d.payload.article}">Открыть статью</a><button class="b sm" data-dec="${d.id}" data-ok="1">Понятно</button></div></div></div>`;
+  if (d.agent === 'zdravko') return `<div class="dec">${AV(d.agent)}<div class="t"><b>${esc(d.title)}</b><p>${esc(d.body).replace(/\n/g, '<br>')}</p><div class="acts"><a class="b ${d.kind === 'tech' ? 'p ' : ''}sm" href="#zdravko">Комната Здравко</a><button class="b sm" data-dec="${d.id}" data-ok="1">${d.kind === 'tech' ? 'Готово' : 'Понятно'}</button></div></div></div>`;
   if (d.agent === 'yavor') return `<div class="dec">${AV(d.agent)}<div class="t"><b>${esc(d.title)}</b><p>${esc(d.body).replace(/https:\/\/ogledko\.app\/adm\/groups\/\S*/, '').replace(/\n/g, '<br>')}</p><div class="acts"><a class="b p sm" href="/adm/groups/${DEMO ? '?demo' : ''}">Открыть каталог</a><a class="b sm" href="#yavor">Комната Явора</a><button class="b sm" data-dec="${d.id}" data-ok="1">Понятно</button></div></div></div>`;
   const chat = d.payload && d.payload.chat_id ? `<a class="b sm" href="#rada/chats" data-openchat="${d.payload.chat_id}">Разговор</a>` : '';
   return `<div class="dec">${AV(d.agent)}<div class="t"><b>${esc(d.title)}</b><p>${esc(d.body).replace(/\n/g, '<br>')}</p><div class="acts">${acts}${chat}</div></div></div>`;
@@ -127,12 +137,13 @@ function today() {
     ? `<div class="card kp"><span>Посетители сайта</span><b style="font-size:15px;margin:6px 0">Google Analytics подключён</b><span class="ga"><i></i><a href="https://analytics.google.com/analytics/web/#/p570097468/reports/intelligenthome" target="_blank" rel="noopener">Открыть отчёты</a></span><span class="mute" style="font-size:12px;display:block;margin-top:4px">Цифры здесь покажет Стоян (этап 2).</span></div>`
     : `<div class="card kp"><span>Посетители сайта</span><b style="font-size:15px;margin:6px 0">Ждём Google Analytics</b><span class="mute" style="font-size:12px">Подключаем на этапе 0, потом цифры будут здесь.</span></div>`;
   const team = OV.agents.map((g) => {
-    const st = g.key === 'stoyan' && g.on_ ? (ds.some((d) => d.agent === 'stoyan') ? '<span class="dot" style="background:var(--warn)"></span>Есть советы' : `<span class="dot" style="background:var(--ok)"></span>Сводка ${(g.settings || {}).weekly === 'day' ? 'каждый день' : 'в пн'} ${g.review_hour ?? 9}:00`) : g.key === 'kalina' && g.on_ ? (ds.some((d) => d.agent === 'kalina') ? '<span class="dot" style="background:var(--warn)"></span>Ждёт тебя' : '<span class="dot" style="background:var(--ok)"></span>Ведёт план статей') : g.key === 'yavor' && g.on_ ? (ds.some((d) => d.agent === 'yavor') ? '<span class="dot" style="background:var(--warn)"></span>Есть новости' : '<span class="dot" style="background:var(--ok)"></span>Ведёт каталог групп') : g.key === 'rada' ? (g.on_ ? `<span class="dot" style="background:var(--ok)"></span>${num(c.today)} разговоров сегодня` : '<span class="dot" style="background:var(--mute)"></span>выключена')
+    const st = g.key === 'zdravko' ? zStatus(g) : g.key === 'stoyan' && g.on_ ? (ds.some((d) => d.agent === 'stoyan') ? '<span class="dot" style="background:var(--warn)"></span>Есть советы' : `<span class="dot" style="background:var(--ok)"></span>Сводка ${(g.settings || {}).weekly === 'day' ? 'каждый день' : 'в пн'} ${g.review_hour ?? 9}:00`) : g.key === 'kalina' && g.on_ ? (ds.some((d) => d.agent === 'kalina') ? '<span class="dot" style="background:var(--warn)"></span>Ждёт тебя' : '<span class="dot" style="background:var(--ok)"></span>Ведёт план статей') : g.key === 'yavor' && g.on_ ? (ds.some((d) => d.agent === 'yavor') ? '<span class="dot" style="background:var(--warn)"></span>Есть новости' : '<span class="dot" style="background:var(--ok)"></span>Ведёт каталог групп') : g.key === 'rada' ? (g.on_ ? `<span class="dot" style="background:var(--ok)"></span>${num(c.today)} разговоров сегодня` : '<span class="dot" style="background:var(--mute)"></span>выключена')
       : ds.some((d) => d.agent === g.key) ? '<span class="dot" style="background:var(--warn)"></span>Ждёт тебя' : '<span class="dot" style="background:var(--mute)"></span>Скоро';
     return `<a class="mem" href="#${g.key}">${AV(g.key)}<b>${esc(g.name)}</b><small>${esc(g.role)}</small><div class="st">${st}</div>${limLine(g)}</a>`;
   }).join('');
   $('#main').innerHTML = `<h1>${hi}, ${esc((window.ME && ME.first) || 'Ильгиз')}</h1>
   <p class="mute" style="margin:0 0 16px">${ds.length ? `Команда ждёт тебя в ${ds.length} ${ds.length === 1 ? 'деле' : 'делах'}. Остальное идёт само.` : 'Сейчас ничего не ждёт твоего решения.'}</p>
+  ${zStrip()}
   <div class="g g4" style="margin-bottom:14px">${ga}
    <div class="card kp"><span>Регистрации за 7 дней · Pro / Owner / Build</span><b>${R('broker').now} · ${R('owner').now} · ${R('developer').now}</b>${delta(regNow, regPrev)}</div>
    <div class="card kp"><span>Разговоры с Радой → нажали кнопку</span><b>${conv}%</b><span class="mute" style="font-size:12px">${num(c.now)} разговоров, ${num(c.click)} нажали</span> ${c.prev ? `<span class="d ${conv >= convP ? 'up' : 'dn'}">${conv >= convP ? '+' : ''}${conv - convP} п.п.</span>` : ''}</div>
@@ -151,6 +162,7 @@ function today() {
      <div>${AV('stoyan')}<span>Стоян: цифры, чат, сводки</span><b>${usd(SP('stoyan').month)}</b></div>
      <div>${AV('kalina')}<span>Калина: задания, проверка, перевод</span><b>${usd(SP('kalina').month)}</b></div>
      <div>${AV('yavor')}<span>Явор: поиск групп и правила</span><b>${usd(SP('yavor').month)}</b></div>
+     <div>${AV('zdravko')}<span>Здравко: проверки без ИИ</span><b>${usd(SP('zdravko').month)}</b></div>
      <div><i class="av" style="background:var(--bg);border-radius:50%"></i><span>Кабинеты пользователей (секретарь, описания, фото)</span><b>${usd(ai.users)}</b></div>
      <div><i class="av"></i><span><b>Всего</b></span><b>${usd(ai.month)}</b></div></div>
    </div>
@@ -759,6 +771,95 @@ async function testSend() {
   rTest();
 }
 
+// ---------- Здравко: технический директор (109_zdravko.sql, функция zdravko) ----------
+const ZG = { site: 'Сайты', cab: 'Кабинеты и ссылки', svc: 'Сервисы', cron: 'Кроны', sec: 'Защита' };
+const ZST = { open: ['идёт', 'w'], fixed: ['починил сам', 'ok'], gone: ['прошло само', ''], code: ['правка кода', 'r'], owner: ['нужен ты', 'w'] };
+const ZACT = { rerun: 'повтор крона', rollback: 'откат сайта', closed: 'закрыто' };
+function zHealth() {
+  const ch = (TS && TS.checks) || [], bad = ch.filter((c) => !c.ok), warn = ch.filter((c) => c.ok && c.warn), last = TS && TS.last;
+  const age = last ? (Date.now() - Date.parse(last.at)) / 60000 : null;
+  return { ch, bad, warn, last, age, stale: age == null || age > 20 };
+}
+function zStatus(g) {
+  if (!TS) return '<span class="dot" style="background:var(--mute)"></span>Нет данных';
+  const z = zHealth();
+  if (!g.on_) return '<span class="dot" style="background:var(--mute)"></span>Выключен';
+  if (z.stale) return '<span class="dot" style="background:var(--warn)"></span>Молчит';
+  return z.bad.length ? `<span class="dot" style="background:var(--danger)"></span>Сбой: ${z.bad.length}` : '<span class="dot" style="background:var(--ok)"></span>Всё работает';
+}
+function zHead(z) {
+  if (!TS) return ['m', 'Здравко ещё не начал', 'Нужна миграция 109 и функция zdravko.'];
+  if (z.stale) return ['w', 'Здравко молчит', z.last ? `Последняя проверка ${dtm(z.last.at)}. Проверь функцию zdravko и крон ogledko-tech.` : 'Проверок ещё не было.'];
+  if (z.bad.length) return ['r', z.bad.length === 1 ? 'Один сбой' : `Сбоев: ${z.bad.length}`, z.bad.slice(0, 3).map((c) => c.label + (c.info ? ' — ' + c.info : '')).join(' · ')];
+  return ['ok', 'Всё работает', `Проверено ${z.ch.length} адресов и сервисов ${Math.max(0, Math.round(z.age))} мин назад${z.warn.length ? ` · замечаний ${z.warn.length}` : ''}`];
+}
+function zStrip() {
+  const z = zHealth(), [k, t, sub] = zHead(z), w = TS && TS.week;
+  return `<a class="card zbig" href="#zdravko"><div class="zok ${k}"><i></i></div><div style="flex:1;min-width:0"><b>${esc(t)}</b><span class="mute">${esc(sub)}${w && w.n ? ` · за 7 дней сбоев ${w.n}, закрыто ${w.fixed}` : ''}</span></div><span class="b sm">Комната Здравко</span></a>`;
+}
+function zLights(only) {
+  const z = zHealth(), gs = only ? [only] : ['site', 'cab', 'svc', 'cron'];
+  return `<div class="zl${only ? ' one' : ''}">` + gs.map((g) => {
+    const xs = z.ch.filter((c) => c.grp === g), okn = xs.filter((c) => c.ok).length;
+    return `<div class="card zg"><h3>${ZG[g]} <span>${okn}/${xs.length}</span></h3>${xs.map((c) => `<div class="zr" title="${esc(c.info)}"><i class="lt ${!c.ok ? 'r' : c.warn ? 'w' : ''}"></i><span>${esc(c.label)}</span><small>${esc(c.info || (c.ms != null ? (c.ms / 1000).toFixed(2).replace('.', ',') + ' с' : 'ок'))}</small></div>`).join('') || '<p class="mute" style="font-size:12.5px;margin:0">Нет данных</p>'}</div>`;
+  }).join('') + '</div>';
+}
+function zInc(list) {
+  if (!list.length) return '<p class="mute" style="margin:0">За 7 дней сбоев не было.</p>';
+  return '<div class="ztl">' + list.map((i) => {
+    const [l, cls] = ZST[i.status] || [i.status, ''], acts = (i.actions || []).filter((a) => a.what !== 'closed');
+    const dur = i.ended_at ? Math.max(1, Math.round((Date.parse(i.ended_at) - Date.parse(i.started_at)) / 60000)) + ' мин' : 'идёт';
+    return `<div class="zev ${!i.ended_at ? 'r' : i.status === 'code' ? 'c' : i.status === 'fixed' ? 'w' : ''}"><time>${dtm(i.started_at)} · ${dur}</time><b>${esc(i.title)} <span class="tag ${cls}">${l}</span></b>
+     ${acts.length ? `<div class="mute" style="font-size:12.5px">${acts.map((a) => `${ZACT[a.what] || a.what}: ${esc(a.note)}`).join('<br>')}</div>` : ''}
+     ${i.need_code ? `<div class="fix">Правка кода: ${esc(i.code_note || i.title)}</div>` : ''}
+     ${i.status === 'code' || !i.ended_at ? `<div class="acts" style="margin-top:6px"><button class="b sm" data-zclose="${i.id}">${i.status === 'code' ? 'Правку сделали' : 'Закрыть'}</button></div>` : ''}</div>`;
+  }).join('') + '</div>';
+}
+function zdravko() {
+  const g = OV.agents.find((x) => x.key === 'zdravko') || { settings: {} }, set = g.settings || {}, z = zHealth(), [k, t, sub] = zHead(z);
+  const inc = (TS && TS.incidents) || [], codeN = inc.filter((i) => i.status === 'code').length, secW = z.ch.filter((c) => c.grp === 'sec' && (c.warn || !c.ok)).length;
+  const tab = (key, l, x) => `<a href="#zdravko/${key}" class="${ZTAB === key ? 'a' : ''}">${l}${x ? ` <span class="tag ${key === 'sec' ? 'w' : 'r'}">${x}</span>` : ''}</a>`;
+  const days = (TS && TS.days) || [];
+  const spark = days.length ? `<div class="zsp">${days.map((d) => `<i class="${d.up < 99 ? 'r' : d.up < 100 ? 'w' : ''}" style="height:${Math.max(25, d.up - 75) * 4}%" title="${d.d}: ${String(d.up).replace('.', ',')}% (${d.n} проверок)"></i>`).join('')}</div>` : '';
+  let body = '';
+  if (ZTAB === 'now') body = `${zLights()}
+   <div class="g g2" style="margin-top:14px"><div class="card"><h2>Сбои за 7 дней</h2>${zInc(inc.slice(0, 6))}</div>
+   <div class="card"><h2>Как Здравко работает</h2>
+    <div class="zlv"><b class="c1">Чинит сам, сразу</b><span>Повторяет упавший крон. Если после выкладки сайт падает, откатывает его на прошлую рабочую версию (нужен ключ Vercel).</span></div>
+    <div class="zlv"><b class="c2">Чинит вместе с Claude</b><span>Ошибку в коде помечает «правка кода» с описанием из логов. Claude правит, проверяет на превью и выкладывает. Внешне ничего не меняется, данные не удаляются.</span></div>
+    <div class="zlv"><b class="c3">Только с твоим «да»</b><span>Всё, что видно клиентам, деньги, удаление данных, ключи и пароли.</span></div>
+    <p class="note">Тревога в Telegram, только если сбой не прошёл за ${set.alert_min || 3} мин и он важный (сайт, вход, функция, база), или любой сбой дольше 30 минут. Ночью ${set.quiet_from ?? 23}:00–${set.quiet_to ?? 8}:00 будит, только если не открывается сайт. За самим Здравко следит второй сторож: если он замолчит, придёт сообщение.</p></div></div>`;
+  else if (ZTAB === 'inc') body = `<div class="card"><h2>Сбои и починки за 7 дней</h2>${zInc(inc)}</div>`;
+  else if (ZTAB === 'sec') body = `${zLights('sec')}<p class="note">Советы Supabase и срок домена Здравко видит по ключам SUPABASE_ACCESS_TOKEN и VERCEL_TOKEN. Пароли и ключи он никогда не меняет.</p>`;
+  else body = `<div class="card" style="max-width:720px"><h2>Правила</h2>
+    <div class="rule"><span>Здравко работает</span><button class="tog ${g.on_ ? 'on' : ''}" data-zon></button></div>
+    <div class="rule"><span>Тревога, если важное не работает дольше</span><span class="seg" data-zset="alert_min">${[3, 5, 10].map((n) => `<button class="${(set.alert_min || 3) == n ? 'a' : ''}" data-v="${n}">${n} мин</button>`).join('')}</span></div>
+    <div class="rule"><span>Тихие часы (будить только при падении сайта)</span><span class="seg" data-zset="quiet_from">${[22, 23, 0].map((n) => `<button class="${(set.quiet_from ?? 23) == n ? 'a' : ''}" data-v="${n}">с ${n}:00</button>`).join('')}</span></div>
+    <div class="rule"><span>Правки кода без меня (невидимые клиентам)</span><span class="seg" data-zset="code_auto">${[['1', 'Да'], ['0', 'Сначала покажи']].map(([v, l]) => `<button class="${(set.code_auto !== false) == (v === '1') ? 'a' : ''}" data-v="${v}">${l}</button>`).join('')}</span></div>
+    <div class="rule"><span>Отчёт за день в 20:00</span><span class="seg" data-zset="evening">${[['all', 'Всегда'], ['bad', 'Только сбои']].map(([v, l]) => `<button class="${(set.evening || 'all') === v ? 'a' : ''}" data-v="${v}">${l}</button>`).join('')}</span></div>
+    <div class="rule"><span>Кого будить</span><b>Telegram владельца (уведомления Огледко)</b></div>
+    <p class="note">Проверки идут без ИИ, поэтому почти ничего не стоят. Проверка каждые 5 минут, крон ogledko-tech.</p></div>`;
+  $('#main').innerHTML = `<div class="hero">${AV('zdravko')}<div style="flex:1;min-width:240px"><h1>Здравко</h1><div class="mute">Технический директор: следит, чтобы всё открывалось, работало и было защищено. Мелкое чинит сам, код правит вместе с Claude, тебя зовёт только по важному · ${zStatus(g)}</div></div><button class="b" data-zrun ${ZRUN ? 'disabled' : ''}>${ZRUN ? '<span class="spin"></span> Проверяю…' : 'Проверить сейчас'}</button></div>
+   <div class="tabs">${tab('now', 'Сейчас')}${tab('inc', 'Сбои и починки', codeN)}${tab('sec', 'Защита', secW)}${tab('rules', 'Правила')}</div>
+   ${ZTAB === 'now' ? `<div class="card zbig" style="margin-bottom:14px"><div class="zok ${k}"><i></i></div><div style="flex:1;min-width:0"><b>${esc(t)}</b><span class="mute">${esc(sub)}${TS && TS.up30 != null ? ` · за 30 дней доступность ${String(TS.up30).replace('.', ',')}%` : ''}</span>${spark}</div></div>` : ''}
+   ${body}`;
+}
+document.addEventListener('click', async (e) => {
+  const run = e.target.closest('[data-zrun]'), cl = e.target.closest('[data-zclose]'), on = e.target.closest('[data-zon]'), sv = e.target.closest('[data-zset] button');
+  if (run) {
+    ZRUN = true; draw();
+    try { const r = DEMO ? { total: 31, bad: 0 } : await API.zd({ act: 'run' }); TS = await API.rpc('shtab_tech_state'); toast(r.bad ? `Сбоев: ${r.bad} из ${r.total}` : `Всё работает: ${r.total} проверок`) } catch (er) { toast('Ошибка: ' + er.message) }
+    ZRUN = false; draw();
+  }
+  if (cl) { try { await API.rpc('shtab_tech_close', { p_id: cl.dataset.zclose, p_note: 'владелец' }); TS = await API.rpc('shtab_tech_state'); draw() } catch (er) { toast('Ошибка: ' + er.message) } }
+  if (on || sv) {
+    const g = OV.agents.find((x) => x.key === 'zdravko'); if (!g) return;
+    const p = on ? { on_: !g.on_ } : { settings: { [sv.parentElement.dataset.zset]: sv.parentElement.dataset.zset === 'code_auto' ? sv.dataset.v === '1' : /^\d+$/.test(sv.dataset.v) ? +sv.dataset.v : sv.dataset.v } };
+    if (p.settings && p.settings.quiet_from != null) p.settings.quiet_to = 8;
+    try { Object.assign(g, await API.rpc('shtab_agent_set', { p_key: 'zdravko', p })); draw() } catch (er) { toast('Ошибка: ' + er.message) }
+  }
+});
+
 // ---------- Явор: каталог групп по странам (083_yavor.sql) ----------
 let YV = null, YR = [], YTAB = 'work';
 const ACCN = { ok: ['можно', 'ok'], admin: ['через админа', 'w'], no: ['нельзя', 'r'] };
@@ -838,7 +939,7 @@ document.addEventListener('click', async (e) => {
 // ---------- demo: sample data in the browser, nothing is saved ----------
 function demoApi() {
   const now = Date.now(), iso = (h) => new Date(now - h * 3600e3).toISOString();
-  const agents = [['rada', 'Рада', 'Продажи и консультации', true], ['stoyan', 'Стоян', 'Аналитик', true], ['kalina', 'Калина', 'Статьи Наръчника', true], ['velin', 'Велин', 'Реклама и соцсети', false], ['yavor', 'Явор', 'Каталог групп', true]]
+  const agents = [['rada', 'Рада', 'Продажи и консультации', true], ['stoyan', 'Стоян', 'Аналитик', true], ['kalina', 'Калина', 'Статьи Наръчника', true], ['velin', 'Велин', 'Реклама и соцсети', false], ['yavor', 'Явор', 'Каталог групп', true], ['zdravko', 'Здравко', 'Технический директор', true]]
     .map(([key, name, role, on_]) => ({ key, name, role, on_, trust: key === 'stoyan' ? 'report' : 'ask', daily_usd: 1.5, review_hour: key === 'stoyan' ? 9 : 21, settings: key === 'stoyan' ? { weekly: 'mon' } : key === 'kalina' ? { publish: 'owner', briefs: 'ask', pace: 2 } : key === 'yavor' ? { month_usd: 10, rechecks_day: 6 } : {} }));
   const kn = [
     { id: 'k1', scope: 'pro', kind: 'objection', q: 'Зачем платить, если есть ChatGPT?', a: 'ChatGPT отвечает вам, Огледко отвечает вашим клиентам: сам, ночью и на показе, по вашим объектам и часам.', status: 'active', source: 'manual', updated_at: iso(30) },
@@ -902,7 +1003,26 @@ function demoApi() {
   ];
   const ylog = [{ at: iso(4), what: 'scan', place: 'fr', network: 'fb', found: 4 }, { at: iso(6), what: 'rules', group: yr[0].group.name, status: 'new' }, { at: iso(20), what: 'rejects', group: 'Expats in Bourgas', status: 'new' }, { at: iso(49), what: 'scan', place: 'de', network: 'tg', found: 0 }, { at: iso(50), what: 'scan', place: 'de', network: 'fb', found: 2 }];
   const days = Array.from({ length: 30 }, (_, i) => { const d = new Date(now - (29 - i) * 864e5); const n = Math.round(12 + i * 1.1 + 6 * Math.sin(i / 2)); return { d: d.toISOString().slice(0, 10), n, c: Math.round(n * 0.12) } });
+
+  // 109: Здравко — примерный обход
+  const zc = [['site', '/', 'ogledko.app (портал)', 310], ['site', '/pro/', 'Pro для брокеров', 280], ['site', '/owner/', 'Owner для собственников', 290], ['site', '/build/', 'Build для застройщиков', 300], ['site', '/ru/', 'Русская версия', 300], ['site', '/en/', 'Английская версия', 290], ['site', '/blog/', 'Блог', 260], ['site', '/voprosy/', 'Вопросы', 270], ['site', '/ceni/', 'Цены', 250], ['site', '/sitemap.xml', 'sitemap.xml', 120],
+    ['cab', '/login/', 'Вход', 240], ['cab', '/app/', 'Кабинет Pro', 400], ['cab', '/owner/app/', 'Кабинет Owner', 380], ['cab', '/build/app/', 'Кабинет Build', 440], ['cab', '/shtab/', 'Штаб', 300], ['cab', 'live', 'Живая ссылка объекта', 610],
+    ['svc', 'db', 'База Supabase', 40], ['svc', 'auth', 'Вход по почте и паролю', 120], ['svc', 'storage', 'Фото и файлы', 90], ['svc', 'fn-telegram', 'Функция telegram (Рада, бот, кабинеты)', 600], ['svc', 'fn-build', 'Рада проекта Build', 300], ['svc', 'tg', 'Telegram-бот', 200], ['svc', 'ai', 'ИИ (Anthropic)', 180], ['svc', 'ai-cap', 'Расход ИИ за сутки', null, '$1,42 из $40'], ['svc', 'mail', 'Почта Brevo', 220], ['svc', 'vercel', 'Vercel (выкладки)', null, 'нет ключа VERCEL_TOKEN', 1],
+    ['cron', 'ogledko-remind', 'Напоминания брокерам', null, 'каждые 5 мин'], ['cron', 'ogledko-shtab', 'Штаб (Рада, Стоян, Калина)', null, 'каждые 10 мин'], ['cron', 'ogledko-leads', 'Заявки и звонки', null, 'каждые 1 мин'], ['cron', 'ogledko-groups', 'Группы (Явор)', null, 'каждые час'], ['cron', 'ogledko-digest', 'Сводки брокерам', null, 'каждые час'], ['cron', 'ogledko-auto', 'CRM авто-задачи', null, 'каждые сутки'], ['cron', 'ogledko-tech', 'Здравко сам (сторож)', null, 'каждые 5 мин'],
+    ['sec', 'rls', 'RLS на всех таблицах', null, '118 из 118'], ['sec', 'buckets', 'Открытые хранилища', null, 'brokers, site · ожидаемо'], ['sec', 'src', 'Исходники не видны с сайта', null, '/supabase/ → 404'], ['sec', 'headers', 'Заголовки защиты и HTTPS', null, 'nosniff, frame, HSTS'], ['sec', 'hits', 'Всплески запросов', null, 'спокойно'], ['sec', 'logins', 'Входы за сутки', null, '14'], ['sec', 'domain', 'Домен и SSL', null, 'нет ключа VERCEL_TOKEN', 1], ['sec', 'advisors', 'Советы Supabase', null, 'нет ключа SUPABASE_ACCESS_TOKEN', 1]]
+    .map(([grp, k, label, ms, info, w]) => ({ key: grp + ':' + k, grp, label, ok: true, warn: !!w, ms, info: info || '', fails: 0, at: iso(0.07) }));
+  const zi = [
+    { id: 'z1', key: 'cab:live', title: 'Живая ссылка объекта: ответ 500', status: 'code', need_code: true, code_note: 'Живая ссылка объекта (cab:live): ответ 500 у объектов без фото', actions: [], started_at: iso(2), ended_at: iso(1.7) },
+    { id: 'z2', key: 'cron:ogledko-remind', title: 'Напоминания брокерам: упал: timeout', status: 'fixed', need_code: false, actions: [{ at: iso(6.8), what: 'rerun', ok: true, note: 'повторил крон' }], started_at: iso(6.9), ended_at: iso(6.7) },
+    { id: 'z3', key: 'svc:ai', title: 'ИИ (Anthropic): у Anthropic сбой: minor', status: 'gone', need_code: false, actions: [], started_at: iso(30), ended_at: iso(29.5) },
+  ];
+  const zt = () => ({ checks: zc, last: { at: iso(0.07), total: zc.length, bad: 0, warn: 3 }, up30: 99.96, week: { n: zi.length, fixed: 2 },
+    days: Array.from({ length: 30 }, (_, i) => ({ d: new Date(now - (29 - i) * 864e5).toISOString().slice(0, 10), up: i === 11 ? 97.2 : i === 22 || i === 28 ? 99.3 : 100, n: 288 })), incidents: zi });
+  dec.push({ id: 'dz', agent: 'zdravko', kind: 'tech', title: 'Здравко просит ключ VERCEL_TOKEN', body: 'Без него я не вижу ошибки выкладки, срок домена и не могу откатить сайт. Создай ключ: vercel.com/account/settings/tokens → Create и вставь в Supabase → Edge Functions → Secrets как VERCEL_TOKEN. Это 1 минута, всё остальное сделаю сам.', payload: { secret: 'VERCEL_TOKEN' } },
+    { id: 'dz2', agent: 'zdravko', kind: 'info', title: 'Здравко: сбой закрыт', body: '• Напоминания брокерам: упал: timeout — повторил крон, 12 мин' });
   const F = {
+    shtab_tech_state: zt,
+    shtab_tech_close: ({ p_id }) => { const i = zi.find((x) => x.id === p_id); i.status = 'fixed'; i.ended_at = i.ended_at || new Date().toISOString() },
     shtab_overview: () => ({ reg: { broker: { now: 23, prev: 17 }, owner: { now: 9, prev: 6 }, developer: { now: 1, prev: 0 } }, chats: { now: 214, prev: 180, click: 24, clickp: 23, today: 42 }, days, ai: { month: 18.4, rada: 11.2, rada_coach: 0.9, users: 6.3, today: 0.7 }, spent: { rada: { today: 0.12, month: 0.6 }, stoyan: { today: 0.03, month: 0.14 }, kalina: { today: 1.52, month: 0.42 }, yavor: { today: 0, month: 0.04 } }, agents, decisions: dec.filter((d) => !d.done), pending: kn.filter((k) => k.status === 'pending').length }),
     shtab_rada_stats: () => ({ pro: { chats: 126, deep: 61, click: 18, signup: 14, errors: 1 }, owner: { chats: 58, deep: 30, click: 5, signup: 5, errors: 2 }, build: { chats: 9, deep: 4, click: 1, signup: 0, errors: 0 }, portal: { chats: 21, deep: 12, click: 3, signup: 0, errors: 0 } }),
     shtab_know_list: () => kn.filter((k) => k.status !== 'off'),

@@ -5191,6 +5191,23 @@ async function telPurge() {
   return n;
 }
 
+// 109: второй сторож. Здравко (функция zdravko, крон ogledko-tech) проверяет всё остальное; здесь проверяем самого Здравко.
+// Если его обходов нет больше 20 минут — одно сообщение владельцу в час.
+async function zdravkoWatch() {
+  const ag: any = (await db.from("shtab_agents").select("on_,settings").eq("key", "zdravko").maybeSingle()).data;
+  if (!ag?.on_) return { off: true };
+  const last: any = (await db.from("tech_runs").select("at").order("at", { ascending: false }).limit(1).maybeSingle()).data;
+  const ago = last ? (Date.now() - Date.parse(last.at)) / 60000 : 1e9;
+  if (ago < 20) return { ok: true };
+  const set = ag.settings ?? {};
+  if (set.watch_at && Date.now() - Date.parse(set.watch_at) < 3600e3) return { silent: true };
+  const admins: any[] = (await db.from("profiles").select("id").eq("is_admin", true)).data ?? [];
+  const ss: any[] = admins.length ? (await db.from("secretary_settings").select("notify_chat_id,notify_on").in("owner_id", admins.map((a) => a.id))).data ?? [] : [];
+  for (const x of ss) if (x.notify_chat_id && x.notify_on) await send(x.notify_chat_id, `🩺 Здравко молчит ${last ? Math.round(ago) + " мин" : "с запуска"}: его проверки не идут (функция zdravko или крон ogledko-tech).\n\nhttps://ogledko.app/shtab/#zdravko`);
+  await db.from("shtab_agents").update({ settings: { ...set, watch_at: new Date().toISOString() } }).eq("key", "zdravko");
+  return { alerted: true, ago: Math.round(ago) };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const url = new URL(req.url);
@@ -5227,7 +5244,8 @@ Deno.serve(async (req) => {
     // после сбора вопросов: один шаг автопилота Калины и сводка дня (последовательно, чтобы не упереться в лимит времени)
     const auto = kalina ? { skip: "questions" } : await kalinaAutoTick().catch((e) => { console.error("kalina auto", e); return { error: String(e) }; });
     const digest = await shtabDigest().catch((e) => { console.error("digest", e); return { error: String(e) }; });
-    return json({ rada, stoyan, kalina, auto, digest });
+    const watch = await zdravkoWatch().catch((e) => { console.error("zdravko watch", e); return { error: String(e) }; });
+    return json({ rada, stoyan, kalina, auto, digest, watch });
   }
   if (url.searchParams.has("groups")) {
     const { data: ok } = await db.rpc("check_cron_key", { k: req.headers.get("x-cron") ?? "" });
