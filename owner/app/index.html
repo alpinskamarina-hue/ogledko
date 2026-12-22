@@ -18,12 +18,12 @@
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=3" defer></script>
 <script src="/assets/og-icons.js?v=1"></script>
-<script src="/assets/i18n.js?v=92"></script>
+<script src="/assets/i18n.js?v=103"></script>
 <script src="/assets/i18n-owner.js?v=15"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
-<script src="/assets/social-groups.js?v=11"></script>
+<script src="/assets/social-groups.js?v=12"></script>
 <script src="/assets/og-suggest.js?v=1"></script>
-<script src="/assets/og-promo.js?v=1"></script>
+<script src="/assets/og-promo.js?v=2"></script>
 <script src="/assets/slug.js?v=2"></script>
 <script src="/assets/equip.js?v=1"></script>
 <script src="/assets/og-infra.js?v=2"></script>
@@ -246,7 +246,7 @@ async function navBack(o){const p=D.props.find(x=>x.id===o.pid);if(!p)return;if(
  const g=(D.groups||[]).find(x=>x.id===o.gid),k=p.id+'|'+o.gid;if(!g||D.posts[k]){toast(T('Върнахте се към')+' „'+ptitle(p)+'“');return}
  const after=st=>{if(OGPR.active())OGPR.after(k,st);else render()};
  OGRET.ask(o,{done:async()=>{if(await gMark(p.id,g.id,'posted'))after('posted')},pend:async()=>{if(await gMark(p.id,g.id,'pending'))after('pending')},
-  again:async()=>{const ok=await OGG.copy(postText(p,OGG.langs(g)[0]||'bg',g));OGRET.go(OGG.href(g.url),o);toast(ok?'Текстът е копиран. Поставете го в групата.':'Копирайте текста ръчно')}})}
+  again:async()=>{const ok=await OGG.copy(postText(p,OGG.postLang(g),g));OGRET.go(OGG.href(g.url),o);toast(ok?'Текстът е копиран. Поставете го в групата.':'Копирайте текста ръчно')}})}
 document.addEventListener('click',e=>{if(e.target.closest('[data-rettip]')){e.preventDefault();OGRET.tip()}});
 async function gMark(pid,gid,st){const k=pid+'|'+gid,at=new Date().toISOString();const {error}=await sb.from('social_posts').upsert({property_id:pid,group_id:gid,owner_id:user.id,posted_at:at,status:st});if(error){toast('Грешка: '+error.message);return false}
  D.gstate=D.gstate||{};if(st==='posted'){D.posts[k]=at;delete D.gstate[k]}else{D.gstate[k]={st,at};if(st==='pending')delete D.posts[k]}return true}
@@ -255,7 +255,7 @@ function oprInit(){const VW={};OGPR.init({owner:true,sb,uid:()=>user.id,list:()=
  text:(p,lg,g)=>postText(p,lg,g),mark:gMark,urls:grpUrls,title:ptitle,prop:id=>D.props.find(x=>x.id===id),go:(u,o)=>OGRET.go(u,o),toast:m=>toast(T(m)),
  btn:{pri:'btn p sm',sec:'btn s sm'},backCls:'btn g sm',icBack:'← ',
  hasDesc:(p,l)=>l==='de'?!!p.desc_de:['bg','ru','en'].includes(l)?!!p['desc_'+l]:!!(p.desc_tr||{})[l],
- saveAud:async(p,arr)=>{const {error}=await sb.from('properties').update({promo_aud:arr}).eq('id',p.id);if(error){toast('Грешка: '+error.message);return false}return true},
+ saveAud:async(p,o)=>{const {error}=await sb.from('properties').update(o).eq('id',p.id);if(error){toast('Грешка: '+error.message);return false}return true},
  translate:async(p,tl)=>{try{const j=await fn({action:'translate_desc',property_id:p.id,lang:tl});if(j.text){if(tl==='de')p.desc_de=j.text;else p.desc_tr=Object.assign({},p.desc_tr,{[tl]:j.text})}else toast(T('Преводът не стана. Опитайте по-късно.'))}catch(_){toast(T('Преводът не стана. Опитайте по-късно.'))}},
  rerender:()=>render()})}
 function leadRow(c){const n=(c.title||'Купувач').trim();return `<div class="lead" data-conv="${c.id}"><span class="who2">${esc(n.slice(0,1).toUpperCase())}</span><div style="flex:1;min-width:0"><b>${esc(n)}</b><small>${c.status==='wait'?'Чака отговор':c.status==='ai'?'Рада отговаря':c.status==='me'?'Вие отговорихте':'Приключен'} · ${esc(new Date(c.last_at).toLocaleString(OG_LOC,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}</small></div>${c.status==='wait'?'<span class="tag">Нов</span>':''}</div>`}

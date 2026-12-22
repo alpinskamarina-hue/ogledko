@@ -70,7 +70,7 @@ const ago = (d) => d ? new Date(d).toLocaleDateString('ru-RU', { day: 'numeric',
 const BY = { admin: 'вы', agent: 'Явор', user: 'пользователь' };
 function row(g) {
   const N = OGG.NET[g.network] || OGG.NET.other, pid = placeOf(g);
-  const cond = [g.section && 'раздел «' + g.section + '»', g.no_link && 'без ссылок', g.price_req && 'цена обязательна', g.must_join && 'надо вступить', g.min_days && 'раз в ' + g.min_days + ' дн.'].filter(Boolean).join(' · ');
+  const cond = [g.types && g.types.length && 'только: ' + TYPES.filter(([k]) => g.types.includes(k)).map((x) => x[1].toLowerCase()).join(', '), g.segment && (g.segment === 'high' ? 'дорогие объекты' : 'недорогие объекты'), g.section && 'раздел «' + g.section + '»', g.no_link && 'без ссылок', g.price_req && 'цена обязательна', g.must_join && 'надо вступить', g.min_days && 'раз в ' + g.min_days + ' дн.'].filter(Boolean).join(' · ');
   return `<tr data-card="${g.id}" class="${CARD === g.id ? 'sel' : ''}${g.enabled ? '' : ' off'}"><td><span class="nw ${g.network}">${N[1]}</span></td><td class="nm"><b>${esc(g.name || '(без названия)')}${g.own ? ' <span class="pill ok">наш</span>' : ''}${g.alive === false ? ' <span class="pill no">не отвечает</span>' : ''}${REJ[g.id] ? ` <span class="pill no" title="За 90 дней">отказы: ${REJ[g.id]}</span>` : ''}</b><small>${esc(pathOf(pid))} · об объектах: ${esc(OGG.label(g))}</small></td>
    <td>${dealPills(g.deal)}</td><td>${esc(g.lang)}</td><td>${g.members ? Number(g.members).toLocaleString('bg-BG') : '—'}</td><td>${accTag(g.broker_access)}</td><td>${accTag(g.owner_access)}</td><td class="cond">${esc(cond) || '—'}</td>
    <td class="chk${overdue(g) ? ' old' : ''}">${g.rules_at ? ago(g.rules_at) + (g.rules_by ? ' · ' + BY[g.rules_by] : '') : '<span class="mute">не проверяли</span>'}${overdue(g) ? '<br>пора' : ''}</td><td>${POSTS[g.id] || 0}</td><td><button class="tog ${g.enabled ? '' : 'off'}" data-tog="${g.id}" title="вкл/выкл"></button></td></tr>`;
@@ -98,6 +98,10 @@ function list() {
 function draw() { side(); list(); if (CARD) card() }
 // ── group card ──
 const FLAGS = [['no_link', 'Без ссылок'], ['price_req', 'Цена обязательна'], ['must_join', 'Надо вступить'], ['own', 'Наш канал']];
+// What the group is about (111_group_match.sql); price limits are in social-groups.js (HIGH, LOW).
+const TYPES = [['flat', 'Квартиры'], ['house', 'Дома'], ['plot', 'Участки'], ['com', 'Офисы и магазины'], ['park', 'Гаражи и паркоместа']];
+const SEGS = [['', 'любая'], ['high', 'только дорогие: от €250 000 или €1000/мес'], ['low', 'только недорогие: до €80 000 или €500/мес']];
+const KINDS = [['', '—'], ['re', 'о недвижимости'], ['com', 'сообщество'], ['flea', 'барахолка']];
 function seg(name, v) { return `<div class="opts" data-seg="${name}">${Object.entries(ACC).map(([k, [l, c]]) => `<button type="button" class="${v === k ? 'on ' + c : ''}" data-v="${k}">${l}</button>`).join('')}</div>` }
 function card() {
   const g = G.find((x) => x.id === CARD); if (!g) { CARD = null; $('#card').classList.remove('o'); return }
@@ -108,6 +112,9 @@ function card() {
   <div class="sec"><h5>Где</h5><div class="two"><label>Где живут участники<select data-c="place_id">${placeOpts(pid)}</select></label><label>О каких объектах<select data-c="where">${regOpts(OGG.label(g))}</select></label>
    <label>Что публикуют<select data-c="deal"><option value="sr" ${g.deal === 'sr' ? 'selected' : ''}>Продажа и аренда</option><option value="s" ${g.deal === 's' ? 'selected' : ''}>Продажа</option><option value="r" ${g.deal === 'r' ? 'selected' : ''}>Аренда</option></select></label>
    <label>Показывать в «Купувачи от чужбина»<select data-c="abroad"><option value="">нет, местная группа</option><option value="1" ${g.country ? 'selected' : ''}>да</option></select></label></div></div>
+  ${'kind' in g ? `<div class="sec"><h5>О чём группа</h5><div class="flags">${TYPES.map(([k, l]) => { const on = (g.types || []).includes(k); return `<label class="${on ? 'on' : ''}"><input type="checkbox" data-ty="${k}" ${on ? 'checked' : ''}>${l}</label>` }).join('')}</div>
+   <div class="mute" style="font-size:12px;margin-top:6px">Ничего не отмечено: любая недвижимость. Если отметить, группу увидят только в объектах этих типов.</div>
+   <div class="two" style="margin-top:8px"><label>Цена объектов<select data-c="segment">${SEGS.map(([k, l]) => `<option value="${k}" ${(g.segment || '') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label>Вид группы<select data-c="kind">${KINDS.map(([k, l]) => `<option value="${k}" ${(g.kind || '') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div></div>` : ''}
   <div class="sec"><h5>Кто может публиковать</h5><div class="two"><div class="box"><label>Брокер / агентство</label>${seg('broker_access', g.broker_access)}</div><div class="box"><label>Собственник</label>${seg('owner_access', g.owner_access)}</div></div>
    <div class="mute" style="font-size:12px;margin-top:6px">«Через админа» = сначала спросить админа, платная реклама или только ответом на вопрос участника. Пользователь видит это предупреждение.</div></div>
   <div class="sec"><h5>Условия поста</h5><div class="flags">${FLAGS.map(([k, l]) => `<label class="${g[k] ? 'on' : ''}"><input type="checkbox" data-c="${k}" ${g[k] ? 'checked' : ''}>${l}</label>`).join('')}</div>
@@ -127,13 +134,14 @@ async function cardSave() {
   const ba = sv('broker_access'), oa = sv('owner_access'), pid = f('place_id').value, now = new Date().toISOString();
   // Old fields stay in sync: Pro and Owner read who/ads/owner_ok/country until stage 3.
   const ads = ba === 'ok' ? 'ok' : ba === 'no' ? (oa === 'no' ? 'no' : (g.ads && g.ads !== 'ok' && g.ads !== 'no' ? g.ads : 'admin')) : (['paid', 'reply'].includes(g.ads) ? g.ads : 'admin');
-  const checked = f('checked').checked;
+  const checked = f('checked').checked, ty = [...$('#card').querySelectorAll('[data-ty]:checked')].map((x) => x.dataset.ty);
   const patch = { name: f('name').value.trim() || null, url: d.url, network: d.network, lang: f('lang').value.trim() || 'BG', members: parseInt(f('members').value, 10) || null,
     place_id: pid, ...OGG.where(f('where').value), deal: f('deal').value, country: f('abroad').value ? (isAbroad(pid) ? iso(pid) : (g.country && !isAbroad(pid) && g.country !== 'BG' ? g.country : 'INT')) : null,
     broker_access: ba, owner_access: oa, who: ba === 'no' && oa !== 'no' ? 'owners' : 'all', ads, owner_ok: oa === 'ok' && ba !== 'ok',
     no_link: f('no_link').checked, price_req: f('price_req').checked, must_join: f('must_join').checked, own: f('own').checked,
     section: f('section').value.trim() || null, min_days: parseInt(f('min_days').value, 10) || null, admin_contact: f('admin_contact').value.trim() || null, risk: f('risk').value || null,
     rules: f('rules').value.trim() || null, rules_quote: f('rules_quote').value.trim() || null, rules_src: f('rules_src').value.trim() || null, updated_at: now,
+    ...(f('kind') ? { types: ty.length ? ty : null, segment: f('segment').value || null, kind: f('kind').value || null } : {}),
     ...(checked ? { rules_at: now, rules_by: 'admin', rules_conf: 'high', recheck_at: new Date(Date.now() + 30 * 864e5).toISOString() } : {}) };
   const { error } = await sb.from('social_groups').update(patch).eq('id', CARD); if (error) return alert(error.message);
   await load(); draw();

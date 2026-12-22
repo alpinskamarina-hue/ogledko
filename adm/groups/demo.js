@@ -111,6 +111,8 @@ window.OGG_GROUPS_DEMO = () => {
  {"id":"e005013d-ae4d-42a8-a25c-eb6ab1d1f7ac","network":"fb","name":"Israelis in Bulgaria 🇮🇱","url":"facebook.com/groups/israelisbg","area":"Вся България","city":null,"deal":"sr","lang":"HE/EN","members":3900,"note":"Реклама только с разрешения админа.","status":"new","found_at":"2026-12-20T06:21:27.087238+00:00","seen_at":"2026-12-20T06:21:27.087238+00:00","decided_at":null,"source":"ai","suggested_by":null,"who":"all","place_id":"il","broker_access":"admin","owner_access":"admin","rules_quote":"Advertising only with admin approval.","rules_src":null,"rules_conf":"mid","found_by":"yavor"}],
     social_posts: [], social_group_scans: [], profiles: [{ id: 'demo', is_admin: true }]
   };
+  // 111_group_match.sql: a rough guess, enough for the example catalog
+  for (const g of T.social_groups) { const n = (g.name || '').toLowerCase(); g.types = /парцел|земя/.test(n) ? ['plot'] : /квартир|apartment/.test(n) ? ['flat', 'house'] : null; g.segment = null; g.kind = /имот|недвиж|квартир|наем|immobil|estate|property|houses/.test(n) ? 're' : 'com'; }
   const gid = (u) => (T.social_groups.find((g) => g.url === u) || {}).id;
   [['facebook.com/groups/bulgarienkleinanzeigen', 9], ['facebook.com/groups/384975376847713', 4], ['facebook.com/groups/1222258117887014', 3], ['facebook.com/groups/naemivarna', 12]].forEach(([u, n]) => { for (let i = 0; i < n; i++) T.social_posts.push({ group_id: gid(u) }) });
   const G0 = (u) => T.social_groups.find((g) => g.url === u) || {};

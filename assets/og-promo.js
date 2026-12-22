@@ -1,26 +1,37 @@
 // Огледко: продвижение объекта в группах FB/Telegram — один модуль для Pro (/app/) и Owner (/owner/app/).
-// Аудитории (кому показываем) → план на сегодня (по одной группе) → весь каталог (страна → город) → «через админа».
-// Тексты интерфейса на болгарском в <span>: их переводит словарь assets/i18n.js. Макет: ds/mock-promo-flow.html.
-// Таблицы: social_groups (082 place_id, broker_access/owner_access), social_posts, properties.promo_aud и group_asks (085).
+// Пазар (в България / в чужбина / навсякъде) и държави → план на сегодня (по одной группе) → весь каталог (страна → город) → «через админа».
+// Тексты интерфейса на болгарском в <span>: их переводит словарь assets/i18n.js. Макети: ds/mock-promo-flow.html, ds/mock-groups-match.html.
+// Таблицы: social_groups (082 place_id, broker_access/owner_access), social_posts, properties.promo_aud и group_asks (085),
+// properties.promo_market и social_groups.types/segment (111); държавите са от geo_places.
 window.OGPR = (() => {
   let H = null;
-  const S = { view: null, pid: null, q: null, f: 'all', hid: false, edit: {}, asks: null, busy: null };
+  const S = { view: null, pid: null, q: null, f: 'all', hid: false, edit: {}, asks: null, busy: null, open: {} };
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const sp = (t) => `<span>${esc(t)}</span>`;
   const raw = (t) => `<span data-noi18n>${esc(t)}</span>`;
   const num = (n) => Number(n || 0).toLocaleString('bg-BG');
-  const k1000 = (n) => n >= 1000 ? Math.round(n / 1000) + ' ' : String(n || 0);
 
   // ---------- audiences ----------
   // in: people living in Bulgaria; out: people living abroad (place tree of 082_groups_world.sql).
   const AUD = {
-    city: { f: '📍', l: 'и областта', side: 'in' }, bg: { f: '🇧🇬', l: 'Цяла България', side: 'in' },
-    ru: { f: '💬', l: 'Рускоговорящи в България', side: 'in' }, exp: { f: '🌍', l: 'Чужденци в България', side: 'in' },
-    de: { f: '🇩🇪', l: 'Германия', side: 'out' }, gb: { f: '🇬🇧', l: 'Великобритания', side: 'out' },
-    fr: { f: '🇫🇷', l: 'Франция', side: 'out' }, il: { f: '🇮🇱', l: 'Израел', side: 'out' },
+    city: { f: '📍', l: 'и областта' }, bg: { f: '🇧🇬', l: 'Цяла България' },
+    ru: { f: '💬', l: 'Рускоговорящи в България' }, exp: { f: '🌍', l: 'Чужденци в България' },
   };
-  const ORDER = ['city', 'bg', 'ru', 'exp', 'de', 'gb', 'fr', 'il'];
-  const ctry = (g) => { if (g.place_id) { const c = String(g.place_id).split('-')[0]; return c === 'uk' ? 'gb' : c; } return g.country === 'DE' ? 'de' : 'bg'; };
+  const IN = Object.keys(AUD);
+  // Countries come from the catalog (geo_places); these four are the fallback while it loads or if it fails.
+  const PL = { de: { f: '🇩🇪', l: 'Германия' }, gb: { f: '🇬🇧', l: 'Великобритания' }, il: { f: '🇮🇱', l: 'Израел' }, fr: { f: '🇫🇷', l: 'Франция' } };
+  let CO = ['de', 'gb', 'il', 'fr'];
+  async function loadPlaces() {
+    try {
+      const { data } = await H.sb.from('geo_places').select('id,kind,name_bg,name_ru,name_en,flag,sort').in('kind', ['country', 'city']).order('sort').limit(1000);
+      const xs = (data || []).filter((x) => OGG.ctry({ place_id: x.id }) !== 'bg'); if (!xs.length) return;
+      const tr = {};
+      for (const x of xs) { PL[x.id] = { f: x.flag || '✈', l: x.name_bg }; tr[x.name_bg] = [x.name_ru, x.name_en]; }
+      CO = xs.filter((x) => x.kind === 'country').map((x) => x.id);
+      if (window.OG_ADD) OG_ADD(tr);
+    } catch (_) {}
+  }
+  const ctry = (g) => g.place_id ? OGG.ctry(g) : g.country === 'DE' ? 'de' : 'bg';
   function audOf(g) {
     const c = ctry(g), l = OGG.langs(g);
     if (c !== 'bg') return c;
@@ -28,13 +39,34 @@ window.OGPR = (() => {
     if (foreign) return l.includes('ru') && !l.includes('en') && !l.includes('de') ? 'ru' : 'exp';
     return g.city || (g.area && g.area !== OGG.ALL) ? 'city' : 'bg';
   }
-  const audLabel = (k, p) => k === 'city' ? `${raw(p.city || '')} ${sp(AUD.city.l)}` : AUD[k] ? sp(AUD[k].l) : raw(k.toUpperCase());
+  const cname = (c) => PL[c] ? sp(PL[c].l) : raw(c.toUpperCase());
   const sea = (p) => !!OGG.areaOf(p.city);
   const sale = (p) => p.deal !== 'Наем';
-  // Rada's set for a listing: locals always; foreigners in Bulgaria at the sea or for rent; Germany for a sale at the sea.
-  function defAud(p) { const a = ['city', 'bg', 'ru']; if (sea(p) || !sale(p)) a.push('exp'); if (sea(p) && sale(p)) a.push('de'); return a; }
-  const sugAud = (p) => sea(p) && sale(p) ? ['gb', 'fr', 'il'] : [];
-  const selAud = (p) => Array.isArray(p.promo_aud) ? p.promo_aud : defAud(p);
+
+  // ---------- market: in Bulgaria / abroad / everywhere ----------
+  // properties.promo_market = the person's choice (null = Rada's), promo_aud = audiences in Bulgaria + countries.
+  const recM = (p) => sea(p) && sale(p) && [null, 'flat', 'house'].includes(OGG.typeOf(p)) ? 'all' : 'bg';
+  const savedAud = (p) => Array.isArray(p.promo_aud) && p.promo_aud.length ? p.promo_aud : null;
+  function selM(p) {
+    if (['bg', 'out', 'all'].includes(p.promo_market)) return p.promo_market;
+    const a = savedAud(p); if (!a) return recM(p); // a choice made before 111: read the market from the audiences
+    const i = a.some((k) => IN.includes(k)), o = a.some((k) => !IN.includes(k));
+    return i && o ? 'all' : o ? 'out' : 'bg';
+  }
+  // Suitable groups per country, for the chips and the default choice.
+  function perCountry(p) { const n = {}; for (const g of all(p)) { const c = ctry(g); if (c !== 'bg') n[c] = (n[c] || 0) + 1; } return n; }
+  function defC(p) {
+    const n = perCountry(p), a = (sea(p) ? ['de', 'gb', 'il'] : ['de', 'gb']).filter((c) => n[c]);
+    return a.length ? a : Object.keys(n).sort((x, y) => n[y] - n[x]).slice(0, 3);
+  }
+  const selC = (p) => p.promo_market || savedAud(p) ? (p.promo_aud || []).filter((k) => !IN.includes(k)) : defC(p);
+  const selIn = (p) => { const a = (savedAud(p) || []).filter((k) => IN.includes(k)); return a.length ? a : IN; };
+  const selAud = (p) => { const m = selM(p); return (m === 'out' ? [] : selIn(p)).concat(m === 'bg' ? [] : selC(p)); };
+  async function saveM(p, market, ins, cs) {
+    const prev = { promo_market: p.promo_market, promo_aud: p.promo_aud }, o = { promo_market: market, promo_aud: ins.concat(cs) };
+    Object.assign(p, o); H.rerender();
+    if (!await H.saveAud(p, o)) { Object.assign(p, prev); H.rerender(); }
+  }
 
   // ---------- groups of a listing, with status ----------
   const asks = () => S.asks || {};
@@ -64,7 +96,22 @@ window.OGPR = (() => {
   }
   // Today's plan for one listing: green groups not posted (or due again), safest first.
   function plan(p) {
-    return items(p).filter((x) => x.lt === 'g' && ['todo', 'due', 'open'].includes(x.st) && !risky(x.g) && !blocked(p, x.g)).sort((a, b) => score(p, b) - score(p, a));
+    const L = items(p).filter((x) => x.lt === 'g' && ['todo', 'due', 'open'].includes(x.st) && !risky(x.g) && !blocked(p, x.g)).sort((a, b) => score(p, b) - score(p, a));
+    if (selM(p) !== 'all') return L;
+    // Everywhere: of every five posts three go to Bulgaria and two abroad, while both have groups left.
+    const i = L.filter((x) => ctry(x.g) === 'bg'), o = L.filter((x) => ctry(x.g) !== 'bg'), out = [];
+    while (i.length || o.length) for (const s of 'iioio') { const x = (s === 'i' ? i : o).shift() || (s === 'i' ? o : i).shift(); if (x) out.push(x); }
+    return out;
+  }
+  // Groups of the chosen market that do not fit the listing, by reason: { why: [groups] }.
+  function offs(p) {
+    const m = selM(p), cs = selC(p), by = {};
+    for (const g of H.list() || []) {
+      if (!g.enabled || g.alive === false) continue;
+      const c = ctry(g); if (c === 'bg' ? m === 'out' : m === 'bg' || !cs.includes(c)) continue;
+      const w = OGG.whyNot(g, p, H.owner); if (w) (by[w] = by[w] || []).push(g);
+    }
+    return Object.entries(by).sort((a, b) => b[1].length - a[1].length);
   }
   function prog(p) {
     const xs = items(p);
@@ -79,6 +126,7 @@ window.OGPR = (() => {
   async function loadAsks() {
     if (S.asks) return;
     S.asks = {};
+    await loadPlaces();
     try { const { data } = await H.sb.from('group_asks').select('group_id,status,at'); for (const x of data || []) S.asks[x.group_id] = x; } catch (_) {}
   }
   async function setAsk(gid, status) {
@@ -111,28 +159,63 @@ window.OGPR = (() => {
 .opr .s{font-size:13px;color:var(--mute);line-height:1.45}.opr h1{margin:6px 0 4px}.opr .bk{margin-bottom:4px}
 .opr .link{background:none;border:0;padding:0;color:var(--brand);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
 .opr details>summary{cursor:pointer;font-size:13px;color:var(--mute)}.opr .olock{opacity:.6}
+.opr .omk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}.opr .omk button{display:block;text-align:center;white-space:normal;background:var(--bg);color:var(--ink);border:1px solid var(--line-strong);border-radius:12px;padding:9px 4px;min-height:60px;font:700 14px/1.25 Manrope,sans-serif;cursor:pointer}
+.opr .omk small{display:block;font-weight:500;font-size:12.5px;color:var(--mute);margin-top:2px}.opr .omk .on{background:var(--brand-fill);border-color:var(--brand-fill);color:#fff}.opr .omk .on small{color:#fff}
+.opr .octs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.opr .octs button{font:700 14px Manrope,sans-serif;padding:0 12px;min-height:44px;border-radius:99px;border:1px solid var(--line-strong);background:var(--surface,#fff);color:var(--ink);cursor:pointer}
+.opr .octs .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.opr .octs [disabled]{color:var(--mute);border-style:dashed;font-weight:500;cursor:default}
+.opr .otop{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.opr .omk button:focus-visible,.opr .octs button:focus-visible,.opr .link:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .opr .okpi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.opr .okpi div{background:var(--bg);border-radius:12px;padding:8px 4px;text-align:center}.opr .okpi b{display:block;font:700 19px Unbounded,Manrope,sans-serif}.opr .okpi span{font-size:12px;color:var(--mute)}`;
   function css() { if (document.getElementById('opr-css')) return; const s = document.createElement('style'); s.id = 'opr-css'; s.textContent = CSS; document.head.append(s); }
   const B = (k) => (H && H.btn && H.btn[k]) || (k === 'pri' ? 'pri' : 'sec');
   const net = (g) => `<span class="oic ${esc(g.network)}" data-noi18n>${esc((OGG.NET[g.network] || OGG.NET.other)[1])}</span>`;
   const gname = (g) => raw(g.name || g.url);
-  const flag = (k) => (AUD[k] && AUD[k].f) || '✈';
+  const flag = (k) => ((AUD[k] || PL[k] || {}).f) || '✈';
 
-  // Card on the promotion tab: today's groups, one main button.
+  function radaText(p) {
+    if (!sale(p)) return 'Наем търсят хората, които вече са тук. Предлагам да търсим в България.';
+    const t = OGG.typeOf(p);
+    if (t === 'plot') return 'Парцели купуват най-вече местните. Предлагам да търсим в България.';
+    if (recM(p) === 'all') return t === 'house' ? 'Къщи на морето купуват и местни, и чужденци. Предлагам да търсим навсякъде.' : 'Апартаменти на морето купуват и местни, и чужденци. Предлагам да търсим навсякъде.';
+    return 'Купувачите за такъв имот са най-вече тук. Предлагам да търсим в България.';
+  }
+  const MK = { bg: ['В България', 'всички, които са тук', 'Търсим в България'], out: ['В чужбина', 'по държави', 'Търсим в чужбина'], all: ['Навсякъде', 'и тук, и там', 'Търсим навсякъде'] };
+  // Where we look for buyers: three buttons and the countries; one line once the person has chosen.
+  function market(p) {
+    const m = selM(p), cs = selC(p), id = esc(p.id), open = S.open[p.id] ?? !p.promo_market;
+    const lost = m === 'out' ? [] : IN.filter((k) => !selIn(p).includes(k));
+    if (!open) return `<div class="ocd"><div class="otop"><b style="font-size:16px">${sp(MK[m][2])}</b><button class="link" data-opr-open="1" data-opr-p="${id}">${sp('Промени')}</button></div>${m === 'bg' ? '' : `<div class="s">${cs.map(cname).join(', ') || sp('Не са избрани държави')}</div>`}</div>`;
+    const r = recM(p), n = perCountry(p), known = CO.concat(Object.keys(n).filter((c) => !CO.includes(c)));
+    const chips = known.filter((c) => n[c]).map((c) => { const on = cs.includes(c); return `<button class="${on ? 'on' : ''}" aria-pressed="${on}" data-opr-c="${esc(c)}" data-opr-p="${id}">${flag(c)} ${cname(c)} ${on ? '✓' : n[c]}</button>`; })
+      .concat(known.filter((c) => !n[c]).slice(0, 4).map((c) => `<button disabled>${flag(c)} <span>${cname(c)}: ${sp('още няма групи')}</span></button>`));
+    return `<div class="ocd"><b style="font-size:16px">${sp(sale(p) ? 'Къде търсим купувач' : 'Къде търсим наемател')}</b>
+ <div class="omk">${Object.keys(MK).map((k) => `<button class="${m === k ? 'on' : ''}" aria-pressed="${m === k}" data-opr-m="${k}" data-opr-p="${id}">${sp(MK[k][0])}<small>${sp(MK[k][1])}</small></button>`).join('')}</div>
+ <div class="orada"><i>Р</i><div>${m === r ? '' : sp('Вие избрахте друго.') + ' '}${sp(radaText(p))}${m === r ? '' : ` <button class="link" data-opr-m="${r}" data-opr-p="${id}">${sp('Върни')}</button>`}</div></div>
+ ${m === 'bg' ? '' : `<div class="s" style="margin-top:12px">${sp('Държави')}</div><div class="octs">${chips.join('')}</div>`}
+ ${lost.length ? `<div class="s" style="margin-top:10px">${sp('Изключени в България:')} ${lost.map((k) => k === 'city' ? raw(p.city) : sp(AUD[k].l)).join(', ')} · <button class="link" data-opr-m="${m}" data-opr-p="${id}">${sp('Включи ги')}</button></div>` : ''}
+ <button class="link" style="margin-top:10px;min-height:32px" data-opr-open="0" data-opr-p="${id}">${sp('Готово, скрий')}</button></div>`;
+  }
+  const none = (p) => selM(p) === 'out' ? 'В избраните държави няма групи за такъв имот. Добавете държава или търсете в България.' : 'За този имот още няма подходящи групи.';
+
+  // Card on the promotion tab: the market, today's groups, one main button.
   function card(p) {
     css();
     const x = prog(p);
-    if (!x) return `<div class="opr"><div class="ocd"><b>${sp('Групи във Facebook и Telegram')}</b><div class="s">${sp('Списъкът с групи за този град се подготвя.')}</div><div class="oacts"><button class="${B('sec')}" data-opr-v="aud" data-opr-p="${p.id}">${sp('Кому показваме')}</button></div></div></div>`;
-    const n = Math.min(left(), x.plan), aN = selAud(p).length, W = (v) => Math.round(v / x.n * 100);
-    const langs = new Set(); for (const it of plan(p).slice(0, n || 5)) langs.add((OGG.langs(it.g)[0] || 'bg'));
-    return `<div class="opr"><div class="ocd" style="border-color:var(--brand)">
- <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-size:16px">${sp('Групи за днес')}</b>${n ? `<span class="s">≈ ${n * 2} ${sp('мин.')}</span>` : ''}</div>
- <div class="s">${n ? `${n} / ${x.n} ${sp('групи')} · ${aN} ${sp('аудитории')}${langs.size ? ' · ' + raw([...langs].map((l) => l.toUpperCase()).join(', ')) : ''}` : x.plan ? sp('Достатъчно за днес. Продължете утре: така Facebook не блокира профила.') : sp('Няма свободни групи днес. Включете още аудитории или пишете на админите.')}</div>
+    if (!x) return `<div class="opr">${market(p)}<div class="ocd"><b>${sp('Групи във Facebook и Telegram')}</b><div class="s">${sp(none(p))}</div><div class="oacts"><button class="${B('sec')}" data-opr-v="all" data-opr-p="${p.id}">${sp('Кои не подходиха')}</button></div></div></div>`;
+    const n = Math.min(left(), x.plan), W = (v) => Math.round(v / x.n * 100);
+    const langs = new Set(); for (const it of plan(p).slice(0, n || 5)) langs.add(OGG.postLang(it.g));
+    return `<div class="opr">${market(p)}<div class="ocd" style="border-color:var(--brand)">
+ <div class="otop"><b style="font-size:16px">${sp('Групи за днес')}</b>${n ? `<span class="s">≈ ${n * 2} ${sp('мин.')}</span>` : ''}</div>
+ <div class="s">${n ? `${n} / ${x.n} ${sp('групи')}${langs.size ? ' · ' + raw([...langs].map((l) => l.toUpperCase()).join(', ')) : ''}` : x.plan ? sp('Достатъчно за днес. Продължете утре: така Facebook не блокира профила.') : sp('Няма свободни групи днес. Добавете държави или пишете на админите.')}</div>
  <div class="obar"><i class="g" style="width:${W(x.done)}%"></i><i class="y" style="width:${W(x.pend)}%"></i></div>
  <div class="s">${x.done} ${sp('публикувано')}${x.pend ? ` · ${x.pend} ${sp('чакат одобрение')}` : ''}${x.due ? ` · ${x.due} ${sp('за повторение')}` : ''} · ${x.plan} ${sp('предстоят')}</div>
  <div class="oacts">${n ? `<button class="${B('pri')} w" data-opr-run="${p.id}"><span>${sp('Започни:')} ${n} ${sp('групи')}</span></button>` : x.plan ? `<button class="${B('sec')} w" data-opr-run="${p.id}" data-opr-force>${sp('Продължи въпреки това')}</button>` : ''}
- <button class="${B('sec')}" data-opr-v="aud" data-opr-p="${p.id}">${sp('Кому показваме')}</button><button class="${B('sec')}" data-opr-v="all" data-opr-p="${p.id}">${sp('Всички групи')}</button></div></div>
- ${adminRow(p)}</div>`;
+ <button class="${B('sec')} w" data-opr-v="all" data-opr-p="${p.id}"><span>${sp('Подходящи групи')} · ${x.n}</span></button></div></div>
+ ${adminRow(p)}${langRow(p)}</div>`;
+  }
+  function langRow(p) {
+    const L = needLangs(p), ok = L.filter((x) => x[1]).length;
+    return L.length && ok < L.length ? `<div class="ocd"><div class="orw" data-opr-v="aud" data-opr-p="${p.id}" style="cursor:pointer"><span class="odot"></span><div class="otx"><b>${sp('Текстове на езика на групите')} · ${ok} / ${L.length}</b><small>${sp('Без превод публикуваме кратък текст по шаблон.')}</small></div><span class="s">›</span></div></div>` : '';
   }
   function adminRow(p) {
     const ys = items(p).filter((x) => x.lt === 'y'), w = ys.filter((x) => asks()[x.g.id] && asks()[x.g.id].status === 'asked').length;
@@ -143,41 +226,17 @@ window.OGPR = (() => {
   // ---------- screens ----------
   const back = (lbl) => `<button class="${H.backCls || 'back'} bk" data-opr-close>${H.icBack || '← '}${sp(lbl)}</button>`;
   function vAud(p) {
-    const xs = items(p, true), sel = new Set(selAud(p)), byA = {};
-    for (const x of xs) (byA[x.a] = byA[x.a] || []).push(x);
-    const keys = ORDER.filter((k) => byA[k]).concat(Object.keys(byA).filter((k) => !ORDER.includes(k)));
-    const row = (k) => {
-      const L = byA[k], mem = L.reduce((s, x) => s + (x.g.members || 0), 0), g = L.filter((x) => x.lt === 'g').length, y = L.length - g, lg = new Set(); L.forEach((x) => OGG.langs(x.g).forEach((l) => lg.add(l.toUpperCase())));
-      return `<label class="orw" style="cursor:pointer"><span class="oflag">${flag(k)}</span><div class="otx"><b>${audLabel(k, p)}</b><small>${L.length} ${sp(L.length === 1 ? 'група' : 'групи')}${mem ? ` · ${raw(k1000(mem))}${mem >= 1000 ? sp('хил. участници') : sp('участници')}` : ''}${lg.size ? ' · ' + raw([...lg].join(', ')) : ''}</small><small><span style="color:var(--ok)">● ${g} ${sp('може')}</span>${y ? ` · <span style="color:var(--warn)">● ${y} ${sp('чрез админа')}</span>` : ''}</small></div><input type="checkbox" class="osw" data-opr-aud="${k}" ${sel.has(k) ? 'checked' : ''}></label>`;
-    };
-    const side = (s) => keys.filter((k) => (AUD[k] ? AUD[k].side : 'out') === s);
-    const sug = sugAud(p).filter((k) => byA[k] && !sel.has(k));
-    const nSel = xs.filter((x) => sel.has(x.a)).length;
     const need = needLangs(p);
-    return `${back('Реклама')}<h1>${sp('Кому показваме')}</h1>
- <div class="orada"><i>Р</i><div>${sp(radaText(p))}${sug.length ? ` ${sp('Включете и:')} ${sug.map((k) => sp(AUD[k].l)).join(', ')}?<div class="oacts" style="margin-top:6px"><button class="${B('sec')}" data-opr-sug>${sp('Включи ги')}</button></div>` : ''}</div></div>
- ${side('in').length ? `<div class="ocap">🇧🇬 ${sp('В България')}</div><div class="ocd" style="margin-top:0">${side('in').map(row).join('')}</div>` : ''}
- ${side('out').length ? `<div class="ocap">✈ ${sp('В чужбина')}</div><div class="ocd" style="margin-top:0">${side('out').map(row).join('')}</div>` : ''}
- ${!keys.length ? `<div class="ocd"><span class="s">${sp('Списъкът с групи за този град се подготвя.')}</span></div>` : ''}
- ${need.length ? `<div class="ocap">${sp('Текстове на езика на групите')}</div><div class="ocd" style="margin-top:0">${need.map(([l, ok]) => `<div class="orw"><div class="otx"><b>${raw(l.toUpperCase())}</b><small>${sp(ok ? 'готово' : 'кратък текст по шаблон')}</small></div>${ok ? `<span class="otag ok">${sp('готово')}</span>` : S.busy === p.id + l ? `<span class="s">${sp('Превеждаме…')}</span>` : `<button class="${B('sec')}" data-opr-tr="${l}">${sp('Преведи описанието')}</button>`}</div>`).join('')}</div>` : ''}
- <div class="oacts" style="margin-top:14px"><button class="${B('pri')} w" data-opr-close>${sp('Готово')} · ${nSel} ${sp('групи')}</button></div>`;
-  }
-  function radaText(p) {
-    if (sea(p) && sale(p)) return 'Продажба на морето: включих местните, цяла България, рускоговорящите, чужденците в България и Германия.';
-    if (!sale(p)) return 'Наем: включих местните, цяла България, рускоговорящите и чужденците в България. Купувачите от чужбина рядко търсят наем отдалеч.';
-    return 'Включих местните, цяла България и рускоговорящите.';
+    return `${back('Реклама')}<h1>${sp('Текстове на езика на групите')}</h1>
+ ${need.length ? `<div class="ocd">${need.map(([l, ok]) => `<div class="orw"><div class="otx"><b>${raw(l.toUpperCase())}</b><small>${sp(ok ? 'готово' : 'кратък текст по шаблон')}</small></div>${ok ? `<span class="otag ok">${sp('готово')}</span>` : S.busy === p.id + l ? `<span class="s">${sp('Превеждаме…')}</span>` : `<button class="${B('sec')}" data-opr-tr="${l}">${sp('Преведи описанието')}</button>`}</div>`).join('')}</div>` : ''}
+ <div class="oacts" style="margin-top:14px"><button class="${B('pri')} w" data-opr-close>${sp('Готово')}</button></div>`;
   }
   // Languages the plan will post in, and whether the description is translated (bg/ru/en/de/fr/he).
-  function needLangs(p) {
-    const sel = new Set(selAud(p)), L = new Set();
-    for (const x of items(p)) if (sel.has(x.a)) { const l = OGG.langs(x.g)[0] || 'bg'; L.add(l); }
-    return [...L].map((l) => [l, H.hasDesc(p, l)]);
-  }
+  const needLangs = (p) => [...new Set(items(p).map((x) => OGG.postLang(x.g)))].map((l) => [l, H.hasDesc(p, l)]);
 
   function placeLabel(g, p) {
     const c = ctry(g);
-    if (c !== 'bg') { const part = String(g.place_id || '').split('-').slice(1).join('-'); const CITY = { berlin: 'Берлин', koeln: 'Кьолн', muenchen: 'Мюнхен', hamburg: 'Хамбург', london: 'Лондон', paris: 'Париж', telaviv: 'Тел Авив' };
-      return { key: c + (part ? '-' + part : ''), t: `${flag(c)} ${AUD[c] ? sp(AUD[c].l) : raw(c.toUpperCase())}${part ? ' › ' + raw(CITY[part] || part) : ' · ' + sp('цялата страна')}` }; }
+    if (c !== 'bg') { const id = g.place_id || c; return { key: id, t: `${flag(c)} ${cname(c)}${id !== c ? ' › ' + cname(id) : ' · ' + sp('цялата страна')}` }; }
     if (g.city) return { key: 'bg-' + g.city, t: `🇧🇬 ${sp('България')} › ${raw(g.city)}` };
     if (g.area && g.area !== OGG.ALL) return { key: 'bg-a-' + g.area, t: `🇧🇬 ${sp('България')} › ${raw(g.area)}` };
     return { key: 'bg', t: `🇧🇬 ${sp('Цяла България')}` };
@@ -185,7 +244,7 @@ window.OGPR = (() => {
   const STL = { done: ['ok', 'Публикувано'], pend: ['w', 'Чака одобрение'], due: ['k', 'За повторение'], open: ['k', 'Отваряно'], rej: ['k', 'Отказано'] };
   function gRow(p, x) {
     const g = x.g, a = asks()[g.id], v = (H.views(p.id) || {})[OGG.src(g)] || 0, lg = OGG.langs(g);
-    const sub = [g.members ? raw(num(g.members)) : '', lg.length ? raw(lg.map((l) => l.toUpperCase()).join(', ')) : '', x.lt === 'y' ? sp(a && a.status === 'asked' ? 'писахте на админа' : 'чрез админа') : '', v ? raw(String(v)) + ' ' + sp('прегледа') : '', ((H.rej() || {})[g.id] || 0) >= 2 ? '⚠ ' + sp('откази:') + ' ' + raw(String(H.rej()[g.id])) : '', blocked(p, g) ? sp('изисква цена') : ''].filter(Boolean);
+    const sub = [g.members ? raw(num(g.members)) : '', lg.length ? raw(lg.map((l) => l.toUpperCase()).join(', ')) : g.lang ? `${raw(String(g.lang).toUpperCase())}: ${sp('публикуваме на английски')}` : '', x.lt === 'y' ? sp(a && a.status === 'asked' ? 'писахте на админа' : 'чрез админа') : '', v ? raw(String(v)) + ' ' + sp('прегледа') : '', ((H.rej() || {})[g.id] || 0) >= 2 ? '⚠ ' + sp('откази:') + ' ' + raw(String(H.rej()[g.id])) : '', blocked(p, g) ? sp('изисква цена') : ''].filter(Boolean);
     const right = x.st === 'done' ? `<span class="otag ok">✓ ${raw(OGG.ddmm(H.posts()[p.id + '|' + g.id]))}</span>`
       : x.lt === 'y' ? `<button class="${B('sec')}" data-opr-v="adm" data-opr-p="${p.id}">${sp(a && a.status === 'asked' ? 'Отговориха?' : 'Питай')}</button>`
       : x.st === 'pend' ? `<span class="otag w">⏳</span>` : `<button class="${B('sec')}" data-opr-one="${g.id}">${sp(x.st === 'due' ? 'Вдигни отново' : 'Отвори')}</button>`;
@@ -193,7 +252,7 @@ window.OGPR = (() => {
     return `<div class="orw"><span class="odot ${x.st === 'done' ? 'd' : x.lt}"></span>${net(g)}<div class="otx"><b>${gname(g)}</b><small>${sub.join(' · ')}${x.st !== 'todo' && x.st !== 'done' && STL[x.st] ? ' · ' + sp(STL[x.st][1]) : ''}</small>${rules ? `<details><summary>${sp('Правила на групата')}</summary>${rules}</details>` : ''}</div>${right}</div>`;
   }
   function vAll(p) {
-    const every = items(p), sel = new Set(selAud(p)), on = every.filter((x) => sel.has(x.a));
+    const on = items(p);
     const hidden = on.filter((x) => x.lt === 'g' && risky(x.g));
     const F = { all: () => true, todo: (x) => ['todo', 'due', 'open'].includes(x.st) && x.lt === 'g', adm: (x) => x.lt === 'y', done: (x) => x.st === 'done' || x.st === 'pend', due: (x) => x.st === 'due' };
     const cnt = (k) => on.filter(F[k]).length;
@@ -203,12 +262,13 @@ window.OGPR = (() => {
     const rank = (k) => k.startsWith('bg-' + (p.city || '§')) ? 0 : k.startsWith('bg-a-') ? 1 : k === 'bg' ? 2 : k.startsWith('bg') ? 3 : 4;
     ord.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
     const chip = (k, l) => `<button class="${S.f === k ? 'on' : ''}" data-opr-f="${k}">${sp(l)}${k === 'all' ? ' · ' + on.length : cnt(k) ? ' · ' + cnt(k) : ''}</button>`;
-    const off = every.filter((x) => !sel.has(x.a)).length;
-    return `${back('Реклама')}<h1>${sp('Всички групи')} · ${on.length}</h1>
+    const off = items(p, true).length - on.length, no = offs(p), nNo = no.reduce((a, x) => a + x[1].length, 0);
+    return `${back('Реклама')}<h1>${sp('Подходящи групи')} · ${on.length}</h1>
  <div class="ochips">${chip('all', 'Всички')}${chip('todo', 'Предстоят')}${chip('adm', 'Чрез админа')}${chip('done', 'Публикувано')}${cnt('due') ? chip('due', 'За повторение') : ''}</div>
- ${ord.map((k) => `<div class="otree"><span>${by[k].t}</span><span class="n">${by[k].xs.length}</span></div><div class="ocd" style="margin-top:4px">${by[k].xs.map((x) => gRow(p, x)).join('')}</div>`).join('') || `<div class="ocd"><span class="s">${sp('Тук няма групи.')}</span></div>`}
+ ${ord.map((k) => `<div class="otree"><span>${by[k].t}</span><span class="n">${by[k].xs.length}</span></div><div class="ocd" style="margin-top:4px">${by[k].xs.map((x) => gRow(p, x)).join('')}</div>`).join('') || `<div class="ocd"><span class="s">${sp(on.length ? 'Тук няма групи.' : none(p))}</span></div>`}
  ${hidden.length && !S.hid ? `<div class="s" style="margin-top:12px">${sp('Скрити: групи с висок риск от бан или с много откази.')} ${hidden.length} · <button class="link" data-opr-hid>${sp('Покажи')}</button></div>` : ''}
- ${off ? `<div class="s" style="margin-top:8px">${sp('Още групи в изключени аудитории:')} ${off} · <button class="link" data-opr-v="aud" data-opr-p="${p.id}">${sp('Кому показваме')}</button></div>` : ''}
+ ${nNo ? `<div class="ocd"><details ${S.no ? 'open' : ''} data-opr-no><summary><b>${sp('Не подходиха:')} ${nNo}</b></summary>${no.map(([w, gs]) => `<div class="orw"><div class="otx"><b>${sp(OGG.WHY[w])}</b>${w === 'broker' || w === 'owner' ? '' : `<small>${gs.slice(0, 6).map(gname).join(', ')}${gs.length > 6 ? ` ${sp('и още')} ${gs.length - 6}` : ''}</small>`}</div><span class="s">${gs.length}</span></div>`).join('')}</details></div>` : ''}
+ ${off ? `<div class="s" style="margin-top:12px">${sp('Подходящи групи извън вашия избор:')} ${off} · <button class="link" data-opr-where="${p.id}">${sp('Къде търсим')}</button></div>` : ''}
  ${window.OGSG ? OGSG.html(p, { pri: B('pri'), sec: B('sec') }) : ''}`;
   }
   function vAdm(p) {
@@ -218,7 +278,7 @@ window.OGPR = (() => {
       const sub = s === 'asked' ? `${sp('Писахте')} ${raw(OGG.ddmm(a.at))} · ${sp('чакаме отговор')}` : s === 'allowed' ? `${sp('Админът разреши')} ${raw(OGG.ddmm(a.at))}` : s === 'refused' ? `${sp('Админът отказа')} ${raw(OGG.ddmm(a.at))}` : x.g.ads === 'paid' ? sp('За брокери е платено. Попитайте за цената.') : sp('Писмото още не е изпратено');
       const act = s === 'asked' ? `<div class="oacts" style="margin-top:6px"><button class="${B('pri')}" data-opr-ans="allowed" data-opr-g="${x.g.id}">${sp('Разрешиха')}</button><button class="${B('sec')}" data-opr-ans="refused" data-opr-g="${x.g.id}">${sp('Отказаха')}</button><button class="${B('sec')}" data-opr-ask="${x.g.id}">${sp('Пиши пак')}</button></div>`
         : s === 'allowed' ? `<span class="otag ok">${sp('в плана')}</span>` : s === 'refused' ? `<button class="${B('sec')}" data-opr-ans="" data-opr-g="${x.g.id}">${sp('Отначало')}</button>` : `<button class="${B('pri')}" data-opr-ask="${x.g.id}">${sp('Напиши')}</button>`;
-      return `<div class="orw" style="flex-wrap:wrap"><span class="odot ${s === 'allowed' ? 'g' : 'y'}"></span>${net(x.g)}<div class="otx"><b>${gname(x.g)}</b><small>${flag(x.a)} ${raw((OGG.langs(x.g)[0] || 'bg').toUpperCase())} · ${sub}</small></div>${s === 'asked' ? '' : act}${s === 'asked' ? `<div style="flex:1 1 100%">${act}</div>` : ''}</div>`;
+      return `<div class="orw" style="flex-wrap:wrap"><span class="odot ${s === 'allowed' ? 'g' : 'y'}"></span>${net(x.g)}<div class="otx"><b>${gname(x.g)}</b><small>${flag(x.a)} ${raw(OGG.postLang(x.g).toUpperCase())} · ${sub}</small></div>${s === 'asked' ? '' : act}${s === 'asked' ? `<div style="flex:1 1 100%">${act}</div>` : ''}</div>`;
     };
     return `${back('Реклама')}<h1>${sp('Разрешение от админите')}</h1>
  <p class="s" style="margin:0 0 6px">${sp('В тези групи рекламата е само със съгласие на админа. Писмото е готово на езика на групата: изпратете го веднъж, отговорът важи за всичките ви имоти.')}</p>
@@ -241,7 +301,7 @@ window.OGPR = (() => {
     S.view = 'run'; S.pid = pids[0] || null; H.rerender(); scrollTo(0, 0);
   }
   const cur = () => { const q = S.q; if (!q) return null; const it = q.list[q.i]; if (!it) return null; const p = H.prop(it.pid), g = (H.list() || []).find((x) => x.id === it.gid); return p && g ? { p, g, k: p.id + '|' + g.id } : null; };
-  const lang = (g) => OGG.langs(g)[0] || 'bg';
+  const lang = OGG.postLang;
   const textOf = (p, g) => S.edit[p.id + '|' + g.id] ?? H.text(p, lang(g), g);
   function vRun() {
     const q = S.q, c = cur();
@@ -302,29 +362,38 @@ window.OGPR = (() => {
   }
 
   document.addEventListener('input', (e) => { const t = e.target; if (t && t.id === 'opr-text' && t.dataset.oprK) S.edit[t.dataset.oprK] = t.value; });
-  document.addEventListener('change', async (e) => {
-    const t = e.target; if (!H || !t || !t.dataset || !('oprAud' in t.dataset)) return;
-    const p = H.prop(S.pid); if (!p) return; const sel = new Set(selAud(p)); t.checked ? sel.add(t.dataset.oprAud) : sel.delete(t.dataset.oprAud);
-    const arr = ORDER.filter((k) => sel.has(k)).concat([...sel].filter((k) => !ORDER.includes(k)));
-    const prev = p.promo_aud; p.promo_aud = arr; H.rerender();
-    if (!await H.saveAud(p, arr)) { p.promo_aud = prev; H.rerender(); }
-  });
+  // The market card is redrawn after every tap: give the focus back to the same button.
+  const refocus = (sel) => { const el = document.querySelector('.opr ' + sel); if (el) el.focus({ preventScroll: true }); };
   document.addEventListener('click', async (e) => {
     if (!H || !e.target.closest) return; const t = e.target;
     let b = t.closest('[data-opr-v]'); if (b) { e.preventDefault(); const p = H.prop(b.dataset.oprP || S.pid); if (p) open(b.dataset.oprV, p); return; }
     if (b = t.closest('[data-opr-run]')) { e.preventDefault(); const p = H.prop(b.dataset.oprRun); if (!p) return; await loadAsks(); S.pid = p.id; start([p.id], { force: 'oprForce' in b.dataset, from: null }); return; }
+    if (b = t.closest('[data-opr-m]')) {
+      const p = H.prop(b.dataset.oprP), m = b.dataset.oprM; if (!p) return;
+      const cs = selC(p); S.open[p.id] = true; const w = saveM(p, m, IN, cs.length ? cs : defC(p)); refocus(`[data-opr-m="${m}"]`); await w; return;
+    }
+    if (b = t.closest('[data-opr-c]')) {
+      const p = H.prop(b.dataset.oprP), c = b.dataset.oprC; if (!p) return;
+      const cs = selC(p); S.open[p.id] = true; const w = saveM(p, selM(p), selIn(p), cs.includes(c) ? cs.filter((x) => x !== c) : cs.concat(c)); refocus(`[data-opr-c="${c}"]`); await w; return;
+    }
+    if (b = t.closest('[data-opr-open]')) {
+      const p = H.prop(b.dataset.oprP), o = b.dataset.oprOpen === '1'; if (!p) return;
+      S.open[p.id] = o; if (!o && !p.promo_market) await saveM(p, selM(p), selIn(p), selC(p)); else H.rerender();
+      refocus('[data-opr-open]'); return;
+    }
     if (!S.view) return;
+    if (b = t.closest('[data-opr-where]')) { S.open[b.dataset.oprWhere] = true; close(); return; }
+    if (b = t.closest('[data-opr-no] > summary')) { S.no = !b.parentNode.open; return; }
     if (t.closest('[data-opr-close]')) { e.preventDefault(); close(); return; }
     if (b = t.closest('[data-opr-f]')) { S.f = b.dataset.oprF; H.rerender(); return; }
     if (t.closest('[data-opr-hid]')) { S.hid = true; H.rerender(); return; }
     if (t.closest('[data-opr-runf]')) { const q = S.q; start(q.pids, { force: true, from: q.from }); return; }
     if (b = t.closest('[data-opr-act]')) { e.preventDefault(); act(b.dataset.oprAct); return; }
     if (b = t.closest('[data-opr-one]')) { const p = H.prop(S.pid); if (p) one(p, b.dataset.oprOne); return; }
-    if (t.closest('[data-opr-sug]')) { const p = H.prop(S.pid); if (!p) return; const arr = [...new Set(selAud(p).concat(sugAud(p)))]; const prev = p.promo_aud; p.promo_aud = arr; H.rerender(); if (!await H.saveAud(p, arr)) { p.promo_aud = prev; H.rerender(); } return; }
     if (b = t.closest('[data-opr-tr]')) { const c = S.view === 'run' ? cur() : null, p = c ? c.p : H.prop(S.pid); if (!p) return; const l = b.dataset.oprTr; S.busy = p.id + l; H.rerender(); try { await H.translate(p, l); if (c) delete S.edit[c.k]; } finally { S.busy = null; H.rerender(); } return; }
     if (b = t.closest('[data-opr-ask]')) {
       const p = H.prop(S.pid), g = (H.list() || []).find((x) => x.id === b.dataset.oprAsk); if (!p || !g) return;
-      const lg = OGG.langs(g)[0] || 'en', ttl = [H.title(p), p.city, p.price != null ? '€' + num(p.price) : ''].filter(Boolean).join(', ');
+      const lg = OGG.postLang(g), ttl = [H.title(p), p.city, p.price != null ? '€' + num(p.price) : ''].filter(Boolean).join(', ');
       const ok = await OGG.copy(OGG.letter(g, ttl, H.owner, lg)); window.open(OGG.adminUrl(g), '_blank', 'noopener');
       if (await setAsk(g.id, 'asked')) H.toast(ok ? 'Писмото до админа е копирано. Изпратете го и отбележете отговора тук.' : 'Копирайте писмото ръчно');
       H.rerender(); return;
@@ -341,5 +410,5 @@ window.OGPR = (() => {
   const nav = () => S.view ? { view: S.view, pid: S.pid, q: S.q, f: S.f } : null;
   function navApply(s) { if (!s || !s.view) return false; S.view = s.view; S.pid = s.pid; S.q = s.q || null; S.f = s.f || 'all'; return true; }
 
-  return { init(h) { H = h; css(); }, loadAsks, audOf, selAud, defAud, items, plan, prog, card, adminRow, open, close, active, html, start, after, nav, navApply, left, AUD, S };
+  return { init(h) { H = h; css(); }, loadAsks, audOf, selAud, selM, items, offs, plan, prog, card, adminRow, open, close, active, html, start, after, nav, navApply, left, S };
 })();

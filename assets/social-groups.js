@@ -26,18 +26,35 @@ window.OGG = (() => {
   // Small towns rarely have their own groups: their owners also get the groups of the nearest big city.
   const HUB = { 'Варна и областта': 'Варна', 'Северно крайбрежие': 'Варна', 'Бургас и областта': 'Бургас' };
   const hubOf = (city) => HUB[areaOf(city)] || null;
+  // What a group is about (111_group_match.sql: types, segment); null in the catalog = no restriction.
+  const TYPE = { 'Апартамент': 'flat', 'Едностаен': 'flat', 'Двустаен': 'flat', 'Тристаен': 'flat', 'Многостаен': 'flat', 'Студио': 'flat', 'Мезонет': 'flat', 'Къща': 'house', 'Вила': 'house',
+    'Парцел': 'plot', 'Земеделска земя': 'plot', 'Офис': 'com', 'Магазин': 'com', 'Гараж': 'park', 'Паркомясто': 'park' };
+  const typeOf = (p) => TYPE[p && p.type] || null;
+  // Price limits of "expensive only" and "cheap only" groups: [sale, rent per month], in euro.
+  const HIGH = [250000, 1000], LOW = [80000, 500];
+  // Why a group does not fit a listing (Bulgarian text, translated by i18n.js); null = it fits.
+  const WHY = { broker: 'Не приемат обяви от брокери', owner: 'Не приемат обяви от собственици', sale: 'Само за продажби', rent: 'Само за наеми', city: 'За друг град', type: 'За друг вид имот', price: 'За друга цена' };
+  function whyNot(g, p, owner) {
+    const area = areaOf(p.city), rent = p.deal === 'Наем', hub = hubOf(p.city), t = typeOf(p), pr = Number(p.price) || 0, d = g.deal || 'sr';
+    if (light(g, owner) === 'r') return owner ? 'owner' : 'broker';
+    if (!d.includes(rent ? 'r' : 's')) return rent ? 'sale' : 'rent';
+    if (g.city ? g.city !== p.city && g.city !== hub : g.area && g.area !== area && g.area !== ALL) return 'city';
+    if (t && Array.isArray(g.types) && g.types.length && !g.types.includes(t)) return 'type';
+    if (pr && (g.segment === 'high' ? pr < HIGH[+rent] : g.segment === 'low' && pr > LOW[+rent])) return 'price';
+    return null;
+  }
   // Groups an owner's property should be offered: same city, the nearest big city, same area without a city, or the whole country.
   // opt.abroad: groups for buyers from abroad (country set, 081_groups_abroad.sql) instead of the local ones; opt.owner: a private owner.
   function forProperty(list, p, opt) {
-    const o = opt || {}, area = areaOf(p.city), rent = p.deal === 'Наем', hub = hubOf(p.city);
+    const o = opt || {}, hub = hubOf(p.city);
     const rank = (g) => g.city === p.city ? 0 : g.city && g.city === hub ? 1 : g.area === ALL ? 3 : 2;
     const LO = { g: 0, y: 1, r: 2 };
-    return (list || []).filter((g) => g.enabled && g.alive !== false && abroad(g) === !!o.abroad && light(g, o.owner) !== 'r' && (rent ? g.deal.includes('r') : g.deal.includes('s')) &&
-      (g.city ? g.city === p.city || g.city === hub : g.area ? g.area === area || g.area === ALL : true))
+    return (list || []).filter((g) => g.enabled && g.alive !== false && abroad(g) === !!o.abroad && !whyNot(g, p, o.owner))
       .sort((a, b) => (o.abroad ? LO[light(a, o.owner)] - LO[light(b, o.owner)] : 0) || rank(a) - rank(b) || (a.own - b.own) || (b.members || 0) - (a.members || 0));
   }
   // A group for buyers from abroad: members live outside Bulgaria (place_id, 082_groups_world.sql) or the admin marked it (country).
-  const ctry = (g) => String((g && g.place_id) || 'bg').split('-')[0];
+  // Place ids: 'de', 'de-berlin'; a country whose code is taken by a region is 'c-me' (109_yavor_add_country.sql).
+  const ctry = (g) => (String((g && g.place_id) || 'bg').match(/^(c-)?[^-]+/) || ['bg'])[0];
   const abroad = (g) => !!(g && (g.country || ctry(g) !== 'bg'));
   // Traffic light: g = may post, y = ask the admin first (also paid / only as a reply), r = not allowed.
   // 082: broker_access / owner_access (ok | admin | no); older rows: ads + owner_ok.
@@ -169,6 +186,8 @@ window.OGG = (() => {
   // Languages a group posts in, from its free-text "lang" field ("BG", "RU, EN"...).
   const LANGS = ['bg', 'ru', 'en', 'de', 'fr', 'he'];
   const langs = (g) => { const v = String((g && g.lang) || '').toLowerCase(); return LANGS.filter((l) => new RegExp('\\b' + l + '\\b').test(v)).sort((a, b) => v.indexOf(a) - v.indexOf(b)); };
+  // The language we post in: a group in a language we have no text for yet (Lithuanian…) gets the English one.
+  const postLang = (g) => langs(g)[0] || (abroad(g) || String((g && g.lang) || '').trim() ? 'en' : 'bg');
   const LNAME = { bg: 'български', ru: 'руски', en: 'английски', de: 'немски', fr: 'френски', he: 'иврит' };
   const langLabel = (g) => langs(g).map((l) => LNAME[l]).join(', ');
   // Per-listing status in a group: posts[key] = posted_at (posted only), state[key] = {st, at} for opened/pending.
@@ -218,5 +237,5 @@ window.OGG = (() => {
     const b = await z.generateAsync({ type: 'blob' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = (name || 'snimki') + '.zip'; document.body.append(a); a.click(); a.remove();
   }
-  return { ALL, latin, floor, AUD, aud, light, badges, days, src, link, extras, NOLINK, pick, letter, adminUrl, pace, areas, areaOf, hubOf, where, label, NET, detect, href, forProperty, langs, langLabel, LNAME, POST, post, abroad, postMaps, split, ddmm, files, mobile, canShareFiles, shareAll, saveAll, zipAll, copy };
+  return { ALL, latin, floor, AUD, aud, light, badges, days, src, link, extras, NOLINK, pick, letter, adminUrl, pace, areas, areaOf, hubOf, where, label, NET, detect, href, forProperty, whyNot, WHY, typeOf, ctry, langs, postLang, langLabel, LNAME, POST, post, abroad, postMaps, split, ddmm, files, mobile, canShareFiles, shareAll, saveAll, zipAll, copy };
 })();
