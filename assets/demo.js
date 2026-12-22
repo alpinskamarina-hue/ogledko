@@ -78,7 +78,7 @@
       { id: 'e3', owner_id: UID, client_id: 'c1', kind: 'note', body: 'Кредитът е одобрен в ДСК до 110 000 €.', meta: {}, created_at: ago(2.5) },
       { id: 'e4', owner_id: UID, client_id: 'c4', kind: 'call', dir: 'in', dur_min: 12, body: '', meta: { summary: 'Готов е да даде оферта 150 000 €, ако собственикът остави гаража.', next: 'Попитай собственика за гаража', ai: true }, created_at: ago(0.6) },
     ],
-    property_prices: [], invoices: [], ai_usage: [], social_posts: [],
+    property_prices: [], invoices: [], ai_usage: [], social_posts: [{ property_id: 'p1', group_id: 'g2', owner_id: UID, status: 'posted', posted_at: ago(9) }, { property_id: 'p1', group_id: 'g10', owner_id: UID, status: 'posted', posted_at: ago(10) }],
     geo_places: [['bg', 'България', 'Болгария', 'Bulgaria', '🇧🇬'], ['de', 'Германия', 'Германия', 'Germany', '🇩🇪'], ['gb', 'Великобритания', 'Великобритания', 'United Kingdom', '🇬🇧'], ['il', 'Израел', 'Израиль', 'Israel', '🇮🇱'], ['fr', 'Франция', 'Франция', 'France', '🇫🇷'], ['lt', 'Литва', 'Литва', 'Lithuania', '🇱🇹'], ['pl', 'Полша', 'Польша', 'Poland', '🇵🇱']]
       .map(([id, name_bg, name_ru, name_en, flag], sort) => ({ id, kind: 'country', name_bg, name_ru, name_en, flag, sort })),
     social_groups: [
@@ -274,6 +274,8 @@
       if (r === 'agency_slug_free') return J(true);
       if (r === 'my_group_suggestions') return J(DEMO_SG);
       if (r === 'group_today') return J([{ group_id: 'g8', n: 5, team: false }, { group_id: 'g15', n: 3, team: false }, { group_id: 'g3', n: 1, team: false }]);
+      if (r === 'group_results') return J([['g1', 6, 58, 1], ['g2', 21, 310, 4, { p1: { v: 14, l: 1 } }], ['g3', 9, 40, 0], ['g4', 14, 120, 2], ['g6', 7, 35, 0], ['g8', 18, 260, 3], ['g10', 8, 12, 0, { p1: { v: 1, l: 0 } }], ['g12', 5, 9, 0], ['g15', 11, 190, 2]]
+        .map(([group_id, posts, views, leads, mine]) => ({ group_id, posts, views, leads, mine: mine || {} })));
       if (r === 'group_rejects') return J([{ group_id: 'g6', n: 2 }]);
       if (r === 'suggest_group') { const k = String(body.p_url || '').toLowerCase(); if ((DB.social_groups || []).some(g => String(g.url).toLowerCase() === k)) return J({ st: 'exists' }); if (DEMO_SG.some(g => g.url.toLowerCase() === k)) return J({ st: 'voted' });
         const d = window.OGG && OGG.detect(body.p_url); DEMO_SG.unshift({ id: uid(), network: d ? d.network : 'fb', name: body.p_name, url: body.p_url, city: body.p_city, area: body.p_area, status: 'new', at: new Date().toISOString() }); return J({ st: 'sent' }); }

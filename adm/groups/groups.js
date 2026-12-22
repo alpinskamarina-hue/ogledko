@@ -4,7 +4,7 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DEMO = new URLSearchParams(location.search).has('demo');
-let RV = [], SUG = {}, G = [], POSTS = {}, REJ = {}, TODAY = {}, PL = [], PM = {}, KIDS = {}, P = [], CARD = null, C = [], SC = [], PICK = new Set();
+let RV = [], SUG = {}, G = [], POSTS = {}, REJ = {}, TODAY = {}, RES = {}, PL = [], PM = {}, KIDS = {}, P = [], CARD = null, C = [], SC = [], PICK = new Set();
 let S = { place: '', qv: '', net: '', deal: '', acc: '', q: '', view: 'cat', done: true, src: '' };
 const OWN_RX = /(без\s*посредни|без\s*брокер|без\s*агенц|без\s*комисион|само\s*собственици|от\s*собственици|от\s*собственик|только\s*собственник|owners?\s*only|no\s*agents|no\s*brokers)/i;
 // ── places ──
@@ -33,6 +33,7 @@ async function load() {
   const [{ data, error }, ps, cs, scs, pl, rj, td] = await Promise.all([sb.from('social_groups').select('*').order('created_at'), sb.from('social_posts').select('group_id'),
     sb.from('social_group_candidates').select('*').order('members', { ascending: false, nullsFirst: false }), sb.from('social_group_scans').select('*').order('created_at'),
     sb.from('geo_places').select('*').order('sort'), sb.rpc('group_rejects'), sb.rpc('group_today')]);
+  const rs = await sb.rpc('group_results'); RES = {}; for (const x of rs.data || []) RES[x.group_id] = x;
   const rv = await sb.rpc('admin_group_reviews'); RV = Array.isArray(rv.data) ? rv.data : [];
   const sg = await sb.rpc('admin_group_suggesters'); SUG = {}; for (const x of sg.data || []) (SUG[x.candidate_id] = SUG[x.candidate_id] || []).push(x);
   if (error) { $('#gate').textContent = 'Ошибка: ' + error.message; return false }
@@ -126,7 +127,7 @@ function card() {
    <label class="full">Цитата правил на языке группы<textarea data-c="rules_quote" rows="3" placeholder="Скопируйте текст правил из раздела «Информация»">${esc(g.rules_quote)}</textarea></label>
    <label class="full">Откуда<input data-c="rules_src" value="${esc(g.rules_src)}" placeholder="Раздел «About», закреплённый пост, ответ админа"></label>
    <div class="mute" style="font-size:12px;margin-top:6px">${g.rules_at ? 'Проверено ' + ago(g.rules_at) + (g.rules_by ? ' · ' + BY[g.rules_by] : '') + (g.rules_conf ? ' · уверенность ' + ({ high: 'высокая', mid: 'средняя', low: 'низкая' }[g.rules_conf]) : '') : 'Правила не проверялись'}${g.recheck_at ? ' · следующая проверка ' + ago(g.recheck_at) : ''}</div></div>
-  <div class="sec"><h5>Как работает у пользователей</h5><div class="kp" style="margin:0"><div><b>${POSTS[g.id] || 0}</b><span>публикаций</span></div><div><b>${TODAY[g.id] || 0} / ${OGG.quota(g)}</b><span>сегодня, лимит</span></div><div${REJ[g.id] ? ' class="r"' : ''}><b>${REJ[g.id] || 0}</b><span>отказов за 90 дней</span></div><div><b>${g.alive === false ? 'нет' : 'да'}</b><span>группа отвечает</span></div></div></div>
+  <div class="sec"><h5>Как работает у пользователей</h5><div class="kp" style="margin:0"><div><b>${POSTS[g.id] || 0}</b><span>публикаций</span></div><div><b>${TODAY[g.id] || 0} / ${OGG.quota(g)}</b><span>сегодня, лимит</span></div><div${REJ[g.id] ? ' class="r"' : ''}><b>${REJ[g.id] || 0}</b><span>отказов за 90 дней</span></div><div><b>${(RES[g.id] || {}).views || 0}</b><span>просмотров за 90 дней</span></div><div><b>${(RES[g.id] || {}).leads || 0}</b><span>заявок за 90 дней</span></div><div><b>${g.alive === false ? 'нет' : 'да'}</b><span>группа отвечает</span></div></div></div>
   <div style="display:flex;gap:8px;margin-top:16px;align-items:center"><button class="b p" data-csave>Сохранить</button><label style="display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600"><input type="checkbox" data-c="checked" style="width:auto">правила проверил сейчас</label><span class="sp"></span><button class="b sm" data-del="${g.id}" style="color:var(--danger)">Удалить</button></div>`;
   $('#card').classList.add('o');
 }
