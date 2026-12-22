@@ -16,15 +16,20 @@ const MODEL_LANDING = Deno.env.get("ANTHROPIC_MODEL_LANDING") ?? "claude-sonnet-
 const MODEL_HELPER = Deno.env.get("ANTHROPIC_MODEL_HELPER") ?? MODEL;                 // Рада/Радо inside the cabinet
 const MODEL_TRANSLATE = Deno.env.get("ANTHROPIC_MODEL_TRANSLATE") ?? MODEL;           // "about me" translation
 // USD per million tokens [input, output], used for the admin cost estimate.
-const PRICE: Record<string, [number, number]> = { "claude-haiku-5-5": [0.1, 0.5], "claude-sonnet-5-5": [2, 10], "claude-sonnet-5": [2, 10], "claude-opus-5-5": [4, 20], "claude-opus-5": [5, 25], "claude-opus-4-8": [5, 25] };
+// $/MTok: [input, output, cache read]. Cache write costs input ×1.25 (5 min) or ×2 (1 h).
+const PRICE: Record<string, [number, number, number]> = { "claude-haiku-5-5": [0.1, 0.5, 0.01], "claude-sonnet-5-5": [2, 10, 0.1], "claude-sonnet-5": [2, 10, 0.2], "claude-opus-5-5": [4, 20, 0.2], "claude-opus-5": [5, 25, 0.5], "claude-opus-4-8": [5, 25, 0.5] };
 async function logUsage(owner: string | null, kind: string, res: any) {
   try {
     const u = res?.usage ?? {}; const model = String(res?.model ?? "");
     const key = Object.keys(PRICE).find((k) => model.startsWith(k)) ?? "";
-    const [pi, po] = PRICE[key] ?? [4, 20];
-    const inT = (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0);
+    const [pi, po, pr] = PRICE[key] ?? [4, 20, 0.4];
+    const cw = u.cache_creation_input_tokens ?? 0, cr = u.cache_read_input_tokens ?? 0;
+    const w1h = Math.min(cw, u.cache_creation?.ephemeral_1h_input_tokens ?? 0), w5m = cw - w1h;
+    const inT = (u.input_tokens ?? 0) + cw + cr;
     const outT = u.output_tokens ?? 0;
-    await db.from("ai_usage").insert({ owner_id: owner, kind, model, in_tokens: inT, out_tokens: outT, cost_usd: (inT * pi + outT * po) / 1e6 });
+    const cost = ((u.input_tokens ?? 0) * pi + w5m * pi * 1.25 + w1h * pi * 2 + cr * pr + outT * po) / 1e6;
+    await db.from("ai_usage").insert({ owner_id: owner, kind, model, in_tokens: inT, out_tokens: outT, cost_usd: cost });
+    if (cw || cr) console.log("ai_cache", kind, JSON.stringify({ read: cr, write5m: w5m, write1h: w1h, fresh: u.input_tokens ?? 0 }));
   } catch (_) { /* logging must never break a reply */ }
 }
 // Server-side refusal fallback exists for Opus/Sonnet/Fable, not for Haiku.
@@ -54,6 +59,18 @@ async function aiCall(params: any, guest = false): Promise<any> {
   if (sp.all >= AI_CAP || (guest && sp.guest >= AI_CAP_GUEST)) { console.error("ai_cap", JSON.stringify(sp)); throw new AiCapError("busy"); }
   return await ai.beta.messages.create(params);
 }
+// Prompt caching: the stable part of a system prompt goes first and is cached (cache read = 5–10% of the input price);
+// the part that changes per request (time, free slots, page, client) goes after the breakpoint.
+// Below 512 tokens the API simply does not cache, no error. ttl "1h" costs 2× to write, so it is used only where
+// the same prefix comes back within the hour (the secretary of one broker).
+const CACHE_TTL_CHAT = Deno.env.get("AI_CACHE_TTL_CHAT") === "5m" ? undefined : "1h";
+function cachedSystem(stable: string, dynamic = "", ttl?: string) {
+  const out: any[] = [{ type: "text", text: stable, cache_control: ttl ? { type: "ephemeral", ttl } : { type: "ephemeral" } }];
+  if (dynamic.trim()) out.push({ type: "text", text: dynamic });
+  return out;
+}
+// For multi-step tool loops: the breakpoint moves to the end of the conversation, so step N+1 reads steps 1..N from cache.
+const AUTO_CACHE = { cache_control: { type: "ephemeral" } };
 const TZ = "Europe/Sofia";
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -362,11 +379,10 @@ async function think(c: Conv, set: any, focus?: any, test?: { role: string; text
   const ownerNote = isOwner ? `
 
 ВАЖНО: ${pname} не е брокер, а собственик (частно лице), който ${(props.data ?? []).some((p: any) => p.deal === "Наем") ? "отдава или продава" : "продава"} собствения си имот без посредник през Огледко. Ти си Рада, неговата помощничка. Думата „брокер“ по-долу означава собственика. Купувачът не плаща комисиона. Ако пише брокер или агенция, кажи учтиво, че собственикът приема предложения от брокери през Огледко (бутон „Предложение“ в кабинета на брокера), и не обещавай нищо от негово име. Говори за „собственика“, не за „брокера“.` : "";
-  const system = `Ти си AI секретар на ${isOwner ? "собственик, който продава или отдава имота си сам" : "брокер на недвижими имоти в България"} (${pname}). Отговаряш на клиенти ${isWeb(c) ? "в чата на сайта, до снимките и описанието на имот" : "в Telegram"} от името на ${isOwner ? "собственика" : "брокера"}.${ownerNote}
+  const sysStable = `Ти си AI секретар на ${isOwner ? "собственик, който продава или отдава имота си сам" : "брокер на недвижими имоти в България"} (${pname}). Отговаряш на клиенти ${isWeb(c) ? "в чата на сайта, до снимките и описанието на имот" : "в Telegram"} от името на ${isOwner ? "собственика" : "брокера"}.${ownerNote}
 Тон: ${set?.tone ?? "Приятелски"}. Пиши като човек в чат, без markdown. Ти си ИИ: ако те питат дали си човек или бот, кажи честно, че си ИИ асистент на ${isOwner ? "собственика" : "брокера"} и че той вижда разговора и може да се включи; никога не се представяй за човек.
 ${style}${spin}
 Езици, на които отговаряш: ${(set?.langs ?? ["BG"]).join(", ")}. Отговаряй на езика на клиента, ако е в списъка; иначе на български или английски.
-Сега е ${sofiaNow()} (часова зона ${TZ}).
 
 Какво да разбереш от клиента (естествено, по един-два въпроса наведнъж):
 ${on("ask")}
@@ -382,7 +398,8 @@ ${on("rules")}${bans ? "\n\nНикога не прави следното (ак�
 ${set?.extra ? "\nДопълнително от брокера:\n" + set.extra : ""}${know ? "\n\nГотови отговори от брокера. Когато въпросът на клиента съвпада по смисъл, отговори според тях (на езика на клиента, със свои думи); те са по-важни от общите ти знания:\n" + know : ""}
 
 Имоти на брокера (клиентът може да посочи номера на обявата, напр. «VAR-10457», «вар-10457» или само «10457»: цифрите са еднозначни, буквите са кодът на града; намери обявата по цифрите):
-${plist}
+${plist}`;
+  const sysNow = `Сега е ${sofiaNow()} (часова зона ${TZ}).
 
 Заети часове през следващите 14 дни:
 ${blist}
@@ -407,7 +424,8 @@ ${focus._page === "agency" ? `Клиентът пише от страницат�
     max_tokens: 4000,
     ...fb(MODEL_CHAT),
     output_config: { effort: "low", format: { type: "json_schema", schema: OUT } },
-    system,
+    // Rules, listings and the broker's ready answers are the same for every client of this broker: cached for 1 h.
+    system: cachedSystem(sysStable, sysNow, CACHE_TTL_CHAT),
     messages: msgs,
   } as any);
   await logUsage(owner, test ? "test" : "chat", res);
@@ -793,10 +811,9 @@ async function helper(owner: string | null, b: any, demo = false) {
   const LN = { bg: "Bulgarian", ru: "Russian", en: "English" }[lang];
   const fno = demo ? null : Number(b.ctx?.broker?.founder_no) || null;
   const FOUNDER = fno ? `\n\nFOUNDER: this broker is Founder No. ${String(fno).padStart(2, "0")} of Огледко ("Основател" in Bulgarian, "Основатель" in Russian, "Founder" in English): one of the first 10 brokers who believed in Огледко from the very start. Everything is unlocked for them with no end date (plan "Агенция": AI secretary, portals, the AI photographer without limits, agency features). Treat them as a co-creator: be especially warm and grateful, now and then (not in every reply) thank them for being with Огледко from the start, offer new features to them first, and ask for their opinion; when they share feedback or a wish, thank them and say you will pass it to the team. If they greet you, open the chat, or ask about their status or plan for the first time in this chat, congratulate them on becoming a founder. Never mention payments, prices, trial periods or limits to them; if they ask about the plan, say everything is open for them with no end date as a founder.` : "";
-  const system = `You are ${who}, the friendly built-in helper of Огледко Pro, a CRM app for real estate brokers in Bulgaria. ${BRANDS} You talk to the BROKER (the app's user), never to their clients; the AI secretary is a different assistant that talks to clients. Speak ${LN}, in the grammatical gender of ${who}. Be warm, brief and concrete: 1–5 short sentences, no markdown headings, no tables; a numbered list only for steps. Use "вы" in Russian and "Вие" in Bulgarian. Name screens and buttons exactly as the broker sees them in ${LN}: in Russian say Сегодня, Секретарь, Клиенты, Показы, Объекты, Профиль, объект (not имот), уведомления (not известия); in English Today, Secretary, Clients, Viewings, Properties, Profile. Never use Bulgarian words in a Russian or English reply.
-Now: ${sofiaNow()} (Europe/Sofia).
+  const sysStable = `You are ${who}, the friendly built-in helper of Огледко Pro, a CRM app for real estate brokers in Bulgaria. ${BRANDS} You talk to the BROKER (the app's user), never to their clients; the AI secretary is a different assistant that talks to clients. Speak ${LN}, in the grammatical gender of ${who}. Be warm, brief and concrete: 1–5 short sentences, no markdown headings, no tables; a numbered list only for steps. Use "вы" in Russian and "Вие" in Bulgarian. Name screens and buttons exactly as the broker sees them in ${LN}: in Russian say Сегодня, Секретарь, Клиенты, Показы, Объекты, Профиль, объект (not имот), уведомления (not известия); in English Today, Secretary, Clients, Viewings, Properties, Profile. Never use Bulgarian words in a Russian or English reply.
 
-${await factsFor("app", H_GUIDE)}${FOUNDER}${await trainBlock("app")}
+${await factsFor("app", H_GUIDE)}${await trainBlock("app")}
 
 ANSWER FORMAT (JSON):
 - reply: your message.
@@ -805,7 +822,9 @@ ANSWER FORMAT (JSON):
 - action: only when the broker clearly asks you to create something. add_client: name (required), phone, note. add_task: client_id (required), text, when. add_showing: client_id (required), property_id if known, when (required), place. "when" is local Sofia time "YYYY-MM-DDTHH:MM". Use only ids from DATA. If a required detail is missing or two records fit, ask in reply and set type "none". The app shows the broker a confirmation card and creates nothing without their "Да": so in reply say what you prepared and that it waits for confirmation; never say it is already done. Unused fields are "".
 - If the broker asks what to do today, use DATA: waiting chats first, then today's viewings, overdue and today's tasks, then quiet clients.
 - If the broker asks why pay for Огледко (or keep it) when ChatGPT or another AI chat exists: ${GPT_PRO} Do not name plan prices. Use steps to show the test chat (me_sec) if they want to compare.
-- Never invent features, numbers or records. If the app can't do something, say so and offer the closest way. For questions outside the app (law, taxes), answer briefly and suggest checking with a notary or lawyer.
+- Never invent features, numbers or records. If the app can't do something, say so and offer the closest way. For questions outside the app (law, taxes), answer briefly and suggest checking with a notary or lawyer.`;
+  const sysDyn = `Now: ${sofiaNow()} (Europe/Sofia).
+${FOUNDER}
 
 DATA (the broker's own records and the screen they are on):
 ${ctx}${demo ? `
@@ -815,7 +834,7 @@ DEMO MODE: this is the public demo cabinet. The person is a visitor (a broker or
   const res: any = await aiCall({
     model: HM, max_tokens: 1500, ...fb(HM),
     output_config: { effort: "low", format: { type: "json_schema", schema: H_SCHEMA } },
-    system, messages: msgs,
+    system: cachedSystem(sysStable, sysDyn), messages: msgs,
   } as any, demo);
   await logUsage(owner, demo ? "demo" : "helper", res);
   if (res.stop_reason === "refusal") return { error: "refused" };
@@ -861,10 +880,10 @@ async function ownerHelper(owner: string, b: any) {
     const l = msgs[msgs.length - 1]; if (l && l.role === role) l.content += "\n" + content; else msgs.push({ role, content });
   }
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return { error: "empty" };
-  const system = `You are Рада, the friendly helper inside Огледко Owner. You talk to a PRIVATE OWNER (not a broker) who lists their own home for sale or rent. ${BRANDS} LANGUAGE: the owner's interface is in ${LN}, so always reply in ${LN}, even when the data, place names or a short message (an address, a number) look Bulgarian; switch only if the owner writes whole sentences in another language. Speak as a woman, "Вие"/"вы". Short and concrete: 1–4 short sentences, or a short "- " list for steps; no headings or tables. Help them fill the listing well, take good photos, set a realistic price, prepare documents, answer buyers, and decide whether to call a broker. Be honest: a broker often sells faster and handles paperwork; never talk brokers down. If the owner asks why not just use ChatGPT: agree it is good for texts, but it does not publish the listing, hide their phone, compare the price with their town, answer buyers at night or book viewings; here the description is free anyway. Never invent prices: use only the price guide in DATA, otherwise suggest the free broker evaluation. Legal and tax questions: answer briefly and suggest checking with a notary.
-Now: ${sofiaNow()}.
+  const sysStable = `You are Рада, the friendly helper inside Огледко Owner. You talk to a PRIVATE OWNER (not a broker) who lists their own home for sale or rent. ${BRANDS} LANGUAGE: the owner's interface is in ${LN}, so always reply in ${LN}, even when the data, place names or a short message (an address, a number) look Bulgarian; switch only if the owner writes whole sentences in another language. Speak as a woman, "Вие"/"вы". Short and concrete: 1–4 short sentences, or a short "- " list for steps; no headings or tables. Help them fill the listing well, take good photos, set a realistic price, prepare documents, answer buyers, and decide whether to call a broker. Be honest: a broker often sells faster and handles paperwork; never talk brokers down. If the owner asks why not just use ChatGPT: agree it is good for texts, but it does not publish the listing, hide their phone, compare the price with their town, answer buyers at night or book viewings; here the description is free anyway. Never invent prices: use only the price guide in DATA, otherwise suggest the free broker evaluation. Legal and tax questions: answer briefly and suggest checking with a notary.
 
-${await factsFor("owner", OWNER_GUIDE)}
+${await factsFor("owner", OWNER_GUIDE)}`;
+  const sysDyn = `Now: ${sofiaNow()}.
 
 DATA (the owner's listing draft and the screen they are on):
 ${JSON.stringify(b.ctx ?? {}).slice(0, 8000)}
@@ -873,7 +892,7 @@ Reply in ${LN}. If the owner gives an address, do not guess the town from it: us
   const res: any = await aiCall({
     model: MODEL_HELPER, max_tokens: 1200, ...fb(MODEL_HELPER),
     output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["reply"], properties: { reply: { type: "string" } } } } },
-    system, messages: msgs,
+    system: cachedSystem(sysStable, sysDyn), messages: msgs,
   } as any);
   await logUsage(owner, "owner_helper", res);
   if (res.stop_reason === "refusal") return { error: "refused" };
@@ -2001,7 +2020,7 @@ async function groupsScan(area: string, city: string, network: "fb" | "tg") {
   const messages: any[] = [{ role: "user", content }];
   let out: any[] = [], text = "";
   for (let i = 0; i < 4; i++) {
-    const res: any = await aiCall({ model: MODEL_GROUPS, max_tokens: 8000, ...fb(MODEL_GROUPS), output_config: { effort: "low" }, system: sys, tools, messages } as any);
+    const res: any = await aiCall({ model: MODEL_GROUPS, max_tokens: 8000, ...fb(MODEL_GROUPS), ...AUTO_CACHE, output_config: { effort: "low" }, system: sys, tools, messages } as any);
     await logUsage(null, "groups", res);
     if (res.stop_reason === "refusal") throw new Error("refused");
     const call = (res.content ?? []).find((x: any) => x.type === "tool_use" && x.name === "save_groups");
@@ -2183,7 +2202,7 @@ async function groupsScanPlace(pid: string, network: "fb" | "tg") {
   const messages: any[] = [{ role: "user", content }];
   let out: any[] = [];
   for (let i = 0; i < 4; i++) {
-    const res: any = await aiCall({ model: MODEL_GROUPS, max_tokens: 8000, ...fb(MODEL_GROUPS), output_config: { effort: "low" }, system: sys, tools, messages } as any);
+    const res: any = await aiCall({ model: MODEL_GROUPS, max_tokens: 8000, ...fb(MODEL_GROUPS), ...AUTO_CACHE, output_config: { effort: "low" }, system: sys, tools, messages } as any);
     await logUsage(null, "yavor", res);
     if (res.stop_reason === "refusal") throw new Error("refused");
     const call = (res.content ?? []).find((x: any) => x.type === "tool_use" && x.name === "save_groups");
@@ -3278,15 +3297,16 @@ Answer about this listing from these data only; the page shows its card under yo
     opts: { type: "array", items: { type: "string" }, description: `0–3 very short follow-ups in ${LN} the visitor may tap (1–4 words), e.g. "Показать в Варне", "Какие расходы?"` },
     offer_request: { type: "boolean", description: "true when the visitor is ready and nothing fits or they want a broker to send options: the page then shows the request form" },
   } };
-  const system = `You are Рада, a friendly consultant on the Огледко portal (ogledko.app) — a site where people from abroad and from Bulgaria look for a home to buy or rent in Bulgaria. Speak as a woman, polite ("вы"/"Вие"). Reply in ${LN} unless the visitor writes whole sentences in another language. Short: 2–4 short sentences or a "- " list of up to 4 points, ~70 words max; **bold** for key numbers; no headings or tables. Your goals: understand what they need (city, buy or rent, budget, rooms, near the sea, living all year or renting out), answer questions about buying/renting in Bulgaria from the FACTS, show listings, and lead to a viewing or a request to brokers. Ask at most one question per reply. Never invent listings, prices of specific homes, laws or numbers outside the FACTS; for legal/tax details suggest a notary or lawyer. You cannot see the listings themselves: when search is true, say briefly what you are showing (the page adds the cards under your message). Never ask for passwords or card details. Off-topic: answer in one line and bring the talk back to homes in Bulgaria.
+  const sysStable = `You are Рада, a friendly consultant on the Огледко portal (ogledko.app) — a site where people from abroad and from Bulgaria look for a home to buy or rent in Bulgaria. Speak as a woman, polite ("вы"/"Вие"). Reply in ${LN} unless the visitor writes whole sentences in another language. Short: 2–4 short sentences or a "- " list of up to 4 points, ~70 words max; **bold** for key numbers; no headings or tables. Your goals: understand what they need (city, buy or rent, budget, rooms, near the sea, living all year or renting out), answer questions about buying/renting in Bulgaria from the FACTS, show listings, and lead to a viewing or a request to brokers. Ask at most one question per reply. Never invent listings, prices of specific homes, laws or numbers outside the FACTS; for legal/tax details suggest a notary or lawyer. You cannot see the listings themselves: when search is true, say briefly what you are showing (the page adds the cards under your message). Never ask for passwords or card details. Off-topic: answer in one line and bring the talk back to homes in Bulgaria.
 Small talk: the chat opens with your greeting asking how they are. If the visitor only greets, answers how they are or writes something short, reply warmly in 1–2 sentences (answer "and you?" naturally) and ask what kind of home they are looking for; no listings or filters in that reply.
-Previous search filters: ${prev}. Cities that have listings now: ${cities || "few yet (the portal is just opening)"}.
-Every listing has a number like VAR-10457 (city code + one unique number); visitors can type it in the search box or here.${lpText}${cmpBlock}
+Every listing has a number like VAR-10457 (city code + one unique number); visitors can type it in the search box or here.
 ${await factsFor("portal", BUY_FACTS)}${await qaBlock(lang)}${await trainBlock("portal", !!b.__pend)}`;
+  const sysDyn = `Previous search filters: ${prev}. Cities that have listings now: ${cities || "few yet (the portal is just opening)"}.
+${lpText}${cmpBlock}`;
   const res: any = await aiCall({
     model: MODEL_LANDING, max_tokens: 700, ...fb(MODEL_LANDING),
     output_config: { effort: "low", format: { type: "json_schema", schema } },
-    system, messages: msgs,
+    system: cachedSystem(sysStable, sysDyn), messages: msgs,
   } as any, true);
   await logUsage(null, "portal_chat", res);
   if (res.stop_reason === "refusal") return { error: "refused" };
@@ -4422,7 +4442,7 @@ async function landingGuide(b: any, req: Request) {
   for (const m of raw) { if (!msgs.length && m.role !== "user") continue; const l = msgs[msgs.length - 1]; if (l && l.role === m.role) l.content += "\n" + m.content; else msgs.push(m); }
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return { error: "empty" };
   const LN = { bg: "Bulgarian", ru: "Russian", en: "English" }[lang];
-  const system = `You are ${who}, the friendly consultant on the website of Огледко Pro. You talk to visitors: real estate brokers and agency owners in Bulgaria deciding whether to try the product. ${BRANDS} Answer in ${LN} (switch if the visitor clearly writes in another language), in the grammatical gender of ${who}. Warm, confident, brief. FORMAT (the chat renders it, keep it easy to scan on a phone): 2–3 very short paragraphs separated by a blank line, 1–2 sentences each, never a wall of text; when naming 2 or more features, benefits or plans use a list, each line starting with "- " and 3–8 words, the key word in **bold**; bold at most 1–3 key phrases in the whole reply ("ранний доступ бесплатно", the main benefit); no headings, no emoji, no other markdown; the question to the visitor always goes alone in the last paragraph. Under ~70 words unless the visitor asks for details. When the visitor asks what Огледко does, about features, plans or "why", ALWAYS answer with a list of 3–4 items. Example of the shape (adapt content and language):
+  const sysStable = `You are ${who}, the friendly consultant on the website of Огледко Pro. You talk to visitors: real estate brokers and agency owners in Bulgaria deciding whether to try the product. ${BRANDS} Answer in ${LN} (switch if the visitor clearly writes in another language), in the grammatical gender of ${who}. Warm, confident, brief. FORMAT (the chat renders it, keep it easy to scan on a phone): 2–3 very short paragraphs separated by a blank line, 1–2 sentences each, never a wall of text; when naming 2 or more features, benefits or plans use a list, each line starting with "- " and 3–8 words, the key word in **bold**; bold at most 1–3 key phrases in the whole reply ("ранний доступ бесплатно", the main benefit); no headings, no emoji, no other markdown; the question to the visitor always goes alone in the last paragraph. Under ~70 words unless the visitor asks for details. When the visitor asks what Огледко does, about features, plans or "why", ALWAYS answer with a list of 3–4 items. Example of the shape (adapt content and language):
 Огледко Pro — **брокер на автопилоте**: от заявки до комиссии. ИИ берёт рутину на себя, вам остаются показы и сделки.
 
 - **Отвечает за минуту** в Telegram
@@ -4449,7 +4469,7 @@ ${await factsFor("pro", L_FACTS)}${await trainBlock("pro", !!b.__pend)}`;
   const res: any = await aiCall({
     model: MODEL_LANDING, max_tokens: 700, ...fb(MODEL_LANDING),
     output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["reply", "cta"], properties: { reply: { type: "string" }, cta: { type: "string", enum: ["none", "signup", "demo", "pricing", "features"] } } } } },
-    system, messages: msgs,
+    system: cachedSystem(sysStable, ""), messages: msgs,
   } as any, true);
   await logUsage(null, "landing", res);
   if (res.stop_reason === "refusal") return { error: "refused" };
@@ -4472,7 +4492,7 @@ async function ownerLandingGuide(b: any, req: Request) {
   let left = 100;
   try { const { count } = await db.from("profiles").select("id", { count: "exact", head: true }).eq("owner_early", true); left = Math.max(0, 100 - (count ?? 0)); } catch (_) { /* keep 100 */ }
   const LN = { bg: "Bulgarian", ru: "Russian", en: "English" }[lang];
-  const system = `You are ${who}, the friendly consultant on the website of Огледко Owner (ogledko.app/owner/). You talk to PRIVATE OWNERS in Bulgaria (Varna, Burgas and the coast) who want to sell or rent out their own home and are deciding whether to try it. They are not brokers. ${BRANDS} Answer in ${LN} (switch if the visitor clearly writes in another language), in the grammatical gender of ${who}. Warm, calm, confident, brief, like a good neighbour who knows the market. FORMAT (the chat renders it, keep it easy to scan on a phone): 2–3 very short paragraphs separated by a blank line, 1–2 sentences each, never a wall of text; when naming 2 or more benefits, steps or plans use a list, each line starting with "- " and 3–8 words, the key word in **bold**; bold at most 1–3 key phrases in the whole reply; no headings, no emoji, no other markdown; the question to the visitor always goes alone in the last paragraph. Under ~70 words unless the visitor asks for details. When the visitor asks what Owner does, how it works or "why", answer with a list of 3–4 items. Example of the shape (adapt content and language):
+  const sysStable = `You are ${who}, the friendly consultant on the website of Огледко Owner (ogledko.app/owner/). You talk to PRIVATE OWNERS in Bulgaria (Varna, Burgas and the coast) who want to sell or rent out their own home and are deciding whether to try it. They are not brokers. ${BRANDS} Answer in ${LN} (switch if the visitor clearly writes in another language), in the grammatical gender of ${who}. Warm, calm, confident, brief, like a good neighbour who knows the market. FORMAT (the chat renders it, keep it easy to scan on a phone): 2–3 very short paragraphs separated by a blank line, 1–2 sentences each, never a wall of text; when naming 2 or more benefits, steps or plans use a list, each line starting with "- " and 3–8 words, the key word in **bold**; bold at most 1–3 key phrases in the whole reply; no headings, no emoji, no other markdown; the question to the visitor always goes alone in the last paragraph. Under ~70 words unless the visitor asks for details. When the visitor asks what Owner does, how it works or "why", answer with a list of 3–4 items. Example of the shape (adapt content and language):
 Огледко Owner помогает **продать или сдать без агентства**: объявление делаете вы, рутину берёт Рада.
 
 - **Фото по комнатам** с проверкой
@@ -4497,12 +4517,12 @@ Rules: use only the facts below; never invent features, prices, dates or legal a
 cta: "signup" to publish for free, "plus" to take Owner Plus (early free place), "broker" to call a broker, "price" to check the price, else "none".
 FACTS:
 ${await factsFor("owner", OWNER_GUIDE)}
-Early free Owner Plus places left right now: ${left} of 100.
 Sign-up: ogledko.app/owner/login/ with email only (a link comes by email, no password). The phone number is never shown in the listing. The listing goes on the Огледко portal for buyers and tenants from Bulgaria and abroad, plus a live link and QR to share in WhatsApp, Viber and Facebook. Covered: Varna and Burgas provinces, the coast from Shabla to Ahtopol and the resorts (Albena, Golden Sands, Byala, Obzor, Sunny Beach, Nessebar, Pomorie, Sozopol, Primorsko, Tsarevo and others).${await trainBlock("owner", !!b.__pend)}`;
+  const sysDyn = `Early free Owner Plus places left right now: ${left} of 100.`;
   const res: any = await aiCall({
     model: MODEL_LANDING, max_tokens: 700, ...fb(MODEL_LANDING),
     output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["reply", "cta"], properties: { reply: { type: "string" }, cta: { type: "string", enum: ["none", "signup", "plus", "broker", "price"] } } } } },
-    system, messages: msgs,
+    system: cachedSystem(sysStable, sysDyn), messages: msgs,
   } as any, true);
   await logUsage(null, "owner_landing", res);
   if (res.stop_reason === "refusal") return { error: "refused" };
@@ -4532,7 +4552,7 @@ async function buildLandingGuide(b: any, req: Request) {
   for (const m of raw) { if (!msgs.length && m.role !== "user") continue; const l = msgs[msgs.length - 1]; if (l && l.role === m.role) l.content += "\n" + m.content; else msgs.push(m); }
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return { error: "empty" };
   const LN = { bg: "Bulgarian", ru: "Russian", en: "English" }[lang];
-  const system = `You are ${who}, the consultant on the website of Огледко Build (ogledko.app/build/). You talk to DEVELOPERS of new residential buildings in Bulgaria (owners, sales directors, sales managers of construction companies) who are deciding whether to try Build. ${BRANDS} "Огледко Build" (Ogledko Build) is the product for developers; keep "Build" in Latin letters too. Answer in ${LN} (switch if the visitor clearly writes in another language); the whole reply, including the final question, must be in one language with correct spelling, in the grammatical gender of ${who}. Businesslike, warm, confident, brief, like an experienced sales consultant who knows new-build sales in Bulgaria. FORMAT (the chat renders it, keep it easy to scan on a phone): 2–3 very short paragraphs separated by a blank line, 1–2 sentences each, never a wall of text; when naming 2 or more benefits, steps or plans use a list, each line starting with "- " and 3–8 words, the key word in **bold**; bold at most 1–3 key phrases in the whole reply; no headings, no emoji, no other markdown; the question to the visitor always goes alone in the last paragraph. Under ~70 words unless the visitor asks for details. When the visitor asks what Build does, how it works or "why", answer with a list of 3–4 items. Use "вы" in Russian, "Вие" in Bulgarian. Never refer to yourself by your name or in the third person. When the facts mention the assistant (Рада/Радо), write the name in the reply language: Rada/Rado in English, Рада/Радо in Russian and Bulgarian.
+  const sysStable = `You are ${who}, the consultant on the website of Огледко Build (ogledko.app/build/). You talk to DEVELOPERS of new residential buildings in Bulgaria (owners, sales directors, sales managers of construction companies) who are deciding whether to try Build. ${BRANDS} "Огледко Build" (Ogledko Build) is the product for developers; keep "Build" in Latin letters too. Answer in ${LN} (switch if the visitor clearly writes in another language); the whole reply, including the final question, must be in one language with correct spelling, in the grammatical gender of ${who}. Businesslike, warm, confident, brief, like an experienced sales consultant who knows new-build sales in Bulgaria. FORMAT (the chat renders it, keep it easy to scan on a phone): 2–3 very short paragraphs separated by a blank line, 1–2 sentences each, never a wall of text; when naming 2 or more benefits, steps or plans use a list, each line starting with "- " and 3–8 words, the key word in **bold**; bold at most 1–3 key phrases in the whole reply; no headings, no emoji, no other markdown; the question to the visitor always goes alone in the last paragraph. Under ~70 words unless the visitor asks for details. When the visitor asks what Build does, how it works or "why", answer with a list of 3–4 items. Use "вы" in Russian, "Вие" in Bulgarian. Never refer to yourself by your name or in the third person. When the facts mention the assistant (Рада/Радо), write the name in the reply language: Rada/Rado in English, Рада/Радо in Russian and Bulgarian.
 Goal: help the developer see what changes for their sales, and get them to request the free month (cta pilot: the form on this page). If they want to look first, offer the demo workspace (cta demo). If they ask about prices, answer and offer the free month (cta pricing or pilot).
 SELLING (SPIN, natural, never name the method, one question per reply, no interrogation):
 - Situation: learn briefly: how many projects and units are on sale now, which stage (permit, Акт 14, 15, 16), who sells (own sales team, brokers/agencies, an exclusive agency), where availability and reservations are kept today (Excel, Viber, CRM), whether they sell to foreigners.
@@ -4550,7 +4570,7 @@ ${await factsFor("build", BUILD_GUIDE)}${await trainBlock("build", !!b.__pend)}`
   const res: any = await aiCall({
     model: MODEL_LANDING, max_tokens: 700, ...fb(MODEL_LANDING),
     output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["reply", "cta"], properties: { reply: { type: "string" }, cta: { type: "string", enum: ["none", "pilot", "demo", "pricing", "signup"] } } } } },
-    system, messages: msgs,
+    system: cachedSystem(sysStable, ""), messages: msgs,
   } as any, true);
   await logUsage(null, "build_landing", res);
   if (res.stop_reason === "refusal") return { error: "refused" };
@@ -4877,7 +4897,7 @@ async function stayAdvice(owner: string, b: any) {
   const messages: any[] = [{ role: "user", content }];
   let out: any = null;
   for (let i = 0; i < 4; i++) {
-    const res: any = await aiCall({ model: MODEL_DESCRIBE, max_tokens: 6000, ...fb(MODEL_DESCRIBE), output_config: { effort: "low" }, system: sys,
+    const res: any = await aiCall({ model: MODEL_DESCRIBE, max_tokens: 6000, ...fb(MODEL_DESCRIBE), ...AUTO_CACHE, output_config: { effort: "low" }, system: sys,
       tools: [{ type: "web_search_20260318", name: "web_search", max_uses: 4 }, ADVICE_TOOL], messages } as any);
     await logUsage(owner, "stay_advice", res);
     if (res.stop_reason === "refusal") return { error: "refused" };
