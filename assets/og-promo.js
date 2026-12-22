@@ -101,30 +101,34 @@ window.OGPR = (() => {
     return all(p).map((g) => ({ g, a: audOf(g), lt: lt(g), st: st(p, g) })).filter((x) => x.lt !== 'r' && (every || sel.has(x.a)));
   }
   // ---------- score 0-100: how well a group fits the listing ----------
-  // place 30, about such property 30, size 15 (activity joins later), results 25, minus up to 30 for rejects and a risk of a ban.
+  // place 30, about such property 30, size and activity 15, results 25, minus up to 30 for rejects and a risk of a ban.
   const REC = 14, MIN = 35, FRESH = 3; // recommended groups per listing, the lowest score that gets there, places for untried groups
   const SEEK = { flat: 'тук търсят апартаменти', house: 'тук търсят къщи', plot: 'тук търсят парцели', com: 'тук търсят офиси и магазини', park: 'тук търсят гаражи' };
+  const live = (g) => g.activity == null || (g.activity_at && Date.now() - new Date(g.activity_at) > 90 * 864e5) ? null : g.activity;
+  const ALIVE = ['затихнала група', 'пишат рядко', 'активна група', 'много активна група'];
   function score(p, g) {
     const bg = ctry(g) === 'bg', t = OGG.typeOf(p), m = g.members || 0, me = got(p, g), v = me.v;
     const area = g.area && g.area !== OGG.ALL, typed = !!(t && Array.isArray(g.types) && g.types.includes(t)), own = !!g.own;
     const [place, where] = g.city ? (g.city === p.city ? [30, 'градът на имота'] : [22, 'най-близкият голям град']) : area ? [bg ? 18 : 30, 'областта на имота']
       : bg ? [12, 'цяла България'] : [g.kind === 're' ? 22 : 12, 'живеят в чужбина'];
     const fit = typed || g.segment ? 30 : g.kind === 're' || own ? 22 : g.kind === 'flea' ? 8 : 14;
-    const size = m ? Math.round(15 * Math.min(1, Math.max(0, Math.log10(m / 300) / Math.log10(100000 / 300)))) : 5;
+    // Activity (114_group_facts.sql) weighs more than size. Unknown = judged by the size, at most as an active group.
+    const big = m ? Math.min(1, Math.max(0, Math.log10(m / 300) / Math.log10(100000 / 300))) : 0.33, act = live(g);
+    const size = Math.round(15 * (0.4 * big + 0.6 * (act == null ? Math.min(big, 0.67) : act / 3)));
     // Results of all users in 90 days: visitors per post, a lead counts as 25 visitors. No posts yet = an average mark that fades as posts come.
     const posted = H.posts()[p.id + '|' + g.id] ? 1 : 0, all = S.res ? S.res[g.id] || { posts: 0, views: 0, leads: 0 } : null;
     const res = Math.round(25 * Math.min(1, ((all ? all.views + 25 * all.leads : v) + 36) / ((all ? all.posts : posted) + 3) / 24));
     const rej = (H.rej() || {})[g.id] || 0, risk = own ? 0 : -Math.min(30, rej * 10 + (g.risk === 'high' ? 30 : g.risk === 'mid' ? 8 : 0));
     const n = me.l ? [me.l, me.l === 1 ? 'заявка за този имот' : 'заявки за този имот'] : all && all.leads >= 2 ? [all.leads, 'заявки за 90 дни'] : v ? [v, 'прегледа'] : null;
-    const why = n ? null : typed ? SEEK[t] : g.segment === 'high' ? 'за скъпи имоти' : g.segment === 'low' ? 'за изгодни имоти' : g.kind === 're' || own ? 'група за имоти' : g.kind === 'flea' ? 'обяви за всичко' : m >= 20000 ? 'голяма общност' : 'общност';
+    const why = n ? null : typed ? SEEK[t] : g.segment === 'high' ? 'за скъпи имоти' : g.segment === 'low' ? 'за изгодни имоти' : g.kind === 're' || own ? 'група за имоти' : g.kind === 'flea' ? 'обяви за всичко' : act === 3 ? ALIVE[3] : m >= 20000 ? 'голяма общност' : 'общност';
     return { sum: Math.max(0, Math.min(100, place + fit + size + res + risk)), where, why, n, v, l: me.l, all, rej, posted,
-      parts: [['Място', place, 30], ['Подходящ имот', fit, 30], ['Размер на групата', size, 15], ['Резултат', res, 25]].concat(risk ? [['Риск и откази', risk, 30]] : []) };
+      parts: [['Място', place, 30], ['Подходящ имот', fit, 30], ['Размер и активност', size, 15], ['Резултат', res, 25]].concat(risk ? [['Риск и откази', risk, 30]] : []) };
   }
   const reason = (s) => `${sp(s.where)} · ${s.trial ? sp('нова група, пробваме') : s.why ? sp(s.why) : `${raw(String(s.n[0]))} ${sp(s.n[1])}`}`;
   // Recommended groups: up to 14 that may be posted to, best first. Groups with a live post of this listing keep their place (up to 9),
   // so the progress does not jump; "everywhere" keeps about 8 groups in Bulgaria and 6 abroad.
   function rec(p) {
-    const L = items(p).filter((x) => x.lt === 'g' && x.st !== 'rej' && !risky(x.g) && !blocked(p, x.g)).map((x) => Object.assign(x, { s: score(p, x.g) }))
+    const L = items(p).filter((x) => x.lt === 'g' && x.st !== 'rej' && !risky(x.g) && !blocked(p, x.g) && (live(x.g) !== 0 || ['done', 'pend'].includes(x.st))).map((x) => Object.assign(x, { s: score(p, x.g) }))
       .sort((a, b) => b.s.sum - a.s.sum || (b.g.members || 0) - (a.g.members || 0));
     const used = (x) => x.st === 'done' || x.st === 'pend', out = L.filter(used).slice(0, 9), left = L.filter((x) => !used(x) && x.st !== 'old' && x.s.sum >= MIN), abroad = (x) => ctry(x.g) !== 'bg';
     if (selM(p) === 'all') for (const x of left) { const f = abroad(x); if (out.length < REC && out.filter((y) => abroad(y) === f).length < (f ? 6 : 8)) out.push(x); }
@@ -338,7 +342,7 @@ window.OGPR = (() => {
     const row = (x) => {
       const g = x.g, s = x.s, f = full(g), now = has(d.now, x), tom = has(d.tom, x), can = ['todo', 'due', 'open'].includes(x.st);
       const tag = x.st === 'done' ? `<span class="otag ok">✓ ${raw(OGG.ddmm(H.posts()[p.id + '|' + g.id]))}</span>` : x.st === 'pend' ? '<span class="otag w">⏳</span>' : now ? `<span class="otag ok">${sp('днес')}</span>` : tom ? `<span class="otag k">${sp('утре')}</span>` : '';
-      const note = [g.members ? `${raw(num(g.members))} ${sp('участници')}` : '', `${sp('Текст на')} ${raw(OGG.postLang(g).toUpperCase())}`, s.v ? `${raw(String(s.v))} ${sp('прегледа на този имот')}` : s.posted ? sp('още няма прегледи оттук') : '', s.rej ? `${sp('откази:')} ${raw(String(s.rej))}` : '', f ? sp(FULL[f]) : ''].filter(Boolean).join(' · ');
+      const note = [g.members ? `${raw(num(g.members))} ${sp('участници')}` : '', live(g) != null ? sp(ALIVE[live(g)]) : '', `${sp('Текст на')} ${raw(OGG.postLang(g).toUpperCase())}`, s.v ? `${raw(String(s.v))} ${sp('прегледа на този имот')}` : s.posted ? sp('още няма прегледи оттук') : '', s.rej ? `${sp('откази:')} ${raw(String(s.rej))}` : '', f ? sp(FULL[f]) : ''].filter(Boolean).join(' · ');
       const a = s.all, res = !a ? '' : a.posts ? `${sp('Всички обяви от Огледко за 90 дни:')} ${raw(String(a.posts))} · ${sp('прегледи:')} ${raw(String(a.views))} · ${sp('заявки:')} ${raw(String(a.leads))}` : sp('Тук още няма обяви от Огледко: оценка по средата.');
       return `<details class="oscr"><summary><span class="oflag">${flag(ctry(g))}</span><span class="otx"><b>${gname(g)}</b><small>${reason(s)}</small></span>${tag}<span class="osum" data-noi18n>${s.sum}</span></summary>
 <div class="obrk">${s.parts.map(([l, v, mx]) => `${sp(l)}<i><u class="${v < 0 ? 'neg' : ''}" style="width:${Math.round(Math.abs(v) / mx * 100)}%"></u></i><em data-noi18n>${v < 0 ? '−' + -v : v}</em>`).join('')}</div>
@@ -381,7 +385,7 @@ ${res ? `<div class="s" style="margin-bottom:4px">${res}</div>` : ''}<div class=
   const STL = { done: ['ok', 'Публикувано'], pend: ['w', 'Чака одобрение'], due: ['k', 'За повторение'], open: ['k', 'Отваряно'], rej: ['k', 'Отказано'], old: ['k', 'не сработи'] };
   function gRow(p, x) {
     const g = x.g, a = asks()[g.id], v = got(p, g).v, lg = OGG.langs(g);
-    const sub = [x.rec ? `<b style="display:inline;font-size:inherit;color:var(--brand)">${sp('препоръчана')}</b>` : '', g.members ? raw(num(g.members)) : '', lg.length ? raw(lg.map((l) => l.toUpperCase()).join(', ')) : g.lang ? `${raw(String(g.lang).toUpperCase())}: ${sp('публикуваме на английски')}` : '', x.lt === 'y' ? sp(a && a.status === 'asked' ? 'писахте на админа' : 'чрез админа') : '', v ? raw(String(v)) + ' ' + sp('прегледа') : '', ((H.rej() || {})[g.id] || 0) >= 2 ? '⚠ ' + sp('откази:') + ' ' + raw(String(H.rej()[g.id])) : '', blocked(p, g) ? sp('изисква цена') : '', x.lt === 'g' && ['todo', 'due', 'open'].includes(x.st) && full(g) ? sp(FULL[full(g)]) : ''].filter(Boolean);
+    const sub = [x.rec ? `<b style="display:inline;font-size:inherit;color:var(--brand)">${sp('препоръчана')}</b>` : '', g.members ? raw(num(g.members)) : '', live(g) === 0 ? sp(ALIVE[0]) : '', lg.length ? raw(lg.map((l) => l.toUpperCase()).join(', ')) : g.lang ? `${raw(String(g.lang).toUpperCase())}: ${sp('публикуваме на английски')}` : '', x.lt === 'y' ? sp(a && a.status === 'asked' ? 'писахте на админа' : 'чрез админа') : '', v ? raw(String(v)) + ' ' + sp('прегледа') : '', ((H.rej() || {})[g.id] || 0) >= 2 ? '⚠ ' + sp('откази:') + ' ' + raw(String(H.rej()[g.id])) : '', blocked(p, g) ? sp('изисква цена') : '', x.lt === 'g' && ['todo', 'due', 'open'].includes(x.st) && full(g) ? sp(FULL[full(g)]) : ''].filter(Boolean);
     const right = x.st === 'done' ? `<span class="otag ok">✓ ${raw(OGG.ddmm(H.posts()[p.id + '|' + g.id]))}</span>`
       : x.lt === 'y' ? `<button class="${B('sec')}" data-opr-v="adm" data-opr-p="${p.id}">${sp(a && a.status === 'asked' ? 'Отговориха?' : 'Питай')}</button>`
       : x.st === 'pend' ? `<span class="otag w">⏳</span>` : full(g) ? `<span class="otag k">${sp('утре')}</span>` : `<button class="${B('sec')}" data-opr-one="${g.id}">${sp(x.st === 'due' || x.st === 'old' ? 'Вдигни отново' : 'Отвори')}</button>`;

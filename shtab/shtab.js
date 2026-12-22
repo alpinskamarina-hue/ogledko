@@ -861,12 +861,12 @@ document.addEventListener('click', async (e) => {
 });
 
 // ---------- Явор: каталог групп по странам (083_yavor.sql) ----------
-let YV = null, YR = [], YTAB = 'work';
+let YV = null, YR = [], YF = null, YTAB = 'work';
 const ACCN = { ok: ['можно', 'ok'], admin: ['через админа', 'w'], no: ['нельзя', 'r'] };
 const PLAN = { queued: ['в очереди', 'w'], searching: ['ищет', 'r'], ready: ['готово', 'ok'] };
 const RVK = { rules: 'Правила изменились', rejects: 'Много отказов', dead: 'Группы больше нет' };
 const acc = (v) => v ? `<span class="tag ${ACCN[v][1]}" style="margin:0">${ACCN[v][0]}</span>` : '—';
-async function loadYavor() { [YV, YR] = await Promise.all([API.rpc('shtab_yavor_state'), API.rpc('admin_group_reviews')]) }
+async function loadYavor() { [YV, YR, YF] = await Promise.all([API.rpc('shtab_yavor_state'), API.rpc('admin_group_reviews'), API.rpc('shtab_yavor_facts').catch(() => null)]) }
 function yavor() {
   const g = OV.agents.find((x) => x.key === 'yavor') || {}, n = (YR || []).length;
   const t = (k, l, x) => `<a href="#yavor/${k}" class="${YTAB === k ? 'a' : ''}">${l}${x ? ` <span class="tag r">${x}</span>` : ''}</a>`;
@@ -893,7 +893,21 @@ function yWork() {
    <div class="g g2"><div class="card"><h2>Решить ${YR.length ? `<span class="tag r">${YR.length}</span>` : ''}</h2>${YR.length ? YR.map(yRev).join('') : '<div class="empty">Пусто. Сюда приходят группы, где изменились правила, много отказов или группы больше нет.</div>'}</div>
    <div class="g"><div class="card"><h2>Очередь стран</h2>${q.length ? q.map((p) => `<div class="rule"><span>${p.flag || ''} <b>${esc(p.name)}</b> <span class="tag ${PLAN[p.plan][1]}">${PLAN[p.plan][0]}</span></span><span class="mute">${['fb', 'tg'].map((n) => (p.scans || {})[n] ? `${n.toUpperCase()} ✓` : `${n.toUpperCase()} —`).join(' · ')}</span></div>`).join('') : '<div class="empty">Очередь пуста. Добавь страну во вкладке «Страны».</div>'}
      <p class="note">Каждый час Явор берёт одну страну из очереди: сначала Facebook, потом Telegram. Потом повторяет поиск раз в неделю.</p></div>
+    ${yFacts()}
     <div class="card"><h2>Журнал</h2>${(YV.log || []).slice(0, 12).map((x) => `<div class="rule"><span>${when(x)}</span><span class="mute">${dtm(x.at)}</span></div>`).join('') || '<div class="empty">Пока пусто.</div>'}</div></div></div>`;
+}
+// What the groups are about and how alive they are (114_group_facts.sql).
+const FT = { flat: 'квартиры', house: 'дома', plot: 'участки', com: 'офисы', park: 'гаражи' }, FK = { re: 'недвижимость', com: 'сообщество', flea: 'барахолка' };
+const factT = (x) => esc([FK[(x || {}).kind] || '—', ((x || {}).types || []).map((t) => FT[t]).join(', '), { high: 'дорогие', low: 'недорогие' }[(x || {}).segment]].filter(Boolean).join(', '));
+function yFacts() {
+  if (!YF) return '';
+  const a = YF.activity || {}, n = (k) => a[k] || 0;
+  return `<div class="card"><h2>О чём группы и живые ли они</h2>
+   <div class="rule"><span>Явор прочитал</span><span><b>${YF.read}</b> из ${YF.total}</span></div>
+   <div class="rule"><span>Активность</span><span class="mute">очень активных ${n(3)} · активных ${n(2)} · пишут редко ${n(1)} · затихли ${n(0)} · неизвестно ${n('none')}</span></div>
+   ${YF.by_admin ? `<div class="rule"><span>Заполнено вручную</span><span class="mute">${YF.by_admin}, эти Явор не меняет</span></div>` : ''}
+   ${(YF.changes || []).slice(0, 6).map((c) => `<div class="rule"><span><b>${esc(c.group || '')}</b><br><span class="mute">${factT(c.was)} → ${factT(c.now)}${c.why ? ' · ' + esc(c.why) : ''}</span></span><span class="mute">${dtm(c.at)}</span></div>`).join('')}
+   ${YF.read < YF.total ? '<div class="acts" style="margin-top:10px"><button class="b sm" data-yfacts>Прочитать ещё 10 сейчас</button></div>' : ''}</div>`;
 }
 function yQueue() {
   const pl = YV.places || [], sc = (p, n) => { const s = (p.scans || {})[n]; return s ? `${dtm(s.last_at)}${s.error ? ' <span class="dn">ошибка</span>' : ` · +${s.found}`}` : '—' };
@@ -907,7 +921,7 @@ function yRules() {
   const seg = (key, opts, cur) => `<span class="seg">${opts.map(([k, n]) => `<button class="${String(cur) === String(k) ? 'a' : ''}" data-yset="${key}" data-v="${k}">${n}</button>`).join('')}</span>`;
   $('#tab').innerHTML = `<div class="g g2"><div class="card"><h2>Правила</h2>
    <div class="rule"><span>Явор</span><button class="b sm" data-yon>${g.on_ ? 'Выключить' : 'Включить'}</button></div>
-   <div class="rule"><span>Что делает сам</span><span class="mute">ищет группы, читает правила, ставит оценку</span></div>
+   <div class="rule"><span>Что делает сам</span><span class="mute">ищет группы, читает правила, заполняет, о чём группа и насколько она активна</span></div>
    <div class="rule"><span>Что только с твоего «да»</span><span class="mute">включить группу, сменить «можно / нельзя», выключить</span></div>
    <div class="rule"><span>Поиск по стране</span><span>раз в неделю, страны из очереди сразу</span></div>
    <div class="rule"><span>Перепроверка правил</span>${seg('rechecks_day', [[3, '3 в день'], [6, '6 в день'], [12, '12 в день']], s.rechecks_day || 6)}</div>
@@ -917,7 +931,8 @@ function yRules() {
    <div class="card"><h2>Модель и расходы</h2>
    <div class="rule"><span>Поиск групп</span><span>Claude Sonnet + поиск Firecrawl · ~$0,05–0,15 за страну и сеть</span></div>
    <div class="rule"><span>Перепроверка правил</span><span>Claude Haiku · меньше $0,01 за группу</span></div>
-   <div class="rule"><span>Отказы и мёртвые группы</span><span>без ИИ, бесплатно</span></div>
+   <div class="rule"><span>О чём группа</span><span>Claude Haiku · каждая группа раз в 30 дней</span></div>
+   <div class="rule"><span>Активность Telegram, отказы, мёртвые группы</span><span>без ИИ, бесплатно</span></div>
    <div class="rule"><span>Этот месяц, Явор</span><b>${usd(YV.month)}</b></div>
    <div class="rule"><span>Поиск по городам Болгарии (каталог)</span><b>${usd(YV.month_groups)}</b></div>
    <p class="note">Facebook закрывает группы от роботов, поэтому правила FB-групп Явор читает по описанию в поиске. Если правил не видно, он ставит «через админа» и низкую уверенность.</p></div></div>`;
@@ -936,7 +951,8 @@ document.addEventListener('click', async (e) => {
       return yReload()
     }
     if (x = b('[data-yscan]')) { busy(x, 'ищу…'); const r = await API.fn({ action: 'shtab_yavor', what: 'scan', place: x.dataset.yscan, network: x.dataset.n }); toast(`${r.place}: ${r.added} новых кандидатов${r.again ? `, ${r.again} уже были` : ''}`); return yReload() }
-    if (x = b('[data-yrun]')) { busy(x, 'работаю…'); const r = await API.fn({ action: 'shtab_yavor', what: 'run' }); toast(r.off ? 'Явор выключен' : r.budget ? 'Лимит месяца исчерпан' : r.scan ? (r.scan.error ? 'Ошибка поиска: ' + r.scan.error : `${r.scan.place}: ${r.scan.added} новых`) : r.recheck ? `Правила: без изменений ${r.recheck.same}, изменились ${r.recheck.changed}` : 'Готово'); return yReload() }
+    if (x = b('[data-yfacts]')) { busy(x, 'читаю…'); const r = await API.fn({ action: 'shtab_yavor', what: 'facts', n: 10 }); toast(`Прочитано ${r.read}, исправлено ${r.changed}, активность найдена у ${r.activity}`); return yReload() }
+    if (x = b('[data-yrun]')) { busy(x, 'работаю…'); const r = await API.fn({ action: 'shtab_yavor', what: 'run' }); toast(r.off ? 'Явор выключен' : r.budget ? 'Лимит месяца исчерпан' : r.scan ? (r.scan.error ? 'Ошибка поиска: ' + r.scan.error : `${r.scan.place}: ${r.scan.added} новых`) : r.recheck ? `Правила: без изменений ${r.recheck.same}, изменились ${r.recheck.changed}` : r.facts && !r.facts.error ? `Прочитано групп: ${r.facts.read}, исправлено ${r.facts.changed}` : 'Готово'); return yReload() }
     if (b('[data-yon]')) { const g = OV.agents.find((y) => y.key === 'yavor'); return saveYavor({ on_: !g.on_ }) }
     if (x = b('[data-yset]')) return saveYavor({ settings: { [x.dataset.yset]: +x.dataset.v } });
   } catch (er) { toast(er.message === 'budget' ? 'Лимит месяца исчерпан' : 'Ошибка: ' + er.message); if (x) yReload().catch(() => {}) }
@@ -1026,6 +1042,9 @@ function demoApi() {
     days: Array.from({ length: 30 }, (_, i) => ({ d: new Date(now - (29 - i) * 864e5).toISOString().slice(0, 10), up: i === 11 ? 97.2 : i === 22 || i === 28 ? 99.3 : 100, n: 288 })), incidents: zi });
   dec.push({ id: 'dz', agent: 'zdravko', kind: 'tech', title: 'Здравко просит ключ VERCEL_TOKEN', body: 'Без него я не вижу ошибки выкладки, срок домена и не могу откатить сайт. Создай ключ: vercel.com/account/settings/tokens → Create и вставь в Supabase → Edge Functions → Secrets как VERCEL_TOKEN. Это 1 минута, всё остальное сделаю сам.', payload: { secret: 'VERCEL_TOKEN' } },
     { id: 'dz2', agent: 'zdravko', kind: 'info', title: 'Здравко: сбой закрыт', body: '• Напоминания брокерам: упал: timeout — повторил крон, 12 мин' });
+  const yf = { total: 175, read: 64, by_admin: 3, activity: { 3: 11, 2: 19, 1: 8, 0: 2, none: 135 }, changes: [
+    { at: iso(1), group: 'Парцели и земя край Варна', was: { kind: 're' }, now: { kind: 're', types: ['plot'] }, why: 'в описании только участки и земля' },
+    { at: iso(3), group: 'Русские в Болгарии: общение', was: { kind: 're' }, now: { kind: 'com' }, why: 'это чат сообщества, не группа объявлений' }] };
   const F = {
     shtab_tech_state: zt,
     shtab_tech_close: ({ p_id }) => { const i = zi.find((x) => x.id === p_id); i.status = 'fixed'; i.ended_at = i.ended_at || new Date().toISOString() },
@@ -1038,6 +1057,7 @@ function demoApi() {
     shtab_chat_flag: ({ p_id, p_flag }) => { ch.find((c) => c.id === p_id).flag = p_flag },
     shtab_decide: ({ p_id, p_ok, p_text }) => { const d = dec.find((y) => y.id === p_id); d.done = true; const k = d.payload.kid && kn.find((y) => y.id === d.payload.kid); if (k) { k.status = p_ok ? 'active' : 'off'; if (p_text) k.a = p_text } },
     shtab_yavor_state: () => ({ places: yp, reviews: yr.filter((r) => !r.done).length, reviews_by: yr.filter((r) => !r.done).reduce((o, r) => (o[r.kind] = (o[r.kind] || 0) + 1, o), {}), cand: 6, recheck_due: 7, rechecked_30: 12, month: 1.84, month_groups: 0.62, log: ylog }),
+    shtab_yavor_facts: () => yf,
     admin_group_reviews: () => yr.filter((r) => !r.done),
     admin_group_review_decide: ({ p_id }) => { yr.find((r) => r.id === p_id).done = true; return { ok: true } },
     admin_place_plan: ({ p_id, p_plan }) => { yp.find((p) => p.id === p_id).plan = p_plan },
@@ -1062,7 +1082,7 @@ function demoApi() {
     if (b.action === 'shtab_rada_code') return { pro: 'ОГЛЕДКО (ogledko.app) — AI secretary + CRM for real estate brokers in Bulgaria. Slogan of Огледко Pro: «Брокер на автопилот».\nWHAT IT DOES:\n- The AI secretary answers clients 24/7 in Telegram, on the listing page and by email.\n- CRM: clients, viewings, deals, commission.\n- Listings with AI photos, descriptions in 3 languages, publishing to alo.bg and groups.\nACCESS: early access is free for the first brokers; founders get −30% forever. Do not name prices.', owner: 'OGLEDKO OWNER (ogledko.app/owner/) is for private owners in the Varna and Burgas areas. The listing goes on the Огледко portal; the phone number is never shown.'.padEnd(260, ' '), build: 'OGLEDKO BUILD (ogledko.app/build/) is for developers: chess board of units, reservations 72 h, partner brokers, payment plans, the project page on the portal.'.padEnd(260, ' '), portal: 'BUYING A HOME IN BULGARIA (general guide, not legal advice): EU citizens buy flats and land; others buy flats freely and land through a Bulgarian company.'.padEnd(260, ' '), app: 'THE APP (cabinet ogledko.app/app/). Днес = today, Клиенти = clients, Огледи = viewings, Имоти = listings, Профил = profile, Глас = voice in Questions.'.padEnd(260, ' ') };
     if (b.action === 'shtab_stoyan') return JSON.parse(JSON.stringify(snap));
     if (b.action === 'shtab_stoyan_week') return { ok: true, items: 2 };
-    if (b.action === 'shtab_yavor') { if (b.what === 'add') { const id = 'pl'; if (yp.some((p) => p.id === id)) return { exists: true, id, place: 'Польша' }; yp.push({ id, name: 'Польша', flag: '🇵🇱', plan: 'searching', sort: 100, groups: 0, broker_ok: 0, owner_ok: 0, fb: 0, tg: 0, cand: 5, scans: { fb: { last_at: new Date().toISOString(), found: 5, error: null } } }); return { added_place: true, id, place: 'Польша', flag: '🇵🇱', scan: { added: 5 } } } if (b.what === 'scan') { const p = yp.find((x) => x.id === b.place); p.scans[b.network] = { last_at: new Date().toISOString(), found: 3, error: null }; p.cand += 3; if (p.plan === 'queued') p.plan = 'searching'; return { place: p.name, network: b.network, added: 3, again: 1 } } return { recheck: { same: 1, changed: 0, noinfo: 0 } } }
+    if (b.action === 'shtab_yavor') { if (b.what === 'facts') { yf.read = Math.min(yf.total, yf.read + 10); return { read: 10, changed: 2, activity: 3 } } if (b.what === 'add') { const id = 'pl'; if (yp.some((p) => p.id === id)) return { exists: true, id, place: 'Польша' }; yp.push({ id, name: 'Польша', flag: '🇵🇱', plan: 'searching', sort: 100, groups: 0, broker_ok: 0, owner_ok: 0, fb: 0, tg: 0, cand: 5, scans: { fb: { last_at: new Date().toISOString(), found: 5, error: null } } }); return { added_place: true, id, place: 'Польша', flag: '🇵🇱', scan: { added: 5 } } } if (b.what === 'scan') { const p = yp.find((x) => x.id === b.place); p.scans[b.network] = { last_at: new Date().toISOString(), found: 3, error: null }; p.cand += 3; if (p.plan === 'queued') p.plan = 'searching'; return { place: p.name, network: b.network, added: 3, again: 1 } } return { recheck: { same: 1, changed: 0, noinfo: 0 } } }
     if (b.action === 'shtab_kalina_questions') { qq.forEach((q) => { if (q.status === 'new') { q.src.rada = (q.src.rada || 0) + 1; q.hits++ } }); return { added: 0, merged: 3, seen: 9 } }
     if (b.action === 'shtab_kalina_ask') return { reply: 'Дальше **договор аренды**: по нему ищут ~2 600 раз в месяц, и это те же люди, что снимают через брокеров.\n\n- задание уже готово, осталось нажать «Написать статью»\n- потом ЛНЧ (он уже пишется)\n\nНотариальные таксы ждут тебя: там одна правка.' };
     if (b.action === 'shtab_kalina_brief') { const a = ka.find((y) => y.id === b.id); a.brief = { title: a.title, query: a.query || a.title, also: [], answer_first: 'Главный вопрос читателя и ключевая цифра', outline: ['Накратко', 'Как работи', 'Колко струва', 'Чести грешки'], must: ['таблица', 'FAQ'], must_not: ['цены Огледко'], links: ['/imoti/ — портал'], faq: ['Колко време отнема?'], sources: ['НАП'], words: 1200 }; if (a.stage === 'idea') a.stage = 'brief'; return { brief: a.brief } }

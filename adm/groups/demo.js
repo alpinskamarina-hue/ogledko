@@ -112,7 +112,7 @@ window.OGG_GROUPS_DEMO = () => {
     social_posts: [], social_group_scans: [], profiles: [{ id: 'demo', is_admin: true }]
   };
   // 111_group_match.sql: a rough guess, enough for the example catalog
-  for (const g of T.social_groups) { const n = (g.name || '').toLowerCase(); g.types = /парцел|земя/.test(n) ? ['plot'] : /квартир|apartment/.test(n) ? ['flat', 'house'] : null; g.segment = null; g.daily_max = null; g.kind = /имот|недвиж|квартир|наем|immobil|estate|property|houses/.test(n) ? 're' : 'com'; }
+  for (const g of T.social_groups) { const n = (g.name || '').toLowerCase(); g.types = /парцел|земя/.test(n) ? ['plot'] : /квартир|apartment/.test(n) ? ['flat', 'house'] : null; g.segment = null; g.daily_max = null; g.activity = null; g.activity_note = null; g.activity_at = null; g.facts_by = 'name'; g.facts_at = null; if (g.network === 'tg') { g.activity = 2; g.activity_note = 'постов за неделю: 5'; g.activity_at = new Date(Date.now() - 2 * 864e5).toISOString(); g.facts_by = 'agent'; g.facts_at = g.activity_at } g.kind = /имот|недвиж|квартир|наем|immobil|estate|property|houses/.test(n) ? 're' : 'com'; }
   const gid = (u) => (T.social_groups.find((g) => g.url === u) || {}).id;
   [['facebook.com/groups/bulgarienkleinanzeigen', 9], ['facebook.com/groups/384975376847713', 4], ['facebook.com/groups/1222258117887014', 3], ['facebook.com/groups/naemivarna', 12]].forEach(([u, n]) => { for (let i = 0; i < n; i++) T.social_posts.push({ group_id: gid(u) }) });
   const G0 = (u) => T.social_groups.find((g) => g.url === u) || {};
