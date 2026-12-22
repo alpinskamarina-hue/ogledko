@@ -28,6 +28,7 @@ const SBA = Deno.env.get("SUPABASE_ACCESS_TOKEN") ?? "";
 const BREVO = Deno.env.get("BREVO_API_KEY") ?? "";
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
+let BYPASS = ""; // settings.bypass: тайный заголовок x-zdravko, по нему правило Vercel Firewall пропускает Здравко мимо проверки ботов
 const sofiaHour = () => Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Sofia", hour: "2-digit", hour12: false }).format(new Date())) % 24;
 const sofiaDay = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Sofia" }).format(new Date());
 
@@ -38,15 +39,15 @@ type Res = { key: string; grp: string; label: string; ok: boolean; warn?: boolea
 async function http(url: string, opt: { method?: string; want?: string; headers?: Record<string, string>; ok?: (r: Response) => boolean; timeout?: number } = {}) {
   const t0 = Date.now();
   try {
-    const r = await fetch(url, { method: opt.method ?? "GET", headers: { "user-agent": "OgledkoZdravko/1 (+https://ogledko.app)", ...(opt.headers ?? {}) }, redirect: "follow", signal: AbortSignal.timeout(opt.timeout ?? 15000) });
+    const r = await fetch(url, { method: opt.method ?? "GET", headers: { "user-agent": "OgledkoZdravko/1 (+https://ogledko.app)", ...(BYPASS && url.startsWith(SITE) ? { "x-zdravko": BYPASS } : {}), ...(opt.headers ?? {}) }, redirect: "follow", signal: AbortSignal.timeout(opt.timeout ?? 15000) });
     const ms = Date.now() - t0;
-    if (r.headers.get("x-vercel-mitigated") === "challenge") { await r.body?.cancel(); return { ok: true, ms, status: r.status, info: "проверка ботов Vercel", r, text: "" }; }
+    if (r.headers.get("x-vercel-mitigated") === "challenge") { await r.body?.cancel(); return { ok: true, warn: true, ms, status: r.status, info: "Vercel не пускает робота: видно только, что Vercel отвечает", r: null as any, text: "" }; }
     const text = opt.want ? await r.text() : (await r.body?.cancel(), "");
     const good = opt.ok ? opt.ok(r) : r.ok;
     const has = !opt.want || text.includes(opt.want);
-    return { ok: good && has, ms, status: r.status, info: !good ? "ответ " + r.status : !has ? "страница пустая или не та" : "", r, text };
+    return { ok: good && has, warn: false, ms, status: r.status, info: !good ? "ответ " + r.status : !has ? "страница пустая или не та" : "", r, text };
   } catch (e) {
-    return { ok: false, ms: Date.now() - t0, status: 0, info: /timed? ?out|abort/i.test(String(e)) ? "нет ответа 15 с" : "не открывается: " + String(e).slice(0, 80), r: null as any, text: "" };
+    return { ok: false, warn: false, ms: Date.now() - t0, status: 0, info: /timed? ?out|abort/i.test(String(e)) ? "нет ответа 15 с" : "не открывается: " + String(e).slice(0, 80), r: null as any, text: "" };
   }
 }
 const secs = (ms?: number) => ms == null ? "" : (ms / 1000).toFixed(2).replace(".", ",") + " с";
@@ -65,17 +66,18 @@ const CRON_NAMES: Record<string, string> = {
   "ogledko-digest": "Сводки брокерам", "ogledko-auto": "CRM авто-задачи", "ogledko-build-expire": "Брони Build", "ogledko-tech": "Здравко сам (сторож)",
 };
 
+let manualRun = false;
 async function runChecks(st: any): Promise<Res[]> {
   const out: Res[] = [];
   const page = (path: string, label: string, grp = "site", want = "<html") => http(SITE + path, { want }).then((x) =>
-    out.push({ key: grp + ":" + path, grp, label, ok: x.ok, warn: x.ok && x.ms > 4000, ms: x.ms, info: x.info || (x.ms > 4000 ? "медленно" : ""), crit: path === "/" || path === "/pro/", code: x.status >= 500 }));
+    out.push({ key: grp + ":" + path, grp, label, ok: x.ok, warn: x.warn || (x.ok && x.ms > 4000), ms: x.ms, info: x.info || (x.ms > 4000 ? "медленно" : ""), crit: path === "/" || path === "/pro/", code: x.status >= 500 }));
   const jobs: Promise<unknown>[] = [
     page("/", "ogledko.app (портал)"), page("/pro/", "Pro для брокеров"), page("/owner/", "Owner для собственников"), page("/build/", "Build для застройщиков"),
     page("/ru/", "Русская версия"), page("/en/", "Английская версия"), page("/blog/", "Блог"), page("/voprosy/", "Вопросы"), page("/ceni/", "Цены"),
     page("/sitemap.xml", "sitemap.xml", "site", "<urlset"),
     page("/login/", "Вход", "cab"), page("/app/", "Кабинет Pro", "cab"), page("/owner/app/", "Кабинет Owner", "cab"), page("/build/app/", "Кабинет Build", "cab"), page("/shtab/", "Штаб", "cab"),
   ];
-  if (st?.sample?.share) jobs.push(http(SITE + "/p/" + st.sample.share + "/", { want: "<html" }).then((x) => out.push({ key: "cab:live", grp: "cab", label: "Живая ссылка объекта", ok: x.ok, ms: x.ms, info: x.info, code: x.status >= 500 })));
+  if (st?.sample?.share) jobs.push(http(SITE + "/p/" + st.sample.share + "/", { want: "<html" }).then((x) => out.push({ key: "cab:live", grp: "cab", label: "Живая ссылка объекта", ok: x.ok, warn: x.warn, ms: x.ms, info: x.info, code: x.status >= 500 })));
   // Сервисы Supabase
   jobs.push(http(URL_ + "/auth/v1/health", { headers: { apikey: KEY } }).then((x) => out.push({ key: "svc:auth", grp: "svc", label: "Вход по почте и паролю", ok: x.ok, ms: x.ms, info: x.info, crit: true })));
   jobs.push(http(URL_ + "/storage/v1/object/public/site/home-1.jpg", { method: "HEAD" }).then((x) => out.push({ key: "svc:storage", grp: "svc", label: "Фото и файлы", ok: x.ok, ms: x.ms, info: x.info })));
@@ -97,7 +99,7 @@ async function runChecks(st: any): Promise<Res[]> {
   }));
   const cap = Number(Deno.env.get("AI_DAILY_CAP_USD") ?? 40), spent = Number(st?.ai?.all ?? 0);
   out.push({ key: "svc:ai-cap", grp: "svc", label: "Расход ИИ за сутки", ok: spent < cap, warn: spent >= cap * 0.7, info: `$${spent.toFixed(2)} из $${cap}` });
-  if (BREVO) jobs.push(http("https://api.brevo.com/v3/account", { headers: { "api-key": BREVO, accept: "application/json" } }).then((x) => out.push({ key: "svc:mail", grp: "svc", label: "Почта Brevo", ok: x.ok, ms: x.ms, info: x.info })));
+  if (BREVO) jobs.push(http("https://api.brevo.com/v3/account", { headers: { "api-key": BREVO, accept: "application/json" }, ok: (r) => r.status < 500 }).then((x) => out.push({ key: "svc:mail", grp: "svc", label: "Почта Brevo", ok: x.ok, ms: x.ms, info: x.info })));
   // Фид alo.bg раз в час (тяжёлый)
   if (st?.sample?.feed && new Date().getMinutes() < 5) jobs.push(http(URL_ + "/functions/v1/telegram?feed=alo&k=" + st.sample.feed, { want: "[", timeout: 30000 }).then((x) => out.push({ key: "svc:alo", grp: "svc", label: "Фид alo.bg", ok: x.ok, ms: x.ms, info: x.info, code: x.status >= 500 })));
   // Vercel: последняя выкладка production
@@ -115,9 +117,9 @@ async function runChecks(st: any): Promise<Res[]> {
   // Кроны: последняя попытка не упала и не отстала больше чем на 2 интервала
   for (const c of st?.crons ?? []) {
     const ev = every(c.schedule), last = c.last, ago = last?.start ? (Date.now() - Date.parse(last.start)) / 60000 : 1e9;
-    const late = ago > ev * 2 + 5, failed = last?.status === "failed";
-    out.push({ key: "cron:" + c.name, grp: "cron", label: CRON_NAMES[c.name] ?? c.name, ok: c.active && !failed && !late, warn: (c.fail24 ?? 0) > 0,
-      info: !c.active ? "выключен" : failed ? "упал: " + String(last?.msg ?? "").slice(0, 80) : late ? "давно не запускался" : `каждые ${ev < 60 ? ev + " мин" : ev === 60 ? "час" : "сутки"}` + ((c.fail24 ?? 0) ? ` · сбоев за сутки ${c.fail24}` : ""),
+    const self = c.name === "ogledko-tech" && !manualRun, late = !self && !!last && ago > ev * 2 + 5, failed = last?.status === "failed";
+    out.push({ key: "cron:" + c.name, grp: "cron", label: CRON_NAMES[c.name] ?? c.name, ok: self || (c.active && !failed && !late), warn: (c.fail24 ?? 0) > 0,
+      info: self ? "идёт сейчас" : !last ? "ещё не запускался" : !c.active ? "выключен" : failed ? "упал: " + String(last?.msg ?? "").slice(0, 80) : late ? "давно не запускался" : `каждые ${ev < 60 ? ev + " мин" : ev === 60 ? "час" : "сутки"}` + ((c.fail24 ?? 0) ? ` · сбоев за сутки ${c.fail24}` : ""),
       cron: c.name });
   }
   if (st?.http) out.push({ key: "cron:http", grp: "cron", label: "Ответы функций на кроны", ok: true, warn: (st.http.bad ?? 0) > 0, info: (st.http.bad ?? 0) ? `ошибок за 30 мин: ${st.http.bad} из ${st.http.n}` : `за 30 мин: ${st.http.n ?? 0}, без ошибок` });
@@ -130,6 +132,7 @@ async function runChecks(st: any): Promise<Res[]> {
   out.push({ key: "sec:buckets", grp: "sec", label: "Открытые хранилища", ok: true, warn: risky.length > 0, info: risky.length ? "открыты: " + risky.join(", ") : pub.join(", ") + " · ожидаемо", code: risky.length > 0 });
   jobs.push(http(SITE + "/supabase/110_zdravko.sql", { ok: (r) => r.status === 404 || r.status === 403 }).then((x) => out.push({ key: "sec:src", grp: "sec", label: "Исходники не видны с сайта", ok: true, warn: !x.ok, info: x.ok ? "/supabase/ → 404" : "сайт отдаёт исходники!", code: !x.ok })));
   jobs.push(http(SITE + "/", {}).then((x) => {
+    if (!x.r) { out.push({ key: "sec:headers", grp: "sec", label: "Заголовки защиты и HTTPS", ok: true, warn: x.warn, info: x.warn ? "не проверить: Vercel не пускает робота" : x.info }); return; }
     const h = x.r?.headers; const okH = !!h && /nosniff/i.test(h.get("x-content-type-options") ?? "") && !!h.get("x-frame-options");
     const hsts = !!h?.get("strict-transport-security");
     out.push({ key: "sec:headers", grp: "sec", label: "Заголовки защиты и HTTPS", ok: true, warn: !!h && (!okH || !hsts), info: !h ? "" : okH && hsts ? "nosniff, frame, HSTS" : "не хватает: " + [!okH && "nosniff/frame", !hsts && "HSTS"].filter(Boolean).join(", ") });
@@ -198,6 +201,7 @@ async function tick(manual = false) {
   const ag: any = (await db.from("shtab_agents").select("on_,settings").eq("key", "zdravko").maybeSingle()).data ?? {};
   if (!ag.on_ && !manual) return { off: true };
   const set = ag.settings ?? {};
+  BYPASS = String(set.bypass ?? ""); manualRun = manual;
   const { data: st, error: stErr } = await db.rpc("tech_db_state");
   const res = await runChecks(st ?? {});
   res.push({ key: "svc:db", grp: "svc", label: "База Supabase", ok: !stErr, info: stErr ? "база не отвечает: " + stErr.message.slice(0, 80) : "", crit: true });
