@@ -109,12 +109,12 @@ window.OGPR = (() => {
       parts: [['Място', place, 30], ['Подходящ имот', fit, 30], ['Размер на групата', size, 15], ['Резултат', res, 25]].concat(risk ? [['Риск и откази', risk, 30]] : []) };
   }
   const reason = (s) => `${sp(s.where)} · ${s.why ? sp(s.why) : `${raw(String(s.v))} ${sp('прегледа')}`}`;
-  // Recommended groups: up to 14 that may be posted to, best first. Groups already used for this listing keep their place (up to 9),
+  // Recommended groups: up to 14 that may be posted to, best first. Groups with a live post of this listing keep their place (up to 9),
   // so the progress does not jump; "everywhere" keeps about 8 groups in Bulgaria and 6 abroad.
   function rec(p) {
     const L = items(p).filter((x) => x.lt === 'g' && x.st !== 'rej' && !risky(x.g) && !blocked(p, x.g)).map((x) => Object.assign(x, { s: score(p, x.g) }))
       .sort((a, b) => b.s.sum - a.s.sum || (b.g.members || 0) - (a.g.members || 0));
-    const out = L.filter((x) => x.st !== 'todo').slice(0, 9), left = L.filter((x) => x.st === 'todo' && x.s.sum >= MIN), abroad = (x) => ctry(x.g) !== 'bg';
+    const used = (x) => x.st === 'done' || x.st === 'pend', out = L.filter(used).slice(0, 9), left = L.filter((x) => !used(x) && x.s.sum >= MIN), abroad = (x) => ctry(x.g) !== 'bg';
     if (selM(p) === 'all') for (const x of left) { const f = abroad(x); if (out.length < REC && out.filter((y) => abroad(y) === f).length < (f ? 6 : 8)) out.push(x); }
     for (const x of left) if (out.length < REC && !out.includes(x)) out.push(x);
     return out.sort((a, b) => b.s.sum - a.s.sum || (b.g.members || 0) - (a.g.members || 0));
