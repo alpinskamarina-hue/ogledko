@@ -153,8 +153,11 @@ async function runChecks(st: any): Promise<Res[]> {
     try {
       const r = await fetch(`https://api.supabase.com/v1/projects/${REF}/advisors/security`, { headers: { authorization: "Bearer " + SBA }, signal: AbortSignal.timeout(15000) });
       if (!r.ok) { out.push({ key: "sec:advisors", grp: "sec", label: "Советы Supabase", ok: true, warn: true, info: "ответ " + r.status }); return; }
-      const l = ((await r.json()).lints ?? []) as any[]; const err = l.filter((x) => x.level === "ERROR"), wrn = l.filter((x) => x.level === "WARN");
-      out.push({ key: "sec:advisors", grp: "sec", label: "Советы Supabase", ok: true, warn: err.length + wrn.length > 0, info: err.length + wrn.length ? `${err.length ? "важных " + err.length + ", " : ""}предупреждений ${wrn.length}: ` + [...err, ...wrn].slice(0, 3).map((x) => x.title || x.name).join("; ") : "замечаний нет", code: err.length > 0 });
+      // по замыслу: RPC для вошедших сами проверяют auth.uid(), служебные таблицы без политик, pg_net в public, открытые публичные RPC
+      const OK_LINT = new Set(["authenticated_security_definer_function_executable", "rls_enabled_no_policy", "extension_in_public"]);
+      const PUB_RPC = /`public\.(is_admin|dev_mine|founders_left|owner_early_left|dev_buyer_cabinet|dev_buyer_send|dev_public_inquiry|dev_public_project|dev_public_projects|dev_public_updates|dev_team_invite_info|qa_expert|qa_public_get|qa_public_list)\(/;
+      const l = (((await r.json()).lints ?? []) as any[]).filter((x) => !OK_LINT.has(x.name) && !(x.name === "anon_security_definer_function_executable" && PUB_RPC.test(x.detail ?? ""))); const err = l.filter((x) => x.level === "ERROR"), wrn = l.filter((x) => x.level === "WARN");
+      out.push({ key: "sec:advisors", grp: "sec", label: "Советы Supabase", ok: true, warn: err.length + wrn.length > 0, info: err.length + wrn.length ? `${err.length ? "важных " + err.length + ", " : ""}предупреждений ${wrn.length}: ` + [...err, ...wrn].slice(0, 3).map((x) => (x.title || x.name) + (x.detail ? " (" + String(x.detail).match(/`([^`]+)`/)?.[1] + ")" : "")).join("; ") : "замечаний нет", code: err.length > 0 });
     } catch (_) { /* skip */ }
   })());
   else out.push({ key: "sec:advisors", grp: "sec", label: "Советы Supabase", ok: true, warn: true, info: "нет ключа SUPABASEACCESSTOKEN" });
