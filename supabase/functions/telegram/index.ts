@@ -1358,6 +1358,7 @@ async function brokerSend(req: Request) {
       if (b.what === "tidy") return json(await yavorTidy());
       if (await yavorLeft() <= 0) return json({ error: "budget" }, 429);
       if (b.what === "recheck") return json(await yavorRecheck(Math.max(1, Math.min(5, +b.n || 3))));
+      if (b.what === "add") return json(await yavorAddCountry(String(b.name ?? ""), u.user.id));
       if (b.what === "scan") {
         const pid = String(b.place ?? "").slice(0, 40), net = b.network === "tg" ? "tg" : "fb";
         try { return json(await groupsScanPlace(pid, net)); }
@@ -2105,7 +2106,8 @@ async function groupsScanPlace(pid: string, network: "fb" | "tg") {
   ]);
   const P = pl.data;
   if (!P || P.kind !== "country" || pid === "bg") throw new Error("place");
-  const C = YAVOR_C[pid] ?? { who: `живут в стране ${P.name_ru} (${P.name_en}), либо люди оттуда, которые уже живут в Болгарии`, langs: "язык этой страны, английский, русский", fc: P.iso ?? "",
+  const S = P.search && Array.isArray(P.search.fb) && P.search.fb.length ? { who: String(P.search.who ?? ""), langs: String(P.search.langs ?? ""), fc: P.iso ?? "", fb: P.search.fb.map(String).slice(0, 6), tg: String(P.search.tg ?? "") } : null;
+  const C = YAVOR_C[pid] ?? S ?? { who: `живут в стране ${P.name_ru} (${P.name_en}), либо люди оттуда, которые уже живут в Болгарии`, langs: "язык этой страны, английский, русский", fc: P.iso ?? "",
     fb: [`${P.name_en} expats Bulgaria facebook group`, `Bulgaria property ${P.name_en} facebook group`, `${P.name_ru} недвижимость Болгария группа facebook`], tg: `Telegram-каналы для жителей страны ${P.name_ru} про Болгарию и недвижимость` };
   const [g, c]: any[] = await Promise.all([
     db.from("social_groups").select("url").limit(3000),
@@ -2182,6 +2184,56 @@ async function groupsScanPlace(pid: string, network: "fb" | "tg") {
   if (added) await yavorCard(`Явор нашёл ${added} ${added === 1 ? "группу" : added < 5 ? "группы" : "групп"}: ${P.flag ?? ""} ${P.name_ru}, ${network === "fb" ? "Facebook" : "Telegram"}`,
     "Они в каталоге среди кандидатов, с оценкой правил для брокера и собственника. Проверь и включи в каталоге групп, вкладка «Кандидаты».", { place: pid, network, added });
   return { place: P.name_ru, network, added, again, dead, total: out.length };
+}
+// Новая страна из Штаба (109_yavor_add_country.sql): по названию (на любом языке) Haiku даёт ISO, названия, флаг, регион
+// и подсказки для поиска; страна встаёт в очередь, и Явор сразу ищет Facebook (Telegram — следующим часовым запуском).
+const YAVOR_REG: Record<string, [string, string, string, string, number]> = { // id: bg, ru, en, flag, sort
+  eu: ["Европа", "Европа", "Europe", "🇪🇺", 10], me: ["Близкият изток", "Ближний Восток", "Middle East", "🌙", 20],
+  asia: ["Азия", "Азия", "Asia", "🌏", 30], americas: ["Америка", "Америка", "Americas", "🌎", 40],
+  africa: ["Африка", "Африка", "Africa", "🌍", 50], oceania: ["Океания", "Океания", "Oceania", "🌏", 60],
+};
+async function yavorAddCountry(name: string, uid: string) {
+  name = name.replace(/[<>]/g, "").trim().slice(0, 60);
+  if (name.length < 2) throw new Error("name");
+  const res: any = await aiCall({ model: MODEL, max_tokens: 1200, output_config: { effort: "low", format: { type: "json_schema", schema: {
+    type: "object", additionalProperties: false, required: ["ok", "iso", "name_bg", "name_ru", "name_en", "flag", "region", "who", "langs", "fb", "tg"],
+    properties: { ok: { type: "boolean" }, iso: { type: "string" }, name_bg: { type: "string" }, name_ru: { type: "string" }, name_en: { type: "string" }, flag: { type: "string" },
+      region: { type: "string", enum: Object.keys(YAVOR_REG) }, who: { type: "string" }, langs: { type: "string" }, fb: { type: "array", items: { type: "string" } }, tg: { type: "string" } } } } },
+    system: "Ты Явор, ведёшь каталог групп Facebook и Telegram, где брокеры и собственники показывают жильё в Болгарии покупателям и арендаторам из других стран. " +
+      "Пользователь называет страну (на любом языке, возможно с опечаткой). ok=false, если это не страна или это Болгария. iso — ISO 3166-1 alpha-2 заглавными. name_bg/name_ru/name_en — официальное короткое название. flag — эмодзи флага. region — часть света. " +
+      "who — по-русски, одной фразой, кто участники нужных групп: жители этой страны (и диаспора соседних стран с тем же языком, если уместно) и люди оттуда, которые уже живут в Болгарии; по образцу «живут во Франции или Бельгии (французы, а также русскоязычные во Франции), либо французы, которые уже живут в Болгарии». " +
+      "langs — языки поиска через запятую по-русски (язык страны, русский, если там есть русскоязычные, английский при необходимости). " +
+      "fb — 5 поисковых запросов для Google, чтобы найти группы Facebook про жизнь и недвижимость в Болгарии для людей этой страны, на языке страны и на английском, каждый с словами facebook group (или аналог на языке). " +
+      "tg — по-русски одной фразой, какие Telegram-каналы и чаты искать.",
+    messages: [{ role: "user", content: name }],
+  } as any);
+  await logUsage(null, "yavor_add", res);
+  let o: any = {}; try { o = JSON.parse((res.content ?? []).find((x: any) => x.type === "text")?.text ?? "{}"); } catch (_) { /* below */ }
+  const iso = String(o.iso ?? "").toUpperCase();
+  if (!o.ok || !/^[A-Z]{2}$/.test(iso) || iso === "BG") return { error: "not_country", name };
+  const ex: any = (await db.from("geo_places").select("id,name_ru,plan").eq("kind", "country").eq("iso", iso).maybeSingle()).data;
+  if (ex) {
+    if (ex.plan !== "queued" && ex.plan !== "searching") await db.from("geo_places").update({ plan: "queued" }).eq("id", ex.id);
+    return { exists: true, id: ex.id, place: ex.name_ru };
+  }
+  const reg = YAVOR_REG[o.region] ? o.region : "eu", R = YAVOR_REG[reg];
+  await db.from("geo_places").upsert({ id: reg, kind: "region", parent_id: "world", name_bg: R[0], name_ru: R[1], name_en: R[2], flag: R[3], sort: R[4] }, { onConflict: "id", ignoreDuplicates: true });
+  let id = iso.toLowerCase();
+  if ((await db.from("geo_places").select("id").eq("id", id).maybeSingle()).data) id = "c-" + id; // 'me' = Ближний Восток, не Черногория
+  const t = (v: any, n: number) => String(v ?? "").replace(/[<>]/g, "").trim().slice(0, n);
+  const row = { id, kind: "country", parent_id: reg, iso, name_bg: t(o.name_bg, 60) || name, name_ru: t(o.name_ru, 60) || name, name_en: t(o.name_en, 60) || name,
+    flag: t(o.flag, 16) || null, sort: 100, plan: "queued",
+    search: { who: t(o.who, 400), langs: t(o.langs, 120), fb: (Array.isArray(o.fb) ? o.fb : []).map((q: any) => t(q, 150)).filter(Boolean).slice(0, 6), tg: t(o.tg, 300) } };
+  const ins = await db.from("geo_places").insert(row);
+  if (ins.error) throw new Error(ins.error.message);
+  await db.from("admin_log").insert({ admin_id: uid, service: "groups", action: "place_add", details: { place: id, name } }).then(() => {}, () => {});
+  let scan: any;
+  try { scan = await groupsScanPlace(id, "fb"); }
+  catch (e) {
+    scan = { error: String((e as any)?.message ?? e).slice(0, 300) };
+    await db.from("social_group_scans").upsert({ area: "place:" + id, city: "", network: "fb", last_at: new Date().toISOString(), error: scan.error }, { onConflict: "area,city,network" });
+  }
+  return { added_place: true, id, place: row.name_ru, flag: row.flag, scan };
 }
 // Rules are re-read every 30 days: Telegram from the public t.me page, Facebook from search snippets of the group.
 async function yavorEvidence(g: any): Promise<string> {
