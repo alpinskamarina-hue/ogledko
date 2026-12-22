@@ -44,6 +44,18 @@
     "За друг град": ["Про другой город", "About another city"],
     "За друг вид имот": ["Про другой тип недвижимости", "About another property type"],
     "За друга цена": ["Про другую цену", "About another price range"],
+    // the shared daily limit of a group and the plan by day (112_group_quota.sql)
+    "План по дни": ["План по дням", "Plan by day"],
+    "Утре:": ["Завтра:", "Tomorrow:"],
+    "после:": ["потом:", "later:"],
+    "След това": ["Потом", "After that"],
+    "Днес вече публикувахте тук": ["Сегодня вы здесь уже публиковали", "You already posted here today"],
+    "Днес тук публикува ваш колега": ["Сегодня здесь публиковал ваш коллега", "Your colleague posted here today"],
+    "Днес тук вече има достатъчно обяви от Огледко": ["Сегодня здесь уже достаточно объявлений из Огледко", "Enough Ogledko listings were posted here today"],
+    "Групата се напълни за днес, оставяме я за утре.": ["Группа на сегодня заполнена, оставляем её на завтра.", "This group is full for today, we leave it for tomorrow."],
+    "За днес групите са заети. Продължаваме утре.": ["На сегодня группы заняты. Продолжим завтра.", "The groups are full for today. We continue tomorrow."],
+    "чакат за утре: днес там вече има обяви от Огледко": ["ждут завтра: сегодня там уже есть объявления из Огледко", "wait for tomorrow: there are Ogledko listings there today"],
+    "До 5 групи на ден. В една група от Огледко излизат само няколко обяви на ден, за да не я дразним.": ["До 5 групп в день. В одной группе от Огледко выходит только несколько объявлений в день, чтобы её не раздражать.", "Up to 5 groups a day. Only a few Ogledko listings go to one group per day, so its members are not annoyed."],
     // promotion flow: audiences, daily plan, catalog by country/city, admin permission (assets/og-promo.js)
     "· можете да го промените": ["· можно изменить", "· you can edit it"], "Админът отказа": ["Админ отказал", "The admin said no"], "Админът разреши": ["Админ разрешил", "The admin allowed it"], "България": ["Болгария", "Bulgaria"],
     "В България": ["В Болгарии", "In Bulgaria"], "В тези групи първо питате админа. Писмото е готово.": ["В этих группах сначала спрашиваете админа. Письмо готово.", "In these groups you ask the admin first. The message is ready."], "В тези групи рекламата е само със съгласие на админа. Писмото е готово на езика на групата: изпратете го веднъж, отговорът важи за всичките ви имоти.": ["В этих группах реклама только с согласия админа. Письмо готово на языке группы: отправьте его один раз, ответ действует для всех ваших объектов.", "In these groups ads need the admin’s consent. The message is ready in the group’s language: send it once, the answer counts for all your listings."], "В чужбина": ["За рубежом", "Abroad"],

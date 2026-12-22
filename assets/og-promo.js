@@ -5,7 +5,7 @@
 // properties.promo_market и social_groups.types/segment (111); държавите са от geo_places.
 window.OGPR = (() => {
   let H = null;
-  const S = { view: null, pid: null, q: null, f: 'all', hid: false, edit: {}, asks: null, busy: null, open: {} };
+  const S = { view: null, pid: null, q: null, f: 'all', hid: false, edit: {}, asks: null, busy: null, open: {}, today: {}, todayAt: 0 };
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const sp = (t) => `<span>${esc(t)}</span>`;
   const raw = (t) => `<span data-noi18n>${esc(t)}</span>`;
@@ -94,8 +94,22 @@ window.OGPR = (() => {
     const v = (H.views(p.id) || {})[OGG.src(x.g)] || 0;
     return (x.st === 'open' ? 600 : 0) + (x.st === 'todo' ? 400 : 0) + Math.log10((x.g.members || 0) + 10) * 60 + v * 25 - ((H.rej() || {})[x.g.id] || 0) * 80;
   }
-  // Today's plan for one listing: green groups not posted (or due again), safest first.
-  function plan(p) {
+  // Why a group is closed until tomorrow: my own post today, a colleague's, or the limit shared by all users.
+  function full(g) {
+    if (g.own && !g.daily_max) return null; // our own channel
+    const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    const mine = (o, f) => { for (const k in o || {}) if (k.endsWith('|' + g.id) && f(o[k])) return true; return false; };
+    if (mine(H.posts(), (at) => new Date(at) >= t0) || mine(H.state(), (x) => x.st === 'pending' && new Date(x.at) >= t0)) return 'me';
+    const x = S.today[g.id]; if (!x) return null;
+    return x.team ? 'team' : x.n >= OGG.quota(g) ? 'all' : null;
+  }
+  const FULL = { me: 'Днес вече публикувахте тук', team: 'Днес тук публикува ваш колега', all: 'Днес тук вече има достатъчно обяви от Огледко' };
+  // The plan for one listing: green groups not posted (or due again), safest first. plan = can go today, later = wait for tomorrow.
+  const plan = (p) => queue(p).filter((x) => !full(x.g));
+  const later = (p) => queue(p).filter((x) => full(x.g));
+  // Today, tomorrow and after: tomorrow starts with the groups that were full today.
+  function byDays(p) { const a = plan(p), n = left(), rest = later(p).concat(a.slice(n)); return { now: a.slice(0, n), tom: rest.slice(0, pace().max), rest: rest.slice(pace().max) }; }
+  function queue(p) {
     const L = items(p).filter((x) => x.lt === 'g' && ['todo', 'due', 'open'].includes(x.st) && !risky(x.g) && !blocked(p, x.g)).sort((a, b) => score(p, b) - score(p, a));
     if (selM(p) !== 'all') return L;
     // Everywhere: of every five posts three go to Bulgaria and two abroad, while both have groups left.
@@ -117,7 +131,7 @@ window.OGPR = (() => {
     const xs = items(p);
     if (!xs.length) return null;
     const c = (s) => xs.filter((x) => x.st === s).length;
-    return { n: xs.length, done: c('done'), pend: c('pend'), due: c('due'), adm: xs.filter((x) => x.lt === 'y').length, plan: plan(p).length, todo: xs.length - c('done') - c('pend') };
+    return { n: xs.length, done: c('done'), pend: c('pend'), due: c('due'), adm: xs.filter((x) => x.lt === 'y').length, plan: plan(p).length, later: later(p).length, todo: xs.length - c('done') - c('pend') };
   }
   const pace = () => OGG.pace(H.posts(), H.state());
   const left = () => Math.max(0, pace().max - pace().today);
@@ -126,8 +140,21 @@ window.OGPR = (() => {
   async function loadAsks() {
     if (S.asks) return;
     S.asks = {};
-    await loadPlaces();
+    await Promise.all([loadPlaces(), loadToday(60)]);
     try { const { data } = await H.sb.from('group_asks').select('group_id,status,at'); for (const x of data || []) S.asks[x.group_id] = x; } catch (_) {}
+  }
+  // Posts of all users today; read again when older than `age` seconds. True when the numbers were refreshed.
+  async function loadToday(age) {
+    if (Date.now() - S.todayAt < age * 1000) return false;
+    S.todayAt = Date.now();
+    try { const { data, error } = await H.sb.rpc('group_today'); if (error || !Array.isArray(data)) return false; S.today = {}; for (const x of data) S.today[x.group_id] = x; return true; } catch (_) { return false; }
+  }
+  // A group may fill up while the person is posting elsewhere: take it out of the queue.
+  function prune() {
+    const q = S.q; if (!q || q.single) return;
+    const gs = H.list() || [], was = q.list.length;
+    q.list = q.list.filter((it, i) => { if (i < q.i || (i === q.i && q.opened)) return true; const g = gs.find((x) => x.id === it.gid), f = g && full(g); return !f || f === 'me'; });
+    if (q.list.length < was) H.toast('Групата се напълни за днес, оставяме я за утре.');
   }
   async function setAsk(gid, status) {
     const row = { owner_id: H.uid(), group_id: gid, status, at: new Date().toISOString() };
@@ -206,12 +233,24 @@ window.OGPR = (() => {
     const langs = new Set(); for (const it of plan(p).slice(0, n || 5)) langs.add(OGG.postLang(it.g));
     return `<div class="opr">${market(p)}<div class="ocd" style="border-color:var(--brand)">
  <div class="otp2"><b style="font-size:16px">${sp('Групи за днес')}</b>${n ? `<span class="s">≈ ${n * 2} ${sp('мин.')}</span>` : ''}</div>
- <div class="s">${n ? `${n} / ${x.n} ${sp('групи')}${langs.size ? ' · ' + raw([...langs].map((l) => l.toUpperCase()).join(', ')) : ''}` : x.plan ? sp('Достатъчно за днес. Продължете утре: така Facebook не блокира профила.') : sp('Няма свободни групи днес. Добавете държави или пишете на админите.')}</div>
+ <div class="s">${n ? `${n} / ${x.n} ${sp('групи')}${langs.size ? ' · ' + raw([...langs].map((l) => l.toUpperCase()).join(', ')) : ''}` : x.plan ? sp('Достатъчно за днес. Продължете утре: така Facebook не блокира профила.') : x.later ? sp('За днес групите са заети. Продължаваме утре.') : sp('Няма свободни групи днес. Добавете държави или пишете на админите.')}</div>
  <div class="obar"><i class="g" style="width:${W(x.done)}%"></i><i class="y" style="width:${W(x.pend)}%"></i></div>
- <div class="s">${x.done} ${sp('публикувано')}${x.pend ? ` · ${x.pend} ${sp('чакат одобрение')}` : ''}${x.due ? ` · ${x.due} ${sp('за повторение')}` : ''} · ${x.plan} ${sp('предстоят')}</div>
+ <div class="s">${x.done} ${sp('публикувано')}${x.pend ? ` · ${x.pend} ${sp('чакат одобрение')}` : ''}${x.due ? ` · ${x.due} ${sp('за повторение')}` : ''} · ${x.plan + x.later} ${sp('предстоят')}</div>
+ ${x.later ? `<div class="s">${x.later} ${sp('чакат за утре: днес там вече има обяви от Огледко')}</div>` : ''}
  <div class="oacts">${n ? `<button class="${B('pri')} w" data-opr-run="${p.id}"><span>${sp('Започни:')} ${n} ${sp('групи')}</span></button>` : x.plan ? `<button class="${B('sec')} w" data-opr-run="${p.id}" data-opr-force>${sp('Продължи въпреки това')}</button>` : ''}
  <button class="${B('sec')} w" data-opr-v="all" data-opr-p="${p.id}"><span>${sp('Подходящи групи')} · ${x.n}</span></button></div></div>
- ${adminRow(p)}${langRow(p)}</div>`;
+ ${dayRow(p)}${adminRow(p)}${langRow(p)}</div>`;
+  }
+  function dayRow(p) {
+    const d = byDays(p); if (!d.tom.length) return '';
+    return `<div class="ocd"><div class="orw" data-opr-v="days" data-opr-p="${p.id}" style="cursor:pointer"><span class="odot"></span><div class="otx"><b>${sp('План по дни')}</b><small>${sp('Утре:')} ${d.tom.length}${d.rest.length ? ` · ${sp('после:')} ${d.rest.length}` : ''}</small></div><span class="s">›</span></div></div>`;
+  }
+  function vDays(p) {
+    const d = byDays(p);
+    const row = (x) => { const f = full(x.g); return `<div class="orw"><span class="oflag">${flag(ctry(x.g) === 'bg' ? 'bg' : ctry(x.g))}</span><div class="otx"><b>${gname(x.g)}</b><small>${x.g.members ? `${raw(num(x.g.members))} ${sp('участници')}` : ''}</small>${f ? `<small style="color:var(--warn)">${sp(FULL[f])}</small>` : ''}</div><span class="otag k">${raw(OGG.postLang(x.g).toUpperCase())}</span></div>`; };
+    const sec = (t, L, none) => L.length || none ? `<div class="otree"><span>${sp(t)}</span><span class="n">${L.length}</span></div><div class="ocd" style="margin-top:4px">${L.map(row).join('') || `<span class="s">${sp(none)}</span>`}</div>` : '';
+    return `${back('Реклама')}<h1>${sp('План по дни')}</h1><p class="s" style="margin:0">${sp('До 5 групи на ден. В една група от Огледко излизат само няколко обяви на ден, за да не я дразним.')}</p>
+ ${sec('Днес', d.now, pace().over ? 'Достатъчно за днес. Продължете утре: така Facebook не блокира профила.' : 'За днес групите са заети. Продължаваме утре.')}${sec('Утре', d.tom)}${sec('След това', d.rest)}`;
   }
   function langRow(p) {
     const L = needLangs(p), ok = L.filter((x) => x[1]).length;
@@ -244,10 +283,10 @@ window.OGPR = (() => {
   const STL = { done: ['ok', 'Публикувано'], pend: ['w', 'Чака одобрение'], due: ['k', 'За повторение'], open: ['k', 'Отваряно'], rej: ['k', 'Отказано'] };
   function gRow(p, x) {
     const g = x.g, a = asks()[g.id], v = (H.views(p.id) || {})[OGG.src(g)] || 0, lg = OGG.langs(g);
-    const sub = [g.members ? raw(num(g.members)) : '', lg.length ? raw(lg.map((l) => l.toUpperCase()).join(', ')) : g.lang ? `${raw(String(g.lang).toUpperCase())}: ${sp('публикуваме на английски')}` : '', x.lt === 'y' ? sp(a && a.status === 'asked' ? 'писахте на админа' : 'чрез админа') : '', v ? raw(String(v)) + ' ' + sp('прегледа') : '', ((H.rej() || {})[g.id] || 0) >= 2 ? '⚠ ' + sp('откази:') + ' ' + raw(String(H.rej()[g.id])) : '', blocked(p, g) ? sp('изисква цена') : ''].filter(Boolean);
+    const sub = [g.members ? raw(num(g.members)) : '', lg.length ? raw(lg.map((l) => l.toUpperCase()).join(', ')) : g.lang ? `${raw(String(g.lang).toUpperCase())}: ${sp('публикуваме на английски')}` : '', x.lt === 'y' ? sp(a && a.status === 'asked' ? 'писахте на админа' : 'чрез админа') : '', v ? raw(String(v)) + ' ' + sp('прегледа') : '', ((H.rej() || {})[g.id] || 0) >= 2 ? '⚠ ' + sp('откази:') + ' ' + raw(String(H.rej()[g.id])) : '', blocked(p, g) ? sp('изисква цена') : '', x.lt === 'g' && ['todo', 'due', 'open'].includes(x.st) && full(g) ? sp(FULL[full(g)]) : ''].filter(Boolean);
     const right = x.st === 'done' ? `<span class="otag ok">✓ ${raw(OGG.ddmm(H.posts()[p.id + '|' + g.id]))}</span>`
       : x.lt === 'y' ? `<button class="${B('sec')}" data-opr-v="adm" data-opr-p="${p.id}">${sp(a && a.status === 'asked' ? 'Отговориха?' : 'Питай')}</button>`
-      : x.st === 'pend' ? `<span class="otag w">⏳</span>` : `<button class="${B('sec')}" data-opr-one="${g.id}">${sp(x.st === 'due' ? 'Вдигни отново' : 'Отвори')}</button>`;
+      : x.st === 'pend' ? `<span class="otag w">⏳</span>` : full(g) ? `<span class="otag k">${sp('утре')}</span>` : `<button class="${B('sec')}" data-opr-one="${g.id}">${sp(x.st === 'due' ? 'Вдигни отново' : 'Отвори')}</button>`;
     const rules = [g.rules ? `<div class="s" data-noi18n style="margin-top:4px">${esc(g.rules)}</div>` : '', ...(OGG.badges(g, H.owner) || []).map(([t, , vv]) => `<span class="otag k" style="display:inline-block;margin:4px 4px 0 0">${sp(t)}${vv ? ': ' + raw(vv) : ''}</span>`)].join('');
     return `<div class="orw"><span class="odot ${x.st === 'done' ? 'd' : x.lt}"></span>${net(g)}<div class="otx"><b>${gname(g)}</b><small>${sub.join(' · ')}${x.st !== 'todo' && x.st !== 'done' && STL[x.st] ? ' · ' + sp(STL[x.st][1]) : ''}</small>${rules ? `<details><summary>${sp('Правила на групата')}</summary>${rules}</details>` : ''}</div>${right}</div>`;
   }
@@ -292,14 +331,17 @@ window.OGPR = (() => {
     const out = [], lim = force ? 5 : left();
     for (const pid of pids) { const p = H.prop(pid); if (!p) continue; for (const x of plan(p)) out.push({ pid, gid: x.g.id, sc: score(p, x) }); }
     // several listings: take the best groups of each in turn, so the first listing does not eat the whole day
-    if (pids.length > 1) { const by = {}; out.forEach((o) => (by[o.pid] = by[o.pid] || []).push(o)); const r = []; let more = true; while (more) { more = false; for (const pid of pids) { const a = by[pid]; if (a && a.length) { r.push(a.shift()); more = true; } } } out.splice(0, out.length, ...r); }
+    // and never two listings in one group on the same day
+    if (pids.length > 1) { const by = {}, used = new Set(); out.forEach((o) => (by[o.pid] = by[o.pid] || []).push(o)); const r = []; let more = true; while (more) { more = false; for (const pid of pids) { const a = by[pid] || []; let o; while ((o = a.shift()) && used.has(o.gid)); if (o) { used.add(o.gid); r.push(o); more = true; } } } out.splice(0, out.length, ...r); }
     return out.slice(0, lim || 0);
   }
   function start(pids, o) {
     o = o || {};
     S.q = { list: build(pids, o.force), i: 0, done: 0, from: o.from || null, pids };
-    S.view = 'run'; S.pid = pids[0] || null; H.rerender(); scrollTo(0, 0);
+    S.view = 'run'; S.pid = pids[0] || null; H.rerender(); scrollTo(0, 0); fresh();
   }
+  // Check the shared limits again without making the person wait.
+  function fresh() { loadToday(45).then((ok) => { if (ok && S.view === 'run') { const n = S.q && S.q.list.length; prune(); if (S.q && S.q.list.length !== n) H.rerender(); } }); }
   const cur = () => { const q = S.q; if (!q) return null; const it = q.list[q.i]; if (!it) return null; const p = H.prop(it.pid), g = (H.list() || []).find((x) => x.id === it.gid); return p && g ? { p, g, k: p.id + '|' + g.id } : null; };
   const lang = OGG.postLang;
   const textOf = (p, g) => S.edit[p.id + '|' + g.id] ?? H.text(p, lang(g), g);
@@ -329,7 +371,7 @@ window.OGPR = (() => {
  <div class="s" style="margin-top:10px">${pc.wait ? `${sp('Следващата група след')} ${pc.wait} ${sp('мин. Пауза от 20 минути между групите пази профила от блокиране.')}` : sp('Пауза от 20 минути между групите пази профила от блокиране.')}</div>
  <button class="${B('sec')}" data-rettip style="margin-top:10px;width:100%">${sp('Как да се върна тук от Facebook?')}</button>`;
   }
-  function next(stp) { const q = S.q; if (!q) return; if (stp === 'done' || stp === 'pend') q.done++; q.i++; q.opened = null; H.rerender(); scrollTo(0, 0); }
+  function next(stp) { const q = S.q; if (!q) return; if (stp === 'done' || stp === 'pend') q.done++; q.i++; q.opened = null; prune(); H.rerender(); scrollTo(0, 0); fresh(); }
   async function act(how) {
     const c = cur(); if (!c) return; const { p, g, k } = c, ta = document.getElementById('opr-text'), text = (ta && ta.value) || textOf(p, g);
     const out = { pid: p.id, gid: g.id, group: g.name || g.url, net: (OGG.NET[g.network] || OGG.NET.other)[0], title: H.title(p) };
@@ -351,14 +393,14 @@ window.OGPR = (() => {
   function one(p, gid) { S.q = { list: [{ pid: p.id, gid }], i: 0, done: 0, from: null, pids: [p.id], single: true }; S.view = 'run'; H.rerender(); scrollTo(0, 0); }
 
   // ---------- routing ----------
-  function open(view, p) { css(); S.view = view; S.pid = p ? p.id : S.pid; S.f = 'all'; S.hid = false; loadAsks().then(() => H.rerender()); H.rerender(); scrollTo(0, 0); }
+  function open(view, p) { css(); S.view = view; S.pid = p ? p.id : S.pid; S.f = 'all'; S.hid = false; loadAsks().then(() => loadToday(60)).then(() => H.rerender()); H.rerender(); scrollTo(0, 0); }
   function close() { const ret = S.q && S.q.from; S.view = null; S.q = null; H.rerender(ret); scrollTo(0, 0); }
   const active = () => !!(H && S.view);
   function html() {
     css(); const p = H.prop(S.pid);
     if (S.view === 'run') return `<div class="opr">${vRun()}</div>`;
     if (!p) { S.view = null; return ''; }
-    return `<div class="opr">${S.view === 'aud' ? vAud(p) : S.view === 'adm' ? vAdm(p) : vAll(p)}</div>`;
+    return `<div class="opr">${S.view === 'aud' ? vAud(p) : S.view === 'adm' ? vAdm(p) : S.view === 'days' ? vDays(p) : vAll(p)}</div>`;
   }
 
   document.addEventListener('input', (e) => { const t = e.target; if (t && t.id === 'opr-text' && t.dataset.oprK) S.edit[t.dataset.oprK] = t.value; });

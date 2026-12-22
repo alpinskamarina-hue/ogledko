@@ -273,6 +273,7 @@
       if (r === 'agency_page_get') return J(DEMO_AG ? DEMO_AG.page : null);
       if (r === 'agency_slug_free') return J(true);
       if (r === 'my_group_suggestions') return J(DEMO_SG);
+      if (r === 'group_today') return J([{ group_id: 'g8', n: 5, team: false }, { group_id: 'g15', n: 3, team: false }, { group_id: 'g3', n: 1, team: false }]);
       if (r === 'group_rejects') return J([{ group_id: 'g6', n: 2 }]);
       if (r === 'suggest_group') { const k = String(body.p_url || '').toLowerCase(); if ((DB.social_groups || []).some(g => String(g.url).toLowerCase() === k)) return J({ st: 'exists' }); if (DEMO_SG.some(g => g.url.toLowerCase() === k)) return J({ st: 'voted' });
         const d = window.OGG && OGG.detect(body.p_url); DEMO_SG.unshift({ id: uid(), network: d ? d.network : 'fb', name: body.p_name, url: body.p_url, city: body.p_city, area: body.p_area, status: 'new', at: new Date().toISOString() }); return J({ st: 'sent' }); }

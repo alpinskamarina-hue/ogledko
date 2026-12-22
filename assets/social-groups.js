@@ -76,6 +76,9 @@ window.OGG = (() => {
     if (l.includes('de') && !l.includes('ru')) return 'bgde';
     return l.includes('en') && !l.includes('ru') ? 'exp' : 'ru';
   }
+  // Posts a day in one group from all users together (112_group_quota.sql): set by the admin or by the group's size.
+  const quotaAuto = (g) => !g.members ? 3 : g.members < 2000 ? 1 : g.members >= 50000 ? 5 : 3;
+  const quota = (g) => g.daily_max || quotaAuto(g);
   // Days between two posts of one listing in a group.
   const days = (g) => Math.max(1, (g && g.min_days) || 7);
   // Short rule badges shown under the group: [text, kind, value] where kind is '', 'w' (be careful) or 'r' (stop); value is not translated.
@@ -237,5 +240,5 @@ window.OGG = (() => {
     const b = await z.generateAsync({ type: 'blob' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = (name || 'snimki') + '.zip'; document.body.append(a); a.click(); a.remove();
   }
-  return { ALL, latin, floor, AUD, aud, light, badges, days, src, link, extras, NOLINK, pick, letter, adminUrl, pace, areas, areaOf, hubOf, where, label, NET, detect, href, forProperty, whyNot, WHY, typeOf, ctry, langs, postLang, langLabel, LNAME, POST, post, abroad, postMaps, split, ddmm, files, mobile, canShareFiles, shareAll, saveAll, zipAll, copy };
+  return { ALL, latin, floor, AUD, aud, light, badges, days, quota, quotaAuto, src, link, extras, NOLINK, pick, letter, adminUrl, pace, areas, areaOf, hubOf, where, label, NET, detect, href, forProperty, whyNot, WHY, typeOf, ctry, langs, postLang, langLabel, LNAME, POST, post, abroad, postMaps, split, ddmm, files, mobile, canShareFiles, shareAll, saveAll, zipAll, copy };
 })();

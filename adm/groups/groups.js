@@ -4,7 +4,7 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DEMO = new URLSearchParams(location.search).has('demo');
-let RV = [], SUG = {}, G = [], POSTS = {}, REJ = {}, PL = [], PM = {}, KIDS = {}, P = [], CARD = null, C = [], SC = [], PICK = new Set();
+let RV = [], SUG = {}, G = [], POSTS = {}, REJ = {}, TODAY = {}, PL = [], PM = {}, KIDS = {}, P = [], CARD = null, C = [], SC = [], PICK = new Set();
 let S = { place: '', qv: '', net: '', deal: '', acc: '', q: '', view: 'cat', done: true, src: '' };
 const OWN_RX = /(без\s*посредни|без\s*брокер|без\s*агенц|без\s*комисион|само\s*собственици|от\s*собственици|от\s*собственик|только\s*собственник|owners?\s*only|no\s*agents|no\s*brokers)/i;
 // ── places ──
@@ -30,15 +30,16 @@ const match = (g) => { const q = S.q; if (!q) return true; return ((g.name || ''
 // Search ignores the tree: it looks through the whole catalog.
 const inSel = (g) => (S.q ? match(g) : inPlace(g, S.place));
 async function load() {
-  const [{ data, error }, ps, cs, scs, pl, rj] = await Promise.all([sb.from('social_groups').select('*').order('created_at'), sb.from('social_posts').select('group_id'),
+  const [{ data, error }, ps, cs, scs, pl, rj, td] = await Promise.all([sb.from('social_groups').select('*').order('created_at'), sb.from('social_posts').select('group_id'),
     sb.from('social_group_candidates').select('*').order('members', { ascending: false, nullsFirst: false }), sb.from('social_group_scans').select('*').order('created_at'),
-    sb.from('geo_places').select('*').order('sort'), sb.rpc('group_rejects')]);
+    sb.from('geo_places').select('*').order('sort'), sb.rpc('group_rejects'), sb.rpc('group_today')]);
   const rv = await sb.rpc('admin_group_reviews'); RV = Array.isArray(rv.data) ? rv.data : [];
   const sg = await sb.rpc('admin_group_suggesters'); SUG = {}; for (const x of sg.data || []) (SUG[x.candidate_id] = SUG[x.candidate_id] || []).push(x);
   if (error) { $('#gate').textContent = 'Ошибка: ' + error.message; return false }
   if (pl.error || !(pl.data || []).length) { $('#gate').textContent = 'Нет справочника мест: примените supabase/082_groups_world.sql.'; return false }
   PL = pl.data; PM = {}; KIDS = {}; for (const p of PL) { PM[p.id] = p; (KIDS[p.parent_id || ''] = KIDS[p.parent_id || ''] || []).push(p) }
   for (const k in KIDS) KIDS[k].sort((a, b) => a.sort - b.sort || a.name_ru.localeCompare(b.name_ru, 'ru'));
+  TODAY = {}; for (const x of td.data || []) TODAY[x.group_id] = x.n;
   REJ = {}; for (const x of rj.data || []) REJ[x.group_id] = x.n;
   G = data || []; C = cs.data || []; SC = scs.data || []; POSTS = {}; for (const x of ps.data || []) POSTS[x.group_id] = (POSTS[x.group_id] || 0) + 1; return true;
 }
@@ -119,12 +120,13 @@ function card() {
    <div class="mute" style="font-size:12px;margin-top:6px">«Через админа» = сначала спросить админа, платная реклама или только ответом на вопрос участника. Пользователь видит это предупреждение.</div></div>
   <div class="sec"><h5>Условия поста</h5><div class="flags">${FLAGS.map(([k, l]) => `<label class="${g[k] ? 'on' : ''}"><input type="checkbox" data-c="${k}" ${g[k] ? 'checked' : ''}>${l}</label>`).join('')}</div>
    <div class="two" style="margin-top:8px"><label>Раздел группы<input data-c="section" value="${esc(g.section)}" placeholder="Kaufen & Verkaufen"></label><label>Не чаще раза в, дней<input data-c="min_days" type="number" min="1" max="365" value="${g.min_days ?? ''}" placeholder="7"></label>
+   ${'daily_max' in g ? `<label>Постов в день от всех пользователей<input data-c="daily_max" type="number" min="1" max="50" value="${g.daily_max ?? ''}" placeholder="${OGG.quotaAuto(g)} (по размеру)"></label>` : ''}
    <label>Контакт админа<input data-c="admin_contact" value="${esc(g.admin_contact)}" placeholder="@ник или имя"></label><label>Риск<select data-c="risk"><option value="">—</option>${[['low', 'низкий'], ['mid', 'средний'], ['high', 'высокий']].map(([k, l]) => `<option value="${k}" ${g.risk === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div></div>
   <div class="sec"><h5>Правила</h5><label class="full">Кратко для пользователей (BG)<textarea data-c="rules" rows="3">${esc(g.rules)}</textarea></label>
    <label class="full">Цитата правил на языке группы<textarea data-c="rules_quote" rows="3" placeholder="Скопируйте текст правил из раздела «Информация»">${esc(g.rules_quote)}</textarea></label>
    <label class="full">Откуда<input data-c="rules_src" value="${esc(g.rules_src)}" placeholder="Раздел «About», закреплённый пост, ответ админа"></label>
    <div class="mute" style="font-size:12px;margin-top:6px">${g.rules_at ? 'Проверено ' + ago(g.rules_at) + (g.rules_by ? ' · ' + BY[g.rules_by] : '') + (g.rules_conf ? ' · уверенность ' + ({ high: 'высокая', mid: 'средняя', low: 'низкая' }[g.rules_conf]) : '') : 'Правила не проверялись'}${g.recheck_at ? ' · следующая проверка ' + ago(g.recheck_at) : ''}</div></div>
-  <div class="sec"><h5>Как работает у пользователей</h5><div class="kp" style="margin:0"><div><b>${POSTS[g.id] || 0}</b><span>публикаций</span></div><div${REJ[g.id] ? ' class="r"' : ''}><b>${REJ[g.id] || 0}</b><span>отказов за 90 дней</span></div><div><b>${g.alive === false ? 'нет' : 'да'}</b><span>группа отвечает</span></div></div></div>
+  <div class="sec"><h5>Как работает у пользователей</h5><div class="kp" style="margin:0"><div><b>${POSTS[g.id] || 0}</b><span>публикаций</span></div><div><b>${TODAY[g.id] || 0} / ${OGG.quota(g)}</b><span>сегодня, лимит</span></div><div${REJ[g.id] ? ' class="r"' : ''}><b>${REJ[g.id] || 0}</b><span>отказов за 90 дней</span></div><div><b>${g.alive === false ? 'нет' : 'да'}</b><span>группа отвечает</span></div></div></div>
   <div style="display:flex;gap:8px;margin-top:16px;align-items:center"><button class="b p" data-csave>Сохранить</button><label style="display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600"><input type="checkbox" data-c="checked" style="width:auto">правила проверил сейчас</label><span class="sp"></span><button class="b sm" data-del="${g.id}" style="color:var(--danger)">Удалить</button></div>`;
   $('#card').classList.add('o');
 }
@@ -139,7 +141,7 @@ async function cardSave() {
     place_id: pid, ...OGG.where(f('where').value), deal: f('deal').value, country: f('abroad').value ? (isAbroad(pid) ? iso(pid) : (g.country && !isAbroad(pid) && g.country !== 'BG' ? g.country : 'INT')) : null,
     broker_access: ba, owner_access: oa, who: ba === 'no' && oa !== 'no' ? 'owners' : 'all', ads, owner_ok: oa === 'ok' && ba !== 'ok',
     no_link: f('no_link').checked, price_req: f('price_req').checked, must_join: f('must_join').checked, own: f('own').checked,
-    section: f('section').value.trim() || null, min_days: parseInt(f('min_days').value, 10) || null, admin_contact: f('admin_contact').value.trim() || null, risk: f('risk').value || null,
+    section: f('section').value.trim() || null, min_days: parseInt(f('min_days').value, 10) || null, ...(f('daily_max') ? { daily_max: Math.min(50, Math.max(0, parseInt(f('daily_max').value, 10) || 0)) || null } : {}), admin_contact: f('admin_contact').value.trim() || null, risk: f('risk').value || null,
     rules: f('rules').value.trim() || null, rules_quote: f('rules_quote').value.trim() || null, rules_src: f('rules_src').value.trim() || null, updated_at: now,
     ...(f('kind') ? { types: ty.length ? ty : null, segment: f('segment').value || null, kind: f('kind').value || null } : {}),
     ...(checked ? { rules_at: now, rules_by: 'admin', rules_conf: 'high', recheck_at: new Date(Date.now() + 30 * 864e5).toISOString() } : {}) };
