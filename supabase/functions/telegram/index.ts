@@ -2352,6 +2352,8 @@ async function yavorFacts(n: number) {
     const g = L[i], x = out.find((o) => o.i === i);
     if (!x) { await db.from("social_groups").update({ facts_at: new Date(Date.now() - 23 * 864e5).toISOString() }).eq("id", g.id); continue; } // no answer for this one: again in a week
     const patch: any = { facts_at: now }, f = groupFacts(x), wrong = f.kind === "com" && RE_NAME.test(g.name ?? "");
+    // An empty answer never erases what is already known: "Квартири Варна" keeps its flats and houses.
+    if (f.kind === "re" && g.kind === "re") { f.types = f.types?.length ? f.types : g.types; f.segment = f.segment ?? g.segment; }
     const set = g.facts_by !== "admin" && f.kind && !wrong && (x.conf === "high" || (x.conf === "mid" && !g.kind)) && key(f) !== key(g);
     if (set) Object.assign(patch, f, { facts_by: "agent" });
     if (g.network === "fb") { const a = postRate(x, ev[i]); if (a) { Object.assign(patch, a, { activity_at: now }); activity++; } }
