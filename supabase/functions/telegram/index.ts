@@ -3858,17 +3858,48 @@ const Q_WORDS = /^(как|какво|какви|колко|може|можно|�
 // Google «Люди также спрашивают» через Serper (секрет SERPER_API_KEY, ~$0,001 за запрос): раз в неделю, до 30 запросов.
 const SERPER_KEY = Deno.env.get("SERPER_API_KEY") ?? "";
 const PAA_SEEDS: Record<string, string[]> = {
-  bg: ["покупка на имот", "нотариални такси", "договор за наем", "данък при продажба на имот", "ипотечен кредит"],
-  ru: ["купить квартиру в Болгарии", "недвижимость в Болгарии для иностранцев", "жизнь в Болгарии у моря", "аренда квартиры в Болгарии"],
-  en: ["buy property in Bulgaria", "living in Bulgaria", "rent apartment in Bulgaria"],
+  bg: ["ипотечен кредит", "договор за наем", "нотариални такси", "лнч", "данък при продажба на имот", "документи за продажба на имот"],
+  ru: ["купить квартиру в Болгарии", "недвижимость в Болгарии", "жизнь в Болгарии", "сколько стоит квартира в Болгарии", "аренда квартиры в Болгарии"],
+  en: ["is Bulgaria safe", "cost of living in Bulgaria", "living in Bulgaria", "apartments for sale in Bulgaria", "house prices in Bulgaria"],
 };
+// Реальный спрос: сколько раз в месяц запрос ищут в Google (Google Ads, весь мир) — DataForSEO через Treg, секрет TREG_TOKEN.
+// $0,09 за один вызов, сколько бы фраз в нём ни было (до 1000), поэтому раз в неделю одним списком.
+// Решение пользователя 2026-12-22: искать вопросы раз в неделю и брать только те, что ищут много людей.
+const TREG_TOKEN = Deno.env.get("TREG_TOKEN") ?? "", TREG_ORG = Deno.env.get("TREG_ORG") ?? "";
+const kMinVol = (ag: any) => Math.max(1, +(ag?.settings?.min_vol ?? 100) || 100);
+const kKw = (t: unknown) => String(t ?? "").toLowerCase().replace(/[^\p{L}\p{N}\s'-]/gu, " ").replace(/\s+/g, " ").trim().split(" ").slice(0, 10).join(" ").slice(0, 80).trim();
+async function kalinaVolumes(ag: any) {
+  if (!TREG_TOKEN) return { error: "нет ключа TREG_TOKEN" };
+  const old = Date.now() - 90 * 864e5;
+  const qs: any[] = ((await db.from("qa_questions").select("id,text,status,src,volume").in("status", ["new", "later"]).is("article_id", null).limit(500)).data ?? [])
+    .filter((q: any) => !(Date.parse(q.src?.vol_at ?? "") > old));
+  if (!qs.length) return { n: 0, low: 0 };
+  const kw = (q: any) => kKw(q.src?.kw || q.text), kws = [...new Set(qs.map(kw).filter(Boolean))];
+  const r = await fetch("https://treg.to/call/dataforseo.google.keywords.volume", { method: "POST", signal: AbortSignal.timeout(45000),
+    headers: { "X-Treg-Token": TREG_TOKEN, "content-type": "application/json", "X-Treg-Route-Max-Cost": "0.1", ...(TREG_ORG ? { "X-Treg-Org": TREG_ORG } : {}) },
+    body: JSON.stringify([{ keywords: kws }]) }).catch((e) => { console.error("kalina volumes", e); return null; });
+  const j: any = await r?.json().catch(() => null);
+  const rows = (j?.tasks ?? j?.body?.tasks)?.[0]?.result;
+  if (!r?.ok || !Array.isArray(rows)) { console.error("kalina volumes", r?.status, JSON.stringify(j).slice(0, 300)); return { error: `спрос не получен (${r?.status ?? "нет связи"})` }; }
+  await db.from("ai_usage").insert({ owner_id: null, kind: "shtab_kalina_vol", model: "dataforseo", in_tokens: kws.length, out_tokens: 0, cost_usd: 0.09 }).then(() => {}, () => {});
+  const vol = new Map<string, number>(rows.map((x: any) => [kKw(x.keyword), +x.search_volume || 0])), now = new Date().toISOString(), min = kMinVol(ag);
+  let n = 0, low = 0;
+  for (const q of qs) {
+    const v = vol.get(kw(q)); if (v === undefined) continue;
+    const drop = q.status === "new" && v < min; // мало ищут → «Позже», не удаляем
+    await db.from("qa_questions").update({ volume: v, src: { ...(q.src ?? {}), kw: kw(q), vol_at: now }, ...(drop ? { status: "later" } : {}), updated_at: now }).eq("id", q.id);
+    n++; if (drop) low++;
+  }
+  return { n, low };
+}
 async function kalinaPaa(ag: any, have: any[]) {
   if (!SERPER_KEY) return { lines: [] as string[], n: 0 };
   const wk = new Date(); wk.setUTCDate(wk.getUTCDate() - ((wk.getUTCDay() + 6) % 7)); const week = wk.toISOString().slice(0, 10);
   if (ag?.settings?.paa_week === week) return { lines: [] as string[], n: 0 };
   const seeds: [string, string][] = [];
-  for (const q of have.slice(0, 15)) seeds.push([q.lang, String(q.text).replace(/\?$/, "")]);
+  // сначала темы с большим спросом, потом собранные вопросы, у которых спрос уже подтверждён
   for (const [l, xs] of Object.entries(PAA_SEEDS)) for (const x of xs) seeds.push([l, x]);
+  for (const q of have.filter((q) => (q.volume ?? 0) >= kMinVol(ag)).sort((a, b) => b.volume - a.volume)) seeds.push([q.lang, String(q.src?.kw || q.text).replace(/\?$/, "")]);
   // gl=bg с hl=ru/en почти не даёт «Люди также спрашивают»; для RU/EN берём выдачу gl=us (так ищут и из-за рубежа)
   const GL: Record<string, [string, string]> = { bg: ["bg", "bg"], ru: ["us", "ru"], en: ["us", "en"] };
   const lines: string[] = []; let n = 0;
@@ -3897,14 +3928,15 @@ async function kalinaQuestions() {
   for (const x of asks) said.push(`[ask ${x.lang}] ${String(x.q).slice(0, 300)}`);
   const sc = await kScTopics();
   for (const q of (sc?.queries ?? [])) if (String(q.key).split(/\s+/).length >= 3 && (Q_WORDS.test(q.key) || String(q.key).split(/\s+/).length >= 4)) said.push(`[sc impr ${q.impr}] ${q.key}`);
-  const have: any[] = (await db.from("qa_questions").select("id,text,lang").neq("status", "dropped").order("hits", { ascending: false }).limit(150)).data ?? [];
+  const have: any[] = (await db.from("qa_questions").select("id,text,lang,src,volume").neq("status", "dropped").order("hits", { ascending: false }).limit(150)).data ?? [];
   const paa = await kalinaPaa(ag, have); said.push(...paa.lines);
   if (ag && paa.n) ag.settings = { ...(ag.settings ?? {}), paa_week: (await db.from("shtab_agents").select("settings").eq("key", "kalina").maybeSingle()).data?.settings?.paa_week };
   if (!said.length) { await db.from("shtab_agents").update({ settings: { ...(ag?.settings ?? {}), q_last: now, q_stat: { at: now, seen: 0, paa: 0, paa_q: paa.n, items: 0, added: 0, merged: 0 } } }).eq("key", "kalina"); return { added: 0, merged: 0, seen: 0 }; }
   const schema = { type: "object", additionalProperties: false, required: ["items"], properties: { items: { type: "array", description: "up to 30", items: { type: "object", additionalProperties: false,
-    required: ["id", "text", "lang", "aud", "countries", "category", "variants", "rada", "ask", "sc", "paa", "impr"], properties: {
+    required: ["id", "text", "kw", "lang", "aud", "countries", "category", "variants", "rada", "ask", "sc", "paa", "impr"], properties: {
       id: { type: "string", description: "id of an existing question if this is the same question, else empty" },
       text: { type: "string", description: "The question in the words people use, one line, in its language, ending with ?" },
+      kw: { type: "string", description: "The short phrase most people would type into Google for this question, 2-5 words, same language, no question mark: «сколько стоит квартира в болгарии», «cost of living in bulgaria»" },
       lang: { type: "string", enum: ["bg", "ru", "en"] }, aud: { type: "string", enum: ["in", "abroad", "both"] },
       countries: { type: "array", items: { type: "string" }, description: "ISO-2 codes only if the people say where they are from, else empty" },
       category: { type: "string", enum: Object.keys(K_CATS) },
@@ -3914,7 +3946,7 @@ async function kalinaQuestions() {
   const res: any = await aiCall({
     model: MODEL_KALINA_PRO, max_tokens: 6000, ...fb(MODEL_KALINA_PRO),
     output_config: { effort: "low", format: { type: "json_schema", schema } },
-    system: `You are Калина, the editor of «Вопросы» on the Огледко property portal in Bulgaria. Input lines are tagged: [rada] = what visitors wrote to the portal assistant, [ask] = questions typed on the «Вопросы» page, [sc] = Google searches that found the site, [paa] = Google «People also ask» questions (real questions people search; keep every one about buying, renting or living in Bulgaria, they are already well-formed). From these lines pull out real QUESTIONS about buying or renting a home in Bulgaria (from inside Bulgaria or from abroad): documents, taxes, costs, areas, life, foreigners, mortgages, rent. Skip greetings, search requests for a specific listing ("2-room in Varna up to 90k"), complaints, spam, personal data, questions about Огледко itself. Glue the same question asked in different words into one; if it is the same as an existing question, return its id. Keep the people's wording, do not make it formal, but every question must make sense on its own to a stranger who finds it in Google: name the topic and Bulgaria or the city where relevant ("Какой район Варны выгоднее за м²?", not "Какой выгоднее за м²?"). Skip fragments that only make sense inside a chat. Never include names, phones or emails.\nExisting questions (id | lang | text):\n${have.map((q) => `${q.id} | ${q.lang} | ${q.text}`).join("\n").slice(0, 12000)}`,
+    system: `You are Калина, the editor of «Вопросы» on the Огледко property portal in Bulgaria. Input lines are tagged: [rada] = what visitors wrote to the portal assistant, [ask] = questions typed on the «Вопросы» page, [sc] = Google searches that found the site, [paa] = Google «People also ask» questions (real questions people search; keep every one about buying, renting or living in Bulgaria, they are already well-formed). From these lines pull out real QUESTIONS about buying or renting a home in Bulgaria (from inside Bulgaria or from abroad): documents, taxes, costs, areas, life, foreigners, mortgages, rent. Skip greetings, search requests for a specific listing ("2-room in Varna up to 90k"), complaints, spam, personal data, questions about Огледко itself. Glue the same question asked in different words into one; if it is the same as an existing question, return its id. Keep the people's wording, do not make it formal, but every question must make sense on its own to a stranger who finds it in Google: name the topic and Bulgaria or the city where relevant ("Какой район Варны выгоднее за м²?", not "Какой выгоднее за м²?"). Skip fragments that only make sense inside a chat. Prefer broad questions that many people have; skip narrow ones that only one person could ask. Never include names, phones or emails.\nExisting questions (id | lang | text):\n${have.map((q) => `${q.id} | ${q.lang} | ${q.text}`).join("\n").slice(0, 12000)}`,
     messages: [{ role: "user", content: said.join("\n").slice(0, 40000) }],
   } as any);
   await logUsage(null, "shtab_kalina_q", res);
@@ -3927,20 +3959,22 @@ async function kalinaQuestions() {
     if (it.id && ids.has(it.id)) {
       const q: any = (await db.from("qa_questions").select("*").eq("id", it.id).maybeSingle()).data; if (!q) continue;
       const src = { ...(q.src ?? {}) }; for (const k of Object.keys(add)) src[k] = (+src[k] || 0) + (add as any)[k];
+      if (!src.kw && it.kw) src.kw = kKw(it.kw);
       const variants = [...new Set([...(q.variants ?? []), ...(it.variants ?? []).map((v: any) => String(v).slice(0, 200))])].filter((v) => v.toLowerCase() !== q.text.toLowerCase()).slice(0, 10);
       await db.from("qa_questions").update({ src, hits: (q.hits ?? 0) + n, variants, langs: [...new Set([...(q.langs ?? []), it.lang])], countries: [...new Set([...(q.countries ?? []), ...(it.countries ?? [])])].slice(0, 12),
-        volume: it.impr ? Math.max(q.volume ?? 0, +it.impr) : q.volume, aud: q.aud === "both" || q.aud === it.aud ? (q.aud === "both" ? it.aud : q.aud) : "both", updated_at: now }).eq("id", q.id);
+        aud: q.aud === "both" || q.aud === it.aud ? (q.aud === "both" ? it.aud : q.aud) : "both", updated_at: now }).eq("id", q.id);
       merged++;
     } else {
       await db.from("qa_questions").insert({ text, lang: it.lang, aud: it.aud, langs: [it.lang], countries: (it.countries ?? []).slice(0, 12), category: K_CATS[it.category] ? it.category : "pokupka",
-        variants: (it.variants ?? []).map((v: any) => String(v).slice(0, 200)).slice(0, 10), src: add, hits: n, volume: it.impr || null });
+        variants: (it.variants ?? []).map((v: any) => String(v).slice(0, 200)).slice(0, 10), src: { ...add, kw: kKw(it.kw || text) }, hits: n });
       added++;
     }
   }
   if (asks.length) await db.from("qa_asks").update({ handled_at: now }).in("id", asks.map((x) => x.id));
-  await db.from("shtab_agents").update({ settings: { ...(ag?.settings ?? {}), q_last: now, q_stat: { at: now, seen: said.length, paa: paa.lines.length, paa_q: paa.n, items: items.length, added, merged } } }).eq("key", "kalina");
-  if (added) await db.from("shtab_decisions").insert({ agent: "kalina", kind: "info", title: `Калина собрала ${added} ${added === 1 ? "новый вопрос" : added < 5 ? "новых вопроса" : "новых вопросов"} покупателей`, body: `Из разговоров Рады на портале, поля «Задайте вопрос», Search Console${paa.n ? " и Google «Люди также спрашивают»" : ""}. Похожие склеены${merged ? `, ещё ${merged} добавлены к уже собранным` : ""}. Выбери, какие взять в план статей: Штаб → Калина → Вопросы.`, payload: { questions: added } });
-  return { added, merged, seen: said.length };
+  const vol: any = await kalinaVolumes(ag);
+  await db.from("shtab_agents").update({ settings: { ...(ag?.settings ?? {}), q_last: now, q_stat: { at: now, seen: said.length, paa: paa.lines.length, paa_q: paa.n, items: items.length, added, merged, vol } } }).eq("key", "kalina");
+  if (added) await db.from("shtab_decisions").insert({ agent: "kalina", kind: "info", title: `Калина собрала ${added} ${added === 1 ? "новый вопрос" : added < 5 ? "новых вопроса" : "новых вопросов"} покупателей`, body: `Из разговоров Рады на портале, поля «Задайте вопрос», Search Console${paa.n ? " и Google «Люди также спрашивают»" : ""}. Похожие склеены${merged ? `, ещё ${merged} добавлены к уже собранным` : ""}.${vol.low ? ` ${vol.low} ищут реже ${kMinVol(ag)} раз в месяц, они в «Позже».` : ""}${vol.error ? ` Спрос не проверен: ${vol.error}.` : ""} Выбери, какие взять в план статей: Штаб → Калина → Вопросы.`, payload: { questions: added } });
+  return { added, merged, seen: said.length, low: vol.low ?? 0, vol_error: vol.error ?? null };
 }
 // ---------- Автопилот Калины: шаг за шагом в кроне Штаба (каждые 10 мин один тяжёлый шаг) ----------
 const K_MARK = /\((?:проверить|провери|проверка|verify|check)[^)\n]{0,80}\)/gi;
@@ -4038,11 +4072,12 @@ async function kalinaAskVoices(ag: any) {
   return need.length;
 }
 // Новая статья из самого частого вопроса: как «В план статьи» + задание.
-async function kalinaAutoPlan() {
-  const qs: any[] = (await db.from("qa_questions").select("*").eq("status", "new").is("article_id", null).order("hits", { ascending: false }).order("volume", { ascending: false, nullsFirst: false }).limit(1)).data ?? [];
-  const q = qs[0]; if (!q || (q.hits ?? 0) < 2) return null;
-  const notes = `Вопрос покупателей: спросили ${q.hits} раз` + ((q.variants ?? []).length ? ". Похожие: " + (q.variants ?? []).slice(0, 5).join("; ") : "") + "\nВзяла сама (автопилот).";
-  const { data: art } = await db.from("kalina_articles").insert({ title: String(q.text).slice(0, 160), lang: q.lang, category: q.category, query: "", volume: q.volume, source: "kalina", notes, audience: q.aud, question_id: q.id }).select("id").single();
+async function kalinaAutoPlan(ag: any) {
+  // только вопросы с подтверждённым спросом, самый большой спрос первым
+  const qs: any[] = (await db.from("qa_questions").select("*").eq("status", "new").is("article_id", null).gte("volume", kMinVol(ag)).order("volume", { ascending: false }).order("hits", { ascending: false }).limit(1)).data ?? [];
+  const q = qs[0]; if (!q) return null;
+  const notes = `Вопрос покупателей: «${q.src?.kw || q.text}» ищут ${q.volume} раз в месяц` + ((q.variants ?? []).length ? ". Похожие: " + (q.variants ?? []).slice(0, 5).join("; ") : "") + "\nВзяла сама (автопилот).";
+  const { data: art } = await db.from("kalina_articles").insert({ title: String(q.text).slice(0, 160), lang: q.lang, category: q.category, query: q.src?.kw ?? "", volume: q.volume, source: "kalina", notes, audience: q.aud, question_id: q.id }).select("id").single();
   if (!art) return null;
   await db.from("qa_questions").update({ status: "plan", article_id: art.id, updated_at: new Date().toISOString() }).eq("id", q.id);
   await kalinaBrief(art.id);
@@ -4153,7 +4188,7 @@ async function kalinaAutoTick() {
   const ag: any = (await db.from("shtab_agents").select("on_,settings,daily_usd").eq("key", "kalina").maybeSingle()).data;
   if (!ag?.on_) return { skip: "off" };
   if (await agentOverBudget("kalina", ag)) return { skip: "budget" };
-  const per = ag.settings?.auto ?? 2; // статей в день; 0 = автопилот выключен (проверка «(проверить)» и голоса работают всегда)
+  const per = ag.settings?.auto ?? 1; // статей в день; 0 = автопилот выключен (проверка «(проверить)» и голоса работают всегда)
   const arts: any[] = (await db.from("kalina_articles").select("id,stage,brief,draft_md,check_").in("stage", ["brief", "review", "wait", "ready"]).order("updated_at").limit(60)).data ?? [];
   const w = arts.find((x) => x.stage === "brief" && x.brief?.auto?.on);
   if (w) { const r = await kalinaWrite(w.id); return { write: w.id, ...r }; }
@@ -4170,7 +4205,7 @@ async function kalinaAutoTick() {
   if (per > 0 && h >= 8 && h < 20) {
     const cnt = ag.settings?.auto_day === day ? +(ag.settings?.auto_cnt ?? 0) : 0;
     if (cnt < per) {
-      const id = await kalinaAutoPlan();
+      const id = await kalinaAutoPlan(ag);
       if (id) { await db.from("shtab_agents").update({ settings: { ...(ag.settings ?? {}), auto_day: day, auto_cnt: cnt + 1 } }).eq("key", "kalina"); return { plan: id }; }
     }
   }
@@ -4195,12 +4230,13 @@ async function shtabDigest() {
   for (const a of admins) await notify(a.id, msg).catch((e) => console.error("digest", e));
   return news.length;
 }
-// Раз в день в 7:00 по Софии (крон Штаба ?shtab)
+// Раз в неделю, в понедельник с 7:00 по Софии (крон Штаба ?shtab). Если в понедельник не вышло — в следующий день недели
 async function kalinaDue() {
   const ag: any = (await db.from("shtab_agents").select("on_,settings").eq("key", "kalina").maybeSingle()).data;
   if (!ag?.on_) return 0;
   const sofia = new Date(new Date().toLocaleString("en-US", { timeZone: TZ })), day = sofia.toISOString().slice(0, 10);
-  if (sofia.getHours() < 7 || ag.settings?.q_day === day) return 0;
+  const monday = (d: string) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() - ((x.getUTCDay() + 6) % 7)); return x.toISOString().slice(0, 10); };
+  if (sofia.getHours() < 7 || (ag.settings?.q_day && monday(ag.settings.q_day) === monday(day))) return 0;
   await db.from("shtab_agents").update({ settings: { ...(ag.settings ?? {}), q_day: day } }).eq("key", "kalina");
   const r: any = await kalinaQuestions();
   return r?.added ?? 0;

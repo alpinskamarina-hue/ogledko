@@ -425,7 +425,7 @@ function kQuestions() {
   const qs = KA.questions || [], it = KA.items.filter((a) => a.stage !== 'dropped'), st = (k) => it.filter((a) => kStep(a) === k);
   const steps = [['Вопрос', `${qs.length} собрано`, qs.filter((q) => q.status === 'new').length], ['Черновик', 'пишет Калина', st('struct').length], ['Голос брокеров', 'ждём ответов', st('voice').length], ['Проверка Калины', 'факты, цены, ссылки', st('check').length], ['Опубликовать', 'твоё «да»', st('go').length]];
   const f = [['new', 'Новые'], ['plan', 'В плане'], ['later', 'Позже'], ['', 'Все']].map(([k, n]) => `<button class="${KQF === k ? 'a' : ''}" data-kqf="${k}">${n}</button>`).join('');
-  const rows = qs.filter((q) => !KQF ? q.status !== 'dropped' : q.status === KQF);
+  const rows = qs.filter((q) => !KQF ? q.status !== 'dropped' : q.status === KQF).sort((x, y) => (y.volume || 0) - (x.volume || 0) || y.hits - x.hits);
   const art = (id) => it.find((a) => a.id === id);
   const act = (q) => {
     if (q.status === 'plan') { const a = art(q.article_id); return a ? `<button class="b sm ${kStep(a) === 'go' ? 'p' : ''}" data-kopen="${a.id}">${a.stage === 'published' ? 'На портале' : 'Статья'} · голосов ${a.v_ok || 0}</button>` : '<span class="mute">статья удалена</span>' }
@@ -434,11 +434,11 @@ function kQuestions() {
   const src = (q) => Object.entries(q.src || {}).filter(([, n]) => +n > 0).map(([k, n]) => `<span class="tag ${k === 'rada' ? 'r' : ''}" style="margin:0 4px 4px 0">${QSRC[k] || k} ${n}</span>`).join('');
   $('#tab').innerHTML = `<div class="kpath">${steps.map(([n, sub, c], i) => `<div class="${i === 0 ? 'on' : ''}"><b>${n}${c ? ` <span class="tag r">${c}</span>` : ''}</b><small>${sub}</small></div>`).join('')}</div>
    <div class="card"><div class="tw" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><span class="seg">${f}</span><span class="sp"></span>
-    <span class="mute" style="font-size:12px">${KA.q_last ? 'собирала ' + dtm(KA.q_last) : 'ещё не собирала'}${KA.asks ? ` · ждут разбора с портала: ${KA.asks}` : ''} · сама каждый день в 7:00</span><button class="b sm" data-kqrun>Собрать вопросы сейчас</button></div>
+    <span class="mute" style="font-size:12px">${KA.q_last ? 'собирала ' + dtm(KA.q_last) : 'ещё не собирала'}${KA.asks ? ` · ждут разбора с портала: ${KA.asks}` : ''} · сама по понедельникам в 7:00</span><button class="b sm" data-kqrun>Собрать вопросы сейчас</button></div>
    <div class="tw"><table class="kq"><tr><th>Вопрос (склеено похожих)</th><th>Кто спрашивает</th><th>Откуда</th><th>Спрос</th><th></th></tr>
    ${rows.map((q) => `<tr><td><b>${esc(q.text)}</b>${(q.variants || []).length ? `<small>+${q.variants.length} похожих: ${(q.variants || []).slice(0, 2).map((v) => '«' + esc(v) + '»').join(', ')}</small>` : ''}</td>
      <td>${KAUD[q.aud] || ''}${(q.countries || []).length ? ' · ' + q.countries.map((c) => esc(String(c).toUpperCase())).join(', ') : ''}<br><span class="tag" style="margin:4px 0 0">${[...new Set([q.lang, ...(q.langs || [])])].map((l) => String(l).toUpperCase()).join(' · ')}</span></td>
-     <td>${src(q)}</td><td><b>${num(q.hits)}</b> ${q.hits === 1 ? 'раз' : 'раз'}${q.volume ? `<br><span class="mute" style="font-size:12px">${num(q.volume)} показов в Google</span>` : ''}</td><td class="acts">${act(q)}</td></tr>`).join('') || `<tr><td colspan="5"><div class="empty">${qs.length ? 'Здесь пусто.' : 'Вопросов пока нет. Калина собирает их каждое утро из разговоров Рады на портале, поля «Задайте вопрос» на /voprosy/ и запросов Search Console.'}</div></td></tr>`}</table></div>
+     <td>${src(q)}</td><td>${q.volume == null ? '<span class="mute">не проверен</span>' : `<b>${num(q.volume)}</b> в месяц`}${(q.src || {}).kw ? `<br><span class="mute" style="font-size:12px">«${esc(q.src.kw)}»</span>` : ''}</td><td class="acts">${act(q)}</td></tr>`).join('') || `<tr><td colspan="5"><div class="empty">${qs.length ? 'Здесь пусто.' : 'Вопросов пока нет. Калина собирает их каждое утро из разговоров Рады на портале, поля «Задайте вопрос» на /voprosy/ и запросов Search Console.'}</div></td></tr>`}</table></div>
    <p class="note">Похожие вопросы склеиваются в один. Статья появляется на портале, только когда в ней есть хотя бы один голос брокера и проверка Калины без пунктов «исправить».</p></div>`;
 }
 function kItem(a) {
@@ -503,9 +503,11 @@ function kRules() {
   $('#tab').innerHTML = `<div class="g g2"><div class="card"><h2>Правила</h2>
    <div class="rule"><span>Калина</span><button class="b sm" data-kon>${g.on_ ? 'Выключить' : 'Включить'}</button></div>
    <div class="rule"><span>Публикация</span><span class="mute">только после твоего «Опубликовать»</span></div>
-   <div class="rule"><span>Вопросы покупателей</span><span class="mute">каждый день в 7:00: Рада на портале, «Задайте вопрос», Search Console; раз в неделю Google «Люди также спрашивают» (Serper)</span></div>
-   <div class="rule"><span>Автопилот статей</span>${seg('auto', [[0, 'Выкл.'], [1, '1 в день'], [2, '2 в день'], [3, '3 в день']], s.auto ?? 2)}</div>
-   <div class="rule"><span>Что делает сама</span><span class="mute">берёт самый частый вопрос (спросили 2+ раз), пишет задание и черновик, проверяет «(проверить)» в Google, просит голос у брокеров в Telegram (раз в день, 10:00–20:00)</span></div>
+   <div class="rule"><span>Вопросы покупателей</span><span class="mute">раз в неделю, в понедельник в 7:00: Google «Люди также спрашивают», Рада на портале, «Задайте вопрос», Search Console</span></div>
+   <div class="rule"><span>Брать вопросы от</span>${seg('min_vol', [[50, '50'], [100, '100'], [300, '300'], [1000, '1 000']], s.min_vol ?? 100)}</div>
+   <div class="rule"><span></span><span class="mute">сколько раз в месяц ищут в Google. Что ищут реже, уходит в «Позже»</span></div>
+   <div class="rule"><span>Автопилот статей</span>${seg('auto', [[0, 'Выкл.'], [1, '1 в день'], [2, '2 в день'], [3, '3 в день']], s.auto ?? 1)}</div>
+   <div class="rule"><span>Что делает сама</span><span class="mute">берёт вопрос с самым большим спросом, пишет задание и черновик, проверяет «(проверить)» в Google, просит голос у брокеров в Telegram (раз в день, 10:00–20:00)</span></div>
    <div class="rule"><span>Картинки</span>${seg('img', [['true', 'Сама'], ['false', 'Только по кнопке']], s.img === false ? 'false' : 'true')}</div>
    <div class="rule"><span></span><span class="mute">обложка и до 2 фото по смыслу разделов, Google Nano Banana, ~$0,05 за картинку. Без текста и узнаваемых лиц</span></div>
    <div class="rule"><span>Стиль</span><span class="mute">информационный, по книге «Пиши, сокращай»: факты вместо оценок, без воды и канцелярита, короткие абзацы, ответ сначала</span></div>
@@ -516,7 +518,7 @@ function kRules() {
    <div class="card"><h2>Модель и расходы</h2>
    <div class="rule"><span>Чат</span><span>Claude Haiku · меньше $0,01 за ответ</span></div>
    <div class="rule"><span>Задание и проверка</span><span>Claude Sonnet · ~$0,03–0,06 за статью</span></div>
-   <div class="rule"><span>Сбор вопросов</span><span>Claude Sonnet · ~$0,02–0,05 в день</span></div>
+   <div class="rule"><span>Сбор вопросов</span><span>Claude Sonnet · ~$0,05 в неделю, спрос из Google Ads $0,09 в неделю</span></div>
    <div class="rule"><span>Картинки</span><span>Google Nano Banana · ~$0,10–0,20 за статью</span></div>
    <div class="rule"><span>Перевод BG → RU/EN</span><span>Claude Sonnet · ~$0,10–0,15 за статью</span></div>
    <div class="rule"><span>Поисковики</span><span class="mute">после публикации сразу сообщает Bing и Яндексу (IndexNow); Google находит по карте сайта</span></div>
@@ -676,7 +678,7 @@ document.addEventListener('click', async (e) => {
     if (x = b('[data-kpub]')) return modal(`<h3>Статья на сайте</h3><label>Адрес статьи<input id="kurl" placeholder="https://ogledko.app/blog/…/"></label><div class="row" style="margin-top:12px"><button class="b p" data-kpsave="${x.dataset.kpub}">Отметить</button><button class="b" data-close>Отмена</button></div>`);
     if (x = b('[data-kpsave]')) { await API.rpc('shtab_kalina_save', { p: { id: x.dataset.kpsave, url: $('#kurl').value.trim() } }); await API.rpc('shtab_kalina_stage', { p_id: x.dataset.kpsave, p_stage: 'published', p_note: 'выложено' }); closeModal(); toast('Отмечено: на сайте'); return kReload() }
     if (b('[data-kon]')) { const g = OV.agents.find((y) => y.key === 'kalina'); return saveKalina({ on_: !g.on_ }) }
-    if (x = b('[data-kset]')) return saveKalina({ settings: { [x.dataset.kset]: ['pace', 'auto'].includes(x.dataset.kset) ? +x.dataset.v : x.dataset.kset === 'img' ? x.dataset.v === 'true' : x.dataset.v } });
+    if (x = b('[data-kset]')) return saveKalina({ settings: { [x.dataset.kset]: ['pace', 'auto', 'min_vol'].includes(x.dataset.kset) ? +x.dataset.v : x.dataset.kset === 'img' ? x.dataset.v === 'true' : x.dataset.v } });
   } catch (er) { toast('Ошибка: ' + er.message); if (x && x.disabled) { x.disabled = false; x.textContent = 'Ещё раз' } }
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'ki') kalinaSend() });
