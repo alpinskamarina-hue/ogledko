@@ -788,7 +788,7 @@ function zStatus(g) {
   return z.bad.length ? `<span class="dot" style="background:var(--danger)"></span>Сбой: ${z.bad.length}` : '<span class="dot" style="background:var(--ok)"></span>Всё работает';
 }
 function zHead(z) {
-  if (!TS) return ['m', 'Здравко ещё не начал', 'Нужна миграция 109 и функция zdravko.'];
+  if (!TS) return ['m', 'Здравко ещё не начал', 'Нужна миграция 110 и функция zdravko.'];
   if (z.stale) return ['w', 'Здравко молчит', z.last ? `Последняя проверка ${dtm(z.last.at)}. Проверь функцию zdravko и крон ogledko-tech.` : 'Проверок ещё не было.'];
   if (z.bad.length) return ['r', z.bad.length === 1 ? 'Один сбой' : `Сбоев: ${z.bad.length}`, z.bad.slice(0, 3).map((c) => c.label + (c.info ? ' — ' + c.info : '')).join(' · ')];
   return ['ok', 'Всё работает', `Проверено ${z.ch.length} адресов и сервисов ${Math.max(0, Math.round(z.age))} мин назад${z.warn.length ? ` · замечаний ${z.warn.length}` : ''}`];
