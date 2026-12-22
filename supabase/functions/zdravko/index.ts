@@ -24,7 +24,8 @@ const TG = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
 const VERCEL = Deno.env.get("VERCEL_TOKEN") ?? "";
 const VTEAM = Deno.env.get("VERCEL_TEAM") ?? "habibi9";
 const VPROJ = Deno.env.get("VERCEL_PROJECT") ?? "prj_SY9rCtx7XhBPzl7IDWwDKa2vX1Ee";
-const SBA = Deno.env.get("SUPABASE_ACCESS_TOKEN") ?? "";
+// имена с префиксом SUPABASE_ Supabase в секретах не разрешает, поэтому ключ лежит как SUPABASEACCESSTOKEN
+const SBA = Deno.env.get("SUPABASEACCESSTOKEN") ?? Deno.env.get("SUPABASE_ACCESS_TOKEN") ?? "";
 const BREVO = Deno.env.get("BREVO_API_KEY") ?? "";
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
@@ -156,7 +157,7 @@ async function runChecks(st: any): Promise<Res[]> {
       out.push({ key: "sec:advisors", grp: "sec", label: "Советы Supabase", ok: true, warn: err.length + wrn.length > 0, info: err.length + wrn.length ? `${err.length ? "важных " + err.length + ", " : ""}предупреждений ${wrn.length}: ` + [...err, ...wrn].slice(0, 3).map((x) => x.title || x.name).join("; ") : "замечаний нет", code: err.length > 0 });
     } catch (_) { /* skip */ }
   })());
-  else out.push({ key: "sec:advisors", grp: "sec", label: "Советы Supabase", ok: true, warn: true, info: "нет ключа SUPABASE_ACCESS_TOKEN" });
+  else out.push({ key: "sec:advisors", grp: "sec", label: "Советы Supabase", ok: true, warn: true, info: "нет ключа SUPABASEACCESSTOKEN" });
   await Promise.all(jobs);
   return out;
 }
@@ -274,7 +275,7 @@ async function tick(manual = false) {
     if (has.length) continue;
     const how = k === "VERCEL_TOKEN"
       ? "Без него я не вижу ошибки выкладки, срок домена и не могу откатить сайт. Создай ключ: vercel.com/account/settings/tokens → Create (Scope: команда Habibi, срок «No expiration») и вставь в Supabase → Edge Functions → Secrets как VERCEL_TOKEN."
-      : "Без него я не вижу советы Supabase по защите и скорости. Создай ключ: supabase.com/dashboard/account/tokens → Generate new token и вставь в Supabase → Edge Functions → Secrets как SUPABASE_ACCESS_TOKEN.";
+      : "Без него я не вижу советы Supabase по защите и скорости. Создай ключ: supabase.com/dashboard/account/tokens → Generate new token и вставь в Supabase → Edge Functions → Secrets как SUPABASEACCESSTOKEN.";
     await card(`Здравко просит ключ ${k}`, how + " Это 1 минута, всё остальное сделаю сам.", "tech", { secret: k });
   }
 
