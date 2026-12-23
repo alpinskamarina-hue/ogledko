@@ -76,7 +76,11 @@
     if (weak) t += (t ? ' ' : '') + T(`${nm(weak)} даде ${weak.ppl} души, но никой не писа. Опитайте друга първа снимка или текст.`, `${nm(weak)} дал ${weak.ppl} чел., но никто не написал. Попробуйте другое первое фото или текст.`, `${nm(weak)} brought ${weak.ppl} people but nobody wrote. Try another first photo or text.`);
     return t;
   }
-  const CSS = `.ogsrc .per{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}.ogsrc .per button{min-height:32px;padding:4px 12px;border-radius:99px;border:1px solid var(--line-strong);background:var(--card,var(--surface));color:var(--mute);font-weight:700;font-size:13px}.ogsrc .per button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  const CSS = `.ogsrc .ot .r{display:grid;grid-template-columns:minmax(0,1fr) repeat(5,56px) minmax(0,130px);gap:8px;align-items:center;padding:9px 6px;border-bottom:1px dashed var(--line);font-size:13.5px;font-weight:700;text-align:right}.ogsrc .ot.pt .r{grid-template-columns:minmax(0,1fr) repeat(5,64px)}.ogsrc .ot .r>span:first-child{text-align:left}.ogsrc .ot .r:last-child{border:0}.ogsrc .ot .r.h{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint,var(--mute))}.ogsrc .ot .r[data-anpgo]{cursor:pointer;border-radius:10px}.ogsrc .ot .r[data-anpgo]:hover{background:var(--brand-soft)}.ogsrc .ot .nm small{display:block;color:var(--mute);font-weight:600;font-size:11.5px}.ogsrc .ot .tc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.ogsrc .qt{font-style:normal;display:inline-block;margin-top:3px;font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;background:var(--warn-soft,#fdecc8);color:var(--warn,#8a5a00)}
+@media(max-width:700px){.ogsrc .ot .r{grid-template-columns:minmax(0,1fr) 44px 44px 50px}.ogsrc .ot .r>span:nth-child(5),.ogsrc .ot .r>span:nth-child(6),.ogsrc .ot .r>span:nth-child(7){display:none}.ogsrc .ot.pt .r{grid-template-columns:minmax(0,1fr) 44px 44px 50px}}
+.ogst{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card,var(--surface));border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0 4px}.ogst .ogst-n{display:flex;gap:16px;align-items:center;flex:1;flex-wrap:wrap;min-width:0}.ogst .ogst-n>span{display:flex;flex-direction:column}.ogst .ogst-n b{font:700 18px var(--font-display,Unbounded)}.ogst .ogst-n small{color:var(--mute);font-weight:700;font-size:11.5px}.ogst .ogst-n .tp{display:block;font-size:13px;font-weight:600}.ogst .ogst-n .tp b{font:inherit;font-weight:800}.ogst .mu{color:var(--mute)}.ogst button{display:inline-flex;align-items:center;gap:6px}
+@media(max-width:560px){.ogst button{width:100%;justify-content:center}}
+.ogsrc .per{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}.ogsrc .per button{min-height:32px;padding:4px 12px;border-radius:99px;border:1px solid var(--line-strong);background:var(--card,var(--surface));color:var(--mute);font-weight:700;font-size:13px}.ogsrc .per button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ogsrc .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.ogsrc .kp div{background:var(--card,var(--surface));border:1px solid var(--line);border-radius:14px;padding:10px 12px}.ogsrc .kp small{display:block;color:var(--mute);font-weight:600;font-size:12px}.ogsrc .kp b{font:700 21px var(--font-display,Unbounded)}
 @media(max-width:620px){.ogsrc .kp{grid-template-columns:repeat(2,1fr)}}
 .ogsrc .gr{display:grid;gap:12px}@media(min-width:1000px){.ogsrc .gr{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}}
@@ -113,9 +117,13 @@
     const si = sinceIso(), cls = (H.clients() || []).filter(c => c.property_id === p.id && (!si || (c.created_at || '') >= si));
     const d = crunch(views, cls);
     if (!document.getElementById('ogsrcb')) return;
-    if (!d.opens && !d.clients) { box.innerHTML = `<div class="card s">${esc(T('За този период никой не е отварял имота. Изпратете го на клиент или в група.', 'За этот период объект никто не открывал. Отправьте его клиенту или в группу.', 'Nobody opened this listing in this period. Send it to a client or a group.'))}</div>`; return; }
+    paint(box, d, links, true);
+  }
+  // Channel table + path to a client (+ KPIs when kp). Used by the object («Анализ» with one listing) and by the whole base.
+  function paint(box, d, links, kp, extra) {
+    if (!d.opens && !d.clients) { box.innerHTML = `<div class="card s">${esc(T('За този период никой не е отварял имотите. Изпратете ги на клиент или в група.', 'За этот период объекты никто не открывал. Отправьте их клиенту или в группу.', 'Nobody opened the listings in this period. Send them to a client or a group.'))}</div>` + (extra || ''); return; }
     const mx = Math.max(1, ...d.rows.map(r => r.n)), pct = (a, b) => b ? Math.round(a * 100 / b) : 0, t = tip(d.rows, links);
-    box.innerHTML = `<div class="kp"><div><small>${esc(T('Отвориха имота', 'Открыли объект', 'Opened'))}</small><b>${d.opens}</b></div><div><small>${esc(T('Различни хора', 'Разных людей', 'Different people'))}</small><b>${d.people}</b></div><div><small>${esc(T('Гледаха над 1 минута', 'Смотрели дольше 1 минуты', 'Watched over 1 minute'))}</small><b>${d.long}</b></div><div><small>${esc(T('Станаха клиенти', 'Стали клиентами', 'Became clients'))}</small><b>${d.clients}</b></div></div>
+    box.innerHTML = (kp ? `<div class="kp"><div><small>${esc(kp === 'all' ? T('Отвориха имотите', 'Открыли объекты', 'Listing opens') : T('Отвориха имота', 'Открыли объект', 'Opened'))}</small><b>${d.opens}</b></div><div><small>${esc(T('Различни хора', 'Разных людей', 'Different people'))}</small><b>${d.people}</b></div><div><small>${esc(T('Гледаха над 1 минута', 'Смотрели дольше 1 минуты', 'Watched over 1 minute'))}</small><b>${d.long}</b></div><div><small>${esc(T('Станаха клиенти', 'Стали клиентами', 'Became clients'))}</small><b>${d.clients}</b></div></div>` : '') + `
  <div class="gr"><div class="card"><h3 style="margin:0 0 8px">${esc(T('Канали', 'Каналы', 'Channels'))}</h3>
   <div class="ch h"><span></span><span>${esc(T('Откъде', 'Откуда', 'From'))}</span><span>${esc(T('Отв.', 'Откр.', 'Opens'))}</span><span>${esc(T('Хора', 'Люди', 'People'))}</span><span>${esc(T('Време', 'Время', 'Time'))}</span><span>${esc(T('Клиенти', 'Клиенты', 'Clients'))}</span></div>
   ${d.rows.map(r => { const L = label(r.k, links); return `<div class="ch"><span class="ic" style="background:${L.c}">${esc(L.i)}</span><span class="nm"><b>${esc(L.n)}</b>${L.s ? `<small>${esc(L.s)}</small>` : ''}<span class="bar"><i style="width:${Math.round(r.n * 100 / mx)}%"></i></span></span><span>${r.n}</span><span>${r.ppl}</span><span class="mu">${tm(r.avg)}</span><span class="${r.cl ? 'good' : 'mu'}">${r.cl || '—'}</span></div>`; }).join('')}
@@ -123,7 +131,7 @@
  <div style="display:grid;gap:12px"><div class="card"><h3 style="margin:0 0 8px">${esc(T('Път до клиент', 'Путь до клиента', 'Path to a client'))}</h3>
   ${[[T('Отвориха', 'Открыли', 'Opened'), d.people], [T('Над 1 мин', 'Дольше 1 мин', 'Over 1 min'), d.long], [T('Клиенти', 'Клиенты', 'Clients'), d.clients]].map(([l, n]) => `<div class="fn"><span>${esc(l)}</span><em><i style="width:${Math.max(2, pct(n, d.people))}%"></i></em><span>${n}</span></div>`).join('')}</div>
   ${d.hosts.length ? `<div class="card"><h3 style="margin:0 0 6px">${esc(T('Дошли сами, без отметка', 'Пришли сами, без метки', 'Came on their own, no mark'))}</h3>${d.hosts.map(([h, n]) => `<div class="hl"><span>${esc(h)}</span><b>${n}</b></div>`).join('')}<div class="s" style="margin-top:6px">${esc(T('Сайтът, от който са дошли, когато връзката е без отметка.', 'Сайт, с которого пришли, когда у ссылки нет метки.', 'The site they came from when the link had no mark.'))}</div></div>` : ''}
-  ${t ? `<div class="rada"><span class="av">${esc(window.OGH && OGH.who ? OGH.who()[0] : 'Р')}</span><div>${esc(t)}</div></div>` : ''}</div></div>`;
+  ${t ? `<div class="rada"><span class="av">${esc(window.OGH && OGH.who ? OGH.who()[0] : 'Р')}</span><div>${esc(t)}</div></div>` : ''}</div></div>` + (extra || '');
   }
 
   // ---- «Връзка за реклама» ----
@@ -148,7 +156,7 @@
     }
     const cl = (H.clients() || []).filter(c => c.property_id === p.id && /^u:/.test(c.src_code || ''));
     el.innerHTML = `<div class="dim" data-srcx></div><div class="sh" role="dialog" aria-modal="true"><div style="display:flex;gap:10px;align-items:center"><b style="flex:1;font:700 18px var(--font-display,Unbounded)">${esc(T('Връзка за реклама', 'Ссылка для рекламы', 'Ad link'))}</b><button class="sec" data-srcx style="min-height:36px;padding:0 10px">${IC('close', 16)}</button></div>
- <div class="s">${esc(T('Сложете я в обявата или рекламата. В „Откъде гледат“ ще видите колко хора са дошли точно оттам.', 'Вставьте её в объявление или рекламу. Во вкладке «Откуда смотрят» будет видно, сколько людей пришло именно оттуда.', 'Put it into the ad or listing. “Where from” will show how many people came exactly from there.'))}</div>
+ <div class="s">${esc(T('Сложете я в обявата или рекламата. В „Анализ“ ще видите колко хора са дошли точно оттам.', 'Вставьте её в объявление или рекламу. В «Аналитике» будет видно, сколько людей пришло именно оттуда.', 'Put it into the ad or listing. Analytics will show how many people came exactly from there.'))}</div>
  <div class="f"><b>${esc(T('Къде ще е рекламата', 'Где будет реклама', 'Where the ad will be'))}</b><div class="op">${SRCS.map(([k, l]) => `<button type="button" data-srcs="${k}" class="${SH.src === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</div></div>
  ${SH.src === 'other' ? `<div class="f"><b>${esc(T('Име на сайта', 'Название сайта', 'Site name'))}</b><input id="srcsite" value="${esc(SH.site)}" placeholder="imoti.net" maxlength="40" autocomplete="off"></div>` : ''}
  <div class="f"><b>${esc(T('Име (по желание)', 'Название (необязательно)', 'Name (optional)'))}</b><input id="srcname" value="${esc(SH.name)}" placeholder="${esc(T('Коледна', 'Новогодняя', 'Christmas'))}" maxlength="40" autocomplete="off"></div>
@@ -207,5 +215,98 @@
   ${quiet.length ? `<h4 style="margin:14px 0 4px">${esc(T('Гледат, но никой не пише', 'Смотрят, но никто не пишет', 'Opened, but nobody writes'))}</h4>${quiet.map(([id, n]) => { const p = H.prop(id); return p ? `<div class="hl" data-goprop="${esc(id)}" style="cursor:pointer"><span>${esc(H.ptitle(p))}${p.code ? ' · ' + esc(p.code) : ''}</span><b>${n} / 0</b></div>` : ''; }).join('')}<div class="s" style="margin-top:6px">${esc(T('Хора / нови клиенти. Повод да проверите цената или снимките.', 'Люди / новые клиенты. Повод проверить цену или фото.', 'People / new clients. A reason to check the price or photos.'))}</div>` : ''}</div>`;
   }
 
-  window.OGSRC = { init(h) { H = h; }, tab, sheet, stat, vKey, cKey };
+
+  // ---- «Анализ»: вкладки Обзор (по един имот) / Канали / Имоти / Портал. o = {owners, since (ms, 0 = всичко), pid, view} ----
+  const AQ = { pm: null, pmAt: 0, ps: undefined };
+  async function viewsFor(o, cols) {
+    let q = H.sb.from('property_views').select(cols).order('created_at', { ascending: false }).limit(20000);
+    if (o.pid) q = q.eq('property_id', o.pid); else if (o.owners) q = q.in('owner_id', o.owners);
+    if (o.since) q = q.gte('created_at', new Date(o.since).toISOString());
+    return (await q).data || [];
+  }
+  const inS = (o, d) => !o.since || new Date(d || 0).getTime() >= o.since;
+  const clientsFor = o => (H.clients() || []).filter(c => (!o.pid || c.property_id === o.pid) && inS(o, c.created_at));
+  const showsFor = o => (H.shows() || []).filter(v => v.status !== 'cancelled' && (!o.pid || v.property_id === o.pid) && inS(o, v.starts_at) && new Date(v.starts_at).getTime() <= Date.now());
+  const kpi = (l, v, sub) => `<div><small>${esc(l)}</small><b>${v}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  const loading = () => `<div class="card s">${esc(T('Зареждане…', 'Загрузка…', 'Loading…'))}</div>`;
+  async function an(box, o) {
+    if (!box) return; css(); box.classList.add('ogsrc'); box.setAttribute('data-noi18n', ''); box.innerHTML = loading();
+    try {
+      if (o.view === 'ch') await anCh(box, o);
+      else if (o.view === 'obj') await anObj(box, o);
+      else if (o.view === 'portal') await anPortal(box, o);
+      else if (o.view === 'one') await anOne(box, o);
+    } catch (e) { if (document.body.contains(box)) box.innerHTML = `<div class="card s">${esc(T('Данните не се заредиха. Опитайте пак.', 'Данные не загрузились. Попробуйте ещё раз.', 'Could not load the data. Try again.'))}</div>`; }
+  }
+  async function anCh(box, o) {
+    if (!H.groups()) { try { await H.grpLoad(); } catch (_) {} }
+    let lq = H.sb.from('promo_links').select('*').order('created_at', { ascending: false }).limit(500); if (o.pid) lq = lq.eq('property_id', o.pid);
+    const [views, l, ps] = await Promise.all([viewsFor(o, 'src,utm_source,utm_medium,utm_campaign,ref_host,visitor,seconds,client_id,created_at'), lq,
+      o.pid || AQ.ps !== undefined ? Promise.resolve(AQ.ps) : H.sb.rpc('page_stats').then(r => r.error ? null : r.data, () => null)]);
+    if (!o.pid) AQ.ps = ps;
+    if (!document.body.contains(box)) return;
+    const pg = !o.pid && ps ? [ps.b && ['b', T('Вашата страница', 'Ваша страница', 'Your page'), ps.b], ps.a && ['a', T('Страница на агенцията', 'Страница агентства', 'Agency page'), ps.a]].filter(Boolean) : [];
+    const extra = pg.length ? `<div class="card" style="margin-top:12px"><h3 style="margin:0 0 8px">${esc(T('Вашите страници · 30 дни', 'Ваши страницы · 30 дней', 'Your pages · 30 days'))}</h3>${pg.map(([k, n, x]) => `<div class="hl"><span>${esc(n)}</span><b>${+x.views || 0} ${esc(T('отваряния', 'открытий', 'opens'))} · ${+x.leads || 0} ${esc(T('заявки', 'заявок', 'requests'))}</b></div>`).join('')}<div class="s" style="margin-top:6px">${esc(T('Отваряния на страницата ви и на агенцията, и клиенти, оставили заявка там.', 'Открытия вашей страницы и страницы агентства и клиенты, оставившие там заявку.', 'Openings of your page and the agency page, and clients who left a request there.'))}</div></div>` : '';
+    paint(box, crunch(views, clientsFor(o)), l.data || [], o.pid ? false : 'all', extra);
+  }
+  async function anObj(box, o) {
+    if (!H.groups()) { try { await H.grpLoad(); } catch (_) {} }
+    const views = await viewsFor(o, 'property_id,src,utm_source,utm_campaign,visitor,created_at');
+    if (!document.body.contains(box)) return;
+    const cl = clientsFor(o), sh = showsFor(o), by = {};
+    for (const p of H.props()) by[p.id] = { p, n: 0, ppl: new Set(), ch: {}, cl: 0, sh: 0 };
+    for (const v of views) { const r = by[v.property_id]; if (!r) continue; r.n++; r.ppl.add(v.visitor); const k0 = vKey(v), k = /^g-/.test(k0) ? k0 : /^u:/.test(k0) ? 'u:' + v.utm_source + '|' + (v.utm_campaign || '') : k0; if (k !== 'none') r.ch[k] = (r.ch[k] || 0) + 1; }
+    for (const c of cl) if (by[c.property_id]) by[c.property_id].cl++;
+    for (const v of sh) if (by[v.property_id]) by[v.property_id].sh++;
+    const rows = Object.values(by).filter(r => r.n || r.cl || r.sh || r.p.status === 'Активен').map(r => ({ ...r, ppl: r.ppl.size })).sort((a, b) => b.ppl - a.ppl || b.cl - a.cl);
+    const ppl = new Set(views.map(v => v.visitor)).size, tc = rows.reduce((a, r) => a + r.cl, 0), ts = rows.reduce((a, r) => a + r.sh, 0);
+    const days = p => Math.max(0, Math.round((Date.now() - new Date(p.created_at || Date.now())) / 864e5));
+    box.innerHTML = `<div class="kp">${kpi(T('Отвориха имотите', 'Открыли объекты', 'Listing opens'), views.length)}${kpi(T('Различни хора', 'Разных людей', 'Different people'), ppl)}${kpi(T('Станаха клиенти', 'Стали клиентами', 'Became clients'), tc, ppl ? Math.round(tc * 1000 / ppl) / 10 + '%' : '')}${kpi(T('Огледи', 'Показы', 'Viewings'), ts)}</div>
+ <div class="card"><h3 style="margin:0 0 8px">${esc(T('Кои имоти гледат', 'Какие объекты смотрят', 'Which listings are opened'))}</h3>
+ ${rows.length ? `<div class="ot"><div class="r h"><span>${esc(T('Имот', 'Объект', 'Listing'))}</span><span>${esc(T('Отв.', 'Откр.', 'Opens'))}</span><span>${esc(T('Хора', 'Люди', 'People'))}</span><span>${esc(T('Клиенти', 'Клиенты', 'Clients'))}</span><span>${esc(T('Огледи', 'Показы', 'Viewings'))}</span><span>${esc(T('Дни', 'Дней', 'Days'))}</span><span>${esc(T('Главен канал', 'Главный канал', 'Top channel'))}</span></div>
+ ${rows.map(r => { const top = Object.entries(r.ch).sort((a, b) => b[1] - a[1])[0], q = r.ppl >= 20 && !r.cl; return `<div class="r" data-anpgo="${esc(r.p.id)}" role="button" tabindex="0"><span class="nm"><b>${esc(H.ptitle(r.p))}</b>${r.p.code ? `<small>${esc(r.p.code)}</small>` : ''}${q ? `<em class="qt">${esc(T('не пишат', 'не пишут', 'nobody writes'))}</em>` : ''}</span><span>${r.n}</span><span>${r.ppl}</span><span class="${r.cl ? 'good' : 'mu'}">${r.cl || '—'}</span><span>${r.sh || '—'}</span><span class="mu">${days(r.p)}</span><span class="mu tc">${top ? esc(label(top[0]).n) : '—'}</span></div>`; }).join('')}</div>
+ <div class="s" style="margin-top:8px">${esc(T('Натиснете имот: „Анализ“ ще показва само него. „Не пишат“: гледат 20+ души, но никой не е станал клиент. Проверете цената и първата снимка.', 'Нажмите объект: «Аналитика» покажет только его. «Не пишут»: смотрят 20+ человек, но никто не стал клиентом. Проверьте цену и первое фото.', 'Tap a listing to see only it. “Nobody writes”: 20+ people opened it but no one became a client. Check the price and the first photo.'))}</div>` : `<div class="s">${esc(T('Няма имоти за периода.', 'Нет объектов за период.', 'No listings in this period.'))}</div>`}</div>`;
+  }
+  async function anPortal(box, o) {
+    if (!AQ.pm || Date.now() - AQ.pmAt > 60e3) { const r = await H.sb.rpc('portal_mine', { days: 30 }); AQ.pm = r.error ? [] : r.data || []; AQ.pmAt = Date.now(); }
+    if (!document.body.contains(box)) return;
+    const ids = new Set(H.props().map(p => p.id)), L = AQ.pm.filter(x => (o.pid ? x.property_id === o.pid : ids.has(x.property_id)));
+    const sum = k => L.reduce((a, x) => a + (+x[k] || 0), 0), w0 = sum('w0'), w1 = sum('w1'), dw = w0 - w1;
+    const rows = L.filter(x => +x.views || +x.fav || +x.ask || +x.book).sort((a, b) => b.views - a.views);
+    const lgs = {}; for (const x of L) for (const [k, n] of Object.entries(x.langs || {})) if (k !== '?') lgs[k] = (lgs[k] || 0) + n;
+    const lt = Object.values(lgs).reduce((a, b) => a + b, 0);
+    box.innerHTML = `<div class="kp">${kpi(T('Отворени от портала', 'Открыли с портала', 'Opened from the portal'), sum('views'), w0 || w1 ? (dw >= 0 ? '+' : '') + dw + ' ' + esc(T('за седмицата', 'за неделю', 'this week')) : '')}${kpi(T('Гледали над минута', 'Смотрели дольше минуты', 'Watched over a minute'), sum('long_views'))}${kpi(T('Въпроси и любими', 'Вопросы и избранное', 'Questions and saves'), sum('ask') + sum('fav'))}${kpi(T('Записали се / контакт', 'Записались / контакт', 'Booked / contact'), sum('book'))}</div>
+ <div class="card"><h3 style="margin:0 0 8px">${esc(T('Имоти на портала · 30 дни', 'Объекты на портале · 30 дней', 'Listings on the portal · 30 days'))}</h3>
+ ${rows.length ? `<div class="ot pt"><div class="r h"><span>${esc(T('Имот', 'Объект', 'Listing'))}</span><span>${esc(T('Отв.', 'Откр.', 'Opens'))}</span><span>${esc(T('Над мин.', '> мин.', '> 1 min'))}</span><span>${esc(T('Любими', 'Избр.', 'Saved'))}</span><span>${esc(T('Въпроси', 'Вопросы', 'Questions'))}</span><span>${esc(T('Контакт', 'Контакт', 'Contact'))}</span></div>
+ ${rows.map(x => { const p = H.prop(x.property_id); return `<div class="r" ${o.pid ? '' : `data-anpgo="${esc(x.property_id)}" role="button" tabindex="0"`}><span class="nm"><b>${esc(p ? H.ptitle(p) : '—')}</b>${p && p.code ? `<small>${esc(p.code)}</small>` : ''}</span><span>${+x.views}</span><span>${+x.long_views}</span><span>${+x.fav || '—'}</span><span>${+x.ask || '—'}</span><span class="${+x.book ? 'good' : 'mu'}">${+x.book || '—'}</span></div>`; }).join('')}</div>` : `<div class="s">${esc(T('Още никой не е отварял имотите от портала.', 'С портала объекты ещё никто не открывал.', 'Nobody has opened the listings from the portal yet.'))}</div>`}
+ ${lt ? `<div class="s" style="margin-top:8px">${esc(T('Език на купувачите', 'Язык покупателей', 'Buyers’ language'))}: ${Object.entries(lgs).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => k.toUpperCase() + ' ' + Math.round(n * 100 / lt) + '%').join(', ')}</div>` : ''}
+ <div class="s" style="margin-top:6px">${esc(T('Порталът винаги показва последните 30 дни. Какво да оправите в обявите, вижте в раздел „Портал“.', 'Портал всегда показывает последние 30 дней. Что исправить в объявлениях, смотрите в разделе «Портал».', 'The portal always shows the last 30 days. What to fix in the listings is in the “Portal” section.'))}</div></div>`;
+  }
+  // «Обзор» for one listing: KPIs, path to a client, viewings and who became a client
+  async function anOne(box, o) {
+    const p = H.prop(o.pid); if (!p) { box.innerHTML = ''; return; }
+    const views = await viewsFor(o, 'src,utm_source,utm_campaign,visitor,seconds,client_id,created_at');
+    if (!document.body.contains(box)) return;
+    const cl = clientsFor(o), sh = showsFor(o), d = crunch(views, cl), oc = {};
+    for (const v of sh) { const k = v.outcome || T('Без резултат', 'Без результата', 'No result'); oc[k] = (oc[k] || 0) + 1; }
+    const pct = (a, b) => b ? Math.round(a * 100 / b) : 0, days = Math.max(0, Math.round((Date.now() - new Date(p.created_at || Date.now())) / 864e5));
+    const fn = [[T('Отвориха', 'Открыли', 'Opened'), d.people], [T('Над 1 мин', 'Дольше 1 мин', 'Over 1 min'), d.long], [T('Клиенти', 'Клиенты', 'Clients'), cl.length], [T('Огледи', 'Показы', 'Viewings'), sh.length]];
+    box.innerHTML = `<div class="kp">${kpi(T('Отвориха имота', 'Открыли объект', 'Opened'), d.opens)}${kpi(T('Различни хора', 'Разных людей', 'Different people'), d.people)}${kpi(T('Станаха клиенти', 'Стали клиентами', 'Became clients'), cl.length)}${kpi(T('Дни на пазара', 'Дней на рынке', 'Days on market'), days)}</div>
+ <div class="gr"><div class="card"><h3 style="margin:0 0 8px">${esc(T('Път до клиент', 'Путь до клиента', 'Path to a client'))}</h3>${fn.map(([l, n]) => `<div class="fn"><span>${esc(l)}</span><em><i style="width:${Math.max(2, pct(n, d.people || n))}%"></i></em><span>${n}</span></div>`).join('')}
+  ${sh.length ? `<h4 style="margin:14px 0 4px">${esc(T('Резултат от огледите', 'Итоги показов', 'Viewing results'))}</h4>${Object.entries(oc).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<div class="hl"><span>${esc(k)}</span><b>${n}</b></div>`).join('')}` : ''}</div>
+ <div class="card"><h3 style="margin:0 0 8px">${esc(T('Клиенти от имота', 'Клиенты по объекту', 'Clients from this listing'))}</h3>${cl.length ? cl.slice(0, 8).map(c => { const L = label(cKey(c)); return `<div class="hl"><span>${esc(c.name || '—')}</span><b class="mu">${esc(L.n)}</b></div>`; }).join('') : `<div class="s">${esc(T('За периода още няма клиенти от този имот.', 'За период клиентов по объекту пока нет.', 'No clients from this listing in this period yet.'))}</div>`}</div></div>`;
+  }
+  // Short line on top of a listing: last 7 days, people / wrote / viewings / top channel
+  async function strip(p) {
+    const el = document.getElementById('ogstrip'); if (!el) return; css();
+    const o = { pid: p.id, since: Date.now() - 7 * 864e5 };
+    const views = await viewsFor(o, 'src,utm_source,utm_campaign,visitor');
+    const e2 = document.getElementById('ogstrip'); if (!e2 || e2.dataset.p !== p.id) return;
+    const ppl = new Set(views.map(v => v.visitor)).size, cl = clientsFor(o).length, sh = (H.shows() || []).filter(v => v.property_id === p.id && v.status !== 'cancelled' && new Date(v.starts_at).getTime() >= o.since).length;
+    const ch = {}; for (const v of views) { const k = vKey(v); if (k !== 'none') ch[k] = (ch[k] || 0) + 1; }
+    const top = Object.entries(ch).sort((a, b) => b[1] - a[1])[0];
+    e2.querySelector('.ogst-n').innerHTML = `<span><b>${ppl}</b><small>${esc(T('гледаха за 7 дни', 'смотрели за 7 дней', 'viewed in 7 days'))}</small></span><span><b>${cl}</b><small>${esc(T('писаха', 'написали', 'wrote'))}</small></span><span><b>${sh}</b><small>${esc(T('огледи', 'показы', 'viewings'))}</small></span>${top ? `<span class="tp">${esc(T('Най-много от', 'Больше всего из', 'Most from'))} <b>${esc(label(top[0]).n)}</b></span>` : ppl ? '' : `<span class="tp mu">${esc(T('Още никой не е отварял. Изпратете го в групи или на клиент.', 'Пока никто не открывал. Отправьте его в группы или клиенту.', 'Nobody opened it yet. Send it to groups or a client.'))}</span>`}`;
+  }
+  const stripHtml = p => { css(); setTimeout(() => strip(p), 0); return `<div class="ogst" id="ogstrip" data-p="${esc(p.id)}" data-noi18n><div class="ogst-n"><span><b>…</b><small>${esc(T('гледаха за 7 дни', 'смотрели за 7 дней', 'viewed in 7 days'))}</small></span></div><button type="button" class="sec" data-anobj="${esc(p.id)}">${IC('stat', 16)}${esc(T('Подробно в „Анализ“', 'Подробно в «Аналитике»', 'Details in Analytics'))}</button></div>`; };
+  window.OGSRC = { init(h) { H = h; }, tab, sheet, stat, an, strip: stripHtml, vKey, cKey };
 })();

@@ -168,7 +168,7 @@
       if (st.k === 'on') act.push(`<button class="ogpt-b" data-ogpt="find" data-t="${esc(p.share_token)}">${esc(L('Намери на портала'))}</button>`);
     }
     act.push(`<button class="ogpt-b" data-ogpt="edit" data-id="${p.id}">${esc(L('Редактирай'))}</button>`);
-    return `<div class="ogpt-row" data-k="${st.k}"><div>${card(p, st.it, st, o)}</div><div class="mid">${mid}<div class="acts">${act.join('')}</div></div>${stats(p, st)}</div>`;
+    return `<div class="ogpt-row${o.kind === 'pro' ? ' ns' : ''}" data-k="${st.k}"><div>${card(p, st.it, st, o)}</div><div class="mid">${mid}<div class="acts">${act.join('')}</div></div>${o.kind === 'pro' ? '' : stats(p, st)}</div>`;
   }
 
   function html(o) {
@@ -190,9 +190,9 @@
      ${S.err ? `<div class="ogpt-err">${esc(L('Порталът не отговори. Опитайте пак след малко.'))} <button class="ogpt-b" data-ogpt="re">${esc(L('Обнови'))}</button></div>` : ''}
      <div class="ogpt-prog"><div class="t"><b>${n} / 300</b> ${esc(L('имота на портала'))}. ${esc(L('Когато стигнем 300, пускаме реклама в чужбина.'))}<div class="track"><i style="width:${pct}%"></i></div></div>
       <div class="r"><b>${on} / ${mine.length}</b><small>${esc(L('ваши се показват'))}</small></div></div>
-     <div class="ogpt-kpis">${kp(L('Отворени от портала') + ' · ' + L('30 дни'), sum('views'), w0 || w1 ? (dw >= 0 ? '+' : '') + dw + ' ' + L('за седмицата') : '', dw < 0 ? 'm' : '')}
+     ${o.kind === 'pro' ? `<div class="ogpt-an"><a href="#" data-ogpt="an">${esc(L('Отваряния, въпроси и записвания по имоти'))}: <b>${esc(L('Анализ → Портал'))} ›</b></a>${reqs.filter(r => !r.mine && r.takes < 3).length ? `<a href="#" data-ogpt="reqs">${esc(L('Заявки от портала'))}: ${reqs.filter(r => !r.mine && r.takes < 3).length} ${esc(L('чакат'))} ›</a>` : ''}</div>` : `<div class="ogpt-kpis">${kp(L('Отворени от портала') + ' · ' + L('30 дни'), sum('views'), w0 || w1 ? (dw >= 0 ? '+' : '') + dw + ' ' + L('за седмицата') : '', dw < 0 ? 'm' : '')}
       ${kp(L('Записвания и контакти'), sum('book'))}${kp(L('Въпроси в чата'), sum('ask'))}
-      ${o.kind === 'pro' ? kp(L('Заявки от портала'), reqs.length, reqs.filter(r => !r.mine && r.takes < 3).length ? `<a href="#" data-ogpt="reqs">${reqs.filter(r => !r.mine && r.takes < 3).length} ${esc(L('чакат'))} ›</a>` : '', 'b') : kp(L('В любими'), sum('fav'))}</div>
+      ${o.kind === 'pro' ? kp(L('Заявки от портала'), reqs.length, reqs.filter(r => !r.mine && r.takes < 3).length ? `<a href="#" data-ogpt="reqs">${reqs.filter(r => !r.mine && r.takes < 3).length} ${esc(L('чакат'))} ›</a>` : '', 'b') : kp(L('В любими'), sum('fav'))}</div>`}
      ${mine.length ? `<div class="ogpt-seg">${segs.map(([k, t, c]) => `<button class="${S.f === k ? 'on' : ''}" data-ogpt="f" data-f="${k}">${esc(L(t))}<em>${c}</em></button>`).join('')}</div>
       ${list.length ? list.map(([p]) => row(p, o)).join('') : `<div class="ogpt-empty">${esc(L('Няма имоти в този филтър.'))}</div>`}` : `<div class="ogpt-empty">${esc(L('Още нямате имоти.'))}</div>`}
     </div>`;
@@ -209,6 +209,7 @@
 .ogpt-kpis .k small{display:block;color:var(--mute);font-weight:600;font-size:12px}.ogpt-kpis .k b{display:block;font:700 22px Unbounded,sans-serif;margin:2px 0}.ogpt-kpis .d{font-size:11.5px;font-weight:700;color:var(--ok)}.ogpt-kpis .d.m{color:var(--mute)}.ogpt-kpis .d.b a{color:var(--brand)}
 .ogpt-seg{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.ogpt-seg button{padding:6px 11px;border-radius:99px;border:1px solid var(--line-strong,var(--line));font:700 12.5px Manrope,sans-serif;background:var(--surface);color:var(--ink);cursor:pointer}
 .ogpt-seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.ogpt-seg em{font-style:normal;opacity:.65;margin-left:5px}
+.ogpt-an{display:flex;gap:8px 18px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-bottom:14px;font-size:13.5px;font-weight:600}.ogpt-an a{color:var(--ink);text-decoration:none}.ogpt-an a b{color:var(--brand)}.ogpt-row.ns{grid-template-columns:240px 1fr}
 .ogpt-row{display:grid;grid-template-columns:240px 1fr 220px;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px;align-items:start}
 .ogpt-pc{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface-2,var(--surface));position:relative}.ogpt-pc.mine{outline:3px solid var(--brand-fill);outline-offset:-1px}.ogpt-pc.dim{opacity:.5}
 .ogpt-pc .im{height:120px;background:var(--line) center/cover}.ogpt-pc .tg{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:700;border-radius:7px;padding:2px 7px}
@@ -223,8 +224,8 @@
 .ogpt-st{border-left:1px solid var(--line);padding-left:14px;font-size:13px}.ogpt-st .l{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--line)}.ogpt-st .l b{font-weight:800}
 .ogpt-st .spark{display:flex;gap:3px;align-items:flex-end;height:32px;margin:4px 0 8px}.ogpt-st .spark i{flex:1;background:var(--brand-soft);border-radius:3px 3px 0 0}.ogpt-st .spark i.h{background:var(--brand-fill)}
 .ogpt-st .note{font-size:12px;color:var(--mute);margin-top:6px;line-height:1.45}.ogpt-empty{color:var(--mute);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
-@media(max-width:900px){.ogpt-row{grid-template-columns:200px 1fr}.ogpt-st{grid-column:1/-1;border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:8px}.ogpt-kpis{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:560px){.ogpt-bar h1{flex:1 1 100%}.ogpt-row{grid-template-columns:1fr}.ogpt-bar .ogpt-b{flex:1;justify-content:center}.ogpt-pc .im{height:150px}.ogpt h1{font-size:20px}.ogpt-prog{flex-direction:column;align-items:stretch}.ogpt-prog .r{text-align:left;display:flex;gap:8px;align-items:baseline}}`;
+@media(max-width:900px){.ogpt-row,.ogpt-row.ns{grid-template-columns:200px 1fr}.ogpt-st{grid-column:1/-1;border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:8px}.ogpt-kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.ogpt-bar h1{flex:1 1 100%}.ogpt-row,.ogpt-row.ns{grid-template-columns:1fr}.ogpt-bar .ogpt-b{flex:1;justify-content:center}.ogpt-pc .im{height:150px}.ogpt h1{font-size:20px}.ogpt-prog{flex-direction:column;align-items:stretch}.ogpt-prog .r{text-align:left;display:flex;gap:8px;align-items:baseline}}`;
   function style() { if (document.getElementById('ogpt-css')) return; const s = document.createElement('style'); s.id = 'ogpt-css'; s.textContent = CSS; document.head.appendChild(s); }
 
   let O = null, EL = null;
@@ -248,6 +249,7 @@
     if (a === 're') { await load(O, true); EL.innerHTML = html(O); return; }
     if (a === 'find') { remember(O); window.open(portalUrl('bm=1&hl=' + encodeURIComponent(b.dataset.t)), '_blank', 'noopener'); return; }
     if (a === 'reqs') { O.reqTab && O.reqTab(); return; }
+    if (a === 'an') { O.anTab && O.anTab(); return; }
     if (a === 'edit') { O.edit && O.edit(id, b.dataset.what); return; }
     if (a === 'fresh' || a === 'on') {
       b.disabled = true;

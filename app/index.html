@@ -16,7 +16,7 @@
 <script src="/assets/demo.js?v=36"></script>
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=3" defer></script>
-<script src="/assets/i18n.js?v=108"></script>
+<script src="/assets/i18n.js?v=109"></script>
 <script src="/assets/match.js?v=1"></script>
 <script src="/assets/price-est.js?v=1"></script>
 <script src="/assets/og-icons.js?v=1"></script>
@@ -31,7 +31,7 @@
 <script src="/assets/og-types.js?v=1"></script>
 <script src="/assets/og-quality.js?v=3"></script>
 <script src="/assets/og-portal-rank.js?v=1"></script>
-<script src="/assets/og-portal-tab.js?v=3"></script>
+<script src="/assets/og-portal-tab.js?v=4"></script>
 <script src="/assets/og-voice.js?v=1"></script>
 <link rel="stylesheet" href="/assets/og-voice.css?v=1">
 <script src="/assets/og-preview.js?v=1"></script>
@@ -92,8 +92,9 @@ h3::before{content:"";width:20px;height:6px;flex:none;background:var(--brand);op
 .ptabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;border-radius:9px;background:none;color:var(--mute);font-weight:700;font-size:15px}
 .ptabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .ptabs button>span:not(.pbadge){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(max-width:520px){.ptabs{gap:2px;padding:3px}.ptabs button{flex:1 1 auto;min-width:0;gap:4px;padding:0 6px;font-size:14px}.ptabs button svg{display:none}.ptabs .pbadge{font-size:11px;line-height:16px;padding:0 5px}}
-@media(max-width:380px){.ptabs button{padding:0 4px;font-size:13px}}
+@media(max-width:520px){.ptabs{gap:2px;padding:3px;overflow-x:auto;scrollbar-width:none}.ptabs::-webkit-scrollbar{display:none}.ptabs button{flex:1 0 auto;gap:4px;padding:0 10px;font-size:14px}.ptabs button>span:not(.pbadge){overflow:visible}.ptabs button svg{display:none}.ptabs .pbadge{font-size:11px;line-height:16px;padding:0 5px}}
+@media(max-width:380px){.ptabs button{padding:0 7px;font-size:13px}}
+.anf{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;margin-bottom:4px}.anf .stages{margin:0}.anf .scope{margin:0}.anf .scope.on select{border-color:var(--brand);color:var(--brand)}.anf .scope select{max-width:min(320px,70vw)}.antabs{position:static}
 .pbadge{flex-shrink:0;line-height:18px;font-size:12px;font-weight:700;background:var(--brand);color:#fff;border-radius:999px;padding:1px 8px}.pbadge.z{background:var(--mute)}
 .gbar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0 4px;display:flex}.gbar i{display:block;height:100%}.gbar .g{background:var(--ok)}.gbar .y{background:var(--warn)}
 .gbl{font-size:12px;font-weight:700}.gbl.r{color:var(--brand)}.gbl.y{color:var(--warn)}.gbl.g{color:var(--ok)}
@@ -528,7 +529,7 @@ span.av>svg{width:100%;height:100%;border-radius:50%;display:block}
 <script src="/assets/social-groups.js?v=13"></script>
 <script src="/assets/og-suggest.js?v=1"></script>
 <script src="/assets/og-promo.js?v=7"></script>
-<script src="/assets/og-sources.js?v=1"></script>
+<script src="/assets/og-sources.js?v=2"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -828,14 +829,15 @@ document.addEventListener('change',e=>{if((e.target.id==='p_type'||e.target.id==
  if($('p_unit')&&$('pfm')&&e.target.closest&&e.target.closest('#pfm'))$('p_unit').textContent=OGT.unit({...formVals()},OG_LANG)});
 document.addEventListener('input',e=>{if($('p_unit')&&(e.target.id==='p_price'||e.target.id==='p_area'))$('p_unit').textContent=OGT.unit(formVals(),OG_LANG)});
 function objCard(p){const lg=P.dl;const cl=(C.list||[]).filter(c=>c.property_id===p.id);const sv=(V.list||[]).filter(v=>v.property_id===p.id&&v.status!=='cancelled'&&new Date(v.starts_at)>Date.now()-36e5);const d=p['desc_'+lg];
- const pe=window.OGPE&&canEditP(p)&&p.deal==='Продажба';const pt=['promo','cli','src'].includes(P.ptab)||(pe&&P.ptab==='price')?P.ptab:'obj';
+ const pe=window.OGPE&&canEditP(p)&&p.deal==='Продажба';const pt=['promo','cli'].includes(P.ptab)||(pe&&P.ptab==='price')?P.ptab:'obj';
  return `<button class="back" data-pback>${IC('back')}Имоти</button>
  <div class="row"><span class="t" style="font-size:19px">${esc(ptitle(p))}</span><span class="price">${esc(pprice(p))}</span></div>
  <div class="s">${esc(p.deal)} · ${esc([p.address,p.city].filter(Boolean).join(', '))}</div>
  ${p.code||p.internal_no?`<div class="nobox">${p.code?`<span class="s">Обява №</span><b data-noi18n>${esc(p.code)}</b><button type="button" class="sec" data-nocopy="${esc(p.code)}">${IC('copy',16)}Копирай</button>`:''}${p.internal_no?`<span class="s">Вътрешен №</span><b class="inb" data-noi18n>${esc(p.internal_no)}</b><span class="s ins">Само за вас и агенцията</span>`:''}${(p.old_codes||[]).length?`<span class="s"><span>Стар номер, също се намира:</span> <span data-noi18n>${esc(p.old_codes.join(', '))}</span></span>`:''}</div>`:''}
  ${notMine(p)?`<div class="card agn"><span class="s">Имот на колега:</span> <b data-noi18n>${esc(agName(p.owner_id))}</b>${canEditP(p)?'':`<div class="s" style="margin-top:4px">Можете да го предлагате на своите клиенти. Променя го само отговорният брокер.</div>`}</div>`:''}
- <div class="ptabs" role="tablist"><button role="tab" class="${pt==='obj'?'on':''}" data-ptab="obj">${IC('obj',18)}<span>Имот</span></button><button role="tab" class="${pt==='cli'?'on':''}" data-ptab="cli">${IC('cli',18)}<span>Клиенти</span></button><button role="tab" class="${pt==='promo'?'on':''}" data-ptab="promo">${IC('send',18)}<span>Реклама</span>${promoBadge(p)}</button><button role="tab" class="${pt==='src'?'on':''}" data-ptab="src">${IC('eye',18)}<span>Откъде гледат</span></button>${pe?`<button role="tab" class="${pt==='price'?'on':''}" data-ptab="price">${IC('coin',18)}<span>Цена</span></button>`:''}</div>
- ${pt==='promo'?objPromo(p):pt==='src'?OGSRC.tab(p):pt==='cli'?objClients(p):pt==='price'?OGPE.tab(p):`
+ ${window.OGSRC?OGSRC.strip(p):''}
+ <div class="ptabs" role="tablist"><button role="tab" class="${pt==='obj'?'on':''}" data-ptab="obj">${IC('obj',18)}<span>Имот</span></button><button role="tab" class="${pt==='cli'?'on':''}" data-ptab="cli">${IC('cli',18)}<span>Клиенти</span></button><button role="tab" class="${pt==='promo'?'on':''}" data-ptab="promo">${IC('send',18)}<span>Реклама</span>${promoBadge(p)}</button>${pe?`<button role="tab" class="${pt==='price'?'on':''}" data-ptab="price">${IC('coin',18)}<span>Цена</span></button>`:''}</div>
+ ${pt==='promo'?objPromo(p):pt==='cli'?objClients(p):pt==='price'?OGPE.tab(p):`
  ${p.photos.length?`<div class="gal">${p.photos.map((x,i)=>myP(p)?`<div class="gw"><img src="${esc(purl(x))}" alt="" loading="lazy">${PHAI.tag(p,x)}${roomSel(p,x)}${PHAI.state.busy[x]||PHAI.state.batch?'':`<button type="button" class="sec" data-phai="${i}">${PHAI.btnText(p,x)}</button>`}</div>`:`<img src="${esc(purl(x))}" alt="" loading="lazy">`).join('')}</div>`:`<div class="cover" style="border-radius:14px;margin:6px 0 12px;display:grid;place-items:center;color:#fff">Няма снимки</div>`}
  ${myP(p)&&p.photos.length>1?`<div style="margin:-4px 0 10px"><button type="button" class="link" data-pedit data-psort>Подреди снимките</button></div>`:''}
  ${myP(p)&&p.photos.length?roomsCard(p):''}
@@ -868,9 +870,7 @@ function objPromo(p){const s=promoState(p),mine=myP(p);
  if(!s.on)return `<div class="card s">Само активните имоти се рекламират. Сменете статуса в „Имот“.</div>`;
  const R=(ic,cl,t,sub,right)=>`<div class="orw"><span class="oic ${cl}" data-noi18n>${ic}</span><div class="otx"><b>${t}</b><small>${sub}</small></div>${right}</div>`,on='<span class="otag ok">вкл.</span>',fix='<button class="sec" data-pportals>Настрой</button>';
  if(!GRPD.list)grpLoad().then(()=>{if(tab==='obj'&&P.open===p.id&&P.ptab==='promo'&&!OGPR.active())objRender()}).catch(()=>{});
- setTimeout(()=>promoKpi(p),0);
- return `<div class="opr"><div class="ocd" id="pkpi"><b>За последните 7 дни</b><div class="okpi"><div><b id="pk1">…</b><span>прегледа</span></div><div><b id="pk2">…</b><span>от групи</span></div><div><b id="pk3">…</b><span>нови клиенти</span></div></div><div class="s" id="pk4" style="margin-top:8px"></div></div>
- <div class="ocap">Работи само</div><div class="ocd" style="margin-top:0">
+ return `<div class="opr"><div class="ocap">Работи само</div><div class="ocd" style="margin-top:0">
   ${R('О','og','<span>Портал Огледко</span>',s.og?'<span>показва се · BG/RU/EN</span>':p.on_portal?'<span>не е готов</span>':'<span>изключен</span>',s.og?on:fix)}
   ${R('alo','alo','alo.bg',s.alo?'<span>влиза в импорта</span>':p.portal_alo?'<span>не е готов</span>':'<span>изключен</span>',s.alo?on:fix)}</div>
  <div class="ocap">Вашите задачи</div></div>
@@ -886,16 +886,9 @@ function objClients(p){return `${p.share_token?`<div class="card live"><div clas
  <div class="s">Снимки, описание на езика на клиента и запис за оглед. Получавате известие в Telegram, когато я отвори.</div>
  <div class="lvu">${esc(liveUrl(p).replace('https://',''))}</div>
  <div class="acts" style="margin:8px 0 0"><button class="pri" data-plink>Копирай</button><button class="sec" data-pshare>Изпрати</button><a class="btn sec" href="${esc(liveUrl(p))}?preview=1" target="_blank" rel="noopener">Отвори</a></div>
- <div class="s" id="pviews" data-noi18n style="margin-top:8px">…</div></div>`:''}
+ </div>`:''}
  <div class="acts"><button class="pri" data-ppdf>PDF</button><button class="sec" data-pcopy>Копирай обявата</button></div>
  ${clientBox(p)||''}`}
-// Results of the last 7 days on the promotion tab: views, views from groups (?src=g-…), new clients of the listing.
-async function promoKpi(p){const from=new Date(Date.now()-7*864e5).toISOString();
- const {data}=await sb.from('property_views').select('src,created_at').eq('property_id',p.id).gte('created_at',from).limit(5000);
- const e=id=>$(id);if(!e('pk1'))return;const v=data||[],gv=v.filter(x=>String(x.src||'').startsWith('g-')),cl=(C.list||[]).filter(c=>c.property_id===p.id&&new Date(c.created_at||0)>=new Date(from)).length;
- e('pk1').textContent=v.length;e('pk2').textContent=gv.length;e('pk3').textContent=cl;
- const by={};for(const x of gv)by[x.src]=(by[x.src]||0)+1;const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];const g=top&&(GRPD.list||[]).find(x=>OGG.src(x)===top[0]);
- e('pk4').innerHTML=g?`<span>Най-много от групата</span> „<span data-noi18n>${esc(g.name||g.url)}</span>“: ${top[1]}`:v.length?'':'<span>Още няма прегледи. Започнете с групите за днес.</span>'}
 // ---- Stage 3: the owner, the agreement, price history, "still on the market" checks, report to the owner ----
 const fd=d=>d?String(d).slice(0,10).split('-').reverse().join('.'):'';
 const dLeft=d=>Math.floor((new Date(String(d).slice(0,10)+'T23:59:59')-Date.now())/864e5);
@@ -1006,18 +999,8 @@ async function objRender(){const m=$('main');
  if(P.edit){m.innerHTML=objForm(P.edit==='new'?null:prop(P.edit));initPMap();fqUpd();return}
  const p=P.open&&prop(P.open);
  if(p&&P.pdf){m.innerHTML=objPdf(p);pdfFit();fillQr($('pdfv'));return}
- m.innerHTML=p?objCard(p):objList();if(!p&&!GRPD.list)grpLoad().then(()=>{if(tab==='obj'&&!P.open&&!P.edit&&!OGPR.active())objRender()}).catch(()=>{});if(p&&p.share_token&&P.ptab==='cli')loadViews(p);if(p&&P.ptab!=='promo')loadPrices(p);
+ m.innerHTML=p?objCard(p):objList();if(!p&&!GRPD.list)grpLoad().then(()=>{if(tab==='obj'&&!P.open&&!P.edit&&!OGPR.active())objRender()}).catch(()=>{});if(p&&P.ptab!=='promo')loadPrices(p);
  if(p&&!GRPD.list&&myP(p))grpLoad().then(()=>{if(tab==='obj'&&P.open===p.id&&!P.edit&&!OGPR.active()&&!P.pdf)objRender()}).catch(()=>{})}
-async function loadViews(p){const el=$('pviews');if(!el)return;const lg=(window.OG_LOC||'bg').slice(0,2);
- const W={bg:{none:'Още никой не я е отварял.',op:'Отворена',x1:'път',xn:'пъти',p1:'човек',pn:'души',avg:'средно',min:'мин.',sec:'сек.',last:'последно',cl:'Клиенти'},
-  ru:{none:'Ссылку ещё никто не открывал.',op:'Открыта',x1:'раз',xn:'раз(а)',p1:'человек',pn:'чел.',avg:'в среднем',min:'мин.',sec:'сек.',last:'последний раз',cl:'Клиенты'},
-  en:{none:'No one has opened it yet.',op:'Opened',x1:'time',xn:'times',p1:'person',pn:'people',avg:'avg',min:'min',sec:'sec',last:'last',cl:'Clients'}}[lg]||{};
- const {data,error}=await sb.from('property_views').select('visitor,client_id,seconds,created_at').eq('property_id',p.id).order('created_at',{ascending:false}).limit(500);
- const box=$('pviews');if(!box)return;if(error){box.textContent='';return}
- if(!data.length){box.textContent=W.none;return}
- const people=new Set(data.map(v=>v.client_id||v.visitor)).size;const avg=Math.round(data.reduce((a,v)=>a+v.seconds,0)/data.length);
- const last=new Date(data[0].created_at);const names=[...new Set(data.filter(v=>v.client_id).map(v=>(C.list||[]).find(c=>c.id===v.client_id)?.name).filter(Boolean))].slice(0,3);
- box.innerHTML=`${IC('eye',16)} ${W.op} <b>${data.length}</b> ${data.length===1?W.x1:W.xn} · ${people} ${people===1?W.p1:W.pn}${avg>=5?` · ${W.avg} ${avg>=60?Math.round(avg/60)+' '+W.min:avg+' '+W.sec}`:''} · ${W.last} ${esc(last.toLocaleString(window.OG_LOC||'bg-BG',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}${names.length?'<br>'+W.cl+': '+names.map(esc).join(', '):''}`}
 async function shareLink(p,c){const url=liveUrl(p,c);const text=`${ptitle(p)} · ${pprice(p)}`;
  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:text,text,url});return}catch(e){if(e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(url);toast('Връзката е копирана')}catch(_){prompt('Копирайте връзката',url)}}
@@ -1096,7 +1079,7 @@ window.OGPE&&OGPE.init({sb,fnCall,toast,SB_URL,purl,liveUrl,loadScript,fillQr,ca
  rerender:(p,t)=>{if(tab!=='obj'||!p||P.open!==p.id)return;if(t)P.ptab=t;objRender()},
  setPrice:async(p,v)=>{await pUpdate(p.id,{price:v})}});
 // «Откъде гледат» и «Връзка за реклама» (assets/og-sources.js)
-if(window.OGSRC)OGSRC.init({sb,clients:()=>C.list,groups:()=>GRPD.list,grpLoad:()=>grpLoad(),prop:id=>prop(id),ptitle:p=>ptitle(p),myP:p=>myP(p),liveUrl:(...a)=>liveUrl(...a),toast:t=>toast(t),loadScript:s=>loadScript(s),open:()=>P.open});
+if(window.OGSRC)OGSRC.init({sb,clients:()=>C.list,groups:()=>GRPD.list,grpLoad:()=>grpLoad(),prop:id=>prop(id),ptitle:p=>ptitle(p),myP:p=>myP(p),liveUrl:(...a)=>liveUrl(...a),toast:t=>toast(t),loadScript:s=>loadScript(s),open:()=>P.open,shows:()=>V.list,props:()=>(P.list||[]).filter(p=>pIn(p))});
 function oprInit(){OGPR.init({owner:false,sb,uid:()=>user.id,list:()=>GRPD.list,posts:()=>GRPD.posts,state:()=>GRPD.state,rej:()=>GRPD.rej,views:pid=>{grpViews(pid);return GRPD.views[pid]},
  text:(p,lg,g)=>grpText(p,lg,g),mark:grpMark,urls:grpUrls,title:ptitle,prop,go:(u,o)=>OGRET.go(u,o),toast,btn:{pri:'pri',sec:'sec'},backCls:'back',icBack:IC('back'),
  hasDesc:(p,l)=>l==='de'?!!p.desc_de:['bg','ru','en'].includes(l)?!!p['desc_'+l]:!!(p.desc_tr||{})[l],
@@ -2720,7 +2703,8 @@ document.addEventListener('change',async e=>{const s=e.target.closest('[data-cow
 const cOwnBox=c=>agPerm('clients')&&agTeam()?`<div class="card"><label style="margin:0">Отговорен брокер<select data-cown="${c.id}">${AG.st.members.map(x=>`<option value="${x.user_id}" ${c.owner_id===x.user_id?'selected':''}>${esc(x.name||x.email)}${x.user_id===user.id?' (вие)':''}</option>`).join('')}</select></label></div>`:'';
 
 // ---------- Analytics (CRM stage 7): where clients come from and which sources bring commission, funnel, lost reasons, days on market ----------
-const AN={per:90};
+const AN={per:90,t:'ov',pid:null};
+document.addEventListener('change',e=>{const s=e.target.closest('[data-anp]');if(!s||tab!=='stat')return;AN.pid=s.value||null;if(AN.pid&&AN.t==='team')AN.t='ov';statRender()});
 const AMON={bg:['яну','фев','мар','апр','май','юни','юли','авг','сеп','окт','ное','дек'],ru:['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
 const APER=[[30,'30 дни'],[90,'3 месеца'],[365,'12 месеца'],[0,'Всичко']];
 function srcKey(s){s=String(s||'').trim();const l=s.toLowerCase();if(!s)return 'Без източник';
@@ -2757,16 +2741,23 @@ function statRender(){const m=$('main');
  const a=anData(),f=a.f,mx=Math.max(...a.months.map(x=>x.v),1),smax=Math.max(...a.srcs.map(s=>s.n),1);
  const sorted=o=>Object.entries(o).sort((x,y)=>y[1]-x[1]),tot=o=>Object.values(o).reduce((x,y)=>x+y,0);
  const best=a.srcs.find(s=>s.com>0)||a.srcs.find(s=>s.dl>0);
- m.innerHTML=`<button class="back" data-t="home">${IC('back')}Днес</button><h1 style="margin:6px 0 10px">Анализ</h1>${agWide()?scopeBar():''}
- ${planBox()}
- <div class="stages">${APER.map(([d,l])=>`<button class="${AN.per===d?'on':''}" data-aper="${d}">${l}</button>`).join('')}</div>
+ const team=!!(agWide()&&agTeam()),tabs=[['ov','Обзор'],['ch','Канали'],['obj','Имоти'],['portal','Портал'],...(team&&!AN.pid?[['team','Екип']]:[])];
+ if(AN.pid&&!prop(AN.pid))AN.pid=null;if(!tabs.some(x=>x[0]===AN.t))AN.t='ov';const ap=AN.pid&&prop(AN.pid);
+ const props=(P.list||[]).filter(p=>pIn(p)).sort((x,y)=>(x.status==='Активен'?0:1)-(y.status==='Активен'?0:1)||String(ptitle(x)).localeCompare(ptitle(y)));
+ const head=`<button class="back" data-t="${ap?'obj':'home'}" ${ap?`data-goprop="${ap.id}"`:''}>${IC('back')}${ap?'Към имота':'Днес'}</button><h1 style="margin:6px 0 10px">Анализ</h1>
+ <div class="anf"><div class="stages">${APER.map(([d,l])=>`<button class="${AN.per===d?'on':''}" data-aper="${d}">${l}</button>`).join('')}</div>${agWide()?scopeBar():''}
+ <div class="scope${ap?' on':''}"><span class="s">Имот</span><select data-anp><option value="">Всички имоти</option>${props.map(p=>`<option value="${esc(p.id)}" ${AN.pid===p.id?'selected':''} data-noi18n>${esc(ptitle(p))}${p.code?' · '+esc(p.code):''}</option>`).join('')}</select>${ap?`<button type="button" class="link" data-anpx aria-label="Махни филтъра">${IC('close',16)}</button>`:''}</div></div>
+ <div class="ptabs antabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" class="${AN.t===k?'on':''}" data-ant="${k}"><span>${l}</span></button>`).join('')}</div>`;
+ const since=AN.per?Date.now()-AN.per*864e5:0,u=scopeUid(),owners=u?[u]:AG.st&&AG.st.members?AG.st.members.map(x=>x.user_id):[user.id];
+ if(AN.t!=='ov'||ap){const view=AN.t==='ov'?'one':AN.t;
+  if(view==='team'){m.innerHTML=head+planBox()+anTeam();return}
+  m.innerHTML=head+`<div id="anbox"></div>`;if(window.OGSRC)OGSRC.an($('anbox'),{owners,since,pid:AN.pid,view});return}
+ m.innerHTML=head+`${team?'':planBox()}
  <div class="dsum"><div class="card"><div class="s">Получена комисиона</div><b>${eur(a.got)}</b><div class="s"><span>Сделки:</span> ${a.paidN}</div></div><div class="card"><div class="s">Очаква се</div><b>${eur(a.exp)}</b><div class="s">${a.open} в процес</div></div>
  <div class="card"><div class="s">Нови клиенти</div><b>${f.n}</b></div><div class="card"><div class="s">Проведени огледи</div><b>${a.shows}</b></div></div>
  <h3>Комисиона по месеци</h3><div class="card"><div class="anm" data-noi18n>${a.months.map(x=>`<div title="${eur(x.v)}"><small>${x.v?(x.v>=1000?'€'+(Math.round(x.v/100)/10).toLocaleString(OG_LOC)+'k':eur(x.v)):''}</small><i style="height:${Math.round(x.v*100/mx)}%"></i><span>${esc(x.l)}</span></div>`).join('')}</div></div>
- ${anTeam()}
  <h3>Откъде идват клиентите</h3><div class="card">${a.srcs.length?`<table class="ant"><thead><tr><th>Източник</th><th>Клиенти</th><th>Огледи</th><th>Сделки</th><th>Комисиона</th></tr></thead><tbody>${a.srcs.map(s=>`<tr><td><div class="ell">${esc(s.k)}</div><i class="anl"><u style="width:${Math.round(s.n*100/smax)}%"></u></i></td><td>${s.n}</td><td>${s.sh}</td><td>${s.dl}</td><td>${s.com?eur(s.com):'—'}</td></tr>`).join('')}</tbody></table>
   ${best?`<div class="s" style="margin-top:10px">Най-добрият източник: <b>${esc(best.k)}</b></div>`:''}<div class="s" style="margin-top:6px">Сделка е клиент, стигнал до капаро. Комисионата е само получената.</div>`:'<div class="s">Няма нови клиенти за периода.</div>'}</div>
- <h3>Откъде гледат имотите</h3><div class="card" id="anv"><div class="s">Зареждане…</div></div>
  <h3>Фуния на клиентите</h3><div class="card"><div class="anb">
   ${anBar('Нови клиенти',f.n,f.n,f.n)}${anBar('Имаха оглед',f.sh,f.n,`${f.sh} <small>${anPct(f.sh,f.n)}</small>`)}${anBar('Стигнаха до капаро',f.dl,f.n,`${f.dl} <small>${anPct(f.dl,f.n)}</small>`)}${anBar('Платиха комисиона',f.paid,f.n,`${f.paid} <small>${anPct(f.paid,f.n)}</small>`)}</div>
   ${f.no?`<div class="s" style="margin-top:10px"><span>Отказали се клиенти:</span> ${f.no}</div>`:''}</div>
@@ -2774,10 +2765,14 @@ function statRender(){const m=$('main');
  <h3>Защо се провалят сделките</h3><div class="card">${a.lost?`<div class="anb">${sorted(a.lr).map(([k,n])=>anBar(esc(k),n,a.lost,`${n} <small>${anPct(n,a.lost)}</small>`,'bad')).join('')}</div>`:'<div class="s">Няма провалени сделки за периода.</div>'}</div>
  <h3>Дни на пазара</h3><div class="card"><div class="kv"><span>Продадени и отдадени</span><b>${a.soldAvg!=null?`${a.soldAvg} <small>дни средно · ${a.sold.length}</small>`:'—'}</b><span>Активни сега</span><b>${a.actAvg!=null?`${a.actAvg} <small>дни средно · ${a.act.length}</small>`:'—'}</b></div>
   ${a.act.length?`<div class="s" style="margin:12px 0 4px">Най-дълго на пазара</div>${a.act.slice(0,3).map(x=>`<div class="task" data-goprop="${x.p.id}" style="cursor:pointer"><span class="tx ell">${esc(ptitle(x.p))}</span><span class="s">${x.days} дни</span></div>`).join('')}`:''}</div>`
- // «Откъде гледат имотите»: openings by channel for the chosen scope and period (assets/og-sources.js)
- {const u=scopeUid(),own=u?[u]:AG.st&&AG.st.members?AG.st.members.map(x=>x.user_id):[user.id];if(window.OGSRC)OGSRC.stat($('anv'),own,AN.per?Date.now()-AN.per*864e5:0)}}
-document.addEventListener('click',e=>{if(tab!=='stat')return;const t=e.target;let b;
+}
+document.addEventListener('click',e=>{const t=e.target;let b;
+ if(b=t.closest('[data-anobj]')){AN.pid=b.dataset.anobj;AN.t='ch';tab='stat';render();scrollTo(0,0);return}
+ if(tab!=='stat')return;
  if(b=t.closest('[data-aper]')){AN.per=+b.dataset.aper;statRender();return}
+ if(b=t.closest('[data-ant]')){AN.t=b.dataset.ant;statRender();return}
+ if(t.closest('[data-anpx]')){AN.pid=null;statRender();return}
+ if(b=t.closest('[data-anpgo]')){AN.pid=b.dataset.anpgo;AN.t='ov';statRender();scrollTo(0,0);return}
  if(b=t.closest('[data-goprop]')){P.open=b.dataset.goprop;P.edit=null;P.pdf=false;tab='obj';render();scrollTo(0,0);return}});
 
 // ---------- Showings ----------
@@ -3554,6 +3549,7 @@ async function portalRender(){const m=$('main');
  const mine=(P.list||[]).filter(p=>p.owner_id===user.id||!p.owner_id);
  await OGPT.render(m,{sb,props:mine,kind:'pro',purl,reqs:PRQ||[],
   edit:(id,what)=>{P.open=id;P.edit=what==='photos'?id:null;P.pdf=false;P.ptab='obj';tab='obj';render();scrollTo(0,0)},
+  anTab:()=>{AN.t='portal';AN.pid=null;tab='stat';render();scrollTo(0,0)},
   reqTab:()=>{tab='home';render();setTimeout(()=>{const h=[...document.querySelectorAll('#main h2')].find(x=>/портал|portal/i.test(x.textContent));if(h)h.scrollIntoView({behavior:'smooth'})},200)}})}
 // Заявки от портала (035_portal_requests.sql): купувач не намери имот и остави контакт. Виждат ги брокерите от града,
 // контактът се отваря на първите трима, които я поемат, и клиентът влиза в CRM с източник „Портал“.
