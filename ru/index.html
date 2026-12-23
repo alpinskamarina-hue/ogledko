@@ -629,7 +629,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#ogbm button');i
 function bmStart(){if(!BM.on)return;bmBar();
  if(BM.only){S.view='list';render();return}
  const it=BM.hl&&(ALL||[]).find(x=>x.t===BM.hl);if(it){S.view='list';S.deal=it.deal;S.f={city:it.city};hot=it.t;render();setTimeout(()=>{const a=document.querySelector(`.it[data-t="${CSS.escape(it.t)}"]`);if(a)a.scrollIntoView({block:'center'})},150)}}
-function foot(){return `<div class="foot">${esc(t('foot'))} · <a href="/pro/${lg==='bg'?'':lg+'/'}">Огледко Pro</a><a href="/owner/">Огледко Owner</a><a href="/blog/">${esc(t('guide'))}</a><br><a href="/pravila/">${esc(t('lgT'))}</a><a href="/poveritelnost/">${esc(t('lgP'))}</a><a href="/pravna/">${esc(t('lgL'))}</a></div>`}
+function foot(){return `<div class="foot">${esc(t('foot'))} · <a href="/pro/${lg==='bg'?'':lg+'/'}">Огледко Pro</a><a href="/owner/">Огледко Owner</a><a href="/blog/">${esc(t('guide'))}</a><br><a href="/pravila/">${esc(t('lgT'))}</a><a href="/poveritelnost/">${esc(t('lgP'))}</a><a href="/pravna/">${esc(t('lgL'))}</a><a href="mailto:hello@ogledko.app">hello@ogledko.app</a></div>`}
 
 // how well a listing fits the filters: 100 minus penalties; listings that break a hard limit are dropped
 function score(p,f){let s=100;
