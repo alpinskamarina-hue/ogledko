@@ -3995,13 +3995,22 @@ const K_SRC: [string, string, string][] = [
   ["nhif.bg", "НЗОК", "health insurance"],
   ["meteo.bg", "НИМХ", "climate and temperatures"],
 ];
+// Главные документы, адреса известны: поиск часто приводит на главную страницу вместо самого тарифа или закона.
+const K_DOCS: Record<string, [string, string]> = {
+  notary_tariff: ["https://notary-chamber.bg/sites/default/files/tarifa_za_notarialnite_taksi_km_zakona_za_notariusite_i_notarialnata_deynost.pdf", "Notary fees tariff (table by property value, in leva)"],
+  registry_tariff: ["https://www.registryagency.bg/media/filer_public/2026/01/07/tarifa_za_drzhavnite_taksi_sbirani_ot_agentsiiata_po_vpisvaniiata.pdf", "Registry Agency tariff 2026: registration of deeds, certificates, searches"],
+  local_taxes_law: ["https://lex.bg/laws/ldoc/2134174720", "Local Taxes and Fees Act (ЗМДТ): acquisition tax limits, annual property tax, waste fee, tax valuation, who pays"],
+  income_tax_law: ["https://lex.bg/laws/ldoc/2135538631", "Personal Income Tax Act (ЗДДФЛ): tax on sale of property and the 3/5-year exemption, rental income"],
+  foreigners_law: ["https://lex.bg/laws/ldoc/2134455296", "Foreigners Act (ЗЧРБ): visa D, residence permits, grounds, pensioners"],
+  ownership_law: ["https://lex.bg/laws/ldoc/2122102787", "Ownership Act (ЗС): who may own land, foreigners, co-ownership"],
+};
 const kDomain = (x: unknown) => { const d = String(x ?? "").toLowerCase().trim().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[/?#:].*$/, ""); return /^([a-z0-9-]+\.)+[a-z]{2,}$/.test(d) ? d : ""; };
 function kSources(ag: any): [string, string, string][] {
   const st = ag?.settings?.sources ?? {}, off = new Set((st.off ?? []).map(kDomain));
   const add = [...new Set((st.add ?? []).map(kDomain).filter(Boolean))].slice(0, 20) as string[];
   return [...K_SRC, ...add.filter((d) => !K_SRC.some((x) => x[0] === d)).map((d) => [d, d, "added by the owner"] as [string, string, string])].filter((x) => !off.has(x[0]));
 }
-const kSrcOf = (url: string, src: [string, string, string][]) => { try { const u = new URL(url); if (!/^https?:$/.test(u.protocol) || /\/forum\b/.test(u.pathname)) return null; const h = u.hostname.toLowerCase(); return src.find((x) => h === x[0] || h.endsWith("." + x[0])) ?? null; } catch (_) { return null; } };
+const kSrcOf = (url: string, src: [string, string, string][]) => { try { const u = new URL(url); if (!/^https?:$/.test(u.protocol) || /\/forum\b/.test(u.pathname) || u.hostname === "news.lex.bg") return null; const h = u.hostname.toLowerCase(); return src.find((x) => h === x[0] || h.endsWith("." + x[0])) ?? null; } catch (_) { return null; } };
 // Страницу до 13 000 знаков читаем целиком (тариф), из длинной (закон) берём куски: редкие слова запроса весят больше,
 // плотность цифр и соседство с хорошим куском помогают (таблица ставок часто стоит без слов запроса).
 function kPick(text: string, q: string, max = 10000) {
@@ -4042,15 +4051,16 @@ async function kalinaFacts(id: string) {
   const src = kSources(ag), b = a.brief, today = new Date().toISOString().slice(0, 10), L = K_LANG[a.lang] ?? "Bulgarian";
   const save = async (facts: any) => { const cur = await kGet(id); await db.from("kalina_articles").update({ brief: { ...(cur.brief ?? {}), facts } }).eq("id", id); };
   if (!src.length) { await save({ at: new Date().toISOString(), items: [], pages: 0 }); return { n: 0, error: "все источники выключены" }; }
+  const docKeys = [...Object.keys(K_DOCS).filter((k) => kSrcOf(K_DOCS[k][0], src)), "none"];
   const plan: any = await aiCall({
-    model: MODEL_HELPER, max_tokens: 1200, ...fb(MODEL_HELPER),
-    output_config: { format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["q"], properties: { q: { type: "array", description: "4 to 8 lookups", items: { type: "object", additionalProperties: false, required: ["query", "site"], properties: {
+    model: MODEL_HELPER, max_tokens: 1500, ...fb(MODEL_HELPER),
+    output_config: { format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["docs", "q"], properties: { docs: { type: "array", description: "0 to 4 key documents that hold the main numbers", items: { type: "object", additionalProperties: false, required: ["key", "find"], properties: { key: { type: "string", enum: docKeys }, find: { type: "string", description: "5-12 Bulgarian words that stand in the needed paragraphs of this document" } } } }, q: { type: "array", description: "3 to 6 lookups for what the key documents do not cover", items: { type: "object", additionalProperties: false, required: ["query", "site"], properties: {
       query: { type: "string", description: "Short Bulgarian search query, 3-8 words, no operators" }, site: { type: "string", enum: src.map((x) => x[0]) } } } } } } } },
-    system: `Today is ${today}. An article about property or life in Bulgaria needs exact facts: tax rates, fees, tariffs, deadlines, documents, statistics, law articles. Plan the lookups on official sites, the most important numbers of the article first. Pick for each the one site that owns that fact. Add the year when the number changes every year. Sites:\n${src.map((x) => `${x[0]} — ${x[1]}: ${x[2]}`).join("\n")}`,
+    system: `Today is ${today}. An article about property or life in Bulgaria needs exact facts: tax rates, fees, tariffs, deadlines, documents, statistics, law articles. Plan the lookups on official sites, the most important numbers of the article first. Pick for each the one site that owns that fact. Add the year when the number changes every year. First choose key documents (their addresses are known), then the lookups.\nKey documents:\n${docKeys.filter((k) => k !== "none").map((k) => `${k}: ${K_DOCS[k][1]}`).join("\n")}\nSites:\n${src.map((x) => `${x[0]} — ${x[1]}: ${x[2]}`).join("\n")}`,
     messages: [{ role: "user", content: `${a.title}\n${JSON.stringify({ answer_first: b.answer_first, outline: b.outline, must: b.must, faq: b.faq, sources: b.sources }).slice(0, 5000)}` }],
   } as any);
   await logUsage(null, "shtab_kalina_facts", plan);
-  let qs: any[] = []; try { qs = (JSON.parse(kText(plan)).q ?? []).slice(0, 8); } catch (_) { /* пусто */ }
+  let qs: any[] = [], ds: any[] = []; try { const p = JSON.parse(kText(plan)); qs = (p.q ?? []).slice(0, 6); ds = (p.docs ?? []).filter((d: any) => K_DOCS[d.key] && docKeys.includes(d.key)).slice(0, 4); } catch (_) { /* пусто */ }
   let calls = 0;
   const serp = async (q: string) => { calls++; try {
     const r = await fetch("https://google.serper.dev/search", { method: "POST", headers: { "X-API-KEY": SERPER_KEY, "content-type": "application/json" }, body: JSON.stringify({ q, gl: "bg", hl: "bg", num: 6 }), signal: AbortSignal.timeout(12000) });
@@ -4059,12 +4069,21 @@ async function kalinaFacts(id: string) {
     const q = String(x.query).replace(/\bsite:\S+/g, "").slice(0, 140);
     let o = (await serp(`${q} site:${x.site}`)).filter((h: any) => kSrcOf(String(h.link), src));
     if (!o.length) o = (await serp(`${q} (${src.slice(0, 12).map((y) => "site:" + y[0]).join(" OR ")})`)).filter((h: any) => kSrcOf(String(h.link), src));
-    return { q, o: o.slice(0, 3) };
+    return { q, o: o.slice(0, 5) };
   }));
-  // по одной лучшей странице на вопрос, потом вторые; всего до 7 страниц
+  // главные документы + страницы из поиска, которые Haiku выбрала по заголовку и отрывку; всего до 7
   const pages = new Map<string, { q: string; title: string; snip: string }>();
-  for (let k = 0; k < 2; k++) for (const h of hits) { const o = h.o[k]; if (!o || pages.size >= 7) continue;
-    const old = pages.get(o.link); if (old) old.q += " " + h.q; else pages.set(o.link, { q: h.q, title: String(o.title ?? ""), snip: String(o.snippet ?? "") }); }
+  for (const d of ds) { const u = K_DOCS[d.key][0], old = pages.get(u); if (old) old.q += " " + d.find; else pages.set(u, { q: String(d.find), title: K_DOCS[d.key][1], snip: "" }); }
+  const all = [...new Map(hits.flatMap((h) => h.o.map((o: any) => [String(o.link), { q: h.q, title: String(o.title ?? ""), snip: String(o.snippet ?? ""), url: String(o.link) }] as [string, any]))).values()].filter((x) => !pages.has(x.url) && new URL(x.url).pathname.length > 1);
+  if (all.length) {
+    const pk: any = await aiCall({ model: MODEL_HELPER, max_tokens: 300, ...fb(MODEL_HELPER),
+      output_config: { format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["n"], properties: { n: { type: "array", items: { type: "integer" }, description: "Numbers of the pages to open, best first" } } } } },
+      system: `Today is ${today}. Choose up to ${7 - pages.size} search results worth opening for the article: pages or documents that themselves contain the needed rate, fee, rule or statistic, the newest version. Skip home pages, menus, news about other topics, tenders, old years and duplicates.`,
+      messages: [{ role: "user", content: `${a.title}\n\n${all.map((x, k) => `${k + 1}. [${x.q}] ${x.title} | ${x.url.slice(0, 160)} | ${x.snip.slice(0, 200)}`).join("\n")}` }] } as any).catch(() => null);
+    if (pk) await logUsage(null, "shtab_kalina_facts", pk);
+    let ns: number[] = []; try { ns = JSON.parse(kText(pk)).n ?? []; } catch (_) { ns = all.map((_, k) => k + 1); }
+    for (const n of ns) { const x = all[n - 1]; if (x && pages.size < 7) pages.set(x.url, x); }
+  }
   const texts = await Promise.all([...pages].map(async ([url, x]) => { const t = await kPage(url); return { url, ...x, text: [x.snip, t ? kPick(t, x.q) : ""].filter(Boolean).join("\n") }; }));
   await db.from("ai_usage").insert({ owner_id: null, kind: "shtab_kalina_facts", model: "serper", in_tokens: calls, out_tokens: 0, cost_usd: calls * 0.001 }).then(() => {}, () => {});
   const docs = texts.filter((x) => x.text.length > 60);
