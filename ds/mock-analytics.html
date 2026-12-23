@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Макет · Вся статистика в «Анализе» · Огледко</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css?v=2">
+<script src="/assets/og-icons.js"></script>
+<style>
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;margin:0;font-size:14px}
+h1,h2,h3{font-family:Unbounded,sans-serif;font-weight:700}
+.wrap{max-width:1320px;margin:0 auto;padding:28px 24px 60px}
+.intro{max-width:880px}
+.intro h1{font-size:24px;margin:0 0 8px}
+.intro p{color:var(--mute);line-height:1.55;margin:6px 0}
+.lbl{font:700 11px Manrope;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);margin:36px 0 10px}
+.desk{display:grid;grid-template-columns:220px 1fr;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg);box-shadow:0 10px 40px rgba(0,0,0,.08)}
+.nav{background:var(--surface);border-right:1px solid var(--line);padding:16px 10px}
+.logo{display:flex;align-items:center;gap:9px;font:700 16px Unbounded;margin:0 6px 18px}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--brand-fill);display:grid;place-items:center}
+.logo em{font-style:normal;color:var(--brand)}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;font-weight:700;color:var(--mute)}
+.ni.on{background:var(--brand-soft);color:var(--brand)}
+.ngrp{font:700 10.5px Manrope;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:14px 10px 4px}
+.main{padding:22px 26px;min-width:0}
+.crumb{color:var(--mute);font-weight:700;font-size:13px;display:flex;gap:6px;align-items:center}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.bar h2{font-size:21px;margin:0;flex:1}
+.b{display:inline-flex;align-items:center;gap:7px;border-radius:11px;padding:9px 14px;font:700 13.5px Manrope;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap;text-decoration:none}
+.b.p{background:var(--brand-fill);border-color:var(--brand-fill);color:#fff}
+.b.sm{padding:6px 10px;font-size:12.5px;border-radius:9px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:14px 0 16px;flex-wrap:wrap}
+.tabs span{padding:9px 13px;font-weight:700;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs span.on{color:var(--brand);border-color:var(--brand)}
+.tabs .new{font-size:10px;background:var(--brand-fill);color:#fff;border-radius:99px;padding:1px 6px;margin-left:5px}
+.per{display:flex;gap:6px;margin-bottom:12px}
+.per span{border:1px solid var(--line-strong);border-radius:99px;padding:5px 12px;font-weight:700;font-size:12.5px;color:var(--mute);background:var(--surface)}
+.per span.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.k{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.k b{display:block;font:700 22px Unbounded;margin-top:2px}
+.k small{color:var(--mute);font-weight:600}
+.k .d{font-size:12px;font-weight:700;color:var(--ok)}
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h3{font-size:14.5px;margin:0 0 10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font:700 11px Manrope;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);text-align:right;padding:6px 6px;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left}
+td{padding:8px 6px;border-bottom:1px dashed var(--line);text-align:right;font-weight:700;white-space:nowrap}
+td:first-child{text-align:left;white-space:normal;font-weight:700}
+tr:last-child td{border:0}
+.ch{display:flex;align-items:center;gap:9px}
+.ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:0 0 28px;color:#fff;font:800 11px Manrope}
+.ch small{display:block;color:var(--mute);font-weight:600;font-size:11.5px}
+.bar2{height:6px;background:var(--line);border-radius:99px;margin-top:5px;overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--brand-fill);border-radius:99px}
+.mute{color:var(--mute)}
+.good{color:var(--ok)}
+.tag{display:inline-block;font:800 10.5px Manrope;border-radius:99px;padding:2px 8px;background:var(--ok-soft);color:var(--ok);margin-left:6px}
+.rada{display:flex;gap:10px;background:var(--brand-soft);border-radius:12px;padding:11px 12px;margin-top:12px;line-height:1.45;font-size:13px}
+.rada .av{width:30px;height:30px;border-radius:50%;background:var(--brand-fill);color:#fff;display:grid;place-items:center;font:700 12px Unbounded;flex:0 0 30px}
+.note{font-size:12px;color:var(--mute);margin-top:8px;line-height:1.45}
+.fun .r{display:grid;grid-template-columns:120px 1fr 52px;gap:8px;align-items:center;margin:7px 0;font-size:13px;font-weight:700}
+.fun .t{height:22px;background:var(--line);border-radius:7px;overflow:hidden}
+.fun .t i{display:block;height:100%;background:var(--brand-fill);opacity:.85}
+.lst .r{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.lst .r:last-child{border:0}
+/* modal */
+.shade{background:rgba(20,17,13,.35);border-radius:18px;padding:40px;display:grid;place-items:center}
+.modal{background:var(--surface);border-radius:18px;width:560px;max-width:100%;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal h3{margin:0 0 4px;font-size:17px}
+.f{margin:14px 0 0}
+.f>b{display:block;font-size:12.5px;margin-bottom:6px}
+.opts{display:flex;gap:7px;flex-wrap:wrap}
+.opts span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-strong);border-radius:10px;padding:7px 11px;font-weight:700;font-size:13px}
+.opts span.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+.inp{border:1px solid var(--line-strong);border-radius:10px;padding:9px 11px;font-weight:600;background:var(--bg)}
+.url{border:1px dashed var(--brand);border-radius:12px;padding:10px 12px;font:600 12.5px ui-monospace,Menlo,monospace;word-break:break-all;background:var(--bg);line-height:1.5}
+.url em{font-style:normal;color:var(--brand);font-weight:800}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.qr{width:74px;height:74px;border-radius:8px;background:repeating-conic-gradient(var(--ink) 0 25%,transparent 0 50%) 0 0/12px 12px;border:4px solid #fff;outline:1px solid var(--line)}
+.saved .r{display:grid;grid-template-columns:1fr 70px 70px 70px;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px;font-weight:700;align-items:center}
+.saved .r:last-child{border:0}
+.saved .h{font:700 11px Manrope;text-transform:uppercase;letter-spacing:.06em;color:var(--faint)}
+.saved .r span:not(:first-child){text-align:right}
+/* auto tags */
+.auto{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.auto .a{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45}
+.auto .a b{display:block;margin-bottom:2px}
+.auto code{font:600 11.5px ui-monospace,Menlo,monospace;color:var(--brand)}
+/* phones */
+.phones{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.ph{width:375px;border:10px solid #1b1a17;border-radius:40px;overflow:hidden;background:var(--bg);box-shadow:0 10px 40px rgba(0,0,0,.12)}
+.ph .scr{height:760px;overflow:hidden;position:relative}
+.ph .in{padding:14px 14px}
+.ph .bar h2{font-size:17px}
+.ph .tabs{overflow:hidden;flex-wrap:nowrap;margin:8px 0 12px}
+.ph .tabs span{padding:8px 9px;font-size:13px;white-space:nowrap}
+.ph .kpis{grid-template-columns:repeat(2,1fr);gap:7px}
+.ph .k{padding:9px 11px}.ph .k b{font-size:18px}
+.mch{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 11px;margin-bottom:7px}
+.mch .top{display:flex;align-items:center;gap:9px}
+.mch .top .nm{flex:1;font-weight:800;font-size:13px}
+.mch .top .nm small{display:block;color:var(--mute);font-weight:600;font-size:11.5px}
+.mch .top b{font:700 15px Unbounded}
+.mch .sub{display:flex;gap:12px;color:var(--mute);font-size:11.5px;font-weight:700;margin-top:6px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:20px 20px 0 0;padding:16px 16px 22px;box-shadow:0 -10px 30px rgba(0,0,0,.18)}
+.sheet .grab{width:40px;height:4px;border-radius:9px;background:var(--line-strong);margin:0 auto 12px}
+.dim{position:absolute;inset:0;background:rgba(20,17,13,.35)}
+.cap{font-size:12px;color:var(--mute);margin:8px 4px 0;max-width:375px;line-height:1.45}
+.flt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
+.sel{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-strong);border-radius:10px;padding:7px 11px;font-weight:700;font-size:13px;background:var(--surface)}
+.sel small{color:var(--faint);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.sel.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+.sel .x{margin-left:2px;font-weight:800;opacity:.7}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.map .a{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45}
+.map .a b{display:block;margin-bottom:3px}
+.map .a .to{color:var(--brand);font-weight:800}
+.map .a .keep{color:var(--ok);font-weight:800}
+.strip{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:4px 0 14px;flex-wrap:wrap}
+.strip .n{display:flex;flex-direction:column}
+.strip .n b{font:700 18px Unbounded}
+.strip .n small{color:var(--mute);font-weight:700;font-size:11.5px}
+.strip .sp{flex:1}
+.strip .top{font-size:13px;font-weight:700}
+.otab td:first-child{min-width:190px}
+.otab tr.on td{background:var(--brand-soft)}
+.pill{display:inline-block;border-radius:99px;padding:2px 8px;font:800 11px Manrope;background:var(--line);color:var(--mute)}
+.pill.w{background:#fdecc8;color:#8a5a00}
+.tl .r{display:grid;grid-template-columns:64px 1fr auto;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px;align-items:center}
+.tl .r:last-child{border:0}
+.tl .r small{color:var(--mute);font-weight:700}
+.stw{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;align-items:end;height:70px;margin-top:6px}
+.stw i{display:block;background:var(--brand-fill);border-radius:3px 3px 0 0;opacity:.85}
+</style>
+<body>
+<div class="wrap">
+<div class="intro">
+<h1>Вся статистика в «Анализе»</h1>
+<p>Сейчас цифры разбросаны по пяти местам: вкладка объекта «Откуда смотрят», счётчик «За 7 дней» во вкладке «Реклама», строка просмотров у живой ссылки, цифры в разделе «Портал» и сам «Анализ». Предлагаю собрать всё в «Анализ», а в объекте оставить одну короткую строку.</p>
+<p>В «Анализе» сверху три фильтра: период, агент (для агентства) и объект. Выбрали объект, и все вкладки показывают цифры только по нему.</p>
+<div class="map">
+ <div class="a"><b>Вкладка объекта «Откуда смотрят»</b><span class="to">→ Анализ · Каналы</span> с фильтром по объекту. Вкладка у объекта убирается.</div>
+ <div class="a"><b>«За последние 7 дней» в «Рекламе»</b><span class="to">→ строка-сводка</span> наверху объекта, одна на все вкладки.</div>
+ <div class="a"><b>Строка «Открыта 12 раз» у живой ссылки</b><span class="to">→ строка-сводка</span> и Анализ · Объекты.</div>
+ <div class="a"><b>Цифры в разделе «Портал»</b><span class="to">→ Анализ · Портал.</span> В «Портале» остаются только статусы и что исправить.</div>
+ <div class="a"><b>Новое: просмотры вашей страницы и страницы агентства</b><span class="to">→ Анализ · Каналы.</span> Сейчас они считаются, но нигде не показываются.</div>
+ <div class="a"><b>Остаётся на месте</b><span class="keep">Просмотры в карточке клиента, отчёт собственнику, план месяца на «Сегодня».</span> Это не статистика, а рабочие подсказки.</div>
+</div>
+</div>
+
+<!-- 1 -->
+<div class="lbl">1 · Анализ, ноутбук: вкладка «Объекты»</div>
+<div class="desk">
+ <aside class="nav" id="nav1"></aside>
+ <main class="main">
+  <div class="bar"><h2>Анализ</h2></div>
+  <div class="flt"><span class="sel"><small>Период</small> 30 дней</span><span class="sel"><small>Агент</small> Вся команда</span><span class="sel"><small>Объект</small> Все объекты</span></div>
+  <div class="tabs"><span>Обзор</span><span>Каналы</span><span class="on">Объекты</span><span>Портал</span><span>Команда</span></div>
+  <div class="kpis">
+   <div class="k"><small>Открыли объекты</small><b>1 284</b><span class="d">+212 за неделю</span></div>
+   <div class="k"><small>Разных людей</small><b>812</b></div>
+   <div class="k"><small>Написали или записались</small><b>46</b><span class="d" style="color:var(--mute)">5,7% людей</span></div>
+   <div class="k"><small>Показы</small><b>19</b></div>
+  </div>
+  <div class="card"><h3>Какие объекты смотрят</h3>
+   <table class="otab"><thead><tr><th>Объект</th><th>Открыли</th><th>Люди</th><th>Написали</th><th>Показы</th><th>Дней на рынке</th><th>Главный канал</th></tr></thead><tbody id="t1"></tbody></table>
+   <div class="note">Нажмите на объект: «Анализ» отфильтруется по нему. Жёлтая метка: смотрят, но никто не пишет — проверьте цену и фото.</div>
+  </div>
+ </main>
+</div>
+
+<!-- 2 -->
+<div class="lbl">2 · Анализ с фильтром по одному объекту: вкладка «Каналы»</div>
+<div class="desk">
+ <aside class="nav" id="nav2"></aside>
+ <main class="main">
+  <div class="bar"><h2>Анализ</h2><span class="b sm" data-i="back">Вернуться к объекту</span></div>
+  <div class="flt"><span class="sel"><small>Период</small> 30 дней</span><span class="sel"><small>Агент</small> Вся команда</span><span class="sel on"><small>Объект</small> 2-стаен, Чайка · VAR-10457 <span class="x">×</span></span></div>
+  <div class="tabs"><span>Обзор</span><span class="on">Каналы</span><span>Объекты</span><span>Портал</span><span>Команда</span></div>
+  <div class="grid2">
+   <div class="card"><h3>Откуда открывали</h3>
+    <table><thead><tr><th>Откуда</th><th>Открыли</th><th>Люди</th><th>Время</th><th>Клиенты</th></tr></thead><tbody id="t2"></tbody></table>
+   </div>
+   <div>
+    <div class="card"><h3>По дням</h3><div class="stw" id="days"></div><div class="note">Пик 15 декабря: пост в группе «Русские в Варне».</div></div>
+    <div class="card" style="margin-top:12px"><h3>Путь до клиента</h3><div class="fun">
+     <div class="r"><span>Открыли</span><div class="t"><i style="width:100%"></i></div><span>121</span></div>
+     <div class="r"><span>Больше минуты</span><div class="t"><i style="width:45%"></i></div><span>54</span></div>
+     <div class="r"><span>Написали</span><div class="t"><i style="width:8%"></i></div><span>9</span></div>
+     <div class="r"><span>Показ</span><div class="t"><i style="width:3%"></i></div><span>3</span></div></div></div>
+    <div class="rada"><span class="av">Р</span><span>Из групп приходит больше всего людей, но пишут чаще из WhatsApp. Перешлите объект ещё трём клиентам с похожими критериями.</span></div>
+   </div>
+  </div>
+ </main>
+</div>
+
+<!-- 3 -->
+<div class="lbl">3 · Объект: вместо вкладки «Откуда смотрят» одна строка наверху</div>
+<div class="desk">
+ <aside class="nav" id="nav3"></aside>
+ <main class="main">
+  <div class="crumb" data-i="back">Объекты</div>
+  <div class="bar"><h2>2-стаен, Чайка · VAR-10457</h2><span class="b sm" data-i="link">Ссылка для рекламы</span><span class="b sm p" data-i="send">Поделиться</span></div>
+  <div class="strip">
+   <div class="n"><b>42</b><small>смотрели за 7 дней</small></div>
+   <div class="n"><b>9</b><small>написали</small></div>
+   <div class="n"><b>3</b><small>показа</small></div>
+   <div class="top">Больше всего из <b>группы «Русские в Варне»</b></div>
+   <span class="sp"></span><span class="b sm" data-i="stat">Подробно в Анализе</span>
+  </div>
+  <div class="tabs"><span class="on">Объект</span><span>Клиенты</span><span>Реклама</span><span>Цена</span></div>
+  <div class="card mute" style="height:140px">… параметры, описание, фото как сейчас …</div>
+  <div class="note">Строка видна на всех вкладках объекта. Счётчик «За последние 7 дней» из «Рекламы» и строка просмотров у живой ссылки убираются, чтобы цифры не повторялись.</div>
+ </main>
+</div>
+
+<!-- 4 -->
+<div class="lbl">4 · Телефон</div>
+<div class="phones">
+ <div><div class="ph"><div class="scr"><div class="in">
+  <div class="bar"><h2>Анализ</h2></div>
+  <div class="flt"><span class="sel">30 дней</span><span class="sel on">Чайка · VAR-10457 <span class="x">×</span></span></div>
+  <div class="tabs"><span>Обзор</span><span class="on">Каналы</span><span>Объекты</span><span>Портал</span></div>
+  <div class="kpis"><div class="k"><small>Открыли</small><b>186</b></div><div class="k"><small>Людей</small><b>121</b></div><div class="k"><small>Написали</small><b>9</b></div><div class="k"><small>Показы</small><b>3</b></div></div>
+  <div id="m1"></div>
+ </div></div></div><div class="cap">Фильтры сворачиваются в чипы. Объект снимается крестиком.</div></div>
+ <div><div class="ph"><div class="scr"><div class="in">
+  <div class="crumb" data-i="back">Объекты</div>
+  <div class="bar"><h2>2-стаен, Чайка</h2></div>
+  <div class="strip" style="gap:12px"><div class="n"><b>42</b><small>за 7 дней</small></div><div class="n"><b>9</b><small>написали</small></div><div class="n"><b>3</b><small>показа</small></div><span class="b sm" style="width:100%;justify-content:center" data-i="stat">Подробно в Анализе</span></div>
+  <div class="tabs"><span class="on">Объект</span><span>Клиенты</span><span>Реклама</span><span>Цена</span></div>
+  <div class="card mute" style="height:300px">… объект как сейчас …</div>
+ </div></div></div><div class="cap">В объекте только сводка и переход в «Анализ».</div></div>
+</div>
+</div>
+<script>
+const I=(n,s=18)=>window.OGI?OGI.svg(n,{size:s}):'';
+document.querySelectorAll('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',I(e.dataset.i,16)));
+const nav=on=>`<div class="logo"><i><svg width="18" height="18" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.6" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/></svg></i>Огледко <em>Pro</em></div>`+
+ [['home','Сегодня'],['cli','Клиенты'],['cal','Показы'],['obj','Объекты'],['chat','Чаты']].map(([i,l])=>`<div class="ni ${on===i?'on':''}">${I(i,20)}${l}</div>`).join('')+
+ `<div class="ngrp">Ещё</div>`+[['globe','Портал'],['deal','Сделки'],['stat','Анализ']].map(([i,l])=>`<div class="ni ${on===i?'on':''}">${I(i,20)}${l}</div>`).join('');
+document.getElementById('nav1').innerHTML=nav('stat');document.getElementById('nav2').innerHTML=nav('stat');document.getElementById('nav3').innerHTML=nav('obj');
+const OB=[['2-стаен, Чайка · VAR-10457',186,121,9,3,24,'Группа FB',0,1],['3-стаен, Бриз · VAR-10134',244,170,2,0,61,'Реклама Facebook',1],['Студио, Левски · VAR-10512',131,96,7,2,12,'Портал'],['Къща, Виница · VAR-10088',98,71,0,0,94,'Портал',1],['Мезонет, Център · VAR-10301',77,52,5,1,33,'WhatsApp'],['2-стаен, Аспарухово · VAR-10477',64,49,3,1,18,'Группа TG']];
+document.getElementById('t1').innerHTML=OB.map(o=>`<tr class="${o[8]?'on':''}"><td>${o[0]}${o[7]?' <span class="pill w">не пишут</span>':''}</td><td>${o[1]}</td><td>${o[2]}</td><td class="${o[3]?'good':''}">${o[3]}</td><td>${o[4]}</td><td>${o[5]}</td><td style="font-weight:600">${o[6]}</td></tr>`).join('');
+const C=[['Группа «Русские в Варне»','Facebook · пост 12 дек','#1877f2','FB',58,41,'1:52',3],['Реклама Facebook · Новогодняя','utm: facebook / paid','#1877f2','Ad',38,30,'0:41',1],['Портал Огледко','поиск и карта','var(--brand-fill)','О',24,17,'2:10',1],['WhatsApp','кнопка «Поделиться»','var(--whatsapp)','WA',19,9,'3:05',2],['Ваша страница','ogledko.app/b/ivan','#5b5348','Вы',11,8,'1:20',1],['QR-код в PDF','после показа','#5b5348','QR',6,4,'4:12',1],['Без метки','','#9a9286','?',14,12,'0:35',0]];
+const mx=Math.max(...C.map(c=>c[4])),ic=c=>`<span class="ic" style="background:${c[2]}">${c[3]}</span>`;
+document.getElementById('t2').innerHTML=C.map(c=>`<tr><td><div class="ch">${ic(c)}<div style="flex:1">${c[0]}<small>${c[1]}</small><div class="bar2"><i style="width:${Math.round(c[4]*100/mx)}%"></i></div></div></div></td><td>${c[4]}</td><td>${c[5]}</td><td>${c[6]}</td><td class="${c[7]?'good':''}">${c[7]}</td></tr>`).join('');
+document.getElementById('m1').innerHTML=C.slice(0,5).map(c=>`<div class="mch"><div class="top">${ic(c)}<span class="nm">${c[0]}<small>${c[1]}</small></span><b>${c[4]}</b></div><div class="sub"><span>людей: ${c[5]}</span><span>${c[6]} в среднем</span><span class="${c[7]?'good':''}">клиенты: ${c[7]}</span></div></div>`).join('');
+const D=[4,6,3,5,9,31,22,12,8,6,10,7,5,9],dm=Math.max(...D);
+document.getElementById('days').innerHTML=D.map(d=>`<i style="height:${Math.round(d*100/dm)}%"></i>`).join('');
+</script>
+</body>
+</html>
