@@ -552,7 +552,7 @@ function kRules() {
    <div class="card"><h2>Модель и расходы</h2>
    <div class="rule"><span>Чат</span><span>Claude Haiku · меньше $0,01 за ответ</span></div>
    <div class="rule"><span>Задание и проверка</span><span>Claude Sonnet · ~$0,03–0,06 за статью</span></div>
-   <div class="rule"><span>Факты с официальных сайтов</span><span>Serper, Firecrawl, Sonnet · ~$0,08 за статью</span></div>
+   <div class="rule"><span>Факты с официальных сайтов</span><span>Serper, Firecrawl, Sonnet · ~$0,10–0,15 за статью</span></div>
    <div class="rule"><span>Сбор вопросов</span><span>Claude Sonnet · ~$0,05 в неделю, спрос из Google Ads $0,09 в неделю</span></div>
    <div class="rule"><span>Картинки</span><span>Google Nano Banana · ~$0,10–0,20 за статью</span></div>
    <div class="rule"><span>Перевод BG → RU/EN</span><span>Claude Sonnet · ~$0,10–0,15 за статью</span></div>
