@@ -509,6 +509,28 @@ function kPlan() {
   $('#tab').innerHTML = `<div class="card"><div class="tw" style="margin-bottom:10px"><span class="seg">${f}</span></div><div class="tw"><table><tr><th>Статья</th><th>Язык</th><th>Рубрика</th><th>Запрос</th><th>Поисков</th><th>Этап</th><th>Изменена</th></tr>
    ${it.map((a) => `<tr data-kopen="${a.id}" style="cursor:pointer"><td><b>${esc(a.title)}</b></td><td>${a.lang.toUpperCase()}</td><td>${esc(KCAT[a.category] || a.category)}</td><td class="mute">${esc(a.query || '—')}</td><td>${a.volume ? num(a.volume) : '—'}</td><td><span class="tag ${a.stage === 'wait' ? 'r' : a.stage === 'published' ? 'ok' : ''}" style="margin:0">${KST[a.stage]}</span></td><td class="mute">${dtm(a.updated_at)}</td></tr>`).join('') || '<tr><td colspan="7" class="mute">Пусто.</td></tr>'}</table></div></div>`;
 }
+// Официальные источники Калины: тот же список в функции telegram (K_SRC), менять вместе. settings.sources = { off, add }
+const KSRC = [['Налоги', [['nra.bg', 'НАП'], ['minfin.bg', 'Минфин'], ['sofia.bg', 'Община София'], ['varna.bg', 'Община Варна'], ['burgas.bg', 'Община Бургас'], ['plovdiv.bg', 'Община Пловдив']]],
+  ['Цены и статистика', [['nsi.bg', 'НСИ'], ['bnb.bg', 'БНБ'], ['ec.europa.eu', 'Евростат']]],
+  ['Сделки', [['registryagency.bg', 'Агентство по вписванията'], ['cadastre.bg', 'Кадастр'], ['notary-chamber.bg', 'Нотариальная палата']]],
+  ['Законы', [['dv.parliament.bg', 'Държавен вестник'], ['lex.bg', 'lex.bg']]],
+  ['Иностранцы', [['mvr.bg', 'МВР'], ['mfa.bg', 'МИД'], ['nssi.bg', 'НОИ'], ['nhif.bg', 'НЗОК']]],
+  ['Климат', [['meteo.bg', 'НИМХ']]]];
+const kSrcSet = () => { const s = ((OV.agents.find((x) => x.key === 'kalina') || {}).settings || {}).sources || {}; return { off: s.off || [], add: s.add || [] } };
+const kDom = (v) => { const d = String(v || '').toLowerCase().trim().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[/?#:].*$/, ''); return /^([a-z0-9-]+\.)+[a-z]{2,}$/.test(d) ? d : '' };
+function kSrcCard() {
+  const st = kSrcSet(), chip = ([d, n]) => { const on = !st.off.includes(d); return `<button class="b sm" data-ksrc="${esc(d)}" title="${esc(d)}" style="${on ? 'border-color:var(--ok);color:var(--ok)' : 'opacity:.55;text-decoration:line-through'}">${on ? '✓ ' : ''}${esc(n)}</button>` };
+  return `<div class="card" style="margin-top:14px"><h2>Официальные источники</h2><p class="mute" style="margin:0 0 6px;font-size:13px">Налоги, таксы, законы и статистику Калина берёт с этих сайтов и ставит на них ссылку. Чего на них нет, помечает «(проверить)». Нажми на сайт, чтобы выключить или включить.</p>
+   ${[...KSRC, ...(st.add.length ? [['Добавлены тобой', st.add.map((d) => [d, d])]] : [])].map(([t, xs]) => `<div class="rule"><span style="flex:0 0 150px">${t}</span><span style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end">${xs.map((x) => chip(x) + (t === 'Добавлены тобой' ? `<button class="b sm" data-ksrcdel="${esc(x[0])}" aria-label="Убрать ${esc(x[0])}">×</button>` : '')).join('')}</span></div>`).join('')}
+   <div class="row" style="margin-top:12px;align-items:flex-end"><label style="flex:1">Добавить сайт<input id="ksrcn" placeholder="например, mrrb.bg"></label><button class="b" data-ksrcadd>Добавить</button></div></div>`;
+}
+function kFactsHtml(a) {
+  const f = (a.brief || {}).facts, al = (a.brief || {}).align; if (!f) return '';
+  const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, '') } catch (_) { return '' } }, safe = (u) => /^https?:\/\//.test(u || '') ? esc(u) : '#';
+  return `<details class="card" style="margin:10px 0"${al && al.edits && al.edits.length ? ' open' : ''}><summary><b>Официальные источники</b> <span class="mute" style="font-size:12px">${(f.items || []).length ? `фактов: ${f.items.length}, собраны ${dtm(f.at)}` : 'на государственных сайтах ничего не нашлось'}</span></summary>
+   ${al && al.edits && al.edits.length ? `<p style="margin:10px 0 4px"><b>Исправлено в тексте: ${al.edits.length}</b></p>${al.edits.map((e) => `<div class="rule" style="display:block"><div>${esc(e.why)}</div><div class="mute" style="font-size:12.5px"><s>${esc(e.old)}</s></div><div style="font-size:13px">${esc(e.new)}</div></div>`).join('')}` : ''}
+   ${(f.items || []).map((x) => `<div class="rule" style="display:block"><div style="font-size:13.5px">${esc(x.fact)}</div><a href="${safe(x.url)}" target="_blank" rel="noopener" style="font-size:12px">${esc(x.src || host(x.url))} · ${esc(host(x.url))}</a></div>`).join('')}</details>`;
+}
 function kRules() {
   const g = OV.agents.find((x) => x.key === 'kalina') || {}, s = g.settings || {};
   const seg = (key, opts, cur) => `<span class="seg">${opts.map(([k, n]) => `<button class="${String(cur) === String(k) ? 'a' : ''}" data-kset="${key}" data-v="${k}">${n}</button>`).join('')}</span>`;
@@ -519,7 +541,7 @@ function kRules() {
    <div class="rule"><span>Брать вопросы от</span>${seg('min_vol', [[50, '50'], [100, '100'], [300, '300'], [1000, '1 000']], s.min_vol ?? 100)}</div>
    <div class="rule"><span></span><span class="mute">сколько раз в месяц ищут в Google. Что ищут реже, уходит в «Позже»</span></div>
    <div class="rule"><span>Автопилот статей</span>${seg('auto', [[0, 'Выкл.'], [1, '1 в день'], [2, '2 в день'], [3, '3 в день']], s.auto ?? 1)}</div>
-   <div class="rule"><span>Что делает сама</span><span class="mute">берёт вопрос с самым большим спросом, пишет задание и черновик, проверяет «(проверить)» в Google, просит голос у брокеров в Telegram (раз в день, 10:00–20:00)</span></div>
+   <div class="rule"><span>Что делает сама</span><span class="mute">берёт вопрос с самым большим спросом, собирает факты на государственных сайтах, пишет задание и черновик, проверяет «(проверить)» в Google, просит голос у брокеров в Telegram (раз в день, 10:00–20:00)</span></div>
    <div class="rule"><span>Картинки</span>${seg('img', [['true', 'Сама'], ['false', 'Только по кнопке']], s.img === false ? 'false' : 'true')}</div>
    <div class="rule"><span></span><span class="mute">обложка и до 2 фото по смыслу разделов, Google Nano Banana, ~$0,05 за картинку. Без текста и узнаваемых лиц</span></div>
    <div class="rule"><span>Стиль</span><span class="mute">информационный, по книге «Пиши, сокращай»: факты вместо оценок, без воды и канцелярита, короткие абзацы, ответ сначала</span></div>
@@ -530,12 +552,13 @@ function kRules() {
    <div class="card"><h2>Модель и расходы</h2>
    <div class="rule"><span>Чат</span><span>Claude Haiku · меньше $0,01 за ответ</span></div>
    <div class="rule"><span>Задание и проверка</span><span>Claude Sonnet · ~$0,03–0,06 за статью</span></div>
+   <div class="rule"><span>Факты с официальных сайтов</span><span>Serper, Firecrawl, Sonnet · ~$0,08 за статью</span></div>
    <div class="rule"><span>Сбор вопросов</span><span>Claude Sonnet · ~$0,05 в неделю, спрос из Google Ads $0,09 в неделю</span></div>
    <div class="rule"><span>Картинки</span><span>Google Nano Banana · ~$0,10–0,20 за статью</span></div>
    <div class="rule"><span>Перевод BG → RU/EN</span><span>Claude Sonnet · ~$0,10–0,15 за статью</span></div>
    <div class="rule"><span>Поисковики</span><span class="mute">после публикации сразу сообщает Bing и Яндексу (IndexNow); Google находит по карте сайта</span></div>
    <div class="rule"><span>Сами тексты</span><span class="mute">черновик Калины, Sonnet</span></div>
-   <div class="rule"><span>Этот месяц, Калина</span><b>${usd(KA.month)}</b></div></div></div>`;
+   <div class="rule"><span>Этот месяц, Калина</span><b>${usd(KA.month)}</b></div></div></div>${kSrcCard()}`;
 }
 function briefMd(a) {
   const b = a.brief || {}, L = (xs) => (xs || []).map((x) => '- ' + x).join('\n');
@@ -614,9 +637,9 @@ async function kOpen(id) {
     idea: `<button class="b p" data-kbrief="${a.id}">Сделать задание для SEO GEO</button>`,
     brief: `<button class="b p" data-kwrite="${a.id}">Написать статью</button><button class="b" data-kbrief="${a.id}">Переделать задание</button><button class="b" data-kcopy="${a.id}">Скопировать для SEO GEO</button><button class="b" data-kst="${a.id}" data-to="writing">Отправил в SEO GEO</button>`,
     writing: `<button class="b p" data-kwrite="${a.id}">Пусть напишет Калина</button><span class="mute" style="font-size:13px">Или вставь текст от SEO GEO ниже и нажми «Сохранить текст».</span>`,
-    review: `<button class="b p" data-kcheck="${a.id}">Проверить</button>${kPrevBtn(a)}`,
-    wait: `${kPrevBtn(a)}${kPubBtn(a)}<button class="b" data-kback="${a.id}">Вернуть с замечанием</button><button class="b" data-kcheck="${a.id}">Проверить ещё раз</button>`,
-    ready: `${kPrevBtn(a)}${kPubBtn(a)}<button class="b" data-kcheck="${a.id}">Проверить ещё раз</button>`,
+    review: `<button class="b p" data-kcheck="${a.id}">Проверить</button>${kPrevBtn(a)}<button class="b" data-ksrcs="${a.id}">Сверить с официальными</button>`,
+    wait: `${kPrevBtn(a)}${kPubBtn(a)}<button class="b" data-kback="${a.id}">Вернуть с замечанием</button><button class="b" data-kcheck="${a.id}">Проверить ещё раз</button><button class="b" data-ksrcs="${a.id}">Сверить с официальными</button>`,
+    ready: `${kPrevBtn(a)}${kPubBtn(a)}<button class="b" data-kcheck="${a.id}">Проверить ещё раз</button><button class="b" data-ksrcs="${a.id}">Сверить с официальными</button>`,
     published: `${kPrevBtn(a)}${a.url ? `<a class="b p" href="${esc(a.url)}" target="_blank" rel="noopener">Открыть на портале</a>` : ''}<button class="b" data-kunpub="${a.id}">Снять с сайта</button>`,
     dropped: `<button class="b" data-kst="${a.id}" data-to="idea">Вернуть в идеи</button>`,
   }[a.stage] || '';
@@ -626,6 +649,7 @@ async function kOpen(id) {
    <div class="row" style="margin:10px 0">${acts}</div>
    ${a.draft_md ? kVoicesHtml(a) : ''}
    ${c ? `<div class="card" style="margin:10px 0"><b>Проверка Калины</b> <span class="mute" style="font-size:12px">${dtm(c.at)}</span><p style="margin:6px 0">${esc(c.summary || '')}</p>${(c.items || []).map((x) => `<div class="rule"><span><b class="${x.level === 'ok' ? 'up' : x.level === 'bad' ? 'dn' : ''}">${x.level === 'ok' ? '✓' : '!'}</b> ${esc(x.label)}</span><span class="mute" style="text-align:right;max-width:60%">${esc(x.note)}</span></div>`).join('')}</div>` : ''}
+   ${kFactsHtml(a)}
    ${b ? `<details ${a.stage === 'brief' ? 'open' : ''} style="margin:10px 0"><summary><b>Задание</b></summary><pre style="white-space:pre-wrap;font:500 12.5px/1.5 Manrope;background:var(--surface-2);padding:10px;border-radius:10px">${esc(briefMd(a))}</pre></details>` : ''}
    <label>Название (вопрос, как его задают люди)<input id="kt" value="${esc(a.title)}"></label>
    <div class="row"><label style="flex:2">Адрес на портале · ogledko.app${KBASE[a.lang] || '/voprosy/'}<input id="ksl" value="${esc(a.slug || slugOf((a.draft_md && (/^title:\s*"?([^"\n]+)/m.exec(a.draft_md) || [])[1]) || a.title))}" ${a.stage === 'published' ? 'readonly' : ''}></label><label style="flex:1">Для кого<select id="kau">${opt(KAUD, a.audience || 'both')}</select></label></div>
@@ -674,10 +698,21 @@ document.addEventListener('click', async (e) => {
     if (x = b('[data-ksave]')) { const p = { id: x.dataset.ksave, title: $('#kt').value, lang: $('#kl').value, category: $('#kc').value, query: $('#kqq').value.trim(), volume: $('#kv').value, notes: $('#kn').value, draft_md: $('#kmd').value.trim(), audience: $('#kau') ? $('#kau').value : undefined }; const r = await API.rpc('shtab_kalina_save', { p }); toast(r.stage === 'review' && p.draft_md ? 'Сохранено. Нажми «Проверить»' : 'Сохранено'); await kReload(); return kOpen(p.id) }
     if (x = b('[data-kbrief]')) { busy(x, 'Калина пишет задание…'); await API.fn({ action: 'shtab_kalina_brief', id: x.dataset.kbrief }); await kReload(); return kOpen(x.dataset.kbrief) }
     if (x = b('[data-kcopy]')) { await navigator.clipboard.writeText(briefMd(window._KCUR)); return toast('Задание скопировано: вставь его в «Огледко SEO GEO»') }
-    if (x = b('[data-kwrite]')) { const id = x.dataset.kwrite; busy(x, 'Калина пишет статью… 1–2 минуты');
+    if (x = b('[data-kwrite]')) { const id = x.dataset.kwrite; busy(x, 'Калина собирает факты на официальных сайтах… до минуты');
+      try { await API.fn({ action: 'shtab_kalina_facts', id }) } catch (er) { toast('Факты не собрались: ' + er.message) }
+      busy(x, 'Калина пишет статью… 1–2 минуты');
       const r = await API.fn({ action: 'shtab_kalina_write', id }); toast(r.truncated ? 'Черновик готов, но обрезан: проверь конец' : 'Черновик готов, Калина проверяет…');
       try { const c = await API.fn({ action: 'shtab_kalina_check', id }); toast(c.check.bad ? `Черновик готов. Исправить: ${c.check.bad}, например цифры «(проверить)»` : 'Черновик готов и проверен. Дальше нужен голос брокера.') } catch (er) { toast('Черновик готов, проверка не прошла: ' + er.message) }
       await kReload(); return kOpen(id) }
+    if (x = b('[data-ksrcs]')) { const id = x.dataset.ksrcs; if (!(window._KCUR && _KCUR.brief)) return toast('У этой статьи нет задания, сверить не с чем');
+      busy(x, 'Собираю факты на официальных сайтах… до минуты'); const f = await API.fn({ action: 'shtab_kalina_facts', id });
+      if (f.error || !f.n) { toast(f.msg || (f.error ? 'Не получилось: ' + f.error : 'На официальных сайтах ничего не нашлось')); await kReload(); return kOpen(id) }
+      busy(x, 'Сверяю текст… до минуты'); const r = await API.fn({ action: 'shtab_kalina_align', id });
+      busy(x, 'Проверяю статью… до минуты'); await API.fn({ action: 'shtab_kalina_check', id }).catch(() => {});
+      toast(r.error ? 'Факты собраны, правки не прошли: ' + r.error : r.fixed ? `Исправлено мест: ${r.fixed}` : 'Противоречий с официальными источниками нет'); await kReload(); return kOpen(id) }
+    if (x = b('[data-ksrc]')) { const st = kSrcSet(), d = x.dataset.ksrc; return saveKalina({ settings: { sources: { ...st, off: st.off.includes(d) ? st.off.filter((y) => y !== d) : [...st.off, d] } } }) }
+    if (x = b('[data-ksrcdel]')) { const st = kSrcSet(), d = x.dataset.ksrcdel; return saveKalina({ settings: { sources: { off: st.off.filter((y) => y !== d), add: st.add.filter((y) => y !== d) } } }) }
+    if (b('[data-ksrcadd]')) { const st = kSrcSet(), d = kDom($('#ksrcn').value); if (!d) return toast('Напиши адрес сайта, например mrrb.bg'); if (st.add.includes(d) || KSRC.some(([, xs]) => xs.some((y) => y[0] === d))) return toast('Этот сайт уже в списке'); return saveKalina({ settings: { sources: { ...st, add: [...st.add, d] } } }) }
     if (x = b('[data-kstyle]')) { const id = x.dataset.kstyle; busy(x, 'Калина чистит текст… 1–2 минуты'); try { const r = await API.fn({ action: 'shtab_kalina_style', id }); toast(`Готово: ${r.before} → ${r.after} знаков. Посмотри статью`) } catch (er) { toast(er.message) } await kReload(); return kOpen(id) }
     if (x = b('[data-kimg]')) { const id = x.dataset.kimg; busy(x, 'Рисую картинки… до 2 минут'); const r = await API.fn({ action: 'shtab_kalina_images', id, force: !!x.dataset.force }); if (r.error) toast(r.error); else toast(`Готово: картинок ${r.n}, ~$${r.cost}. Посмотри статью`); await kReload(); return kOpen(id) }
     if (x = b('[data-kcheck]')) { busy(x, 'Калина проверяет… до минуты'); const r = await API.fn({ action: 'shtab_kalina_check', id: x.dataset.kcheck }); toast(r.check.bad ? `Проверила: исправить ${r.check.bad}` : 'Проверила: можно публиковать'); await kReload(); return kOpen(x.dataset.kcheck) }
@@ -992,7 +1027,11 @@ function demoApi() {
       pages: [['https://ogledko.app/', 3100, 140, 8.1], ['https://ogledko.app/pro/', 1800, 90, 9.4]].map(([key, impr, clicks, pos]) => ({ key, impr, clicks, pos })) } };
   const KMD = `---\ntitle: "Нотариални такси 2026: всички разходи при покупка на имот"\ndescription: "Купувачът плаща около 3,5–4% над цената: местен данък, нотариална такса с ДДС и вписване."\ndate: 2026-12-18\ncategory: dokumenti\ntranslation: notarialni-taksi\nfaq:\n  - q: "Кой плаща нотариалните такси?"\n    a: "Обикновено купувачът."\n---\n\nПри покупка на имот през 2026 г. купувачът плаща около **3,5–4% над цената**…\n\n## Накратко\n\n## Нотариална такса\n\n## Местен данък\n`;
   const ka = [
-    { id: 'a1', title: 'Нотариални такси 2026: всички разходи при покупка', lang: 'bg', category: 'dokumenti', query: 'нотариални такси', volume: 7300, source: 'plan', stage: 'wait', notes: '', draft_md: KMD, words: 1450, has_draft: true, updated_at: iso(1),
+    { id: 'a1', title: 'Нотариални такси 2026: всички разходи при покупка', lang: 'bg', category: 'dokumenti', query: 'нотариални такси', volume: 7300, source: 'plan', stage: 'wait', notes: '', draft_md: KMD, words: 1450, has_draft: true, updated_at: iso(1), brief: { title: 'Нотариални такси 2026', facts: { at: iso(1), items: [
+      { fact: 'При материален интерес от 100 001 до 500 000 лв. нотариалната такса е 730,50 лв. + 0,2% за горницата над 100 000 лв.', src: 'Нотариална камара', url: 'https://notary-chamber.bg/sites/default/files/tarifa_za_notarialnite_taksi_km_zakona_za_notariusite_i_notarialnata_deynost.pdf' },
+      { fact: 'Данъкът при придобиване на имот се определя от общинския съвет, от 0,1 до 3 на сто.', src: 'lex.bg (текстове на закони)', url: 'https://www.lex.bg/' },
+      { fact: 'За вписване на акт се събира такса 0,1 на сто върху цената.', src: 'Агенция по вписванията', url: 'https://www.registryagency.bg/media/filer_public/2026/01/07/tarifa_za_drzhavnite_taksi_sbirani_ot_agentsiiata_po_vpisvaniiata.pdf' }] },
+      align: { at: iso(1), edits: [{ old: '| €100 000 | ≈ €338 | €2 500 | €100 | ≈ €2 938 |', new: '| €100 000 | €565 | €3 000 | €100 | €3 665 |', why: 'Нотариальная такса была занижена, взята не из тарифа', url: 'https://notary-chamber.bg/sites/default/files/tarifa_za_notarialnite_taksi_km_zakona_za_notariusite_i_notarialnata_deynost.pdf' }] } },
       check_: { at: iso(1), summary: 'Суммы сходятся с Тарифом нотариусов, структура хорошая. Перед публикацией убрать «7 дни безплатно» в конце.', bad: 1, warn: 2, items: [{ level: 'ok', label: 'Заголовок 57 знаков', note: '' }, { level: 'ok', label: 'Факты с источником', note: 'Тарифа, ЗМДТ, нотариус №617.' }, { level: 'bad', label: 'Пробный период Огледко', note: 'В конце: «7 дни безплатно». Заменить на «ранен достъп».' }, { level: 'warn', label: 'Ссылок на Огледко: 0', note: 'Добавить /imoti/ и /owner/.' }, { level: 'warn', label: 'Нет проверки брокером', note: 'Тема про деньги: добавить reviewed_by.' }] } },
     { id: 'a2', title: 'ЛНЧ за чужденци: как и къде се издава', lang: 'bg', category: 'chuzhdenci', query: 'лнч', volume: 1300, source: 'plan', stage: 'writing', notes: '15.12: отправлено в SEO GEO', updated_at: iso(20), brief: { title: 'ЛНЧ за чужденци: как и къде се издава', query: 'лнч', also: ['лнч за чужденци', 'как се вади лнч'], answer_first: 'Где и за сколько дней выдают ЛНЧ иностранцу, какие документы нужны', outline: ['Какво е ЛНЧ', 'Кой има нужда', 'Документи', 'Къде и колко време', 'Цена'], must: ['пошагово', 'таблица документов'], must_not: ['советы без источника'], links: ['/imoti/ — портал'], faq: ['Колко време отнема?'], sources: ['НАП', 'Закон за търговския регистър'], words: 1200 } },
     { id: 'a3', title: 'Комисионна на брокера: колко е и кой плаща', lang: 'bg', category: 'prodazhba', query: 'комисионна за посредничество', volume: 3400, source: 'plan', stage: 'writing', notes: '', updated_at: iso(30) },
