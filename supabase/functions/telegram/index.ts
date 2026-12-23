@@ -4101,7 +4101,7 @@ async function kalinaQuestions() {
   const have: any[] = (await db.from("qa_questions").select("id,text,lang,src,volume").neq("status", "dropped").order("hits", { ascending: false }).limit(150)).data ?? [];
   const paa = await kalinaPaa(ag, have); said.push(...paa.lines);
   if (ag && paa.n) ag.settings = { ...(ag.settings ?? {}), paa_week: (await db.from("shtab_agents").select("settings").eq("key", "kalina").maybeSingle()).data?.settings?.paa_week };
-  if (!said.length) { await db.from("shtab_agents").update({ settings: { ...(ag?.settings ?? {}), q_last: now, q_stat: { at: now, seen: 0, paa: 0, paa_q: paa.n, items: 0, added: 0, merged: 0 } } }).eq("key", "kalina"); return { added: 0, merged: 0, seen: 0 }; }
+  if (!said.length) { const vol: any = await kalinaVolumes(ag); await db.from("shtab_agents").update({ settings: { ...(ag?.settings ?? {}), q_last: now, q_stat: { at: now, seen: 0, paa: 0, paa_q: paa.n, items: 0, added: 0, merged: 0, vol } } }).eq("key", "kalina"); return { added: 0, merged: 0, seen: 0, low: vol.low ?? 0, vol_error: vol.error ?? null }; }
   const schema = { type: "object", additionalProperties: false, required: ["items"], properties: { items: { type: "array", description: "up to 30", items: { type: "object", additionalProperties: false,
     required: ["id", "text", "kw", "lang", "aud", "countries", "category", "variants", "rada", "ask", "sc", "paa", "impr"], properties: {
       id: { type: "string", description: "id of an existing question if this is the same question, else empty" },
