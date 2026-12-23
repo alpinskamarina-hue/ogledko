@@ -300,7 +300,7 @@ const OUT = {
   },
 };
 
-type Conv = { id: string; owner_id: string; client_id: string | null; chat_id: number; status: string; title: string | null; channel?: string; agency_id?: string | null };
+type Conv = { id: string; owner_id: string; client_id: string | null; chat_id: number; status: string; title: string | null; channel?: string; agency_id?: string | null; source?: string | null; src_code?: string | null; src_campaign?: string | null };
 const isWeb = (c: Conv) => c.channel === "web";
 // Telegram chats get the message sent; web chats read it from the database (the page polls).
 async function deliver(c: Conv, text: string) { if (!isWeb(c)) return await send(c.chat_id, text); return { ok: true }; }
@@ -308,7 +308,7 @@ async function deliver(c: Conv, text: string) { if (!isWeb(c)) return await send
 async function ensureClient(c: Conv, name: string, lang?: string, extra: Record<string, unknown> = {}) {
   if (c.client_id) return c.client_id;
   const web = isWeb(c);
-  const { data, error } = await db.from("clients").insert({ owner_id: c.owner_id, name: name || (web ? "Клиент от сайта" : "Клиент от Telegram"), source: web ? "Сайт" : "Telegram", lang: lang ?? null, ...extra }).select("id").single();
+  const { data, error } = await db.from("clients").insert({ owner_id: c.owner_id, name: name || (web ? "Клиент от сайта" : "Клиент от Telegram"), source: c.source ?? (web ? "Сайт" : "Telegram"), src_code: c.src_code ?? null, src_campaign: c.src_campaign ?? null, lang: lang ?? null, ...extra }).select("id").single();
   if (error) throw error;
   await db.from("conversations").update({ client_id: data.id }).eq("id", c.id);
   c.client_id = data.id;
@@ -525,7 +525,8 @@ async function sendProps(conv: Conv, ids: unknown) {
   const sentIds: string[] = [];
   for (const p of props as any[]) {
     if (!p.share_token || sent.includes(p.share_token + "/")) continue;
-    const url = `${SITE}${propPath(p)}${conv.client_id ? "?c=" + conv.client_id : ""}`;
+    const q = [conv.client_id ? "c=" + conv.client_id : "", conv.channel !== "web" ? "src=tg" : ""].filter(Boolean).join("&"); // src: the channel mark (117_sources.sql)
+    const url = `${SITE}${propPath(p)}${q ? "?" + q : ""}`;
     const text = `${ptitleBg(p)}${p.price ? " · €" + Number(p.price).toLocaleString("bg-BG").replace(/\u202f|\u00a0/g, " ") + (p.deal === "Наем" ? "/мес." : "") : ""}\n${url}`;
     await deliver(conv, text);
     await db.from("messages").insert({ conversation_id: conv.id, owner_id: conv.owner_id, role: "ai", text });
@@ -2534,6 +2535,48 @@ function shownPhotos(p: any): { path: string; orig: string | null }[] {
 }
 // ?src=g-<group> on a live link: the visitor came from a post in a social group (assets/social-groups.js OGG.src).
 const isGroupSrc = (x: unknown) => typeof x === "string" && /^g-[a-z0-9]{4,12}$/.test(x);
+// Channel marks on links to a listing (117_sources.sql): the cabinet adds ?src=<code> to its own links; any ad may add utm_*.
+const SRC_CODES = new Set(["portal", "wa", "vb", "tg", "fb", "ig", "ms", "mail", "qr", "pdf", "sel", "b", "a", "blog", "ad"]);
+const okSrc = (x: unknown): x is string => typeof x === "string" && (SRC_CODES.has(x) || isGroupSrc(x));
+const utmClean = (x: unknown, n: number) => typeof x === "string" ? (x.toLowerCase().replace(/[^a-z0-9._ -]/g, "").trim().slice(0, n) || null) : null;
+const hostClean = (x: unknown) => {
+  if (typeof x !== "string" || !/^[a-z0-9.-]{3,100}$/i.test(x)) return null;
+  const h = x.toLowerCase().replace(/^(www|m|l|lm|mobile)\./, "");
+  return /(^|\.)ogledko\.(app|vercel\.app)$/.test(h) || /vercel\.app$/.test(h) ? null : h;
+};
+const SRC_NAMES: Record<string, string> = { portal: "Портал", wa: "WhatsApp", vb: "Viber", tg: "Telegram", fb: "Facebook", ig: "Instagram", ms: "Messenger", mail: "Имейл", qr: "QR код", pdf: "PDF", sel: "Подборка", b: "Страница", a: "Страница на агенцията", blog: "Наръчник" };
+const UTM_NAMES: Record<string, string> = { facebook: "Facebook", fb: "Facebook", meta: "Facebook", instagram: "Instagram", ig: "Instagram", google: "Google", tiktok: "TikTok", alo: "alo.bg", "alo.bg": "alo.bg", "imot.bg": "imot.bg", telegram: "Telegram", viber: "Viber", whatsapp: "WhatsApp", youtube: "YouTube" };
+function hostName(h: string) {
+  if (/(^|\.)(facebook|fb)\.com$/.test(h)) return "Facebook";
+  if (/(^|\.)instagram\.com$/.test(h)) return "Instagram";
+  if (/(^|\.)google\.[a-z.]+$/.test(h)) return "Google";
+  if (/(^|\.)(t\.me|telegram\.org)$/.test(h)) return "Telegram";
+  return h;
+}
+// Readable channel name for clients.source (the «Анализ» table groups by it).
+function srcLabel(code: string | null, us: string | null, um: string | null, host: string | null) {
+  if (code && isGroupSrc(code)) return "Група";
+  if (code && code !== "ad" && SRC_NAMES[code]) return SRC_NAMES[code];
+  if (us) {
+    const nm = UTM_NAMES[us] ?? us.slice(0, 30);
+    return code === "ad" || /^(paid|cpc|ppc|ads?|banner|display|paid[_ -]?social)$/.test(um ?? "") ? "Реклама " + nm : nm;
+  }
+  if (host) return hostName(host);
+  return "Връзка";
+}
+// The channel of a request from the live page: the page's own marks, otherwise the last marked opening of this listing by the same visitor (30 days).
+async function leadSrc(p: any, b: any) {
+  let code: string | null = okSrc(b.src) ? b.src : null;
+  let us = utmClean(b.us, 60), um = utmClean(b.um, 60), uc = utmClean(b.uc, 100), host = hostClean(b.ref);
+  const v = String(b.v ?? "").slice(0, 40);
+  if (!code && !us && v && v !== "anon") {
+    const r: any = (await db.from("property_views").select("src,utm_source,utm_medium,utm_campaign,ref_host").eq("property_id", p.id).eq("visitor", v)
+      .or("src.not.is.null,utm_source.not.is.null,ref_host.not.is.null").gte("created_at", new Date(Date.now() - 30 * 864e5).toISOString())
+      .order("created_at", { ascending: false }).limit(1).maybeSingle()).data;
+    if (r) { code = r.src; us = r.utm_source; um = r.utm_medium; uc = r.utm_campaign; host = host ?? r.ref_host; }
+  }
+  return { source: srcLabel(code, us, um, host), src_code: code ?? (us ? "u:" + us : host ? "h:" + host : null), src_campaign: uc };
+}
 async function pubProperty(token: string) {
   if (!/^[a-z0-9]{8,32}$/i.test(token)) return null;
   return (await db.from("properties").select("*").eq("share_token", token).maybeSingle()).data;
@@ -3353,7 +3396,7 @@ async function webChat(p: any, b: any) {
     const { count } = await db.from("conversations").select("id", { count: "exact", head: true }).eq("owner_id", p.owner_id).eq("channel", "web").gte("created_at", hourAgo);
     if ((count ?? 0) >= 30) return json({ error: "busy" }, 429);
     const cl = await pubClient(p, b.c);
-    const ins = await db.from("conversations").insert({ owner_id: p.owner_id, channel: "web", chat_id: chatId, title: cl?.name ?? (b.src === "portal" ? "Клиент от портала" : isGroupSrc(b.src) ? (own?.kind === "owner" ? "Купувач от група" : "Клиент от група") : own?.kind === "owner" ? "Купувач от сайта" : "Клиент от сайта"), client_id: cl?.id ?? null, status: aiOn ? "ai" : "wait", reason: aiOn ? null : (own?.kind === "owner" ? "Купувач пише" : "Клиент пише на сайта"), last_at: new Date().toISOString() }).select("*").single();
+    const ins = await db.from("conversations").insert({ owner_id: p.owner_id, channel: "web", chat_id: chatId, ...(await leadSrc(p, b)), title: cl?.name ?? (b.src === "portal" ? "Клиент от портала" : isGroupSrc(b.src) ? (own?.kind === "owner" ? "Купувач от група" : "Клиент от група") : own?.kind === "owner" ? "Купувач от сайта" : "Клиент от сайта"), client_id: cl?.id ?? null, status: aiOn ? "ai" : "wait", reason: aiOn ? null : (own?.kind === "owner" ? "Купувач пише" : "Клиент пише на сайта"), last_at: new Date().toISOString() }).select("*").single();
     if (ins.error) return json({ error: ins.error.message }, 500);
     conv = ins.data; isNew = true;
     // a question about this listing from a portal visitor: counted on the broker's «Портал» tab (088_portal_mine.sql)
@@ -4692,8 +4735,9 @@ async function pubPost(req: Request) {
   if (b.act === "view") {
     const cl = await pubClient(p, b.c);
     const lang = String(b.lang ?? "").slice(0, 5) || null;
-    const src = b.src === "portal" || isGroupSrc(b.src) ? String(b.src) : null;
-    const { data, error } = await db.from("property_views").insert({ property_id: p.id, owner_id: p.owner_id, client_id: cl?.id ?? null, visitor, lang, src }).select("id").single();
+    const src = okSrc(b.src) ? b.src : null;
+    const { data, error } = await db.from("property_views").insert({ property_id: p.id, owner_id: p.owner_id, client_id: cl?.id ?? null, visitor, lang, src,
+      utm_source: utmClean(b.us, 60), utm_medium: utmClean(b.um, 60), utm_campaign: utmClean(b.uc, 100), ref_host: hostClean(b.ref) }).select("id").single();
     if (error) return json({ error: error.message }, 500);
     const { count } = await db.from("property_views").select("id", { count: "exact", head: true }).eq("property_id", p.id).eq("visitor", visitor);
     const who = cl?.name || "Някой";
@@ -4723,7 +4767,7 @@ async function pubPost(req: Request) {
     let clientId = known?.id;
     if (!clientId) {
       const lang = String(b.lang ?? "").toUpperCase().slice(0, 2) || null;
-      const ins = await db.from("clients").insert({ owner_id: p.owner_id, name, phone, source: b.src === "portal" ? "Портал" : isGroupSrc(b.src) ? "Група" : "Връзка", lang, stage: "Оглед", property_id: p.id, interest: ptitleBg(p) }).select("id").single();
+      const ins = await db.from("clients").insert({ owner_id: p.owner_id, name, phone, ...(await leadSrc(p, b)), lang, stage: "Оглед", property_id: p.id, interest: ptitleBg(p) }).select("id").single();
       if (ins.error) return json({ error: ins.error.message }, 500);
       clientId = ins.data.id;
     } else await db.from("clients").update({ stage: "Оглед", property_id: p.id }).eq("id", clientId).in("stage", ["Нов", "Квалифициран"]);
@@ -4751,7 +4795,7 @@ async function pubPost(req: Request) {
     let clientId = known?.id;
     if (!clientId) {
       const lang = String(b.lang ?? "").toUpperCase().slice(0, 2) || null;
-      const ins = await db.from("clients").insert({ owner_id: p.owner_id, name, phone, source: b.src === "portal" ? "Портал" : isGroupSrc(b.src) ? "Група" : "Връзка", lang, stage: "Нов", property_id: p.id, interest: ptitleBg(p), note: line }).select("id").single();
+      const ins = await db.from("clients").insert({ owner_id: p.owner_id, name, phone, ...(await leadSrc(p, b)), lang, stage: "Нов", property_id: p.id, interest: ptitleBg(p), note: line }).select("id").single();
       if (ins.error) return json({ error: ins.error.message }, 500);
       clientId = ins.data.id;
     } else {

@@ -211,7 +211,10 @@ const stoken=(location.pathname.match(/\/(?:s|podborka)\/([a-z0-9]+)/i)||[])[1]|
 const bhandle=(location.pathname.match(/\/b\/([a-z0-9_]+)/i)||[])[1]||qs.get('b')||'';
 const cid=qs.get('c')||'';
 // Where the visitor came from: the portal or a post in a group (?src=g-<group>, see assets/social-groups.js).
-const SRC=qs.get('src')==='portal'?'portal':/^g-[a-z0-9]{4,12}$/.test(qs.get('src')||'')?qs.get('src'):'';
+// Also the cabinet's own channel marks (wa, vb, tg, fb, qr, b, a, blog…, 117_sources.sql) and ordinary utm_* from ads; ref = the site the visitor came from.
+const SRC=(()=>{const x=(qs.get('src')||'').toLowerCase();return /^(portal|wa|vb|tg|fb|ig|ms|mail|qr|pdf|sel|b|a|blog|ad)$/.test(x)||/^g-[a-z0-9]{4,12}$/.test(x)?x:''})();
+const UTM=(()=>{const o={},m={us:'utm_source',um:'utm_medium',uc:'utm_campaign'};for(const k in m){const v=(qs.get(m[k])||'').trim().slice(0,100);if(v)o[k]=v}
+ try{const h=document.referrer?new URL(document.referrer).hostname:'';if(h&&h!==location.hostname)o.ref=h}catch(_){}return o})();
 // Link to a listing in the current language: /ru/imot/varna/1-staen-chayka-<token>/ (BG has no prefix, so it keeps ?l=bg).
 const XL=['de','fr','he'];// languages without own /<lg>/imot/ pages: shown by ?l=
 const plink=(it,extra)=>{const q=new URLSearchParams(extra||{});if(lg==='bg'||XL.includes(lg))q.set('l',lg);const s=q.toString();return OG_SLUG.prop(it,lg==='bg'||XL.includes(lg)?'':lg)+(s?'?'+s:'')};
@@ -375,7 +378,7 @@ function renderBroker(){
  <div style="padding:0 16px">${brokerCard(b)}${b.tg?`<a class="btn pri" style="width:100%;margin-top:10px" href="${esc(b.tg)}" target="_blank" rel="noopener">${ICM('send')} ${esc(t('bAsk'))}</a>`:''}</div>
  <div class="sh" style="padding-top:22px"><h1>${esc(t('bList'))}</h1><div class="mute">${esc(t('bCount')(items.length))}</div>
   ${items.some(i=>i.deal==='Наем')&&items.some(i=>i.deal!=='Наем')?`<div class="bflt">${[['all',t('bAll')],['sale',t('sale')],['rent',t('rent')]].map(([k,l])=>`<button data-bf="${k}" class="${f===k?'on':''}">${esc(l)}</button>`).join('')}</div>`:''}</div>
- <div class="sl">${flt.map(it=>`<a class="it ${it.active?'':'off'}" href="${esc(plink(it))}"><div class="ph" ${it.photo?`style="background-image:url('${esc(it.photo)}')"`:''}>${it.code?`<span class="pill">${esc(it.code)}</span>`:''}</div><div class="b"><div class="p">${esc(pr(it))}</div><div class="t">${esc(ttl(it))}</div><div class="m">${esc([it.area?it.area+' '+t('m2'):'',it.floor?t('floor')+' '+it.floor:'',it.city].filter(Boolean).join(' · '))}</div><span class="go">${esc(it.active?t('open')+' →':t('deal'))}</span></div></a>`).join('')||`<div class="card mute">${esc(t('bNone'))}</div>`}</div>
+ <div class="sl">${flt.map(it=>`<a class="it ${it.active?'':'off'}" href="${esc(plink(it,{src:'b'}))}"><div class="ph" ${it.photo?`style="background-image:url('${esc(it.photo)}')"`:''}>${it.code?`<span class="pill">${esc(it.code)}</span>`:''}</div><div class="b"><div class="p">${esc(pr(it))}</div><div class="t">${esc(ttl(it))}</div><div class="m">${esc([it.area?it.area+' '+t('m2'):'',it.floor?t('floor')+' '+it.floor:'',it.city].filter(Boolean).join(' · '))}</div><span class="go">${esc(it.active?t('open')+' →':t('deal'))}</span></div></a>`).join('')||`<div class="card mute">${esc(t('bNone'))}</div>`}</div>
  <p class="foot"><a href="/" target="_blank" rel="noopener">${esc(t('by'))}</a> · <a href="/poveritelnost/${lg==='bg'?'?lang=bg':lg+'/'}" target="_blank" rel="noopener">${esc(t('priv'))}</a></p>`;
  document.querySelector('.bar')?.remove();document.querySelector('.page').style.paddingBottom='30px'}
 const BF={f:'all'};
@@ -387,7 +390,7 @@ function renderSel(){
  document.title=t('selT')(D.client)+' · Огледко';
  document.getElementById('root').innerHTML=`<div class="sh"><div style="display:flex;justify-content:flex-end"><div class="langs" style="background:var(--ink-900)">${['bg','ru','en','de','fr','he'].map(k=>`<button data-l="${k}" class="${lg===k?'on':''}" aria-pressed="${lg===k}">${k.toUpperCase()}</button>`).join('')}</div></div>
   <h1>${esc(D.title||t('selT')(D.client))}</h1><div class="mute">${esc(t('selS')(items.length))}</div></div>
- <div class="sl">${items.map(it=>`<a class="it ${it.active?'':'off'}" href="${esc(plink(it,D.c?{c:D.c}:null))}"><div class="ph" ${it.photo?`style="background-image:url('${esc(it.photo)}')"`:''}>${it.code?`<span class="pill">${esc(it.code)}</span>`:''}</div><div class="b"><div class="p">${esc(pr(it))}</div><div class="t">${esc(ttl(it))}</div><div class="m">${esc([it.area?it.area+' '+t('m2'):'',it.floor?t('floor')+' '+it.floor:'',it.city].filter(Boolean).join(' · '))}</div><span class="go">${esc(it.active?t('open')+' →':t('gone'))}</span></div></a>`).join('')}</div>
+ <div class="sl">${items.map(it=>`<a class="it ${it.active?'':'off'}" href="${esc(plink(it,D.c?{c:D.c,src:'sel'}:{src:'sel'}))}"><div class="ph" ${it.photo?`style="background-image:url('${esc(it.photo)}')"`:''}>${it.code?`<span class="pill">${esc(it.code)}</span>`:''}</div><div class="b"><div class="p">${esc(pr(it))}</div><div class="t">${esc(ttl(it))}</div><div class="m">${esc([it.area?it.area+' '+t('m2'):'',it.floor?t('floor')+' '+it.floor:'',it.city].filter(Boolean).join(' · '))}</div><span class="go">${esc(it.active?t('open')+' →':t('gone'))}</span></div></a>`).join('')}</div>
  ${b.name?`<div style="padding:0 16px"><h2>${esc(t('your'))}</h2>${brokerCard(b)}</div>`:''}
  <p class="foot"><a href="/" target="_blank" rel="noopener">${esc(t('by'))}</a> · <a href="/poveritelnost/${lg==='bg'?'?lang=bg':lg+'/'}" target="_blank" rel="noopener">${esc(t('priv'))}</a></p>`;
  document.querySelector('.bar')?.remove();document.querySelector('.page').style.paddingBottom='30px'}
@@ -459,7 +462,7 @@ function openGV(i,room){if(!window.OGGV||!D||!(D.photos||[]).length)return;const
   side:`<div style="font:700 26px/1.15 var(--font-display)">${esc(price())}</div><div style="font-weight:700;margin:4px 0 2px">${esc(title())}</div><div class="mute" style="font-size:13.5px;margin-bottom:16px">${esc([PL(D.city),PL(D.district)].filter(Boolean).join(' · '))}</div>${btns}`,
   foot:D.active?`<button class="btn pri" data-book>${esc(t('book'))}</button><button class="btn sec" data-chat style="flex:none;width:auto;padding:0 16px">${IC('chat',18)}</button>`:`<button class="btn sec" data-chat>${IC('chat',18)} ${esc(t('ask'))}</button>`,
   t:{close:t('close'),orig:t('aiO'),enh:t('aiE'),ai:t('aiB'),plan:FT?FT.t:'',all:t('gAll')((D.photos||[]).length),allS:t('gAllS'),other:t('gOther')}})}
-function api(body){return fetch(FN+'?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({p:token,v:vis,...(SRC?{src:SRC}:{}),...body})})}
+function api(body){return fetch(FN+'?pub=1',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({p:token,v:vis,...(SRC?{src:SRC}:{}),...UTM,...body})})}
 document.addEventListener('click',async e=>{
  const l=e.target.closest('[data-l]');if(l){lg=l.dataset.l;(D&&D.bpage?renderBroker:D&&D.sel?renderSel:render)();
   if(D&&!D.bpage&&!D.sel&&token){const q=new URLSearchParams(location.search);q.delete('l');const u=plink(Object.assign({},D,{token}),Object.fromEntries(q));try{history.replaceState(null,'',u)}catch(_){}}
@@ -488,7 +491,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='bf')return;e.prev
  if(!pick)return;if(name.length<2||(phone.match(/\d/g)||[]).length<6){document.getElementById('b_err').textContent=t('e_fields');return}
  const go=document.getElementById('b_go');go.disabled=true;
  try{const r=await api({act:'book',ts:(window.OGTS?await OGTS.token():''),name,phone,at:pick,lang:lg,c:cid||undefined,...(vid?{video:1}:{})});const j=await r.json().catch(()=>({}));
-  if(r.ok){const w=fD(pick,{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});D.slots=D.slots.filter(x=>x!==pick);pick=null;render();
+  if(r.ok){if(window.OG_CONSENT)OG_CONSENT.event('generate_lead',{item_id:D.code||token,lead:'book',src:SRC||UTM.us||''});const w=fD(pick,{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});D.slots=D.slots.filter(x=>x!==pick);pick=null;render();
    sheet(`<div class="ok"><div class="big">${ICM('check',34)}</div><h3 id="sh_t">${esc(t('okT'))}</h3><p class="mute">${esc(t('okS')(w))}</p><button class="btn sec" data-close style="width:100%">${esc(t('close'))}</button></div>`);return}
   if(j.error==='slot'){D.slots=D.slots.filter(x=>x!==pick);pick=null;render();bookForm(t('e_slot'));return}
   bookForm(t(j.error==='busy'?'e_busy':j.error==='fields'?'e_fields':'e_net'))}catch(_){bookForm(t('e_net'))}});
@@ -505,7 +508,8 @@ async function start(){
  render();
  if(D&&D.active&&location.hash==='#book'){try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}bookForm()}
  if(D&&token&&CH.key){api({act:'chat_get',k:CH.key}).then(r=>r.json()).then(j=>{const m=(j.msgs||[]).slice(-1)[0];if(m&&m.role!=='client'){let seen='';try{seen=localStorage.getItem('og-cs')||''}catch(_){}if(m.created_at>seen)document.getElementById('chdot')?.removeAttribute('hidden')}}).catch(()=>{})}
- if(D&&token&&!/[?&]preview=1/.test(location.search)){try{const r=await api({act:'view',lang:lg,c:cid||undefined});const j=await r.json();viewId=j.id||null}catch(_){}}
+ if(D&&token&&!/[?&]preview=1/.test(location.search)){try{const r=await api({act:'view',lang:lg,c:cid||undefined});const j=await r.json();viewId=j.id||null}catch(_){}
+  if(window.OG_CONSENT)OG_CONSENT.event('view_item',{item_id:D.code||token,item_category:D.type||'',src:SRC||UTM.us||'',city:D.city||''})}
 }
 start();
 })();

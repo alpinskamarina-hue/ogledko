@@ -108,6 +108,17 @@
       { id: 'g14', place_id: 'il', broker_access: 'admin', owner_access: 'ok', network: 'fb', name: 'ישראלים בבולגריה · Israelis in Bulgaria', url: 'facebook.com/groups/israelisbg', area: 'Вся България', city: null, deal: 'sr', lang: 'HE, EN', members: 3900, enabled: true, alive: true, who: 'all', country: 'IL', ads: 'admin', rules_at: '2026-12-20', rules: 'Реклама от брокери само с разрешение на админа; собственици могат.' },
     ],
   };
+  // «Откъде гледат» (assets/og-sources.js): openings of the demo flat p3 from different channels, and one ad link.
+  (() => {
+    const ch = [['g-g5', null, 0, 34, 110], [null, 'facebook', 'var-10134-koledna', 28, 45], ['portal', null, 0, 14, 130], ['wa', null, 0, 9, 185], ['qr', null, 0, 4, 250], ['vb', null, 0, 3, 160], [null, null, 'facebook.com', 6, 30], [null, null, 0, 7, 40]];
+    let n = 0;
+    for (const [src, us, x, k, sec] of ch) for (let i = 0; i < k; i++) {
+      n++; DB.property_views.push({ id: 'wv' + n, owner_id: UID, property_id: 'p3', visitor: 'dv' + n % 97 + (src || us || 'n'), created_at: ago((n * 0.37) % 26), seconds: Math.round(sec * (0.4 + (n % 7) / 5)),
+        src: src, utm_source: us, utm_medium: us ? 'paid' : null, utm_campaign: us ? x : null, ref_host: !src && !us && x ? x : null });
+    }
+    const c4 = DB.clients.find(c => c.id === 'c4'); if (c4) { c4.src_code = 'g-g5'; }
+    DB.promo_links = [{ id: 'pl1', owner_id: UID, property_id: 'p3', source: 'facebook', name: 'Коледна', campaign: 'var-10134-koledna', created_at: ago(9) }];
+  })();
   const SEED = JSON.stringify(DB);
   // ---- tiny PostgREST: filters eq/neq/in/is/gt/gte/lt/lte/not.is, order, limit ----
   function cast(v) { if (v === 'null') return null; if (v === 'true') return true; if (v === 'false') return false; return v; }

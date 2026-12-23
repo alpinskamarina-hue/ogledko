@@ -340,7 +340,8 @@ const col=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;retu
 const num=n=>Number(n).toLocaleString(LOC[lg]).replace(/ | /g,' ');
 const price=it=>it.price!=null?'€'+num(it.price)+(it.deal==='Наем'?t('per'):''):t('onreq');
 const ttl=it=>(it.type==='Апартамент'&&it.rooms?t('rooms',it.rooms):vv(it.type))+(it.district?', '+it.district:'');
-const plink=it=>{const u=OG_SLUG.prop(it,lg==='bg'?'':lg);return u+(lg==='bg'?'?l=bg':'')};
+// src=a|b: the visitor came from the agency / broker page (117_sources.sql, «Откуда смотрят» in the cabinet)
+const plink=it=>{const u=OG_SLUG.prop(it,lg==='bg'?'':lg);return u+'?'+(lg==='bg'?'l=bg&':'')+'src='+(K==='a'?'a':'b')};
 const phoneD=x=>String(x||'').replace(/[^\d+]/g,'');
 const waL=x=>'https://wa.me/'+phoneD(x).replace(/^\+/,'');
 const vbL=x=>'viber://chat?number='+encodeURIComponent(phoneD(x));

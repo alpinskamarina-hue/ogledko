@@ -18,7 +18,7 @@
 <script src="/assets/og-theme.js?v=2"></script>
 <script src="/assets/og-consent.js?v=3" defer></script>
 <script src="/assets/og-icons.js?v=1"></script>
-<script src="/assets/i18n.js?v=107"></script>
+<script src="/assets/i18n.js?v=108"></script>
 <script src="/assets/i18n-owner.js?v=15"></script>
 <script src="/assets/owner-cities.js?v=1"></script>
 <script src="/assets/social-groups.js?v=13"></script>
@@ -140,7 +140,7 @@ async function loadAll(){
 const loadAll0=loadAll;loadAll=async function(){await loadAll0();try{await OST.load()}catch(e){console.warn('stay',e)}};
 const plus=()=>prof.plan==='oplus'&&prof.paid_until&&new Date(prof.paid_until)>new Date();
 const live=p=>p.published_at&&p.status!=='Архив';
-const liveUrl=p=>location.origin+OG_SLUG.prop(p);
+const liveUrl=(p,src)=>location.origin+OG_SLUG.prop(p)+(src?'?src='+src:''); // src: channel mark (117_sources.sql)
 const waitN=()=>D.convs.filter(c=>c.status==='wait').length;
 const newOffers=()=>D.offers.filter(x=>x.status==='new').length;
 
@@ -489,7 +489,7 @@ document.addEventListener('click',async e=>{const t=e.target;let b;
  }
  if(b=t.closest('[data-copy]')){const p=D.props.find(x=>x.id===b.dataset.copy);try{await navigator.clipboard.writeText(liveUrl(p));toast('Връзката е копирана')}catch(_){prompt('',liveUrl(p))}return}
  if(b=t.closest('[data-nocopy]')){try{await navigator.clipboard.writeText(b.dataset.nocopy);toast(T('Номерът е копиран'))}catch(_){prompt(T('Копирайте номера'),b.dataset.nocopy)}return}
- if(b=t.closest('[data-share]')){const p=D.props.find(x=>x.id===b.dataset.share);const text=`${ptitle(p)}, ${OWN_CITY(p.city)} · ${fmtEur(p.price)}${p.code?' · '+T('Обява №')+' '+p.code:''}`;if(navigator.share){try{await navigator.share({title:text,text,url:liveUrl(p)})}catch(_){}}else{window.open('https://wa.me/?text='+encodeURIComponent(text+' '+liveUrl(p)),'_blank','noopener')}return}
+ if(b=t.closest('[data-share]')){const p=D.props.find(x=>x.id===b.dataset.share);const text=`${ptitle(p)}, ${OWN_CITY(p.city)} · ${fmtEur(p.price)}${p.code?' · '+T('Обява №')+' '+p.code:''}`;if(navigator.share){try{await navigator.share({title:text,text,url:liveUrl(p)})}catch(_){}}else{window.open('https://wa.me/?text='+encodeURIComponent(text+' '+liveUrl(p,'wa')),'_blank','noopener')}return}
  if(b=t.closest('[data-sold]')){const p=D.props.find(x=>x.id===b.dataset.sold);if(!confirm(T(isRent(p)?'Имотът е отдаден? Обявата ще спре.':'Имотът е продаден? Обявата ще спре.')))return;await upd(p,{status:isRent(p)?'Отдаден':'Продаден',on_portal:false});toast('Честито!');return}
  if(b=t.closest('[data-arch]')){const p=D.props.find(x=>x.id===b.dataset.arch);await upd(p,{status:'Архив',on_portal:false});toast('Обявата е свалена');return}
  if(b=t.closest('[data-unarch]')){const p=D.props.find(x=>x.id===b.dataset.unarch);await upd(p,{status:'Активен',on_portal:true,checked_at:new Date().toISOString()});return}
