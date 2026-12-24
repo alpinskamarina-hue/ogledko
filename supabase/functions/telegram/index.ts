@@ -4071,17 +4071,23 @@ function kPick(text: string, q: string, max = 10000) {
 const kHtmlText = (h: string) => h.replace(/<(script|style|nav|header|footer|noscript)[\s\S]*?<\/\1>/gi, " ").replace(/<\/(p|div|li|tr|h\d|td)>|<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, " ")
   .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#(\d+);/g, (_, n) => { try { return String.fromCodePoint(+n); } catch { return " "; } });
 async function kPage(url: string) {
-  // сначала напрямую (HTML), потом через Firecrawl (PDF и сайты, которые рисуются скриптом)
-  // nra.bg рисуется скриптом: напрямую приходит только меню, поэтому сразу Firecrawl
-  if (!/\.(pdf|docx?|xlsx?)(\?|$)/i.test(url) && !/^https?:\/\/([\w-]+\.)*nra\.bg\//i.test(url)) try {
-    const r = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 (compatible; OgledkoBot/1.0; +https://ogledko.app)", accept: "text/html" }, redirect: "follow", signal: AbortSignal.timeout(12000) });
-    if (r.ok && /html/.test(r.headers.get("content-type") ?? "")) {
+  // сначала напрямую (HTML и PDF, бесплатно), потом через Firecrawl (сайты, которые рисуются скриптом или не пускают)
+  if (!/\.(docx?|xlsx?)(\?|$)/i.test(url)) try {
+    const r = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 (compatible; OgledkoBot/1.0; +https://ogledko.app)", accept: "text/html,application/pdf;q=0.9,*/*;q=0.5" }, redirect: "follow", signal: AbortSignal.timeout(15000) });
+    const ct = r.headers.get("content-type") ?? "";
+    if (r.ok && (/pdf/i.test(ct) || /\.pdf(\?|$)/i.test(url))) {
+      if (+(r.headers.get("content-length") ?? 0) > 15e6) { await r.body?.cancel(); throw new Error("pdf > 15 MB"); }
+      const { extractText, getDocumentProxy } = await import("npm:unpdf@1.3.2");
+      const t = (await extractText(await getDocumentProxy(new Uint8Array(await r.arrayBuffer())), { mergePages: false })).text.join("\n");
+      if (t.trim().length > 200) return t;
+      throw new Error("pdf without text");
+    } else if (r.ok && /html/.test(ct)) {
       const b = new Uint8Array(await r.arrayBuffer()), head = new TextDecoder("latin1").decode(b.slice(0, 3000));
       const cs = /charset=["']?([\w-]+)/i.exec((r.headers.get("content-type") ?? "") + " " + head)?.[1] ?? "utf-8";
       let t = ""; try { t = kHtmlText(new TextDecoder(cs).decode(b)); } catch (_) { t = kHtmlText(new TextDecoder().decode(b)); }
       if (t.replace(/\s+/g, " ").length > 600) return t;
-    } else await r.body?.cancel();
-  } catch (_) { /* ниже Firecrawl */ }
+    } else { console.warn("kPage direct", r.status, url.slice(0, 120)); await r.body?.cancel(); }
+  } catch (e) { console.warn("kPage direct", url.slice(0, 120), String((e as Error)?.message ?? e).slice(0, 200)); }
   const FC = Deno.env.get("FIRECRAWL_API_KEY"); if (!FC) return "";
   // вторая попытка с паузой на отрисовку: сайты вроде nra.bg иногда не успевают с первого раза
   for (const waitFor of [0, 4000]) try {
