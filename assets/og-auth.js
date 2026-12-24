@@ -98,7 +98,8 @@
     }[l];
     return box ? `<label class="oga-ok" data-noi18n><input id="ot" type="checkbox" required><span>${T[0]}</span></label>` : `<p class="oga-legal" data-noi18n>${T[1]}</p>`;
   }
-  const termsMeta = () => ({ terms_v: TERMS_V, terms_at: new Date().toISOString() });
+  // brand: на кой сайт е регистрацията; сървърът пише известията от това име
+  const termsMeta = () => ({ terms_v: TERMS_V, terms_at: new Date().toISOString(), brand: /^veksa/.test(location.hostname) ? 'veksa' : 'ogledko' });
 
   // ---------- Карта за вход ----------
   // OGAUTH.mount(el, {app:'/app/', btn:'pri'|'btn p w', link:'link'|'btn g'})

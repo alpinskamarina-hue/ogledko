@@ -5,6 +5,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { createHash, createHmac } from "node:crypto";
+import { AsyncLocalStorage } from "node:async_hooks";
 
 const TG = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
 // Chat replies run on the fast, low-cost model; property descriptions (rare, sales copy) on the stronger one.
@@ -53,8 +54,42 @@ async function aiSpent() {
   }
   return SPENT;
 }
+// ---- Two brands on one server: Огледко (ogledko.app) and Veksa (the international site). ----
+// All texts in this file say «Огледко»; for a Veksa request or a Veksa broker they are renamed on the way out
+// (AI instructions, Telegram, email, push). Site visitors: by the Origin header. Notices and Telegram: by the broker's own brand,
+// written to user_metadata.brand at sign-up (assets/og-auth.js).
+type Brand = "og" | "vk";
+const VK_SITE = (Deno.env.get("VEKSA_SITE") ?? "https://veksa-app.vercel.app").replace(/\/+$/, "");
+const CTX = new AsyncLocalStorage<{ b: Brand }>();
+const curBrand = (): Brand => CTX.getStore()?.b ?? "og";
+const originBrand = (o: string | null): Brand => o && (o === VK_SITE || /^https:\/\/veksa(-[a-z0-9-]+)?\.vercel\.app$/.test(o)) ? "vk" : "og";
+// Mail addresses (…@ogledko.app, leads.ogledko.app) and the bot's @name stay: they are real addresses.
+const rebrand = (t: string, b: Brand = curBrand()) => b !== "vk" || !t ? t : t
+  .replace(/(?:https:\/\/)?(?<![@.\w-])ogledko\.app/g, (m) => m.startsWith("http") ? VK_SITE : VK_SITE.replace(/^https:\/\//, ""))
+  .replace(/Огледко|Ogledko(?!Bot)/g, "Veksa").replace(/ОГЛЕДКО|OGLEDKO(?!_)/g, "VEKSA");
+const VK_NOTE = "\n\nBRAND: the service is called Veksa (always in Latin letters). It is the new name of Огледко: say so only if asked about the old name.";
+function brandSystem(s: any) {
+  if (curBrand() !== "vk" || !s) return s;
+  if (typeof s === "string") return rebrand(s) + VK_NOTE;
+  return [...s.map((x: any) => x?.type === "text" ? { ...x, text: rebrand(x.text) } : x), { type: "text", text: VK_NOTE.trim() }];
+}
+const OWNER_BRAND = new Map<string, { b: Brand; at: number }>();
+async function brandOf(owner: string): Promise<Brand> {
+  const c = OWNER_BRAND.get(owner);
+  if (c && Date.now() - c.at < 6e5) return c.b;
+  try {
+    const { data, error } = await db.auth.admin.getUserById(owner);
+    if (error) return c?.b ?? "og";
+    const b: Brand = data?.user?.user_metadata?.brand === "veksa" ? "vk" : "og";
+    OWNER_BRAND.set(owner, { b, at: Date.now() });
+    return b;
+  } catch (_) { return c?.b ?? "og"; }
+}
+const asOwner = async <T>(owner: string, fn: () => Promise<T>): Promise<T> => CTX.run({ b: await brandOf(owner) }, fn);
+
 class AiCapError extends Error {}
 async function aiCall(params: any, guest = false): Promise<any> {
+  if (params?.system) params = { ...params, system: brandSystem(params.system) };
   const sp = await aiSpent().catch(() => SPENT);
   if (sp.all >= AI_CAP || (guest && sp.guest >= AI_CAP_GUEST)) { console.error("ai_cap", JSON.stringify(sp)); throw new AiCapError("busy"); }
   return await ai.beta.messages.create(params);
@@ -89,7 +124,7 @@ async function tg(method: string, body: Record<string, unknown>) {
   });
   return r.json();
 }
-const send = (chat_id: number, text: string) => tg("sendMessage", { chat_id, text });
+const send = (chat_id: number, text: string) => tg("sendMessage", { chat_id, text: rebrand(text) });
 const CAB = "https://ogledko.app/app/";
 const OWNER_CAB = "https://ogledko.app/owner/app/";
 // Private owners (Огледко Owner): Рада answers their buyers only on «Owner Plus» (paid or early access).
@@ -138,6 +173,7 @@ async function vapidHeader(endpoint: string) {
 }
 // Праща до всички устройства на потребителя. Изтрива абонаментите, които браузърът е отказал (404/410).
 async function pushTo(owner: string, msg: { title: string; body: string; url?: string; tag?: string }) {
+  msg = { ...msg, title: rebrand(msg.title), body: rebrand(msg.body), ...(msg.url ? { url: rebrand(msg.url) } : {}) };
   const subs = ((await db.from("push_subs").select("id,endpoint,p256dh,auth,fails").eq("owner_id", owner)).data ?? []) as any[];
   let ok = 0;
   for (const x of subs) {
@@ -169,20 +205,23 @@ const escH = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&
 async function sendMail(to: string, subject: string, text: string, url = "", opt: { btn?: string; foot?: string } = {}) {
   if (!BREVO() || !to) return false;
   const link = url ? (url.startsWith("http") ? url : "https://ogledko.app" + url) : "";
-  const html = `<div style="font-family:Arial,sans-serif;background:#f7f1e6;padding:24px"><div style="max-width:520px;margin:0 auto;background:#fff;border-radius:14px;overflow:hidden;border:1px solid #efe6d6">
+  const vk = curBrand() === "vk";
+  let html = `<div style="font-family:Arial,sans-serif;background:#f7f1e6;padding:24px"><div style="max-width:520px;margin:0 auto;background:#fff;border-radius:14px;overflow:hidden;border:1px solid #efe6d6">
 <div style="background:#c8102e;color:#fff;padding:14px 20px;font-weight:700;font-size:16px">Огледко</div>
 <div style="padding:20px;font-size:15px;line-height:1.5;color:#1d1a16">${escH(text).replace(/\n/g, "<br>")}</div>
 ${link ? `<div style="padding:0 20px 22px"><a href="${escH(link)}" style="display:inline-block;background:#c8102e;color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:10px">${escH(opt.btn ?? "Отвори Огледко")}</a></div>` : ""}
 <div style="padding:12px 20px;border-top:1px solid #efe6d6;font-size:12px;color:#6b6458">${escH(opt.foot ?? "Настройките на известията са в профила, раздел „Известия“.")}</div></div></div>`;
+  if (vk) html = rebrand(html).replace(/#c8102e/g, "#1f5bd8").replace(/#f7f1e6/g, "#f4f6fa").replace(/#efe6d6/g, "#e8ecf2").replace(/#1d1a16/g, "#0f172a").replace(/#6b6458/g, "#566074");
   const r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": BREVO(), "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({ sender: { name: "Огледко", email: "noreply@ogledko.app" }, to: [{ email: to }], subject, htmlContent: html, textContent: text + (link ? "\n\n" + link : "") }) });
+    body: JSON.stringify({ sender: { name: rebrand("Огледко"), email: "noreply@ogledko.app" }, to: [{ email: to }], subject: rebrand(subject), htmlContent: html, textContent: rebrand(text + (link ? "\n\n" + link : "")) }) });
   if (!r.ok) console.error("brevo", r.status, await r.text().catch(() => ""));
   return r.ok;
 }
 const emailOf = async (uid: string) => ((await db.auth.admin.getUserById(uid)).data?.user?.email ?? "");
 // Имейл: по подразбиране само входът от ново устройство; останалото брокерът включва сам.
 const mailWants = (s: any, kind: string) => kind === "login" ? s?.email_on !== false : !!(s?.email_on !== false && s?.notify_email?.[kind]);
-async function notify(owner: string, text: string, kind = "", url = "") {
+const notify = (owner: string, text: string, kind = "", url = "") => asOwner(owner, () => notifyNow(owner, text, kind, url));
+async function notifyNow(owner: string, text: string, kind = "", url = "") {
   const s: any = (await db.from("secretary_settings").select("*").eq("owner_id", owner).maybeSingle()).data;
   // Вход от ново устройство е за сигурност: идва винаги, без избор по събития и без тихи часове.
   const sec = kind === "login";
@@ -213,10 +252,10 @@ async function flushQueue() {
     if (s && isQuiet(s)) continue;
     const k = (await db.from("profiles").select("kind").eq("id", owner).maybeSingle()).data as any;
     if (s?.notify_chat_id && s.notify_on) {
-      await send(s.notify_chat_id, `🌙 Докато бяхте в тихите часове:\n\n${xs.map((x) => "• " + x.text).join("\n\n").slice(0, 3800)}\n\n${cabOf(k?.kind)}`);
+      await asOwner(owner, () => send(s.notify_chat_id, `🌙 Докато бяхте в тихите часове:\n\n${xs.map((x) => "• " + x.text).join("\n\n").slice(0, 3800)}\n\n${cabOf(k?.kind)}`));
       sent++;
     }
-    if (pushWants(s, "")) await pushTo(owner, { title: `Докато бяхте в тихите часове: ${xs.length}`, body: xs.map((x) => x.text).join(" · ").replace(/\s+/g, " ").slice(0, 300), url: cabOf(k?.kind), tag: "quiet" });
+    if (pushWants(s, "")) await asOwner(owner, () => pushTo(owner, { title: `Докато бяхте в тихите часове: ${xs.length}`, body: xs.map((x) => x.text).join(" · ").replace(/\s+/g, " ").slice(0, 300), url: cabOf(k?.kind), tag: "quiet" }));
     await db.from("notify_queue").delete().in("id", xs.map((x) => x.id));
   }
   return sent;
@@ -521,12 +560,12 @@ async function sendProps(conv: Conv, ids: unknown) {
   const want = (Array.isArray(ids) ? ids : []).filter((x) => typeof x === "string" && /^[0-9a-f-]{36}$/i.test(x)).slice(0, 3) as string[];
   if (!want.length) return [];
   const props = (await db.from("properties").select("id,code,deal,type,rooms,district,city,price,share_token,status").in("owner_id", await agencyOwners(conv)).in("id", want).in("status", ["Активен", "Капаро"])).data ?? [];
-  const sent = ((await db.from("messages").select("text").eq("conversation_id", conv.id).eq("role", "ai").like("text", "%ogledko.app/%").limit(200)).data ?? []).map((m: any) => m.text).join("\n");
+  const sent = ((await db.from("messages").select("text").eq("conversation_id", conv.id).eq("role", "ai").like("text", "%https://%").limit(200)).data ?? []).map((m: any) => m.text).join("\n");
   const sentIds: string[] = [];
   for (const p of props as any[]) {
     if (!p.share_token || sent.includes(p.share_token + "/")) continue;
     const q = [conv.client_id ? "c=" + conv.client_id : "", conv.channel !== "web" ? "src=tg" : ""].filter(Boolean).join("&"); // src: the channel mark (117_sources.sql)
-    const url = `${SITE}${propPath(p)}${q ? "?" + q : ""}`;
+    const url = `${rebrand(SITE)}${propPath(p)}${q ? "?" + q : ""}`;
     const text = `${ptitleBg(p)}${p.price ? " · €" + Number(p.price).toLocaleString("bg-BG").replace(/\u202f|\u00a0/g, " ") + (p.deal === "Наем" ? "/мес." : "") : ""}\n${url}`;
     await deliver(conv, text);
     await db.from("messages").insert({ conversation_id: conv.id, owner_id: conv.owner_id, role: "ai", text });
@@ -558,9 +597,9 @@ async function onUpdate(u: any) {
   }
   if (start?.[1]?.startsWith("n_")) {
     const r = await db.from("secretary_settings").update({ notify_chat_id: chat, notify_on: true }).eq("notify_token", start[1].slice(2)).select("owner_id").maybeSingle();
-    await send(chat, r.data
+    await CTX.run({ b: r.data ? await brandOf(r.data.owner_id) : "og" }, () => send(chat, r.data
       ? "Готово! Тук ще получавате известия от Огледко: нов клиент, разговор, който чака вас, и записани огледи. Всяка сутрин в 8:00 ще идва и кратка сводка за деня."
-      : "Връзката за известия е невалидна. Отворете я отново от кабинета.");
+      : "Връзката за известия е невалидна. Отворете я отново от кабинета."));
     return;
   }
   let isNew = false;
@@ -583,7 +622,7 @@ async function onUpdate(u: any) {
   }
   if (!conv) {
     const mine = (await db.from("secretary_settings").select("owner_id").eq("notify_chat_id", chat).limit(1).maybeSingle()).data;
-    if (mine) { await send(chat, "Това е чатът за известия от Огледко. На клиентите отговаряйте от кабинета:\n" + CAB); return; }
+    if (mine) { await asOwner(mine.owner_id, () => send(chat, "Това е чатът за известия от Огледко. На клиентите отговаряйте от кабинета:\n" + CAB)); return; }
     await send(chat, "Здравейте! Моля, отворете линка, който ви изпрати вашият брокер, за да започнем.\nЗдравствуйте! Откройте, пожалуйста, ссылку от вашего брокера.\nHello! Please open the link your broker sent you.");
     return;
   }
@@ -610,7 +649,9 @@ const AI_NOTE = {
 const replyLang = (t: string): "bg" | "ru" | "en" => /[ыэё]/i.test(t) ? "ru" : /[а-я]/i.test(t) ? "bg" : "en";
 
 // One secretary turn: think, reply, update the client card, book a showing, escalate. Shared by Telegram and the web chat.
-async function respond(conv: Conv, set: any, name: string, text: string, focus?: any) {
+const respond = async (conv: Conv, set: any, name: string, text: string, focus?: any) =>
+  isWeb(conv) ? await respondNow(conv, set, name, text, focus) : await asOwner(conv.owner_id, () => respondNow(conv, set, name, text, focus));
+async function respondNow(conv: Conv, set: any, name: string, text: string, focus?: any) {
   const where = isWeb(conv) ? "на сайта" : "в Telegram";
   const pr = (await db.from("profiles").select("plan,trial_ends_at,paid_until,kind").eq("id", conv.owner_id).maybeSingle()).data as any;
   const now = Date.now(), paid = pr?.paid_until && Date.parse(pr.paid_until) > now, trialOver = pr?.trial_ends_at && Date.parse(pr.trial_ends_at) <= now;
@@ -766,7 +807,7 @@ async function digest() {
     if (w.length) lines.push("", `Чакат вас (${w.length}):\n` + w.slice(0, 8).map((c: any) => `• ${c.title || "клиент"}${c.reason ? ": " + c.reason : ""}`).join("\n"));
     if (fresh.count) lines.push("", `Нови клиенти за последното денонощие: ${fresh.count}`);
     lines.push("", CAB);
-    await send(s.notify_chat_id, lines.join("\n"));
+    await asOwner(s.owner_id, () => send(s.notify_chat_id, lines.join("\n")));
     sent++;
   }
   return sent;
@@ -1300,6 +1341,7 @@ async function brokerSend(req: Request) {
   const { data: u } = await db.auth.getUser(jwt);
   if (!u?.user) return json({ error: "unauthorized" }, 401);
   const b = await req.json();
+  { const st = CTX.getStore(); if (st && typeof b.action === "string" && b.action.startsWith("shtab_")) st.b = "og"; }
   // AI actions from the cabinet: per account, 120 an hour and 600 a day (a person never needs more; a script would).
   if (AI_ACTS.includes(b.action) && (!await guideAllowed("u:" + u.user.id, 120) || !await guideAllowed("ud:" + u.user.id, 600, 86400))) return json({ error: "busy" }, 429);
   if (b.action === "shtab_rada_code") { // Штаб → Рада → «Факты»: текст из кода, к которому можно вернуться
@@ -2888,6 +2930,7 @@ const AUTO_TX: Record<string, (n: string, a: string, r: string) => string> = {
 async function brevoSend(o: { to: string; toName?: string; from: string; subject: string; text: string; replyTo: string; inReplyTo?: string; sign?: string }) {
   if (!BREVO()) return false;
   const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#1d1a16;max-width:600px">${escH(o.text).replace(/\n/g, "<br>")}${o.sign ? `<div style="margin-top:18px;padding-top:10px;border-top:1px solid #eee;font-size:13px;color:#6b6458">${escH(o.sign).replace(/\n/g, "<br>")}</div>` : ""}</div>`;
+  if (o.from === "Огледко") o = { ...o, from: rebrand(o.from), subject: rebrand(o.subject) };
   const body: any = { sender: { name: o.from.slice(0, 70), email: "noreply@ogledko.app" }, to: [{ email: o.to, ...(o.toName ? { name: o.toName.slice(0, 70) } : {}) }],
     replyTo: { email: o.replyTo, name: o.from.slice(0, 70) }, subject: o.subject.slice(0, 200), htmlContent: html, textContent: o.text + (o.sign ? "\n\n--\n" + o.sign : "") };
   if (o.inReplyTo) body.headers = { "In-Reply-To": o.inReplyTo, References: o.inReplyTo };
@@ -5596,7 +5639,8 @@ async function zdravkoWatch() {
   return { alerted: true, ago: Math.round(ago) };
 }
 
-Deno.serve(async (req) => {
+Deno.serve((req) => CTX.run({ b: originBrand(req.headers.get("origin")) }, () => handle(req)));
+async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const url = new URL(req.url);
   if (req.method === "GET" && url.searchParams.has("setup")) {
@@ -5666,4 +5710,4 @@ Deno.serve(async (req) => {
     return json({ ok: true }); // always 200 so Telegram does not retry forever
   }
   try { return await brokerSend(req); } catch (e) { if (e instanceof AiCapError) return json({ error: "busy" }, 429); console.error("broker", e); return json({ error: String(e) }, 500); }
-});
+}
