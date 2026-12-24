@@ -223,7 +223,7 @@ window.OG_ADD && window.OG_ADD({
   'Цени · Veksa Pro': ['Цены · Veksa Pro', 'Pricing · Veksa Pro'],
   'Как работи': ['Как это работает', 'How it works'], 'Възможности': ['Возможности', 'Features'], 'Цени': ['Цены', 'Pricing'], 'Вход': ['Вход', 'Sign in'], 'Наръчник': ['Справочник', 'Guide'],
   'Започни безплатно': ['Начать бесплатно', 'Start free'], 'Започни 7 дни безплатно': ['Начать 7 дней бесплатно', 'Start 7 days free'], 'Виж демото': ['Посмотреть демо', 'See the demo'],
-  'За брокери на имоти в България': ['Для риелторов в Болгарии', 'For real estate brokers in Bulgaria'],
+  'За брокери · България · ОАЕ · Кипър · Тайланд': ['Для риелторов · Болгария · ОАЭ · Кипр · Таиланд', 'Real estate agents · Bulgaria · UAE · Cyprus · Thailand'],
   'Секретар, който отговаря на клиентите ви,': ['Секретарь, который отвечает вашим клиентам,', 'A secretary that answers your clients'],
   'докато вие сте на оглед': ['пока вы на показе', 'while you are at a viewing'],
   'Veksa отговаря на запитванията в Telegram на български, руски и английски, записва огледи в свободните ви часове и сам попълва CRM. Вие поемате разговора, когато клиентът е готов.': ['Veksa отвечает на запросы в Telegram на болгарском, русском и английском, записывает на показы в ваши свободные часы и сам заполняет CRM. Вы подключаетесь, когда клиент готов.', 'Veksa answers enquiries in Telegram in Bulgarian, Russian and English, books viewings into your free slots and fills in the CRM itself. You step in when the client is ready.'],

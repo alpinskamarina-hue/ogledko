@@ -74,7 +74,7 @@ function person(p,i){const x=X(),cs=[...new Set([...CC,p.citizenship].filter(Boo
  </div><label class="gck"><input type="checkbox" data-i="${i}.is_child" data-re ${p.is_child?'checked':''}> ${esc(x.child)}</label></div>`}
 function draw(){
  const a=document.getElementById('app'),x=X();document.documentElement.lang=L;document.title=x.t+' · '+(L==='en'?'Veksa':'Veksa');
- const hd=`<div class="uhd"><span class="lg">О</span><b>${L==='en'?'OGLEDKO':'ОГЛЕДКО'}</b><span class="ul">${['bg','ru','en'].map(k=>`<button class="${k===L?'on':''}" data-l="${k}">${k.toUpperCase()}</button>`).join('')}</span></div>`;
+ const hd=`<div class="uhd"><span class="lg">О</span><b>${L==='en'?'VEKSA':'VEKSA'}</b><span class="ul">${['bg','ru','en'].map(k=>`<button class="${k===L?'on':''}" data-l="${k}">${k.toUpperCase()}</button>`).join('')}</span></div>`;
  if(!V||V.error){a.innerHTML=hd+`<div class="ucard um">${esc(V&&V.error==='busy'?x.err:x.nf)}</div>`;return}
  const top=`<h1>${esc(x.t)}</h1><div class="um">${esc(ttlT(V.title))}${V.district?', '+esc(V.district):''}, ${esc(V.city)}</div>
   <div class="ucard"><div class="ukv"><span>${esc(x.stay)}</span><b>${fd(V.check_in)}, ${x.when} ${esc(V.checkin)} — ${fd(V.check_out)}, ${x.till} ${esc(V.checkout)}</b><span>${esc(x.ppl)}</span><b>${V.guests}</b></div>

@@ -18,7 +18,7 @@ window.OGSG = (() => {
 .ogsg input[type=text],.ogsg input[type=url],.ogsg select{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:9px 11px;border:1px solid var(--line,#dde3ec);border-radius:10px;background:var(--bg,#fff);color:var(--ink,#1d1a16)}
 .ogsg .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.ogsg .two{grid-template-columns:1fr}}
 .ogsg .chk{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;font-weight:600;color:var(--ink,#1d1a16)}.ogsg .chk label{display:flex;gap:6px;align-items:center}
-.ogsg .hint{font-size:12.5px;font-weight:600;min-height:16px}.ogsg .hint.ok{color:var(--ok,#2f7d4f)}.ogsg .hint.no{color:var(--danger,#1f5bd8)}.ogsg .hint.w{color:var(--warn,#9a6a00)}
+.ogsg .hint{font-size:12.5px;font-weight:600;min-height:16px}.ogsg .hint.ok{color:var(--ok,#2f7d4f)}.ogsg .hint.no{color:var(--danger,#b42318)}.ogsg .hint.w{color:var(--warn,#9a6a00)}
 .ogsg .mine{margin-top:14px;border-top:1px solid var(--line,#dde3ec);padding-top:10px}.ogsg .mine h4{margin:0 0 6px;font-size:13px;color:var(--mute,#6b6257)}
 .ogsg .mr{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:13.5px}.ogsg .mr b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ogsg .st{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:20px;white-space:nowrap}.ogsg .st.new{background:var(--warn-soft,#fff3d6);color:var(--warn,#9a6a00)}

@@ -63,7 +63,7 @@
 .oga-links button{border:0;background:none;padding:4px;color:var(--brand,var(--red,#1f5bd8));font:600 14px Manrope,system-ui,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .oga-links .sep{display:flex;align-items:center;gap:10px;width:100%;color:var(--mute,#566074);font-size:12px;margin:4px 0}.oga-links .sep:before,.oga-links .sep:after{content:"";flex:1;height:1px;background:var(--line,#dde3ec)}
 .oga-hint{font-size:13px;color:var(--mute,#566074);margin:-4px 0 12px}
-.oga-msg{margin-top:10px;font-size:14px}.oga-msg.err{color:var(--brand,#1f5bd8)}.oga-msg.ok{color:var(--ok,#1f7a4d)}
+.oga-msg{margin-top:10px;font-size:14px}.oga-msg.err{color:var(--danger,#b42318)}.oga-msg.ok{color:var(--ok,#1f7a4d)}
 .oga-msg small{display:block;color:var(--mute,#566074);margin-top:4px}
 .oga form label{display:block;margin-bottom:12px}
 .oga .oga-go{width:100%}

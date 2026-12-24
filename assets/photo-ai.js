@@ -90,7 +90,7 @@ const css=`.phai-pro{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:cente
 .phai-vers button.on{border-color:var(--brand-fill,#1f5bd8)}.phai-vers button span{position:absolute;bottom:3px;left:5px;font-size:10px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000}
 .phai-acts{display:flex;gap:8px;margin-top:auto}.phai-acts button{flex:1;justify-content:center;white-space:normal}
 .phai-x{position:absolute;right:10px;top:10px;width:36px;height:36px;min-height:0!important;padding:0!important;border-radius:50%!important;border:0;background:rgba(27,26,23,.75)!important;color:#fff!important;font-size:20px;line-height:1;cursor:pointer;z-index:2}
-.phai-err{color:var(--brand-strong,#1747b0);font-weight:700;font-size:13px}
+.phai-err{color:var(--danger,#b42318);font-weight:700;font-size:13px}
 .phai-eq .grp{font:700 11px var(--font-text,sans-serif);letter-spacing:.08em;text-transform:uppercase;color:var(--faint,#8590a3);margin-top:12px}
 .phai-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .phai-chip{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line-strong,#c2c9d5);background:var(--surface-2,#fff);color:var(--ink,#0f172a);border-radius:999px;padding:6px 12px;font:700 13.5px var(--font-text,sans-serif);cursor:pointer}

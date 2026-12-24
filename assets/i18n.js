@@ -1565,7 +1565,7 @@
   // Animated flag switcher: BG, EN, RU
   const FL = {
     bg: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#00966e"/><rect y="13.33" width="30" height="6.67" fill="#d62612"/></svg>',
-    en: '<svg viewBox="0 0 60 40"><clipPath id="ogk-uk"><rect width="60" height="40"/></clipPath><g clip-path="url(#ogk-uk)"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#1f5bd8" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="12"/><path d="M30 0v40M0 20h60" stroke="#1f5bd8" stroke-width="7"/></g></svg>',
+    en: '<svg viewBox="0 0 60 40"><clipPath id="ogk-uk"><rect width="60" height="40"/></clipPath><g clip-path="url(#ogk-uk)"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="12"/><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="7"/></g></svg>',
     ru: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#0039a6"/><rect y="13.33" width="30" height="6.67" fill="#d52b1e"/></svg>'
   };
   const NM = { bg: 'Български', en: 'English', ru: 'Русский' };

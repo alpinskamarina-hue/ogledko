@@ -75,7 +75,7 @@ function itemD(x){return x.d&&TX.bg.d[x.k]===x.d?X().d[x.k]:x.d||''}
 function draw(){
  const a=document.getElementById('app'),x=X();
  document.documentElement.lang=L;document.title=x.t+' · '+(L==='en'?'Veksa':'Veksa');
- const hd=`<div class="uhd"><span class="lg">О</span><b>${L==='en'?'OGLEDKO':'ОГЛЕДКО'}</b><span class="ul">${['bg','ru','en'].map(k=>`<button class="${k===L?'on':''}" data-l="${k}">${k.toUpperCase()}</button>`).join('')}</span></div>`;
+ const hd=`<div class="uhd"><span class="lg">О</span><b>${L==='en'?'VEKSA':'VEKSA'}</b><span class="ul">${['bg','ru','en'].map(k=>`<button class="${k===L?'on':''}" data-l="${k}">${k.toUpperCase()}</button>`).join('')}</span></div>`;
  if(!V||V.error){a.innerHTML=hd+`<div class="ucard um">${esc(V&&V.error==='busy'?x.err:x.nf)}</div>`;return}
  const ttl=`<h1>${esc(x.t)} · ${esc(ttlT(V.title))}${V.district?', '+esc(V.district):''}</h1><div class="um">${esc(V.city)}</div>`;
  if(V.status==='cancelled'){a.innerHTML=hd+ttl+`<div class="ucard">${esc(x.cancel)}</div>`;return}

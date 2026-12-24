@@ -35,7 +35,7 @@
 .o2 .ph2{position:absolute;right:9%;top:16px;width:150px;height:250px;border-radius:26px;background:#0d1424;padding:7px;transform:rotateY(-20deg) rotateX(8deg) rotateZ(3deg);box-shadow:18px 24px 30px -12px rgba(10,22,45,.45);animation:ring2 5.5s infinite}
 .o2 .ps2{height:100%;border-radius:20px;background:linear-gradient(160deg,#2a3a4a,#1e2430);padding:12px 6px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
 .o2 .cl{display:flex;gap:6px;align-items:flex-start;padding:6px;border-radius:10px;background:rgba(255,255,255,.93);color:#0f172a;font-size:9.5px;line-height:1.25;opacity:0}
-.o2 .cl i{width:16px;height:16px;border-radius:50%;background:#3b76f0;flex:none;margin-top:1px;position:relative}
+.o2 .cl i{width:16px;height:16px;border-radius:50%;background:#e5484d;flex:none;margin-top:1px;position:relative}
 .o2 .cl i::after{content:"";position:absolute;inset:4px;border:1.5px solid #fff;border-radius:2px 6px 2px 6px}
 .o2 .cl b{display:block;font-size:10px}.o2 .cl em{font-style:normal}
 .o2 .cl.a{animation:cA 5.5s infinite}.o2 .cl.b{animation:cA 5.5s infinite;animation-delay:.6s}.o2 .cl.c{animation:cA 5.5s infinite;animation-delay:1.2s}.o2 .cl.d{animation:cA 5.5s infinite;animation-delay:1.8s}

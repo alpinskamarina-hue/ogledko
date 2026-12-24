@@ -6,7 +6,7 @@
 (function () {
   if (window.OG_CONSENT) return;
   const GA = 'G-EMJB25GF1Q', KEY = 'og-consent', YEAR = 365 * 864e5;
-  const off = /^\/(adm|shtab|ds)(\/|$)/.test(location.pathname) || /[?&]draft=1/.test(location.search); // draft: preview of a listing inside the cabinet
+  const off = /^\/(adm|shtab|ds)(\/|$)/.test(location.pathname) || /[?&]draft=1/.test(location.search) || /^veksa.*\.vercel\.app$/.test(location.hostname); // draft: preview of a listing inside the cabinet
 
   const T = {
     bg: { t: 'Бисквитки', b: 'Ползваме необходими бисквитки, за да работи сайтът. С ваше съгласие ползваме и Google Analytics, за да виждаме кои страници са полезни. Без реклама.', y: 'Приемам', n: 'Отказвам', m: 'Повече', u: '/biskvitki/' },
