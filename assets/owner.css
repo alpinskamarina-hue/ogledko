@@ -233,7 +233,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--focus);outline-o
 .tabs{display:flex;gap:6px;margin-bottom:10px}
 .tabs button{border:1px solid var(--line-strong);border-radius:9px;padding:4px 12px;font-weight:800;font-size:13px;background:none;color:var(--ink);cursor:pointer}
 .tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-/* Рада side panel */
+/* Дана side panel */
 .rada{position:fixed;right:20px;bottom:20px;z-index:30}
 .rfab{display:flex;align-items:center;gap:8px;padding:5px 16px 5px 5px;border:0;border-radius:var(--r-pill);background:var(--brand-fill);color:#fff;font:700 15px var(--font-display);cursor:pointer;box-shadow:var(--sh-2)}
 .rav{width:46px;height:46px;border-radius:50%;overflow:hidden;flex:none;display:block;background:#c9dbff;box-shadow:0 0 0 2px #fff}
@@ -362,7 +362,7 @@ button.bx{cursor:pointer}
 .stphk{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;white-space:nowrap}
 .strow small+small{display:block}
 @media (max-width:640px){.stv{display:flex;overflow-x:auto;scrollbar-width:none;max-width:none}.stv::-webkit-scrollbar{display:none}.stv button{flex:none;padding-left:12px;padding-right:12px}}
-/* Нощувки · съвети на Рада */
+/* Нощувки · съвети на Дана */
 .strada{display:flex;gap:10px;align-items:flex-start}
 .strada .face{flex:none;width:34px;height:34px;border-radius:50%;background:var(--brand-fill);color:#fff;display:grid;place-items:center;font:700 14px var(--font-display)}
 .stscore{position:relative;width:132px;height:132px;margin:10px auto}

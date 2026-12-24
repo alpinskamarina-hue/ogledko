@@ -74,8 +74,8 @@ await browser.close(); srv.close();
 
 // Портал: /ru/ и /en/ — копии index.html с выбранным языком (текст переводит сам портал), свой title/description/canonical
 const PT = {
-  ru: ['Огледко — недвижимость в Болгарии: поиск жилья словами, цена с расходами', 'Опишите, какое жильё ищете в Болгарии: Рада подберёт объекты брокеров, покажет итоговую цену с налогом и нотариусом, район и время для показа. На русском, английском и болгарском.'],
-  en: ['Ogledko — property in Bulgaria: search in plain words, price with all costs', 'Describe the home you want in Bulgaria: Rada finds listings from local brokers and shows the total price with tax and notary, the area and free viewing times. In English, Russian and Bulgarian.'],
+  ru: ['Огледко — недвижимость в Болгарии: поиск жилья словами, цена с расходами', 'Опишите, какое жильё ищете в Болгарии: Дана подберёт объекты брокеров, покажет итоговую цену с налогом и нотариусом, район и время для показа. На русском, английском и болгарском.'],
+  en: ['Ogledko — property in Bulgaria: search in plain words, price with all costs', 'Describe the home you want in Bulgaria: Dana finds listings from local brokers and shows the total price with tax and notary, the area and free viewing times. In English, Russian and Bulgarian.'],
 };
 // FAQ портала (assets/portal-faq.js) → FAQPage JSON-LD в <head>: болгарский пишется в сам index.html, ru/en — в копии
 await import(new URL('../../assets/portal-faq.js', import.meta.url));
@@ -103,8 +103,8 @@ for (const lang of ['ru', 'en']) {
 // (текст переводит сама страница в браузере), свой title/description, canonical, ссылки внутри ведут на ту же языковую версию.
 const SUB = {
   owner: {
-    ru: ['Огледко Owner · Продайте или сдайте сами', 'Продайте или сдайте жильё в Болгарии без комиссии агентства. Рада сделает объявление вместе с вами: фото, описание на 3 языках, реальная цена, документы. Отвечает покупателям 24/7. Варна, Бургас и побережье.', 'Без 3% комиссии и без звонков агентств. Объявление бесплатно, описание на BG/RU/EN, Рада отвечает покупателям 24/7.'],
-    en: ['Ogledko Owner · Sell or rent out yourself', 'Sell or rent out your property in Bulgaria without an agency commission. Rada builds the listing with you: photos, a description in 3 languages, a realistic price, documents. She answers buyers 24/7. Varna, Burgas and the coast.', 'No 3% commission and no agencies calling. Free listing, description in BG/RU/EN, Rada answers buyers 24/7.'],
+    ru: ['Огледко Owner · Продайте или сдайте сами', 'Продайте или сдайте жильё в Болгарии без комиссии агентства. Дана сделает объявление вместе с вами: фото, описание на 3 языках, реальная цена, документы. Отвечает покупателям 24/7. Варна, Бургас и побережье.', 'Без 3% комиссии и без звонков агентств. Объявление бесплатно, описание на BG/RU/EN, Дана отвечает покупателям 24/7.'],
+    en: ['Ogledko Owner · Sell or rent out yourself', 'Sell or rent out your property in Bulgaria without an agency commission. Dana builds the listing with you: photos, a description in 3 languages, a realistic price, documents. She answers buyers 24/7. Varna, Burgas and the coast.', 'No 3% commission and no agencies calling. Free listing, description in BG/RU/EN, Dana answers buyers 24/7.'],
   },
   build: {
     ru: ['Огледко Build · Продажи новостроек без хаоса', 'Шахматка, брони с таймером, брокеры, рассрочка по Акту 14/15/16 и ИИ-консультант для покупателей. Первый месяц бесплатно.', 'Шахматка, брони с таймером, брокеры, рассрочка по актам и ИИ-консультант для покупателей.'],

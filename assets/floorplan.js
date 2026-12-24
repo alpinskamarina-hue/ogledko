@@ -199,7 +199,7 @@ async function png(pl,lang){const t=svg(pl,{lang,S:60});const img=new Image();co
 // ── dictionary for the editor (BG source → RU, EN) ──
 window.OG_ADD&&OG_ADD({
  'План-схема':['План-схема','Floor plan'],'Примерна план-схема':['Примерная план-схема','Approximate floor plan'],
- 'Направете красив чертеж на имота за минута. Стаите и площите са ваши, Рада само подсказва по снимките.':['Сделайте красивый чертёж квартиры за минуту. Комнаты и площади ваши, Рада только подсказывает по фото.','Make a neat drawing of the home in a minute. Rooms and areas are yours, Rada only gives hints from the photos.'],
+ 'Направете красив чертеж на имота за минута. Стаите и площите са ваши, Дана само подсказва по снимките.':['Сделайте красивый чертёж квартиры за минуту. Комнаты и площади ваши, Дана только подсказывает по фото.','Make a neat drawing of the home in a minute. Rooms and areas are yours, Dana only gives hints from the photos.'],
  'Направи план-схема':['Сделать план-схему','Make a floor plan'],'Промени схемата':['Изменить схему','Edit plan'],'Свали PNG':['Скачать PNG','Download PNG'],
  'Показва се в обявата':['Показывается в объявлении','Shown in the listing'],'Скрита от клиентите':['Скрыта от клиентов','Hidden from clients'],
  '1. Стаи':['1. Комнаты','1. Rooms'],'2. Подсказки по снимките':['2. Подсказки по фото','2. Hints from photos'],'3. Схема':['3. Схема','3. Plan'],
@@ -209,8 +209,8 @@ window.OG_ADD&&OG_ADD({
  'Кухнята е отворена към хола':['Кухня открыта в гостиную','The kitchen is open to the living room'],'Отделна кухня':['Отдельная кухня','Separate kitchen'],
  'Банята има прозорец':['В ванной есть окно','The bathroom has a window'],'Има тераса':['Есть терраса','There is a terrace'],'Има балкон':['Есть балкон','There is a balcony'],
  'Отделна тоалетна':['Отдельный туалет','Separate WC'],'Има гардеробна или килер':['Есть гардероб или кладовка','There is a walk-in wardrobe or storage'],
- 'Рада, погледни снимките':['Рада, посмотри фото','Rada, look at the photos'],'Гледам снимките…':['Смотрю фото…','Looking at the photos…'],
- 'Рада погледна снимките. Проверете отметките.':['Рада посмотрела фото. Проверьте отметки.','Rada looked at the photos. Check the ticks.'],
+ 'Дана, погледни снимките':['Дана, посмотри фото','Dana, look at the photos'],'Гледам снимките…':['Смотрю фото…','Looking at the photos…'],
+ 'Дана погледна снимките. Проверете отметките.':['Дана посмотрела фото. Проверьте отметки.','Dana looked at the photos. Check the ticks.'],
  'по снимките':['по фото','from photos'],'Около 1 цент. Снимките не се публикуват никъде.':['Около 1 цента. Фото никуда не публикуются.','About 1 cent. The photos are not published anywhere.'],
  'Качете снимки на имота, за да получите подсказки.':['Загрузите фото объекта, чтобы получить подсказки.','Upload photos of the home to get hints.'],
  'Имате стар план от нотариалния акт или от строителя?':['Есть старый план из нотариального акта или от застройщика?','Have an old plan from the notary deed or the developer?'],
@@ -302,7 +302,7 @@ function body(){const pl=ST.pl,p=ST.cfg.prop||{},lg=LG(),ph=(p.photos||[]).lengt
   <div class="ogfp-sum"><span>${esc(T('Сума на стаите'))} <b>${sA} м²</b>${+p.area>0?` ${esc(T('от'))} ${esc(p.area)} м² ${esc(T('по документи'))}`:''}</span>${+p.area>sA?`<span>${esc(T('останалото: стени и общи части'))}</span>`:''}</div>
   <h4>${esc(T('2. Подсказки по снимките'))}</h4>
   ${qs}
-  ${ph?`<div class="ogfp-acts" style="margin-top:10px"><button type="button" class="ogfp-btn" data-fphint ${ST.busy?'disabled':''}>${esc(ST.busy==='hint'?T('Гледам снимките…'):T('Рада, погледни снимките'))}</button></div><div class="mu" style="margin-top:4px">${esc(T('Около 1 цент. Снимките не се публикуват никъде.'))}</div>`:`<div class="mu" style="margin-top:8px">${esc(T('Качете снимки на имота, за да получите подсказки.'))}</div>`}
+  ${ph?`<div class="ogfp-acts" style="margin-top:10px"><button type="button" class="ogfp-btn" data-fphint ${ST.busy?'disabled':''}>${esc(ST.busy==='hint'?T('Гледам снимките…'):T('Дана, погледни снимките'))}</button></div><div class="mu" style="margin-top:4px">${esc(T('Около 1 цент. Снимките не се публикуват никъде.'))}</div>`:`<div class="mu" style="margin-top:8px">${esc(T('Качете снимки на имота, за да получите подсказки.'))}</div>`}
   <div class="ogfp-box"><b>${esc(T('Имате стар план от нотариалния акт или от строителя?'))}</b><span class="mu">${esc(T('Снимайте го и ИИ ще го прочете: стаи и площи. После проверете.'))}</span><div class="ogfp-acts" style="margin-top:8px"><label class="ogfp-btn" ${ST.busy?'disabled':''}>${esc(ST.busy==='read'?T('Чета плана…'):T('Качи снимка на плана'))}<input type="file" accept="image/*" data-fpfile style="display:none" ${ST.busy?'disabled':''}></label></div></div>
   ${ST.msg?`<div class="ogfp-msg${ST.msg[0]==='!'?' w':''}">${esc(ST.msg.replace(/^!/,''))}</div>`:''}
  </div><div>
@@ -334,7 +334,7 @@ async function onClick(e){const t=e.target,pl=ST.pl;let b;
   pl.rooms[ST.sel]=c;pl.rooms[i]=a;ST.sel=-1;draw();return}
  if(t.closest('[data-fphint]')){if(ST.busy)return;const p=ST.cfg.prop||{};ST.busy='hint';ST.msg='';draw();
   try{const rb=ST.cfg.rooms||p.rooms_by||{};const j=await ST.cfg.fn({action:'plan_hints',rooms:p.rooms,area:p.area,photos:(p.photos||[]).slice(0,8).map(x=>({path:x,room:rb[x]||''}))});
-   if(j&&!j.error){applyHints(j);ST.msg=T('Рада погледна снимките. Проверете отметките.')}else ST.msg='!'+T('Не се получи. Опитайте отново.')}catch(_){ST.msg='!'+T('Не се получи. Опитайте отново.')}
+   if(j&&!j.error){applyHints(j);ST.msg=T('Дана погледна снимките. Проверете отметките.')}else ST.msg='!'+T('Не се получи. Опитайте отново.')}catch(_){ST.msg='!'+T('Не се получи. Опитайте отново.')}
   ST.busy='';draw();return}
  if(t.closest('[data-fppng]')){try{const bl=await png(pl,LG());const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='plan-'+((ST.cfg.prop||{}).code||'ogledko')+'.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}catch(_){toast(T('Не се получи. Опитайте отново.'))}return}
  if(t.closest('[data-fpsave]')){if(ST.busy)return;const p=ST.cfg.prop||{};if(!p.id&&!ST.cfg.allowNew){toast(T('Първо запазете имота.'));return}
@@ -361,7 +361,7 @@ async function shrink(f){const url=URL.createObjectURL(f);const img=new Image();
 // Card for the listing page in Pro/Owner: preview + buttons (or the invitation to make one)
 function card(p,o){css();o=o||{};const pl=p&&p.floor_plan,lg=LG(),b1=o.btn||'ogfp-btn p',b2=o.btn2||'ogfp-btn';
  if(pl&&pl.rooms&&pl.rooms.length)return `<div class="ogfp-card" data-noi18n><div class="pv" data-fp-open>${svg(pl,{lang:lg,S:30,stamp:false})}</div><div style="flex:1;min-width:0"><div style="font-weight:800">${esc(T('Примерна план-схема'))}</div><div class="mu" style="color:var(--ink-500,#6b6155);font-size:13px;margin:2px 0 10px">${esc(pl.show!==0?T('Показва се в обявата'):T('Скрита от клиентите'))}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="${b1}" data-fp-open>${esc(T('Промени схемата'))}</button><button type="button" class="${b2}" data-fp-png>${esc(T('Свали PNG'))}</button></div></div></div>`;
- return `<div class="ogfp-card" data-noi18n><div style="flex:1;min-width:0"><div class="mu" style="color:var(--ink-500,#6b6155);font-size:13.5px;margin-bottom:10px">${esc(T('Направете красив чертеж на имота за минута. Стаите и площите са ваши, Рада само подсказва по снимките.'))}</div><button type="button" class="${b1}" data-fp-open>${esc(T('Направи план-схема'))}</button></div></div>`}
+ return `<div class="ogfp-card" data-noi18n><div style="flex:1;min-width:0"><div class="mu" style="color:var(--ink-500,#6b6155);font-size:13.5px;margin-bottom:10px">${esc(T('Направете красив чертеж на имота за минута. Стаите и площите са ваши, Дана само подсказва по снимките.'))}</div><button type="button" class="${b1}" data-fp-open>${esc(T('Направи план-схема'))}</button></div></div>`}
 async function dl(p){try{const bl=await png(p.floor_plan,LG());const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='plan-'+(p.code||'ogledko')+'.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}catch(_){}}
 
 // Full-size view for phones: tap the plan → it opens big, scroll sideways

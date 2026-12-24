@@ -62,12 +62,15 @@ type Brand = "og" | "vk";
 const VK_SITE = (Deno.env.get("VEKSA_SITE") ?? "https://veksa-app.vercel.app").replace(/\/+$/, "");
 const CTX = new AsyncLocalStorage<{ b: Brand }>();
 const curBrand = (): Brand => CTX.getStore()?.b ?? "og";
-const originBrand = (o: string | null): Brand => o && (o === VK_SITE || /^https:\/\/veksa(-[a-z0-9-]+)?\.vercel\.app$/.test(o)) ? "vk" : "og";
+const originBrand = (o: string | null): Brand => o && (o === VK_SITE || /^https:\/\/((www\.)?veksa\.app|veksa(-[a-z0-9-]+)?\.vercel\.app)$/.test(o)) ? "vk" : "og";
 // Mail addresses (…@ogledko.app, leads.ogledko.app) and the bot's @name stay: they are real addresses.
 const rebrand = (t: string, b: Brand = curBrand()) => b !== "vk" || !t ? t : t
   .replace(/(?:https:\/\/)?(?<![@.\w-])ogledko\.app/g, (m) => m.startsWith("http") ? VK_SITE : VK_SITE.replace(/^https:\/\//, ""))
   .replace(/Огледко|Ogledko(?!Bot)/g, "Veksa").replace(/ОГЛЕДКО|OGLEDKO(?!_)/g, "VEKSA");
 const VK_NOTE = "\n\nBRAND: the service is called Veksa (always in Latin letters). It is the new name of Огледко: say so only if asked about the old name.";
+// The assistant is Рада/Радо on Огледко and Дана/Дан (Dana/Dan) on Veksa. Only for texts written by us: a client may be called Рада too.
+const DANA: Record<string, string> = { "Рада": "Дана", "Рады": "Даны", "Раду": "Дану", "Радой": "Даной", "Раде": "Дане", "Радо": "Дан", Rada: "Dana", Rado: "Dan" };
+const persona = (t: string) => curBrand() !== "vk" ? t : t.replace(/(?<![А-Яа-яЁё\w])(Рад(?:ой|[аоуые])|Rad[ao])(?![А-Яа-яЁё\w])/g, (m) => DANA[m] ?? m);
 function brandSystem(s: any) {
   if (curBrand() !== "vk" || !s) return s;
   if (typeof s === "string") return rebrand(s) + VK_NOTE;
@@ -417,7 +420,7 @@ async function think(c: Conv, set: any, focus?: any, test?: { role: string; text
     : "\n- За комисионата не давай числа: кажи, че брокерът ще я уточни лично.";
   const ownerNote = isOwner ? `
 
-ВАЖНО: ${pname} не е брокер, а собственик (частно лице), който ${(props.data ?? []).some((p: any) => p.deal === "Наем") ? "отдава или продава" : "продава"} собствения си имот без посредник през Огледко. Ти си Рада, неговата помощничка. Думата „брокер“ по-долу означава собственика. Купувачът не плаща комисиона. Ако пише брокер или агенция, кажи учтиво, че собственикът приема предложения от брокери през Огледко (бутон „Предложение“ в кабинета на брокера), и не обещавай нищо от негово име. Говори за „собственика“, не за „брокера“.` : "";
+ВАЖНО: ${pname} не е брокер, а собственик (частно лице), който ${(props.data ?? []).some((p: any) => p.deal === "Наем") ? "отдава или продава" : "продава"} собствения си имот без посредник през Огледко. Ти си ${persona("Рада")}, неговата помощничка. Думата „брокер“ по-долу означава собственика. Купувачът не плаща комисиона. Ако пише брокер или агенция, кажи учтиво, че собственикът приема предложения от брокери през Огледко (бутон „Предложение“ в кабинета на брокера), и не обещавай нищо от негово име. Говори за „собственика“, не за „брокера“.` : "";
   const sysStable = `Ти си AI секретар на ${isOwner ? "собственик, който продава или отдава имота си сам" : "брокер на недвижими имоти в България"} (${pname}). Отговаряш на клиенти ${isWeb(c) ? "в чата на сайта, до снимките и описанието на имот" : "в Telegram"} от името на ${isOwner ? "собственика" : "брокера"}.${ownerNote}
 Тон: ${set?.tone ?? "Приятелски"}. Пиши като човек в чат, без markdown. Ти си ИИ: ако те питат дали си човек или бот, кажи честно, че си ИИ асистент на ${isOwner ? "собственика" : "брокера"} и че той вижда разговора и може да се включи; никога не се представяй за човек.
 ${style}${spin}
@@ -876,7 +879,7 @@ DEMO MODE: this is the public demo cabinet. The person is a visitor (a broker or
   const res: any = await aiCall({
     model: HM, max_tokens: 1500, ...fb(HM),
     output_config: { effort: "low", format: { type: "json_schema", schema: H_SCHEMA } },
-    system: cachedSystem(sysStable, sysDyn), messages: msgs,
+    system: cachedSystem(persona(sysStable), sysDyn), messages: msgs,
   } as any, demo);
   await logUsage(owner, demo ? "demo" : "helper", res);
   if (res.stop_reason === "refusal") return { error: "refused" };
@@ -934,7 +937,7 @@ Reply in ${LN}. If the owner gives an address, do not guess the town from it: us
   const res: any = await aiCall({
     model: MODEL_HELPER, max_tokens: 1200, ...fb(MODEL_HELPER),
     output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["reply"], properties: { reply: { type: "string" } } } } },
-    system: cachedSystem(sysStable, sysDyn), messages: msgs,
+    system: cachedSystem(persona(sysStable), sysDyn), messages: msgs,
   } as any);
   await logUsage(owner, "owner_helper", res);
   if (res.stop_reason === "refusal") return { error: "refused" };
@@ -3394,7 +3397,7 @@ ${lpText}${cmpBlock}`;
   const res: any = await aiCall({
     model: MODEL_LANDING, max_tokens: 700, ...fb(MODEL_LANDING),
     output_config: { effort: "low", format: { type: "json_schema", schema } },
-    system: cachedSystem(sysStable, sysDyn), messages: msgs,
+    system: cachedSystem(persona(sysStable), sysDyn), messages: msgs,
   } as any, true);
   await logUsage(null, "portal_chat", res);
   if (res.stop_reason === "refusal") return { error: "refused" };
@@ -4729,7 +4732,7 @@ ${await factsFor("pro", L_FACTS)}${await trainBlock("pro", !!b.__pend)}`;
   const res: any = await aiCall({
     model: MODEL_LANDING, max_tokens: 700, ...fb(MODEL_LANDING),
     output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["reply", "cta"], properties: { reply: { type: "string" }, cta: { type: "string", enum: ["none", "signup", "demo", "pricing", "features"] } } } } },
-    system: cachedSystem(sysStable, ""), messages: msgs,
+    system: cachedSystem(persona(sysStable), ""), messages: msgs,
   } as any, true);
   await logUsage(null, "landing", res);
   if (res.stop_reason === "refusal") return { error: "refused" };
@@ -4782,7 +4785,7 @@ Sign-up: ogledko.app/owner/login/ with email only (a link comes by email, no pas
   const res: any = await aiCall({
     model: MODEL_LANDING, max_tokens: 700, ...fb(MODEL_LANDING),
     output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["reply", "cta"], properties: { reply: { type: "string" }, cta: { type: "string", enum: ["none", "signup", "plus", "broker", "price"] } } } } },
-    system: cachedSystem(sysStable, sysDyn), messages: msgs,
+    system: cachedSystem(persona(sysStable), sysDyn), messages: msgs,
   } as any, true);
   await logUsage(null, "owner_landing", res);
   if (res.stop_reason === "refusal") return { error: "refused" };
@@ -4830,7 +4833,7 @@ ${await factsFor("build", BUILD_GUIDE)}${await trainBlock("build", !!b.__pend)}`
   const res: any = await aiCall({
     model: MODEL_LANDING, max_tokens: 700, ...fb(MODEL_LANDING),
     output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["reply", "cta"], properties: { reply: { type: "string" }, cta: { type: "string", enum: ["none", "pilot", "demo", "pricing", "signup"] } } } } },
-    system: cachedSystem(sysStable, ""), messages: msgs,
+    system: cachedSystem(persona(sysStable), ""), messages: msgs,
   } as any, true);
   await logUsage(null, "build_landing", res);
   if (res.stop_reason === "refusal") return { error: "refused" };
@@ -5152,7 +5155,7 @@ async function stayAdvice(owner: string, b: any) {
   const content: any[] = [{ type: "text", text: facts.join("\n") }];
   for (const x of photos) content.push({ type: "image", source: { type: "url", url: base + x } });
   content.push({ type: "text", text: `Search the web (Booking, Airbnb, local sites) for 5-15 similar short-stay places near ${p.district ? p.district + ", " : ""}${p.city}: price per night now and what they offer. Then call save_advice. All text in ${LN}.` });
-  const sys = `You are Rada, the assistant of Ogledko, helping a private owner in Bulgaria rent a home by the night. Give a practical, honest list: what to buy, what to fix, what to change in the listing, with a rough cost in euro at Bulgarian prices and the benefit for the guests or the price. ` +
+  const sys = `You are ${persona("Rada")}, the assistant of Ogledko, helping a private owner in Bulgaria rent a home by the night. Give a practical, honest list: what to buy, what to fix, what to change in the listing, with a rough cost in euro at Bulgarian prices and the benefit for the guests or the price. ` +
     `Base every item on something concrete: a photo, the description, a cleaner's note, the calendar, or what similar places nearby offer. Never invent reviews, neighbours or numbers you did not see; if the web search gave nothing useful, set market.n to 0 and say the price comparison is not available. ` +
     `Put the 3 most useful items first with prio high. Cleaners' notes about broken things are 'do' items. Do not repeat what is already on the shopping list. Missing photos of a room, view or balcony are 'listing' items. At most 4 web searches. Answer in ${LN}.`;
   const messages: any[] = [{ role: "user", content }];

@@ -1,5 +1,5 @@
 // Текст PDF-гида «Как купить жильё в Болгарии» (BG/RU/EN). Общая информация, не юридическая консультация.
-// Факты те же, что у Рады (BUY_FACTS в функции telegram) и в FAQ портала (assets/portal-faq.js).
+// Факты те же, что у Даны (BUY_FACTS в функции telegram) и в FAQ портала (assets/portal-faq.js).
 export const G = {
   bg: {
     file: 'ogledko-kak-da-kupite-imot-v-balgaria-2026.pdf',
@@ -23,7 +23,7 @@ export const G = {
     remote: ['Покупка от разстояние', ['Оглед по видео с брокера', 'Предварителният договор се подписва от разстояние, капарото се превежда по банков път', 'Пълномощно при нотариус или в консулство във вашата страна, с апостил и превод', 'Пълномощникът подписва нотариалния акт, вие получавате копие']],
     year: ['Годишни разходи', ['Данък сгради и такса смет: обикновено €100–300 годишно за апартамент', 'В курортни комплекси: такса поддръжка, често €8–15 на м² годишно', 'Ток, вода, интернет — по сметки']],
     check: ['Чеклист преди капарото', ['Продавачът е собственикът по нотариалния акт', 'Няма ипотеки и възбрани (справка в Имотния регистър)', 'Няма дългове за данък и такса смет', 'Площта и етажът съвпадат с документите', 'При ново строителство: Акт 16 или ясни срокове и плащане на етапи', 'Таксата поддръжка е записана писмено']],
-    us: ['Огледко помага', 'Търсете с думи на ogledko.app: Рада подбира имоти и показва цената с всички разходи. Ако няма подходящо, оставете запитване и до трима брокери ще ви пратят варианти.'],
+    us: ['Огледко помага', 'Търсете с думи на ogledko.app: Дана подбира имоти и показва цената с всички разходи. Ако няма подходящо, оставете запитване и до трима брокери ще ви пратят варианти.'],
     foot: 'Огледко · ogledko.app · Обща информация, не правен съвет. Актуално към декември 2026.'
   },
   ru: {
@@ -48,7 +48,7 @@ export const G = {
     remote: ['Покупка на расстоянии', ['Показ по видео с брокером', 'Предварительный договор подписывают на расстоянии, задаток переводят банковским переводом', 'Доверенность у нотариуса или в консульстве в вашей стране, с апостилем и переводом', 'Представитель подписывает нотариальный акт, вы получаете копию']],
     year: ['Расходы каждый год', ['Налог на недвижимость и сбор за мусор: обычно €100–300 в год за квартиру', 'В курортных комплексах: плата за обслуживание, часто €8–15 за м² в год', 'Свет, вода, интернет — по счетам']],
     check: ['Чек-лист перед задатком', ['Продавец — собственник по нотариальному акту', 'Нет ипотек и арестов (справка в Имущественном реестре)', 'Нет долгов по налогу и сбору за мусор', 'Площадь и этаж совпадают с документами', 'Для новостройки: Акт 16 или понятные сроки и оплата по этапам', 'Плата за обслуживание записана в договоре']],
-    us: ['Огледко поможет', 'Ищите словами на ogledko.app: Рада подбирает объекты и показывает цену со всеми расходами. Если подходящего нет, оставьте запрос, и до трёх брокеров пришлют варианты.'],
+    us: ['Огледко поможет', 'Ищите словами на ogledko.app: Дана подбирает объекты и показывает цену со всеми расходами. Если подходящего нет, оставьте запрос, и до трёх брокеров пришлют варианты.'],
     foot: 'Огледко · ogledko.app · Общая информация, не юридическая консультация. Актуально на декабрь 2026.'
   },
   en: {
@@ -73,7 +73,7 @@ export const G = {
     remote: ['Buying from a distance', ['Video viewing with the agent', 'The preliminary contract is signed remotely and the deposit is paid by bank transfer', 'A power of attorney at a notary or consulate in your country, with an apostille and translation', 'Your representative signs the notary deed and you get a copy']],
     year: ['Yearly costs', ['Building tax and waste fee: usually €100–300 a year for an apartment', 'In resort complexes: a maintenance fee, often €8–15 per m² a year', 'Electricity, water, internet by bills']],
     check: ['Checklist before the deposit', ['The seller is the owner on the title deed', 'No mortgages or seizures (Property Register check)', 'No unpaid building tax or waste fee', 'Area and floor match the documents', 'For a new build: Act 16, or clear dates and staged payments', 'The maintenance fee is written in the contract']],
-    us: ['How Ogledko helps', 'Search in plain words on ogledko.app: Rada picks homes and shows the price with all costs. If nothing fits, leave a request and up to three agents will send you options.'],
+    us: ['How Ogledko helps', 'Search in plain words on ogledko.app: Dana picks homes and shows the price with all costs. If nothing fits, leave a request and up to three agents will send you options.'],
     foot: 'Ogledko · ogledko.app · General information, not legal advice. Up to date as of December 2026.'
   }
 };

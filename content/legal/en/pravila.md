@@ -14,7 +14,7 @@ Ogledko is provided by {{NAME}}, a {{FORM}}, UIC (EIK) {{EIK}}, registered offic
 
 Ogledko is an online property platform for Bulgaria. It has four parts:
 
-- **Ogledko portal** (ogledko.app): property search for buyers and tenants, including from abroad. Listings are published by agents, owners and developers. The assistant Rada helps with the search and can pass a request to agents.
+- **Ogledko portal** (ogledko.app): property search for buyers and tenants, including from abroad. Listings are published by agents, owners and developers. The assistant Dana helps with the search and can pass a request to agents.
 - **Ogledko Pro** (ogledko.app/pro/): a workspace for agents and agencies: an AI secretary that replies to clients, CRM, viewings, deals, live listing links, PDF presentations, team and analytics.
 - **Ogledko Owner** (ogledko.app/owner/): a workspace for owners who sell or rent out their home themselves or want to invite an agent.
 - **Ogledko Build** (ogledko.app/build/): a workspace for developers: unit grid, reservations, partner agents, payments, project page and buyer area.
@@ -47,7 +47,7 @@ You may use Ogledko for lawful property work. You may not:
 
 ## 6. AI features
 
-Ogledko uses artificial intelligence: the AI secretary and the assistant Rada (reply in chat), descriptions and translations, photo enhancement and detecting furnishings from photos, match and cost estimates. AI answers may contain mistakes. They are not legal, tax, financial or construction advice. You use and check them at your own responsibility. See the [AI rules](/ii/).
+Ogledko uses artificial intelligence: the AI secretary and the assistant Dana (reply in chat), descriptions and translations, photo enhancement and detecting furnishings from photos, match and cost estimates. AI answers may contain mistakes. They are not legal, tax, financial or construction advice. You use and check them at your own responsibility. See the [AI rules](/ii/).
 
 ## 7. Portal: information for buyers and tenants
 
@@ -64,7 +64,7 @@ Ogledko uses artificial intelligence: the AI secretary and the assistant Rada (r
 
 ## 9. Ogledko Owner
 
-If you sell or rent out as a private person, you decide whom to answer and what to say. On the Owner Plus plan, Rada replies to buyers on your behalf based on the details you provided. Agents you invite contact you directly and work under their own agreement with you. Ogledko takes no commission on the transaction.
+If you sell or rent out as a private person, you decide whom to answer and what to say. On the Owner Plus plan, Dana replies to buyers on your behalf based on the details you provided. Agents you invite contact you directly and work under their own agreement with you. Ogledko takes no commission on the transaction.
 
 ## 10. Prices, trial and payment
 

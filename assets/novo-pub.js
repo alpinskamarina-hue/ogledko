@@ -65,7 +65,7 @@
       ['Тих комплекс в Виница с голям зелен двор и детска площадка. Старт на продажбите, най-ниските цени.', 'Тихий комплекс в Винице с большим зелёным двором и детской площадкой. Старт продаж, самые низкие цены.', 'A quiet complex in Vinitsa with a large green courtyard and a playground. Sales just started, the lowest prices.'],
       [4], 'ffffsfff', [64000, 99000, 104000, 139000]);
   }
-  // Sample notes the developer would write in the cabinet (Рада на проекта)
+  // Sample notes the developer would write in the cabinet (Дана на проекта)
   const DEMO_RADA = {
     notes: 'Паркомясто в подземния гараж: €12 000, гараж €18 000. Такса поддръжка: €12 на м² годишно (басейн, охрана, градина). Предаване с ключ до врата: шпакловка, замазка, PVC дограма, входна врата, без подови настилки. Отстъпка 3% при плащане 100% в брой. Банков кредит: работим с ДСК и UniCredit Bulbank за граждани на ЕС. Офис продажби: Варна, бул. Приморски 120, всеки ден 10–18 ч, оглед на обекта по уговорка, видео-оглед в WhatsApp.',
     faq: [{ q: 'Може ли да се плати по банков път от чужбина?', a: 'Да, по сметка на фирмата в евро. Банката на купувача трябва да посочи номера на договора.' }, { q: 'Кога ще има ключове?', a: 'Блок А след Акт 16 — септември 2027. Блок Б — до края на 2027.' }]
@@ -93,7 +93,7 @@
       if (pv && /^[0-9a-f-]{36}$/i.test(pv)) return await previewProject(pv);
       return null;
     },
-    // Рада проекта (046_build_rada.sql, function build-rada). Demo sends the sample project; preview = owner's test chat.
+    // Дана проекта (046_build_rada.sql, function build-rada). Demo sends the sample project; preview = owner's test chat.
     async rada(x, msgs, unit, chat) {
       const v = visitor(), lang = LANG;
       if (DEMO) {

@@ -1,5 +1,5 @@
 // Public demo cabinet: /app/?demo runs the real app on sample data kept in this browser tab.
-// Nothing reaches the database: every Supabase call is answered here. Рада/Радо talk through the public demo_helper action.
+// Nothing reaches the database: every Supabase call is answered here. Дана/Дан talk through the public demo_helper action.
 (function () {
   let on = false;
   try {
@@ -403,7 +403,7 @@
   const mem = {}; mem['sb-grjsklkpunjvkdkelkpl-auth-token'] = JSON.stringify(sess);
   window.OG_DEMO_STORAGE = { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; }, removeItem: k => { delete mem[k]; } };
   window.OG_DEMO_RESET = () => { const d = JSON.parse(SEED); Object.keys(DB).forEach(k => delete DB[k]); Object.assign(DB, d); };
-  // Fresh demo each visit: Рада greets and offers the tour
+  // Fresh demo each visit: Дана greets and offers the tour
   try {
     if (!sessionStorage.getItem('og-demo-greet')) {
       sessionStorage.setItem('og-demo-greet', '1');

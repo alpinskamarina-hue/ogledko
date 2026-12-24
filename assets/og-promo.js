@@ -44,7 +44,7 @@ window.OGPR = (() => {
   const sale = (p) => p.deal !== 'Наем';
 
   // ---------- market: in Bulgaria / abroad / everywhere ----------
-  // properties.promo_market = the person's choice (null = Rada's), promo_aud = audiences in Bulgaria + countries.
+  // properties.promo_market = the person's choice (null = Dana's), promo_aud = audiences in Bulgaria + countries.
   const recM = (p) => sea(p) && sale(p) && [null, 'flat', 'house'].includes(OGG.typeOf(p)) ? 'all' : 'bg';
   const savedAud = (p) => Array.isArray(p.promo_aud) && p.promo_aud.length ? p.promo_aud : null;
   function selM(p) {

@@ -2,7 +2,7 @@
   "id": "/owner/app/",
   "name": "Veksa Owner",
   "short_name": "Owner",
-  "description": "Продайте или отдайте имота си сами: обява, Рада, купувачи",
+  "description": "Продайте или отдайте имота си сами: обява, Дана, купувачи",
   "start_url": "/owner/app/",
   "scope": "/owner/",
   "lang": "bg",

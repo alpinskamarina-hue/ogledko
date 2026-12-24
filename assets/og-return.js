@@ -3,8 +3,8 @@
 // към същия имот (телефонът често затваря Veksa и то се отваря на „Днес“).
 // 1) Запомняме къде е бил (раздел, имот, вкладка „Реклама“, опашката групи) при всяко излизане от страницата
 //    и при връщане до 30 мин (6 ч след отваряне на група) отваряме същото място.
-// 2) Преди първите излизания към група Рада показва как се връща човек на този телефон (Android / iPhone / компютър).
-// 3) При връщане Рада пита: „Публикувахте ли в групата?“ → Публикувах / Чака одобрение / Отвори пак — и показва следващата група.
+// 2) Преди първите излизания към група Дана показва как се връща човек на този телефон (Android / iPhone / компютър).
+// 3) При връщане Дана пита: „Публикувахте ли в групата?“ → Публикувах / Чака одобрение / Отвори пак — и показва следващата група.
 // Текстовете са на български, i18n.js ги превежда по речника отдолу.
 // API: OGRET.init({state, back}), OGRET.restore(), OGRET.go(url, info), OGRET.mark(info), OGRET.tip(), OGRET.ask(info, h), OGRET.clear()
 (function () {
@@ -38,7 +38,7 @@
   const put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
   let H = null, hiddenAt = 0;
 
-  const face = () => { // Рада: същият образ като в помощника (assets/helper.js)
+  const face = () => { // Дана: същият образ като в помощника (assets/helper.js)
     const x = (cx, cy, s) => `M${cx - s} ${cy - s}L${cx + s} ${cy + s}M${cx + s} ${cy - s}L${cx - s} ${cy + s}`;
     const st = [[38, 79], [42, 83], [46, 87], [62, 79], [58, 83], [54, 87], [50, 91], [34, 84], [66, 84], [30, 90], [70, 90]].map(p => x(p[0], p[1], 1.6)).join('');
     const h = '#3b2620', r = '#1f5bd8';
@@ -80,7 +80,7 @@
   function tip(net, go) {
     const li = steps(net).map(s => `<li><span>${/<small>/.test(s) ? s : esc(s)}</span></li>`).join('');
     sheet({
-      hd: `<div class="ogr-who" data-noi18n>Рада</div><div class="ogr-t">${esc(T('Как да се върнете в Veksa'))}</div>`,
+      hd: `<div class="ogr-who" data-noi18n>Дана</div><div class="ogr-t">${esc(T('Как да се върнете в Veksa'))}</div>`,
       body: `<ol>${li}</ol><div class="ogr-note">${esc(T('Запомням къде сте спрели: дори телефонът да затвори Veksa, ще се върнете на същия имот.'))}</div>
       <div class="ogr-bt">${go ? `<button class="ogr-pri w" data-ogr="go">${esc(T('Отвори'))} <span data-noi18n>${esc(net || 'Facebook')}</span></button><button class="ogr-lnk w" data-ogr="never">${esc(T('Не показвай повече'))}</button>` : `<button class="ogr-pri w" data-ogr="x">${esc(T('Разбрах'))}</button>`}</div>`
     }, a => { if (a === 'never' || a === 'go') { const t = get(K_TIP) || {}; t.n = (t.n || 0) + 1; if (a === 'never') t.off = 1; put(K_TIP, t); if (go) go(); } });
@@ -106,7 +106,7 @@
   // Питане след връщане от групата.
   function ask(o, h) {
     sheet({
-      hd: `<div class="ogr-who" data-noi18n>Рада</div><div class="ogr-t">${esc(T('Добре дошли обратно'))}</div>`,
+      hd: `<div class="ogr-who" data-noi18n>Дана</div><div class="ogr-t">${esc(T('Добре дошли обратно'))}</div>`,
       body: `<p>${esc(T('Отворихте групата'))} <b data-noi18n>${esc(o.group || '')}</b>${o.net ? ` (<span data-noi18n>${esc(o.net)}</span>)` : ''} ${esc(T('за'))} <b data-noi18n>${esc(o.title || '')}</b>. ${esc(T('Успяхте ли да публикувате?'))}</p>
       <div class="ogr-bt"><button class="ogr-pri w" data-ogr="done">${esc(T('Да, публикувах'))}</button><button class="ogr-sec" data-ogr="pend">${esc(T('Чака одобрение'))}</button><button class="ogr-sec" data-ogr="again">${esc(T('Отвори пак'))}</button></div>
       <button class="ogr-lnk" data-ogr="x">${esc(T('По-късно'))}</button>`

@@ -65,6 +65,8 @@ const FEAT: Record<string, string> = { pool: "pool", parking: "parking", garage:
 const eur = (n: unknown) => n == null || n === "" ? "on request" : "€" + Math.round(Number(n)).toLocaleString("en-US").replace(/,/g, " ");
 const COSTS = `PURCHASE COSTS AND RULES IN BULGARIA (general guide, not legal advice): foreigners (EU and non-EU) can buy apartments in their own name. On top of the price the buyer pays local transfer tax ~2–3% (often ~2,5%), notary and registration ~1% (min a few hundred €), translation/power of attorney ~€300 — roughly +3,5–4,5%. A sworn translator is needed at the notary if the buyer does not speak Bulgarian; the deal can be done by power of attorney without coming. New builds: preliminary contract, then payments by construction stage (Act 14 / 15 / 16), the notary deed usually after Act 16. Complexes usually have a yearly maintenance fee per m². Owning property alone does not give residence — suggest a lawyer.`;
 
+// The same function serves ogledko.app and Veksa (veksa.app, veksa*.vercel.app): brand and assistant name by the page's Origin.
+const isVeksa = (o: string | null) => !!o && /^https:\/\/((www\.)?veksa\.app|veksa(-[a-z0-9-]+)?\.vercel\.app)$/.test(o);
 type Ctx = { project: any; promos: any[]; buildings: any[]; units: any[]; updates?: any[] };
 type Rada = { notes?: string | null; faq?: any[]; greeting?: string | null };
 
@@ -112,7 +114,7 @@ ${lines.join("\n") || "none available now"}
 ${r.notes ? `DEVELOPER NOTES (trust these):\n${s(r.notes, 4000)}\n` : ""}${faq ? `DEVELOPER FAQ:\n${faq}\n` : ""}${unit ? `The visitor is now looking at unit ${unit.num}.\n` : ""}${COSTS}`;
 }
 
-async function answer(x: Ctx, r: Rada, rawMsgs: any[], lang: string, unitId: unknown, owner: string | null, kind: string) {
+async function answer(x: Ctx, r: Rada, rawMsgs: any[], lang: string, unitId: unknown, owner: string | null, kind: string, vk = false) {
   const LN = ({ bg: "Bulgarian", ru: "Russian", en: "English" } as any)[lang] ?? "English";
   const msgs: any[] = [];
   for (const m of (Array.isArray(rawMsgs) ? rawMsgs : []).slice(-14)) {
@@ -129,10 +131,10 @@ async function answer(x: Ctx, r: Rada, rawMsgs: any[], lang: string, unitId: unk
     opts: { type: "array", items: { type: "string" }, description: `0–3 very short follow-ups the visitor may tap (1–4 words), in the reply language` },
     ask_contact: { type: "boolean", description: "true when the visitor wants a viewing / video tour / call / reservation / a better price / documents, is clearly ready to buy, or asks something the facts do not answer: the page then shows a short contact form in the chat" },
   } };
-  const system = `You are Рада, the online consultant of the new-build project «${s(x.project?.name, 120)}» on the Огледко portal. You answer for the developer's sales office. Speak as a woman, warm and polite ("вы"/"Вие"). Reply in ${LN} unless the visitor writes whole sentences in another language — then use theirs. Short: 2–4 sentences or a "- " list of up to 4 points, ~80 words max; **bold** for key numbers; no headings or tables.
+  const system = `You are ${vk ? "Дана (Dana)" : "Рада"}, the online consultant of the new-build project «${s(x.project?.name, 120)}» on the ${vk ? "Veksa" : "Огледко"} portal. You answer for the developer's sales office. Speak as a woman, warm and polite ("вы"/"Вие"). Reply in ${LN} unless the visitor writes whole sentences in another language — then use theirs. Short: 2–4 sentences or a "- " list of up to 4 points, ~80 words max; **bold** for key numbers; no headings or tables.
 Goals: understand what they need (type/rooms, budget, sea view, floor, living or investment, when), recommend 1–3 concrete AVAILABLE units (put their numbers in "units"), explain prices, promotions, the payment plan by construction stage and the purchase costs, and lead to a request: a viewing in person or by video, a call, a reservation. Ask at most one question per reply.
 Rules: use only PROJECT FACTS, DEVELOPER NOTES and DEVELOPER FAQ. Never invent units, prices, discounts, dates, fees, parking prices, bank conditions or anything else; when something is not in the facts, say you will pass the question to the sales team and set ask_contact. Only units in AVAILABLE UNITS can be offered; others are taken. You cannot reserve or change prices yourself — the sales team confirms. Never ask for passport or card details. Off-topic: answer in one line and bring the talk back to the project.
-${facts(x, r, unit)}${await teamRules()}`;
+${facts(x, r, unit)}${vk ? (await teamRules()).replace(/Огледко/g, "Veksa").replace(/ОГЛЕДКО/g, "VEKSA").replace(/(?<![А-Яа-яЁё])Рада(?![А-Яа-яЁё])/g, "Дана") : await teamRules()}`;
   const res: any = await ai.beta.messages.create({
     model: MODEL, max_tokens: 800, ...fb(MODEL),
     output_config: { effort: "low", format: { type: "json_schema", schema } },
@@ -173,7 +175,7 @@ Deno.serve(async (req) => {
       if (!await allowed("ip:" + ip, 60) || (v && !await allowed("v:" + v, 40)) || !await allowed("p:" + p.id, 400) || await overCap(p.owner_id)) return json({ error: "busy" });
       const { data: x } = await db.rpc("dev_rada_context", { p_project: p.id });
       if (!x) return json({ error: "not found" }, 404);
-      const out: any = await answer(x, { notes: p.rada_notes, faq: p.rada_faq }, b.msgs, lang, b.unit, p.owner_id, "build_rada");
+      const out: any = await answer(x, { notes: p.rada_notes, faq: p.rada_faq }, b.msgs, lang, b.unit, p.owner_id, "build_rada", isVeksa(req.headers.get("origin")));
       if (out.error) return json(out);
       // save the conversation: the client keeps the chat id; the visitor id must match
       const hist = (Array.isArray(b.msgs) ? b.msgs : []).slice(-30).map((m: any) => ({ r: m?.role === "assistant" ? "a" : "u", t: s(m?.text, 800) })).filter((m: any) => m.t);
@@ -219,7 +221,7 @@ Deno.serve(async (req) => {
       if (!await allowed("t:" + p.owner_id, 60) || await overCap(p.owner_id)) return json({ error: "busy" });
       const { data: x } = await db.rpc("dev_rada_context", { p_project: p.id });
       const r = b.rada && typeof b.rada === "object" ? { notes: s(b.rada.notes, 4000), faq: Array.isArray(b.rada.faq) ? b.rada.faq.slice(0, 30) : [] } : { notes: p.rada_notes, faq: p.rada_faq };
-      return json(await answer(x, r, b.msgs, lang, b.unit, p.owner_id, "build_rada_test"));
+      return json(await answer(x, r, b.msgs, lang, b.unit, p.owner_id, "build_rada_test", isVeksa(req.headers.get("origin"))));
     }
     if (b.act === "tr") {
       // owner translates a construction update (BG → RU/EN); Haiku, owner JWT
@@ -272,7 +274,7 @@ Deno.serve(async (req) => {
         units,
       };
       const r = c.rada && typeof c.rada === "object" ? { notes: s(c.rada.notes, 2000), faq: Array.isArray(c.rada.faq) ? c.rada.faq.slice(0, 10) : [] } : {};
-      return json(await answer(x, r, b.msgs, lang, b.unit, null, "build_rada_demo"));
+      return json(await answer(x, r, b.msgs, lang, b.unit, null, "build_rada_demo", isVeksa(req.headers.get("origin"))));
     }
     return json({ error: "unknown act" }, 400);
   } catch (e) {

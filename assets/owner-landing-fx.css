@@ -123,7 +123,7 @@
  .sl{width:100%;transform:translateY(14px)}
 }
 
-/* Rada features */
+/* Dana features */
 .feats.r3{grid-template-columns:repeat(3,1fr)}
 .feats.r3 .feat:last-child{grid-column:auto}
 @media(max-width:1000px){.feats.r3{grid-template-columns:1fr 1fr}}
@@ -295,5 +295,5 @@ footer .w{flex-wrap:wrap}
 .coast .ct{transform:none!important}
 .coast .ct text{paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
 
-/* Рада button above the sticky mobile CTA */
+/* Дана button above the sticky mobile CTA */
 @media (max-width:640px){.ogh-pub #ogh-fab{bottom:calc(84px + env(safe-area-inset-bottom))}.ogh-pub #ogh-tip{bottom:calc(94px + env(safe-area-inset-bottom))}}

@@ -210,7 +210,7 @@ dialog.bd.wd{max-width:860px}
 .pmban>div{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--brand-soft);border:1px solid color-mix(in srgb,var(--brand) 25%,transparent);font-size:13.5px}
 .pmban .pmt{font-size:13px;padding:2px 7px}
 @media (max-width:700px){.scr{grid-template-columns:1fr 1fr}.pmt{max-width:60%}}
-/* step 8: Рада на проекта */
+/* step 8: Дана на проекта */
 .rdg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
 
 .rdg #radaf .uh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}

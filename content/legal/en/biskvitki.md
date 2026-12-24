@@ -18,8 +18,8 @@ On your first visit we show a short banner with “Accept” and “Decline”. 
 | sb-…-auth-token | localStorage | Keeps you signed in (Supabase) | Until sign-out |
 | ogledko-lang | localStorage | Workspace language | Until you clear it |
 | ogledko-theme | localStorage | Light or dark theme | Until you clear it |
-| og-v, og-ck | localStorage | Anonymous visitor number, so a chat with Rada or an agent can continue, and for limits against abuse | Until you clear it |
-| og-helper-…, og-hv, og-nv | localStorage | Chat history with Rada and tips already shown | Until you clear it |
+| og-v, og-ck | localStorage | Anonymous visitor number, so a chat with Dana or an agent can continue, and for limits against abuse | Until you clear it |
+| og-helper-…, og-hv, og-nv | localStorage | Chat history with Dana and tips already shown | Until you clear it |
 | og-last-email, og-next, og-join, og-team, og-scope, og-dev | localStorage | Sign-in convenience: last email, where to return, team invite, selected team, device for new-sign-in alerts | Until you clear them |
 | og-consent | localStorage | Remembers your analytics choice (accept or decline) | 12 months |
 | Service worker and cache | browser cache | Fast loading, working as an app on the phone, push notifications (only if you turn them on) | Until updated |

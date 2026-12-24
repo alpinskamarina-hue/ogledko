@@ -1,4 +1,4 @@
-// Veksa Build — «Рада проекта»: chat widget for the public project page (/novo/<slug>/) and the cabinet test chat.
+// Veksa Build — «Дана проекта»: chat widget for the public project page (/novo/<slug>/) and the cabinet test chat.
 // The answers come from the edge function build-rada (046_build_rada.sql). The widget keeps its own DOM node, so the
 // page can re-render around it: after each render move RADA.el back into its placeholder.
 (function () {
@@ -6,7 +6,7 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const FN = () => (window.SB_URL || '') + '/functions/v1/build-rada';
 
-  // Flat portrait of Рада (same look as the helper in the broker cabinet)
+  // Flat portrait of Дана (same look as the helper in the broker cabinet)
   let uid = 0;
   function avatar() {
     const id = 'rbav' + (++uid), skin = '#efc8a6', skin2 = '#dcae8a', hair = '#3b2620', red = '#1f5bd8';
@@ -90,7 +90,7 @@
     const save = () => { try { sessionStorage.setItem(o.key, JSON.stringify(S)); } catch (_) { /* private mode */ } };
     let busy = false, formFor = -1;
     const el = document.createElement('div'); el.className = 'card rbw'; el.id = 'rada';
-    const greet = () => o.greeting || T('Здравейте! Аз съм Рада, консултант на проекта. Ще ви помогна да изберете апартамент и ще обясня цените, разсрочването и разходите по покупката. Какво търсите?');
+    const greet = () => o.greeting || T('Здравейте! Аз съм Дана, консултант на проекта. Ще ви помогна да изберете апартамент и ще обясня цените, разсрочването и разходите по покупката. Какво търсите?');
     function unitsHtml(ids) {
       const us = (ids || []).map(id => [id, o.unit && o.unit(id)]).filter(x => x[1]);
       return us.length ? `<div class="us">${us.map(([id, u]) => `<button type="button" class="uc" data-rcu="${esc(id)}"><b>${esc(u.num)}</b><span>${esc(u.line || '')}</span><em>${esc(u.price || '')}${u.old ? `<s>${esc(u.old)}</s>` : ''}</em></button>`).join('')}</div>` : '';
@@ -119,7 +119,7 @@
       const keep = el.querySelector('form.ri textarea');
       const val = keep ? keep.value : '', had = keep && document.activeElement === keep;
       const lf = el.querySelector('form.lf'); const lv = lf ? Object.fromEntries(new FormData(lf)) : null;
-      el.innerHTML = `<div class="rh">${avatar()}<div><b>${esc(T('Рада'))}</b><small><i></i>${esc(o.sub || T('ИИ консултант на проекта · отговаря веднага'))}</small></div>${S.msgs.length ? `<button type="button" class="x" data-rreset title="${esc(T('Нов разговор'))}" aria-label="${esc(T('Нов разговор'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg></button>` : ''}</div>
+      el.innerHTML = `<div class="rh">${avatar()}<div><b>${esc(T('Дана'))}</b><small><i></i>${esc(o.sub || T('ИИ консултант на проекта · отговаря веднага'))}</small></div>${S.msgs.length ? `<button type="button" class="x" data-rreset title="${esc(T('Нов разговор'))}" aria-label="${esc(T('Нов разговор'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg></button>` : ''}</div>
         <div class="rl">${list.join('')}</div>
         <form class="ri"><textarea rows="1" maxlength="800" placeholder="${esc(T('Напишете въпрос…'))}" aria-label="${esc(T('Напишете въпрос…'))}"></textarea><button type="submit" aria-label="${esc(T('Изпрати'))}"${busy ? ' disabled' : ''}>${SEND}</button></form>
         ${o.note ? `<div class="nt">${esc(o.note)}</div>` : ''}`;
@@ -134,7 +134,7 @@
       try { r = await o.send(S.msgs.map(m => ({ role: m.role, text: m.text })), unit || null, S.chat); } catch (e) { console.error(e); r = { error: 'server' }; }
       busy = false;
       if (!r || r.error || !r.text) {
-        S.msgs.push({ role: 'assistant', err: true, ask: !S.lead, text: T(r && r.error === 'busy' ? 'Рада има много разговори в момента. Оставете контакт и отдел продажби ще ви отговори.' : 'Не успях да отговоря. Опитайте отново или оставете контакт.') });
+        S.msgs.push({ role: 'assistant', err: true, ask: !S.lead, text: T(r && r.error === 'busy' ? 'Дана има много разговори в момента. Оставете контакт и отдел продажби ще ви отговори.' : 'Не успях да отговоря. Опитайте отново или оставете контакт.') });
       } else {
         if (r.chat) S.chat = r.chat;
         S.msgs.push({ role: 'assistant', text: r.text, units: r.units || [], opts: r.opts || [], ask: !!r.ask_contact });

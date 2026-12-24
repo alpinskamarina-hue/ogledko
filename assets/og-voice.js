@@ -70,7 +70,7 @@
       <div class="ogv-k"><label><input type="radio" name="vk${i}" data-vkind="voice" ${e.kind !== 'case' ? 'checked' : ''}> ${esc(L('Съвет'))}</label><label><input type="radio" name="vk${i}" data-vkind="case" ${e.kind === 'case' ? 'checked' : ''}> ${esc(L('Случай от практиката'))}</label></div>
       <div class="ogv-ta"><textarea rows="4" maxlength="1500" data-vbody placeholder="${esc(L('Вашият глас: 2–5 изречения със свои думи. Без имена на клиенти, телефони и точни адреси.'))}">${esc(e.body)}</textarea>
         ${sr ? `<button class="mic ${rec ? 'on' : ''}" data-vmic title="${esc(L('Диктувай'))}">${IC('mic', 20)}</button>` : ''}</div>
-      <div class="ogv-row"><span class="s" data-vlen>${e.body.length}/1500</span><button class="lnk" data-vtidy ${b ? 'disabled' : ''}>${IC('ai', 14)} ${esc(b === 'tidy' ? L('Рада подрежда…') : L('Подреди с Рада'))}</button></div>
+      <div class="ogv-row"><span class="s" data-vlen>${e.body.length}/1500</span><button class="lnk" data-vtidy ${b ? 'disabled' : ''}>${IC('ai', 14)} ${esc(b === 'tidy' ? L('Дана подрежда…') : L('Подреди с Дана'))}</button></div>
       <label class="ogv-c"><input type="checkbox" data-vchk ${e.checked ? 'checked' : ''}> ${esc(L('Проверих фактите в този раздел'))}</label>
       <label class="ogv-c"><input type="checkbox" data-vmine ${e.mine ? 'checked' : ''}> <b>${esc(L('Това са моите думи и моят опит'))}</b></label>
       <div class="ogv-row"><button class="pri" data-vsend ${b ? 'disabled' : ''}>${esc(b === 'send' ? L('Изпращане…') : e.status === 'ok' ? L('Изпрати поправката') : L('Изпрати гласа'))}</button><button class="sec" data-vdraft ${b ? 'disabled' : ''}>${esc(L('Запази чернова'))}</button>${e.id && e.status !== 'ok' ? `<button class="lnk" data-vdel>${esc(L('Изтрий'))}</button>` : ''}</div></div>`;
@@ -119,7 +119,7 @@
     const { e, k, sec } = edByEl(el), T = V.ctx.toast || alert;
     if ((e.body || '').trim().length < 20) { T(L('Първо напишете или надиктувайте няколко изречения')); return; }
     V.busy[k] = 'tidy'; draw();
-    try { const j = await fn({ action: 'voice_tidy', text: e.body, section: sec }); if (j.text) e.body = j.text.slice(0, 1500); if (j.removed && j.removed.length) T(L('Рада махна лични данни') + ': ' + j.removed.join(', ')); }
+    try { const j = await fn({ action: 'voice_tidy', text: e.body, section: sec }); if (j.text) e.body = j.text.slice(0, 1500); if (j.removed && j.removed.length) T(L('Дана махна лични данни') + ': ' + j.removed.join(', ')); }
     catch (er) { T(L('Грешка') + ': ' + er.message); }
     V.busy[k] = ''; draw();
   }

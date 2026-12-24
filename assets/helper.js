@@ -1,4 +1,4 @@
-// In-app helper for the broker: Рада (f) or Радо (m). A button with the avatar on every screen opens a chat panel.
+// In-app helper for the broker: Дана (f) or Дан (m). A button with the avatar on every screen opens a chat panel.
 // The helper answers how-to questions, highlights buttons on screen step by step, and prepares actions
 // (new client, task, viewing) that run only after the broker presses "Да". The secretary for clients is separate.
 // Needs window.OGAPP (bridge from app/index.html). Static UI text is Bulgarian and goes through OG_T (dictionary in i18n.js).
@@ -8,14 +8,14 @@
   const LG = () => window.OG_LANG || 'bg';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const A = () => window.OGAPP;
-  const NAME = { f: 'Рада', m: 'Радо' };
-  const NAME_L = { f: { bg: 'Рада', ru: 'Рада', en: 'Rada' }, m: { bg: 'Радо', ru: 'Радо', en: 'Rado' } };
+  const NAME = { f: 'Дана', m: 'Дан' };
+  const NAME_L = { f: { bg: 'Дана', ru: 'Дана', en: 'Dana' }, m: { bg: 'Дан', ru: 'Дан', en: 'Dan' } };
   const nm = k => NAME_L[k][LG()] || NAME[k];
-  const nmAsk = k => ({ bg: 'Попитайте ' + nm(k), ru: 'Спросите ' + (k === 'f' ? 'Раду' : 'Радо'), en: 'Ask ' + nm(k) })[LG()] || nm(k);
+  const nmAsk = k => ({ bg: 'Попитайте ' + nm(k), ru: 'Спросите ' + (k === 'f' ? 'Дану' : 'Дана'), en: 'Ask ' + nm(k) })[LG()] || nm(k);
   const persona = () => (A() && A().prof && A().prof.helper) || null;
   const pk = () => persona() || 'f';
 
-  // ---- Avatar: flat portrait, white shirt with red cross-stitch (шевица) collar; Радо wears a black елек ----
+  // ---- Avatar: flat portrait, white shirt with red cross-stitch (шевица) collar; Дан wears a black елек ----
   let uid = 0;
   function avatar(k) {
     const id = 'hav' + (++uid), skin = '#efc8a6', skin2 = '#dcae8a', hair = k === 'f' ? '#3b2620' : '#2e231c', red = '#1f5bd8';
@@ -133,7 +133,7 @@
   // ---- State: the chat lives in this browser (last 40 messages), nothing is stored on the server ----
   const S = { open: false, busy: false, msgs: [], pick: false, rec: null, tour: null };
   const PUB = () => !!(A() && A().public);
-  // Штаб: the visitor pressed the button Рада offered on a landing page (signup, demo, plus…): one beacon, no personal data
+  // Штаб: the visitor pressed the button Дана offered on a landing page (signup, demo, plus…): one beacon, no personal data
   function ctaHit(cta) {
     try {
       const m = PUB() && location.pathname.match(/^\/(pro|owner|build)\//); if (!m) return;
@@ -173,8 +173,8 @@
   }
   function greet() {
     const k = pk();
-    if (PUB()) return A().pubGreet ? A().pubGreet(k) : T(k === 'f' ? 'Здравейте, аз съм Рада от Veksa!' : 'Здравейте, аз съм Радо от Veksa!') + ' ' + T('Питайте ме как работи приложението, колко струва и как да започнете. Можете и с глас.');
-    return T(k === 'f' ? 'Здравейте, аз съм Рада!' : 'Здравейте, аз съм Радо!') + ' ' + T('Питайте ме къде какво има в Veksa и как се прави, или ме помолете: „добави клиент“, „запиши оглед“. Преди всяко действие ще ви питам.');
+    if (PUB()) return A().pubGreet ? A().pubGreet(k) : T(k === 'f' ? 'Здравейте, аз съм Дана от Veksa!' : 'Здравейте, аз съм Дан от Veksa!') + ' ' + T('Питайте ме как работи приложението, колко струва и как да започнете. Можете и с глас.');
+    return T(k === 'f' ? 'Здравейте, аз съм Дана!' : 'Здравейте, аз съм Дан!') + ' ' + T('Питайте ме къде какво има в Veksa и как се прави, или ме помолете: „добави клиент“, „запиши оглед“. Преди всяко действие ще ви питам.');
   }
   const SUG_PUB = ['Какво прави Veksa?', 'Колко струва?', 'Как работи ИИ секретарят?', 'Има ли пробен период?', 'Подходящо ли е за агенция?'];
   const SUG = ['Какво да направя днес?', 'Как да добавя имот?', 'Как да изпратя имот на клиент?', 'Как да направя PDF?', 'Как работи секретарят?'];
@@ -189,13 +189,13 @@
 <div style="color:var(--mute);font-size:13.5px">${T('Подсказва къде какво има в Veksa и върши рутината вместо вас. Двамата могат едно и също, изберете с кого ви е по-приятно.')}</div>
 ${pickHtml(false)}
 <div class="can"><i>${HI('guide')}</i><span>${T('Показва къде е бутонът и води стъпка по стъпка')}</span><i>${HI('bolt')}</i><span>${T('Добавя клиент, оглед или задача, ако помолите')}</span><i>${HI('sun')}</i><span>${T('Сутрин подсказва какво е важно днес')}</span><i>${HI('lock')}</i><span>${T('Преди всяко действие пита „Да?“')}</span></div>
-<button class="b pri go" data-hgo>${T(k === 'f' ? 'Избери Рада' : 'Избери Радо')}</button>
+<button class="b pri go" data-hgo>${T(k === 'f' ? 'Избери Дана' : 'Избери Дан')}</button>
 <div style="text-align:center;font-size:12.5px;color:var(--mute);margin-top:8px">${T('Можете да смените в Профил → Акаунт')}</div></div>`;
       return;
     }
     const msgs = S.msgs.length ? S.msgs : [{ role: 'ai', text: greet(), local: 1 }];
     p.innerHTML = `<div class="hd">${avatar(k)}<div><div class="n">${esc(nm(k))}</div><div class="on">${HI('dot',10,1)} ${T(PUB() ? 'ИИ консултант на Veksa' : 'ИИ помощник в Veksa')}</div></div><div class="sp"></div>
-<button class="ib" data-hsw title="${T(k === 'f' ? 'Смени на Радо' : 'Смени на Рада')}" aria-label="${T(k === 'f' ? 'Смени на Радо' : 'Смени на Рада')}">${ICON.sw}</button>
+<button class="ib" data-hsw title="${T(k === 'f' ? 'Смени на Дан' : 'Смени на Дана')}" aria-label="${T(k === 'f' ? 'Смени на Дан' : 'Смени на Дана')}">${ICON.sw}</button>
 <button class="ib" data-hclr title="${T('Изчисти разговора')}" aria-label="${T('Изчисти разговора')}">${ICON.clr}</button>
 <button class="ib" data-hx aria-label="${T('Затвори')}">${ICON.x}</button></div>
 ${ctxLabel()}
@@ -375,7 +375,7 @@ ${SR ? `<button type="button" class="rb mic" data-hmic aria-label="${T('Глас
     const s = app.todaySummary(); if (!s) return;
     try { localStorage.setItem(k, d); } catch (_) {}
     const t = document.createElement('div'); t.id = 'ogh-tip'; t.setAttribute('data-noi18n', '');
-    t.innerHTML = `<b>${T(pk() === 'f' ? 'Здравейте, аз съм Рада!' : 'Здравейте, аз съм Радо!')}</b>${esc(s)}<button class="x" type="button" aria-label="${T('Затвори')}">${HI('close',16,1)}</button>`;
+    t.innerHTML = `<b>${T(pk() === 'f' ? 'Здравейте, аз съм Дана!' : 'Здравейте, аз съм Дан!')}</b>${esc(s)}<button class="x" type="button" aria-label="${T('Затвори')}">${HI('close',16,1)}</button>`;
     t.onclick = e => { if (e.target.closest('.x')) { hideTip(); return; } open(); if (persona()) ask(T('Какво да направя днес?')); };
     document.body.appendChild(t); setTimeout(hideTip, 12000);
   }
@@ -385,8 +385,8 @@ ${SR ? `<button type="button" class="rb mic" data-hmic aria-label="${T('Глас
     const t = e.target; let b;
     if (b = t.closest('[data-hpick]')) {
       const k = b.dataset.hpick; b.parentElement.querySelectorAll('[data-hpick]').forEach(x => x.classList.toggle('on', x === b));
-      if (!t.closest('#ogh')) { await A().setHelper(k); fab(); A().toast(T(k === 'f' ? 'Вашият помощник е Рада' : 'Вашият помощник е Радо')); return; }
-      S.pickTmp = k; const g = document.querySelector('#ogh [data-hgo]'); if (g) g.textContent = T(k === 'f' ? 'Избери Рада' : 'Избери Радо'); return;
+      if (!t.closest('#ogh')) { await A().setHelper(k); fab(); A().toast(T(k === 'f' ? 'Вашият помощник е Дана' : 'Вашият помощник е Дан')); return; }
+      S.pickTmp = k; const g = document.querySelector('#ogh [data-hgo]'); if (g) g.textContent = T(k === 'f' ? 'Избери Дана' : 'Избери Дан'); return;
     }
     if (!t.closest('#ogh, #ogh-coach')) return;
     if (t.closest('[data-hgo]')) { const k = S.pickTmp || 'f'; await A().setHelper(k); S.pick = false; fab(); paint(); return; }
@@ -412,7 +412,7 @@ ${SR ? `<button type="button" class="rb mic" data-hmic aria-label="${T('Глас
   });
   document.addEventListener('input', e => { if (e.target.matches && e.target.matches('#ogh textarea')) { e.target.style.height = 'auto'; e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px'; } });
 
-  // ---- Public pages: Рада writes first (window.OGAPP.pubNudge). Max 3 per session, each once; X stops them for the session. ----
+  // ---- Public pages: Дана writes first (window.OGAPP.pubNudge). Max 3 per session, each once; X stops them for the session. ----
   function nudges(cfg) {
     const SK = 'og-nudge-' + (A().pubKey || 'pub');
     let st = {}; try { st = JSON.parse(sessionStorage.getItem(SK) || '{}'); } catch (_) {}
@@ -451,7 +451,7 @@ ${SR ? `<button type="button" class="rb mic" data-hmic aria-label="${T('Глас
     setTimeout(() => {
       if (S.open || document.getElementById('ogh-tip')) return;
       const t = document.createElement('div'); t.id = 'ogh-tip'; t.setAttribute('data-noi18n', '');
-      t.innerHTML = `<b>${T(pk() === 'f' ? 'Здравейте, аз съм Рада!' : 'Здравейте, аз съм Радо!')}</b>${A().pubTip ? A().pubTip() : T('Да ви покажа как Veksa отговаря на клиентите вместо вас?')}<button class="x" type="button" aria-label="${T('Затвори')}">${HI('close',16,1)}</button>`;
+      t.innerHTML = `<b>${T(pk() === 'f' ? 'Здравейте, аз съм Дана!' : 'Здравейте, аз съм Дан!')}</b>${A().pubTip ? A().pubTip() : T('Да ви покажа как Veksa отговаря на клиентите вместо вас?')}<button class="x" type="button" aria-label="${T('Затвори')}">${HI('close',16,1)}</button>`;
       t.onclick = e => { if (e.target.closest('.x')) { hideTip(); return; } open(); };
       document.body.appendChild(t); setTimeout(hideTip, 15000);
     }, 9000);

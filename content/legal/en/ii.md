@@ -9,7 +9,7 @@ Ogledko uses artificial intelligence to save time for agents, owners and develop
 ## 1. Where we use AI
 
 - The agent's **AI secretary**: replies to clients in Telegram, on live links and on the website, books viewings, fills in the CRM.
-- **Rada / Rado**: the assistant on the portal, landing pages, workspaces and project pages.
+- **Dana / Dan**: the assistant on the portal, landing pages, workspaces and project pages.
 - **Texts**: property descriptions, translations (for example "About me"), reports.
 - **Photos**: photo enhancement (light, colour, angle) and detecting furniture and appliances from photos.
 - **Calculations**: % match with a search, estimated buying costs.

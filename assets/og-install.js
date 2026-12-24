@@ -1,5 +1,5 @@
 // Предложение „Сложете приложението на телефона“ в кабинетите Pro (/app/), Owner (/owner/app/) и Build (/build/app/).
-// Рада се появява отдолу, след като кабинетът се отвори. Android/Chrome: бутон „Инсталирай“ (beforeinstallprompt);
+// Дана се появява отдолу, след като кабинетът се отвори. Android/Chrome: бутон „Инсталирай“ (beforeinstallprompt);
 // iPhone/iPad: стъпки „Сподели → Добави към началния екран“; иначе: подсказка за менюто ⋮.
 // Не се показва, ако приложението вече е отворено като инсталирано, в демо или след „По-късно“ (7 дни, после 30).
 // Ръчно: OGINSTALL.show(true). Текстовете са на български, i18n.js ги превежда по речника отдолу.
@@ -36,7 +36,7 @@
   const logo = `<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.2"/></svg>`;
   const share = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>`;
   const dots = `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>`;
-  function face() { // Рада: същият образ като в помощника (assets/helper.js)
+  function face() { // Дана: същият образ като в помощника (assets/helper.js)
     const x = (cx, cy, s) => `M${cx - s} ${cy - s}L${cx + s} ${cy + s}M${cx + s} ${cy - s}L${cx - s} ${cy + s}`;
     const st = [[38, 79], [42, 83], [46, 87], [62, 79], [58, 83], [54, 87], [50, 91], [34, 84], [66, 84], [30, 90], [70, 90]].map(p => x(p[0], p[1], 1.6)).join('');
     const h = '#3b2620', r = '#1f5bd8';
@@ -66,7 +66,7 @@
     if (!force) { const s = get(); if (s.done || DEMO || (s.until && Date.now() < s.until) || !(dp || MOBILE)) return; }
     if (!document.getElementById('ogi-css')) { const st = document.createElement('style'); st.id = 'ogi-css'; st.textContent = css; document.head.appendChild(st); }
     el = document.createElement('div'); el.id = 'ogi'; el.setAttribute('role', 'dialog'); el.setAttribute('data-noi18n', '');
-    el.innerHTML = `<div class="ogi-hd"><div class="ogi-av">${face()}</div><div><div class="ogi-who">Рада</div><div class="ogi-t">${esc(T('Сложете'))} <span>Veksa ${NM}</span> ${esc(T('на телефона'))}</div></div><button class="ogi-x" data-ogi="later" aria-label="×">×</button></div>${body()}`;
+    el.innerHTML = `<div class="ogi-hd"><div class="ogi-av">${face()}</div><div><div class="ogi-who">Дана</div><div class="ogi-t">${esc(T('Сложете'))} <span>Veksa ${NM}</span> ${esc(T('на телефона'))}</div></div><button class="ogi-x" data-ogi="later" aria-label="×">×</button></div>${body()}`;
     el.addEventListener('click', async e => {
       const b = e.target.closest('[data-ogi]'); if (!b) return;
       if (b.dataset.ogi === 'later') { const n = (get().n || 0) + 1; put({ n, until: Date.now() + (n >= 2 ? 30 : 7) * 864e5 }); hide(); return; }

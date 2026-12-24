@@ -2,7 +2,7 @@
 // Откъде са числата: подобни имоти и сделки от Veksa (функция telegram, action price_comps),
 // аналози, които брокерът е видял сам (връзка → action price_link чете само тази страница, или ръчно), тренд на НСИ.
 // Нищо не се сваля масово от чужди портали. Резултат: медиана €/м², поправки, диапазон и отчет за собственика (PDF, 2 стр., BG/RU/EN).
-// OGPE.init(ctx) веднъж; OGPE.tab(p) → html на вкладката; OGPE.nudge(p) → подсказка на Рада в „Имот“. Данните се пазят в properties.price_est (090_price_estimate.sql).
+// OGPE.init(ctx) веднъж; OGPE.tab(p) → html на вкладката; OGPE.nudge(p) → подсказка на Дана в „Имот“. Данните се пазят в properties.price_est (090_price_estimate.sql).
 (function () {
   // НСИ: индекс на цените на жилищата, годишно изменение (обновява се ръчно всяко тримесечие; НСИ не дава средни цени по квартали)
   const NSI = { yoy: 15.5, q: { bg: 'II тримесечие 2026', ru: 'II квартал 2026', en: 'Q2 2026' }, url: 'https://www.nsi.bg/statistical-data/99' };
@@ -24,7 +24,7 @@
     'Поправки': ['Поправки', 'Adjustments'], 'може да се променят': ['можно менять', 'you can change them'],
     'Близо до морето': ['Близко к морю', 'Close to the sea'], 'Първи етаж': ['Первый этаж', 'First floor'], 'Последен етаж': ['Последний этаж', 'Top floor'],
     'Панел / ЕПК': ['Панель / ЕПК', 'Panel building'], 'Обзаведен': ['С мебелью', 'Furnished'], 'Цена в обявата → сделка': ['Цена предложения → сделки', 'Asking price → sale price'],
-    'Началните проценти са ориентир. Когато в Veksa има достатъчно сделки, Рада ще ги нагласи по реалните цени.': ['Стартовые проценты — ориентир. Когда в Veksa накопятся сделки, Рада подстроит их под реальные цены.', 'The starting percentages are a guide. Once Veksa has enough sales, Rada will tune them to real prices.'],
+    'Началните проценти са ориентир. Когато в Veksa има достатъчно сделки, Дана ще ги нагласи по реалните цени.': ['Стартовые проценты — ориентир. Когда в Veksa накопятся сделки, Дана подстроит их под реальные цены.', 'The starting percentages are a guide. Once Veksa has enough sales, Dana will tune them to real prices.'],
     'Откъде са числата': ['Откуда цифры', 'Where the numbers come from'],
     'НСИ': ['НСИ', 'NSI'], 'м до морето': ['м до моря', 'm to the sea'], 'Тренд на пазара — НСИ': ['Тренд рынка — НСИ', 'Market trend — NSI'],
     'Цените на жилищата в България за година.': ['Цены на жильё в Болгарии за год.', 'Home prices in Bulgaria over a year.'],
@@ -36,7 +36,7 @@
     'Поставете връзка: imot.bg, alo.bg, homes.bg…': ['Вставьте ссылку: imot.bg, alo.bg, homes.bg…', 'Paste a link: imot.bg, alo.bg, homes.bg…'],
     'Добави': ['Добавить', 'Add'], 'Ръчно': ['Вручную', 'By hand'], 'Чета страницата…': ['Читаю страницу…', 'Reading the page…'],
     'Източник': ['Источник', 'Source'], 'Описание': ['Описание', 'Description'], 'м²': ['м²', 'm²'], '€/м²': ['€/м²', '€/m²'],
-    'Рада сама изключва неподходящите (ново строителство, площ извън ±20%, много различна цена). Можете да ги включите отново.': ['Рада сама выключает неподходящие (новостройки, площадь вне ±20%, сильно другая цена). Можно включить обратно.', 'Rada switches off the ones that do not fit (new builds, area outside ±20%, very different price). You can switch them back on.'],
+    'Дана сама изключва неподходящите (ново строителство, площ извън ±20%, много различна цена). Можете да ги включите отново.': ['Дана сама выключает неподходящие (новостройки, площадь вне ±20%, сильно другая цена). Можно включить обратно.', 'Dana switches off the ones that do not fit (new builds, area outside ±20%, very different price). You can switch them back on.'],
     'площ извън ±20%': ['площадь вне ±20%', 'area outside ±20%'], 'ново строителство': ['новостройка', 'new build'], 'много различна цена': ['сильно другая цена', 'very different price'],
     'изключен от вас': ['выключен вами', 'switched off by you'], 'продаден': ['продан', 'sold'], 'ваш': ['ваш', 'yours'],
     'Цена, €': ['Цена, €', 'Price, €'], 'Площ, м²': ['Площадь, м²', 'Area, m²'], 'Етаж': ['Этаж', 'Floor'], 'Бележка': ['Заметка', 'Note'], 'Откъде': ['Откуда', 'Where from'],
@@ -170,7 +170,7 @@
     const adjBox = `<div class="card"><div class="pe-h"><b>Поправки</b><small>може да се променят</small></div><div class="pe-adj">
       ${adj.map((a) => `<label class="${a.on ? '' : 'off'}"><input type="checkbox" data-pe-adj="${a.k}" ${a.on ? 'checked' : ''}><span>${esc(ADJ_L[a.k].bg)}</span>${a.note ? ` <small class="s" data-noi18n>${esc(a.note)}</small>` : ''}<span class="sp"></span><input type="number" step="1" min="-30" max="30" value="${a.pct}" data-pe-pct="${a.k}" data-noi18n><span data-noi18n>%</span></label>`).join('')}
       <label><span>Цена в обявата → сделка</span><span class="sp"></span><input type="number" step="1" min="-20" max="0" value="${est(p).deal != null ? est(p).deal : DEAL_PCT}" data-pe-deal data-noi18n><span data-noi18n>%</span></label></div>
-      <div class="s" style="margin-top:8px">Началните проценти са ориентир. Когато в Veksa има достатъчно сделки, Рада ще ги нагласи по реалните цени.</div></div>`;
+      <div class="s" style="margin-top:8px">Началните проценти са ориентир. Когато в Veksa има достатъчно сделки, Дана ще ги нагласи по реалните цени.</div></div>`;
     const man = S.man === p.id ? `<div class="pe-man" data-noi18n-skip>
       <label><span>Цена, €</span><input id="pe_m_price" type="number" min="1" inputmode="numeric"></label><label><span>Площ, м²</span><input id="pe_m_area" type="number" min="1" step="0.1" inputmode="decimal"></label>
       <label><span>Етаж</span><input id="pe_m_floor" placeholder="3/5"></label><label><span>Откъде</span><input id="pe_m_src" placeholder="imot.bg"></label><label class="w"><span>Бележка</span><input id="pe_m_note"></label>
@@ -185,7 +185,7 @@
         <div class="pe-paste"><input id="pe_url" type="url" inputmode="url" placeholder="Поставете връзка: imot.bg, alo.bg, homes.bg…" ${S.busy ? 'disabled' : ''}><button class="pri" type="button" data-pe-add ${S.busy ? 'disabled' : ''}>${S.busy ? 'Чета страницата…' : 'Добави'}</button><button class="sec" type="button" data-pe-man>Ръчно</button></div>
         ${S.err ? `<div class="s pe-err">${esc(S.err)}</div>` : ''}${man}</div></div>
       ${r.all.length ? `<div class="pe-tw"><table class="pe-t"><tr><th>Източник</th><th>Описание</th><th class="n">Цена</th><th class="n">м²</th><th class="n">€/м²</th><th></th></tr>${rows}</table></div>
-      <div class="s" style="margin-top:8px">Рада сама изключва неподходящите (ново строителство, площ извън ±20%, много различна цена). Можете да ги включите отново.</div>` : ''}</div>`;
+      <div class="s" style="margin-top:8px">Дана сама изключва неподходящите (ново строителство, площ извън ±20%, много различна цена). Можете да ги включите отново.</div>` : ''}</div>`;
     return `<div class="pe">${head}${adjBox}${src}</div>`;
   }
 

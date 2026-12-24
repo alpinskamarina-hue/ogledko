@@ -28,13 +28,13 @@ window.OG_ADD&&OG_ADD({
  'Не се получи. Опитайте отново.':['Не получилось. Попробуйте ещё раз.','That did not work. Please try again.'],
  'ИИ отказа да обработи тази снимка.':['ИИ отказался обрабатывать это фото.','The AI declined to process this photo.'],
  'Снимката е подобрена':['Фото улучшено','Photo enhanced'],'Оригиналът е върнат':['Оригинал возвращён','Original restored'],'Всички снимки са подобрени':['Все фото улучшены','All photos enhanced'],
- 'Мебел и техника':['Мебель и техника','Furniture and appliances'],'Рада намери на снимките мебел и техника':['Рада нашла на фото мебель и технику','Rada found furniture and appliances in the photos'],
+ 'Мебел и техника':['Мебель и техника','Furniture and appliances'],'Дана намери на снимките мебел и техника':['Дана нашла на фото мебель и технику','Dana found furniture and appliances in the photos'],
  'Махнете излишното, добавете това, което не е в кадър. Влиза в обявата и в подбора на клиенти.':['Снимите лишнее, добавьте то, что не попало в кадр. Это попадёт в объявление и в подбор клиентов.','Untick what is wrong, add what is out of frame. It goes into the listing and client matching.'],
  'не съм сигурна':['не уверена','not sure'],'+ Добави':['+ Добавить','+ Add'],'Добави свое…':['Добавить своё…','Add your own…'],'Намери по снимките':['Найти по фото','Find in photos'],'Търся мебелта…':['Ищу мебель…','Looking for furniture…'],
  'Обзаведен':['Обставлена','Furnished'],'Частично обзаведен':['Частично обставлена','Partly furnished'],'Необзаведен':['Без мебели','Unfurnished'],
  'Обзавеждане: предлагам':['Обзавеждане: предлагаю','Furnishing: I suggest'],'Приложи':['Применить','Apply'],
  'Качете снимки, после натиснете „Намери по снимките“.':['Загрузите фото, затем нажмите «Найти по фото».','Upload photos, then press “Find in photos”.'],
- 'Рада ще разгледа снимките и ще предложи списък.':['Рада посмотрит фото и предложит список.','Rada will look at the photos and suggest a list.'],
+ 'Дана ще разгледа снимките и ще предложи списък.':['Дана посмотрит фото и предложит список.','Dana will look at the photos and suggest a list.'],
  'На снимките не намерих мебел.':['На фото мебель не нашлась.','No furniture found in the photos.'],
  'Снимка, подобрена от ИИ':['Фото, улучшенное ИИ','Photo enhanced by AI'],
  'Одобрена':['Утверждено','Approved'],'Провери':['Проверить','Review'],'Нова · провери':['Новое · проверьте','New · review'],
@@ -193,7 +193,7 @@ function eqCard(p,opts={}){const EQ=window.OGEQ;if(!EQ)return'';const lg=window.
  const chip=k=>`<button type="button" class="phai-chip ${cur.has(k)?'on':''}" data-eq="${esc(k)}" data-noi18n><span class="ck">${cur.has(k)?'✓':''}</span>${esc(EQ.label(k,lg))}${unsure.has(k)&&!cur.has(k)?` <small>${esc(T('не съм сигурна'))}</small>`:''}</button>`;
  const groups=EQ.groups.map(g=>({g,ks:g.keys.filter(k=>keys.has(k))})).filter(x=>x.ks.length);const custom=[...keys].filter(k=>!EQ.isKey(k));
  const sug=f&&FURN[f.furnished];
- return `<div class="phai-eq ${opts.cls||'card'}"><div style="display:flex;gap:10px;align-items:center">${opts.av||''}<div style="flex:1;min-width:0"><b>${esc(T(f?'Рада намери на снимките мебел и техника':'Мебел и техника'))}</b><div class="s" style="font-size:13px;color:var(--mute)">${esc(T(keys.size?'Махнете излишното, добавете това, което не е в кадър. Влиза в обявата и в подбора на клиенти.':(f?'На снимките не намерих мебел.':(p.photos||[]).length?'Рада ще разгледа снимките и ще предложи списък.':'Качете снимки, после натиснете „Намери по снимките“.')))}</div></div>
+ return `<div class="phai-eq ${opts.cls||'card'}"><div style="display:flex;gap:10px;align-items:center">${opts.av||''}<div style="flex:1;min-width:0"><b>${esc(T(f?'Дана намери на снимките мебел и техника':'Мебел и техника'))}</b><div class="s" style="font-size:13px;color:var(--mute)">${esc(T(keys.size?'Махнете излишното, добавете това, което не е в кадър. Влиза в обявата и в подбора на клиенти.':(f?'На снимките не намерих мебел.':(p.photos||[]).length?'Дана ще разгледа снимките и ще предложи списък.':'Качете снимки, после натиснете „Намери по снимките“.')))}</div></div>
  <button type="button" class="${opts.btn||'sec'}" data-eqfind ${(p.photos||[]).length?'':'disabled'} style="flex:none">${esc(T(E.wait===p.id?'Търся мебелта…':'Намери по снимките'))}</button></div>
  ${groups.map(x=>`<div class="grp" data-noi18n>${esc(EQ.groupName(x.g.g,lg))}</div><div class="phai-chips">${x.ks.map(chip).join('')}</div>`).join('')}
  ${custom.length?`<div class="phai-chips">${custom.map(chip).join('')}</div>`:''}

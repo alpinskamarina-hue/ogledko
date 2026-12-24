@@ -15,7 +15,7 @@
   once('.map .row', 'in', .4);
   once('.bars', 'on', .35);
   once('.coast', 'on', .25);
-  // Rada scenes run only on screen (landing-fx handles .feat/.pain)
+  // Dana scenes run only on screen (landing-fx handles .feat/.pain)
   // Early access: free places left, ring fills with the share already taken
   const num = document.getElementById('eNum'), ring = document.getElementById('eRing');
   const show = left => {
