@@ -20,32 +20,32 @@ const T = {
     desc: 'Отговори на въпросите на купувачите на имоти в България: документи, такси, наем, райони. С коментари на практикуващи брокери.',
     ask: 'Напишете въпроса си, например: може ли чужденец да купи апартамент?', find: 'Търси', all: 'Всички въпроси', aud: { in: 'Купувам в България', abroad: 'Купувам от чужбина' },
     answered: n => n === 1 ? '1 брокер отговори' : n + ' брокери отговориха', upd: 'Обновено', min: 'мин', experts: 'Експерти на Наръчника', answers: n => n === 1 ? '1 отговор' : n + ' отговора',
-    fresh: 'Нови въпроси', brk: 'Брокер ли сте?', brkP: 'Отговорете със своя глас на въпрос на купувач. Името, снимката и страницата ви ще са в статията и в Google.', brkB: 'Отговорете в Огледко Pro',
+    fresh: 'Нови въпроси', brk: 'Брокер ли сте?', brkP: 'Отговорете със своя глас на въпрос на купувач. Името, снимката и страницата ви ще са в статията и в Google.', brkB: 'Отговорете в Veksa Pro',
     short: 'Кратък отговор', voice: 'Гласът на брокера', case: 'Случай от практиката', page: 'Страницата на брокера', askB: 'Попитайте брокера', expert: 'Експерт', checkedF: 'Проверено', src: 'Източници', checkedV: 'провери фактите',
     tabA: 'Статия', tabV: 'Гласове на брокерите', tabF: 'Въпроси', toc: 'В статията', faq: 'Често задавани въпроси', rel: 'Подобни въпроси', allV: 'Всички гласове',
     noAns: 'Не намерихте отговор за вашия случай?', noAnsP: 'Попитайте Рада на портала или брокер, който работи в нужния град.', rada: 'Попитайте Рада', props: 'Вижте обяви',
     by: 'Отговарят', years: n => n + ' г. опит', speaks: 'говори', empty: 'Първите отговори идват скоро.', emptyP: 'Събираме въпросите на купувачите и ги даваме на брокери да отговорят.',
-    sendQ: 'Не намирате своя въпрос? Изпратете го: брокерите ще отговорят в нова статия. Без име и телефон.', sendB: 'Изпрати въпроса', sentQ: 'Благодарим! Въпросът е при нас.', nores: 'Няма такъв въпрос още. Попитайте Рада, а ние ще го дадем на брокерите.', team: 'Екипът на Огледко', home: 'Огледко', props2: 'Всички обяви', nb: 'Ново строителство', own: 'За собственици', pro: 'За брокери', demo: 'Демо: примерни текстове, не са проверени и не се показват в Google.', dl: 'bg-BG' },
+    sendQ: 'Не намирате своя въпрос? Изпратете го: брокерите ще отговорят в нова статия. Без име и телефон.', sendB: 'Изпрати въпроса', sentQ: 'Благодарим! Въпросът е при нас.', nores: 'Няма такъв въпрос още. Попитайте Рада, а ние ще го дадем на брокерите.', team: 'Екипът на Veksa', home: 'Veksa', props2: 'Всички обяви', nb: 'Ново строителство', own: 'За собственици', pro: 'За брокери', demo: 'Демо: примерни текстове, не са проверени и не се показват в Google.', dl: 'bg-BG' },
   ru: { sec: 'Вопросы', h1: 'Вопросы о покупке жилья в Болгарии', sub: 'Отвечают брокеры, которые каждый день проводят сделки. Факты проверены, у каждой статьи дата и имя.',
     desc: 'Ответы на вопросы покупателей недвижимости в Болгарии: документы, расходы, аренда, районы. С комментариями практикующих брокеров.',
     ask: 'Напишите вопрос, например: может ли иностранец купить квартиру?', find: 'Найти', all: 'Все вопросы', aud: { in: 'Покупаю в Болгарии', abroad: 'Покупаю из-за рубежа' },
     answered: n => n + ' ' + ru(n, 'брокер ответил', 'брокера ответили', 'брокеров ответили'), upd: 'Обновлено', min: 'мин', experts: 'Эксперты Наръчника', answers: n => n + ' ' + ru(n, 'ответ', 'ответа', 'ответов'),
-    fresh: 'Новые вопросы', brk: 'Вы брокер?', brkP: 'Ответьте своим голосом на вопрос покупателя. Ваше имя, фото и страница будут в статье и в Google.', brkB: 'Ответить в Огледко Pro',
+    fresh: 'Новые вопросы', brk: 'Вы брокер?', brkP: 'Ответьте своим голосом на вопрос покупателя. Ваше имя, фото и страница будут в статье и в Google.', brkB: 'Ответить в Veksa Pro',
     short: 'Короткий ответ', voice: 'Голос брокера', case: 'Случай из практики', page: 'Страница брокера', askB: 'Спросить брокера', expert: 'Эксперт', checkedF: 'Проверено', src: 'Источники', checkedV: 'проверил факты',
     tabA: 'Статья', tabV: 'Голоса брокеров', tabF: 'Вопросы', toc: 'В статье', faq: 'Частые вопросы', rel: 'Похожие вопросы', allV: 'Все голоса',
     noAns: 'Не нашли ответ на свой случай?', noAnsP: 'Спросите Раду на портале или брокера, который работает в нужном городе.', rada: 'Спросить Раду', props: 'Смотреть объекты',
     by: 'Отвечают', years: n => 'опыт ' + n + ' ' + ru(n, 'год', 'года', 'лет'), speaks: 'говорит', empty: 'Первые ответы скоро.', emptyP: 'Собираем вопросы покупателей и отдаём брокерам, чтобы ответили.',
-    sendQ: 'Не нашли свой вопрос? Отправьте его: брокеры ответят на него в новой статье. Без имени и телефона.', sendB: 'Отправить вопрос', sentQ: 'Спасибо! Вопрос у нас.', nores: 'Такого вопроса пока нет. Спросите Раду, а мы передадим его брокерам.', team: 'Команда Огледко', home: 'Огледко', props2: 'Все объекты', nb: 'Новостройки', own: 'Собственникам', pro: 'Для брокеров', demo: 'Демо: примерные тексты, не проверены и не показываются в Google.', dl: 'ru-RU' },
+    sendQ: 'Не нашли свой вопрос? Отправьте его: брокеры ответят на него в новой статье. Без имени и телефона.', sendB: 'Отправить вопрос', sentQ: 'Спасибо! Вопрос у нас.', nores: 'Такого вопроса пока нет. Спросите Раду, а мы передадим его брокерам.', team: 'Команда Veksa', home: 'Veksa', props2: 'Все объекты', nb: 'Новостройки', own: 'Собственникам', pro: 'Для брокеров', demo: 'Демо: примерные тексты, не проверены и не показываются в Google.', dl: 'ru-RU' },
   en: { sec: 'Questions', h1: 'Questions about buying a home in Bulgaria', sub: 'Answered by brokers who close deals every day. Facts checked, every article has a date and a name.',
     desc: 'Answers to the questions of property buyers in Bulgaria: documents, costs, renting, areas. With comments from working brokers.',
     ask: 'Type your question, e.g. can a foreigner buy an apartment?', find: 'Search', all: 'All questions', aud: { in: 'Buying in Bulgaria', abroad: 'Buying from abroad' },
     answered: n => n === 1 ? '1 broker answered' : n + ' brokers answered', upd: 'Updated', min: 'min', experts: 'Guide experts', answers: n => n === 1 ? '1 answer' : n + ' answers',
-    fresh: 'New questions', brk: 'Are you a broker?', brkP: 'Answer a buyer’s question in your own voice. Your name, photo and page appear in the article and in Google.', brkB: 'Answer in Ogledko Pro',
+    fresh: 'New questions', brk: 'Are you a broker?', brkP: 'Answer a buyer’s question in your own voice. Your name, photo and page appear in the article and in Google.', brkB: 'Answer in Veksa Pro',
     short: 'Short answer', voice: 'Broker’s voice', case: 'From practice', page: 'Broker’s page', askB: 'Ask the broker', expert: 'Expert', checkedF: 'Checked', src: 'Sources', checkedV: 'checked the facts',
     tabA: 'Article', tabV: 'Brokers’ voices', tabF: 'Questions', toc: 'In this article', faq: 'Frequently asked questions', rel: 'Similar questions', allV: 'All voices',
     noAns: 'No answer for your case?', noAnsP: 'Ask Rada on the portal or a broker who works in the city you need.', rada: 'Ask Rada', props: 'See listings',
     by: 'Answered by', years: n => n + (n === 1 ? ' year' : ' years') + ' in the trade', speaks: 'speaks', empty: 'The first answers are coming soon.', emptyP: 'We collect buyers’ questions and give them to brokers to answer.',
-    sendQ: 'Did not find your question? Send it: brokers will answer it in a new article. No name or phone needed.', sendB: 'Send the question', sentQ: 'Thank you! We have your question.', nores: 'No such question yet. Ask Rada and we will pass it to the brokers.', team: 'The Ogledko team', home: 'Ogledko', props2: 'All listings', nb: 'New builds', own: 'For owners', pro: 'For brokers', demo: 'Demo: sample texts, not checked and hidden from Google.', dl: 'en-GB' },
+    sendQ: 'Did not find your question? Send it: brokers will answer it in a new article. No name or phone needed.', sendB: 'Send the question', sentQ: 'Thank you! We have your question.', nores: 'No such question yet. Ask Rada and we will pass it to the brokers.', team: 'The Veksa team', home: 'Veksa', props2: 'All listings', nb: 'New builds', own: 'For owners', pro: 'For brokers', demo: 'Demo: sample texts, not checked and hidden from Google.', dl: 'en-GB' },
 };
 // Темы статьи словами покупателя (ключи как в блоге / kalina_articles.category)
 const CAT = {
@@ -192,11 +192,11 @@ function head({ lg, title, desc, url, alts = [], noindex, ld = [], type = 'websi
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${SITE}${url}">${al}
 <meta name="robots" content="${noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large,max-snippet:-1'}">
-<meta property="og:type" content="${type}"><meta property="og:site_name" content="Огледко"><meta property="og:locale" content="${loc}">
+<meta property="og:type" content="${type}"><meta property="og:site_name" content="Veksa"><meta property="og:locale" content="${loc}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}${url}">
 <meta property="og:image" content="${image ? esc(image) : SITE + '/assets/blog/og-blog.png'}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png"><link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
-<meta name="theme-color" content="#c8102e">
+<meta name="theme-color" content="#1f5bd8">
 <script src="/assets/og-theme.js?v=1"></script>
 <script src="/assets/og-consent.js?v=3" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -209,9 +209,9 @@ ${ld.map(x => `<script type="application/ld+json">${JSON.stringify(x).replace(/<
 function header(lg, langUrls) {
   const t = T[lg], P = lg === 'bg' ? '' : '?lang=' + lg;
   const langs = LANGS.map(l => `<a href="${esc(langUrls[l] || BASE[l])}"${l === lg ? ' class="on" aria-current="true"' : ''} hreflang="${l}">${l.toUpperCase()}</a>`).join('');
-  return `<header class="qa-hd"><a class="logo" href="${PORTAL[lg]}"><span class="lm">${LOGO}</span>Огледко</a><nav><a href="${PORTAL[lg]}#all">${t.props2}</a><a href="/novo/${P}">${t.nb}</a><a class="on" href="${BASE[lg]}">${t.sec}</a></nav><span class="sp"></span><a class="br" href="/owner/${lg === 'bg' ? '' : lg + '/'}">${t.own}</a><a class="pro" href="/pro/${lg === 'bg' ? '' : lg + '/'}">${t.pro} <em>Pro</em></a><span id="qa-theme"></span><span class="qa-lg">${langs}</span></header>`;
+  return `<header class="qa-hd"><a class="logo" href="${PORTAL[lg]}"><span class="lm">${LOGO}</span>Veksa</a><nav><a href="${PORTAL[lg]}#all">${t.props2}</a><a href="/novo/${P}">${t.nb}</a><a class="on" href="${BASE[lg]}">${t.sec}</a></nav><span class="sp"></span><a class="br" href="/owner/${lg === 'bg' ? '' : lg + '/'}">${t.own}</a><a class="pro" href="/pro/${lg === 'bg' ? '' : lg + '/'}">${t.pro} <em>Pro</em></a><span id="qa-theme"></span><span class="qa-lg">${langs}</span></header>`;
 }
-const footer = lg => `<footer class="qa-ft"><a href="${PORTAL[lg]}">Огледко</a><a href="${BASE[lg]}">${T[lg].sec}</a><a href="/pro/${lg === 'bg' ? '' : lg + '/'}">Огледко Pro</a><a href="/owner/${lg === 'bg' ? '' : lg + '/'}">Огледко Owner</a><a href="/legal/">© ${new Date().getFullYear()} Огледко</a></footer>
+const footer = lg => `<footer class="qa-ft"><a href="${PORTAL[lg]}">Veksa</a><a href="${BASE[lg]}">${T[lg].sec}</a><a href="/pro/${lg === 'bg' ? '' : lg + '/'}">Veksa Pro</a><a href="/owner/${lg === 'bg' ? '' : lg + '/'}">Veksa Owner</a><a href="/legal/">© ${new Date().getFullYear()} Veksa</a></footer>
 <script>window.OG_THEMESEL&&OG_THEMESEL.mount&&OG_THEMESEL.mount('#qa-theme');</script>`;
 const demoBar = (lg, demo) => demo ? `<div class="qa-demo">${T[lg].demo}</div>` : '';
 const audTag = (a, lg) => a.aud === 'abroad' ? `<span class="qa-tag r">${T[lg].aud.abroad}</span>` : a.aud === 'in' ? `<span class="qa-tag">${T[lg].aud.in}</span>` : '';
@@ -233,7 +233,7 @@ ${v ? `<a class="vq" href="${a.url}${q}"><span class="w">${av(v, 's')}<span><b>$
   const ld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: t.h1, description: t.desc, url: SITE + BASE[lg], inLanguage: lg,
     mainEntity: { '@type': 'ItemList', itemListElement: items.slice(0, 50).map((a, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + a.url, name: a.title })) } }];
   const alts = LANGS.map(l => ({ lang: l, url: BASE[l] }));
-  return head({ lg, title: `${t.h1} · Огледко`, desc: t.desc, url: BASE[lg], alts, noindex: demo || !items.length, ld }) + header(lg, BASE) + demoBar(lg, demo) + `
+  return head({ lg, title: `${t.h1} · Veksa`, desc: t.desc, url: BASE[lg], alts, noindex: demo || !items.length, ld }) + header(lg, BASE) + demoBar(lg, demo) + `
 <main class="qa-list"><section class="qa-hero"><h1>${t.h1}</h1><p>${t.sub}</p>
 <form class="qa-ask" role="search" onsubmit="return false"><input id="qa-q" type="search" placeholder="${esc(t.ask)}" aria-label="${esc(t.ask)}" autocomplete="off"><button type="submit">${t.find}</button></form>
 ${items.length ? `<div class="qa-chips">${chips}</div>` : ''}
@@ -268,17 +268,17 @@ async function articlePage(lg, a, all, demo) {
   const persons = a.brokers.map(x => { const b = who(x.v); return { '@type': 'Person', name: b.name || t.team, ...(b.handle ? { url: `${SITE}/b/${encodeURIComponent(b.handle)}/` } : {}), ...(b.city ? { address: { '@type': 'PostalAddress', addressLocality: b.city, addressCountry: 'BG' } } : {}), jobTitle: lg === 'en' ? 'Real estate broker' : 'Брокер на недвижими имоти', ...(photo(b.photo) ? { image: photo(b.photo) } : {}) }; });
   const ld = [
     { '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.desc, inLanguage: lg, ...(a.cover ? { image: [a.cover] } : {}), mainEntityOfPage: SITE + a.url,
-      datePublished: a.published_at || a.at, dateModified: a.at, author: persons.length ? persons : [{ '@type': 'Organization', name: 'Огледко', url: SITE }],
-      publisher: { '@type': 'Organization', name: 'Огледко', url: SITE, logo: { '@type': 'ImageObject', url: SITE + '/assets/icons/apple-180.png' } },
+      datePublished: a.published_at || a.at, dateModified: a.at, author: persons.length ? persons : [{ '@type': 'Organization', name: 'Veksa', url: SITE }],
+      publisher: { '@type': 'Organization', name: 'Veksa', url: SITE, logo: { '@type': 'ImageObject', url: SITE + '/assets/icons/apple-180.png' } },
       ...(a.fm.reviewed_by ? { reviewedBy: { '@type': 'Person', name: a.fm.reviewed_by } } : {}), about: { '@type': 'Thing', name: (CAT[a.cat] || CAT.drugi)[lg] },
       comment: a.voices.map(v => ({ '@type': 'Comment', text: v.body, author: { '@type': 'Person', name: who(v).name || t.team } })) },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Огледко', item: SITE + PORTAL[lg] }, { '@type': 'ListItem', position: 2, name: t.sec, item: SITE + BASE[lg] }, { '@type': 'ListItem', position: 3, name: a.title, item: SITE + a.url }] },
+      { '@type': 'ListItem', position: 1, name: 'Veksa', item: SITE + PORTAL[lg] }, { '@type': 'ListItem', position: 2, name: t.sec, item: SITE + BASE[lg] }, { '@type': 'ListItem', position: 3, name: a.title, item: SITE + a.url }] },
   ];
   if (a.faq.length || a.short) ld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [...(a.short ? [{ q: a.title, a: a.short }] : []), ...a.faq].map(x => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })) });
   const first = a.brokers.find(x => who(x.v).handle);
-  return head({ lg, title: `${a.title} · Огледко`, desc: a.desc, url: a.url, alts: alts.length > 1 ? alts : [], noindex: demo, ld, type: 'article', image: a.cover }) + header(lg, langUrls) + demoBar(lg, demo) + `
-<main class="qa-art"><article><nav class="qa-crumb"><a href="${PORTAL[lg]}">Огледко</a> › <a href="${BASE[lg]}${q}">${t.sec}</a> › ${esc((CAT[a.cat] || CAT.drugi)[lg])}</nav>
+  return head({ lg, title: `${a.title} · Veksa`, desc: a.desc, url: a.url, alts: alts.length > 1 ? alts : [], noindex: demo, ld, type: 'article', image: a.cover }) + header(lg, langUrls) + demoBar(lg, demo) + `
+<main class="qa-art"><article><nav class="qa-crumb"><a href="${PORTAL[lg]}">Veksa</a> › <a href="${BASE[lg]}${q}">${t.sec}</a> › ${esc((CAT[a.cat] || CAT.drugi)[lg])}</nav>
 <h1>${esc(a.title)}</h1>
 <div class="qa-by">${avs(a)}<span>${t.by} ${names}</span><span>·</span><span>${t.upd} <time datetime="${esc(String(a.at).slice(0, 10))}">${fmt(a.at, lg)}</time></span>${a.fm.reviewed_by ? `<span class="qa-tag g">◆ ${t.checkedF}</span>` : ''}</div>
 ${a.cover ? `<figure class="qa-cover"><img src="${esc(a.cover)}" alt="${esc(a.coverAlt || a.title)}" width="1344" height="756" fetchpriority="high" decoding="async"></figure>` : ''}
@@ -328,7 +328,7 @@ module.exports = async (req, res) => {
     let html;
     if (q.slug) {
       const raw = await one(lg, String(q.slug).toLowerCase().replace(/[^a-z0-9-]/g, ''), demo);
-      if (!raw) { res.setHeader('cache-control', 'public, s-maxage=60'); res.setHeader('content-type', 'text/html; charset=utf-8'); return res.status(404).send(head({ lg, title: T[lg].sec + ' · Огледко', desc: T[lg].desc, url: BASE[lg], noindex: true }) + header(lg, BASE) + `<main class="qa-list"><div class="qa-empty"><b>404</b><p><a href="${BASE[lg]}">${T[lg].all}</a></p></div></main>` + footer(lg)); }
+      if (!raw) { res.setHeader('cache-control', 'public, s-maxage=60'); res.setHeader('content-type', 'text/html; charset=utf-8'); return res.status(404).send(head({ lg, title: T[lg].sec + ' · Veksa', desc: T[lg].desc, url: BASE[lg], noindex: true }) + header(lg, BASE) + `<main class="qa-list"><div class="qa-empty"><b>404</b><p><a href="${BASE[lg]}">${T[lg].all}</a></p></div></main>` + footer(lg)); }
       html = await articlePage(lg, prep(raw, lg), items, demo);
     } else html = listPage(lg, items, demo);
     res.setHeader('content-type', 'text/html; charset=utf-8');
@@ -337,7 +337,7 @@ module.exports = async (req, res) => {
   } catch (e) {
     console.error('voprosy', e);
     res.setHeader('cache-control', 'no-store'); res.setHeader('content-type', 'text/html; charset=utf-8');
-    return res.status(503).send(head({ lg, title: T[lg].sec + ' · Огледко', desc: T[lg].desc, url: BASE[lg], noindex: true }) + header(lg, BASE) + `<main class="qa-list"><div class="qa-empty"><b>${T[lg].empty}</b></div></main>` + footer(lg));
+    return res.status(503).send(head({ lg, title: T[lg].sec + ' · Veksa', desc: T[lg].desc, url: BASE[lg], noindex: true }) + header(lg, BASE) + `<main class="qa-list"><div class="qa-empty"><b>${T[lg].empty}</b></div></main>` + footer(lg));
   }
 };
 module.exports._t = { render, weave, front, prep, listPage, articlePage, DEMO };

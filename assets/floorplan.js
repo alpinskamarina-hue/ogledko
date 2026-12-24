@@ -1,4 +1,4 @@
-/* Примерна план-схема на имота — общ модул за Огледко Pro (/app/), Owner (/owner/app/) и живата връзка (live.html).
+/* Примерна план-схема на имота — общ модул за Veksa Pro (/app/), Owner (/owner/app/) и живата връзка (live.html).
    Схемата рисуваме сами (SVG): стаи и площи задава брокерът/собственикът, ИИ само подсказва по снимките
    (action plan_hints) или чете снимка на стар план (action plan_read). Картинка от ИИ не правим.
    OGFP.svg(plan, {lang, S, mini, sel}) → SVG низ · OGFP.defaults(prop) → план · OGFP.open(cfg) → редактор
@@ -101,7 +101,7 @@ function svg(pl,o){o=Object.assign({lang:LG(),S:44,mini:false,sel:-1,stamp:true}
  const top=Math.min(0,...Lo.outs.map(r=>r.y)),bot=Math.max(Lo.H,...Lo.outs.map(r=>r.y+r.h));const H=bot-top,W=Lo.W;
  const ml=mini?4:(dims?56:44),mt=mini?4:(dims?34:22),mr=mini?4:64,mb=mini?4:(o.stamp?(S<35?40:52):14);
  const X=x=>ml+(fx?W-x:x)*S,Y=y=>mt+(fy?bot-y:y-top)*S;
- const ink='#1b1a17',red='#c8102e',thin='#8a8174',paper='#fffdf8';
+ const ink='#0f172a',red='#1f5bd8',thin='#8a8174',paper='#ffffff';
  let s='';const L_=(x1,y1,x2,y2,st)=>s+=`<line x1="${X(x1).toFixed(1)}" y1="${Y(y1).toFixed(1)}" x2="${X(x2).toFixed(1)}" y2="${Y(y2).toFixed(1)}" ${st}/>`;
  const RC=(x,y,w,h,st)=>{const a=X(x),b=X(x+w),c=Y(y),d=Y(y+h);s+=`<rect x="${Math.min(a,b).toFixed(1)}" y="${Math.min(c,d).toFixed(1)}" width="${Math.abs(b-a).toFixed(1)}" height="${Math.abs(d-c).toFixed(1)}" ${st}/>`};
  const CI=(x,y,r,st)=>s+=`<circle cx="${X(x).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="${(r*S).toFixed(1)}" ${st}/>`;
@@ -193,7 +193,7 @@ function svg(pl,o){o=Object.assign({lang:LG(),S:44,mini:false,sel:-1,stamp:true}
 // ── PNG (for WhatsApp/Viber) ──
 async function png(pl,lang){const t=svg(pl,{lang,S:60});const img=new Image();const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(t);
  await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});const m=t.match(/viewBox="0 0 (\d+) (\d+)"/);const w=+m[1]*2,h=+m[2]*2;
- const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fffdf8';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
  return await new Promise(r=>c.toBlob(r,'image/png'))}
 
 // ── dictionary for the editor (BG source → RU, EN) ──
@@ -232,7 +232,7 @@ const TYPE_LIST=['livk','liv','kit','bed','kid','off','bath','wc','ward','store'
 const ADD=['bed','bath','wc','store','off','bal'];
 function css(){if(document.getElementById('ogfp-css'))return;const st=document.createElement('style');st.id='ogfp-css';st.textContent=`
 .ogfp-ov{position:fixed;inset:0;z-index:2000;background:rgba(27,26,23,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}
-.ogfp{width:min(1120px,100%);background:var(--linen-50,#fbf8f1);color:var(--ink-900,#1b1a17);border-radius:18px;box-shadow:0 30px 60px -10px rgba(0,0,0,.5);font:15px/1.45 var(--font-text,Manrope,sans-serif)}
+.ogfp{width:min(1120px,100%);background:var(--linen-50,#fbf8f1);color:var(--ink-900,#0f172a);border-radius:18px;box-shadow:0 30px 60px -10px rgba(0,0,0,.5);font:15px/1.45 var(--font-text,Manrope,sans-serif)}
 .ogfp-h{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--linen-300,#e4dccb)}.ogfp-h b{font:700 19px var(--font-display,Unbounded,sans-serif);flex:1}
 .ogfp-x{border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:var(--ink-500,#6b6155);padding:4px 8px}
 .ogfp-b{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:22px;padding:18px 20px 22px}
@@ -240,29 +240,29 @@ function css(){if(document.getElementById('ogfp-css'))return;const st=document.c
 .ogfp h4{font:700 15px var(--font-display,Unbounded,sans-serif);margin:16px 0 4px}.ogfp h4:first-child{margin-top:0}
 .ogfp .mu{color:var(--ink-500,#6b6155);font-size:13px}
 .ogfp-rm{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 72px 26px;gap:6px;align-items:center;background:#fff;border:1px solid var(--linen-300,#e4dccb);border-radius:12px;padding:6px 8px;margin-top:6px}
-.ogfp-rm.sel{border-color:var(--red-600,#c8102e);box-shadow:0 0 0 2px var(--red-100,#fde3e6)}
+.ogfp-rm.sel{border-color:var(--red-600,#1f5bd8);box-shadow:0 0 0 2px var(--red-100,#fde3e6)}
 .ogfp-rm select,.ogfp-rm input{font:600 13.5px var(--font-text,Manrope);border:1px solid var(--linen-300,#e4dccb);border-radius:8px;padding:6px 6px;background:#fff;color:inherit;min-width:0;width:100%}
 .ogfp-rm input[type=number]{text-align:right;font-weight:800}
 .ogfp-rm button{border:0;background:none;font-size:20px;color:var(--ink-400,#8a8174);cursor:pointer}
 @media(max-width:420px){.ogfp-rm{grid-template-columns:1fr 70px 26px}.ogfp-rm input[type=text]{display:none}}
 .ogfp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .ogfp-chip{border:1.5px dashed var(--linen-400,#cfc4b0);background:#fff;border-radius:999px;padding:5px 11px;font:700 13px var(--font-text,Manrope);color:var(--ink-700,#3a332b);cursor:pointer}
-.ogfp-sum{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--ink-500,#6b6155);margin-top:8px}.ogfp-sum b{color:var(--ink-900,#1b1a17)}
+.ogfp-sum{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--ink-500,#6b6155);margin-top:8px}.ogfp-sum b{color:var(--ink-900,#0f172a)}
 .ogfp-q{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--linen-200,#ece5d8);font-weight:700;font-size:14px;cursor:pointer}
 .ogfp-q small{font-weight:700;font-size:11px;color:var(--red-700,#a00d25);background:var(--red-50,#fdf1f2);border-radius:999px;padding:2px 8px}
 .ogfp-tg{width:36px;height:21px;border-radius:999px;background:var(--linen-400,#cfc4b0);position:relative;flex:none;margin-left:auto}.ogfp-tg::after{content:"";position:absolute;top:3px;left:3px;width:15px;height:15px;border-radius:50%;background:#fff;transition:left .15s}
-.ogfp-tg.on{background:var(--red-600,#c8102e)}.ogfp-tg.on::after{left:18px}
-.ogfp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:10px 16px;font:800 14px var(--font-text,Manrope);border:1.5px solid var(--linen-400,#cfc4b0);background:#fff;color:var(--ink-900,#1b1a17);cursor:pointer;min-height:42px}
-.ogfp-btn.p{background:var(--red-600,#c8102e);border-color:var(--red-600,#c8102e);color:#fff}.ogfp-btn.g{border-color:transparent;background:none;color:var(--red-700,#a00d25)}.ogfp-btn[disabled]{opacity:.6;cursor:wait}
+.ogfp-tg.on{background:var(--red-600,#1f5bd8)}.ogfp-tg.on::after{left:18px}
+.ogfp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:10px 16px;font:800 14px var(--font-text,Manrope);border:1.5px solid var(--linen-400,#cfc4b0);background:#fff;color:var(--ink-900,#0f172a);cursor:pointer;min-height:42px}
+.ogfp-btn.p{background:var(--red-600,#1f5bd8);border-color:var(--red-600,#1f5bd8);color:#fff}.ogfp-btn.g{border-color:transparent;background:none;color:var(--red-700,#a00d25)}.ogfp-btn[disabled]{opacity:.6;cursor:wait}
 .ogfp-box{border:1.5px dashed var(--linen-400,#cfc4b0);border-radius:14px;padding:12px 14px;margin-top:14px;font-size:13px}.ogfp-box b{display:block;font-size:14px}
 .ogfp-pv{background:#fff;border:1px solid var(--linen-300,#e4dccb);border-radius:16px;padding:12px}
 .ogfp-pv svg [data-fpr]{cursor:pointer}
 .ogfp-var{display:flex;gap:8px;margin-top:8px}.ogfp-var button{display:block;min-width:0;flex:1;border:2px solid var(--linen-300,#e4dccb);border-radius:12px;background:var(--linen-50,#fbf8f1);padding:4px;font:800 11.5px var(--font-text,Manrope);color:var(--ink-500,#6b6155);cursor:pointer}
-.ogfp-var button svg{max-width:none!important}.ogfp-var button.on{border-color:var(--red-600,#c8102e);color:var(--red-700,#a00d25)}
+.ogfp-var button svg{max-width:none!important}.ogfp-var button.on{border-color:var(--red-600,#1f5bd8);color:var(--red-700,#a00d25)}
 .ogfp-note{background:var(--amber-50,#fdf6e3);color:var(--amber-900,#5c4300);border-radius:12px;padding:10px 12px;font-size:12.5px;margin-top:10px}
 .ogfp-msg{background:var(--green-50,#eaf6ee);color:var(--green-900,#14432a);border-radius:12px;padding:9px 12px;font-size:13px;margin-top:10px}.ogfp-msg.w{background:var(--amber-50,#fdf6e3);color:var(--amber-900,#5c4300)}
 .ogfp-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.ogfp-card{display:flex;gap:14px;align-items:center}.ogfp-card .pv{width:min(260px,46%);flex:none;border-radius:12px;overflow:hidden;border:1px solid var(--linen-300,#e4dccb);background:#fffdf8;cursor:pointer}
+.ogfp-card{display:flex;gap:14px;align-items:center}.ogfp-card .pv{width:min(260px,46%);flex:none;border-radius:12px;overflow:hidden;border:1px solid var(--linen-300,#e4dccb);background:#ffffff;cursor:pointer}
 @media(max-width:520px){.ogfp-card{flex-direction:column;align-items:stretch}.ogfp-card .pv{width:100%}}
 [data-theme=dark] .ogfp,[data-theme=dark] .ogfp-rm,[data-theme=dark] .ogfp-chip,[data-theme=dark] .ogfp-btn:not(.p){color-scheme:light}`;document.head.appendChild(st)}
 const sumA=pl=>pl.rooms.filter(r=>TY[r.t]&&TY[r.t].g!=='o').reduce((s,r)=>s+(+r.a||0),0);
@@ -366,7 +366,7 @@ async function dl(p){try{const bl=await png(p.floor_plan,LG());const a=document.
 
 // Full-size view for phones: tap the plan → it opens big, scroll sideways
 function zoom(pl,lang){css();const ov=document.createElement('div');ov.className='ogfp-ov';ov.style.alignItems='center';
- ov.innerHTML=`<div style="position:relative;background:#fffdf8;border-radius:14px;max-width:calc(100vw - 16px);max-height:calc(100vh - 32px);overflow:auto;padding:10px"><button type="button" class="ogfp-x" style="position:sticky;top:0;left:100%;display:block;margin-left:auto" aria-label="×">×</button><div style="width:max-content">${svg(pl,{lang,S:56}).replace('width="100%"','')}</div></div>`;
+ ov.innerHTML=`<div style="position:relative;background:#ffffff;border-radius:14px;max-width:calc(100vw - 16px);max-height:calc(100vh - 32px);overflow:auto;padding:10px"><button type="button" class="ogfp-x" style="position:sticky;top:0;left:100%;display:block;margin-left:auto" aria-label="×">×</button><div style="width:max-content">${svg(pl,{lang,S:56}).replace('width="100%"','')}</div></div>`;
  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('.ogfp-x'))ov.remove()});document.body.appendChild(ov)}
 window.OGFP={zoom,svg,defaults,layout,open,close,card,png,dl,TY,TL,name:rname};
 })();

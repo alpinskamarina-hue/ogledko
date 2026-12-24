@@ -1,4 +1,4 @@
-// Огледко Build — «Ход на строежа»: construction feed (block readiness + updates with photos).
+// Veksa Build — «Ход на строежа»: construction feed (block readiness + updates with photos).
 // One renderer for the cabinet, the portal project page and the broker page (047_build_updates.sql).
 (function () {
   const T = s => (window.OG_T ? OG_T(s) : s);

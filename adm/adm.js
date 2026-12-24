@@ -50,7 +50,7 @@ function go(v) { VIEW = v; location.hash = v; PF = v === 'alo' ? 'alo' : ''; dra
 // ---------- views ----------
 const kp = (xs) => `<div class="kp">${xs.map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('')}</div>`;
 function home() {
-  $('#main').innerHTML = `<h1>Обзор</h1><div class="mute">Все сервисы Огледко в одном месте. Здесь видно всех пользователей, и каждое ваше действие попадает в журнал.</div>
+  $('#main').innerHTML = `<h1>Обзор</h1><div class="mute">Все сервисы Veksa в одном месте. Здесь видно всех пользователей, и каждое ваше действие попадает в журнал.</div>
   ${kp([[ST.brokers + ST.owners + ST.developers, 'аккаунтов'], [ST.new_7d, 'новых за 7 дней'], [ST.props, 'объектов всего'], [ST.blocked, 'заблокировано'], [ST.trash, 'в корзине'], ['$' + Number(ST.ai_month || 0).toFixed(2), 'ИИ за месяц']])}
   <div class="cards">
    <div class="card"><h3>${SVC}Pro · Брокеры</h3><div class="n"><div><b>${ST.brokers}</b><span>брокеров</span></div></div><button class="b sm" data-v="pro">Открыть</button><div class="mute" style="font-size:12px;margin-top:8px">Доступ, этапы, активность по дням, клиенты, сделки, секретарь.</div></div>
@@ -94,7 +94,7 @@ function propsView() {
   const L = alo || no ? base : base.filter((p) => !PF || pstat(p) === PF);
   const nb = PR.filter((p) => !isOwn(p)).length, nown = PR.length - nb;
   $('#main').innerHTML = `<h1>${alo ? 'Согласия alo.bg' : 'Объявления'}</h1>
-  <div class="mute">${alo ? 'Собственники, которые разрешили разместить объявление на alo.bg от учётной записи Огледко, и отметка «объявления нет на alo.bg».' : 'Все объекты брокеров (Pro) и собственников (Owner). «Снять» убирает объявление с портала, а у собственника ещё и из ленты брокеров; автор видит причину и сам вернуть не может. «Вернуть» публикует снова.'}</div>
+  <div class="mute">${alo ? 'Собственники, которые разрешили разместить объявление на alo.bg от учётной записи Veksa, и отметка «объявления нет на alo.bg».' : 'Все объекты брокеров (Pro) и собственников (Owner). «Снять» убирает объявление с портала, а у собственника ещё и из ленты брокеров; автор видит причину и сам вернуть не может. «Вернуть» публикует снова.'}</div>
   ${alo ? '' : `<div class="bar"><div class="seg">${seg('a', '', 'Все', PR.length)}${seg('a', 'pro', 'Брокеры', nb)}${seg('a', 'own', 'Собственники', nown)}</div>
    <div class="seg">${seg('f', '', 'Любой статус')}${seg('f', 'live', 'Активные')}${seg('f', 'draft', 'Черновики и архив')}${seg('f', 'hidden', 'Сняты')}</div>
    <input id="pq" placeholder="Номер (VAR-10457), автор, агентство, город, район" value="${esc(PQ)}" style="flex:1;min-width:180px"></div>`}
@@ -266,7 +266,7 @@ function demoApi() {
   if (DEMO) { demoApi(); $('#demo').innerHTML = '<div class="demo">Демо: примерные данные, ничего не сохраняется.</div>' }
   else {
     const { data: { session } } = await sb.auth.getSession();
-    if (!session) { $('#gate').innerHTML = 'Войдите в кабинет Огледко (<a href="/login/">вход</a>) и откройте эту страницу снова.'; return }
+    if (!session) { $('#gate').innerHTML = 'Войдите в кабинет Veksa (<a href="/login/">вход</a>) и откройте эту страницу снова.'; return }
     const { data: p } = await sb.from('profiles').select('is_admin,full_name').eq('id', session.user.id).maybeSingle();
     if (!p || !p.is_admin) { $('#gate').textContent = 'Только для суперадмина.'; return }
     ME = p;

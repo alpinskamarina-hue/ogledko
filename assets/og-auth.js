@@ -1,4 +1,4 @@
-// Вход в Огледко: имейл + парола (основно), линк/код по имейл (резервно), регистрация, „Забравена парола“,
+// Вход в Veksa: имейл + парола (основно), линк/код по имейл (резервно), регистрация, „Забравена парола“,
 // и блок „Парола“ за профила. Общо за Pro (/login/), Собственик (/owner/login/) и Build (/build/login/).
 // Текстовете са на български; i18n.js ги превежда на RU/EN по речника отдолу.
 (function () {
@@ -33,13 +33,13 @@
     'Паролите не съвпадат.': ['Пароли не совпадают.', 'The passwords do not match.'],
     'Проверката срещу ботове не мина. Опреснете страницата и опитайте пак.': ['Проверка от ботов не прошла. Обновите страницу и попробуйте снова.', 'The bot check did not pass. Refresh the page and try again.'],
     'Паролата е твърде лесна. Добавете букви и цифри.': ['Пароль слишком простой. Добавьте буквы и цифры.', 'The password is too weak. Mix letters and digits.'],
-    'Имейлът още не е потвърден. Отворете писмото от Огледко.': ['Email ещё не подтверждён. Откройте письмо от Огледко.', 'Your email is not confirmed yet. Open the email from Ogledko.'],
+    'Имейлът още не е потвърден. Отворете писмото от Veksa.': ['Email ещё не подтверждён. Откройте письмо от Veksa.', 'Your email is not confirmed yet. Open the email from Veksa.'],
     'Твърде много опити. Опитайте отново след малко.': ['Слишком много попыток. Попробуйте чуть позже.', 'Too many attempts. Try again in a moment.'],
     'Кодът не е верен или е изтекъл.': ['Код неверный или устарел.', 'The code is wrong or expired.'],
     'Не успяхме:': ['Не получилось:', 'Failed:'],
     'Паролата е запазена.': ['Пароль сохранён.', 'Password saved.'],
     'Код от приложението': ['Код из приложения', 'Code from the app'], 'Код': ['Код', 'Code'],
-    'Отворете Google Authenticator (или друго приложение за кодове) и въведете 6-те цифри за Огледко.': ['Откройте Google Authenticator (или другое приложение для кодов) и введите 6 цифр для Огледко.', 'Open Google Authenticator (or another code app) and enter the 6 digits for Ogledko.'],
+    'Отворете Google Authenticator (или друго приложение за кодове) и въведете 6-те цифри за Veksa.': ['Откройте Google Authenticator (или другое приложение для кодов) и введите 6 цифр для Veksa.', 'Open Google Authenticator (or another code app) and enter the 6 digits for Veksa.'],
     'Въведете 6-те цифри.': ['Введите 6 цифр.', 'Enter the 6 digits.'], 'Кодът не е верен. Опитайте със следващия.': ['Код неверный. Попробуйте следующий.', 'Wrong code. Try the next one.'],
     // профил
     'ИИ секретар и CRM за брокери на имоти. Влезте с имейл и парола или с линк по имейл.': ['ИИ-секретарь и CRM для брокеров недвижимости. Войдите по email и паролю или по ссылке на почту.', 'AI secretary and CRM for real estate agents. Sign in with email and password or with an email link.'],
@@ -53,24 +53,24 @@
   if (window.OG_ADD) OG_ADD(D);
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  const css = `.oga-tabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:color-mix(in srgb,var(--ink,#1b1a17) 6%,transparent);margin:0 0 16px}
-.oga-tabs button{flex:1;border:0;background:none;padding:9px 8px;border-radius:9px;font:700 14px Manrope,system-ui,sans-serif;color:var(--mute,#6b6458);cursor:pointer}
-.oga-tabs button.on{background:var(--paper,var(--surface,#fff));color:var(--ink,#1b1a17);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  const css = `.oga-tabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:color-mix(in srgb,var(--ink,#0f172a) 6%,transparent);margin:0 0 16px}
+.oga-tabs button{flex:1;border:0;background:none;padding:9px 8px;border-radius:9px;font:700 14px Manrope,system-ui,sans-serif;color:var(--mute,#566074);cursor:pointer}
+.oga-tabs button.on{background:var(--paper,var(--surface,#fff));color:var(--ink,#0f172a);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .oga-pw{position:relative;display:block}.oga-pw input{padding-right:44px!important;width:100%;box-sizing:border-box}
-.oga-eye{position:absolute;right:6px;bottom:6px;width:34px;height:34px;border:0;background:none;cursor:pointer;color:var(--mute,#6b6458);display:grid;place-items:center;border-radius:8px}
-.oga-eye:hover{color:var(--ink,#1b1a17)}
+.oga-eye{position:absolute;right:6px;bottom:6px;width:34px;height:34px;border:0;background:none;cursor:pointer;color:var(--mute,#566074);display:grid;place-items:center;border-radius:8px}
+.oga-eye:hover{color:var(--ink,#0f172a)}
 .oga-links{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:12px;font-size:14px}
-.oga-links button{border:0;background:none;padding:4px;color:var(--brand,var(--red,#c8102e));font:600 14px Manrope,system-ui,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.oga-links .sep{display:flex;align-items:center;gap:10px;width:100%;color:var(--mute,#6b6458);font-size:12px;margin:4px 0}.oga-links .sep:before,.oga-links .sep:after{content:"";flex:1;height:1px;background:var(--line,#e7dcc8)}
-.oga-hint{font-size:13px;color:var(--mute,#6b6458);margin:-4px 0 12px}
-.oga-msg{margin-top:10px;font-size:14px}.oga-msg.err{color:var(--brand,#c8102e)}.oga-msg.ok{color:var(--ok,#1f7a4d)}
-.oga-msg small{display:block;color:var(--mute,#6b6458);margin-top:4px}
+.oga-links button{border:0;background:none;padding:4px;color:var(--brand,var(--red,#1f5bd8));font:600 14px Manrope,system-ui,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.oga-links .sep{display:flex;align-items:center;gap:10px;width:100%;color:var(--mute,#566074);font-size:12px;margin:4px 0}.oga-links .sep:before,.oga-links .sep:after{content:"";flex:1;height:1px;background:var(--line,#dde3ec)}
+.oga-hint{font-size:13px;color:var(--mute,#566074);margin:-4px 0 12px}
+.oga-msg{margin-top:10px;font-size:14px}.oga-msg.err{color:var(--brand,#1f5bd8)}.oga-msg.ok{color:var(--ok,#1f7a4d)}
+.oga-msg small{display:block;color:var(--mute,#566074);margin-top:4px}
 .oga form label{display:block;margin-bottom:12px}
 .oga .oga-go{width:100%}
-.oga form label.oga-ok{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:var(--mute,#6b6458);margin:2px 0 14px;cursor:pointer}
-.oga-ok input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--brand,#c8102e)}
+.oga form label.oga-ok{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:var(--mute,#566074);margin:2px 0 14px;cursor:pointer}
+.oga-ok input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--brand,#1f5bd8)}
 .oga-ok a,.oga-legal a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-.oga-legal{font-size:12.5px;line-height:1.45;color:var(--mute,#6b6458);margin:12px 0 0;text-align:center}`;
+.oga-legal{font-size:12.5px;line-height:1.45;color:var(--mute,#566074);margin:12px 0 0;text-align:center}`;
   function addCss() { if (document.getElementById('oga-css')) return; const s = document.createElement('style'); s.id = 'oga-css'; s.textContent = css; document.head.appendChild(s); }
   const EYE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><path d="M12 9l3 3-3 3-3-3z"/></svg>';
   const pw = (id, ac, ph) => `<span class="oga-pw"><input id="${id}" type="password" autocomplete="${ac}" minlength="8" required${ph ? ` placeholder="${esc(ph)}"` : ''}><button type="button" class="oga-eye" data-eye="${id}" aria-label="Покажи паролата" title="Покажи паролата">${EYE}</button></span>`;
@@ -78,7 +78,7 @@
     const m = (e && (e.code || e.message) || '') + '';
     if (e && e.status === 429) return 'Твърде много опити. Опитайте отново след малко.';
     if (/invalid_credentials|Invalid login/i.test(m)) return 'Грешен имейл или парола.';
-    if (/email_not_confirmed|not confirmed/i.test(m)) return 'Имейлът още не е потвърден. Отворете писмото от Огледко.';
+    if (/email_not_confirmed|not confirmed/i.test(m)) return 'Имейлът още не е потвърден. Отворете писмото от Veksa.';
     if (/weak_password|weak/i.test(m)) return 'Паролата е твърде лесна. Добавете букви и цифри.';
     if (/same_password/i.test(m)) return null;
     if (/captcha/i.test(m)) return 'Проверката срещу ботове не мина. Опреснете страницата и опитайте пак.';
@@ -138,7 +138,7 @@
         <div class="oga-links"><button type="button" data-m="${recovering ? 'forgot' : 'link'}">Друг имейл</button></div>`,
       confirm: () => `<p style="margin:0"><b>Потвърдете имейла</b></p><p style="margin:6px 0 0">Изпратихме писмо на <b data-noi18n>${esc(email)}</b>. Отворете линка в него, за да активирате профила.</p>
         <div class="oga-links"><button type="button" data-m="in">Назад към входа</button></div>`,
-      mfa: () => `<p style="margin:0 0 14px"><b>Код от приложението</b><br>Отворете Google Authenticator (или друго приложение за кодове) и въведете 6-те цифри за Огледко.</p>
+      mfa: () => `<p style="margin:0 0 14px"><b>Код от приложението</b><br>Отворете Google Authenticator (или друго приложение за кодове) и въведете 6-те цифри за Veksa.</p>
         <form id="f"><label>Код<input id="oc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></label>
         <button class="${o.btn} oga-go">Влез</button><div id="m"></div></form>
         <div class="oga-links"><button type="button" data-mfaout>Изход</button></div>`,

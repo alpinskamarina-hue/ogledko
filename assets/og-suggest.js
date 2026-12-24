@@ -1,4 +1,4 @@
-// Огледко: brokers (Pro) and owners suggest their own Facebook / Telegram / Viber / Instagram groups (079_group_suggestions.sql).
+// Veksa: brokers (Pro) and owners suggest their own Facebook / Telegram / Viber / Instagram groups (079_group_suggestions.sql).
 // The card sits at the end of «Публикуване в групи». A suggestion waits for the admin (/adm/groups/ → «Кандидаты»);
 // once approved it joins the shared list of every broker and owner of that city.
 // Use: OGSG.init({sb, toast, rerender, groups: () => list}) once; OGSG.html(p, {pri, sec}) in the screen; OGSG.load() to refresh "my suggestions".
@@ -15,11 +15,11 @@ window.OGSG = (() => {
     st.textContent = `.ogsg{margin-top:18px;padding:16px;border:1.5px dashed var(--line-strong,#d9cdb8);border-radius:16px;background:var(--surface,#fff)}
 .ogsg h3{margin:0 0 4px;font-size:16px}.ogsg p{margin:0 0 10px;color:var(--mute,#6b6257);font-size:13.5px;line-height:1.45}
 .ogsg form{display:grid;gap:10px;margin-top:6px}.ogsg label.f{display:grid;gap:4px;font-size:12.5px;font-weight:700;color:var(--mute,#6b6257)}
-.ogsg input[type=text],.ogsg input[type=url],.ogsg select{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:9px 11px;border:1px solid var(--line,#e7dcc8);border-radius:10px;background:var(--bg,#fff);color:var(--ink,#1d1a16)}
+.ogsg input[type=text],.ogsg input[type=url],.ogsg select{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:9px 11px;border:1px solid var(--line,#dde3ec);border-radius:10px;background:var(--bg,#fff);color:var(--ink,#1d1a16)}
 .ogsg .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.ogsg .two{grid-template-columns:1fr}}
 .ogsg .chk{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;font-weight:600;color:var(--ink,#1d1a16)}.ogsg .chk label{display:flex;gap:6px;align-items:center}
-.ogsg .hint{font-size:12.5px;font-weight:600;min-height:16px}.ogsg .hint.ok{color:var(--ok,#2f7d4f)}.ogsg .hint.no{color:var(--danger,#c8102e)}.ogsg .hint.w{color:var(--warn,#9a6a00)}
-.ogsg .mine{margin-top:14px;border-top:1px solid var(--line,#e7dcc8);padding-top:10px}.ogsg .mine h4{margin:0 0 6px;font-size:13px;color:var(--mute,#6b6257)}
+.ogsg .hint{font-size:12.5px;font-weight:600;min-height:16px}.ogsg .hint.ok{color:var(--ok,#2f7d4f)}.ogsg .hint.no{color:var(--danger,#1f5bd8)}.ogsg .hint.w{color:var(--warn,#9a6a00)}
+.ogsg .mine{margin-top:14px;border-top:1px solid var(--line,#dde3ec);padding-top:10px}.ogsg .mine h4{margin:0 0 6px;font-size:13px;color:var(--mute,#6b6257)}
 .ogsg .mr{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:13.5px}.ogsg .mr b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ogsg .st{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:20px;white-space:nowrap}.ogsg .st.new{background:var(--warn-soft,#fff3d6);color:var(--warn,#9a6a00)}
 .ogsg .st.approved{background:var(--ok-soft,#e5f3ea);color:var(--ok,#2f7d4f)}.ogsg .st.rejected{background:var(--line,#eee);color:var(--mute,#6b6257)}
@@ -66,7 +66,7 @@ window.OGSG = (() => {
     o = o || {}; const pri = o.pri || 'pri', sec = o.sec || 'sec';
     const where = (p && p.city) || '';
     return `<div class="ogsg" id="ogsg" data-noi18n><h3>${esc(T('Знаете група, която я няма тук?'))}</h3>
-<p>${esc(T('Добавете я. След проверка от екипа на Огледко тя ще се появи в списъка за публикуване на всички брокери и собственици в града. Колкото повече групи, толкова повече хора виждат обявите.'))}</p>
+<p>${esc(T('Добавете я. След проверка от екипа на Veksa тя ще се появи в списъка за публикуване на всички брокери и собственици в града. Колкото повече групи, толкова повече хора виждат обявите.'))}</p>
 ${OPEN ? `<form id="ogsgF" novalidate>
  <label class="f">${esc(T('Линк към групата'))}<input type="url" name="url" placeholder="https://www.facebook.com/groups/… / https://t.me/…" autocomplete="off" required></label>
  <div class="hint" id="ogsgH"></div>

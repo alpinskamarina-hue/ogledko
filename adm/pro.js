@@ -3,7 +3,7 @@
 document.head.insertAdjacentHTML('beforeend', '<style>.pvs{font-size:12px;color:var(--mute);line-height:1.35;white-space:nowrap}.pvs.bad{color:var(--danger)}</style>');
 const PV = { from: null, to: null, preset: '30', D: null, err: null, card: null, C: null, cerr: null, tab: 'over', q: '', st: '', pl: '', sort: 'last', dtab: 'chart', conv: null, msgs: null, ask: null };
 const PK = { client: 'Клиенты', prop: 'Объекты', showing: 'Показы назначены', showing_held: 'Показы', deal: 'Сделки', paid: 'Комиссии', task: 'Задачи', reply: 'Ответы брокера', ai: 'Ответы секретаря', in: 'Сообщения клиентов', sel: 'Подборки', view: 'Просмотры ссылок', login: 'Входы', signup: 'Регистрации' };
-const PC = { client: '#c8102e', prop: '#1d6fd1', showing_held: '#e0a100', deal: '#2f9e44', reply: '#6c4ab6', task: '#8a8175', sel: '#00a3a3', login: '#cfc6b8' };
+const PC = { client: '#1f5bd8', prop: '#1d6fd1', showing_held: '#e0a100', deal: '#2f9e44', reply: '#6c4ab6', task: '#8a8175', sel: '#00a3a3', login: '#cfc6b8' };
 const ACTK = ['client', 'prop', 'showing', 'deal', 'task', 'reply', 'sel', 'login'];
 const PSTEP = [['reg', 'Регистрация'], ['profile', 'Профиль'], ['prop', 'Первый объект'], ['client', 'Первый клиент'], ['showing', 'Первый показ'], ['deal', 'Первая сделка'], ['paid', 'Комиссия']];
 const PPLN = { free: 'Бесплатный', start: 'Старт', sec: 'Секретарь', ag: 'Агентство' };
@@ -272,7 +272,7 @@ function pvAgency(b) {
     <label>Название<input id="agn" value="${esc(b.agency || '')}" placeholder="Морски дом Имоти"></label>
     <label>Город<input id="agc" value="${esc(b.city || '')}" placeholder="Варна"></label>
     <label>ЕИК (по желанию)<input id="age" inputmode="numeric" maxlength="13" placeholder="9 или 13 цифр"></label>
-    <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="ago" style="width:auto"> ЕИК проверен в Търговския регистър (знак «Проверено от Огледко»)</label>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="ago" style="width:auto"> ЕИК проверен в Търговския регистър (знак «Проверено от Veksa»)</label>
     <div class="acts" style="margin-top:10px"><button class="b p" data-pagnew>Создать агентство</button></div></div>
    <div class="card"><h3>Сейчас</h3><div style="font-size:13px">Брокер не в агентстве.${(G.invites || []).length ? '<br>Ждут ответа приглашения: ' + G.invites.map((i) => '«' + esc(i.agency) + '»').join(', ') : ''}</div>
     <div class="mute" style="font-size:12.5px;margin-top:10px">Брокер может создать агентство и сам: в кабинете Рада спрашивает «Как вы работаете?», а в Профиле есть пункт «Агентство».</div></div></div>`;
@@ -282,7 +282,7 @@ function pvAgency(b) {
     <div style="font-size:13px;line-height:1.9">Город: ${esc(a.city || '—')} · создано ${dt(a.created_at)}<br>
      Страница: ${a.slug ? `<a href="/a/${esc(a.slug)}/${a.published ? '' : '?pv=' + a.id}" target="_blank" rel="noopener">ogledko.app/a/${esc(a.slug)}</a> ${a.published ? '<span class="pill ok">опубликована</span>' : '<span class="pill r">черновик</span>'}` : '<span class="mute">ещё не настроена</span>'}<br>
      Ссылка для агентов: <span class="mute">ogledko.app/app/?join=${esc(a.invite_code || '')}</span></div>
-    <div style="font-size:12.5px;font-weight:700;color:var(--mute);margin-top:12px">ЕИК и знак «Проверено от Огледко»</div>
+    <div style="font-size:12.5px;font-weight:700;color:var(--mute);margin-top:12px">ЕИК и знак «Проверено от Veksa»</div>
     <div class="grid2" style="margin-top:6px;align-items:end"><label>ЕИК<input id="pae" inputmode="numeric" maxlength="13" value="${esc(a.eik || '')}"></label>
      <label style="display:flex;gap:8px;align-items:center;font-weight:600;margin-bottom:10px"><input type="checkbox" id="pao" style="width:auto"${a.eik_ok ? ' checked' : ''}> ЕИК проверен</label></div>
     ${a.firm ? `<div class="mute" style="font-size:12.5px">Фирма на странице: ${esc(a.firm)}</div>` : ''}

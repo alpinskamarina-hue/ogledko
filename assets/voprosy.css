@@ -1,4 +1,4 @@
-/* Огледко · раздел «Вопросы» портала (api/q.js). Цвета из tokens.css: светлая и тёмная тема сами. */
+/* Veksa · раздел «Вопросы» портала (api/q.js). Цвета из tokens.css: светлая и тёмная тема сами. */
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit}
@@ -11,7 +11,7 @@ a{color:inherit}
 .qa-hd .pro{text-decoration:none;border:1.5px solid var(--ink);border-radius:10px;padding:5px 10px}.qa-hd .pro em{font-style:normal;background:var(--ink);color:var(--bg);border-radius:5px;font-size:10.5px;padding:1px 5px;margin-left:3px}
 .qa-lg{display:flex;gap:2px;background:var(--bg);border-radius:9px;padding:2px}.qa-lg a{text-decoration:none;font-size:12px;padding:3px 7px;border-radius:7px;color:var(--mute)}.qa-lg a.on{background:var(--surface-2);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .qa-demo{background:var(--warn-soft);color:var(--warn);font-weight:700;font-size:13.5px;text-align:center;padding:7px 14px}
-.qa-tag{display:inline-block;font:800 11.5px Manrope,sans-serif;border-radius:8px;padding:2px 8px;background:var(--linen-200,#efe6d6);color:var(--mute);margin:0 4px 4px 0;white-space:nowrap}
+.qa-tag{display:inline-block;font:800 11.5px Manrope,sans-serif;border-radius:8px;padding:2px 8px;background:var(--linen-200,#e8ecf2);color:var(--mute);margin:0 4px 4px 0;white-space:nowrap}
 :root[data-dark] .qa-tag{background:var(--ink-800)}
 .qa-tag.r{background:var(--brand-soft);color:var(--brand)}.qa-tag.g{background:var(--ok-soft);color:var(--ok)}
 .qa-av{flex:none;width:44px;height:44px;border-radius:50%;background:#e8d5c4 center/cover;display:inline-grid;place-items:center;font:800 15px Manrope,sans-serif;color:#3a332b;position:relative}
@@ -26,7 +26,7 @@ a{color:inherit}
 .qa-ol{margin:0;padding-left:18px}.qa-ol li{margin:0 0 8px;font-weight:700;font-size:14px}.qa-ol a{text-decoration:none}.qa-ol a:hover{color:var(--brand)}
 .ex{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px;text-decoration:none}.ex:last-child{border:0}.ex b{display:block}.ex small{color:var(--mute);font-weight:700}
 a.ex:hover b{color:var(--brand)}
-.qa-cta{background:var(--ink-950,#14110d);color:#fff;border-radius:16px;padding:16px}.qa-cta b{font:700 16px Unbounded,sans-serif}.qa-cta p{margin:6px 0 12px;font-size:13.5px;color:#d8cfc2}
+.qa-cta{background:var(--ink-950,#0b1120);color:#fff;border-radius:16px;padding:16px}.qa-cta b{font:700 16px Unbounded,sans-serif}.qa-cta p{margin:6px 0 12px;font-size:13.5px;color:#d8cfc2}
 .qa-cta a{display:inline-block;background:var(--brand-fill);color:#fff;border-radius:10px;padding:8px 13px;font-weight:800;font-size:13.5px;text-decoration:none}
 /* list */
 .qa-list{max-width:1180px;margin:0 auto;padding:0 28px 50px}

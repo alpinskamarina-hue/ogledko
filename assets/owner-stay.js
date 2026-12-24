@@ -1,4 +1,4 @@
-// Огледко Owner · Нощувки (посуточно), блок 1: календар, цени, правила, брони, синхронизация с Booking/Airbnb (061_short_stay.sql).
+// Veksa Owner · Нощувки (посуточно), блок 1: календар, цени, правила, брони, синхронизация с Booking/Airbnb (061_short_stay.sql).
 // Runs inside /owner/app/ and uses its globals: D, prof, user, sb, fn, T, esc, fmtEur, toast, ptitle, OWN_CITY, isRent, render, VIEW_AS.
 (function () {
   const S = { v: 'cal', f: 'next', mlang: null, set: {}, days: {}, bk: [], pid: null, ym: null, a: null, b: null, mode: 'price', open: null, err: null, cl: null, cls: [], clr: [], urls: {}, cadd: false, adv: {}, af: 'all', ai: null, abusy: false, gs: [], tax: {}, lp: 'today', ny: null, gopen: null };
@@ -9,7 +9,7 @@
   const fmtD = s => { const d = new Date(s + 'T00:00:00Z'); return d.toLocaleDateString(OG_LOC, { day: 'numeric', month: 'short', timeZone: 'UTC' }); };
   const MON = () => [...Array(12)].map((_, i) => new Date(Date.UTC(2026, i, 1)).toLocaleDateString(OG_LOC, { month: 'long', timeZone: 'UTC' }));
   const WD = () => [...Array(7)].map((_, i) => new Date(Date.UTC(2026, 10, 30 + i)).toLocaleDateString(OG_LOC, { weekday: 'short', timeZone: 'UTC' })); // 30.11.2026 = Monday
-  const SRC = { ogledko: 'Огледко', manual: 'Ръчно', booking: 'Booking', airbnb: 'Airbnb' };
+  const SRC = { ogledko: 'Veksa', manual: 'Ръчно', booking: 'Booking', airbnb: 'Airbnb' };
   const PAID = { no: 'Не е платено', part: 'Капаро', full: 'Платено', ext: 'Плаща се в Booking/Airbnb' };
   const num = v => { if (v == null || String(v).trim() === '') return null; const n = Number(String(v).replace(/\s/g, '').replace(',', '.')); return isFinite(n) ? n : null; };
   const RO = () => typeof VIEW_AS !== 'undefined' && VIEW_AS;
@@ -74,9 +74,9 @@
       : `<div class="stgrid"><div>${cal(p, st)}${panel(p, st)}</div><div>${upcoming(p, st)}${rules(p, st)}${sync(p, st)}</div></div>`}`;
   }
   function intro(p) {
-    return `<div class="card" style="max-width:680px"><h3 style="margin:0 0 6px">${T('Отдавайте посуточно през Огледко')}</h3>
+    return `<div class="card" style="max-width:680px"><h3 style="margin:0 0 6px">${T('Отдавайте посуточно през Veksa')}</h3>
      <div class="s">${T('Календар със свободни дни и цена за всеки ден, брони, синхронизация с Booking и Airbnb, за да няма двойни брони.')}</div>
-     <div class="stcmp"><div class="us"><span class="s">Огледко</span><b>3%</b>${T('от бронята')}</div><div><span class="s">Booking / Airbnb</span><b>~15%</b>${T('от бронята')}</div></div>
+     <div class="stcmp"><div class="us"><span class="s">Veksa</span><b>3%</b>${T('от бронята')}</div><div><span class="s">Booking / Airbnb</span><b>~15%</b>${T('от бронята')}</div></div>
      <div class="stf"><label>${T('Цена за нощ, €')}<input id="st_base" inputmode="decimal" placeholder="45"></label><label>${T('Минимум нощи')}<input id="st_min" inputmode="numeric" value="2"></label><label>${T('Гости до')}<input id="st_g" inputmode="numeric" placeholder="3"></label></div>
      <button class="btn p" data-ston="${p.id}" style="margin-top:12px">${T('Включи нощувките')}</button></div>`;
   }
@@ -96,7 +96,7 @@
     return `<div class="card stcal"><div class="stats3"><div><b>${esc(fmtEur(Math.round(inc)))}</b><span>${T('приход за месеца')}</span></div><div><b>${occ}%</b><span>${T('заетост')}</span></div><div><b>${free}</b><span>${T('свободни нощи')}</span></div></div>
      <div class="stmh"><button class="btn g sm" data-stm="-1" aria-label="‹">‹</button><b>${esc(M[mo - 1])} ${y}</b><button class="btn g sm" data-stm="1" aria-label="›">›</button></div>
      <div class="stc">${cells}</div>
-     <div class="stleg"><span class="l-og">Огледко</span><span class="l-bk">Booking</span><span class="l-ab">Airbnb</span><span class="l-cl">${T('затворено')}</span><span class="l-co">${T('освобождаване')}</span></div>
+     <div class="stleg"><span class="l-og">Veksa</span><span class="l-bk">Booking</span><span class="l-ab">Airbnb</span><span class="l-cl">${T('затворено')}</span><span class="l-co">${T('освобождаване')}</span></div>
      <div class="s" style="margin-top:6px">${T('Натиснете ден или два дни за период: цена, затваряне или ръчна бронь.')}</div></div>`;
   }
   function panel(p, st) {
@@ -152,7 +152,7 @@
        <div class="s">${T(k === 'booking' ? 'В Booking: Extranet → Цени и наличност → Синхронизиране на календари. Копирайте връзката за износ тук, а нашата връзка поставете там.' : 'В Airbnb: Обяви → Наличност → Свързване на календари. Копирайте връзката на Airbnb тук, а нашата връзка поставете там.')}</div>` : ''}</div>`;
     const any = st.sync_booking || st.sync_airbnb;
     return `<div class="card"><b>${T('Къде ви резервират')}</b><div class="s">${T('Бронь от всяко място затваря дните навсякъде. Двойни брони няма.')}</div>
-     <div class="stch"><div class="hd2"><span class="lg og">О</span><span style="flex:1;min-width:0"><b>Огледко</b><small>${T('вашата страница за брони · комисиона 3%')}</small></span><span class="tag ok">${T('вкл.')}</span></div></div>
+     <div class="stch"><div class="hd2"><span class="lg og">О</span><span style="flex:1;min-width:0"><b>Veksa</b><small>${T('вашата страница за брони · комисиона 3%')}</small></span><span class="tag ok">${T('вкл.')}</span></div></div>
      ${ch('booking', 'bk', 'Booking.com', 'комисиона на Booking ~15%', st.sync_booking, st.ical_booking)}
      ${ch('airbnb', 'ab', 'Airbnb', 'комисиона на Airbnb ~15%', st.sync_airbnb, st.ical_airbnb)}
      ${any ? `<label class="stl">${T('Нашата връзка за Booking и Airbnb')}<div style="display:flex;gap:6px"><input readonly value="${esc(icalUrl(st))}" id="sy_our"><button class="btn s sm" data-stcopy>${T('Копирай')}</button></div></label>
@@ -160,7 +160,7 @@
       <div class="s" style="margin-top:6px">${T('Обновява се само на всеки 30 минути.')}</div>` : ''}
      <div class="stch"><div class="hd2"><span class="lg rd">Р</span><span style="flex:1;min-width:0"><b>${T('Рада отговаря на гостите')}</b><small>${T('знае свободните дати и цените')}</small></span>${sw('rada', st.rada_guests)}</div>
       <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><span class="tag ok">${T('Сайт и Telegram')}</span><span class="tag w">WhatsApp · ${T('скоро')}</span></div></div>
-     <div class="stnote">${T('Брони през Огледко ви струват 3% вместо около 15%. Booking може да остане за нови гости, а на редовните гости давайте връзката на Огледко.')}</div></div>`;
+     <div class="stnote">${T('Брони през Veksa ви струват 3% вместо около 15%. Booking може да остане за нови гости, а на редовните гости давайте връзката на Veksa.')}</div></div>`;
   }
 
   // ---------- block 2: payment ----------
@@ -222,7 +222,7 @@
        <textarea id="sp_msg" rows="7">${esc(msg)}</textarea>
        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${ph ? `<a class="btn s sm" target="_blank" rel="noopener" href="https://wa.me/${esc(ph)}?text=${encodeURIComponent(msg)}" data-strem>WhatsApp</a><a class="btn s sm" href="viber://chat?number=%2B${esc(ph)}" data-strem>Viber</a>` : ''}<button class="btn s sm" data-stmcopy>${T('Копирай')}</button><button class="btn s sm" data-stprint>${T('Потвърждение PDF')}</button></div>
        ${b.reminded_at ? `<div class="s" style="margin-top:6px">${T('Напомнено')}: ${esc(new Date(b.reminded_at).toLocaleString(OG_LOC, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}</div>` : ''}</div>
-      <div class="s" style="margin-top:10px">${T('Онлайн плащане с карта')} <span class="tag w">${T('скоро')}</span> · ${T('парите отиват направо по вашата сметка, Огледко задържа 3%')}</div>
+      <div class="s" style="margin-top:10px">${T('Онлайн плащане с карта')} <span class="tag w">${T('скоро')}</span> · ${T('парите отиват направо по вашата сметка, Veksa задържа 3%')}</div>
       <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn s sm" data-stcancel>${T('Откажи бронята')}</button><button class="btn g sm" data-stclose>${T('Затвори')}</button></div></div>`;
   }
   function bkList(p, st) {
@@ -247,14 +247,14 @@
     return `<div class="stgrid"><div>
       <div class="card"><div class="stmh" style="margin-top:0"><button class="btn g sm" data-stm="-1" aria-label="‹">‹</button><b>${esc(M[mo - 1])} ${y}</b><button class="btn g sm" data-stm="1" aria-label="›">›</button></div>
        <div class="stbig"><span class="s">${T('Получено')}</span><b>${esc(fmtEur(Math.round(paid)))}</b></div>
-       <div class="kv2"><span>${T('Брони през Огледко и ръчни')}</span><b>${esc(fmtEur(Math.round(tot)))}</b><span>${T('Очаква се още')}</span><b>${esc(fmtEur(Math.round(wait)))}</b><span>${T('Брони от Booking и Airbnb')}</span><b>${X.length}</b>${(() => { const C = S.cls.filter(c => c.property_id === p.id && c.status === 'done' && c.day.slice(0, 7) === ym), f = C.reduce((s, c) => s + Number(c.fee || 0), 0); return C.length ? `<span>${T('Почистване')} (${C.length})</span><b>−${esc(fmtEur(f))}</b>` : '' })()}<span>${T('Комисиона Огледко 3%')} <span class="tag w">${T('скоро')}</span></span><b>${og ? esc(fmtEur(Math.round(og * 0.03))) : '€0'}</b></div>
-       <div class="s" style="margin-top:8px">${T('Комисионата се удържа само при онлайн плащане през Огледко. Докато то не е включено, не плащате нищо.')}</div></div>
-      <div class="card"><b>${T('Колко спестявате')}</b><div class="stcmp" style="max-width:none"><div class="us"><span class="s">Огледко 3%</span><b>${esc(fmtEur(ours))}</b>${T('от')} ${esc(fmtEur(Math.round(tot)))}</div><div><span class="s">Booking / Airbnb ~15%</span><b>${esc(fmtEur(ex))}</b>${T('от')} ${esc(fmtEur(Math.round(tot)))}</div></div>
+       <div class="kv2"><span>${T('Брони през Veksa и ръчни')}</span><b>${esc(fmtEur(Math.round(tot)))}</b><span>${T('Очаква се още')}</span><b>${esc(fmtEur(Math.round(wait)))}</b><span>${T('Брони от Booking и Airbnb')}</span><b>${X.length}</b>${(() => { const C = S.cls.filter(c => c.property_id === p.id && c.status === 'done' && c.day.slice(0, 7) === ym), f = C.reduce((s, c) => s + Number(c.fee || 0), 0); return C.length ? `<span>${T('Почистване')} (${C.length})</span><b>−${esc(fmtEur(f))}</b>` : '' })()}<span>${T('Комисиона Veksa 3%')} <span class="tag w">${T('скоро')}</span></span><b>${og ? esc(fmtEur(Math.round(og * 0.03))) : '€0'}</b></div>
+       <div class="s" style="margin-top:8px">${T('Комисионата се удържа само при онлайн плащане през Veksa. Докато то не е включено, не плащате нищо.')}</div></div>
+      <div class="card"><b>${T('Колко спестявате')}</b><div class="stcmp" style="max-width:none"><div class="us"><span class="s">Veksa 3%</span><b>${esc(fmtEur(ours))}</b>${T('от')} ${esc(fmtEur(Math.round(tot)))}</div><div><span class="s">Booking / Airbnb ~15%</span><b>${esc(fmtEur(ex))}</b>${T('от')} ${esc(fmtEur(Math.round(tot)))}</div></div>
        <div class="s">${T('Разлика за месеца')}: <b style="color:var(--ok)">${esc(fmtEur(ex - ours))}</b></div></div>
      </div><div>
       <div class="card"><b>${T('Чакат плащане')}</b>${pending.length ? pending.map(b => `<button class="strow" data-stbk2="${b.id}"><span class="sav s-${b.source}">${esc((b.guest_name || '?').slice(0, 1).toUpperCase())}</span><span style="flex:1;min-width:0"><b>${esc(b.guest_name || SRC[b.source])} · ${esc(fmtD(b.check_in))}</b><small>${T('остава')} ${esc(fmtEur(left(b)))} ${T('от')} ${esc(fmtEur(b.total))}</small></span><span class="tag w">${esc(T(PAID[b.paid]))}</span></button>`).join('') : `<div class="s" style="margin-top:6px">${T('Всичко е платено.')}</div>`}</div>
       <div class="card"><div class="hd2" style="display:flex;gap:8px;align-items:center"><b style="flex:1">${T('Онлайн плащане с карта')}</b><span class="tag w">${T('скоро')}</span></div>
-       <div class="s" style="margin-top:6px">${T('Гостът плаща с карта на страницата за бронь. Парите отиват направо по вашата сметка, Огледко задържа 3% автоматично и не държи вашите пари.')}</div>
+       <div class="s" style="margin-top:6px">${T('Гостът плаща с карта на страницата за бронь. Парите отиват направо по вашата сметка, Veksa задържа 3% автоматично и не държи вашите пари.')}</div>
        <div class="stf"><label>${T('Титуляр на сметката')}<input id="sp_pn" maxlength="80" value="${esc(st.payout_name || '')}"></label><label style="grid-column:1/-1">IBAN<input id="sp_iban" maxlength="34" placeholder="BG80 BNBG 9661 1020 3456 78" value="${esc(st.payout_iban || '')}"></label></div>
        <button class="btn p sm" style="margin-top:10px" data-stiban>${T('Запази сметката')}</button>
        <div class="s" style="margin-top:6px">${T('Докато онлайн плащането не е включено, IBAN се показва на госта в съобщението за плащане.')}</div></div>
@@ -282,7 +282,7 @@
     const W = { bg: ['Потвърждение на резервация', 'Обект', 'Гост', 'Настаняване', 'Напускане', 'Нощи', 'Гости', 'Сума', 'Платено', 'Остава', 'Условия за отказ', 'Домакин', 'Как да платите', 'Депозит'], ru: ['Подтверждение брони', 'Объект', 'Гость', 'Заезд', 'Выезд', 'Ночей', 'Гостей', 'Сумма', 'Оплачено', 'Остаток', 'Условия отмены', 'Хозяин', 'Как оплатить', 'Залог'], en: ['Booking confirmation', 'Property', 'Guest', 'Check-in', 'Check-out', 'Nights', 'Guests', 'Total', 'Paid', 'Balance', 'Cancellation', 'Host', 'How to pay', 'Security deposit'] }[L];
     const r = (k, v) => v == null || v === '' ? '' : `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`;
     const how = st.pay_note || (st.payout_iban ? 'IBAN ' + st.payout_iban + (st.payout_name ? ', ' + st.payout_name : '') : '');
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(W[0])}</title><style>body{font:15px/1.5 Arial,sans-serif;color:#1d1a16;max-width:640px;margin:32px auto;padding:0 20px}h1{font-size:22px;margin:0 0 4px}.n{color:#c8102e;font-weight:700;letter-spacing:.04em}table{width:100%;border-collapse:collapse;margin:18px 0}th{text-align:left;color:#6b6258;font-weight:600;width:42%;padding:7px 0;border-bottom:1px solid #eee;vertical-align:top}td{padding:7px 0;border-bottom:1px solid #eee;font-weight:600}.f{font-size:12px;color:#8a8178;margin-top:24px}</style></head><body>
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(W[0])}</title><style>body{font:15px/1.5 Arial,sans-serif;color:#1d1a16;max-width:640px;margin:32px auto;padding:0 20px}h1{font-size:22px;margin:0 0 4px}.n{color:#1f5bd8;font-weight:700;letter-spacing:.04em}table{width:100%;border-collapse:collapse;margin:18px 0}th{text-align:left;color:#6b6258;font-weight:600;width:42%;padding:7px 0;border-bottom:1px solid #eee;vertical-align:top}td{padding:7px 0;border-bottom:1px solid #eee;font-weight:600}.f{font-size:12px;color:#8a8178;margin-top:24px}</style></head><body>
      <div class="n">${L === 'en' ? 'OGLEDKO' : 'ОГЛЕДКО'}</div><h1>${esc(W[0])}</h1><div>№ ${esc(String(b.id).slice(0, 8).toUpperCase())} · ${esc(new Date().toLocaleDateString(L === 'bg' ? 'bg-BG' : L === 'ru' ? 'ru-RU' : 'en-GB'))}</div>
      <table>${r(W[1], ptitle(p) + (p.city ? ', ' + OWN_CITY(p.city) : ''))}${r(W[2], b.guest_name)}${r(W[3], d(b.check_in) + ', ' + st.checkin)}${r(W[4], d(b.check_out) + ', ' + st.checkout)}${r(W[5], nights(b.check_in, b.check_out))}${r(W[6], b.guests)}
       ${r(W[7], '€' + Math.round(b.total || 0))}${r(W[8], '€' + Math.round(b.paid_amount || 0))}${r(W[9], '€' + left(b))}${st.deposit_eur ? r(W[13], '€' + Math.round(st.deposit_eur)) : ''}${left(b) > 0 ? r(W[12], how) : ''}${r(W[10], policyText(st, L))}${r(W[11], prof.full_name + (prof.phone ? ', ' + prof.phone : ''))}</table>
@@ -524,8 +524,8 @@
     const esti = `<div class="card"><b>${T('Регистрация на гостите (ЕСТИ)')}</b><div class="s">${T('Законът изисква данните на всеки гост при настаняване. Гостът ги попълва сам по връзка, на своя език.')}</div>
       <div class="stf"><label>${T('УИН на обекта в ЕСТИ')}<input id="lw_uin" maxlength="40" value="${esc(st.esti_uin || '')}"></label></div>
       <div class="stch"><div class="hd2"><span style="flex:1;min-width:0"><b>${T('Без данни не настаняваме')}</b><small>${T('адресът и кодът на сейфа се показват на госта само след попълване')}</small></span><button class="stsw ${st.guest_data_req ? 'on' : ''}" data-stgreq role="switch" aria-checked="${!!st.guest_data_req}"></button></div></div>
-      ${glist || `<div class="s" style="margin-top:8px">${T('Няма предстоящи брони през Огледко или ръчни.')}</div>`}
-      <div class="s" style="margin-top:6px">${T('Гостите от Booking и Airbnb: изпратете им връзката от тяхната бронь в Огледко или ги впишете в ЕСТИ сами.')}</div>
+      ${glist || `<div class="s" style="margin-top:8px">${T('Няма предстоящи брони през Veksa или ръчни.')}</div>`}
+      <div class="s" style="margin-top:6px">${T('Гостите от Booking и Airbnb: изпратете им връзката от тяхната бронь в Veksa или ги впишете в ЕСТИ сами.')}</div>
       <b style="display:block;margin-top:12px">${T('Файл за ЕСТИ')}</b><div class="seg sm" style="margin-top:6px">${[['today', 'Днес'], ['week', '7 дни'], ['month', 'Този месец'], ['new', 'Само нови']].map(([k, l]) => `<button class="${S.lp === k ? 'on' : ''}" data-stlp="${k}">${T(l)}</button>`).join('')}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn p sm" data-stesti>${T('Свали CSV за ЕСТИ')}</button><a class="btn s sm" href="https://esti.tourism.government.bg/" target="_blank" rel="noopener">${T('Отвори ЕСТИ')}</a><button class="btn s sm" data-stlsave>${T('Запази')}</button></div>
       <div class="s" style="margin-top:6px">${T('В ЕСТИ: «Прикачи CSV файл». Министерството не публикува образеца на файла: ако ЕСТИ откаже, пратете ни грешката.')}</div>
@@ -552,13 +552,13 @@
     // NAP
     const yrs = [...new Set([String(new Date().getFullYear()), ...S.bk.filter(b => b.property_id === p.id).map(b => b.check_in.slice(0, 4))])].sort().reverse().slice(0, 3);
     const nap = `<div class="card"><b>${T('Доход за НАП')}</b><div class="seg sm" style="margin-top:6px">${yrs.map(y => `<button class="${yr === y ? 'on' : ''}" data-stny="${y}">${y}</button>`).join('')}</div>
-      <div class="kv2"><span>${T('Брони през Огледко и ръчни')}</span><b>${esc(fmtEur(Math.round(inc)))}</b><span>${T('Брони от Booking и Airbnb')}</span><b>${YB.filter(b => !own(b)).length}</b><span>${T('Нощи')}</span><b>${nYr}</b></div>
+      <div class="kv2"><span>${T('Брони през Veksa и ръчни')}</span><b>${esc(fmtEur(Math.round(inc)))}</b><span>${T('Брони от Booking и Airbnb')}</span><b>${YB.filter(b => !own(b)).length}</b><span>${T('Нощи')}</span><b>${nYr}</b></div>
       <div class="s" style="margin-top:6px">${T('Сумите от Booking и Airbnb вижте в техните годишни справки.')}</div>
       <div class="seg" id="lw_nap" style="margin-top:10px">${[['zddfl', 'ЗДДФЛ, годишна декларация'], ['patent', 'Патентен данък']].map(([k, l]) => `<button class="${st.nap_mode === k ? 'on' : ''}" data-v="${k}">${T(l)}</button>`).join('')}</div>
       <div class="s" style="margin-top:6px">${T(st.nap_mode === 'patent' ? 'Патентен данък: при оборот до 100 000 лв. (51 129 €) за предходната година. Декларация в общината до 31 януари, а годишна декларация по чл. 50 до 30 юни.' : 'НАП приема нощувките като хотелиерска услуга. Физическото лице подава годишна декларация по чл. 50 от ЗДДФЛ (Приложение 2) от 1 март до 30 юни на следващата година.')}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn s sm" data-stnap>${T('Свали справка за годината (CSV)')}</button><button class="btn s sm" data-stlsave>${T('Запази')}</button></div></div>`;
     return `<div class="stgrid"><div>${status}<div class="card strada"><span class="face">Р</span><div class="s" style="color:var(--ink)">${esc(urgent)}</div></div>${tax}${nap}</div><div>${esti}${cat}
-      <div class="stnote">${T('Огледко помага и напомня, но отговорността по закон остава на собственика. Проверявайте сроковете и сумите в общината и НАП.')}</div></div></div>`;
+      <div class="stnote">${T('Veksa помага и напомня, но отговорността по закон остава на собственика. Проверявайте сроковете и сумите в общината и НАП.')}</div></div></div>`;
   }
   function dl(name, text) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 500) }
   const csvq = v => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s };

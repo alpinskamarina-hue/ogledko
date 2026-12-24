@@ -1,4 +1,4 @@
-/* Огледко Owner landing: same visual language as the brokers landing (index.html) + owner-specific scenes. */
+/* Veksa Owner landing: same visual language as the brokers landing (index.html) + owner-specific scenes. */
 :root{/* Landing aliases on top of tokens.css: one source of colour for site and app */
  --paper:var(--surface);--red:var(--brand);--redd:var(--brand-strong);--rose:var(--brand-soft);--g:var(--ok);
  --tg:light-dark(#e9eef3,#0f1a22);--bub:light-dark(#ffffff,#1f2b35);--mine:light-dark(#e3f7d0,#2b4a2a)}
@@ -24,7 +24,7 @@ header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88
 header .w{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px}
 .logo{display:flex;align-items:center;gap:10px;font:700 20px Unbounded,sans-serif;text-decoration:none}
 .logo i{width:32px;height:32px;border-radius:10px;background:var(--brand-fill);display:grid;place-items:center}
-.logo em{font:800 11px Manrope,sans-serif;font-style:normal;color:var(--brand-strong,#a50d26);background:var(--brand-soft,#fbe4e7);border-radius:999px;padding:3px 8px;letter-spacing:.06em;text-transform:uppercase;line-height:1}
+.logo em{font:800 11px Manrope,sans-serif;font-style:normal;color:var(--brand-strong,#1747b0);background:var(--brand-soft,#e8f0ff);border-radius:999px;padding:3px 8px;letter-spacing:.06em;text-transform:uppercase;line-height:1}
 .hnav{display:flex;align-items:center;gap:22px;font-weight:600;font-size:var(--fs-14)}
 .hnav a{text-decoration:none;color:var(--mute)}.hnav a:hover{color:var(--ink)}
 .lang{display:flex;gap:2px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:3px}
@@ -43,7 +43,7 @@ header .w{display:flex;align-items:center;justify-content:space-between;gap:16px
 .trust span::before{content:"✓ ";color:var(--g)}
 @media(max-width:900px){.hero .w{grid-template-columns:1fr}}
 /* phone */
-.phone{width:min(360px,100%);margin:0 auto;background:var(--ink-950);border-radius:42px;padding:10px;box-shadow:0 30px 60px -20px rgba(60,20,10,.35);position:relative}
+.phone{width:min(360px,100%);margin:0 auto;background:var(--ink-950);border-radius:42px;padding:10px;box-shadow:0 30px 60px -20px rgba(12,28,64,.35);position:relative}
 .phone::before{content:"";position:absolute;inset:-18px;border-radius:56px;background:var(--orn-band) repeat-x top/auto 26px,var(--orn-band) repeat-x bottom/auto 26px;z-index:-1;opacity:.9}
 .scr{background:var(--tg);border-radius:33px;overflow:hidden;height:640px;display:flex;flex-direction:column}
 .tgh{display:flex;align-items:center;gap:10px;padding:16px 16px 12px;background:var(--paper);border-bottom:1px solid var(--line)}
@@ -86,13 +86,13 @@ header .w{display:flex;align-items:center;justify-content:space-between;gap:16px
 @media(max-width:800px){.stats{grid-template-columns:1fr 1fr}}
 .stat{text-align:center;padding:26px 12px}.stat b{display:block;font:700 clamp(24px,2.6vw,34px)/1.1 var(--font-display);color:var(--red);white-space:nowrap}.stat span{color:var(--mute);font-weight:600;font-size:var(--fs-14)}
 /* portal teaser */
-.psoon{position:relative;overflow:hidden;background:#14110d;color:#fff;border-radius:28px;padding:40px 44px;margin-top:44px;display:grid;grid-template-columns:1.3fr 1fr;gap:28px;align-items:center}
+.psoon{position:relative;overflow:hidden;background:#0b1120;color:#fff;border-radius:28px;padding:40px 44px;margin-top:44px;display:grid;grid-template-columns:1.3fr 1fr;gap:28px;align-items:center}
 .psoon::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;background:url(/assets/orn/star-d.svg) center/contain no-repeat;opacity:.28;pointer-events:none}
 .psoon .tag{background:var(--brand);color:#fff}
 .psoon h3{font:700 clamp(22px,2.6vw,30px)/1.15 var(--font-display);margin:12px 0 10px;color:#fff}
-.psoon p{color:#d8cfc0;margin:0}
+.psoon p{color:#d1d7e1;margin:0}
 .psoon ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;position:relative;z-index:1}
-.psoon li{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;color:#efe7da;font-size:15px}
+.psoon li{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;color:#eceff5;font-size:15px}
 .psoon li b{color:#fff;display:block}
 @media(max-width:860px){.psoon{grid-template-columns:1fr;padding:28px 22px}}
 /* early access */

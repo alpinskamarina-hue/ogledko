@@ -2,7 +2,7 @@
 <html lang="ru">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Огледко · Дизайн-система</title>
+<title>Veksa · Дизайн-система</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,7 +44,7 @@ section>.w>p.og-lead{max-width:62ch;margin:12px 0 28px}
 .do{border-left:4px solid var(--ok);padding:12px 16px;background:var(--ok-soft);border-radius:0 12px 12px 0}
 .dont{border-left:4px solid var(--danger);padding:12px 16px;background:var(--danger-soft);border-radius:0 12px 12px 0}
 .do b,.dont b{display:block;margin-bottom:4px}
-.phone{width:300px;border-radius:36px;background:#16130f;padding:8px;box-shadow:var(--sh-3)}
+.phone{width:300px;border-radius:36px;background:#0d1424;padding:8px;box-shadow:var(--sh-3)}
 .phone .scr{border-radius:29px;overflow:hidden;background:var(--bg);height:560px;display:flex;flex-direction:column}
 .phone .bd{flex:1;overflow:hidden;padding:16px}
 .thm{display:flex;gap:4px}
@@ -53,7 +53,7 @@ nav.og-nav[style] button{font-size:10px}
 </style>
 
 <header class="top" data-noi18n><div class="w">
- <a class="logo" href="/"><i><svg width="23" height="23" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></i>Огледко DS</a>
+ <a class="logo" href="/"><i><svg width="23" height="23" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"/></svg></i>Veksa DS</a>
  <nav class="toc"><a href="#color">Цвета</a><a href="#type">Шрифты</a><a href="#space">Размеры</a><a href="#comp">Компоненты</a><a href="#app">Приложение</a><a href="#orn">Орнамент</a><a href="#rules">Правила</a></nav>
  <div class="thm og-tabs" role="tablist" aria-label="Тема"><button data-th="light">Светлая</button><button data-th="dark">Тёмная</button></div>
 </div></header>
@@ -61,7 +61,7 @@ nav.og-nav[style] button{font-size:10px}
 <main data-noi18n>
 <section><div class="w">
  <span class="og-eyebrow">Дизайн-система</span>
- <h1 class="og-h1" style="margin-top:14px">Огледко: один язык для сайта и приложения</h1>
+ <h1 class="og-h1" style="margin-top:14px">Veksa: один язык для сайта и приложения</h1>
  <p class="og-lead">Все цвета, шрифты, размеры и компоненты лендинга, входа и приложения берутся отсюда. Источник в коде: <code>assets/tokens.css</code> (значения) и <code>assets/ds.css</code> (компоненты). Новое правило или новый цвет сначала появляются здесь, потом в продукте.</p>
  <div class="rowx"><a class="og-btn og-btn--pri og-btn--lg" href="#comp">Смотреть компоненты</a><a class="og-btn og-btn--sec og-btn--lg" href="#rules">Правила</a></div>
 </div></section>
@@ -170,7 +170,7 @@ nav.og-nav[style] button{font-size:10px}
 
 <section data-noi18n id="orn"><div class="w">
  <h2 class="og-h2">Орнамент</h2>
- <p class="og-lead">Собственные мотивы в духе болгарской шевицы: ромбовая лента и восьмилепестковая розетка. Нарисованы для Огледко, не скопированы с чужих изделий.</p>
+ <p class="og-lead">Собственные мотивы в духе болгарской шевицы: ромбовая лента и восьмилепестковая розетка. Нарисованы для Veksa, не скопированы с чужих изделий.</p>
  <div class="og-band og-band--lg" style="border-radius:12px;margin-bottom:16px"></div>
  <div class="grid g3">
   <div class="og-card"><b>Лендинг</b><div class="og-small">Щедро: ленты между блоками, большие розетки на фоне, розетка в заголовках разделов.</div></div>
@@ -199,10 +199,10 @@ nav.og-nav[style] button{font-size:10px}
  const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
  const ramps=[['Красный','red',[50,100,200,300,400,500,600,700,800,900]],['Лён','linen',[50,100,200,300,400]],['Тёплый чёрный','ink',[100,300,400,500,700,800,850,900,950]]];
  const R=document.getElementById('ramps');
- ramps.forEach(([n,k,st])=>{const d=document.createElement('div');d.innerHTML=`<div class="og-small" style="font-weight:700;color:var(--ink);margin-bottom:6px">${n}</div><div class="ramp" style="grid-template-columns:repeat(${st.length},1fr)">${st.map(s=>`<div style="background:var(--${k}-${s});color:${(k==='ink'&&s>=500)||(k==='red'&&s>=500)?'#fff':'#1b1a17'}">${s}</div>`).join('')}</div>`;R.appendChild(d)});
+ ramps.forEach(([n,k,st])=>{const d=document.createElement('div');d.innerHTML=`<div class="og-small" style="font-weight:700;color:var(--ink);margin-bottom:6px">${n}</div><div class="ramp" style="grid-template-columns:repeat(${st.length},1fr)">${st.map(s=>`<div style="background:var(--${k}-${s});color:${(k==='ink'&&s>=500)||(k==='red'&&s>=500)?'#fff':'#0f172a'}">${s}</div>`).join('')}</div>`;R.appendChild(d)});
  const sem=[['Фон','--bg'],['Поверхность','--surface'],['Текст','--ink'],['Вторичный текст','--mute'],['Линии','--line'],['Бренд','--brand-fill'],['Бренд мягкий','--brand-soft'],['Успех','--ok'],['Внимание','--warn'],['Инфо','--info'],['Ошибка','--danger'],['Фокус','--focus']];
  document.getElementById('sem').innerHTML=sem.map(([n,v])=>`<div class="sw"><div class="c" style="background:var(${v})"></div><div class="t"><b>${n}</b><code>${v}</code></div></div>`).join('');
- const T=[['48 · Display','--fs-48','display',700,'Огледко'],['36 · H1','--fs-36','display',700,'Секретарь для брокера'],['28 · H2','--fs-28','display',700,'Клиенты пишут ночью'],['22 · H3','--fs-22','display',500,'Записать показ'],['18 · Lead','--fs-18','text',500,'Отвечает до минуты на языке клиента.'],['16 · Текст','--fs-16','text',400,'Параметры, фото и цена. ИИ пишет описание на трёх языках.'],['14 · Мелкий','--fs-14','text',600,'2-комнатная, Бриз · 68 м²'],['12 · Подпись','--fs-12','text',700,'ВТОРНИК, 1 ДЕКАБРЯ']];
+ const T=[['48 · Display','--fs-48','display',700,'Veksa'],['36 · H1','--fs-36','display',700,'Секретарь для брокера'],['28 · H2','--fs-28','display',700,'Клиенты пишут ночью'],['22 · H3','--fs-22','display',500,'Записать показ'],['18 · Lead','--fs-18','text',500,'Отвечает до минуты на языке клиента.'],['16 · Текст','--fs-16','text',400,'Параметры, фото и цена. ИИ пишет описание на трёх языках.'],['14 · Мелкий','--fs-14','text',600,'2-комнатная, Бриз · 68 м²'],['12 · Подпись','--fs-12','text',700,'ВТОРНИК, 1 ДЕКАБРЯ']];
  document.getElementById('types').innerHTML=T.map(([n,v,f,w,s])=>`<div class="type-row"><div><b style="font-size:14px">${n}</b><br><code>${v} · ${f==='display'?'Unbounded':'Manrope'} ${w}</code></div><div style="font:${w} var(${v})/1.25 var(--font-${f})">${s}</div></div>`).join('')+`<div class="type-row"><div><b style="font-size:14px">Рукописный</b><br><code>--font-hand · Caveat</code></div><div style="font:600 26px var(--font-hand)">Позвонить в пятницу!</div></div>`;
  document.getElementById('spaces').innerHTML=[1,2,3,4,5,6,8,12,16].map(k=>`<div class="box"><i style="width:${parseInt(css('--sp-'+k))}px;height:${parseInt(css('--sp-'+k))}px"></i>${css('--sp-'+k)}</div>`).join('');
  document.getElementById('radii').innerHTML=[['sm','кнопка S'],['md','кнопка, поле'],['lg','карточка'],['xl','окно'],['pill','плашка']].map(([k,n])=>`<div class="box"><i style="width:84px;height:56px;border-radius:var(--r-${k})"></i>${k} · ${n}</div>`).join('');

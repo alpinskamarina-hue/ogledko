@@ -1,6 +1,6 @@
 {
   "id": "/app/",
-  "name": "Огледко Pro",
+  "name": "Veksa Pro",
   "short_name": "Pro",
   "description": "ИИ секретар, клиенти, огледи и имоти за брокери",
   "lang": "bg",
@@ -11,8 +11,8 @@
     "window-controls-overlay",
     "standalone"
   ],
-  "background_color": "#f7f1e6",
-  "theme_color": "#c8102e",
+  "background_color": "#f4f6fa",
+  "theme_color": "#1f5bd8",
   "icons": [
     {
       "src": "/assets/icons/icon-192.png",

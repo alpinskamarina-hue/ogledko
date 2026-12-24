@@ -1,4 +1,4 @@
-/* Огледко — full-screen photo viewer for buyers (live link /imot/…, portal, agency page).
+/* Veksa — full-screen photo viewer for buyers (live link /imot/…, portal, agency page).
    OGGV.open({photos:[url], orig:[url|null], rooms:[label|null], roomName(l), room:'Кухня'|null, grid:bool, start:0, title, sub, plan:'<svg…>'|'', planFor(room)→svg, onPlan(room), side, foot, t:{close,orig,enh,ai,plan,all,allS,other}})
    Swipe or arrows/keys, double-tap/double-click zooms, thumbnails, AI original toggle per photo.
    Phone: back button closes it. Clicks on [data-book]/[data-chat] inside close the viewer and fall through to the page. */
@@ -50,7 +50,7 @@ function css(){if(document.getElementById('oggv-css'))return;const s=document.cr
 .oggv .ggl img{width:100%;height:100%;object-fit:cover;display:block}
 .oggv .gph{display:flex;gap:10px;align-items:center;margin:0 12px 10px;background:var(--surface-2,#faf7f2);color:var(--ink,#1c1813);border-radius:14px;padding:8px 10px}
 .oggv .gph .gpv{width:96px;flex:none;cursor:zoom-in}.oggv .gph .gpv svg{width:100%;height:auto;display:block}
-.oggv .gph .glb{font:700 11px var(--font-text,Manrope);letter-spacing:.06em;text-transform:uppercase;color:var(--brand,#c8102e)}
+.oggv .gph .glb{font:700 11px var(--font-text,Manrope);letter-spacing:.06em;text-transform:uppercase;color:var(--brand,#1f5bd8)}
 .oggv .gph .gmu{font-size:12.5px;color:var(--mute,#8a8076)}
 .oggv .gft{padding:0 12px calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px}
 .oggv .gft .btn{flex:1}
@@ -62,7 +62,7 @@ function css(){if(document.getElementById('oggv-css'))return;const s=document.cr
  .oggv .gnv{display:grid}
  .oggv .gph,.oggv .gft{display:none}
  .oggv .gsd{display:block;grid-column:2;grid-row:1/-1;background:var(--bg,#faf7f2);color:var(--ink,#1c1813);padding:22px 22px 24px;overflow:auto}
- .oggv .gsd .glb{font:700 11px var(--font-text,Manrope);letter-spacing:.08em;text-transform:uppercase;color:var(--brand,#c8102e);margin:0 0 8px}
+ .oggv .gsd .glb{font:700 11px var(--font-text,Manrope);letter-spacing:.08em;text-transform:uppercase;color:var(--brand,#1f5bd8);margin:0 0 8px}
  .oggv .gsd .gpv{cursor:zoom-in;margin-bottom:6px}.oggv .gsd .gpv svg{width:100%;height:auto;display:block}
  .oggv .gsd .gmu{font-size:12.5px;color:var(--mute,#8a8076);margin-bottom:16px}
 }

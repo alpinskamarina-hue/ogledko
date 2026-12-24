@@ -2,7 +2,7 @@
 <html lang="ru">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Макет · «Откуда смотрят» и ссылка для рекламы · Огледко</title>
+<title>Макет · «Откуда смотрят» и ссылка для рекламы · Veksa</title>
 <meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
@@ -69,7 +69,7 @@ tr:last-child td{border:0}
 .lst .r{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .lst .r:last-child{border:0}
 /* modal */
-.shade{background:rgba(20,17,13,.35);border-radius:18px;padding:40px;display:grid;place-items:center}
+.shade{background:rgba(11,17,32,.35);border-radius:18px;padding:40px;display:grid;place-items:center}
 .modal{background:var(--surface);border-radius:18px;width:560px;max-width:100%;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .modal h3{margin:0 0 4px;font-size:17px}
 .f{margin:14px 0 0}
@@ -93,7 +93,7 @@ tr:last-child td{border:0}
 .auto code{font:600 11.5px ui-monospace,Menlo,monospace;color:var(--brand)}
 /* phones */
 .phones{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
-.ph{width:375px;border:10px solid #1b1a17;border-radius:40px;overflow:hidden;background:var(--bg);box-shadow:0 10px 40px rgba(0,0,0,.12)}
+.ph{width:375px;border:10px solid #0f172a;border-radius:40px;overflow:hidden;background:var(--bg);box-shadow:0 10px 40px rgba(0,0,0,.12)}
 .ph .scr{height:760px;overflow:hidden;position:relative}
 .ph .in{padding:14px 14px}
 .ph .bar h2{font-size:17px}
@@ -109,7 +109,7 @@ tr:last-child td{border:0}
 .mch .sub{display:flex;gap:12px;color:var(--mute);font-size:11.5px;font-weight:700;margin-top:6px}
 .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:20px 20px 0 0;padding:16px 16px 22px;box-shadow:0 -10px 30px rgba(0,0,0,.18)}
 .sheet .grab{width:40px;height:4px;border-radius:9px;background:var(--line-strong);margin:0 auto 12px}
-.dim{position:absolute;inset:0;background:rgba(20,17,13,.35)}
+.dim{position:absolute;inset:0;background:rgba(11,17,32,.35)}
 .cap{font-size:12px;color:var(--mute);margin:8px 4px 0;max-width:375px;line-height:1.45}
 </style>
 <body>
@@ -192,7 +192,7 @@ tr:last-child td{border:0}
  <div class="a"><b>WhatsApp, Viber, Telegram, Facebook</b>Кнопки «Поделиться» у объекта, подборки и PDF. <code>?src=wa</code> и т. д.</div>
  <div class="a"><b>QR-код в PDF</b>Видно, кто пришёл с бумаги или с экрана после показа. <code>?src=qr</code></div>
  <div class="a"><b>Группы FB/TG</b>Уже работает, остаётся как есть: по каждой группе отдельно. <code>?src=g-…</code></div>
- <div class="a"><b>Портал Огледко</b>Уже работает. <code>?src=portal</code></div>
+ <div class="a"><b>Портал Veksa</b>Уже работает. <code>?src=portal</code></div>
  <div class="a"><b>Страница брокера и агентства</b>Переход со страницы /b/ и /a/ на объект. <code>?src=b</code> <code>?src=a</code></div>
  <div class="a"><b>alo.bg и будущие порталы</b>Ссылка в фиде. <code>utm_source=alo</code></div>
  <div class="a"><b>Блог «Наръчник»</b>Переход из статьи на объект или в Pro. <code>?src=blog</code></div>
@@ -260,14 +260,14 @@ tr:last-child td{border:0}
 <script>
 const I=(n,s=18)=>window.OGI?OGI.svg(n,{size:s}):'';
 document.querySelectorAll('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',I(e.dataset.i,16)));
-const nav=on=>`<div class="logo"><i><svg width="18" height="18" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.6" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/></svg></i>Огледко <em>Pro</em></div>`+
+const nav=on=>`<div class="logo"><i><svg width="18" height="18" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.6" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/></svg></i>Veksa <em>Pro</em></div>`+
  [['home','Сегодня'],['cli','Клиенты'],['cal','Показы'],['obj','Объекты'],['chat','Чаты']].map(([i,l])=>`<div class="ni ${on===i?'on':''}">${I(i,20)}${l}</div>`).join('')+
  `<div class="ngrp">Ещё</div>`+[['globe','Портал'],['deal','Сделки'],['stat','Анализ']].map(([i,l])=>`<div class="ni ${on===i?'on':''}">${I(i,20)}${l}</div>`).join('');
 document.getElementById('nav1').innerHTML=nav('obj');document.getElementById('nav2').innerHTML=nav('stat');
 const C=[ // name, sub, color, label, opens, people, time, clients
  ['Группа «Русские в Варне»','Facebook · пост 12 дек','#1877f2','FB',58,41,'1:52',3],
  ['Реклама Facebook · Новогодняя','utm: facebook / paid','#1877f2','Ad',58,44,'0:41',2],
- ['Портал Огледко','поиск и карта','var(--brand-fill)','О',24,17,'2:10',1],
+ ['Портал Veksa','поиск и карта','var(--brand-fill)','О',24,17,'2:10',1],
  ['WhatsApp','кнопка «Поделиться»','var(--whatsapp)','WA',19,9,'3:05',1],
  ['Группа «Варна Имоти»','Telegram · пост 15 дек','var(--telegram)','TG',22,20,'0:28',0],
  ['QR-код в PDF','после показа, на бумаге','#5b5348','QR',6,4,'4:12',0],
@@ -277,7 +277,7 @@ const mx=Math.max(...C.map(c=>c[4]));
 const ic=c=>`<span class="ic" style="background:${c[2]}">${c[3]}</span>`;
 document.getElementById('t1').innerHTML=C.map((c,i)=>`<tr><td><div class="ch">${ic(c)}<div style="flex:1">${c[0]}${i===0?'<span class="tag">лучший</span>':''}<small>${c[1]}</small><div class="bar2"><i style="width:${Math.round(c[4]*100/mx)}%"></i></div></div></div></td><td>${c[4]}</td><td>${c[5]}</td><td class="mute">${c[6]}</td><td class="${c[7]?'good':'mute'}">${c[7]||'—'}</td></tr>`).join('');
 document.getElementById('m1').innerHTML=C.slice(0,6).map(c=>`<div class="mch"><div class="top">${ic(c)}<span class="nm">${c[0]}<small>${c[1]}</small></span><b>${c[4]}</b></div><div class="sub"><span>${c[5]} людей</span><span>${c[6]} в среднем</span><span class="${c[7]?'good':''}">${c[7]} клиент.</span></div></div>`).join('');
-const T=[['Группы FB/TG',612,19,11,3,'€8 400'],['Портал Огледко',301,8,5,1,'€2 900'],['Реклама Facebook',244,6,3,1,'€3 100'],['WhatsApp / Viber',198,9,6,2,'€5 200'],['Страница агентства',88,4,2,0,'—'],['QR в PDF',41,2,2,1,'€2 700'],['alo.bg',63,3,1,0,'—'],['Телефон, вручную','—',5,3,1,'€1 800']];
+const T=[['Группы FB/TG',612,19,11,3,'€8 400'],['Портал Veksa',301,8,5,1,'€2 900'],['Реклама Facebook',244,6,3,1,'€3 100'],['WhatsApp / Viber',198,9,6,2,'€5 200'],['Страница агентства',88,4,2,0,'—'],['QR в PDF',41,2,2,1,'€2 700'],['alo.bg',63,3,1,0,'—'],['Телефон, вручную','—',5,3,1,'€1 800']];
 document.getElementById('t2').innerHTML=T.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('');
 const O=[['Facebook',1],['Instagram'],['Google'],['TikTok'],['Своя площадка']];
 document.getElementById('opts').innerHTML=O.map(o=>`<span class="${o[1]?'on':''}">${o[0]}</span>`).join('');

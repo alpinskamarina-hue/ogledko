@@ -1,13 +1,13 @@
-/* Огледко — значок «Основател» (первые 10 брокеров Pro). Вышитый ромб со звездой-розеткой.
+/* Veksa — значок «Основател» (первые 10 брокеров Pro). Вышитый ромб со звездой-розеткой.
    OGF.seal(n, {bare, lang}) — большой значок (SVG, растягивается на контейнер); bare — без ленты с номером (для мелких размеров).
    OGF.chip(n, lang) — маленькая плашка рядом с именем. OGF.t(lang) — подписи. */
 (function () {
-  const R = '#c8102e', K = '#1b1a17', L = '#fffdf8';
+  const R = '#1f5bd8', K = '#0f172a', L = '#ffffff';
   const STAR = ['....1....', '...121...', '.1.121.1.', '..12221..', '112222211', '..12221..', '.1.121.1.', '...121...', '....1....'];
   const T = {
-    bg: { n: 'Основател', tip: 'Един от първите 10 брокери на Огледко' },
-    ru: { n: 'Основатель', tip: 'Один из первых 10 брокеров Огледко' },
-    en: { n: 'Founder', tip: 'One of the first 10 Ogledko brokers' }
+    bg: { n: 'Основател', tip: 'Един от първите 10 брокери на Veksa' },
+    ru: { n: 'Основатель', tip: 'Один из первых 10 брокеров Veksa' },
+    en: { n: 'Founder', tip: 'One of the first 10 Veksa brokers' }
   };
   const lg = (l) => T[l] ? l : (T[window.OG_LANG] ? window.OG_LANG : 'bg');
   const nn = (n) => String(n).padStart(2, '0');
@@ -24,7 +24,7 @@
   function chip(n, lang) { const l = lg(lang); return `<span class="ogf-chip" data-noi18n title="${T[l].tip}">${mini()}${T[l].n} <b>№${nn(n)}</b></span>` }
   if (!document.getElementById('ogf-css')) {
     const st = document.createElement('style'); st.id = 'ogf-css';
-    st.textContent = '.ogf-chip{display:inline-flex;align-items:center;gap:5px;background:#1b1a17;color:#fff;border-radius:99px;padding:2px 9px 2px 3px;font:700 11.5px/1.5 Manrope,system-ui,sans-serif;letter-spacing:.02em;vertical-align:middle;box-shadow:inset 0 0 0 1.5px #c8102e;white-space:nowrap}.ogf-chip b{color:#f5c6c4;font-weight:800}.ogf-chip svg{width:18px;height:18px;flex:none}';
+    st.textContent = '.ogf-chip{display:inline-flex;align-items:center;gap:5px;background:#0f172a;color:#fff;border-radius:99px;padding:2px 9px 2px 3px;font:700 11.5px/1.5 Manrope,system-ui,sans-serif;letter-spacing:.02em;vertical-align:middle;box-shadow:inset 0 0 0 1.5px #1f5bd8;white-space:nowrap}.ogf-chip b{color:#c9dbff;font-weight:800}.ogf-chip svg{width:18px;height:18px;flex:none}';
     document.head.appendChild(st);
   }
   window.OGF = { seal, chip, t: (l) => T[lg(l)], nn };

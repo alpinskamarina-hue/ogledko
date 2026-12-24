@@ -2,7 +2,7 @@
 <html lang="bg">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Шахматка · Огледко Build</title>
+<title>Шахматка · Veksa Build</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="/assets/owner.css?v=4">
 <link rel="stylesheet" href="/assets/og-stitch.css">
 <link rel="stylesheet" href="/assets/build.css?v=17">
-<meta name="theme-color" content="#c8102e">
+<meta name="theme-color" content="#1f5bd8">
 <link rel="manifest" href="/build/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -29,7 +29,7 @@
 <div id="load" style="display:grid;place-items:center;min-height:100vh;color:var(--mute)">Зареждане…</div>
 
 <div id="onb" style="display:none"><main style="max-width:460px;margin:0 auto;padding:36px 16px">
- <a class="logo" href="/build/"><i><svg width="22" height="22" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/></svg></i>Огледко <em class="k">Build</em></a>
+ <a class="logo" href="/build/"><i><svg width="22" height="22" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/></svg></i>Veksa <em class="k">Build</em></a>
  <h1 style="font-size:26px;margin:24px 0 8px">Добре дошли!</h1>
  <p class="mute" style="margin:0 0 18px">Кабинет за строители: шахматка, резервации и брокери-партньори на едно място.</p>
  <div id="o_team"></div>
@@ -353,7 +353,7 @@ function render(){renderNav();renderTop();renderMain();
  <span class="drs"><span>${esc(T('Вижте като:'))}</span>${['owner',...ROLES.map(r=>r[0])].map(r=>`<button class="${ROLE===r?'on':''}" data-drole="${r}">${esc(T(RN[r]))}</button>`).join('')}</span></div>`:''}
 
 function renderNav(){const p=proj();
- $('nav').innerHTML=`<a class="logo" href="/build/app/${DEMO?'?demo':''}"><i><svg width="20" height="20" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/></svg></i>Огледко <em class="k">Build</em></a>
+ $('nav').innerHTML=`<a class="logo" href="/build/app/${DEMO?'?demo':''}"><i><svg width="20" height="20" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/></svg></i>Veksa <em class="k">Build</em></a>
  ${pageOk('chess')?`<a class="${page==='chess'?'on':''}" href="#" data-page="chess">${IC('obj')}Шахматка</a>`:''}
  ${pageOk('price')?`<a class="${page==='price'?'on':''}" href="#" data-page="price">${IC('coin')}Цени и промоции${(n=>n?`<small class="cnt">${n}</small>`:'')(PR.filter(x=>OGP.state(x)==='live').length)}</a>`:''}
  ${pageOk('brk')?`<a class="${page==='brk'?'on':''}" href="#" data-page="brk">${IC('cli')}Брокери${(n=>n?`<small class="cnt">${n}</small>`:'')(PS.partners.filter(x=>x.status==='pending').length)}</a>`:''}
@@ -457,7 +457,7 @@ const bname=id=>T((PS.partners.find(x=>x.broker_id===id)||{}).name||'броке�
 const RST={active:['Активна','reserved'],expired:['Изтекла','hidden'],released:['Освободена','free'],converted:['Договор','contract']};
 
 function renderMain(){const p=proj();if(page==='profile')return renderProfile();if(page==='team'&&pageOk('team'))return renderTeam();if(p&&page==='res')return renderRes();if(p&&page==='brk')return renderBrk();if(p&&page==='pub')return renderPub();if(p&&page==='deal')return renderDeal();if(p&&page==='com')return renderCom();if(p&&page==='price')return renderPrice();if(p&&page==='rada')return renderRada();if(p&&page==='upd')return renderUpd();if(p&&page==='stat')return renderStat();
- if(!p){$('main').innerHTML=`<div class="hero-empty"><span class="tag l">Огледко Build</span><h2>${esc(T('Шахматката на вашия проект на един екран'))}</h2>
+ if(!p){$('main').innerHTML=`<div class="hero-empty"><span class="tag l">Veksa Build</span><h2>${esc(T('Шахматката на вашия проект на един екран'))}</h2>
   <p class="mute">${esc(T('Създайте проект, добавете блоковете и обектите (ръчно или от Excel) и виждайте свободните, резервираните и продадените обекти в реално време.'))}</p>
   <div class="steps3"><div><b>1</b>${esc(T('Проект: име, град, етап на строежа, разсрочване'))}</div><div><b>2</b>${esc(T('Блокове: етажи и входове, обектите се създават сами'))}</div><div><b>3</b>${esc(T('Цени и статуси: ръчно или импорт от Excel'))}</div></div>
   <button class="btn p" data-act="newproj">${IC('plus')}Създай проект</button> ${DEMO?'':`<a class="btn s" href="/build/app/?demo">${esc(T('Виж демо'))}</a>`}</div>`;return}
@@ -484,12 +484,12 @@ function renderBrk(){const p=proj();const pt=PS.partners,ld=PS.leads;const link=
  const act=pt.filter(x=>x.status==='approved').length,pend=pt.filter(x=>x.status==='pending'),fx=ld.filter(l=>l.status==='fixed').length,dl=R.filter(r=>r.source==='broker'&&r.status==='converted').length;
  const tg=(o,k)=>`<span class="st ${o[k][1]}">${esc(T(o[k][0]))}</span>`;
  $('main').innerHTML=`<div class="kpis"><div class="kpi" style="--c:var(--ok);cursor:default"><b>${act}</b><span>${esc(T('Брокери-партньори'))}</span></div><div class="kpi" style="--c:var(--warn);cursor:default"><b>${pend.length}</b><span>${esc(T('Чакат одобрение'))}</span></div><div class="kpi" style="--c:var(--info);cursor:default"><b>${fx}</b><span>${esc(T('Фиксирани клиенти'))}</span></div><div class="kpi" style="--c:var(--brand);cursor:default"><b>${R.filter(r=>r.source==='broker'&&r.status==='active').length}</b><span>${esc(T('Резервации от брокери'))}</span></div><div class="kpi" style="--c:var(--faint);cursor:default"><b>${dl}</b><span>${esc(T('Към договор от брокери'))}</span></div></div>
- <div class="brkg"><div class="card inv"><h3>${esc(T('Поканете брокери'))}</h3><p class="s">${esc(T('Изпратете връзката на агенциите. Брокерът влиза с профила си в Огледко Pro, вижда шахматката без вашите бележки, фиксира клиенти и резервира.'))}</p>
+ <div class="brkg"><div class="card inv"><h3>${esc(T('Поканете брокери'))}</h3><p class="s">${esc(T('Изпратете връзката на агенциите. Брокерът влиза с профила си в Veksa Pro, вижда шахматката без вашите бележки, фиксира клиенти и резервира.'))}</p>
   <div class="lnk"><input readonly value="${esc(link)}" id="jlink"><button class="btn p sm" data-copy>${IC('link')}${esc(T('Копирай'))}</button></div>
   <div class="s" style="margin-top:6px"><a href="#" data-newcode>${esc(T('Нова връзка'))}</a> · ${esc(T('старата спира да работи'))}</div></div>
  <div class="card inv"><h3>${esc(T('Правила за брокерите'))}</h3><div class="kv" style="margin-top:6px"><span>${esc(T('Комисиона'))}</span><b>${p.broker_pct!=null?String(p.broker_pct).replace('.',',')+'%':'—'}${p.broker_bonus?' + '+eur(p.broker_bonus):''}</b>
   <span>${esc(T('Фиксация на клиент'))}</span><b>${p.fix_days||60} ${esc(T('дни'))}</b><span>${esc(T('Резервация от брокер'))}</span><b>${p.broker_res_hours||48} ${esc(LU[1])}</b>
-  <span>${esc(T('В каталога на Огледко Pro'))}</span><b>${esc(T(p.broker_open?'да':'не'))}</b><span>${esc(T('Одобрение'))}</span><b>${esc(T(p.broker_auto?'автоматично':'ръчно'))}</b></div>
+  <span>${esc(T('В каталога на Veksa Pro'))}</span><b>${esc(T(p.broker_open?'да':'не'))}</b><span>${esc(T('Одобрение'))}</span><b>${esc(T(p.broker_auto?'автоматично':'ръчно'))}</b></div>
   <button class="btn s sm" style="margin-top:12px" data-act="editproj">${IC('edit')}${esc(T('Промени'))}</button></div></div>
  ${pend.length?`<h3 class="hh">${esc(T('Чакат одобрение'))}</h3><div class="card" style="padding:0;overflow:hidden">${pend.map(x=>`<div class="prow"><div><b>${esc(x.name)}</b><div class="s">${esc([x.agency,x.phone,x.email].filter(Boolean).join(' · '))}</div></div><div class="ra"><button class="btn p sm" data-pset="${x.broker_id}" data-v="approved">${esc(T('Одобри'))}</button><button class="btn g sm" data-pset="${x.broker_id}" data-v="blocked">${esc(T('Откажи'))}</button></div></div>`).join('')}</div>`:''}
  <h3 class="hh">${esc(T('Фиксирани клиенти'))}</h3><div class="card" style="padding:0;overflow:hidden">${ld.length?`<div style="overflow-x:auto"><table class="tbl"><tr><th>${esc(T('Клиент'))}</th><th>${esc(T('Брокер'))}</th><th>${esc(T('Статус'))}</th><th>${esc(T('Остават'))}</th><th></th></tr>
@@ -784,7 +784,7 @@ function buyerBox(d){const url=buyerUrl(d);const ds=DOC.filter(x=>x.deal_id===d.
  return `<div class="bcab" id="bcab"><div class="bch"><b>${IC('me')}${esc(T('Кабинет на купувача'))}</b><label class="sw"><input type="checkbox" data-bon="${d.id}"${d.buyer_on?' checked':''}><span>${esc(T(d.buyer_on?'Връзката е включена':'Връзката е изключена'))}</span></label></div>
   <p class="s" style="margin:2px 0 10px">${esc(T('Купувачът вижда своя апартамент, графика на плащанията, документите и хода на строежа. Без регистрация.'))}</p>
   ${d.buyer_on?`<div class="blink"><input readonly value="${esc(url)}" aria-label="URL"><button type="button" class="btn s sm" data-copyurl="${esc(url)}">${IC('link')}${esc(T('Копирай'))}</button>${ph?`<a class="btn s sm" target="_blank" rel="noopener" href="${esc(wa)}">${IC('chat')}WhatsApp</a>`:''}<a class="btn g sm" target="_blank" rel="noopener" href="${esc(url)}">${IC('eye')}${esc(T('Отвори'))}</a></div>
-  <div class="s" style="margin:6px 0 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center">${d.buyer_seen_at?`${IC('check')} ${esc(T('Купувачът отвори кабинета'))} ${tm(d.buyer_seen_at)}`:esc(T('Купувачът още не е отварял кабинета.'))}${d.buyer_user?` · <span class="bsrc" style="display:inline-flex">${esc(T('Прехвърлен в Огледко Owner'))}</span>`:''}<span style="flex:1"></span><button type="button" class="btn g sm" data-bnew="${d.id}">${esc(T('Нова връзка'))}</button></div>`:''}
+  <div class="s" style="margin:6px 0 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center">${d.buyer_seen_at?`${IC('check')} ${esc(T('Купувачът отвори кабинета'))} ${tm(d.buyer_seen_at)}`:esc(T('Купувачът още не е отварял кабинета.'))}${d.buyer_user?` · <span class="bsrc" style="display:inline-flex">${esc(T('Прехвърлен в Veksa Owner'))}</span>`:''}<span style="flex:1"></span><button type="button" class="btn g sm" data-bnew="${d.id}">${esc(T('Нова връзка'))}</button></div>`:''}
   <div class="bcols"><div><div class="bsub">${esc(T('Документи'))} <span class="s">${ds.length||''}</span></div>
    ${ds.map(x=>`<div class="bdoc"><button type="button" class="bdl" data-docopen="${x.id}">${IC('doc')}<span><b>${esc(x.name)}</b><small>${esc(T(DOCKN[x.kind]||'Документ'))}${x.size?' · '+kb(x.size):''}${x.to_buyer?'':' · '+esc(T('само за вас'))}</small></span></button><button type="button" class="btn g sm" data-docvis="${x.id}" title="${esc(T(x.to_buyer?'Скрий от купувача':'Покажи на купувача'))}">${IC(x.to_buyer?'eye':'lock')}</button><button type="button" class="btn g sm" data-docdel="${x.id}" aria-label="${esc(T('Изтрий'))}">${IC('trash')}</button></div>`).join('')||`<p class="s" style="margin:0 0 8px">${esc(T('Качете договора, анексите, протоколите и фактурите.'))}</p>`}
    <div class="bup"><select id="dockind" aria-label="${esc(T('Вид'))}">${DOCK.map(k=>`<option value="${k[0]}">${esc(T(k[1]))}</option>`).join('')}</select><label class="chk"><input type="checkbox" id="docbuyer" checked>${esc(T('видим за купувача'))}</label><button type="button" class="btn s sm" data-docup="${d.id}">${IC('attach')}${esc(T('Качи файл'))}</button><input type="file" id="docin" data-did="${d.id}" accept="application/pdf,image/*,.doc,.docx" multiple hidden></div>
@@ -962,7 +962,7 @@ function priceCSV(){const q=x=>{x=String(x??'');return /[;"\n]/.test(x)?'"'+x.re
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download=(proj().slug||'price-list')+'-'+today()+'.csv';document.body.appendChild(a);a.click();a.remove()}
 function pricePrint(){const p=proj();const rows=priceRows().filter(x=>['free','reserved'].includes(x.u.status));const w=open('','_blank');if(!w){toast('Разрешете изскачащите прозорци');return}
  const lp=PR.filter(x=>OGP.state(x)==='live'&&x.on_portal!==false);
- w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(p.name)} · ${esc(T('Прайс-лист'))}</title><style>body{font:13px/1.4 system-ui,sans-serif;margin:28px;color:#1d1b1a}h1{font-size:22px;margin:0}p{margin:4px 0 14px;color:#666}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #ddd;padding:5px 6px;text-align:left}th{font-size:11px;text-transform:uppercase;color:#666}.n{text-align:right}s{color:#999}.pm{color:#c8102e;font-weight:700}.r{color:#b26a00}@media print{body{margin:10mm}}</style>
+ w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(p.name)} · ${esc(T('Прайс-лист'))}</title><style>body{font:13px/1.4 system-ui,sans-serif;margin:28px;color:#1d1b1a}h1{font-size:22px;margin:0}p{margin:4px 0 14px;color:#666}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #ddd;padding:5px 6px;text-align:left}th{font-size:11px;text-transform:uppercase;color:#666}.n{text-align:right}s{color:#999}.pm{color:#1f5bd8;font-weight:700}.r{color:#b26a00}@media print{body{margin:10mm}}</style>
  <h1>${esc(p.name)}</h1><p>${esc([p.city,p.district,p.company].filter(Boolean).join(' · '))} · ${esc(T('Прайс-лист'))} ${fd(today())}${p.pay_plan?' · '+esc(T('Разсрочване'))+' '+esc(p.pay_plan):''}</p>
  ${lp.length?`<p>${lp.map(x=>`<span class="pm">${esc(OGP.name(x,OG_LANG))}: ${esc(OGP.label(x,eur,OG_LANG,T))}</span>${x.ends_on?' '+esc(T('до'))+' '+fd(x.ends_on):''}`).join(' · ')}</p>`:''}
  <table><tr><th>${esc(T('Блок'))}</th><th>${esc(T('Етаж'))}</th><th>№</th><th>${esc(T('Тип'))}</th><th class="n">${esc(T('Площ'))}</th><th>${esc(T('Изложение'))}</th><th class="n">${esc(T('Цена'))}</th><th class="n">€/${M2}</th></tr>
@@ -986,7 +986,7 @@ function projectDlg(p){p=p||{stage:'permit',city:prof.city||'',company:prof.comp
  <label>Срок на резервация по подразбиране, часа<input name="res_hours" type="number" min="1" max="720" value="${p.res_hours??72}"></label>
  <div class="note" style="margin:6px 0 10px"><b>${esc(T('Брокери-партньори'))}</b></div>
  <div class="grid2"><label>Фиксация на клиент, дни<input name="fix_days" type="number" min="1" max="365" value="${p.fix_days??60}"></label><label>Резервация от брокер, часа<input name="broker_res_hours" type="number" min="1" max="720" value="${p.broker_res_hours??48}"></label></div>
- <label class="chk"><input type="checkbox" name="broker_open"${p.broker_open?' checked':''}>${esc(T('Покажи проекта в каталога на Огледко Pro (всички брокери го виждат)'))}</label>
+ <label class="chk"><input type="checkbox" name="broker_open"${p.broker_open?' checked':''}>${esc(T('Покажи проекта в каталога на Veksa Pro (всички брокери го виждат)'))}</label>
  <label class="chk"><input type="checkbox" name="broker_auto"${p.broker_auto!==false?' checked':''}>${esc(T('Одобрявай брокерите от каталога автоматично'))}</label>
  <div class="ft">${p.id?`<button type="button" class="btn g" data-del>${esc(T('Изтрий проекта'))}</button><div class="sp"></div>`:''}<button type="button" class="btn s" data-close>Отказ</button><button class="btn p" type="submit">Запази</button></div></form>`,
  async f=>{const row={name:v(f,'name'),city:v(f,'city'),district:v(f,'district'),company:v(f,'company'),address:v(f,'address'),stage:v(f,'stage'),act14_on:v(f,'act14_on'),act15_on:v(f,'act15_on'),act16_on:v(f,'act16_on'),pay_plan:v(f,'pay_plan'),broker_pct:nv(f,'broker_pct'),broker_bonus:nv(f,'broker_bonus'),res_hours:Math.max(1,Math.min(720,nv(f,'res_hours')||72)),fix_days:Math.max(1,Math.min(365,nv(f,'fix_days')||60)),broker_res_hours:Math.max(1,Math.min(720,nv(f,'broker_res_hours')||48)),broker_open:!!v(f,'broker_open'),broker_auto:!!v(f,'broker_auto')};
@@ -1085,7 +1085,7 @@ function renderProfile(){const MTS=[['notify','Известия'],['safe','Вх�
  const G=[...(pageOk('team')?[['Компания',[['team',['user'],'Екип и роли','Покани колеги, права',(TEAM||[]).filter(x=>x.status==='active').length?String((TEAM||[]).filter(x=>x.status==='active').length+1):'']]]]:[]),
   ['Настройки',[['notify',['bell'],'Известия','Резервации, запитвания, купувачи'],['safe',['lock','g'],'Вход и сигурност','Парола, код, устройства'],['look',['sliders','b'],'Език и вид','Език, тема, размер на текста',String(window.OG_LANG||'bg').toUpperCase()+' · '+({auto:'Авто',light:'Светла',dark:'Тъмна'}[thm]||'Авто')]]],
   ['Акаунт',[['data',['doc','g'],'Данни','Архив ZIP, изтриване на акаунта']]]];
- const mn=OGSET.menu({me:{name:prof.full_name||user.email,sub:[prof.company,user.email].filter(Boolean).join(' · '),chip:'Строител',ini:tmIni(prof.full_name||user.email)},groups:G,cur:PMT,attr:'data-pmt',top:prof.is_admin?OGSET.adminRow():'',bottom:`<div class="note" style="margin-top:14px">${esc(T('Пилот: безплатно, докато изграждаме Огледко Build заедно.'))}</div><button type="button" class="btn s ogm-out" data-blogout>${esc(T('Изход'))}</button>`});
+ const mn=OGSET.menu({me:{name:prof.full_name||user.email,sub:[prof.company,user.email].filter(Boolean).join(' · '),chip:'Строител',ini:tmIni(prof.full_name||user.email)},groups:G,cur:PMT,attr:'data-pmt',top:prof.is_admin?OGSET.adminRow():'',bottom:`<div class="note" style="margin-top:14px">${esc(T('Пилот: безплатно, докато изграждаме Veksa Build заедно.'))}</div><button type="button" class="btn s ogm-out" data-blogout>${esc(T('Изход'))}</button>`});
  $('main').innerHTML=OGSET.shell({menu:mn,cur:PMT,title:PMT?(MTS.find(x=>x[0]===PMT)||[])[1]:'',content:h,back:'Профил'})}
 function profileDlg(){page='profile';render();scrollTo(0,0)}
 document.addEventListener('click',async e=>{if(!e.target.closest)return;const b=e.target.closest('[data-pmt]');
@@ -1213,11 +1213,11 @@ function teamDlg(x){const ed=!!x;x=x||{role:'manager',projects:null};const sel=n
   if(ed){await API.teamSet(x.id,{role,projects:ps});TEAM=await API.team();render();toast('Запазено');return}
   const n=await API.teamInvite({name:v(f,'name'),contact:v(f,'contact'),role,projects:ps});TEAM=await API.team();render();setTimeout(()=>tmLinkDlg(TEAM.find(y=>y.id===n.id)||n),50)});
  const d=$('dlg');d.querySelectorAll('[data-tpall]').forEach(b=>b.onclick=()=>{d.querySelectorAll('[data-tpall]').forEach(y=>y.classList.toggle('on',y===b));d.querySelector('.tpl').hidden=b.dataset.tpall==='1'})}
-function tmLinkDlg(x){const link=tmLink(x);const msg=T('Здравейте! Каня ви в екипа на')+' '+(prof.company||'')+' '+T('в Огледко Build')+' ('+T(RN[x.role])+'). '+T('Влезте с имейла си оттук:')+' '+link;
+function tmLinkDlg(x){const link=tmLink(x);const msg=T('Здравейте! Каня ви в екипа на')+' '+(prof.company||'')+' '+T('в Veksa Build')+' ('+T(RN[x.role])+'). '+T('Влезте с имейла си оттук:')+' '+link;
  const ph=String(x.contact||'').replace(/[^\d+]/g,'');const wa='https://wa.me/'+(ph.length>=8?ph.replace(/^\+/,'').replace(/^0/,'359'):'')+'?text='+encodeURIComponent(msg);
  dlg(`<form><h3>${esc(T('Връзка за'))} ${esc(x.name)}</h3><p class="s" style="margin:-4px 0 12px">${esc(T('Изпратете я на колегата. Връзката е лична и работи веднъж: след входа той е в екипа с ролята'))} «${esc(T(RN[x.role]))}».</p>
   <div class="lnk"><input readonly value="${esc(link)}" id="tlink"><button type="button" class="btn p sm" data-tcopy>${IC('link')}${esc(T('Копирай'))}</button></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a class="btn s sm" target="_blank" rel="noopener" href="${esc(wa)}">${IC('chat')}WhatsApp</a>${/@/.test(x.contact||'')?`<a class="btn s sm" href="mailto:${esc(x.contact)}?subject=${encodeURIComponent('Огледко Build')}&body=${encodeURIComponent(msg)}">${IC('mail')}${esc(T('Имейл'))}</a>`:''}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a class="btn s sm" target="_blank" rel="noopener" href="${esc(wa)}">${IC('chat')}WhatsApp</a>${/@/.test(x.contact||'')?`<a class="btn s sm" href="mailto:${esc(x.contact)}?subject=${encodeURIComponent('Veksa Build')}&body=${encodeURIComponent(msg)}">${IC('mail')}${esc(T('Имейл'))}</a>`:''}</div>
   <div class="ft"><button type="button" class="btn g" data-tmcode="${x.id}" style="margin-right:auto">${esc(T('Нова връзка'))}</button><button class="btn p" type="submit">${esc(T('Готово'))}</button></div></form>`,async()=>true)}
 async function joinTeam(){if(DEMO)return;let c=null;try{c=localStorage.getItem('og-team');localStorage.removeItem('og-team')}catch(_){}if(!c)return;
  try{const r=await API.teamJoin(c);try{localStorage.removeItem('og-build-p')}catch(_){}setTimeout(()=>toast(T('Добре дошли в екипа на')+' '+(r.company||'')+' · '+T(RN[r.role]||'')),300)}catch(err){setTimeout(()=>toast(errMsg(err)),300)}}

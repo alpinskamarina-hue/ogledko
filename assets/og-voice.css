@@ -1,4 +1,4 @@
-/* Огледко Pro → «Глас» (assets/og-voice.js) */
+/* Veksa Pro → «Глас» (assets/og-voice.js) */
 #ogv h3{margin:22px 0 8px}
 .ogv-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,2fr);gap:10px;margin:14px 0 6px}
 .ogv-st>div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px 14px;display:flex;flex-direction:column;gap:2px}

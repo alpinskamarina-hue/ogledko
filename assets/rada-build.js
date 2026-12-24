@@ -1,4 +1,4 @@
-// Огледко Build — «Рада проекта»: chat widget for the public project page (/novo/<slug>/) and the cabinet test chat.
+// Veksa Build — «Рада проекта»: chat widget for the public project page (/novo/<slug>/) and the cabinet test chat.
 // The answers come from the edge function build-rada (046_build_rada.sql). The widget keeps its own DOM node, so the
 // page can re-render around it: after each render move RADA.el back into its placeholder.
 (function () {
@@ -9,16 +9,16 @@
   // Flat portrait of Рада (same look as the helper in the broker cabinet)
   let uid = 0;
   function avatar() {
-    const id = 'rbav' + (++uid), skin = '#efc8a6', skin2 = '#dcae8a', hair = '#3b2620', red = '#c8102e';
+    const id = 'rbav' + (++uid), skin = '#efc8a6', skin2 = '#dcae8a', hair = '#3b2620', red = '#1f5bd8';
     const x = (cx, cy, s) => `M${cx - s} ${cy - s}L${cx + s} ${cy + s}M${cx + s} ${cy - s}L${cx - s} ${cy + s}`;
     const st = [[38, 79], [42, 83], [46, 87], [62, 79], [58, 83], [54, 87], [50, 91], [34, 84], [66, 84], [30, 90], [70, 90]].map(p => x(p[0], p[1], 1.6)).join('');
     return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#${id})">
-<circle cx="50" cy="50" r="50" fill="#f5c6c4"/><path d="M27 46Q24 74 31 84L69 84Q76 74 73 46Q72 22 50 21Q28 22 27 46Z" fill="${hair}"/><rect x="43.5" y="58" width="13" height="16" rx="5" fill="${skin2}"/>
-<path d="M14 104Q16 76 50 72Q84 76 86 104Z" fill="#fffdf8"/><path d="${st}" stroke="${red}" stroke-width="1.5" stroke-linecap="round"/>
-<ellipse cx="50" cy="46" rx="16.5" ry="19" fill="${skin}"/><circle cx="44" cy="47" r="1.9" fill="#1b1a17"/><circle cx="56" cy="47" r="1.9" fill="#1b1a17"/>
+<circle cx="50" cy="50" r="50" fill="#c9dbff"/><path d="M27 46Q24 74 31 84L69 84Q76 74 73 46Q72 22 50 21Q28 22 27 46Z" fill="${hair}"/><rect x="43.5" y="58" width="13" height="16" rx="5" fill="${skin2}"/>
+<path d="M14 104Q16 76 50 72Q84 76 86 104Z" fill="#ffffff"/><path d="${st}" stroke="${red}" stroke-width="1.5" stroke-linecap="round"/>
+<ellipse cx="50" cy="46" rx="16.5" ry="19" fill="${skin}"/><circle cx="44" cy="47" r="1.9" fill="#0f172a"/><circle cx="56" cy="47" r="1.9" fill="#0f172a"/>
 <path d="M41 42.5Q44 41 47 42.5M53 42.5Q56 41 59 42.5" stroke="${hair}" stroke-width="1.3" fill="none" stroke-linecap="round"/>
 <circle cx="40" cy="53" r="3" fill="#f19a95" opacity=".55"/><circle cx="60" cy="53" r="3" fill="#f19a95" opacity=".55"/>
-<path d="M45.5 55Q50 58.5 54.5 55" stroke="#7a091c" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="50" cy="20" r="8" fill="${hair}"/><path d="M33 47Q32 25 50 25Q68 25 67 47Q63 33 52 31Q44 36 33 47Z" fill="${hair}"/><circle cx="66" cy="39" r="2.2" fill="${red}"/><circle cx="68" cy="35" r="1.8" fill="#fff"/></g></svg>`;
+<path d="M45.5 55Q50 58.5 54.5 55" stroke="#0f2f75" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="50" cy="20" r="8" fill="${hair}"/><path d="M33 47Q32 25 50 25Q68 25 67 47Q63 33 52 31Q44 36 33 47Z" fill="${hair}"/><circle cx="66" cy="39" r="2.2" fill="${red}"/><circle cx="68" cy="35" r="1.8" fill="#fff"/></g></svg>`;
   }
   // Short answers: paragraphs, "- " lists, **bold**
   function rich(t) {
@@ -53,7 +53,7 @@
 .rbw .m{max-width:88%;padding:9px 12px;border-radius:14px;font-size:14.5px;line-height:1.45}
 .rbw .m p{margin:0 0 6px}.rbw .m p:last-child{margin:0}.rbw .m ul{margin:4px 0 6px;padding-left:18px}.rbw .m li{margin:2px 0}
 .rbw .m.a{background:var(--bg);border-top-left-radius:4px;align-self:flex-start}
-.rbw .m.u{background:var(--brand-fill,#c8102e);color:#fff;border-top-right-radius:4px;align-self:flex-end;white-space:pre-wrap}
+.rbw .m.u{background:var(--brand-fill,#1f5bd8);color:#fff;border-top-right-radius:4px;align-self:flex-end;white-space:pre-wrap}
 .rbw .m.u .ru{display:block;font-size:12px;opacity:.85;margin-bottom:2px}
 .rbw .m.e{background:none;border:1px dashed var(--line);color:var(--mute);font-size:13.5px}
 .rbw .us{display:flex;flex-direction:column;gap:6px;align-self:stretch}
@@ -72,7 +72,7 @@
 @keyframes rbd{0%,80%,100%{opacity:.25}40%{opacity:1}}
 .rbw form.ri{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);align-items:flex-end}
 .rbw form.ri textarea{flex:1;resize:none;min-height:42px;max-height:120px;margin:0;font:inherit;font-size:14.5px;padding:10px 12px;border-radius:12px}
-.rbw form.ri button{flex:none;width:42px;height:42px;border-radius:12px;border:0;background:var(--brand-fill,#c8102e);color:#fff;display:grid;place-items:center;cursor:pointer}
+.rbw form.ri button{flex:none;width:42px;height:42px;border-radius:12px;border:0;background:var(--brand-fill,#1f5bd8);color:#fff;display:grid;place-items:center;cursor:pointer}
 .rbw form.ri button:disabled{opacity:.5;cursor:default}
 .rbw form.ri button svg{width:19px;height:19px}
 .rbw .nt{padding:0 14px 10px;color:var(--mute);font-size:12px}

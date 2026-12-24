@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Сравнить объекты · макет · Огледко</title>
+<title>Сравнить объекты · макет · Veksa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-:root{--brand:#c8102e;--brand-soft:#fbe7ea;--ink:#1c1813;--mute:#8a8076;--line:#e3dccf;--bg:#faf7f2;--card:#fff;--s2:#f4efe6}
+:root{--brand:#1f5bd8;--brand-soft:#fbe7ea;--ink:#1c1813;--mute:#8a8076;--line:#e3dccf;--bg:#faf7f2;--card:#fff;--s2:#f4efe6}
 body{margin:0;background:#efe9df;color:var(--ink);font:400 15px/1.5 Manrope,system-ui,sans-serif}
 .wrap{max-width:1640px;margin:0 auto;padding:32px 28px 60px}
 h1{font:700 30px/1.15 Unbounded,sans-serif;margin:0 0 6px}
 .lead{color:#6b6259;max-width:940px;margin:0 0 26px}
-.var{background:#fff;border-radius:24px;padding:26px 28px 30px;margin:0 0 28px;box-shadow:0 4px 24px rgba(20,17,13,.06)}
+.var{background:#fff;border-radius:24px;padding:26px 28px 30px;margin:0 0 28px;box-shadow:0 4px 24px rgba(11,17,32,.06)}
 .vh{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
 .vh b{font:700 13px Manrope;letter-spacing:.1em;color:#fff;background:var(--brand);border-radius:8px;padding:3px 10px}
 .vh h2{font:700 22px Unbounded,sans-serif;margin:0}
@@ -35,7 +35,7 @@ svg{display:block}
 .it{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;position:relative}
 .it.sel{outline:2.5px solid var(--brand);outline-offset:-1px}
 .im{height:170px;background-size:cover;background-position:center;position:relative}
-.im .m{position:absolute;left:8px;bottom:8px;background:rgba(20,17,13,.66);color:#fff;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px}
+.im .m{position:absolute;left:8px;bottom:8px;background:rgba(11,17,32,.66);color:#fff;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px}
 .rb{position:absolute;right:8px;top:8px;display:flex;gap:6px}
 .rb span{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.94);display:grid;place-items:center;color:#3a332b}.rb svg{width:19px;height:19px}
 .rb .cmp.on{background:var(--brand);color:#fff}
@@ -45,8 +45,8 @@ svg{display:block}
 .ck{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:800;font-size:13.5px;color:#4a433b;border-top:1px dashed var(--line);padding-top:9px}
 .ck b{width:18px;height:18px;border:2px solid #b9ae9f;border-radius:5px;display:grid;place-items:center}.ck.on{color:var(--brand)}.ck.on b{background:var(--brand);border-color:var(--brand)}.ck.on b::after{content:"";width:8px;height:5px;border:2.5px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
 /* tray */
-.tray{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:#14110d;color:#fff;border-radius:18px;padding:10px 10px 10px 16px;box-shadow:0 14px 40px -12px rgba(0,0,0,.55);white-space:nowrap}
-.tray .th{display:flex;gap:6px}.tray .th i{width:46px;height:46px;border-radius:10px;background-size:cover;background-position:center;position:relative}.tray .th i u{position:absolute;right:-5px;top:-5px;width:18px;height:18px;border-radius:50%;background:#fff;color:#14110d;font:800 11px/18px Manrope;text-align:center;text-decoration:none}
+.tray{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:#0b1120;color:#fff;border-radius:18px;padding:10px 10px 10px 16px;box-shadow:0 14px 40px -12px rgba(0,0,0,.55);white-space:nowrap}
+.tray .th{display:flex;gap:6px}.tray .th i{width:46px;height:46px;border-radius:10px;background-size:cover;background-position:center;position:relative}.tray .th i u{position:absolute;right:-5px;top:-5px;width:18px;height:18px;border-radius:50%;background:#fff;color:#0b1120;font:800 11px/18px Manrope;text-align:center;text-decoration:none}
 .tray .th .e{border:1.5px dashed #6b6259;display:grid;place-items:center;color:#8a8076;font-weight:800}
 .tray .t1{font-weight:800}.tray .t1 small{display:block;color:#b8ad9e;font-weight:600;font-size:12px}
 .go{border:0;background:var(--brand);color:#fff;border-radius:12px;padding:12px 18px;font:800 14.5px Manrope;display:flex;gap:8px;align-items:center}
@@ -58,14 +58,14 @@ svg{display:block}
 .tg{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13.5px}.tg i{width:36px;height:20px;border-radius:999px;background:var(--brand);position:relative}.tg i.off{background:#d6cdbf}.tg i.off::after{right:auto;left:3px}.tg i::after{content:"";position:absolute;right:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff}
 .sh{border:1.5px solid #cfc6b8;border-radius:10px;padding:7px 12px;font-weight:800;font-size:13.5px;background:#fff}
 .rada{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:14px;padding:12px 14px;margin-bottom:14px}
-.rav{flex:none;width:40px;height:40px;border-radius:50%;background:var(--brand);position:relative;overflow:hidden}.rav::before{content:"";position:absolute;left:11px;top:7px;width:18px;height:18px;border-radius:50%;background:#f3d9c4}.rav::after{content:"";position:absolute;left:5px;top:27px;width:30px;height:20px;border-radius:14px 14px 0 0;background:#fff;box-shadow:inset 0 3px 0 #14110d}
+.rav{flex:none;width:40px;height:40px;border-radius:50%;background:var(--brand);position:relative;overflow:hidden}.rav::before{content:"";position:absolute;left:11px;top:7px;width:18px;height:18px;border-radius:50%;background:#f3d9c4}.rav::after{content:"";position:absolute;left:5px;top:27px;width:30px;height:20px;border-radius:14px 14px 0 0;background:#fff;box-shadow:inset 0 3px 0 #0b1120}
 .rada b{font:700 14px Unbounded}.rada p{margin:2px 0 6px;font-size:14px}.rada ul{margin:0 0 6px;padding-left:18px;font-size:13.5px}.rada .q{display:flex;gap:6px;flex-wrap:wrap}.rada .q span{border:1.5px solid var(--line);border-radius:999px;padding:3px 11px;font-weight:700;font-size:12.5px}
 table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;table-layout:fixed}
 th,td{padding:9px 12px;border-bottom:1px solid #efe8dd;text-align:left;vertical-align:top;font-size:14px}
 col.l{width:190px}
 thead td{border-bottom:2px solid var(--line);background:#fff}
 .hc{position:relative}.hc .ph{height:108px;border-radius:10px;background-size:cover;background-position:center}.hc .x{position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.94);font:800 13px/24px Manrope;text-align:center}
-.hc .n{position:absolute;left:6px;top:6px;background:#14110d;color:#fff;border-radius:8px;font:800 12px Manrope;padding:1px 8px}
+.hc .n{position:absolute;left:6px;top:6px;background:#0b1120;color:#fff;border-radius:8px;font:800 12px Manrope;padding:1px 8px}
 .hc .p{font:700 17px Unbounded;margin-top:8px}.hc .t{font-weight:800;font-size:13.5px}.hc .lo{color:var(--mute);font-size:12.5px}
 .add{height:108px;border:2px dashed #d6cdbf;border-radius:10px;display:grid;place-items:center;color:var(--mute);font-weight:800;text-align:center;font-size:13px;line-height:1.3}
 .gr th{background:var(--s2);font:800 11.5px Manrope;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:7px 12px}
@@ -80,14 +80,14 @@ tbody th{font-weight:700;color:#4a433b;font-size:13.5px}
 .pst{position:sticky;top:0;background:var(--bg);padding:10px 12px 8px;z-index:2;box-shadow:0 6px 12px -10px rgba(0,0,0,.4)}
 .pcards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pk{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;position:relative}.pk .ph{height:72px;border-radius:8px;background-size:cover;background-position:center}.pk .p{font:700 14px Unbounded;margin-top:5px}.pk .t{font-size:11.5px;font-weight:700;color:var(--mute)}
-.pk .n{position:absolute;left:10px;top:10px;background:#14110d;color:#fff;border-radius:7px;font:800 11px Manrope;padding:0 7px}
+.pk .n{position:absolute;left:10px;top:10px;background:#0b1120;color:#fff;border-radius:7px;font:800 11px Manrope;padding:0 7px}
 .pk .sw{position:absolute;right:10px;top:10px;background:rgba(255,255,255,.94);border-radius:999px;font:800 11px Manrope;padding:1px 7px}
 .dots{display:flex;justify-content:center;gap:5px;margin-top:7px;font-size:11.5px;color:var(--mute);font-weight:700;align-items:center}.dots i{width:7px;height:7px;border-radius:50%;background:#d6cdbf}.dots i.on{background:var(--brand);width:16px;border-radius:4px}
 .prow{padding:7px 12px;border-bottom:1px solid #efe8dd}.prow .k{font-size:11.5px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}.prow .v{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px;margin-top:1px}
 .pgr{background:var(--s2);font:800 11px Manrope;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:6px 12px}
 .pbar{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .notes{margin:18px 0 0;font-size:14px;color:#4a433b;columns:2;column-gap:36px}.notes li{margin-bottom:6px;break-inside:avoid}
-.ptray{position:absolute;left:10px;right:10px;bottom:12px;display:flex;align-items:center;gap:10px;background:#14110d;color:#fff;border-radius:16px;padding:8px 8px 8px 12px}
+.ptray{position:absolute;left:10px;right:10px;bottom:12px;display:flex;align-items:center;gap:10px;background:#0b1120;color:#fff;border-radius:16px;padding:8px 8px 8px 12px}
 .ptray .th{display:flex;gap:4px}.ptray .th i{width:34px;height:34px;border-radius:8px;background-size:cover}.ptray .t1{flex:1;font-weight:800;font-size:13px;line-height:1.2}.ptray .t1 small{display:block;color:#b8ad9e;font-weight:600;font-size:11px}
 .ptray .go{padding:10px 12px;font-size:13.5px}
 .pgrid{padding:12px;display:grid;gap:12px}
@@ -106,13 +106,13 @@ tbody th{font-weight:700;color:#4a433b;font-size:13.5px}
   <div><p class="lab">Компьютер · результаты поиска</p>
   <div class="desk" style="height:640px">
    <div class="bar"><i></i><i></i><i></i><span>ogledko.app/ru/#all</span></div>
-   <div class="hd"><span class="logo"><i></i>Огледко</span><span>Все объекты</span><span>Новостройки</span><span class="sp"></span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="6" height="14" rx="1.5"/><rect x="14" y="5" width="6" height="14" rx="1.5"/></svg>Сравнение<em>3</em></span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg>Избранное<em>5</em></span><span>Собственникам</span><span class="pro">Для брокеров Pro</span></div>
+   <div class="hd"><span class="logo"><i></i>Veksa</span><span>Все объекты</span><span>Новостройки</span><span class="sp"></span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="6" height="14" rx="1.5"/><rect x="14" y="5" width="6" height="14" rx="1.5"/></svg>Сравнение<em>3</em></span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg>Избранное<em>5</em></span><span>Собственникам</span><span class="pro">Для брокеров Pro</span></div>
    <div class="grid" id="g1"></div>
    <div class="tray"><div class="t1">Сравнение · 3 из 4<small>Добавьте ещё один или сравните</small></div><div class="th"><i style="background-image:url(img/gal/living.jpg)"><u>×</u></i><i style="background-image:url(img/gal/kitchen.jpg)"><u>×</u></i><i style="background-image:url(img/gal/bed1.jpg)"><u>×</u></i><i class="e">+</i></div><span class="clr">Очистить</span><span class="go">Сравнить →</span></div>
   </div></div>
   <div><p class="lab">Телефон · результаты</p>
   <div class="phone">
-   <div class="ptop"><span class="logo" style="font-size:15px"><i style="width:20px;height:20px"></i>Огледко</span><span class="sp"></span><span style="font-size:13px;color:var(--mute)">ВСЕ · 24</span></div>
+   <div class="ptop"><span class="logo" style="font-size:15px"><i style="width:20px;height:20px"></i>Veksa</span><span class="sp"></span><span style="font-size:13px;color:var(--mute)">ВСЕ · 24</span></div>
    <div class="pgrid" id="g2"></div>
    <div class="ptray"><div class="th"><i style="background-image:url(img/gal/living.jpg)"></i><i style="background-image:url(img/gal/kitchen.jpg)"></i><i style="background-image:url(img/gal/bed1.jpg)"></i></div><div class="t1">3 объекта<small>до 4</small></div><span class="go">Сравнить</span></div>
   </div></div>
@@ -125,7 +125,7 @@ tbody th{font-weight:700;color:#4a433b;font-size:13.5px}
  <div class="pc"><div><i>Колонки</i> — объекты (до 4), шапка с фото липкая при прокрутке. «+ Добавить» ведёт обратно в поиск или в «Избранное».</div><div>Одинаковые у всех строки бледные, <i>«Только различия»</i> их прячет. <i>«Поделиться»</i> даёт ссылку ogledko.app/ru/sravni/?t=… — её можно отправить жене или другу в WhatsApp.</div></div>
  <div class="desk">
   <div class="bar"><i></i><i></i><i></i><span>ogledko.app/ru/sravni/?t=a7k2,b9x1,c3m8</span></div>
-  <div class="hd"><span class="logo"><i></i>Огледко</span><span>Все объекты</span><span>Новостройки</span><span class="sp"></span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="6" height="14" rx="1.5"/><rect x="14" y="5" width="6" height="14" rx="1.5"/></svg>Сравнение<em>3</em></span><span class="pro">Для брокеров Pro</span></div>
+  <div class="hd"><span class="logo"><i></i>Veksa</span><span>Все объекты</span><span>Новостройки</span><span class="sp"></span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="6" height="14" rx="1.5"/><rect x="14" y="5" width="6" height="14" rx="1.5"/></svg>Сравнение<em>3</em></span><span class="pro">Для брокеров Pro</span></div>
   <div class="cp">
    <span class="back">← К поиску</span>
    <div class="ch"><h3>Сравнение · 3 объекта</h3><span class="sp"></span><span class="tg"><i class="off"></i>Только различия</span><span class="sh">Поделиться</span></div>

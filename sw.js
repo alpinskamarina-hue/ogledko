@@ -1,4 +1,4 @@
-// Ogledko service worker: app shell cached for fast start and offline notice; data always from the network.
+// Veksa service worker: app shell cached for fast start and offline notice; data always from the network.
 const V = 'ogledko-v29';
 // Old address: retire this worker, clear its cache and move open tabs to ogledko.app.
 const OLD = location.hostname === 'ogledko.vercel.app';
@@ -26,7 +26,7 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Огледко', {
+  e.waitUntil(self.registration.showNotification(d.title || 'Veksa', {
     body: d.body || '', tag: d.tag || undefined, renotify: !!d.tag, data: { url: d.url || '/app/' },
     icon: '/assets/icons/icon-192.png', badge: '/assets/icons/badge-72.png', lang: 'bg'
   }));

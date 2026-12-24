@@ -2,7 +2,7 @@
 <html lang="ru">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Макет · Вся статистика в «Анализе» · Огледко</title>
+<title>Макет · Вся статистика в «Анализе» · Veksa</title>
 <meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
@@ -69,7 +69,7 @@ tr:last-child td{border:0}
 .lst .r{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .lst .r:last-child{border:0}
 /* modal */
-.shade{background:rgba(20,17,13,.35);border-radius:18px;padding:40px;display:grid;place-items:center}
+.shade{background:rgba(11,17,32,.35);border-radius:18px;padding:40px;display:grid;place-items:center}
 .modal{background:var(--surface);border-radius:18px;width:560px;max-width:100%;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .modal h3{margin:0 0 4px;font-size:17px}
 .f{margin:14px 0 0}
@@ -93,7 +93,7 @@ tr:last-child td{border:0}
 .auto code{font:600 11.5px ui-monospace,Menlo,monospace;color:var(--brand)}
 /* phones */
 .phones{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
-.ph{width:375px;border:10px solid #1b1a17;border-radius:40px;overflow:hidden;background:var(--bg);box-shadow:0 10px 40px rgba(0,0,0,.12)}
+.ph{width:375px;border:10px solid #0f172a;border-radius:40px;overflow:hidden;background:var(--bg);box-shadow:0 10px 40px rgba(0,0,0,.12)}
 .ph .scr{height:760px;overflow:hidden;position:relative}
 .ph .in{padding:14px 14px}
 .ph .bar h2{font-size:17px}
@@ -109,7 +109,7 @@ tr:last-child td{border:0}
 .mch .sub{display:flex;gap:12px;color:var(--mute);font-size:11.5px;font-weight:700;margin-top:6px}
 .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:20px 20px 0 0;padding:16px 16px 22px;box-shadow:0 -10px 30px rgba(0,0,0,.18)}
 .sheet .grab{width:40px;height:4px;border-radius:9px;background:var(--line-strong);margin:0 auto 12px}
-.dim{position:absolute;inset:0;background:rgba(20,17,13,.35)}
+.dim{position:absolute;inset:0;background:rgba(11,17,32,.35)}
 .cap{font-size:12px;color:var(--mute);margin:8px 4px 0;max-width:375px;line-height:1.45}
 .flt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
 .sel{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-strong);border-radius:10px;padding:7px 11px;font-weight:700;font-size:13px;background:var(--surface)}
@@ -241,13 +241,13 @@ tr:last-child td{border:0}
 <script>
 const I=(n,s=18)=>window.OGI?OGI.svg(n,{size:s}):'';
 document.querySelectorAll('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',I(e.dataset.i,16)));
-const nav=on=>`<div class="logo"><i><svg width="18" height="18" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.6" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/></svg></i>Огледко <em>Pro</em></div>`+
+const nav=on=>`<div class="logo"><i><svg width="18" height="18" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.6" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/></svg></i>Veksa <em>Pro</em></div>`+
  [['home','Сегодня'],['cli','Клиенты'],['cal','Показы'],['obj','Объекты'],['chat','Чаты']].map(([i,l])=>`<div class="ni ${on===i?'on':''}">${I(i,20)}${l}</div>`).join('')+
  `<div class="ngrp">Ещё</div>`+[['globe','Портал'],['deal','Сделки'],['stat','Анализ']].map(([i,l])=>`<div class="ni ${on===i?'on':''}">${I(i,20)}${l}</div>`).join('');
 document.getElementById('nav1').innerHTML=nav('stat');document.getElementById('nav2').innerHTML=nav('stat');document.getElementById('nav3').innerHTML=nav('obj');
 const OB=[['2-стаен, Чайка · VAR-10457',186,121,9,3,24,'Группа FB',0,1],['3-стаен, Бриз · VAR-10134',244,170,2,0,61,'Реклама Facebook',1],['Студио, Левски · VAR-10512',131,96,7,2,12,'Портал'],['Къща, Виница · VAR-10088',98,71,0,0,94,'Портал',1],['Мезонет, Център · VAR-10301',77,52,5,1,33,'WhatsApp'],['2-стаен, Аспарухово · VAR-10477',64,49,3,1,18,'Группа TG']];
 document.getElementById('t1').innerHTML=OB.map(o=>`<tr class="${o[8]?'on':''}"><td>${o[0]}${o[7]?' <span class="pill w">не пишут</span>':''}</td><td>${o[1]}</td><td>${o[2]}</td><td class="${o[3]?'good':''}">${o[3]}</td><td>${o[4]}</td><td>${o[5]}</td><td style="font-weight:600">${o[6]}</td></tr>`).join('');
-const C=[['Группа «Русские в Варне»','Facebook · пост 12 дек','#1877f2','FB',58,41,'1:52',3],['Реклама Facebook · Новогодняя','utm: facebook / paid','#1877f2','Ad',38,30,'0:41',1],['Портал Огледко','поиск и карта','var(--brand-fill)','О',24,17,'2:10',1],['WhatsApp','кнопка «Поделиться»','var(--whatsapp)','WA',19,9,'3:05',2],['Ваша страница','ogledko.app/b/ivan','#5b5348','Вы',11,8,'1:20',1],['QR-код в PDF','после показа','#5b5348','QR',6,4,'4:12',1],['Без метки','','#9a9286','?',14,12,'0:35',0]];
+const C=[['Группа «Русские в Варне»','Facebook · пост 12 дек','#1877f2','FB',58,41,'1:52',3],['Реклама Facebook · Новогодняя','utm: facebook / paid','#1877f2','Ad',38,30,'0:41',1],['Портал Veksa','поиск и карта','var(--brand-fill)','О',24,17,'2:10',1],['WhatsApp','кнопка «Поделиться»','var(--whatsapp)','WA',19,9,'3:05',2],['Ваша страница','ogledko.app/b/ivan','#5b5348','Вы',11,8,'1:20',1],['QR-код в PDF','после показа','#5b5348','QR',6,4,'4:12',1],['Без метки','','#9a9286','?',14,12,'0:35',0]];
 const mx=Math.max(...C.map(c=>c[4])),ic=c=>`<span class="ic" style="background:${c[2]}">${c[3]}</span>`;
 document.getElementById('t2').innerHTML=C.map(c=>`<tr><td><div class="ch">${ic(c)}<div style="flex:1">${c[0]}<small>${c[1]}</small><div class="bar2"><i style="width:${Math.round(c[4]*100/mx)}%"></i></div></div></div></td><td>${c[4]}</td><td>${c[5]}</td><td>${c[6]}</td><td class="${c[7]?'good':''}">${c[7]}</td></tr>`).join('');
 document.getElementById('m1').innerHTML=C.slice(0,5).map(c=>`<div class="mch"><div class="top">${ic(c)}<span class="nm">${c[0]}<small>${c[1]}</small></span><b>${c[4]}</b></div><div class="sub"><span>людей: ${c[5]}</span><span>${c[6]} в среднем</span><span class="${c[7]?'good':''}">клиенты: ${c[7]}</span></div></div>`).join('');

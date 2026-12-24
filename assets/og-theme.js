@@ -1,4 +1,4 @@
-/* Огледко — тема: Авто / Светла / Тъмна.
+/* Veksa — тема: Авто / Светла / Тъмна.
    Подключать в <head> синхронно: сразу ставит data-theme из localStorage (без мигания).
    OG_THEMESEL(opt) → компактная кнопка с выпадающим меню (как выбор языка .ogd): иконка солнце/луна/авто.
    opt.left — меню открывается влево-вправо от левого края; opt.up — вверх.
@@ -13,7 +13,7 @@
     const r = document.documentElement;
     if (v === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', v);
     if (isDark(v)) r.setAttribute('data-dark', ''); else r.removeAttribute('data-dark'); // для страниц со своими цветами
-    document.querySelectorAll('meta[name=theme-color]').forEach(m => m.setAttribute('content', isDark(v) ? '#14110d' : '#c8102e'));
+    document.querySelectorAll('meta[name=theme-color]').forEach(m => m.setAttribute('content', isDark(v) ? '#0b1120' : '#1f5bd8'));
   }
   apply(get());
   // Размер на текста (Профил → Език и вид): 'l' = крупен. Ключ ogledko-fs.
@@ -22,7 +22,7 @@
   mq.addEventListener && mq.addEventListener('change', () => { apply(get()); sync(); });
 
   // Иконки в стиле «Шев» (сетка 24, линия 1.75, акцент-стежок красным)
-  const A = d => `<path class="a" stroke="#c8102e" d="${d}"/>`;
+  const A = d => `<path class="a" stroke="#1f5bd8" d="${d}"/>`;
   const IC = {
     auto: '<path d="M12 3.5L20.5 12 12 20.5 3.5 12z"/><path d="M12 3.5L20.5 12 12 20.5z" fill="currentColor" stroke="none"/>' + A('M5.6 17.4l1.4 1.4M7 17.4l-1.4 1.4'),
     light: '<path d="M12 7.5l4.5 4.5-4.5 4.5L7.5 12z"/>' + A('M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8'),
@@ -41,21 +41,21 @@
     if (document.getElementById('ogth-css')) return;
     const st = document.createElement('style'); st.id = 'ogth-css';
     st.textContent = `.ogth{position:relative;display:inline-flex;flex:none}
-.ogth-b{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border-radius:12px;border:1px solid var(--line,#e7dcc8);background:var(--paper,var(--surface,#fff));color:var(--ink,#1b1a17);cursor:pointer;transition:border-color .15s,background .15s}
-.ogth-b:hover,.ogth.open .ogth-b{border-color:var(--brand,#c8102e)}
+.ogth-b{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border-radius:12px;border:1px solid var(--line,#dde3ec);background:var(--paper,var(--surface,#fff));color:var(--ink,#0f172a);cursor:pointer;transition:border-color .15s,background .15s}
+.ogth-b:hover,.ogth.open .ogth-b{border-color:var(--brand,#1f5bd8)}
 .ogth-b:focus-visible{outline:2px solid var(--focus,#2a6fdb);outline-offset:2px}
 .ogth-i{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.ogth-i .a{stroke:var(--brand,#c8102e)}
-.ogth-m{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:232px;padding:6px;border-radius:14px;background:var(--surface-2,#fff);border:1px solid var(--line,#e7dcc8);box-shadow:0 12px 32px rgba(27,26,23,.18);opacity:0;visibility:hidden;transform:translateY(-6px) scale(.98);transform-origin:top right;transition:opacity .16s,transform .16s,visibility 0s .16s}
+.ogth-i .a{stroke:var(--brand,#1f5bd8)}
+.ogth-m{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:232px;padding:6px;border-radius:14px;background:var(--surface-2,#fff);border:1px solid var(--line,#dde3ec);box-shadow:0 12px 32px rgba(27,26,23,.18);opacity:0;visibility:hidden;transform:translateY(-6px) scale(.98);transform-origin:top right;transition:opacity .16s,transform .16s,visibility 0s .16s}
 .ogth.open .ogth-m{opacity:1;visibility:visible;transform:none;transition:opacity .16s,transform .16s}
 .ogth.up .ogth-m{top:auto;bottom:calc(100% + 8px);transform-origin:bottom right}
 .ogth.left .ogth-m{right:auto;left:0;transform-origin:top left}
-.ogth-h{padding:6px 10px 4px;font:700 11px var(--font-text,Manrope),system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute,#6b6458)}
-.ogth-m button{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:0;border-radius:10px;background:none;color:var(--ink,#1b1a17);font:600 14px var(--font-text,Manrope),system-ui,sans-serif;text-align:left;cursor:pointer}
-.ogth-m button:hover,.ogth-m button:focus-visible{background:color-mix(in srgb,var(--brand,#c8102e) 9%,transparent);outline:0}
+.ogth-h{padding:6px 10px 4px;font:700 11px var(--font-text,Manrope),system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute,#566074)}
+.ogth-m button{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:0;border-radius:10px;background:none;color:var(--ink,#0f172a);font:600 14px var(--font-text,Manrope),system-ui,sans-serif;text-align:left;cursor:pointer}
+.ogth-m button:hover,.ogth-m button:focus-visible{background:color-mix(in srgb,var(--brand,#1f5bd8) 9%,transparent);outline:0}
 .ogth-m button span{flex:1;display:flex;flex-direction:column;line-height:1.25}
-.ogth-m button small{font:500 12px var(--font-text,Manrope),system-ui,sans-serif;color:var(--mute,#6b6458)}
-.ogth-m button.on{color:var(--brand,#c8102e)}
+.ogth-m button small{font:500 12px var(--font-text,Manrope),system-ui,sans-serif;color:var(--mute,#566074)}
+.ogth-m button.on{color:var(--brand,#1f5bd8)}
 .ogth-ok{display:none;width:16px;height:16px;flex:none}
 .ogth-m button.on .ogth-ok{display:block}
 @media (prefers-reduced-motion:reduce){.ogth-m{transition:none}}

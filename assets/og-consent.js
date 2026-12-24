@@ -1,4 +1,4 @@
-/* Огледко — согласие на cookies и Google Analytics 4 (режим «basic»: до «Приемам» Google не загружается вообще).
+/* Veksa — согласие на cookies и Google Analytics 4 (режим «basic»: до «Приемам» Google не загружается вообще).
    Подключать на публичных страницах после og-theme.js: <script src="/assets/og-consent.js?v=3" defer></script>
    Выбор хранится в localStorage 'og-consent' = {a:'granted'|'denied', t:ms}; через 12 месяцев спрашиваем снова.
    OG_CONSENT.open() — снова показать баннер (кнопка на /biskvitki/), OG_CONSENT.state() — 'granted'|'denied'|null,
@@ -55,7 +55,7 @@
 
   const CSS = `
 .ogcc{position:fixed;left:16px;bottom:16px;z-index:2147483000;max-width:380px;box-sizing:border-box;padding:16px 16px 14px;border-radius:14px;
-background:var(--surface,#fffdf8);color:var(--ink,#1d1a16);border:1px solid var(--line,#e6dfd2);box-shadow:0 12px 34px rgba(20,17,13,.18);
+background:var(--surface,#ffffff);color:var(--ink,#1d1a16);border:1px solid var(--line,#e6dfd2);box-shadow:0 12px 34px rgba(11,17,32,.18);
 font:14px/1.45 var(--font-body,Manrope,system-ui,-apple-system,Segoe UI,sans-serif);transform:translateY(12px);opacity:0;transition:.25s ease}
 .ogcc.on{transform:none;opacity:1}
 html[data-dark] .ogcc{background:var(--surface,#1f1b16);color:var(--ink,#f3ede3);border-color:var(--line,#3a332a)}
@@ -64,18 +64,18 @@ html[data-dark] .ogcc{background:var(--surface,#1f1b16);color:var(--ink,#f3ede3)
 .ogcc p{margin:0 0 12px;opacity:.86}
 .ogcc .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ogcc button{flex:1 1 0;min-width:110px;min-height:42px;border-radius:10px;font-family:inherit;font-size:14px;font-weight:600;line-height:1;cursor:pointer;padding:0 14px}
-.ogcc .y{background:#c8102e;color:#fff;border:1px solid #c8102e}
-.ogcc .y:hover{background:#a50d26}
+.ogcc .y{background:#1f5bd8;color:#fff;border:1px solid #1f5bd8}
+.ogcc .y:hover{background:#1747b0}
 .ogcc .n{background:transparent;color:inherit;border:1px solid currentColor}
 .ogcc .n:hover{background:rgba(127,127,127,.12)}
 .ogcc a{flex-basis:100%;margin-top:4px;color:inherit;font-size:13px;opacity:.75}
-.ogcc button:focus-visible,.ogcc a:focus-visible{outline:2px solid #c8102e;outline-offset:2px}
+.ogcc button:focus-visible,.ogcc a:focus-visible{outline:2px solid #1f5bd8;outline-offset:2px}
 @media (max-width:520px){.ogcc{left:10px;right:10px;bottom:10px;max-width:none}}
 @media print{.ogcc{display:none}}
-.og-cc-open{min-height:40px;padding:0 16px;border-radius:10px;border:1px solid #c8102e;background:transparent;color:#c8102e;font:inherit;font-weight:600;cursor:pointer}
-.og-cc-open:hover{background:rgba(200,16,46,.08)}`;
+.og-cc-open{min-height:40px;padding:0 16px;border-radius:10px;border:1px solid #1f5bd8;background:transparent;color:#1f5bd8;font:inherit;font-weight:600;cursor:pointer}
+.og-cc-open:hover{background:rgba(31,91,216,.08)}`;
   function css() { if (document.getElementById('ogcc-css')) return; const st = document.createElement('style'); st.id = 'ogcc-css'; st.textContent = CSS; document.head.appendChild(st); }
-  const ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9z"/><path stroke="#c8102e" stroke-linecap="round" d="M9.5 10.5l1.5 1.5M11 10.5l-1.5 1.5M13 13.5l1.5 1.5M14.5 13.5L13 15"/></svg>';
+  const ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9z"/><path stroke="#1f5bd8" stroke-linecap="round" d="M9.5 10.5l1.5 1.5M11 10.5l-1.5 1.5M13 13.5l1.5 1.5M14.5 13.5L13 15"/></svg>';
 
   let box = null;
   function close() { if (!box) return; const b = box; box = null; b.classList.remove('on'); setTimeout(() => b.remove(), 260); }

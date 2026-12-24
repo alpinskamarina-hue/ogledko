@@ -5,7 +5,7 @@ const iso = (d) => d.toISOString().slice(0, 10);
 const addD = (s, n) => { const x = new Date(s + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return iso(x) };
 const today = () => iso(new Date());
 const nightsOf = (b) => Math.max(1, Math.round((Date.parse(b.check_out) - Date.parse(b.check_in)) / 864e5));
-const SRC = { booking: ['Booking', '#003580'], airbnb: ['Airbnb', '#ff5a5f'], ogledko: ['Огледко', 'var(--brand-fill)'], manual: ['Вручную', '#8a8175'] };
+const SRC = { booking: ['Booking', '#003580'], airbnb: ['Airbnb', '#ff5a5f'], ogledko: ['Veksa', 'var(--brand-fill)'], manual: ['Вручную', '#8a8175'] };
 const WD = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 const ddm = (s) => s.slice(8, 10) + '.' + s.slice(5, 7);
 const spTitle = (p) => (p.type === 'Апартамент' && p.rooms ? p.rooms + '-стаен' : p.type || 'Имот') + (p.district ? ', ' + p.district : '');

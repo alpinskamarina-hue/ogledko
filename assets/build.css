@@ -1,4 +1,4 @@
-/* Огледко Build: кабинет застройщика (шахматка). Built on tokens.css + owner.css base (buttons, inputs, cards). */
+/* Veksa Build: кабинет застройщика (шахматка). Built on tokens.css + owner.css base (buttons, inputs, cards). */
 .bapp{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
 .bnav{border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:2px;background:var(--surface);position:sticky;top:0;height:100vh;overflow:auto}
 .bnav .logo{padding:2px 8px 14px}
@@ -93,7 +93,7 @@
 .steps3 div{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:13.5px}
 .steps3 b{display:block;font-family:var(--font-display);color:var(--brand);font-size:18px}
 dialog.bd{border:0;border-radius:18px;padding:0;max-width:640px;width:calc(100% - 24px);background:var(--surface-2);color:var(--ink);box-shadow:var(--sh-3)}
-dialog.bd::backdrop{background:rgba(20,17,13,.45)}
+dialog.bd::backdrop{background:rgba(11,17,32,.45)}
 dialog.bd form{padding:20px 22px}
 dialog.bd h3{font-size:20px;margin:0 0 4px}
 dialog.bd .ft{display:flex;gap:10px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}

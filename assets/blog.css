@@ -1,4 +1,4 @@
-/* Огледко · блог «Наръчник». Нужны tokens.css и og-stitch.css. Страницы собирает tools/blog/build.mjs */
+/* Veksa · блог «Наръчник». Нужны tokens.css и og-stitch.css. Страницы собирает tools/blog/build.mjs */
 *{box-sizing:border-box;min-width:0}
 body.blog{margin:0;background:var(--bg);color:var(--ink);font:var(--fs-16)/var(--lh-body) var(--font-text);overflow-x:clip}
 .blog a{color:inherit}

@@ -6,7 +6,7 @@
   const F = {
     bg: svg('<rect width="26" height="6" fill="#fff"/><rect y="6" width="26" height="6" fill="#00966e"/><rect y="12" width="26" height="6" fill="#d62612"/>'),
     ru: svg('<rect width="26" height="6" fill="#fff"/><rect y="6" width="26" height="6" fill="#0039a6"/><rect y="12" width="26" height="6" fill="#d52b1e"/>'),
-    en: svg('<rect width="26" height="18" fill="#012169"/><path d="M0 0L26 18M26 0L0 18" stroke="#fff" stroke-width="3.6"/><path d="M0 0L26 18M26 0L0 18" stroke="#c8102e" stroke-width="1.4"/><path d="M13 0V18M0 9H26" stroke="#fff" stroke-width="6"/><path d="M13 0V18M0 9H26" stroke="#c8102e" stroke-width="3.4"/>')
+    en: svg('<rect width="26" height="18" fill="#012169"/><path d="M0 0L26 18M26 0L0 18" stroke="#fff" stroke-width="3.6"/><path d="M0 0L26 18M26 0L0 18" stroke="#1f5bd8" stroke-width="1.4"/><path d="M13 0V18M0 9H26" stroke="#fff" stroke-width="6"/><path d="M13 0V18M0 9H26" stroke="#1f5bd8" stroke-width="3.4"/>')
   };
   const NAME = { bg: 'Български', ru: 'Русский', en: 'English' }, ORDER = ['bg', 'ru', 'en'];
   const css = `

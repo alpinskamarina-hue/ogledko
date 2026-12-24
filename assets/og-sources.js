@@ -1,4 +1,4 @@
-/* Огледко Pro — «Откъде гледат»: where visitors of a listing come from, and «Връзка за реклама» (links with UTM).
+/* Veksa Pro — «Откъде гледат»: where visitors of a listing come from, and «Връзка за реклама» (links with UTM).
    Data: property_views.src / utm_* / ref_host and clients.src_code / src_campaign (supabase/117_sources.sql), promo_links.
    Macket: ds/mock-sources.html. The cabinet passes its helpers once: OGSRC.init({sb, clients, groups, grpLoad, prop, ptitle, myP, liveUrl, toast, loadScript, open}).
    OGSRC.tab(p) — html of the listing tab (fills itself), OGSRC.sheet(p) — the ad link sheet, OGSRC.stat(box, ownerIds, sinceMs) — card for «Анализ». */
@@ -10,7 +10,7 @@
   const T = (bg, ru, en) => [bg, ru, en][LG()];
   const ST = { per: 30, cache: {} };
   const NAMES = {
-    portal: ['Портал Огледко', 'Портал Огледко', 'Ogledko portal', '#c8102e', 'О'],
+    portal: ['Портал Veksa', 'Портал Veksa', 'Veksa portal', '#1f5bd8', 'О'],
     wa: ['WhatsApp', 'WhatsApp', 'WhatsApp', 'var(--whatsapp,#1fa855)', 'WA'],
     vb: ['Viber', 'Viber', 'Viber', 'var(--viber,#7360f2)', 'Vb'],
     tg: ['Telegram', 'Telegram', 'Telegram', 'var(--telegram,#1f8fc7)', 'TG'],
@@ -21,8 +21,8 @@
     qr: ['QR код в PDF', 'QR-код в PDF', 'QR code in the PDF', '#3d3730', 'QR'],
     pdf: ['Връзка в PDF', 'Ссылка в PDF', 'Link in the PDF', '#3d3730', 'PDF'],
     sel: ['Подборка', 'Подборка', 'Selection', '#8a5a00', 'П'],
-    b: ['Вашата страница', 'Ваша страница', 'Your page', '#c8102e', 'B'],
-    a: ['Страница на агенцията', 'Страница агентства', 'Agency page', '#c8102e', 'A'],
+    b: ['Вашата страница', 'Ваша страница', 'Your page', '#1f5bd8', 'B'],
+    a: ['Страница на агенцията', 'Страница агентства', 'Agency page', '#1f5bd8', 'A'],
     blog: ['Наръчник', 'Наръчник', 'Guide', '#8a5a00', 'Н'],
     none: ['Без отметка', 'Без метки', 'No mark', '#9a9286', '?']
   };
@@ -85,7 +85,7 @@
 @media(max-width:620px){.ogsrc .kp{grid-template-columns:repeat(2,1fr)}}
 .ogsrc .gr{display:grid;gap:12px}@media(min-width:1000px){.ogsrc .gr{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}}
 .ogsrc .ch{display:grid;grid-template-columns:30px minmax(0,1fr) repeat(4,58px);gap:8px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13.5px}.ogsrc .ch:last-child{border:0}
-.ogsrc .ch.h{font:700 11px var(--font-text,Manrope);text-transform:uppercase;letter-spacing:.05em;color:var(--faint,#8f877a);padding-top:0}.ogsrc .ch>span:nth-child(n+3){text-align:right;font-weight:700}
+.ogsrc .ch.h{font:700 11px var(--font-text,Manrope);text-transform:uppercase;letter-spacing:.05em;color:var(--faint,#8590a3);padding-top:0}.ogsrc .ch>span:nth-child(n+3){text-align:right;font-weight:700}
 .ogsrc .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font:800 11px var(--font-text,Manrope)}
 .ogsrc .nm b{display:block;overflow-wrap:anywhere}.ogsrc .nm small{display:block;color:var(--mute);font-size:12px}.ogsrc .bar{height:5px;background:var(--line);border-radius:9px;margin-top:5px;overflow:hidden}.ogsrc .bar i{display:block;height:100%;background:var(--brand-fill)}
 .ogsrc .good{color:var(--ok)}.ogsrc .mu{color:var(--mute)}
@@ -94,14 +94,14 @@
 .ogsrc .hl{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px}.ogsrc .hl:last-child{border:0}
 .ogsrc .rada{display:flex;gap:10px;background:var(--brand-soft);border-radius:12px;padding:11px 12px;line-height:1.45;font-size:13.5px}.ogsrc .rada .av{width:30px;height:30px;border-radius:50%;background:var(--brand-fill);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
 .ogsrc .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.ogsrc .top .s{flex:1;min-width:200px}
-#ogsrcsh{position:fixed;inset:0;z-index:96}#ogsrcsh .dim{position:absolute;inset:0;background:rgba(20,17,13,.45)}
+#ogsrcsh{position:fixed;inset:0;z-index:96}#ogsrcsh .dim{position:absolute;inset:0;background:rgba(11,17,32,.45)}
 #ogsrcsh .sh{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(560px,100%);max-height:92vh;overflow:auto;box-sizing:border-box;background:var(--card,var(--surface));border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
 @media(min-width:900px){#ogsrcsh .sh{bottom:auto;top:50%;transform:translate(-50%,-50%);border-radius:22px}}
 #ogsrcsh h3{margin:0 0 4px}#ogsrcsh .f{margin-top:14px}#ogsrcsh .f>b{display:block;font-size:13px;margin-bottom:6px}
 #ogsrcsh .op{display:flex;gap:7px;flex-wrap:wrap}#ogsrcsh .op button{min-height:36px;padding:6px 12px;border-radius:10px;border:1px solid var(--line-strong);background:var(--card,var(--surface));color:var(--ink);font-weight:700}#ogsrcsh .op button.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
 #ogsrcsh input{margin:0}#ogsrcsh .url{border:1px dashed var(--brand);border-radius:12px;padding:10px 12px;font:600 12.5px ui-monospace,Menlo,monospace;word-break:break-all;background:var(--bg);line-height:1.5}
 #ogsrcsh .qr{width:84px;height:84px;flex:none;border-radius:8px;background:#fff;padding:4px;border:1px solid var(--line)}#ogsrcsh .qr svg{width:100%;height:100%}
-#ogsrcsh .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#ogsrcsh .ln{display:grid;grid-template-columns:minmax(0,1fr) 56px 56px 56px;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px;font-weight:700}#ogsrcsh .ln:last-child{border:0}#ogsrcsh .ln span:not(:first-child){text-align:right}#ogsrcsh .ln.h{font:700 11px var(--font-text,Manrope);text-transform:uppercase;color:var(--faint,#8f877a)}`;
+#ogsrcsh .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#ogsrcsh .ln{display:grid;grid-template-columns:minmax(0,1fr) 56px 56px 56px;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px;font-weight:700}#ogsrcsh .ln:last-child{border:0}#ogsrcsh .ln span:not(:first-child){text-align:right}#ogsrcsh .ln.h{font:700 11px var(--font-text,Manrope);text-transform:uppercase;color:var(--faint,#8590a3)}`;
   function css() { if (document.getElementById('ogsrc-css')) return; const s = document.createElement('style'); s.id = 'ogsrc-css'; s.textContent = CSS; document.head.appendChild(s); }
 
   function tab(p) {

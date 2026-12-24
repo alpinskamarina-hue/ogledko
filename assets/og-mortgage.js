@@ -71,7 +71,7 @@
   const CSS = `.ogmg .mg-cit{font-size:12px;color:var(--mute);font-weight:700;margin-top:2px}
 .ogmg .mg-seg{display:flex;background:var(--surface,#f6f2ea);border:1px solid var(--line);border-radius:12px;padding:3px;margin:4px 0 12px}
 .ogmg .mg-seg button{flex:1;border:0;background:none;font:700 13.5px var(--font-text);padding:8px 4px;border-radius:9px;cursor:pointer;color:var(--mute);min-height:38px}
-.ogmg .mg-seg button.on{background:var(--surface-2,#fff);color:var(--ink);box-shadow:0 1px 4px rgba(20,17,13,.12)}
+.ogmg .mg-seg button.on{background:var(--surface-2,#fff);color:var(--ink);box-shadow:0 1px 4px rgba(11,17,32,.12)}
 .ogmg .mg-big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.ogmg .mg-big b{font:700 30px/1.1 var(--font-display);color:var(--ink)}.ogmg .mg-big span{color:var(--mute);font-weight:600}
 .ogmg .mg-sub{color:var(--mute);font-size:13px;margin:2px 0 12px}
 .ogmg .mg-sl{margin:12px 0 2px}.ogmg .mg-sl .mg-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}

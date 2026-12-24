@@ -2,7 +2,7 @@
 <html lang="bg">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Моят апартамент · Огледко</title>
+<title>Моят апартамент · Veksa</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="/assets/og-stitch.css">
 <link rel="stylesheet" href="/assets/build.css?v=15">
 <link rel="stylesheet" href="/assets/novo-pub.css?v=3">
-<meta name="theme-color" content="#c8102e">
+<meta name="theme-color" content="#1f5bd8">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <script src="/assets/og-theme.js?v=1"></script>
 <script src="/assets/og-consent.js?v=3" defer></script>
@@ -59,7 +59,7 @@
 </style>
 <body>
 <div id="bn"></div>
-<header class="nhd"><a class="logo" id="home" href="/"><img src="/assets/icons/icon.svg" alt="">Огледко</a><span class="my-hd" id="hdl"></span><div class="sp"></div><span id="langs" style="display:inline-flex;gap:8px;align-items:center"></span></header>
+<header class="nhd"><a class="logo" id="home" href="/"><img src="/assets/icons/icon.svg" alt="">Veksa</a><span class="my-hd" id="hdl"></span><div class="sp"></div><span id="langs" style="display:inline-flex;gap:8px;align-items:center"></span></header>
 <main class="nw" id="view"><div class="s" style="padding:40px 0">Зареждане…</div></main>
 <div id="toast" hidden></div>
 <script src="/assets/supabase.js"></script>
@@ -69,9 +69,9 @@
 <script src="/assets/feed-build.js?v=2"></script>
 <script src="/assets/novo-pub.js?v=5"></script>
 <script>
-// Огледко Build: buyer cabinet (/my/<token>/ → rewrite to /my/). Data: anon RPC dev_buyer_cabinet / dev_buyer_send
+// Veksa Build: buyer cabinet (/my/<token>/ → rewrite to /my/). Data: anon RPC dev_buyer_cabinet / dev_buyer_send
 // (048_build_buyer.sql); documents are downloaded through build-rada act bdoc (signed link). ?demo shows a sample deal,
-// ?demo&ready shows it after Акт 16 (the move to Огледко Owner).
+// ?demo&ready shows it after Акт 16 (the move to Veksa Owner).
 const {Q,DEMO,T,LANG,LOC,esc,eur,num,M2,KN,place,photo,API}=NOVO;const $=id=>document.getElementById(id);const IC=n=>OGI.svg(n);
 const HOME={bg:'/',ru:'/ru/',en:'/en/'}[LANG]||'/';$('home').href=HOME;
 const TOKEN=(location.pathname.split('/').filter(Boolean)[1]||'').replace(/[^0-9a-f]/gi,'');
@@ -151,13 +151,13 @@ function chatHtml(){const ms=C.msgs||[];const tm=x=>new Date(x).toLocaleString(L
  <form class="myform" id="msgf"><textarea name="b" rows="2" maxlength="2000" required placeholder="${esc(T('Вашето съобщение'))}"></textarea><button class="btn p" type="submit" aria-label="${esc(T('Изпрати'))}">${IC('send')}</button></form>
  ${C.project.contact_phone?`<p class="s" style="margin:10px 0 0">${IC('phone')} <a href="tel:${esc(C.project.contact_phone.replace(/\s/g,''))}">${esc(C.project.contact_phone)}</a></p>`:''}</div>`}
 const ready=()=>C.deal.stage==='notary'||C.project.stage==='a16';
-function ownerHtml(){if(!ready())return `<div class="myown off"><h3>${esc(T('След Акт 16: Огледко Owner'))}</h3><p>${esc(T('Когато сградата е готова, ще прехвърлите апартамента в Огледко Owner с едно натискане: да го дадете под наем или да го продадете без комисиона.'))}</p></div>`;
- return `<div class="myown"><h3>${esc(T('Апартаментът е готов. Какво следва?'))}</h3><p>${esc(T('Прехвърлете го в Огледко Owner: данните вече са попълнени, Рада пише обявата и отговаря на наематели или купувачи 24/7.'))}</p>
+function ownerHtml(){if(!ready())return `<div class="myown off"><h3>${esc(T('След Акт 16: Veksa Owner'))}</h3><p>${esc(T('Когато сградата е готова, ще прехвърлите апартамента в Veksa Owner с едно натискане: да го дадете под наем или да го продадете без комисиона.'))}</p></div>`;
+ return `<div class="myown"><h3>${esc(T('Апартаментът е готов. Какво следва?'))}</h3><p>${esc(T('Прехвърлете го в Veksa Owner: данните вече са попълнени, Рада пише обявата и отговаря на наематели или купувачи 24/7.'))}</p>
  <ul><li>${esc(T('отдаване под наем: дългосрочно или през сезона'))}</li><li>${esc(T('продажба без комисиона, с брокер по желание'))}</li></ul>
  <div class="row"><button class="btn p" data-own="Наем">${IC('key')}${esc(T('Отдай под наем'))}</button><button class="btn s" data-own="Продажба">${IC('coin')}${esc(T('Продай'))}</button></div>
- ${C.deal.claimed?`<p class="s" style="margin:10px 0 0">${esc(T('Вече е свързан с профил в Огледко Owner.'))}</p>`:''}</div>`}
+ ${C.deal.claimed?`<p class="s" style="margin:10px 0 0">${esc(T('Вече е свързан с профил в Veksa Owner.'))}</p>`:''}</div>`}
 function render(){const P=C.project,u=C.unit,d=C.deal;
- document.title=u.num+' · '+P.name+' · Огледко';$('hdl').innerHTML=`· <b>${esc(T('Моят апартамент'))}</b>`;
+ document.title=u.num+' · '+P.name+' · Veksa';$('hdl').innerHTML=`· <b>${esc(T('Моят апартамент'))}</b>`;
  $('bn').innerHTML=C.demo?`<div class="nbanner">${esc(T(READY?'Демо: кабинет на купувача след Акт 16.':'Демо: така купувачът вижда своя апартамент.'))} ${READY?`<a href="?demo">${esc(T('По време на строежа'))}</a>`:`<a href="?demo&ready">${esc(T('След Акт 16'))}</a>`}</div>`:'';
  const ups=C.updates||[];
  $('view').innerHTML=`<div class="phero" style="background-image:url('${esc(photo(P.cover)||'/assets/hero/sea.jpg')}')"><div class="in">

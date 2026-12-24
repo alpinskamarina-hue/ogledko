@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ogledko Pro · Broker on autopilot</title>
+<title>Veksa Pro · Broker on autopilot</title>
 <meta name="description" content="Broker on autopilot: from inquiry to commission. AI answers clients in three languages, books viewings, runs your CRM and writes listings. You keep the viewings and the deals.">
-<meta property="og:title" content="Ogledko Pro · Broker on autopilot">
+<meta property="og:title" content="Veksa Pro · Broker on autopilot">
 <meta property="og:description" content="From inquiry to commission: AI takes over the routine, you keep the viewings and the deals. Free early access.">
 <!--lang: собрано tools/lang/build.mjs из pro/index.html, не править руками-->
 <script>window.OG_FORCE_LANG='en';window.OG_PRE=1</script>
@@ -20,7 +20,7 @@
 <!--/lang-->
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/icons/apple-180.png">
-<meta name="theme-color" content="#c8102e">
+<meta name="theme-color" content="#1f5bd8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&amp;family=Manrope:wght@400;500;600;700&amp;family=Caveat:wght@600&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
@@ -54,7 +54,7 @@ header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88
 header .w{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px}
 .logo{display:flex;align-items:center;gap:10px;font:700 20px Unbounded,sans-serif;text-decoration:none}
 .logo i{width:32px;height:32px;border-radius:10px;background:var(--brand-fill);display:grid;place-items:center}
-.logo em{font:800 11px Manrope,sans-serif;font-style:normal;color:var(--brand-strong,#a50d26);background:var(--brand-soft,#fbe4e7);border-radius:999px;padding:3px 8px;letter-spacing:.06em;text-transform:uppercase;line-height:1}
+.logo em{font:800 11px Manrope,sans-serif;font-style:normal;color:var(--brand-strong,#1747b0);background:var(--brand-soft,#e8f0ff);border-radius:999px;padding:3px 8px;letter-spacing:.06em;text-transform:uppercase;line-height:1}
 .hnav{display:flex;align-items:center;gap:22px;font-weight:600;font-size:var(--fs-14)}
 .hnav a{text-decoration:none;color:var(--mute)}.hnav a:hover{color:var(--ink)}
 .lang{display:flex;gap:2px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:3px}
@@ -83,7 +83,7 @@ header .w{display:flex;align-items:center;justify-content:space-between;gap:16px
 .trust span::before{content:"✓ ";color:var(--g)}
 @media(max-width:900px){.hero .w{grid-template-columns:1fr}}
 /* phone */
-.phone{width:min(360px,100%);margin:0 auto;background:var(--ink-950);border-radius:42px;padding:10px;box-shadow:0 30px 60px -20px rgba(60,20,10,.35);position:relative}
+.phone{width:min(360px,100%);margin:0 auto;background:var(--ink-950);border-radius:42px;padding:10px;box-shadow:0 30px 60px -20px rgba(12,28,64,.35);position:relative}
 .phone::before{content:"";position:absolute;inset:-18px;border-radius:56px;background:var(--orn-band) repeat-x top/auto 26px,var(--orn-band) repeat-x bottom/auto 26px;z-index:-1;opacity:.9}
 .scr{background:var(--tg);border-radius:33px;overflow:hidden;height:640px;display:flex;flex-direction:column}
 .tgh{display:flex;align-items:center;gap:10px;padding:16px 16px 12px;background:var(--paper);border-bottom:1px solid var(--line)}
@@ -126,13 +126,13 @@ header .w{display:flex;align-items:center;justify-content:space-between;gap:16px
 @media(max-width:800px){.stats{grid-template-columns:1fr 1fr}}
 .stat{text-align:center;padding:26px 12px}.stat b{display:block;font:700 clamp(24px,2.6vw,34px)/1.1 var(--font-display);color:var(--red);white-space:nowrap}.stat span{color:var(--mute);font-weight:600;font-size:var(--fs-14)}
 /* portal teaser */
-.psoon{position:relative;overflow:hidden;background:#14110d;color:#fff;border-radius:28px;padding:40px 44px;margin-top:44px;display:grid;grid-template-columns:1.3fr 1fr;gap:28px;align-items:center}
+.psoon{position:relative;overflow:hidden;background:#0b1120;color:#fff;border-radius:28px;padding:40px 44px;margin-top:44px;display:grid;grid-template-columns:1.3fr 1fr;gap:28px;align-items:center}
 .psoon::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;background:url(/assets/orn/star-d.svg) center/contain no-repeat;opacity:.28;pointer-events:none}
 .psoon .tag{background:var(--brand);color:#fff}
 .psoon h3{font:700 clamp(22px,2.6vw,30px)/1.15 var(--font-display);margin:12px 0 10px;color:#fff}
-.psoon p{color:#d8cfc0;margin:0}
+.psoon p{color:#d1d7e1;margin:0}
 .psoon ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;position:relative;z-index:1}
-.psoon li{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;color:#efe7da;font-size:15px}
+.psoon li{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;color:#eceff5;font-size:15px}
 .psoon li b{color:#fff;display:block}
 @media(max-width:860px){.psoon{grid-template-columns:1fr;padding:28px 22px}}
 /* early access */
@@ -181,7 +181,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
 <script src="/assets/ai-photo-land.js?v=1" defer=""></script>
 
 </head><body><header><div class="w">
- <a class="logo" href="/pro/en/"><i><svg width="25" height="25" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"></path><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"></path></svg></i>Ogledko<em>Pro</em></a>
+ <a class="logo" href="/pro/en/"><i><svg width="25" height="25" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"></path><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"></path></svg></i>Veksa<em>Pro</em></a>
  <nav class="hnav"><a class="lnk" href="#kak">How it works</a><a class="lnk" href="#vazmozhnosti">Features</a><a class="lnk" href="#reklama">Promotion</a><a class="lnk" href="/pro/en/ceni/">Pricing</a><a class="lnk" href="/en/">Portal</a><a class="lnk" href="/login/?lang=en">Sign in</a>
   <span id="langs"></span><script>document.getElementById('langs').outerHTML=OG_THEMESEL()+OG_FLAGS(false,true)</script>
   <a class="btn pri hcta" href="/login/?lang=en" style="min-height:42px;padding:0 16px;font-size:14px"><span class="lg">Start free</span><span class="sm">Start</span></a></nav>
@@ -198,7 +198,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
   <div class="chn"><span class="ok"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="12" fill="#2aa3df"></circle><path d="M5.5 11.8l11-4.3c.5-.2 1 .1.8.9l-1.9 8.8c-.1.6-.5.8-1 .5l-2.8-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-2.9 5.2-4.7c.2-.2 0-.3-.3-.1l-6.4 4-2.8-.9c-.6-.2-.6-.6.1-.9z" fill="#fff"></path></svg>Telegram</span><span><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="12" fill="#25d366"></circle><path d="M12 5.5a6.5 6.5 0 00-5.6 9.8L5.5 18.5l3.3-.9A6.5 6.5 0 1012 5.5z" fill="none" stroke="#fff" stroke-width="1.5"></path><path d="M9.6 9.3c.2-.4.4-.4.6-.4h.4c.1 0 .3 0 .4.3l.6 1.3c0 .1.1.3 0 .4l-.4.5c-.1.1-.1.2 0 .4.4.7 1.1 1.4 1.9 1.8.1.1.3.1.4 0l.5-.6c.1-.2.3-.2.4-.1l1.3.6c.2.1.3.2.3.3 0 .5-.2 1-.6 1.2-.5.3-1.2.4-2.6-.2-1.5-.7-2.6-2.1-3-2.9-.4-.9-.3-1.6 0-2z" fill="#fff"></path></svg>WhatsApp <em>soon</em></span><span><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="12" fill="#7360f2"></circle><path d="M12 5.8c3.4 0 6 2 6 5.2s-2.6 5.2-6 5.2c-.6 0-1.1 0-1.6-.2L8 17.6v-2.4C6.8 14.3 6 12.8 6 11c0-3.2 2.6-5.2 6-5.2z" fill="none" stroke="#fff" stroke-width="1.5"></path><path d="M12.6 8.6a2.4 2.4 0 012.2 2.2M12.5 9.9c.5.1.8.4.9.9" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round"></path></svg>Viber <em>soon</em></span></div>
   <div class="trust"><span>No card</span><span>Set up in 5 minutes</span><span>Data stays in the EU</span></div>
  </div>
- <div class="stage"><div class="fl f1" aria-hidden="true"><i style="background:#00a862"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.8 4.8L19.5 7"></path></svg></i><span>Viewing booked<small>Sat, 11:00</small></span></div><div class="fl f2" aria-hidden="true"><i style="background:#c8102e">+1</i><span>New client in CRM<small>1-bed, Briz</small></span></div><div class="fl f3" aria-hidden="true"><i style="background:#2aa3df"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3L5 13.5h6L10 21l9-11h-6z"></path></svg></i><span>Reply in 40 sec<small>at 21:47</small></span></div>
+ <div class="stage"><div class="fl f1" aria-hidden="true"><i style="background:#00a862"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.8 4.8L19.5 7"></path></svg></i><span>Viewing booked<small>Sat, 11:00</small></span></div><div class="fl f2" aria-hidden="true"><i style="background:#1f5bd8">+1</i><span>New client in CRM<small>1-bed, Briz</small></span></div><div class="fl f3" aria-hidden="true"><i style="background:#2aa3df"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3L5 13.5h6L10 21l9-11h-6z"></path></svg></i><span>Reply in 40 sec<small>at 21:47</small></span></div>
  <div class="phone" data-tilt="" aria-label="Example conversation with the secretary"><div class="scr">
   <div class="tgh"><div class="av">IP</div><div><b>Ivana Petrova · broker</b><small>AI secretary · online</small></div></div>
   <div class="chat" data-noi18n="">
@@ -221,7 +221,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
   <div class="pain" data-tilt=""><div class="scene s1" aria-hidden="true">
  <div class="ph"><div class="ps">
   <div class="nt a"><i style="--c:#7360f2"></i><span><b>Viber</b>3 new messages</span></div>
-  <div class="nt b"><i style="--c:#e5484d"></i><span><b>Missed call</b>+359 88 412 …</span></div>
+  <div class="nt b"><i style="--c:#3b76f0"></i><span><b>Missed call</b>+359 88 412 …</span></div>
   <div class="nt c"><i style="--c:#2aa3df"></i><span><b>Telegram</b>Still available?</span></div>
  </div><em class="bdg">7</em></div>
  <div class="tm">2 h</div>
@@ -232,7 +232,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
  <div class="clk">23:00</div><span class="chipx cnt">×20 a day</span>
 </div><div class="tx"><div class="n">02</div><h3>The same questions</h3><p>“Is it still available? What’s the price? Is there parking?” Twenty times a day, in three languages, often at 11 pm.</p></div></div>
   <div class="pain" data-tilt=""><div class="scene s3" aria-hidden="true">
- <div class="nb"><div class="pg l"><svg viewBox="0 0 100 130" preserveAspectRatio="none"><path d="M4 12c8-3 14 2 22-1s12 2 20 0M4 28c10 2 18-3 30 0s10 1 16-1M4 44c6-2 12 3 20 0M4 60c12 1 20-2 34 1M4 92c9-3 15 2 24-1s8 2 14 0M30 70l20 18M50 70l-20 18" stroke="#3a5fa0" stroke-width="1.6" fill="none" stroke-linecap="round"></path></svg></div><div class="pg r"><svg viewBox="0 0 100 130" preserveAspectRatio="none"><path d="M4 12c10 2 16-2 26 0s14-2 22 1M4 28c8-2 14 2 24-1M4 44c12 1 18-3 30 0s8 1 12 0M4 76c6-2 12 2 18 0s10-2 16 1M60 40c10-14 24 4 8 14s-12-20 6-18" stroke="#3a5fa0" stroke-width="1.6" fill="none" stroke-linecap="round"></path><path d="M8 104h60" stroke="#c8102e" stroke-width="2"></path></svg></div></div>
+ <div class="nb"><div class="pg l"><svg viewBox="0 0 100 130" preserveAspectRatio="none"><path d="M4 12c8-3 14 2 22-1s12 2 20 0M4 28c10 2 18-3 30 0s10 1 16-1M4 44c6-2 12 3 20 0M4 60c12 1 20-2 34 1M4 92c9-3 15 2 24-1s8 2 14 0M30 70l20 18M50 70l-20 18" stroke="#3a5fa0" stroke-width="1.6" fill="none" stroke-linecap="round"></path></svg></div><div class="pg r"><svg viewBox="0 0 100 130" preserveAspectRatio="none"><path d="M4 12c10 2 16-2 26 0s14-2 22 1M4 28c8-2 14 2 24-1M4 44c12 1 18-3 30 0s8 1 12 0M4 76c6-2 12 2 18 0s10-2 16 1M60 40c10-14 24 4 8 14s-12-20 6-18" stroke="#3a5fa0" stroke-width="1.6" fill="none" stroke-linecap="round"></path><path d="M8 104h60" stroke="#1f5bd8" stroke-width="2"></path></svg></div></div>
  <div class="st a">Maria · 1-bed in Briz?</div>
  <div class="st b">Call on Friday!!</div>
  <div class="st c">Who saw OG-102?</div>
@@ -242,9 +242,9 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
  <svg viewBox="0 0 320 230" preserveAspectRatio="xMidYMid meet">
   <path class="ok" d="M70 160 L160 62 L250 160"></path>
   <path id="badp" class="bad" d="M70 160 Q160 236 250 160"></path>
-  <g class="me"><g class="nd " transform="translate(160 56)"><ellipse cx="0" cy="34" rx="26" ry="6" fill="rgba(40,10,5,.18)"></ellipse><circle class="bg" r="26"></circle><circle class="pp" cy="-7" r="8" fill="#00a862" style="fill:#00a862"></circle><path d="M-14 16c2-9 8-13 14-13s12 4 14 13z" fill="#00a862"></path><text y="50">You</text></g></g>
-  <g class="nd " transform="translate(70 154)"><ellipse cx="0" cy="34" rx="26" ry="6" fill="rgba(40,10,5,.18)"></ellipse><circle class="bg" r="26"></circle><circle class="pp" cy="-7" r="8" fill="#2aa3df" style="fill:#2aa3df"></circle><path d="M-14 16c2-9 8-13 14-13s12 4 14 13z" fill="#2aa3df"></path><text y="50">Client</text></g>
-  <g class="nd " transform="translate(250 154)"><ellipse cx="0" cy="34" rx="26" ry="6" fill="rgba(40,10,5,.18)"></ellipse><circle class="bg" r="26"></circle><circle class="pp" cy="-7" r="8" fill="#8a6a3a" style="fill:#8a6a3a"></circle><path d="M-14 16c2-9 8-13 14-13s12 4 14 13z" fill="#8a6a3a"></path><text y="50">Owner</text></g>
+  <g class="me"><g class="nd " transform="translate(160 56)"><ellipse cx="0" cy="34" rx="26" ry="6" fill="rgba(10,22,45,.18)"></ellipse><circle class="bg" r="26"></circle><circle class="pp" cy="-7" r="8" fill="#00a862" style="fill:#00a862"></circle><path d="M-14 16c2-9 8-13 14-13s12 4 14 13z" fill="#00a862"></path><text y="50">You</text></g></g>
+  <g class="nd " transform="translate(70 154)"><ellipse cx="0" cy="34" rx="26" ry="6" fill="rgba(10,22,45,.18)"></ellipse><circle class="bg" r="26"></circle><circle class="pp" cy="-7" r="8" fill="#2aa3df" style="fill:#2aa3df"></circle><path d="M-14 16c2-9 8-13 14-13s12 4 14 13z" fill="#2aa3df"></path><text y="50">Client</text></g>
+  <g class="nd " transform="translate(250 154)"><ellipse cx="0" cy="34" rx="26" ry="6" fill="rgba(10,22,45,.18)"></ellipse><circle class="bg" r="26"></circle><circle class="pp" cy="-7" r="8" fill="#46608a" style="fill:#46608a"></circle><path d="M-14 16c2-9 8-13 14-13s12 4 14 13z" fill="#46608a"></path><text y="50">Owner</text></g>
   <g class="coin"><circle r="11" fill="#f2b632" stroke="#b07d10" stroke-width="2"></circle><text y="4" text-anchor="middle" style="font:700 12px Manrope;fill:#6b4a00">€</text><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.42;.84;1" calcMode="linear"><mpath href="#badp"></mpath></animateMotion></g>
  </svg></div>
  <span class="chipx zero">Commission: €0</span>
@@ -256,7 +256,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
  <span class="chipx cv" data-noi18n="">Ctrl+C · Ctrl+V</span>
 </div><div class="tx"><div class="n">05</div><h3>Listings on eight portals</h3><p>The same text and photos on alo.bg, imot.bg, olx.bg and the rest. Hours of manual work every week.</p></div></div>
   <div class="pain" data-tilt=""><div class="scene s6" aria-hidden="true">
- <div class="ring"></div><svg class="hs" viewBox="0 0 92 92"><path d="M10 44 46 14l36 30" fill="#c8102e"></path><path d="M18 40h56v40H18z" fill="#f7efe2" stroke="#c8102e" stroke-width="2"></path><path d="M18 52h56" stroke="#c8102e" stroke-width="1.5" stroke-dasharray="3 3"></path><rect x="40" y="58" width="13" height="22" fill="#6b4a2a"></rect><rect x="25" y="58" width="10" height="10" fill="#9fd3f0"></rect><rect x="58" y="58" width="10" height="10" fill="#9fd3f0"></rect><path d="M60 22v-8h8v15" fill="#8a6a3a"></path></svg><div data-noi18n=""><span class="ob" style="--c:#2a6fdb;--d:-0.0s">Здравствуйте!</span><span class="ob" style="--c:#c8102e;--d:-1.5s">Hello!</span><span class="ob" style="--c:#f2b632;--d:-3.0s">Hallo!</span><span class="ob" style="--c:#1e88e5;--d:-4.5s">Привіт!</span><span class="ob" style="--c:#e53935;--d:-6.0s">Dzień dobry!</span><span class="ob" style="--c:#00a862;--d:-7.5s">Merhaba!</span></div>
+ <div class="ring"></div><svg class="hs" viewBox="0 0 92 92"><path d="M10 44 46 14l36 30" fill="#1f5bd8"></path><path d="M18 40h56v40H18z" fill="#f1f4f9" stroke="#1f5bd8" stroke-width="2"></path><path d="M18 52h56" stroke="#1f5bd8" stroke-width="1.5" stroke-dasharray="3 3"></path><rect x="40" y="58" width="13" height="22" fill="#6b4a2a"></rect><rect x="25" y="58" width="10" height="10" fill="#9fd3f0"></rect><rect x="58" y="58" width="10" height="10" fill="#9fd3f0"></rect><path d="M60 22v-8h8v15" fill="#46608a"></path></svg><div data-noi18n=""><span class="ob" style="--c:#2a6fdb;--d:-0.0s">Здравствуйте!</span><span class="ob" style="--c:#1f5bd8;--d:-1.5s">Hello!</span><span class="ob" style="--c:#f2b632;--d:-3.0s">Hallo!</span><span class="ob" style="--c:#1e88e5;--d:-4.5s">Привіт!</span><span class="ob" style="--c:#3b76f0;--d:-6.0s">Dzień dobry!</span><span class="ob" style="--c:#00a862;--d:-7.5s">Merhaba!</span></div>
  <span class="chipx bgo">Description only in Bulgarian</span>
 </div><div class="tx"><div class="n">06</div><h3>Foreign buyers</h3><p>Russians, Ukrainians, Brits and Germans look for homes in Varna and Burgas. A description in their language means more calls.</p></div></div>
  </div>
@@ -306,24 +306,24 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
 </div></section>
 
 <section class="pains prm" id="reklama"><div class="w">
- <div class="center"><span class="eyebrow">Promotion at no extra cost</span><h2 style="margin-top:14px">Fill it in once. Ogledko shows the property everywhere</h2><p class="lead">One property goes to the Ogledko portal and alo.bg, and for Facebook and Telegram groups in your city Rada prepares a ready post with text and photos.</p></div>
+ <div class="center"><span class="eyebrow">Promotion at no extra cost</span><h2 style="margin-top:14px">Fill it in once. Veksa shows the property everywhere</h2><p class="lead">One property goes to the Veksa portal and alo.bg, and for Facebook and Telegram groups in your city Rada prepares a ready post with text and photos.</p></div>
  <div class="prm-g">
   <div class="prm-fan" aria-hidden="true"><svg class="ln" viewBox="0 0 100 86" preserveAspectRatio="none"><path d="M50 43 Q40 27 18 11.2" vector-effect="non-scaling-stroke" style="animation-delay:-0.00s"></path><path d="M50 43 Q60 27 82 11.2" vector-effect="non-scaling-stroke" style="animation-delay:-0.25s"></path><path d="M50 43 Q38 43 15 43.0" vector-effect="non-scaling-stroke" style="animation-delay:-0.50s"></path><path d="M50 43 Q62 43 85 43.0" vector-effect="non-scaling-stroke" style="animation-delay:-0.75s"></path><path d="M50 43 Q40 59 18 74.8" vector-effect="non-scaling-stroke" style="animation-delay:-1.00s"></path><path d="M50 43 Q60 59 82 74.8" vector-effect="non-scaling-stroke" style="animation-delay:-1.25s"></path></svg>
   <div class="prm-hub"><div class="ph"></div><b>1-bed flat, Briz</b><small>68 m² · 5 photos</small><div class="lg" data-noi18n=""><span>BG</span><span>RU</span><span>EN</span></div></div>
-  <div class="prm-n" style="left:18%;top:13%"><span class="bd"><i style="background:var(--brand-fill)"><svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"><path d="M32 7L57 32L32 57L7 32Z"></path></svg></i>Ogledko portal</span><span class="pc ok" style="animation-delay:0.60s">✓ published</span></div>
+  <div class="prm-n" style="left:18%;top:13%"><span class="bd"><i style="background:var(--brand-fill)"><svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"><path d="M32 7L57 32L32 57L7 32Z"></path></svg></i>Veksa portal</span><span class="pc ok" style="animation-delay:0.60s">✓ published</span></div>
   <div class="prm-n" style="left:82%;top:13%"><span class="bd"><i style="background:#f26b1d" data-noi18n="">a</i>alo.bg</span><span class="pc ok" style="animation-delay:1.05s">✓ published</span></div>
   <div class="prm-n" style="left:15%;top:50%"><span class="bd"><i style="background:#1877f2" data-noi18n="">f</i>Facebook groups</span><span class="pc wt" style="animation-delay:1.50s">3 pending approval</span></div>
   <div class="prm-n" style="left:85%;top:50%"><span class="bd"><i style="background:#2aa3df"><svg viewBox="0 0 24 24"><path d="M3.5 11.6l15.6-6c.7-.3 1.4.2 1.1 1.3l-2.7 12.5c-.2.9-.7 1.1-1.4.7l-3.9-2.9-1.9 1.8c-.2.2-.4.4-.8.4l.3-4 7.3-6.6c.3-.3-.1-.4-.5-.2l-9 5.7-3.9-1.2c-.8-.3-.8-.9.2-1.5z" fill="#fff"></path></svg></i>Telegram channels</span><span class="pc ok" style="animation-delay:1.95s">✓ 4 channels</span></div>
   <div class="prm-n" style="left:18%;top:87%"><span class="bd"><i style="background:var(--ink)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--bg)" stroke-width="2.6" stroke-linecap="round"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"></path></svg></i>Live link</span><span class="pc ok" style="animation-delay:2.40s">38 views</span></div>
-  <div class="prm-n" style="left:82%;top:87%"><span class="bd"><i style="background:var(--brand-strong,#a50d26)" data-noi18n="">PDF</i>PDF brochure</span><span class="pc ok" style="animation-delay:2.85s">✓ ready</span></div></div>
+  <div class="prm-n" style="left:82%;top:87%"><span class="bd"><i style="background:var(--brand-strong,#1747b0)" data-noi18n="">PDF</i>PDF brochure</span><span class="pc ok" style="animation-delay:2.85s">✓ ready</span></div></div>
   <div class="prm-s">
    <div class="prm-st"><div><h3>Rada writes the text in 3 languages</h3><p>A selling post in Bulgarian, Russian and English. Each group gets its own language.</p><div class="prm-mk" aria-hidden="true" data-noi18n=""><span class="sel">BG</span><span>RU</span><span>EN</span></div></div></div>
-   <div class="prm-st"><div><h3>One button: text and photos</h3><p>The text is copied, the photos are ready and the group opens. All that is left is to press “Post”.</p><div class="prm-mk" aria-hidden="true"><span class="th" style="--p1:#e8b48a;--p2:#c8102e"></span><span class="th" style="--p1:#9fb7c9;--p2:#4b6b84"></span><span class="th" style="--p1:#d9c7a7;--p2:#8a6f4a"></span><span class="bt">Copy and open</span></div></div></div>
+   <div class="prm-st"><div><h3>One button: text and photos</h3><p>The text is copied, the photos are ready and the group opens. All that is left is to press “Post”.</p><div class="prm-mk" aria-hidden="true"><span class="th" style="--p1:#e8b48a;--p2:#1f5bd8"></span><span class="th" style="--p1:#9fb7c9;--p2:#4b6b84"></span><span class="th" style="--p1:#d9c7a7;--p2:#8a6f4a"></span><span class="bt">Copy and open</span></div></div></div>
    <div class="prm-st"><div><h3>See where your listing is</h3><p>You mark where it is published, where it awaits approval and where not yet. Nothing goes to the same group twice.</p><div class="prm-mk" aria-hidden="true"><span class="ok">✓ Published · 9</span><span class="wt">Pending · 3</span><span>To go · 5</span></div></div></div>
   </div>
  </div>
  <div class="prm-b">
-  <div class="why"><b>No hunting for groups, no rewriting text</b><span>Ogledko knows the groups in your city, writes the post in each group’s language and remembers where you have already posted.</span></div>
+  <div class="why"><b>No hunting for groups, no rewriting text</b><span>Veksa knows the groups in your city, writes the post in each group’s language and remembers where you have already posted.</span></div>
   <div class="num"><b data-noi18n="">60+</b><span>groups and channels: Varna, Burgas and all of Bulgaria</span></div>
   <div class="num"><b class="wd">Included</b><span>in every plan, no extra cost</span></div>
  </div>
@@ -355,7 +355,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
 </div></div></section>
 
 <section id="ranen"><div class="w">
- <div class="center"><span class="eyebrow">Early access</span><h2 style="margin-top:14px">Free for the first 10 brokers</h2><p class="lead">Ogledko is just launching. Only the first 10 brokers use everything for free and help us make it better.</p></div>
+ <div class="center"><span class="eyebrow">Early access</span><h2 style="margin-top:14px">Free for the first 10 brokers</h2><p class="lead">Veksa is just launching. Only the first 10 brokers use everything for free and help us make it better.</p></div>
  <div class="early">
   <div class="ea" data-tilt=""><b>€0</b><h3>Everything included</h3><p>AI secretary in Telegram, CRM, viewings, PDF presentations, publishing to portals and unlimited properties. No card.</p></div>
   <div class="ea hot" data-tilt=""><span class="tag">Only for the first 10</span><b>−30%</b><h3>Discount for life</h3><p>When we introduce subscriptions, early-access brokers pay 30% less, for life.</p></div>
@@ -364,9 +364,9 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
  <div class="ctas" style="justify-content:center;margin-top:32px"><a class="btn pri" href="/login/?lang=en">Get early access</a><a class="btn sec" href="/app/?demo&amp;lang=en" data-demo="">See the demo</a></div>
  <p class="note center">Email only, no password and no card.</p>
  <div class="psoon" id="portal">
-  <div><span class="tag">Opening</span><h3>Ogledko portal: buyers from abroad will see your listings</h3><p>Buyers search in their own language, in plain words instead of filters. They see the total price with costs and the area right away. Requests and viewings land straight in your cabinet.</p><p><a href="/en/" style="color:inherit;font-weight:700">See the portal →</a></p></div>
+  <div><span class="tag">Opening</span><h3>Veksa portal: buyers from abroad will see your listings</h3><p>Buyers search in their own language, in plain words instead of filters. They see the total price with costs and the area right away. Requests and viewings land straight in your cabinet.</p><p><a href="/en/" style="color:inherit;font-weight:700">See the portal →</a></p></div>
   <ul>
-   <li><b>Included in Ogledko</b>No separate fee for listings.</li>
+   <li><b>Included in Veksa</b>No separate fee for listings.</li>
    <li><b>An edge for the first brokers</b>Higher in the search results.</li>
    <li><b>Russian, English, Bulgarian</b>Then Polish and German.</li>
   </ul>
@@ -383,7 +383,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
   <details><summary>Can I set how it talks?</summary><p>Yes. You choose the tone, languages, what to ask the client, when to hand over to you, and your own rules such as commission or areas you don’t cover.</p></details>
   <details><summary>What about WhatsApp and Viber?</summary><p>We start with Telegram because it works right away with no approvals. WhatsApp is next, then Viber.</p></details>
   <details><summary>Where is my clients’ data stored?</summary><p>In the EU (Frankfurt). Only you can see it. You can download it or delete your account at any time.</p></details>
-  <details><summary>Why Ogledko if there is ChatGPT?</summary><p>ChatGPT answers you. Ogledko answers your clients. ChatGPT is great, and Ogledko runs on AI of the same class. But ChatGPT does nothing until you ask it: it won’t reply to a client at 11 pm on its own, doesn’t know your listings or free hours, won’t book a viewing, doesn’t publish and doesn’t keep a CRM. In Ogledko all of this happens by itself, with no copying chats back and forth.</p></details>
+  <details><summary>Why Veksa if there is ChatGPT?</summary><p>ChatGPT answers you. Veksa answers your clients. ChatGPT is great, and Veksa runs on AI of the same class. But ChatGPT does nothing until you ask it: it won’t reply to a client at 11 pm on its own, doesn’t know your listings or free hours, won’t book a viewing, doesn’t publish and doesn’t keep a CRM. In Veksa all of this happens by itself, with no copying chats back and forth.</p></details>
   <details><summary>How much does it cost?</summary><p>Plans start at €14 a month, and online payment opens soon. The first 10 brokers get early access: everything is free with no card, we will write to them at least 30 days before the first payment, and they keep a 30% discount for life. All prices are on the page <a href="/pro/en/ceni/">Pricing</a>.</p></details>
  </div>
 </div></section>
@@ -395,7 +395,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
 </div></section>
 
 <footer><div class="w">
- <a class="logo" href="/pro/en/" style="font-size:16px"><i style="width:26px;height:26px;border-radius:8px"><svg width="21" height="21" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"></path><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"></path></svg></i>Ogledko<em>Pro</em></a>
+ <a class="logo" href="/pro/en/" style="font-size:16px"><i style="width:26px;height:26px;border-radius:8px"><svg width="21" height="21" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"></path><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"></path></svg></i>Veksa<em>Pro</em></a>
  <span>AI secretary and CRM for real estate brokers · Made in Bulgaria</span>
  <span><a href="/pro/en/ceni/">Pricing</a> · <a href="/blog/">Guide</a> · <a href="/login/?lang=en">Sign in</a> · <a href="/app/?demo&amp;lang=en" data-demo="">Demo</a></span>
  <span class="lgl" style="flex-basis:100%;font-size:13px"><a href="/pravila/en/">Terms of Use</a> · <a href="/poveritelnost/en/">Privacy</a> · <a href="/pravna/en/">Legal information</a> · <a href="mailto:hello@ogledko.app">hello@ogledko.app</a></span>
@@ -406,7 +406,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
 <dialog id="demoDlg" class="dlg">
  <form method="dialog"><button class="x" aria-label="Close">×</button></form>
  <div class="dlg-ic" aria-hidden="true"><svg viewBox="0 0 64 64" width="34" height="34" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"></path><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.4"></path></svg></div>
- <h3>Try Ogledko with your own listings</h3>
+ <h3>Try Veksa with your own listings</h3>
  <p>Sign-up takes a minute. During early access everything is included, free and with no card, and you see how the secretary answers your clients.</p>
  <ul><li>Email only, no password</li><li>No card</li><li>30% discount for life for the first brokers</li></ul>
  <a class="btn pri" href="/login/?lang=en">Sign up free</a>
@@ -415,7 +415,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwee
 
 <script src="/assets/landing-fx.js?v=13" defer=""></script>
 <script>
-// Рада / Радо on the landing page: a consultant for brokers who are deciding whether to try Огледко (no account data).
+// Рада / Радо on the landing page: a consultant for brokers who are deciding whether to try Veksa (no account data).
 window.OGAPP={public:true,
  get prof(){let h=null;try{h=localStorage.getItem('og-helper-persona')}catch(_){}return {helper:h==='m'?'m':'f'}},
  async setHelper(k){try{localStorage.setItem('og-helper-persona',k)}catch(_){}},

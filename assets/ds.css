@@ -1,4 +1,4 @@
-/* Ogledko components. Built only on tokens.css. Prefix og- keeps them apart from older styles during the move. */
+/* Veksa components. Built only on tokens.css. Prefix og- keeps them apart from older styles during the move. */
 
 /* Base */
 .og, .og-base { font: var(--fw-regular) var(--fs-16)/var(--lh-body) var(--font-text); color: var(--ink); background: var(--bg); }

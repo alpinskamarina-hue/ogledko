@@ -5,7 +5,7 @@
 // OGPT.render(el, {sb, props, kind:'pro'|'owner', purl, reqs, edit(id), fresh(id), reqTab()}). Тексты на BG, перевод через OG_ADD.
 (function () {
   const W = {
-    'Портал Огледко': ['Портал Огледко', 'Ogledko portal'], 'отваря се': ['открывается', 'opening'],
+    'Портал Veksa': ['Портал Veksa', 'Veksa portal'], 'отваря се': ['открывается', 'opening'],
     'Отвори портала': ['Открыть портал', 'Open the portal'], 'Моите имоти през очите на купувача': ['Мои объекты глазами покупателя', 'My listings as buyers see them'],
     'Купувачите търсят на ogledko.app на български, руски и английски. Активните ви имоти със снимки и цена влизат там сами. Запитванията и огледите идват при вас.':
       ['Покупатели ищут на ogledko.app на болгарском, русском и английском. Ваши активные объекты с фото и ценой попадают туда сами. Заявки и записи на показ приходят вам.',
@@ -183,7 +183,7 @@
     const segs = [['all', 'Всички', mine.length], ['on', 'Показват се', on], ['nr', 'Не са готови', cnt('nr')], ['twin', 'Дубли', cnt('twin')], ['off', 'Изключени', cnt('off') + cnt('adm')]].filter(x => x[0] === 'all' || x[2]);
     const list = sts.filter(([, k]) => S.f === 'all' || k === S.f || (S.f === 'off' && k === 'adm'));
     return `<div class="ogpt">
-     <div class="ogpt-bar"><h1>${esc(L('Портал Огледко'))} <span class="soon">${esc(L('отваря се'))}</span></h1>
+     <div class="ogpt-bar"><h1>${esc(L('Портал Veksa'))} <span class="soon">${esc(L('отваря се'))}</span></h1>
       <a class="ogpt-b" href="${portalUrl('bm=1&mine=1')}" data-ogpt="go" target="_blank" rel="noopener">${esc(L('Моите имоти през очите на купувача'))}</a>
       <a class="ogpt-b p" href="${portalUrl('bm=1')}" data-ogpt="go" target="_blank" rel="noopener">${esc(L('Отвори портала'))} ↗</a></div>
      <div class="ogpt-sub">${esc(L(o.kind === 'owner' ? 'Купувачите търсят на ogledko.app на своя език. Обявата ви влиза там сама, щом има снимки и цена. Адресът и телефонът ви не се показват.' : 'Купувачите търсят на ogledko.app на български, руски и английски. Активните ви имоти със снимки и цена влизат там сами. Запитванията и огледите идват при вас.'))} ${esc(L('Вашите собствени отваряния не се броят.'))}</div>
@@ -235,7 +235,7 @@
   }
   async function render(el, o) {
     style(); O = o; EL = el; remember(o);
-    if (!S.items) el.innerHTML = `<div class="ogpt"><h1>${esc(L('Портал Огледко'))}</h1><p class="ogpt-sub">${esc(L('Зареждане…'))}</p></div>`;
+    if (!S.items) el.innerHTML = `<div class="ogpt"><h1>${esc(L('Портал Veksa'))}</h1><p class="ogpt-sub">${esc(L('Зареждане…'))}</p></div>`;
     else el.innerHTML = html(o);
     await load(o);
     if (EL && EL.isConnected && O) EL.innerHTML = html(O);

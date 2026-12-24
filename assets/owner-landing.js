@@ -1,4 +1,4 @@
-// Огледко Owner landing: icons, schemes that start when visible, early-access counter.
+// Veksa Owner landing: icons, schemes that start when visible, early-access counter.
 (function () {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const io = 'IntersectionObserver' in window;

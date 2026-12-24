@@ -1,4 +1,4 @@
-/* Огледко — свои поля для каждого типа недвижимости (Pro, Owner, живая ссылка, PDF, портал).
+/* Veksa — свои поля для каждого типа недвижимости (Pro, Owner, живая ссылка, PDF, портал).
    Общие поля остаются колонками properties (rooms, area, floor, construction, furniture, house_floors),
    особые поля типа лежат в properties.attrs (jsonb, 087_property_attrs.sql). Значения хранятся по-болгарски
    (как и всё остальное: фид alo.bg, подбор клиентов), подписи RU/EN даёт словарь ниже.
@@ -166,20 +166,20 @@
     st.textContent = `.ogt-sec{font-size:11.5px;font-weight:800;color:var(--mute,#6b6b6b);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 8px;display:flex;align-items:center;gap:8px}
 .ogt-sec:after{content:"";flex:1;border-top:1px dashed var(--line-strong,var(--line,#ddd))}
 .ogt-g{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.ogt-g>.ogt-w{grid-column:1/-1}
-.ogt-g label.ogt-r>span.l:after{content:" *";color:var(--brand,#c8102e)}
+.ogt-g label.ogt-r>span.l:after{content:" *";color:var(--brand,#1f5bd8)}
 .ogt-lb{display:block;font-size:13px;font-weight:700;color:var(--mute,#6b6b6b);margin:0 0 6px}
 .ogt-ch{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
 .ogt-c{position:relative;margin:0!important;cursor:pointer;display:inline-flex}
 .ogt-c input{position:absolute;opacity:0;width:1px;height:1px;margin:0;min-height:0}
 .ogt-c span{display:inline-flex;align-items:center;font-size:13px;font-weight:600;line-height:1.2;color:var(--ink,#1a1a1a);padding:7px 12px;border-radius:999px;border:1px solid var(--line-strong,var(--line,#ddd));background:var(--surface,#fff)}
-.ogt-c input:checked+span{background:var(--brand-soft,#fbe7ea);border-color:var(--brand,#c8102e);color:var(--brand,#c8102e)}
-.ogt-c input:focus-visible+span{outline:2px solid var(--brand,#c8102e);outline-offset:2px}
+.ogt-c input:checked+span{background:var(--brand-soft,#fbe7ea);border-color:var(--brand,#1f5bd8);color:var(--brand,#1f5bd8)}
+.ogt-c input:focus-visible+span{outline:2px solid var(--brand,#1f5bd8);outline-offset:2px}
 .ogt-seg{display:flex;flex-wrap:wrap;border:1px solid var(--line-strong,var(--line,#ddd));border-radius:12px;overflow:hidden;margin:0 0 14px}
 .ogt-seg label{flex:1 1 auto;position:relative;margin:0!important;cursor:pointer;display:flex}
 .ogt-seg input{position:absolute;opacity:0;width:1px;height:1px;margin:0;min-height:0}
 .ogt-seg span{flex:1;text-align:center;padding:9px 8px;font-size:13px;font-weight:700;background:var(--surface,#fff);color:var(--ink,#1a1a1a);border-right:1px solid var(--line,#ddd)}
 .ogt-seg label:last-child span{border-right:0}
-.ogt-seg input:checked+span{background:var(--brand,#c8102e);color:#fff}
+.ogt-seg input:checked+span{background:var(--brand,#1f5bd8);color:#fff}
 .ogt-n{display:block;font-size:12px;color:var(--mute,#6b6b6b);font-weight:500;margin:-8px 0 12px;line-height:1.35}label .ogt-n{margin:-6px 0 0}
 .ogt-hid{font-size:12px;color:var(--mute,#6b6b6b);background:var(--surface-2,rgba(0,0,0,.03));border-radius:10px;padding:8px 10px;margin:0 0 14px;line-height:1.4}`;
     document.head.appendChild(st);
@@ -202,7 +202,7 @@
           const cls = f.k === 'chips' ? 'ogt-ch' : 'ogt-seg';
           const items = opts(f, p.type).map(x => `<label${f.k === 'chips' ? ' class="ogt-c"' : ''}><input type="${tp}" name="${id}" value="${esc(x)}"${have.has(x) ? ' checked data-on="1"' : ''}><span>${esc(x)}</span></label>`).join('');
           const extra = [...have].filter(x => !opts(f, p.type).includes(x)).map(x => `<input type="${tp}" name="${id}" value="${esc(x)}" checked hidden>`).join('');
-          h += `<div class="ogt-w" id="${id}"><span class="ogt-lb">${esc(l)}${r ? ' <b style="color:var(--brand,#c8102e)">*</b>' : ''}</span><div class="${cls}">${items}${extra}</div>${note}</div>`;
+          h += `<div class="ogt-w" id="${id}"><span class="ogt-lb">${esc(l)}${r ? ' <b style="color:var(--brand,#1f5bd8)">*</b>' : ''}</span><div class="${cls}">${items}${extra}</div>${note}</div>`;
         } else if (f.k === 'sel') {
           const ol = opts(f, p.type), cur = v == null ? '' : String(v);
           h += `<label class="${r ? 'ogt-r' : ''}"><span class="l">${esc(l)}</span><select id="${id}"><option value="">—</option>${ol.map(x => `<option value="${esc(x)}"${x === cur ? ' selected' : ''}>${esc(x)}</option>`).join('')}${cur && !ol.includes(cur) ? `<option selected value="${esc(cur)}">${esc(cur)}</option>` : ''}</select></label>`;

@@ -2,14 +2,14 @@
 <html lang="bg">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Почистване · Огледко</title>
+<title>Почистване · Veksa</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
 <link rel="stylesheet" href="/assets/owner.css?v=9">
-<meta name="theme-color" content="#c8102e">
+<meta name="theme-color" content="#1f5bd8">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <script src="/assets/og-theme.js?v=1"></script>
 <script src="/assets/og-consent.js?v=3" defer></script>
@@ -55,11 +55,11 @@ textarea{width:100%;box-sizing:border-box;border:1.5px solid var(--line-strong);
 const FN='https://grjsklkpunjvkdkelkpl.supabase.co/functions/v1/telegram';
 const TOK=(location.pathname.match(/\/u\/([0-9a-f]{32})/)||[])[1]||new URLSearchParams(location.search).get('t')||'';
 const TX={
- bg:{t:'Почистване',addr:'Адрес',when:'Кога',safe:'Код на сейфа',access:'Вход',next:'Следващ гост',guests:'гости',till:'до',at:'в',from:'от',free:'няма гост в същия ден',photo:'Снимка',need:'нужна е снимка',note:'Нещо счупено или свършило?',noteph:'Пишете или кажете с глас…',mic:'Кажи с глас',ready:'Готово за настаняване',miss:'Отбележете всички точки и добавете нужните снимки.',done:'Готово, благодарим!',doneS:'Собственикът вижда снимките и отчета.',cancel:'Това почистване е отменено.',nf:'Връзката не е намерена.',hidden:'Адресът и кодът се показват в деня на почистването.',err:'Грешка. Опитайте пак.',up:'Качва се…',foot:'Не е нужен акаунт · Огледко',big:'Снимката е твърде голяма.',many:'Максимум 4 снимки за точка.',
+ bg:{t:'Почистване',addr:'Адрес',when:'Кога',safe:'Код на сейфа',access:'Вход',next:'Следващ гост',guests:'гости',till:'до',at:'в',from:'от',free:'няма гост в същия ден',photo:'Снимка',need:'нужна е снимка',note:'Нещо счупено или свършило?',noteph:'Пишете или кажете с глас…',mic:'Кажи с глас',ready:'Готово за настаняване',miss:'Отбележете всички точки и добавете нужните снимки.',done:'Готово, благодарим!',doneS:'Собственикът вижда снимките и отчета.',cancel:'Това почистване е отменено.',nf:'Връзката не е намерена.',hidden:'Адресът и кодът се показват в деня на почистването.',err:'Грешка. Опитайте пак.',up:'Качва се…',foot:'Не е нужен акаунт · Veksa',big:'Снимката е твърде голяма.',many:'Максимум 4 снимки за точка.',
   items:{linen:'Спално бельо и кърпи сменени',kitchen:'Кухня и съдове',bath:'Баня',supplies:'Консумативи',room:'Общ вид на стаята'},d:{supplies:'кафе, чай, сапун, тоалетна хартия, торби'}},
- ru:{t:'Уборка',addr:'Адрес',when:'Когда',safe:'Код сейфа',access:'Вход',next:'Следующий гость',guests:'гостя',till:'до',at:'в',from:'с',free:'в этот день гостя нет',photo:'Фото',need:'нужно фото',note:'Что-то сломано или закончилось?',noteph:'Напишите или скажите голосом…',mic:'Сказать голосом',ready:'Готово к заселению',miss:'Отметьте все пункты и добавьте нужные фото.',done:'Готово, спасибо!',doneS:'Собственник видит фото и отчёт.',cancel:'Эта уборка отменена.',nf:'Ссылка не найдена.',hidden:'Адрес и код появятся в день уборки.',err:'Ошибка. Попробуйте ещё раз.',up:'Загружается…',foot:'Аккаунт не нужен · Огледко',big:'Фото слишком большое.',many:'Не больше 4 фото на пункт.',
+ ru:{t:'Уборка',addr:'Адрес',when:'Когда',safe:'Код сейфа',access:'Вход',next:'Следующий гость',guests:'гостя',till:'до',at:'в',from:'с',free:'в этот день гостя нет',photo:'Фото',need:'нужно фото',note:'Что-то сломано или закончилось?',noteph:'Напишите или скажите голосом…',mic:'Сказать голосом',ready:'Готово к заселению',miss:'Отметьте все пункты и добавьте нужные фото.',done:'Готово, спасибо!',doneS:'Собственник видит фото и отчёт.',cancel:'Эта уборка отменена.',nf:'Ссылка не найдена.',hidden:'Адрес и код появятся в день уборки.',err:'Ошибка. Попробуйте ещё раз.',up:'Загружается…',foot:'Аккаунт не нужен · Veksa',big:'Фото слишком большое.',many:'Не больше 4 фото на пункт.',
   items:{linen:'Бельё и полотенца сменены',kitchen:'Кухня и посуда',bath:'Ванная',supplies:'Расходники',room:'Общий вид комнаты'},d:{supplies:'кофе, чай, мыло, туалетная бумага, мешки'}},
- en:{t:'Cleaning',addr:'Address',when:'When',safe:'Key box code',access:'Access',next:'Next guest',guests:'guests',till:'until',at:'at',from:'from',free:'no guest the same day',photo:'Photo',need:'photo needed',note:'Anything broken or running out?',noteph:'Type or say it…',mic:'Say it',ready:'Ready for guests',miss:'Tick every item and add the photos needed.',done:'Done, thank you!',doneS:'The owner sees the photos and the report.',cancel:'This cleaning was cancelled.',nf:'Link not found.',hidden:'The address and code show on the cleaning day.',err:'Error. Please try again.',up:'Uploading…',foot:'No account needed · Ogledko',big:'The photo is too large.',many:'Up to 4 photos per item.',
+ en:{t:'Cleaning',addr:'Address',when:'When',safe:'Key box code',access:'Access',next:'Next guest',guests:'guests',till:'until',at:'at',from:'from',free:'no guest the same day',photo:'Photo',need:'photo needed',note:'Anything broken or running out?',noteph:'Type or say it…',mic:'Say it',ready:'Ready for guests',miss:'Tick every item and add the photos needed.',done:'Done, thank you!',doneS:'The owner sees the photos and the report.',cancel:'This cleaning was cancelled.',nf:'Link not found.',hidden:'The address and code show on the cleaning day.',err:'Error. Please try again.',up:'Uploading…',foot:'No account needed · Veksa',big:'The photo is too large.',many:'Up to 4 photos per item.',
   items:{linen:'Bed linen and towels changed',kitchen:'Kitchen and dishes',bath:'Bathroom',supplies:'Supplies',room:'Room overall'},d:{supplies:'coffee, tea, soap, toilet paper, bin bags'}}};
 let V=null,L=null,MISS=[],BUSY=false,ERR='';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -74,7 +74,7 @@ function itemT(x){return X().items[x.k]&&x.t===TX.bg.items[x.k]?X().items[x.k]:x
 function itemD(x){return x.d&&TX.bg.d[x.k]===x.d?X().d[x.k]:x.d||''}
 function draw(){
  const a=document.getElementById('app'),x=X();
- document.documentElement.lang=L;document.title=x.t+' · '+(L==='en'?'Ogledko':'Огледко');
+ document.documentElement.lang=L;document.title=x.t+' · '+(L==='en'?'Veksa':'Veksa');
  const hd=`<div class="uhd"><span class="lg">О</span><b>${L==='en'?'OGLEDKO':'ОГЛЕДКО'}</b><span class="ul">${['bg','ru','en'].map(k=>`<button class="${k===L?'on':''}" data-l="${k}">${k.toUpperCase()}</button>`).join('')}</span></div>`;
  if(!V||V.error){a.innerHTML=hd+`<div class="ucard um">${esc(V&&V.error==='busy'?x.err:x.nf)}</div>`;return}
  const ttl=`<h1>${esc(x.t)} · ${esc(ttlT(V.title))}${V.district?', '+esc(V.district):''}</h1><div class="um">${esc(V.city)}</div>`;

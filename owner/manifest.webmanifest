@@ -1,14 +1,14 @@
 {
   "id": "/owner/app/",
-  "name": "Огледко Owner",
+  "name": "Veksa Owner",
   "short_name": "Owner",
   "description": "Продайте или отдайте имота си сами: обява, Рада, купувачи",
   "start_url": "/owner/app/",
   "scope": "/owner/",
   "lang": "bg",
   "display": "standalone",
-  "background_color": "#f7f1e6",
-  "theme_color": "#c8102e",
+  "background_color": "#f4f6fa",
+  "theme_color": "#1f5bd8",
   "icons": [
     {
       "src": "/assets/icons/icon-192.png",

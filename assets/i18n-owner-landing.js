@@ -1,14 +1,14 @@
-// Огледко Owner landing (new version): RU/EN. Source text is Bulgarian. Shared phrases live in i18n-owner.js.
+// Veksa Owner landing (new version): RU/EN. Source text is Bulgarian. Shared phrases live in i18n-owner.js.
 window.OG_ADD && OG_ADD({
  "Реклама в соцмрежи и групи без доплата": ["Реклама в соцсетях и группах без доплаты", "Social media and group promotion at no extra cost"],
  // Блок «Реклама без доплата» (2026-12-15)
  "Реклама": ["Реклама", "Promotion"],
  "Реклама без доплата": ["Реклама без доплаты", "Promotion at no extra cost"],
- "Попълвате веднъж. Огледко показва имота навсякъде": ["Заполнили один раз — Огледко показывает объект везде", "Fill it in once. Ogledko shows the property everywhere"],
- "Един имот отива на портала Огледко и в alo.bg, а за групите във Facebook и Telegram в града ви Рада подготвя готов пост с текст и снимки.": ["Объект попадает на портал Огледко и на alo.bg, а для групп в Facebook и Telegram вашего города Рада готовит пост с текстом и фото.", "One property goes to the Ogledko portal and alo.bg, and for Facebook and Telegram groups in your city Rada prepares a ready post with text and photos."],
+ "Попълвате веднъж. Veksa показва имота навсякъде": ["Заполнили один раз — Veksa показывает объект везде", "Fill it in once. Veksa shows the property everywhere"],
+ "Един имот отива на портала Veksa и в alo.bg, а за групите във Facebook и Telegram в града ви Рада подготвя готов пост с текст и снимки.": ["Объект попадает на портал Veksa и на alo.bg, а для групп в Facebook и Telegram вашего города Рада готовит пост с текстом и фото.", "One property goes to the Veksa portal and alo.bg, and for Facebook and Telegram groups in your city Rada prepares a ready post with text and photos."],
  "Малко прегледи? Показваме обявата там, където търсят": ["Мало просмотров? Покажем объявление там, где ищут", "Few views? We show your listing where people search"],
- "Попълвате имота веднъж. Огледко го публикува на портала, а Рада подготвя готов пост за групите във Facebook и Telegram във вашия град.": ["Заполняете объект один раз. Огледко публикует его на портале, а Рада готовит пост для групп в Facebook и Telegram вашего города.", "Fill in your property once. Ogledko publishes it on the portal, and Rada prepares a ready post for Facebook and Telegram groups in your city."],
- "Портал Огледко": ["Портал Огледко", "Ogledko portal"],
+ "Попълвате имота веднъж. Veksa го публикува на портала, а Рада подготвя готов пост за групите във Facebook и Telegram във вашия град.": ["Заполняете объект один раз. Veksa публикует его на портале, а Рада готовит пост для групп в Facebook и Telegram вашего города.", "Fill in your property once. Veksa publishes it on the portal, and Rada prepares a ready post for Facebook and Telegram groups in your city."],
+ "Портал Veksa": ["Портал Veksa", "Veksa portal"],
  "Facebook групи": ["Группы Facebook", "Facebook groups"],
  "Telegram канали": ["Каналы Telegram", "Telegram channels"],
  "Жива връзка": ["Живая ссылка", "Live link"],
@@ -36,7 +36,7 @@ window.OG_ADD && OG_ADD({
  "На модерация · 3": ["На модерации · 3", "Pending · 3"],
  "Остава · 5": ["Осталось · 5", "To go · 5"],
  "Не търсите групи и не преписвате текста": ["Не ищете группы и не переписываете текст", "No hunting for groups, no rewriting text"],
- "Огледко знае групите във вашия град, пише поста на езика на всяка група и пази къде вече сте публикували.": ["Огледко знает группы вашего города, пишет пост на языке каждой группы и помнит, где вы уже публиковали.", "Ogledko knows the groups in your city, writes the post in each group’s language and remembers where you have already posted."],
+ "Veksa знае групите във вашия град, пише поста на езика на всяка група и пази къде вече сте публикували.": ["Veksa знает группы вашего города, пишет пост на языке каждой группы и помнит, где вы уже публиковали.", "Veksa knows the groups in your city, writes the post in each group’s language and remembers where you have already posted."],
  "Вашият телефон не се публикува": ["Ваш номер не публикуется", "Your phone number is not published"],
  "В поста има жива връзка към обявата. Купувачите пишат в чата, а агенциите не получават номера ви.": ["В посте живая ссылка на объявление. Покупатели пишут в чат, а агентства не получают ваш номер.", "The post carries a live link to the listing. Buyers write in the chat, and agencies never get your number."],
  "групи и канала: Варна, Бургас и цяла България": ["групп и каналов: Варна, Бургас и вся Болгария", "groups and channels: Varna, Burgas and all of Bulgaria"],
@@ -145,11 +145,11 @@ window.OG_ADD && OG_ADD({
  'Агенция': ['Агентство', 'Agency'], 'комисиона 3%': ['комиссия 3%', '3% commission'],
  'Сам, без помощ': ['Сам, без помощи', 'Alone, no help'], 'вашето време и нерви': ['ваше время и нервы', 'your time and nerves'],
  'десетки обаждания и празни огледи': ['десятки звонков и пустые просмотры', 'dozens of calls and empty viewings'],
- 'Огледко Owner Plus': ['Огледко Owner Plus', 'Ogledko Owner Plus'], 'Рада отговаря и записва огледи': ['Рада отвечает и записывает на просмотры', 'Rada answers and books viewings'],
+ 'Veksa Owner Plus': ['Veksa Owner Plus', 'Veksa Owner Plus'], 'Рада отговаря и записва огледи': ['Рада отвечает и записывает на просмотры', 'Rada answers and books viewings'],
  '€29 е цената на Плюс до продажбата. Първите 100 собственици го получават безплатно.': ['€29 — цена Плюс до продажи. Первые 100 собственников получают его бесплатно.', '€29 is the price of Plus until the sale. The first 100 owners get it free.'],
  // solution
  'Решението': ['Решение', 'The solution'],
- 'Огледко Owner: вие продавате, Рада върши черната работа': ['Огледко Owner: продаёте вы, рутину делает Рада', 'Ogledko Owner: you sell, Rada does the legwork'],
+ 'Veksa Owner: вие продавате, Рада върши черната работа': ['Veksa Owner: продаёте вы, рутину делает Рада', 'Veksa Owner: you sell, Rada does the legwork'],
  'За всяка от шестте болки има конкретен отговор.': ['На каждую из шести проблем есть конкретный ответ.', 'Each of the six problems has a specific answer.'],
  '3% комисиона': ['Комиссия 3%', '3% commission'], 'Обявата е безплатна': ['Объявление бесплатно', 'The listing is free'],
  'Плюс струва €9,90 за 30 дни или €29 до продажбата. Без процент от цената.': ['Плюс стоит €9,90 за 30 дней или €29 до продажи. Без процента от цены.', 'Plus costs €9.90 for 30 days or €29 until sold. No percentage of the price.'],
@@ -182,7 +182,7 @@ window.OG_ADD && OG_ADD({
  'Снимайте по списък': ['Снимайте по списку', 'Shoot from the list'], 'Рада проверява всяка снимка.': ['Рада проверяет каждое фото.', 'Rada checks every photo.'],
  'Цена и описание': ['Цена и описание', 'Price and description'], 'Цена по подобни обяви, текст на 3 езика.': ['Цена по похожим объявлениям, текст на 3 языках.', 'Price from similar listings, text in 3 languages.'],
  'Публикувано': ['Опубликовано', 'Published'],
- 'Порталът на Огледко, жива връзка и QR за WhatsApp, Viber и Facebook.': ['Портал Огледко, живая ссылка и QR для WhatsApp, Viber и Facebook.', 'The Ogledko portal, a live link and a QR code for WhatsApp, Viber and Facebook.'],
+ 'Порталът на Veksa, жива връзка и QR за WhatsApp, Viber и Facebook.': ['Портал Veksa, живая ссылка и QR для WhatsApp, Viber и Facebook.', 'The Veksa portal, a live link and a QR code for WhatsApp, Viber and Facebook.'],
  'Запитвания и огледи': ['Запросы и просмотры', 'Enquiries and viewings'],
  'Безплатно: отговаряте вие. С Плюс: Рада отговаря и записва огледи.': ['Бесплатно: отвечаете вы. С Плюс: Рада отвечает и записывает на просмотры.', 'Free: you answer. With Plus: Rada answers and books viewings.'],
  'Продали сте сами?': ['Продали сами?', 'Sold it yourself?'], 'Чудесно. Не дължите процент на никого.': ['Отлично. Вы никому не должны процент.', 'Great. You owe nobody a percentage.'],
@@ -211,20 +211,20 @@ window.OG_ADD && OG_ADD({
  'Как Рада определя цената?': ['Как Рада определяет цену?', 'How does Rada work out the price?'],
  'Сравнява имота ви с подобни обяви в същия град по площ и тип и показва диапазона на цените на квадратен метър. Решението е ваше: Рада само подсказва дали сте в пазара.': ['Сравнивает вашу квартиру с похожими объявлениями в том же городе по площади и типу и показывает диапазон цен за квадратный метр. Решаете вы: Рада только подсказывает, в рынке ли цена.', 'She compares your property with similar listings in the same town by size and type and shows the price range per square metre. The decision is yours: Rada only tells you whether you are in the market.'],
  'Не мога ли просто да питам ChatGPT?': ['А нельзя просто спросить ChatGPT?', 'Can’t I just ask ChatGPT?'],
- 'ChatGPT може да напише описание. Но не публикува обявата на портала, не скрива телефона ви, не сравнява цената с обявите в града ви и не отговаря на купувачите през нощта. В Огледко Owner описанието на 3 езика е безплатно, а с Плюс Рада отговаря на купувачите 24/7 и записва огледи в часовете, които изберете.': ['ChatGPT может написать описание. Но он не публикует объявление на портале, не скрывает ваш телефон, не сравнивает цену с объявлениями в вашем городе и не отвечает покупателям ночью. В Огледко Owner описание на 3 языках бесплатно, а с Plus Рада отвечает покупателям 24/7 и записывает на показы в часы, которые вы выберете.', 'ChatGPT can write a description. But it doesn’t publish your listing on the portal, doesn’t hide your phone number, doesn’t compare your price with listings in your town and doesn’t answer buyers at night. In Ogledko Owner the description in 3 languages is free, and with Plus Rada answers buyers 24/7 and books viewings in the hours you choose.'],
+ 'ChatGPT може да напише описание. Но не публикува обявата на портала, не скрива телефона ви, не сравнява цената с обявите в града ви и не отговаря на купувачите през нощта. В Veksa Owner описанието на 3 езика е безплатно, а с Плюс Рада отговаря на купувачите 24/7 и записва огледи в часовете, които изберете.': ['ChatGPT может написать описание. Но он не публикует объявление на портале, не скрывает ваш телефон, не сравнивает цену с объявлениями в вашем городе и не отвечает покупателям ночью. В Veksa Owner описание на 3 языках бесплатно, а с Plus Рада отвечает покупателям 24/7 и записывает на показы в часы, которые вы выберете.', 'ChatGPT can write a description. But it doesn’t publish your listing on the portal, doesn’t hide your phone number, doesn’t compare your price with listings in your town and doesn’t answer buyers at night. In Veksa Owner the description in 3 languages is free, and with Plus Rada answers buyers 24/7 and books viewings in the hours you choose.'],
  'А ако все пак искам брокер?': ['А если я всё-таки хочу брокера?', 'What if I still want an agent?'],
  'Натиснете „Повикай брокер“: до 3 брокери от вашия район ще изпратят предложения. Вие избирате, условията са между вас и брокера.': ['Нажмите «Позвать брокера»: до 3 брокеров из вашего района пришлют предложения. Выбираете вы, условия — между вами и брокером.', 'Press “Call an agent”: up to 3 agents from your area will send proposals. You choose, and the terms are between you and the agent.'],
  // final
  'Следващият купувач ще пише в 23:00. Рада ще му отговори.': ['Следующий покупатель напишет в 23:00. Рада ему ответит.', 'The next buyer will write at 11 pm. Rada will answer.'],
  'Публикувайте имота за 15 минути, безплатно. Ако след месец решите, че искате брокер, той е на един бутон.': ['Опубликуйте квартиру за 15 минут бесплатно. Если через месяц решите, что нужен брокер, он в одной кнопке.', 'List your property in 15 minutes, free. If after a month you decide you want an agent, one is a button away.'],
- '© Огледко · Направено в България': ['© Огледко · Сделано в Болгарии', '© Ogledko · Made in Bulgaria'],
+ '© Veksa · Направено в България': ['© Veksa · Сделано в Болгарии', '© Veksa · Made in Bulgaria'],
  'Без карта · 15 минути': ['Без карты · 15 минут', 'No card · 15 minutes'],
 });
 window.OG_ADD && window.OWN_CITY_TR && OG_ADD(window.OWN_CITY_TR);
 window.OG_ADD && OG_ADD({'От Шабла до Варна': ['От Шаблы до Варны', 'Shabla to Varna'], 'От Варна до Бургас': ['От Варны до Бургаса', 'Varna to Burgas'], 'На юг от Бургас': ['К югу от Бургаса', 'South of Burgas'], 'Навътре в сушата': ['Вглубь от моря', 'Inland']});
 window.OG_ADD && OG_ADD({
- 'Здравейте, аз съм Рада от Огледко Owner!': ['Здравствуйте, я Рада из Огледко Owner!', 'Hi, I am Rada from Ogledko Owner!'],
- 'Здравейте, аз съм Радо от Огледко Owner!': ['Здравствуйте, я Радо из Огледко Owner!', 'Hi, I am Rado from Ogledko Owner!'],
+ 'Здравейте, аз съм Рада от Veksa Owner!': ['Здравствуйте, я Рада из Veksa Owner!', 'Hi, I am Rada from Veksa Owner!'],
+ 'Здравейте, аз съм Радо от Veksa Owner!': ['Здравствуйте, я Радо из Veksa Owner!', 'Hi, I am Rado from Veksa Owner!'],
  'Ще ви помогна да продадете или отдадете имота си без комисиона. Питайте за цената, документите или как да започнете.': ['Помогу продать или сдать вашу недвижимость без комиссии. Спрашивайте о цене, документах или о том, как начать.', 'I will help you sell or rent out your home without a commission. Ask me about the price, the documents or how to start.'],
  'Как да продам без агенция?': ['Как продать без агентства?', 'How do I sell without an agency?'],
  'Колко струва?': ['Сколько это стоит?', 'How much does it cost?'],

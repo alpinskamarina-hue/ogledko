@@ -1,4 +1,4 @@
-/* Огледко: public new-build pages (/novo/, /novo/<slug>/). On top of tokens.css + owner.css + build.css. */
+/* Veksa: public new-build pages (/novo/, /novo/<slug>/). On top of tokens.css + owner.css + build.css. */
 body{background:var(--bg)}
 .nw{max-width:1240px;margin:0 auto;padding:0 20px 70px}
 .nhd{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;padding:12px max(20px,calc((100vw - 1240px)/2));background:var(--bg);border-bottom:1px solid var(--line)}

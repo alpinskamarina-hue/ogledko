@@ -361,7 +361,7 @@ $('#csvf').onchange = (e) => { const f = e.target.files[0]; if (f) csv(f); e.tar
 (async () => {
   if (DEMO) window.sb = window.OGG_GROUPS_DEMO();
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) { $('#gate').innerHTML = 'Войдите в кабинет Огледко Pro (<a href="/login/">вход</a>) и откройте эту страницу снова.'; return }
+  if (!session) { $('#gate').innerHTML = 'Войдите в кабинет Veksa Pro (<a href="/login/">вход</a>) и откройте эту страницу снова.'; return }
   const { data: p } = await sb.from('profiles').select('is_admin').eq('id', session.user.id).maybeSingle();
   if (!p || !p.is_admin) { $('#gate').textContent = 'Только для администратора.'; return }
   if (!(await load())) return;

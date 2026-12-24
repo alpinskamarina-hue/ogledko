@@ -2,7 +2,7 @@
 <html lang="ru">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Макет · Подбор групп под объект · Огледко</title>
+<title>Макет · Подбор групп под объект · Veksa</title>
 <meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
@@ -89,7 +89,7 @@ const O = [
 ];
 const TY = { flat: 'квартиры', house: 'дома', plot: 'участки', com: 'коммерцию' };
 /* n name, c country, city/area = what the listings are about, k: re (property) | com (community) | flea, ty: types (none = any), d deals,
-   m members, a posts a week, p/v/l = posts, views, leads of all Ogledko users in 90 days, x rejects, u posts today by all users */
+   m members, a posts a week, p/v/l = posts, views, leads of all Veksa users in 90 days, x rejects, u posts today by all users */
 const G = [
   ['Имоти Варна: продажби', 'bg', { city: 'Варна', ty: 'flat house', d: 's', m: 38000, a: 90, p: 41, v: 610, l: 9, u: 1 }],
   ['Имоти Варна без посредник', 'bg', { city: 'Варна', d: 'sr', m: 24000, a: 60, br: 'no', p: 12, v: 210, l: 5 }],
@@ -191,12 +191,12 @@ function calc() {
 }
 
 const sub = (x) => `${x.where} · ${x.why}`;
-const dayRow = (x, R) => `<div class="r"><span class="fl">${C[x.g.c][0]}</span><div class="t"><b dir="auto">${x.g.n}</b><small>${sub(x)}</small>${R && R.full.includes(x) ? `<small style="color:var(--warn)">Сегодня здесь уже ${pl(x.g.u, 'объявление', 'объявления', 'объявлений')} из Огледко, ставим на завтра</small>` : ''}</div><span class="tag">${x.g.lg.toUpperCase()}</span></div>`;
+const dayRow = (x, R) => `<div class="r"><span class="fl">${C[x.g.c][0]}</span><div class="t"><b dir="auto">${x.g.n}</b><small>${sub(x)}</small>${R && R.full.includes(x) ? `<small style="color:var(--warn)">Сегодня здесь уже ${pl(x.g.u, 'объявление', 'объявления', 'объявлений')} из Veksa, ставим на завтра</small>` : ''}</div><span class="tag">${x.g.lg.toUpperCase()}</span></div>`;
 function gRow(x, R) {
   const st = R.day.includes(x) ? '<span class="tag ok">сегодня</span>' : R.tom.includes(x) ? '<span class="tag">завтра</span>' : '';
   return `<details class="g" ${S.open == x.g.id ? 'open' : ''}><summary><div class="r"><span class="fl">${C[x.g.c][0]}</span><div class="t"><b dir="auto">${x.g.n}</b><small>${sub(x)}</small></div>${st}<div class="sc"><b>${x.sum}</b>${I('down')}</div></div></summary>
 <div class="br">${x.parts.map(([l, v, mx]) => `<span>${l}</span><i><u class="${v < 0 ? 'neg' : ''}" style="width:${Math.abs(v) / mx * 100}%"></u></i><em>${v < 0 ? '−' + -v : v}</em>`).join('')}
-<p>${num(x.g.m)} участников, около ${pl(x.g.a, 'пост', 'поста', 'постов')} в неделю. ${x.g.p ? `Объявления из Огледко за 90 дней: ${x.g.p}, просмотров ${x.g.v}, заявок ${x.g.l}.` : 'Из Огледко сюда ещё не писали.'} Текст будет на ${LN[x.g.lg]}.</p></div></details>`;
+<p>${num(x.g.m)} участников, около ${pl(x.g.a, 'пост', 'поста', 'постов')} в неделю. ${x.g.p ? `Объявления из Veksa за 90 дней: ${x.g.p}, просмотров ${x.g.v}, заявок ${x.g.l}.` : 'Из Veksa сюда ещё не писали.'} Текст будет на ${LN[x.g.lg]}.</p></div></details>`;
 }
 function market(R) {
   if (S.fold) return `<div class="cd"><div class="top"><h2>Ищем ${R.m === 'bg' ? 'в Болгарии' : R.m === 'out' ? 'за рубежом' : 'везде'}</h2><button class="lnk" data-f="0">Изменить</button></div>${R.m === 'bg' ? '' : `<div class="s">${R.cs.map((c) => C[c][1]).join(', ') || 'Страны не выбраны'}</div>`}</div>`;

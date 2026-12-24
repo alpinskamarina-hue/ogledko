@@ -1,4 +1,4 @@
-/* Огледко — reorder photos by dragging (mouse: drag; touch: press and hold, then drag) or with ‹ › buttons.
+/* Veksa — reorder photos by dragging (mouse: drag; touch: press and hold, then drag) or with ‹ › buttons.
    Markup: container [data-ogsort="key"], items [data-ogsi="index"] inside it, optional buttons [data-ogsmv="key:index:-1|1"].
    Register: OGS.on('key', (from, to) => { ... }). The handler re-renders; this module only reports the move. */
 (function () {
@@ -6,7 +6,7 @@
   let d = null; // current drag
   const css = `.ogs-drag{position:fixed;z-index:9999;pointer-events:none;opacity:.9;transform:scale(1.06);box-shadow:0 10px 28px rgba(0,0,0,.28);border-radius:10px}
 [data-ogsi].ogs-src{opacity:.3}
-[data-ogsi].ogs-tg{outline:2px dashed var(--brand,#c8102e);outline-offset:2px}
+[data-ogsi].ogs-tg{outline:2px dashed var(--brand,#1f5bd8);outline-offset:2px}
 [data-ogsort].ogs-on{user-select:none;-webkit-user-select:none}
 [data-ogsi]{-webkit-touch-callout:none}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);

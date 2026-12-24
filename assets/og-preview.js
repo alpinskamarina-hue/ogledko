@@ -9,13 +9,13 @@ const L=()=>TX[window.OG_LANG]||TX.bg;
 let css=false;
 function style(){if(css)return;css=true;const s=document.createElement('style');s.textContent=`
 .ogpv{position:fixed;inset:0;z-index:2147483000;background:rgba(20,16,16,.72);display:flex;flex-direction:column;font-family:Manrope,system-ui,sans-serif}
-.ogpv-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:var(--surface,#fff);color:var(--ink,#1a1414);border-bottom:3px solid var(--brand,#c8102e)}
+.ogpv-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:var(--surface,#fff);color:var(--ink,#1a1414);border-bottom:3px solid var(--brand,#1f5bd8)}
 .ogpv-h .tt{flex:1;min-width:180px}.ogpv-h b{display:block;font:700 15px Unbounded,Manrope,sans-serif}.ogpv-h small{color:var(--mute,#6b6b6b);font-size:12px}
 .ogpv-sg{display:inline-flex;border:1px solid var(--line,#ddd);border-radius:999px;padding:2px}
 .ogpv-sg button{border:0;background:none;padding:6px 12px;border-radius:999px;font:600 13px Manrope,sans-serif;color:inherit;cursor:pointer}
-.ogpv-sg button.on{background:var(--brand,#c8102e);color:#fff}
+.ogpv-sg button.on{background:var(--brand,#1f5bd8);color:#fff}
 .ogpv-h .bt{border:1px solid var(--line,#ddd);background:none;color:inherit;border-radius:10px;padding:8px 14px;font:700 14px Manrope,sans-serif;cursor:pointer}
-.ogpv-h .bt .sm{display:none}.ogpv-h .bt.p{background:var(--brand,#c8102e);border-color:var(--brand,#c8102e);color:#fff}
+.ogpv-h .bt .sm{display:none}.ogpv-h .bt.p{background:var(--brand,#1f5bd8);border-color:var(--brand,#1f5bd8);color:#fff}
 .ogpv-b{flex:1;min-height:0;display:flex;justify-content:center;align-items:stretch;padding:14px;overflow:auto}
 .ogpv-f{border:0;background:#fff;border-radius:12px;width:100%;height:100%;box-shadow:0 10px 40px rgba(0,0,0,.35)}
 .ogpv.ph .ogpv-f{width:390px;max-width:100%;height:min(844px,100%);border-radius:28px;border:8px solid #1a1414}

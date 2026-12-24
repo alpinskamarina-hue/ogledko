@@ -2,10 +2,10 @@
 <html lang="bg">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Новостройка · Огледко</title>
+<title>Новостройка · Veksa</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="Новостройки в България направо от строителя: свободни апартаменти с цени, етапи на строежа, разсрочване. На български, руски и английски.">
-<meta property="og:site_name" content="Огледко"><meta property="og:image" content="https://ogledko.app/assets/hero/sea-og.jpg">
+<meta property="og:site_name" content="Veksa"><meta property="og:image" content="https://ogledko.app/assets/hero/sea-og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="/assets/og-stitch.css">
 <link rel="stylesheet" href="/assets/build.css?v=15">
 <link rel="stylesheet" href="/assets/novo-pub.css?v=3">
-<meta name="theme-color" content="#c8102e">
+<meta name="theme-color" content="#1f5bd8">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <script src="/assets/og-theme.js?v=1"></script>
 <script src="/assets/og-consent.js?v=3" defer></script>
@@ -23,7 +23,7 @@
 <script src="/assets/og-icons.js"></script>
 <body>
 <div id="bn"></div>
-<header class="nhd"><a class="logo" id="home" href="/"><img src="/assets/icons/icon.svg" alt="">Огледко</a><nav><a href="/novo/" id="navnb">Новостройки</a></nav><div class="sp"></div><span id="langs" style="display:inline-flex;gap:8px;align-items:center"></span></header>
+<header class="nhd"><a class="logo" id="home" href="/"><img src="/assets/icons/icon.svg" alt="">Veksa</a><nav><a href="/novo/" id="navnb">Новостройки</a></nav><div class="sp"></div><span id="langs" style="display:inline-flex;gap:8px;align-items:center"></span></header>
 <main class="nw" id="view"><div class="s" style="padding:40px 0">Зареждане…</div></main>
 <div class="mbar" id="mbar" hidden></div>
 <div id="toast" hidden></div>
@@ -34,7 +34,7 @@
 <script src="/assets/feed-build.js?v=2"></script>
 <script src="/assets/novo-pub.js?v=5"></script>
 <script>
-// Огледко: public page of one new-build project (/novo/<slug>/ → rewrite to /novo/p/).
+// Veksa: public page of one new-build project (/novo/<slug>/ → rewrite to /novo/p/).
 const {Q,DEMO,T,LANG,LOC,esc,eur,num,M2,KINDS,KN,FEATS,place,photo,about,API,pprice,pname,plabel}=NOVO;const $=id=>document.getElementById(id);const IC=n=>OGI.svg(n);
 const HOME={bg:'/',ru:'/ru/',en:'/en/'}[LANG]||'/';$('home').href=HOME;
 const slug=(location.pathname.split('/').filter(Boolean)[1]||'').toLowerCase();
@@ -91,7 +91,7 @@ function formHtml(){const u=form.unit&&unit(form.unit);
  <label>${esc(T('Въпрос (по желание)'))}<textarea name="message" rows="3" maxlength="2000"></textarea></label>
  <button class="btn p w" type="submit">${IC('send')}${esc(T('Изпрати запитване'))}</button></form>`}
 function render(){const ps=(P.photos||[]).map(photo).filter(Boolean);const fr=X.units.filter(u=>u.status==='free');const from=fr.map(pprice).filter(x=>x!=null);const PM=X.promos||[];
- document.title=P.name+' · '+T('Новостройки')+' · Огледко';
+ document.title=P.name+' · '+T('Новостройки')+' · Veksa';
  $('bn').innerHTML=X.preview?`<div class="nbanner">${esc(T('Преглед: страницата още не е публикувана. Купувачите не я виждат.'))}</div>`:DEMO?`<div class="nbanner">${esc(T('Демо: примерен проект.'))}</div>`:'';
  $('view').innerHTML=`<div class="phero" style="background-image:url('${esc(ps[ph]||ps[0]||'/assets/hero/sea.jpg')}')">${ps.length>1?`<button class="cnt" data-lb="${ph}">${IC('camera')}${ph+1}/${ps.length}</button>`:''}
   <div class="in"><h1>${esc(P.name)}</h1><div class="loc">${esc([place(P.city),place(P.district)].filter(Boolean).join(', '))}${P.company?' · '+esc(P.company):''}</div>

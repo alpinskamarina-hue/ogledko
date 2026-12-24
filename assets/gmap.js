@@ -141,7 +141,7 @@ function locate(){
   });
 }
 
-const RED = '#c8102e';
+const RED = '#1f5bd8';
 const baseOpts = (c, z) => ({ center: c, zoom: z, gestureHandling: 'cooperative', streetViewControl: false, clickableIcons: false, fullscreenControl: true,
   mapTypeControl: true, mapTypeControlOptions: { mapTypeIds: ['roadmap', 'hybrid'], position: google.maps.ControlPosition.TOP_LEFT } });
 async function ready(){ await load(); if (window.OGMAP_FAILED) throw new Error('auth'); return (await google.maps.importLibrary('maps')).Map; }
@@ -196,9 +196,9 @@ function staticUrl(lat, lng, w, h, zoom, r){
 }
 // Link that opens the area in Google Maps (the rounded point, not the address)
 const link = (lat, lng, z) => 'https://www.google.com/maps/@?api=1&map_action=map&center=' + lat + ',' + lng + '&zoom=' + (z || 15);
-st.textContent += '.ogmap-lab{background:var(--brand-fill,#c8102e);color:#fff;font:800 12px var(--font-text,inherit);border-radius:99px;padding:3px 8px;white-space:nowrap;box-shadow:0 2px 6px #0004}'
+st.textContent += '.ogmap-lab{background:var(--brand-fill,#1f5bd8);color:#fff;font:800 12px var(--font-text,inherit);border-radius:99px;padding:3px 8px;white-space:nowrap;box-shadow:0 2px 6px #0004}'
   + '.ogmap-off{display:flex;align-items:center;justify-content:center;height:100%;min-height:120px;padding:16px;text-align:center;color:var(--mute,#666);font:500 14px var(--font-text,inherit)}'
-  + '.ogmap-off a{color:var(--brand,#c8102e);font-weight:700}';
+  + '.ogmap-off a{color:var(--brand,#1f5bd8);font-weight:700}';
 // Shown in place of a map when Google Maps cannot load
 function off(el, text, href){ el.innerHTML = '<div class="ogmap-off"><span>' + text + (href ? ' <a href="' + href + '" target="_blank" rel="noopener">Google Maps ↗</a>' : '') + '</span></div>'; }
 

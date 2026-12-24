@@ -1,4 +1,4 @@
-/* Огледко — инфраструктура объекта (сграда, комплекс, имот).
+/* Veksa — инфраструктура объекта (сграда, комплекс, имот).
    Значения хранятся в properties.features как болгарские подписи (как и раньше: 'Паркинг', 'Асансьор',
    'Морска гледка', 'Ново строителство'), поэтому подбор клиентов (match.js), портал и функция telegram
    продолжают работать. OGINF добавляет к ним ключ, подписи RU/EN и иконку в стиле «Шев»
@@ -8,8 +8,8 @@
   const x = (cx, cy, s = 1.5) => `M${cx - s} ${cy - s}l${2 * s} ${2 * s}M${cx + s} ${cy - s}l${-2 * s} ${2 * s}`;
   const rh = (cx, cy, r) => `M${cx} ${cy - r}l${r} ${r}-${r} ${r}-${r}-${r}z`;
   const P = (d, cls, at = '') => `<path${cls ? ` class="${cls}"` : ''}${at} d="${d}"/>`;
-  const A = d => P(d, 'a', ' stroke="#c8102e"');
-  const S = d => P(d, 'a s', ' stroke="#c8102e" stroke-dasharray="1.1 3.5"');
+  const A = d => P(d, 'a', ' stroke="#1f5bd8"');
+  const S = d => P(d, 'a s', ' stroke="#1f5bd8" stroke-dasharray="1.1 3.5"');
   const M = d => P(d);
   const wave = (y, x0 = 3, x1 = 21, h = 1.75) => { let d = `M${x0} ${y}`; for (let i = x0, up = 1; i < x1 - .01; i += 2.25, up = !up) d += `l2.25 ${up ? -h : h}`; return d; };
 
@@ -77,7 +77,7 @@
   function svg(k, o = {}) {
     const d = ICON[k]; if (!d) return '';
     const sz = o.size || 24;
-    return `<svg class="ogi${o.mono ? ' ogi--mono' : ''}${o.cls ? ' ' + o.cls : ''}" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${o.mono ? d.split(' stroke="#c8102e"').join('') : d}</svg>`;
+    return `<svg class="ogi${o.mono ? ' ogi--mono' : ''}${o.cls ? ' ' + o.cls : ''}" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${o.mono ? d.split(' stroke="#1f5bd8"').join('') : d}</svg>`;
   }
   /* подпись по сохранённому значению (BG) или ключу; неизвестное значение остаётся как есть */
   const label = (v, lg) => { const it = BYBG[v] || BY[v]; return it ? it[L(lg)] : String(v || ''); };
@@ -96,15 +96,15 @@
     if (document.getElementById('oginf-css')) return;
     const st = document.createElement('style'); st.id = 'oginf-css';
     st.textContent = `.oginf-f{margin:0 0 14px}.oginf-f summary{list-style:none;cursor:pointer}.oginf-f summary::-webkit-details-marker{display:none}
-.oginf-gl{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--mute,#6b6b6b);margin:10px 0 6px}.oginf-gl em{font-style:normal;margin-left:auto;color:var(--brand,#c8102e)}
+.oginf-gl{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--mute,#6b6b6b);margin:10px 0 6px}.oginf-gl em{font-style:normal;margin-left:auto;color:var(--brand,#1f5bd8)}
 .oginf-gl:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 2px 3px 6px}details[open]>summary .oginf-gl:after{transform:rotate(-135deg);margin-bottom:-2px}
 .oginf-ch{display:flex;flex-wrap:wrap;gap:6px}
 .oginf-c{position:relative;margin:0!important;cursor:pointer;display:inline-flex}
 .oginf-c input{position:absolute;opacity:0;width:1px;height:1px;margin:0;min-height:0}
 .oginf-c span{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;line-height:1.2;color:var(--ink,#1a1a1a);padding:6px 11px 6px 8px;border-radius:999px;border:1px solid var(--line-strong,var(--line,#ddd));background:var(--surface,#fff);transition:background .15s,border-color .15s}
 .oginf-c .ogi{width:18px;height:18px}
-.oginf-c input:checked+span{background:var(--brand-soft,#fbe7ea);border-color:var(--brand,#c8102e);color:var(--brand,#c8102e)}
-.oginf-c input:focus-visible+span{outline:2px solid var(--brand,#c8102e);outline-offset:2px}
+.oginf-c input:checked+span{background:var(--brand-soft,#fbe7ea);border-color:var(--brand,#1f5bd8);color:var(--brand,#1f5bd8)}
+.oginf-c input:focus-visible+span{outline:2px solid var(--brand,#1f5bd8);outline-offset:2px}
 .oginf-v{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px}
 @media(min-width:980px){.oginf-v.w3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .oginf-v div{display:flex;gap:9px;align-items:center;font-size:14px;font-weight:600;line-height:1.2;min-width:0}

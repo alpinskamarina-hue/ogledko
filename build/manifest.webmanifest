@@ -1,14 +1,14 @@
 {
   "id": "/build/app/",
-  "name": "Огледко Build",
+  "name": "Veksa Build",
   "short_name": "Build",
   "description": "Шахматка, резервации и брокери-партньори за строители",
   "start_url": "/build/app/",
   "scope": "/build/",
   "lang": "bg",
   "display": "standalone",
-  "background_color": "#f7f1e6",
-  "theme_color": "#c8102e",
+  "background_color": "#f4f6fa",
+  "theme_color": "#1f5bd8",
   "icons": [
     {
       "src": "/assets/icons/icon-192.png",

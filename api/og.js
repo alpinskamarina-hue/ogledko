@@ -15,7 +15,7 @@ const DIR = path.join(__dirname, '_og');
 const FONTS = ['Unbounded-700', 'Manrope-500', 'Manrope-700', 'Manrope-800'].map(f => path.join(DIR, f + '.ttf'));
 const W = JSON.parse(fs.readFileSync(path.join(DIR, 'widths.json'), 'utf8'));
 const F = { h: ['OG Unbounded', 'Unbounded-700'], r: ['OG Manrope 5', 'Manrope-500'], b: ['OG Manrope 7', 'Manrope-700'], x: ['OG Manrope 8', 'Manrope-800'] };
-const RED = '#c8102e', INK = '#1b1a17', MUTE = '#6b6458', LINEN = '#f7f1e6', LINE = '#e7dcc8';
+const RED = '#1f5bd8', INK = '#0f172a', MUTE = '#566074', LINEN = '#f4f6fa', LINE = '#dde3ec';
 
 const L = {
   bg: { objs: n => n + ' ' + (n === 1 ? 'обява' : 'обяви'), brokers: n => n + ' ' + (n === 1 ? 'брокер' : 'брокери'), since: y => 'от ' + y + ' г.', g: n => n + ' отзива в Google', rv: n => n + ' ' + (n === 1 ? 'отзив' : 'отзива'), agency: 'Агенция за недвижими имоти', broker: 'Брокер на недвижими имоти', langs: 'Езици' },
@@ -133,7 +133,7 @@ function card({ mark, title, kicker, sub, chipList, ph, url }) {
   const LX = 64, LW = 620;
   let s = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="${LINEN}"/>`;
   // faint linen weave
-  for (let y = 4; y < 630; y += 8) s += `<path d="M0 ${y}H1200" stroke="#efe6d6" stroke-width="1"/>`;
+  for (let y = 4; y < 630; y += 8) s += `<path d="M0 ${y}H1200" stroke="#e8ecf2" stroke-width="1"/>`;
   // mark: logo / photo
   let y = 54;
   if (mark) {
@@ -147,10 +147,10 @@ function card({ mark, title, kicker, sub, chipList, ph, url }) {
   y += 30;
   s += chips(chipList, LX, Math.min(y, 452), 650);
   s += photos(ph);
-  // footer: stitched band and the red strip with the page address and Огледко
+  // footer: stitched band and the red strip with the page address and Veksa
   s += band(536, 1200) + `<rect x="0" y="566" width="1200" height="64" fill="${RED}"/>` + text(LX, 608, url, F.x, 25, '#fff');
-  const bw = tw('Огледко', F.h, 25) + 38 + 12;
-  s += `<g transform="translate(${1136 - bw} 579)"><rect width="38" height="38" rx="9" fill="#fff"/><g transform="translate(5.7 5.7) scale(0.42)" fill="none" stroke="${RED}" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.2"/></g></g>` + text(1136 - bw + 50, 608, 'Огледко', F.h, 25, '#fff');
+  const bw = tw('Veksa', F.h, 25) + 38 + 12;
+  s += `<g transform="translate(${1136 - bw} 579)"><rect width="38" height="38" rx="9" fill="#fff"/><g transform="translate(5.7 5.7) scale(0.42)" fill="none" stroke="${RED}" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7L57 32L32 57L23 48L11 55L16 41L7 32Z"/><path d="M22.5 22.5l6 6M28.5 22.5l-6 6M35.5 22.5l6 6M41.5 22.5l-6 6M22.5 35.5l6 6M28.5 35.5l-6 6M35.5 35.5l6 6M41.5 35.5l-6 6" stroke-width="3.2"/></g></g>` + text(1136 - bw + 50, 608, 'Veksa', F.h, 25, '#fff');
   return s + '</svg>';
 }
 
@@ -170,7 +170,7 @@ function avatarTile(src, x, y, name) {
 
 async function gRating(slug, lg) {
   try {
-    const r = await fetch(FN + '?pub=1', { method: 'POST', headers: { 'content-type': 'text/plain', 'user-agent': 'Mozilla/5.0 (Ogledko card)' }, body: JSON.stringify({ act: 'page_greviews', a: slug, lang: lg }), signal: AbortSignal.timeout(5000) });
+    const r = await fetch(FN + '?pub=1', { method: 'POST', headers: { 'content-type': 'text/plain', 'user-agent': 'Mozilla/5.0 (Veksa card)' }, body: JSON.stringify({ act: 'page_greviews', a: slug, lang: lg }), signal: AbortSignal.timeout(5000) });
     const j = r.ok ? await r.json() : null;
     return j && j.google && j.google.n ? { rating: j.google.rating, n: j.google.n } : null;
   } catch (_) { return null; }
@@ -190,7 +190,7 @@ async function build(kind, id, lg, d) {
     list.push({ t: t.objs(items.length) + (team.length > 1 ? ' · ' + t.brokers(team.length) : '') });
     if (a.since) list.push({ t: t.since(a.since) });
     const [logo, ...ph] = await Promise.all([img(a.logo), ...(a.cover ? [a.cover] : items.map(i => i.photo).filter(Boolean).slice(0, 3)).map(u => img(u))]);
-    return card({ mark: logo ? logoTile(logo, 64, 50) : null, kicker: t.agency, title: a.name || 'Огледко', sub, chipList: list, ph: ph.filter(Boolean), url: 'ogledko.app/a/' + id });
+    return card({ mark: logo ? logoTile(logo, 64, 50) : null, kicker: t.agency, title: a.name || 'Veksa', sub, chipList: list, ph: ph.filter(Boolean), url: 'ogledko.app/a/' + id });
   }
   const b = d.broker || {}, ag = d.agency || null, items = d.items || [];
   const agName = (ag && ag.name) || b.agency || '';

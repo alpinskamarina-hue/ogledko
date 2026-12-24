@@ -1,4 +1,4 @@
-// Огледко Owner: a living WebGL sea under the coverage map (waves, sun glints, turquoise shallows, surf).
+// Veksa Owner: a living WebGL sea under the coverage map (waves, sun glints, turquoise shallows, surf).
 (function () {
   const cv = document.querySelector('.seagl'), box = cv && cv.closest('.coast');
   if (!cv || matchMedia('(prefers-reduced-motion: reduce)').matches) return;

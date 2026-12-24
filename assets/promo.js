@@ -1,4 +1,4 @@
-// Огледко Build: promotions. Same rules as dev_unit_promo / dev_promo_match (supabase/045_build_promos.sql):
+// Veksa Build: promotions. Same rules as dev_unit_promo / dev_promo_match (supabase/045_build_promos.sql):
 // a promotion is live between starts_on and ends_on while active; it covers units by blocks / types / floors / sea view
 // (or an explicit list of units); promotions do not stack, the biggest discount wins. Gifts have no discount.
 (function () {

@@ -1,4 +1,4 @@
-/* Огледко — услуги агентства для блока «С какво помагаме» на ogledko.app/a/<slug>/.
+/* Veksa — услуги агентства для блока «С какво помагаме» на ogledko.app/a/<slug>/.
    База: 24 услуги в 4 групи, у каждой иконка «Шев» и текст BG/RU/EN.
    Агентство выбирает до 9 плиток (agencies.svc jsonb), может переписать текст любой
    и добавить свою (k = 'own-…') с иконкой из набора OGSVC.PICK.
@@ -9,8 +9,8 @@
   const x = (cx, cy, s = 1.5) => `M${cx - s} ${cy - s}l${2 * s} ${2 * s}M${cx + s} ${cy - s}l${-2 * s} ${2 * s}`;
   const rh = (cx, cy, r) => `M${cx} ${cy - r}l${r} ${r}-${r} ${r}-${r}-${r}z`;
   const P = (d, cls, at = '') => `<path${cls ? ` class="${cls}"` : ''}${at} d="${d}"/>`;
-  const A = d => P(d, 'a', ' stroke="#c8102e"');
-  const S = d => P(d, 'a s', ' stroke="#c8102e" stroke-dasharray="1.1 3.5"');
+  const A = d => P(d, 'a', ' stroke="#1f5bd8"');
+  const S = d => P(d, 'a s', ' stroke="#1f5bd8" stroke-dasharray="1.1 3.5"');
   const M = d => P(d);
 
   const ICON = {

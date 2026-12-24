@@ -1,4 +1,4 @@
-// Ogledko matching: how well a property fits a client's search criteria.
+// Veksa matching: how well a property fits a client's search criteria.
 // Same rules as matchScore() in supabase/functions/telegram/index.ts: keep the two in sync.
 (function(){
 const MUST=['Паркинг','Асансьор','Морска гледка','Ново строителство','Обзаведен'];

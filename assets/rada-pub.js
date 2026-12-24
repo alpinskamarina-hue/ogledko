@@ -4,11 +4,11 @@
   const L = () => (window.OG_LANG || 'bg'), P = o => o[L()] || o.bg;
   const C = {
     pro: {
-      greet: k => P({ bg: (k === 'f' ? 'Здравейте! Аз съм Рада' : 'Здравейте! Аз съм Радо') + ' от Огледко Pro. Как сте днес? С удоволствие ще ви помогна да разберете програмата: секретар за клиентите, CRM, огледи, портал. Питайте каквото искате.',
-        ru: (k === 'f' ? 'Здравствуйте! Я Рада' : 'Здравствуйте! Я Радо') + ' из Огледко Pro. Как ваши дела? С радостью помогу разобраться в программе: секретарь для клиентов, CRM, показы, портал. Спрашивайте что угодно.',
-        en: (k === 'f' ? 'Hi! I am Rada' : 'Hi! I am Rado') + ' from Ogledko Pro. How are you today? I am happy to walk you through the program: a secretary for your clients, CRM, viewings, the portal. Ask me anything.' }),
-      first: { t: { bg: 'Здравейте! Как сте? Ще ви покажа как Огледко отговаря на клиентите вместо вас.', ru: 'Здравствуйте! Как ваши дела? Покажу, как Огледко отвечает клиентам вместо вас.', en: 'Hi! How are you? Let me show you how Ogledko answers your clients for you.' },
-        c: { bg: ['Какво прави Огледко?', 'Колко струва?', 'Покажи демото'], ru: ['Что умеет Огледко?', 'Сколько стоит?', 'Покажи демо'], en: ['What does Ogledko do?', 'How much is it?', 'Show me the demo'] } },
+      greet: k => P({ bg: (k === 'f' ? 'Здравейте! Аз съм Рада' : 'Здравейте! Аз съм Радо') + ' от Veksa Pro. Как сте днес? С удоволствие ще ви помогна да разберете програмата: секретар за клиентите, CRM, огледи, портал. Питайте каквото искате.',
+        ru: (k === 'f' ? 'Здравствуйте! Я Рада' : 'Здравствуйте! Я Радо') + ' из Veksa Pro. Как ваши дела? С радостью помогу разобраться в программе: секретарь для клиентов, CRM, показы, портал. Спрашивайте что угодно.',
+        en: (k === 'f' ? 'Hi! I am Rada' : 'Hi! I am Rado') + ' from Veksa Pro. How are you today? I am happy to walk you through the program: a secretary for your clients, CRM, viewings, the portal. Ask me anything.' }),
+      first: { t: { bg: 'Здравейте! Как сте? Ще ви покажа как Veksa отговаря на клиентите вместо вас.', ru: 'Здравствуйте! Как ваши дела? Покажу, как Veksa отвечает клиентам вместо вас.', en: 'Hi! How are you? Let me show you how Veksa answers your clients for you.' },
+        c: { bg: ['Какво прави Veksa?', 'Колко струва?', 'Покажи демото'], ru: ['Что умеет Veksa?', 'Сколько стоит?', 'Покажи демо'], en: ['What does Veksa do?', 'How much is it?', 'Show me the demo'] } },
       sections: [
         { sel: '#vazmozhnosti', t: { bg: 'Коя функция ви интересува най-много? Ще ви покажа как работи.', ru: 'Какая функция интересует больше всего? Покажу, как работает.', en: 'Which feature interests you most? I will show you how it works.' },
           c: { bg: ['ИИ секретар', 'Клиенти и огледи', 'Портал за купувачи'], ru: ['ИИ-секретарь', 'Клиенты и показы', 'Портал для покупателей'], en: ['AI secretary', 'Clients and viewings', 'Buyer portal'] } },
@@ -18,9 +18,9 @@
         c: { bg: ['Как да започна?'], ru: ['Как начать?'], en: ['How do I start?'] } }
     },
     owner: {
-      greet: k => P({ bg: (k === 'f' ? 'Здравейте! Аз съм Рада' : 'Здравейте! Аз съм Радо') + ' от Огледко Owner. Как сте днес? Ще ви помогна да продадете или отдадете имота си без комисиона. Питайте каквото искате.',
-        ru: (k === 'f' ? 'Здравствуйте! Я Рада' : 'Здравствуйте! Я Радо') + ' из Огледко Owner. Как ваши дела? Помогу продать или сдать ваше жильё без комиссии. Спрашивайте что угодно.',
-        en: (k === 'f' ? 'Hi! I am Rada' : 'Hi! I am Rado') + ' from Ogledko Owner. How are you today? I will help you sell or rent out your home without a commission. Ask me anything.' }),
+      greet: k => P({ bg: (k === 'f' ? 'Здравейте! Аз съм Рада' : 'Здравейте! Аз съм Радо') + ' от Veksa Owner. Как сте днес? Ще ви помогна да продадете или отдадете имота си без комисиона. Питайте каквото искате.',
+        ru: (k === 'f' ? 'Здравствуйте! Я Рада' : 'Здравствуйте! Я Радо') + ' из Veksa Owner. Как ваши дела? Помогу продать или сдать ваше жильё без комиссии. Спрашивайте что угодно.',
+        en: (k === 'f' ? 'Hi! I am Rada' : 'Hi! I am Rado') + ' from Veksa Owner. How are you today? I will help you sell or rent out your home without a commission. Ask me anything.' }),
       first: { t: { bg: 'Здравейте! Как сте? Продавате или отдавате имот?', ru: 'Здравствуйте! Как ваши дела? Продаёте или сдаёте жильё?', en: 'Hi! How are you? Selling or renting out a home?' },
         c: { bg: ['Искам да продам', 'Искам да отдам', 'Колко струва?'], ru: ['Хочу продать', 'Хочу сдать', 'Сколько стоит?'], en: ['I want to sell', 'I want to rent out', 'How much is it?'] } },
       sections: [

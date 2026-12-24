@@ -18,27 +18,27 @@
   // ---- Avatar: flat portrait, white shirt with red cross-stitch (шевица) collar; Радо wears a black елек ----
   let uid = 0;
   function avatar(k) {
-    const id = 'hav' + (++uid), skin = '#efc8a6', skin2 = '#dcae8a', hair = k === 'f' ? '#3b2620' : '#2e231c', red = '#c8102e';
+    const id = 'hav' + (++uid), skin = '#efc8a6', skin2 = '#dcae8a', hair = k === 'f' ? '#3b2620' : '#2e231c', red = '#1f5bd8';
     const x = (cx, cy, s) => `M${cx - s} ${cy - s}L${cx + s} ${cy + s}M${cx + s} ${cy - s}L${cx - s} ${cy + s}`;
     const st = [[38, 79], [42, 83], [46, 87], [62, 79], [58, 83], [54, 87], [50, 91], [34, 84], [66, 84], [30, 90], [70, 90]].map(p => x(p[0], p[1], 1.6)).join('');
     const back = k === 'f' ? `<path d="M27 46Q24 74 31 84L69 84Q76 74 73 46Q72 22 50 21Q28 22 27 46Z" fill="${hair}"/>` : '';
     const front = k === 'f'
       ? `<circle cx="50" cy="20" r="8" fill="${hair}"/><path d="M33 47Q32 25 50 25Q68 25 67 47Q63 33 52 31Q44 36 33 47Z" fill="${hair}"/><circle cx="66" cy="39" r="2.2" fill="${red}"/><circle cx="68" cy="35" r="1.8" fill="#fff"/>`
       : `<path d="M33 44Q31 23 50 23Q69 23 67 44Q66 34 60 31Q50 35 38 33Q34 37 33 44Z" fill="${hair}"/><path d="M35 50Q37 66 50 67Q63 66 65 50Q63 60 50 61Q37 60 35 50Z" fill="${hair}" opacity=".28"/><path d="M45 57Q50 55 55 57" stroke="${hair}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-    const vest = k === 'm' ? `<path d="M18 100Q19 80 34 74L44 100Z M82 100Q81 80 66 74L56 100Z" fill="#1b1a17"/>` : '';
+    const vest = k === 'm' ? `<path d="M18 100Q19 80 34 74L44 100Z M82 100Q81 80 66 74L56 100Z" fill="#0f172a"/>` : '';
     const my = k === 'm' ? 59.5 : 55;
     return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#${id})">
-<circle cx="50" cy="50" r="50" fill="#f5c6c4"/>${back}<rect x="43.5" y="58" width="13" height="16" rx="5" fill="${skin2}"/>
-<path d="M14 104Q16 76 50 72Q84 76 86 104Z" fill="#fffdf8"/><path d="${st}" stroke="${red}" stroke-width="1.5" stroke-linecap="round"/>${vest}
-<ellipse cx="50" cy="46" rx="16.5" ry="19" fill="${skin}"/><circle cx="44" cy="47" r="1.9" fill="#1b1a17"/><circle cx="56" cy="47" r="1.9" fill="#1b1a17"/>
+<circle cx="50" cy="50" r="50" fill="#c9dbff"/>${back}<rect x="43.5" y="58" width="13" height="16" rx="5" fill="${skin2}"/>
+<path d="M14 104Q16 76 50 72Q84 76 86 104Z" fill="#ffffff"/><path d="${st}" stroke="${red}" stroke-width="1.5" stroke-linecap="round"/>${vest}
+<ellipse cx="50" cy="46" rx="16.5" ry="19" fill="${skin}"/><circle cx="44" cy="47" r="1.9" fill="#0f172a"/><circle cx="56" cy="47" r="1.9" fill="#0f172a"/>
 <path d="M41 42.5Q44 41 47 42.5M53 42.5Q56 41 59 42.5" stroke="${hair}" stroke-width="1.3" fill="none" stroke-linecap="round"/>
 <circle cx="40" cy="53" r="3" fill="#f19a95" opacity=".55"/><circle cx="60" cy="53" r="3" fill="#f19a95" opacity=".55"/>
-<path d="M45.5 ${my}Q50 ${my + 3.5} 54.5 ${my}" stroke="#7a091c" stroke-width="1.6" fill="none" stroke-linecap="round"/>${front}</g></svg>`;
+<path d="M45.5 ${my}Q50 ${my + 3.5} 54.5 ${my}" stroke="#0f2f75" stroke-width="1.6" fill="none" stroke-linecap="round"/>${front}</g></svg>`;
   }
 
   // ---- Styles (design tokens from tokens.css) ----
   const css = `
-#ogh-fab{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;padding:3px;background:var(--brand-fill);box-shadow:0 10px 24px -8px rgba(122,9,28,.6);cursor:pointer;z-index:20;transition:transform var(--dur-1) var(--ease)}
+#ogh-fab{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;padding:3px;background:var(--brand-fill);box-shadow:0 10px 24px -8px rgba(15,47,117,.6);cursor:pointer;z-index:20;transition:transform var(--dur-1) var(--ease)}
 #ogh-fab:active{transform:scale(.94)}#ogh-fab svg{width:100%;height:100%;display:block;border-radius:50%}
 #ogh-fab:after{content:'';position:absolute;right:0;bottom:2px;width:12px;height:12px;border-radius:50%;background:var(--green-500);border:2.5px solid var(--surface)}
 #ogh-fab:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
@@ -98,7 +98,7 @@
 #ogh .can{display:grid;grid-template-columns:auto 1fr;gap:7px 10px;font-size:13.5px;margin:4px 2px 16px}
 #ogh .can i{font-style:normal;width:24px;height:24px;border-radius:7px;background:var(--brand-soft);display:grid;place-items:center;font-size:12px}
 #ogh .pick .go{width:100%;min-height:46px;font-size:15px}
-#ogh-ring{position:fixed;border-radius:12px;pointer-events:none;z-index:45;box-shadow:0 0 0 9999px rgba(20,17,13,.5),0 0 0 3px #fff,0 0 0 7px var(--brand-fill);transition:all .25s var(--ease)}
+#ogh-ring{position:fixed;border-radius:12px;pointer-events:none;z-index:45;box-shadow:0 0 0 9999px rgba(11,17,32,.5),0 0 0 3px #fff,0 0 0 7px var(--brand-fill);transition:all .25s var(--ease)}
 #ogh-coach{position:fixed;left:12px;right:12px;margin:0 auto;max-width:420px;z-index:46;background:var(--surface-2);color:var(--ink);border-radius:18px;padding:12px;box-shadow:var(--sh-3);display:flex;gap:10px;font:14px/1.4 var(--font-text);animation:oghIn .25s var(--ease)}
 #ogh-coach svg{width:44px;height:44px;border-radius:50%;flex:none}#ogh-coach .st{font-size:11px;font-weight:700;color:var(--brand);letter-spacing:.05em;text-transform:uppercase}
 #ogh-coach p{margin:3px 0 8px}#ogh-coach .bt{display:flex;gap:7px}
@@ -125,7 +125,7 @@
 @keyframes oghDot{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
 #ogh-fab.nudge:before{content:'1';position:absolute;left:-2px;top:-2px;min-width:20px;height:20px;border-radius:10px;background:var(--brand-fill);color:var(--on-brand);font:700 12px/20px var(--font-text);text-align:center;border:2px solid var(--surface);z-index:1}
 #ogh-fab.nudge{animation:oghWave 2.4s var(--ease) infinite}
-@keyframes oghWave{0%,100%{box-shadow:0 10px 24px -8px rgba(122,9,28,.6),0 0 0 0 rgba(200,16,46,.45)}50%{box-shadow:0 10px 24px -8px rgba(122,9,28,.6),0 0 0 12px rgba(200,16,46,0)}}
+@keyframes oghWave{0%,100%{box-shadow:0 10px 24px -8px rgba(15,47,117,.6),0 0 0 0 rgba(31,91,216,.45)}50%{box-shadow:0 10px 24px -8px rgba(15,47,117,.6),0 0 0 12px rgba(31,91,216,0)}}
 @media(prefers-reduced-motion:reduce){#ogh-fab.nudge,#ogh-tip .typ i{animation:none}}
 `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -173,10 +173,10 @@
   }
   function greet() {
     const k = pk();
-    if (PUB()) return A().pubGreet ? A().pubGreet(k) : T(k === 'f' ? 'Здравейте, аз съм Рада от Огледко!' : 'Здравейте, аз съм Радо от Огледко!') + ' ' + T('Питайте ме как работи приложението, колко струва и как да започнете. Можете и с глас.');
-    return T(k === 'f' ? 'Здравейте, аз съм Рада!' : 'Здравейте, аз съм Радо!') + ' ' + T('Питайте ме къде какво има в Огледко и как се прави, или ме помолете: „добави клиент“, „запиши оглед“. Преди всяко действие ще ви питам.');
+    if (PUB()) return A().pubGreet ? A().pubGreet(k) : T(k === 'f' ? 'Здравейте, аз съм Рада от Veksa!' : 'Здравейте, аз съм Радо от Veksa!') + ' ' + T('Питайте ме как работи приложението, колко струва и как да започнете. Можете и с глас.');
+    return T(k === 'f' ? 'Здравейте, аз съм Рада!' : 'Здравейте, аз съм Радо!') + ' ' + T('Питайте ме къде какво има в Veksa и как се прави, или ме помолете: „добави клиент“, „запиши оглед“. Преди всяко действие ще ви питам.');
   }
-  const SUG_PUB = ['Какво прави Огледко?', 'Колко струва?', 'Как работи ИИ секретарят?', 'Има ли пробен период?', 'Подходящо ли е за агенция?'];
+  const SUG_PUB = ['Какво прави Veksa?', 'Колко струва?', 'Как работи ИИ секретарят?', 'Има ли пробен период?', 'Подходящо ли е за агенция?'];
   const SUG = ['Какво да направя днес?', 'Как да добавя имот?', 'Как да изпратя имот на клиент?', 'Как да направя PDF?', 'Как работи секретарят?'];
 
   function paint() {
@@ -186,7 +186,7 @@
     if (S.pick) {
       p.innerHTML = `<div class="hd"><div class="sp"></div><button class="ib" data-hx aria-label="${T('Затвори')}">${ICON.x}</button></div>
 <div class="pick"><div class="oghband"></div><h2>${T('Кой ще е вашият помощник?')}</h2>
-<div style="color:var(--mute);font-size:13.5px">${T('Подсказва къде какво има в Огледко и върши рутината вместо вас. Двамата могат едно и също, изберете с кого ви е по-приятно.')}</div>
+<div style="color:var(--mute);font-size:13.5px">${T('Подсказва къде какво има в Veksa и върши рутината вместо вас. Двамата могат едно и също, изберете с кого ви е по-приятно.')}</div>
 ${pickHtml(false)}
 <div class="can"><i>${HI('guide')}</i><span>${T('Показва къде е бутонът и води стъпка по стъпка')}</span><i>${HI('bolt')}</i><span>${T('Добавя клиент, оглед или задача, ако помолите')}</span><i>${HI('sun')}</i><span>${T('Сутрин подсказва какво е важно днес')}</span><i>${HI('lock')}</i><span>${T('Преди всяко действие пита „Да?“')}</span></div>
 <button class="b pri go" data-hgo>${T(k === 'f' ? 'Избери Рада' : 'Избери Радо')}</button>
@@ -194,7 +194,7 @@ ${pickHtml(false)}
       return;
     }
     const msgs = S.msgs.length ? S.msgs : [{ role: 'ai', text: greet(), local: 1 }];
-    p.innerHTML = `<div class="hd">${avatar(k)}<div><div class="n">${esc(nm(k))}</div><div class="on">${HI('dot',10,1)} ${T(PUB() ? 'ИИ консултант на Огледко' : 'ИИ помощник в Огледко')}</div></div><div class="sp"></div>
+    p.innerHTML = `<div class="hd">${avatar(k)}<div><div class="n">${esc(nm(k))}</div><div class="on">${HI('dot',10,1)} ${T(PUB() ? 'ИИ консултант на Veksa' : 'ИИ помощник в Veksa')}</div></div><div class="sp"></div>
 <button class="ib" data-hsw title="${T(k === 'f' ? 'Смени на Радо' : 'Смени на Рада')}" aria-label="${T(k === 'f' ? 'Смени на Радо' : 'Смени на Рада')}">${ICON.sw}</button>
 <button class="ib" data-hclr title="${T('Изчисти разговора')}" aria-label="${T('Изчисти разговора')}">${ICON.clr}</button>
 <button class="ib" data-hx aria-label="${T('Затвори')}">${ICON.x}</button></div>
@@ -451,7 +451,7 @@ ${SR ? `<button type="button" class="rb mic" data-hmic aria-label="${T('Глас
     setTimeout(() => {
       if (S.open || document.getElementById('ogh-tip')) return;
       const t = document.createElement('div'); t.id = 'ogh-tip'; t.setAttribute('data-noi18n', '');
-      t.innerHTML = `<b>${T(pk() === 'f' ? 'Здравейте, аз съм Рада!' : 'Здравейте, аз съм Радо!')}</b>${A().pubTip ? A().pubTip() : T('Да ви покажа как Огледко отговаря на клиентите вместо вас?')}<button class="x" type="button" aria-label="${T('Затвори')}">${HI('close',16,1)}</button>`;
+      t.innerHTML = `<b>${T(pk() === 'f' ? 'Здравейте, аз съм Рада!' : 'Здравейте, аз съм Радо!')}</b>${A().pubTip ? A().pubTip() : T('Да ви покажа как Veksa отговаря на клиентите вместо вас?')}<button class="x" type="button" aria-label="${T('Затвори')}">${HI('close',16,1)}</button>`;
       t.onclick = e => { if (e.target.closest('.x')) { hideTip(); return; } open(); };
       document.body.appendChild(t); setTimeout(hideTip, 15000);
     }, 9000);

@@ -1,4 +1,4 @@
-// Огледко: public pages for new builds (/novo/ catalogue and /novo/<slug>/ project page).
+// Veksa: public pages for new builds (/novo/ catalogue and /novo/<slug>/ project page).
 // Data: anon RPCs dev_public_projects / dev_public_project / dev_public_inquiry (042_build_portal.sql).
 // ?demo shows sample projects in memory; ?preview=<project id> lets the signed-in developer see an unpublished project.
 (function () {

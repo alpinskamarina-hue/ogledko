@@ -1,4 +1,4 @@
-/* Огледко — фирменные иконки «Шев».
+/* Veksa — фирменные иконки «Шев».
    Сетка 24×24, поле 2 px, линия 1.75, скруглённые концы.
    Геометрия шевицы: ромб и 45°, вместо кругов ромбы.
    Каждая иконка: основной контур (currentColor) + один «стежок» акцентом (--ogi-accent, по умолчанию бренд):
@@ -9,8 +9,8 @@
   const rh = (cx, cy, r) => `M${cx} ${cy - r}l${r} ${r}-${r} ${r}-${r}-${r}z`;
   // атрибуты дублируют CSS, чтобы иконка рисовалась и без og-stitch.css (PDF, html2canvas)
   const P = (d, cls, at = '') => `<path${cls ? ` class="${cls}"` : ''}${at} d="${d}"/>`;
-  const A = d => P(d, 'a', ' stroke="#c8102e"');                                 // акцент-стежок
-  const S = d => P(d, 'a s', ' stroke="#c8102e" stroke-dasharray="1.1 3.5"');    // акцент пунктиром (шов)
+  const A = d => P(d, 'a', ' stroke="#1f5bd8"');                                 // акцент-стежок
+  const S = d => P(d, 'a s', ' stroke="#1f5bd8" stroke-dasharray="1.1 3.5"');    // акцент пунктиром (шов)
   const M = d => P(d);                  // основной контур
 
   const I = {
@@ -89,7 +89,7 @@
   function svg(name, o = {}) {
     const it = I[name]; if (!it) return '';
     const sz = o.size || 24;
-    return `<svg class="ogi${o.mono ? ' ogi--mono' : ''}${o.cls ? ' ' + o.cls : ''}" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${o.mono ? it[1].split(' stroke="#c8102e"').join('') : it[1]}</svg>`;
+    return `<svg class="ogi${o.mono ? ' ogi--mono' : ''}${o.cls ? ' ' + o.cls : ''}" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${o.mono ? it[1].split(' stroke="#1f5bd8"').join('') : it[1]}</svg>`;
   }
   window.OGI = { svg, list: I, x, rh };
 })();

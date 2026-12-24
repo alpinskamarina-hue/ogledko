@@ -2,7 +2,7 @@
 <html lang="ru">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Макет · Заявки с почты · Огледко Pro</title>
+<title>Макет · Заявки с почты · Veksa Pro</title>
 <meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tokens.css?v=2">
@@ -45,7 +45,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .card h3{font:700 15px Unbounded;margin:0 0 10px}
 .mute{color:var(--mute)}
 .av{width:26px;height:26px;border-radius:50%;background:var(--ink-700);color:#fff;font:800 10.5px Manrope;display:inline-grid;place-items:center;flex:none}
-.av.a1{background:#c8102e}.av.a2{background:#1f6f5c}.av.a3{background:#5b4bb7}.av.a4{background:#b26b00}.av.a5{background:#2d5b9a}
+.av.a1{background:#1f5bd8}.av.a2{background:#1f6f5c}.av.a3{background:#5b4bb7}.av.a4{background:#b26b00}.av.a5{background:#2d5b9a}
 .tag{display:inline-flex;align-items:center;gap:4px;font:800 10.5px Manrope;padding:2px 7px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);color:var(--mute)}
 .tag.r{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
 .tag.w{background:var(--warn-soft);border-color:var(--warn);color:var(--amber-700)}
@@ -176,14 +176,14 @@ table.t td .bar{width:70px;display:inline-block;vertical-align:middle;margin-lef
 <body>
 <div class="wrap">
 <h1 class="t">Заявки с почты → «Входящие» · макет</h1>
-<p class="note">Примерные данные, выдуманное агентство «Морски дом Имоти», Варна. Агентство получает свой адрес в Огледко и ставит на него пересылку со своей почты. Каждое письмо Рада читает: заявка с портала или от клиента становится лидом во «Входящих» с таймером 15 минут, рассылки и счета уходят в «Прочее». Ответ брокер пишет прямо из CRM, ответ клиента возвращается в ту же ленту.</p>
+<p class="note">Примерные данные, выдуманное агентство «Морски дом Имоти», Варна. Агентство получает свой адрес в Veksa и ставит на него пересылку со своей почты. Каждое письмо Рада читает: заявка с портала или от клиента становится лидом во «Входящих» с таймером 15 минут, рассылки и счета уходят в «Прочее». Ответ брокер пишет прямо из CRM, ответ клиента возвращается в ту же ленту.</p>
 
 <!-- 1 · НАСТРОЙКА -->
 <section class="shot" id="setup">
 <div class="lbl">1 · Профиль → Агентство → Каналы заявок → Почта</div>
 <div class="app">
  <aside class="side">
-  <div class="logo"><i></i>Огледко <em>PRO</em></div>
+  <div class="logo"><i></i>Veksa <em>PRO</em></div>
   <nav class="nav"><a><span data-i="home"></span>Сегодня</a><a><span data-i="bolt"></span>Входящие<span class="n">3</span></a><a><span data-i="cli"></span>Клиенты</a><a><span data-i="cal"></span>Показы</a><a><span data-i="obj"></span>Объекты</a><a><span data-i="deal"></span>Сделки</a><div class="sep">Профиль</div><a><span data-i="user"></span>Аккаунт</a><a class="on"><span data-i="stat"></span>Агентство</a><a><span data-i="sliders"></span>Работа</a></nav>
  </aside>
  <main class="main">
@@ -204,8 +204,8 @@ table.t td .bar{width:70px;display:inline-block;vertical-align:middle;margin-lef
     <div class="tabs"><span class="on">Gmail</span><span>Outlook</span><span>abv.bg</span><span>Другая почта</span></div>
     <ol class="steps">
      <li>В Gmail откройте <b>Настройки → Пересылка и POP/IMAP → Добавить адрес пересылки</b> и вставьте адрес выше.</li>
-     <li>Gmail пришлёт код подтверждения. <b>Огледко поймает его сам</b> и покажет здесь: <span class="tag r" style="font-size:12px">код 482 913</span></li>
-     <li>Вставьте код в Gmail и включите «Пересылать копии входящих». Можно пересылать не всё, а только письма с порталов: Огледко даст готовый фильтр.</li>
+     <li>Gmail пришлёт код подтверждения. <b>Veksa поймает его сам</b> и покажет здесь: <span class="tag r" style="font-size:12px">код 482 913</span></li>
+     <li>Вставьте код в Gmail и включите «Пересылать копии входящих». Можно пересылать не всё, а только письма с порталов: Veksa даст готовый фильтр.</li>
      <li>Нажмите «Проверить»: мы пришлём тестовую заявку, она появится во «Входящих».</li>
     </ol>
     <div style="display:flex;gap:8px"><span class="btn pri"><span data-i="send"></span>Проверить</span><span class="btn"><span data-i="filter"></span>Фильтр только для порталов</span></div>
@@ -221,7 +221,7 @@ table.t td .bar{width:70px;display:inline-block;vertical-align:middle;margin-lef
     </div>
     <div class="card">
      <h3>Рада узнаёт письма от</h3>
-     <div class="src"><span>imot.bg</span><span>alo.bg</span><span>homes.bg</span><span>imoti.net</span><span>address.bg</span><span>Rightmove Overseas</span><span>Kyero</span><span>Портал Огледко</span><span>формы сайта</span></div>
+     <div class="src"><span>imot.bg</span><span>alo.bg</span><span>homes.bg</span><span>imoti.net</span><span>address.bg</span><span>Rightmove Overseas</span><span>Kyero</span><span>Портал Veksa</span><span>формы сайта</span></div>
      <p class="mute" style="font-size:12.5px;margin:10px 0 0">Из письма берём имя, телефон, почту, язык, объект (по номеру объявления или ссылке) и бюджет. Незнакомый формат Рада тоже прочитает, просто уверенность будет ниже.</p>
     </div>
    </div>
@@ -235,7 +235,7 @@ table.t td .bar{width:70px;display:inline-block;vertical-align:middle;margin-lef
 <div class="lbl">2 · Входящие: письмо с imot.bg стало заявкой</div>
 <div class="app">
  <aside class="side">
-  <div class="logo"><i></i>Огледко <em>PRO</em></div>
+  <div class="logo"><i></i>Veksa <em>PRO</em></div>
   <nav class="nav"><a><span data-i="home"></span>Сегодня</a><a class="on"><span data-i="bolt"></span>Входящие<span class="n">3</span></a><a><span data-i="cli"></span>Клиенты</a><a><span data-i="cal"></span>Показы</a><a><span data-i="obj"></span>Объекты</a><a><span data-i="deal"></span>Сделки</a></nav>
  </aside>
  <main class="main">
@@ -278,7 +278,7 @@ table.t td .bar{width:70px;display:inline-block;vertical-align:middle;margin-lef
 <div class="lbl">3 · Карточка клиента: переписка по почте в хронологии</div>
 <div class="app">
  <aside class="side">
-  <div class="logo"><i></i>Огледко <em>PRO</em></div>
+  <div class="logo"><i></i>Veksa <em>PRO</em></div>
   <nav class="nav"><a><span data-i="home"></span>Сегодня</a><a><span data-i="bolt"></span>Входящие<span class="n">2</span></a><a class="on"><span data-i="cli"></span>Клиенты</a><a><span data-i="cal"></span>Показы</a><a><span data-i="obj"></span>Объекты</a><a><span data-i="deal"></span>Сделки</a></nav>
  </aside>
  <main class="main">
@@ -317,7 +317,7 @@ table.t td .bar{width:70px;display:inline-block;vertical-align:middle;margin-lef
 <div class="lbl">4 · Телефон брокера: заявка пришла, пока он в дороге</div>
 <div class="phrow">
  <div class="ph">
-  <div style="background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:12px;font-size:12.5px;box-shadow:0 8px 20px rgba(0,0,0,.1)"><b>Огледко · новая заявка</b><br>Елена Смирнова · imot.bg · VAR-10457 · «Можно в субботу?»</div>
+  <div style="background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:12px;font-size:12.5px;box-shadow:0 8px 20px rgba(0,0,0,.1)"><b>Veksa · новая заявка</b><br>Елена Смирнова · imot.bg · VAR-10457 · «Можно в субботу?»</div>
   <div class="top" style="margin-bottom:10px"><h2 style="font-size:18px">Входящие</h2><span class="sp"></span><span class="timer" style="font-size:14px">04:12</span></div>
   <div class="card" style="padding:12px">
    <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><span class="ch" style="width:30px;height:30px;border-radius:9px;background:var(--brand);color:#fff;display:grid;place-items:center"><span data-i="mail"></span></span><div><b>Елена Смирнова</b><div class="mute" style="font-size:12px">почта · imot.bg · RU</div></div></div>

@@ -7,8 +7,8 @@
 .lg-docs b{display:block;font:700 12px var(--font-text);letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
 .lg-docs ul{list-style:none;margin:0;padding:0}.lg-docs li{margin:0}
 .lg-docs a{display:block;padding:6px 10px;border-radius:8px;color:inherit;text-decoration:none}
-.lg-docs a:hover{background:color-mix(in srgb,var(--ink,#1b1a17) 6%,transparent)}
-.lg-docs a[aria-current]{background:color-mix(in srgb,var(--brand,#c8102e) 10%,transparent);color:var(--brand,#c8102e);font-weight:700}
+.lg-docs a:hover{background:color-mix(in srgb,var(--ink,#0f172a) 6%,transparent)}
+.lg-docs a[aria-current]{background:color-mix(in srgb,var(--brand,#1f5bd8) 10%,transparent);color:var(--brand,#1f5bd8);font-weight:700}
 .lg-q{margin-top:2.2em;padding-top:1em;border-top:1px solid var(--line);color:var(--mute);font-size:15px}
 .lg-print{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @media print{.bh,.bf,.band,.side,.lg-print,.skip{display:none!important}.pgrid{display:block!important}.prose{max-width:none!important}}

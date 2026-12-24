@@ -53,10 +53,10 @@ module.exports = async (req, res) => {
   if (d && bp && d.bpage) {
     const host = req.headers['x-forwarded-host'] || req.headers.host || 'ogledko.app';
     const b = d.broker || {};
-    const title = [b.name, b.agency].filter(Boolean).join(' · ') || 'Огледко';
+    const title = [b.name, b.agency].filter(Boolean).join(' · ') || 'Veksa';
     const sub = ['Брокер' + (b.city ? ', ' + b.city : ''), (d.items || []).length + ' обяви', (b.langs || []).join(' ')].filter(Boolean).join(' · ');
     const img = b.photo || (d.items || []).map(i => i.photo).find(Boolean);
-    head = `<meta property="og:type" content="profile"><meta property="og:site_name" content="Огледко"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(sub)}"><meta property="og:url" content="https://${esc(host)}/b/${token}/">`
+    head = `<meta property="og:type" content="profile"><meta property="og:site_name" content="Veksa"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(sub)}"><meta property="og:url" content="https://${esc(host)}/b/${token}/">`
       + (img ? `<meta property="og:image" content="${esc(img)}">` : '') + `<meta name="description" content="${esc(sub)}">`
       + `<script>window.OG_P=${JSON.stringify(d).replace(/</g, '\\u003c')}</script>`;
   } else if (d && sel) {
@@ -64,7 +64,7 @@ module.exports = async (req, res) => {
     const title = d.title || (d.client ? 'Подборка за ' + d.client : 'Подборка имоти');
     const sub = (d.items || []).length + ' имота: снимки, цени и запис за оглед.';
     const img = (d.items || []).map(i => i.photo).find(Boolean);
-    head = `<meta property="og:type" content="website"><meta property="og:site_name" content="Огледко"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(sub)}"><meta property="og:url" content="https://${esc(host)}/podborka/${token}/">`
+    head = `<meta property="og:type" content="website"><meta property="og:site_name" content="Veksa"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(sub)}"><meta property="og:url" content="https://${esc(host)}/podborka/${token}/">`
       + (img ? `<meta property="og:image" content="${esc(img)}"><meta name="twitter:card" content="summary_large_image">` : '')
       + `<script>window.OG_P=${JSON.stringify(d).replace(/</g, '\\u003c')}</script>`;
   } else if (d) {
@@ -87,7 +87,7 @@ module.exports = async (req, res) => {
     const title = [pr, t].filter(Boolean).join(' · ');
     const sub = [d.area ? d.area + ' м²' : '', d.floor ? 'етаж ' + d.floor : '', d.city].filter(Boolean).join(' · ') + '. Снимки, описание и запис за оглед.';
     const host = req.headers['x-forwarded-host'] || req.headers.host || 'ogledko.app';
-    head = `<meta property="og:type" content="website"><meta property="og:site_name" content="Огледко">`
+    head = `<meta property="og:type" content="website"><meta property="og:site_name" content="Veksa">`
       + `<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(sub)}">`
       + `<meta property="og:url" content="https://${esc(host)}${esc(canon)}"><link rel="canonical" href="https://ogledko.app${esc(canon)}">`
       + ['bg', 'ru', 'en'].map(l => `<link rel="alternate" hreflang="${l}" href="https://ogledko.app${esc(SLUG.prop(Object.assign({}, d, { share_token: token }), l))}">`).join('')
@@ -122,7 +122,7 @@ async function page(req, res, q) {
     const url = 'https://ogledko.app/a/' + id + '/';
     const card = a.draft ? '' : `https://ogledko.app/og/a/${id}.jpg?l=${lg}&v=${OGC.ver([a.name, a.logo, a.cover, slogan, a.city, a.since, (d.items || []).length, team.length, !!a.google, d.reviews && d.reviews.n])}`;
     head = (a.index ? '<meta name="robots" content="index,follow">' : '<meta name="robots" content="noindex">')
-      + `<title>${esc(title)}</title><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Огледко"><meta property="og:locale" content="${OGC.LOC[lg]}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(sub)}"><meta property="og:url" content="${url}${lg !== 'bg' ? '?l=' + lg : ''}">`
+      + `<title>${esc(title)}</title><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Veksa"><meta property="og:locale" content="${OGC.LOC[lg]}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(sub)}"><meta property="og:url" content="${url}${lg !== 'bg' ? '?l=' + lg : ''}">`
       + (card ? OGC.imgTags(card, title) : img ? `<meta property="og:image" content="${esc(img)}"><meta name="twitter:card" content="summary_large_image">` : '') + `<meta name="description" content="${esc(sub)}">`
       + `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'RealEstateAgent', name: a.name, url, logo: a.logo || undefined, image: img || undefined, telephone: a.phone || undefined, address: a.addr ? { '@type': 'PostalAddress', streetAddress: a.addr, addressLocality: a.city || undefined, addressCountry: 'BG' } : undefined, aggregateRating: d.reviews && d.reviews.n ? { '@type': 'AggregateRating', ratingValue: d.reviews.avg, reviewCount: d.reviews.n } : undefined }).replace(/</g, '\\u003c')}</script>`
       + `<script>window.OG_P=${JSON.stringify(d).replace(/</g, '\\u003c')}</script>`;
@@ -130,10 +130,10 @@ async function page(req, res, q) {
     const b = d.broker || {};
     const C = OGC.L[lg], items = d.items || [];
     const agName = (d.agency && d.agency.name) || b.agency || '';
-    const title = [b.name, agName].filter(Boolean).join(' · ') || 'Огледко';
+    const title = [b.name, agName].filter(Boolean).join(' · ') || 'Veksa';
     const sub = [C.broker + (b.city ? ', ' + OGC.city(b.city, lg) : ''), C.objs(items.length), (b.langs || []).join(' ')].filter(Boolean).join(' · ');
     const card = `https://ogledko.app/og/b/${id}.jpg?l=${lg}&v=${OGC.ver([b.name, b.photo, agName, b.city, b.since, (b.langs || []).join(), items.length, items.slice(0, 3).map(i => i.photo).join(), d.reviews && d.reviews.n, d.reviews && d.reviews.avg])}`;
-    head += `<title>${esc(title)}</title><meta property="og:type" content="profile"><meta property="og:site_name" content="Огледко"><meta property="og:locale" content="${OGC.LOC[lg]}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(sub)}"><meta property="og:url" content="https://${esc(host)}/b/${id}/${lg !== 'bg' ? '?l=' + lg : ''}">`
+    head += `<title>${esc(title)}</title><meta property="og:type" content="profile"><meta property="og:site_name" content="Veksa"><meta property="og:locale" content="${OGC.LOC[lg]}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(sub)}"><meta property="og:url" content="https://${esc(host)}/b/${id}/${lg !== 'bg' ? '?l=' + lg : ''}">`
       + OGC.imgTags(card, title) + `<meta name="description" content="${esc(sub)}">`
       + `<script>window.OG_P=${JSON.stringify(d).replace(/</g, '\\u003c')}</script>`;
   }

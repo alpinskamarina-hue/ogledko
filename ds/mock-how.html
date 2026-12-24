@@ -2,7 +2,7 @@
 <title>Как это работает — варианты</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f1e7;--surface:#fffdf8;--line:#e7dfd2;--ink:#1c1712;--mute:#6b6157;--brand:#c8102e;--brand2:#a50d26;--ok:#1f8a5b;--sea:#2f78a6}
+:root{--bg:#f6f1e7;--surface:#ffffff;--line:#e7dfd2;--ink:#1c1712;--mute:#6b6157;--brand:#1f5bd8;--brand2:#1747b0;--ok:#1f8a5b;--sea:#2f78a6}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 Manrope,sans-serif}
 .wrap{max-width:1180px;margin:0 auto;padding:36px 20px 60px}
 .tag{display:inline-block;font:800 11px Manrope;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--ink);border-radius:6px;padding:4px 8px}
@@ -50,8 +50,8 @@ b.t{display:block;font:700 17px Unbounded,sans-serif;margin:12px 0 4px}.x{font-s
 .B{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:center}
 .iso{height:440px;position:relative;perspective:1400px}
 .stage{position:absolute;left:50%;top:50%;width:400px;height:400px;transform:translate(-50%,-50%) rotateX(58deg) rotateZ(-38deg);transform-style:preserve-3d}
-.floor{position:absolute;inset:0;border-radius:28px;background:repeating-linear-gradient(90deg,transparent 0 31px,rgba(200,16,46,.08) 31px 33px),repeating-linear-gradient(0deg,transparent 0 31px,rgba(200,16,46,.08) 31px 33px),#fbf3ea;border:1px solid var(--line);box-shadow:0 60px 60px -30px rgba(60,30,10,.35)}
-.slab{position:absolute;width:112px;height:140px;border-radius:16px;background:#fff;border:1px solid var(--line);transform-style:preserve-3d;box-shadow:-10px 12px 0 -2px rgba(200,16,46,.15);transition:transform .6s}
+.floor{position:absolute;inset:0;border-radius:28px;background:repeating-linear-gradient(90deg,transparent 0 31px,rgba(31,91,216,.08) 31px 33px),repeating-linear-gradient(0deg,transparent 0 31px,rgba(31,91,216,.08) 31px 33px),#fbf3ea;border:1px solid var(--line);box-shadow:0 60px 60px -30px rgba(60,30,10,.35)}
+.slab{position:absolute;width:112px;height:140px;border-radius:16px;background:#fff;border:1px solid var(--line);transform-style:preserve-3d;box-shadow:-10px 12px 0 -2px rgba(31,91,216,.15);transition:transform .6s}
 .slab .in{position:absolute;inset:10px;font-size:10px;line-height:1.3}
 .s1{left:16px;top:16px;animation:lift 7.5s infinite}
 .s2{left:146px;top:132px;animation:lift 7.5s 2.5s infinite}
@@ -65,7 +65,7 @@ b.t{display:block;font:700 17px Unbounded,sans-serif;margin:12px 0 4px}.x{font-s
 .steps .st{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;animation:hl 7.5s infinite}
 .steps .st:nth-child(2){animation-delay:2.5s}.steps .st:nth-child(3){animation-delay:5s}
 .steps b.t{margin:0 0 2px;font-size:15px}
-@keyframes hl{0%,30%{border-color:var(--brand);box-shadow:0 10px 24px -14px rgba(200,16,46,.6);transform:translateX(6px)}36%,100%{border-color:var(--line);box-shadow:none;transform:none}}
+@keyframes hl{0%,30%{border-color:var(--brand);box-shadow:0 10px 24px -14px rgba(31,91,216,.6);transform:translateX(6px)}36%,100%{border-color:var(--line);box-shadow:none;transform:none}}
 .mini{height:8px;border-radius:4px;background:#efe6da;margin:5px 0}.mini.r{background:var(--brand);width:60%}
 
 /* ===== C: телефон в 3D + шаги ===== */
@@ -76,14 +76,14 @@ b.t{display:block;font:700 17px Unbounded,sans-serif;margin:12px 0 4px}.x{font-s
 .colL .st{text-align:right;grid-template-columns:1fr auto}
 @keyframes on{0%,30%{opacity:1}36%,100%{opacity:.4}}
 .d1{animation-delay:0s!important}.d2{animation-delay:3s!important}.d3{animation-delay:6s!important}
-.phone{width:250px;height:500px;border-radius:40px;background:#14110d;padding:12px;transform:rotateY(-18deg) rotateX(6deg);box-shadow:30px 40px 60px -30px rgba(20,10,0,.55);animation:sway 9s ease-in-out infinite;position:relative}
+.phone{width:250px;height:500px;border-radius:40px;background:#0b1120;padding:12px;transform:rotateY(-18deg) rotateX(6deg);box-shadow:30px 40px 60px -30px rgba(20,10,0,.55);animation:sway 9s ease-in-out infinite;position:relative}
 .persp{perspective:1100px}
 @keyframes sway{0%,100%{transform:rotateY(-18deg) rotateX(6deg)}50%{transform:rotateY(14deg) rotateX(4deg)}}
 .scr{position:absolute;inset:12px;border-radius:30px;background:#fbf7f0;overflow:hidden}
 .pg{position:absolute;inset:0;padding:34px 14px 14px;opacity:0;animation:pgs 9s infinite}
 .pg:nth-child(2){animation-delay:3s}.pg:nth-child(3){animation-delay:6s}
 @keyframes pgs{0%{opacity:0;transform:translateX(30px)}4%,30%{opacity:1;transform:none}34%,100%{opacity:0;transform:translateX(-30px)}}
-.notch{position:absolute;left:50%;top:18px;width:80px;height:18px;border-radius:10px;background:#14110d;transform:translateX(-50%);z-index:3}
+.notch{position:absolute;left:50%;top:18px;width:80px;height:18px;border-radius:10px;background:#0b1120;transform:translateX(-50%);z-index:3}
 .pg h4{margin:0 0 10px;font:700 13px Unbounded}
 .inp{background:#fff;border:1.5px solid var(--brand);border-radius:12px;padding:9px;font-size:11px}
 .home{height:84px;border-radius:12px;background:linear-gradient(135deg,#7fbad8,#2f78a6);margin-bottom:8px;position:relative}
@@ -111,7 +111,7 @@ b.t{display:block;font:700 17px Unbounded,sans-serif;margin:12px 0 4px}.x{font-s
  <svg class="road" viewBox="0 0 400 400"><path d="M72 86C120 150 170 160 202 202S300 300 328 316"/></svg>
  <div class="slab s1"><div class="in"><div style="background:#1c1712;color:#fff;border-radius:8px;padding:5px;margin-bottom:5px">У моря до 120 тыс.</div><div style="background:#fbf3ea;border-radius:8px;padding:5px">Рада: нашла 4 варианта</div></div></div>
  <div class="slab s2"><div class="in"><div class="home" style="height:44px"></div><div class="kv"><span>Цена</span><b>98 000</b></div><div class="kv"><span>+ налоги</span><b>3 750</b></div><div class="kv tt"><span>Итого</span><b>€101 750</b></div></div></div>
- <div class="slab s3"><div class="in"><b style="font:700 9px Unbounded">Сб, 11:00</b><div class="mini"></div><div class="mini r"></div><div class="mini"></div><div style="margin-top:8px;background:#c8102e;color:#fff;border-radius:8px;text-align:center;padding:5px;font-weight:800">Записаться</div></div></div>
+ <div class="slab s3"><div class="in"><b style="font:700 9px Unbounded">Сб, 11:00</b><div class="mini"></div><div class="mini r"></div><div class="mini"></div><div style="margin-top:8px;background:#1f5bd8;color:#fff;border-radius:8px;text-align:center;padding:5px;font-weight:800">Записаться</div></div></div>
  </div></div>
  <div class="steps">
   <div class="st"><span class="n">1</span><div><b class="t">Напишите своими словами</b><div class="x">Рада поймёт запрос на русском, английском или болгарском и задаст пару уточнений.</div></div></div>

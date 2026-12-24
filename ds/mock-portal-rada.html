@@ -45,7 +45,7 @@ button{font:inherit;cursor:pointer}
 
 /* hero with Rada */
 .hero{position:relative;padding:44px 40px 40px;color:#fff;background:linear-gradient(135deg,#3a2f25,#6b5642 60%,#8a7458)}
-.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,17,13,.8),rgba(20,17,13,.25))}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,17,32,.8),rgba(11,17,32,.25))}
 .hero>*{position:relative}
 .tag{display:inline-block;background:var(--brand);color:#fff;font:800 10px var(--font-text);letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:3px 8px}
 .hero h1{font:700 38px/1.1 var(--font-display);max-width:680px;margin:12px 0 18px}
@@ -85,7 +85,7 @@ button{font:inherit;cursor:pointer}
 /* separate Rada: FAB + panel */
 .stage{position:relative;height:560px;background:linear-gradient(#f3eee6,#ece4d7);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
 .ghost{position:absolute;inset:0;padding:24px;opacity:.45}
-.ghost div{height:16px;border-radius:8px;background:#d8cfc0;margin:12px 0}
+.ghost div{height:16px;border-radius:8px;background:#d1d7e1;margin:12px 0}
 .fab{position:absolute;left:26px;bottom:26px;display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:5px 16px 5px 5px;box-shadow:var(--sh-3);font-weight:800}
 .fab .av{width:52px;height:52px;animation:bob 3s ease-in-out infinite}
 .fab small{display:block;font-weight:600;color:var(--mute);font-size:12px}
@@ -115,12 +115,12 @@ button{font:inherit;cursor:pointer}
  <p class="d">Три флага в шапке. Флаг выбранного языка развевается, остальные начинают развеваться при наведении. На телефоне в шапке один флаг: нажали, и выпадают три флага с подписями.</p>
  <div class="row">
   <div class="frame" style="flex:1;min-width:760px">
-   <div class="hd"><div class="logo"><i></i>Огледко</div><nav>Как это работает</nav><div class="sp"></div><span class="br">Собственникам</span><span class="pro">Для брокеров <em>Pro</em></span>
+   <div class="hd"><div class="logo"><i></i>Veksa</div><nav>Как это работает</nav><div class="sp"></div><span class="br">Собственникам</span><span class="pro">Для брокеров <em>Pro</em></span>
     <div class="flags" id="flagsD"></div></div>
    <div style="height:120px;background:linear-gradient(90deg,#3a2f25,#8a7458)"></div>
   </div>
   <div class="frame ph">
-   <div class="hd"><div class="logo"><i></i>Огледко</div><div class="sp"></div><span class="pro"><em>Pro</em></span>
+   <div class="hd"><div class="logo"><i></i>Veksa</div><div class="sp"></div><span class="pro"><em>Pro</em></span>
     <div class="lsw"><button class="cur" id="curM"></button><div class="fan" id="fanM"></div></div></div>
    <div style="height:156px;background:linear-gradient(90deg,#3a2f25,#8a7458)"></div>
   </div>
@@ -185,15 +185,15 @@ button{font:inherit;cursor:pointer}
 
 <script>
 // Rada avatar (same drawing as assets/helper.js, female)
-let uid=0;function avatar(){const id='a'+(++uid),skin='#efc8a6',skin2='#dcae8a',hair='#3b2620',red='#c8102e';const x=(cx,cy,s)=>`M${cx-s} ${cy-s}L${cx+s} ${cy+s}M${cx+s} ${cy-s}L${cx-s} ${cy+s}`;const st=[[38,79],[42,83],[46,87],[62,79],[58,83],[54,87],[50,91],[34,84],[66,84],[30,90],[70,90]].map(p=>x(p[0],p[1],1.6)).join('');
-return `<svg viewBox="0 0 100 100"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#${id})"><circle cx="50" cy="50" r="50" fill="#f5c6c4"/><path d="M27 46Q24 74 31 84L69 84Q76 74 73 46Q72 22 50 21Q28 22 27 46Z" fill="${hair}"/><rect x="43.5" y="58" width="13" height="16" rx="5" fill="${skin2}"/><path d="M14 104Q16 76 50 72Q84 76 86 104Z" fill="#fffdf8"/><path d="${st}" stroke="${red}" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="50" cy="46" rx="16.5" ry="19" fill="${skin}"/><circle cx="44" cy="47" r="1.9" fill="#1b1a17"/><circle cx="56" cy="47" r="1.9" fill="#1b1a17"/><path d="M41 42.5Q44 41 47 42.5M53 42.5Q56 41 59 42.5" stroke="${hair}" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="40" cy="53" r="3" fill="#f19a95" opacity=".55"/><circle cx="60" cy="53" r="3" fill="#f19a95" opacity=".55"/><path d="M45.5 55Q50 58.5 54.5 55" stroke="#7a091c" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="50" cy="20" r="8" fill="${hair}"/><path d="M33 47Q32 25 50 25Q68 25 67 47Q63 33 52 31Q44 36 33 47Z" fill="${hair}"/><circle cx="66" cy="39" r="2.2" fill="${red}"/><circle cx="68" cy="35" r="1.8" fill="#fff"/></g></svg>`}
+let uid=0;function avatar(){const id='a'+(++uid),skin='#efc8a6',skin2='#dcae8a',hair='#3b2620',red='#1f5bd8';const x=(cx,cy,s)=>`M${cx-s} ${cy-s}L${cx+s} ${cy+s}M${cx+s} ${cy-s}L${cx-s} ${cy+s}`;const st=[[38,79],[42,83],[46,87],[62,79],[58,83],[54,87],[50,91],[34,84],[66,84],[30,90],[70,90]].map(p=>x(p[0],p[1],1.6)).join('');
+return `<svg viewBox="0 0 100 100"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#${id})"><circle cx="50" cy="50" r="50" fill="#c9dbff"/><path d="M27 46Q24 74 31 84L69 84Q76 74 73 46Q72 22 50 21Q28 22 27 46Z" fill="${hair}"/><rect x="43.5" y="58" width="13" height="16" rx="5" fill="${skin2}"/><path d="M14 104Q16 76 50 72Q84 76 86 104Z" fill="#ffffff"/><path d="${st}" stroke="${red}" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="50" cy="46" rx="16.5" ry="19" fill="${skin}"/><circle cx="44" cy="47" r="1.9" fill="#0f172a"/><circle cx="56" cy="47" r="1.9" fill="#0f172a"/><path d="M41 42.5Q44 41 47 42.5M53 42.5Q56 41 59 42.5" stroke="${hair}" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="40" cy="53" r="3" fill="#f19a95" opacity=".55"/><circle cx="60" cy="53" r="3" fill="#f19a95" opacity=".55"/><path d="M45.5 55Q50 58.5 54.5 55" stroke="#0f2f75" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="50" cy="20" r="8" fill="${hair}"/><path d="M33 47Q32 25 50 25Q68 25 67 47Q63 33 52 31Q44 36 33 47Z" fill="${hair}"/><circle cx="66" cy="39" r="2.2" fill="${red}"/><circle cx="68" cy="35" r="1.8" fill="#fff"/></g></svg>`}
 document.querySelectorAll('[data-av]').forEach(e=>e.insertAdjacentHTML('afterbegin',avatar()));
 // flags as SVG data-URIs, sliced into 10 waving strips
 const svg=s=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 18' preserveAspectRatio='none'>${s}</svg>`)}")`;
 const F={
  bg:svg("<rect width='26' height='6' fill='#fff'/><rect y='6' width='26' height='6' fill='#00966e'/><rect y='12' width='26' height='6' fill='#d62612'/>"),
  ru:svg("<rect width='26' height='6' fill='#fff'/><rect y='6' width='26' height='6' fill='#0039a6'/><rect y='12' width='26' height='6' fill='#d52b1e'/>"),
- en:svg("<rect width='26' height='18' fill='#012169'/><path d='M0 0L26 18M26 0L0 18' stroke='#fff' stroke-width='3.6'/><path d='M0 0L26 18M26 0L0 18' stroke='#c8102e' stroke-width='1.4'/><path d='M13 0V18M0 9H26' stroke='#fff' stroke-width='6'/><path d='M13 0V18M0 9H26' stroke='#c8102e' stroke-width='3.4'/>")};
+ en:svg("<rect width='26' height='18' fill='#012169'/><path d='M0 0L26 18M26 0L0 18' stroke='#fff' stroke-width='3.6'/><path d='M0 0L26 18M26 0L0 18' stroke='#1f5bd8' stroke-width='1.4'/><path d='M13 0V18M0 9H26' stroke='#fff' stroke-width='6'/><path d='M13 0V18M0 9H26' stroke='#1f5bd8' stroke-width='3.4'/>")};
 const N={bg:'BG',ru:'RU',en:'EN'},NM={bg:'Български',ru:'Русский',en:'English'};
 const flag=k=>`<span class="flag" data-k="${k}">${Array.from({length:10},(_,i)=>`<b style="background-position:${-i*2.6}px 0;animation-delay:${-i*.12}s"></b>`).join('')}</span>`;
 const paint=()=>document.querySelectorAll('.flag').forEach(f=>f.querySelectorAll('b').forEach(b=>b.style.backgroundImage=F[f.dataset.k]));

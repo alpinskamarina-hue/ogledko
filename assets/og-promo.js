@@ -1,4 +1,4 @@
-// Огледко: продвижение объекта в группах FB/Telegram — один модуль для Pro (/app/) и Owner (/owner/app/).
+// Veksa: продвижение объекта в группах FB/Telegram — один модуль для Pro (/app/) и Owner (/owner/app/).
 // Пазар (в България / в чужбина / навсякъде) и държави → план на сегодня (по одной группе) → весь каталог (страна → город) → «через админа».
 // Тексты интерфейса на болгарском в <span>: их переводит словарь assets/i18n.js. Макети: ds/mock-promo-flow.html, ds/mock-groups-match.html.
 // Таблицы: social_groups (082 place_id, broker_access/owner_access), social_posts, properties.promo_aud и group_asks (085),
@@ -83,7 +83,7 @@ window.OGPR = (() => {
   // A post is repeated only where it worked for this listing: a lead, or at least WIN visitors. Without the numbers every group may repeat.
   const WIN = 5;
   const worked = (p, g) => { if (!S.res || g.own) return true; const m = got(p, g); return m.l > 0 || m.v >= WIN; };
-  // Nobody has posted there from Ogledko in 90 days.
+  // Nobody has posted there from Veksa in 90 days.
   const isNew = (g) => !!S.res && !g.own && !(S.res[g.id] && S.res[g.id].posts);
   function st(p, g) {
     const k = p.id + '|' + g.id, at = H.posts()[k], x = (H.state() || {})[k];
@@ -151,7 +151,7 @@ window.OGPR = (() => {
     const x = S.today[g.id]; if (!x) return null;
     return x.team ? 'team' : x.n >= OGG.quota(g) ? 'all' : null;
   }
-  const FULL = { me: 'Днес вече публикувахте тук', team: 'Днес тук публикува ваш колега', all: 'Днес тук вече има достатъчно обяви от Огледко' };
+  const FULL = { me: 'Днес вече публикувахте тук', team: 'Днес тук публикува ваш колега', all: 'Днес тук вече има достатъчно обяви от Veksa' };
   // The plan for one listing: recommended groups not posted yet (or due again), best score first. plan = can go today, later = wait for tomorrow.
   const plan = (p) => trial(queue(p).filter((x) => !full(x.g)));
   const later = (p) => queue(p).filter((x) => full(x.g));
@@ -318,7 +318,7 @@ window.OGPR = (() => {
  <div class="s">${n ? `${n} / ${x.n} ${sp('групи')}${langs.size ? ' · ' + raw([...langs].map((l) => l.toUpperCase()).join(', ')) : ''}` : x.plan ? sp('Достатъчно за днес. Продължете утре: така Facebook не блокира профила.') : x.later ? sp('За днес групите са заети. Продължаваме утре.') : x.rec && x.done + x.pend >= x.n ? sp('Всички препоръчани групи са готови. Ще повторим само там, където обявата е сработила.') : sp('Няма свободни групи днес. Добавете държави или пишете на админите.')}</div>
  <div class="obar"><i class="g" style="width:${W(x.done)}%"></i><i class="y" style="width:${W(x.pend)}%"></i></div>
  <div class="s">${x.done} ${sp('публикувано')}${x.pend ? ` · ${x.pend} ${sp('чакат одобрение')}` : ''}${x.due ? ` · ${x.due} ${sp('за повторение')}` : ''} · ${x.plan + x.later} ${sp('предстоят')}</div>
- ${x.later ? `<div class="s">${x.later} ${sp('чакат за утре: днес там вече има обяви от Огледко')}</div>` : ''}
+ ${x.later ? `<div class="s">${x.later} ${sp('чакат за утре: днес там вече има обяви от Veksa')}</div>` : ''}
  <div class="oacts">${n ? `<button class="${B('pri')} w" data-opr-run="${p.id}"><span>${sp('Започни:')} ${n} ${sp('групи')}</span></button>` : x.plan ? `<button class="${B('sec')} w" data-opr-run="${p.id}" data-opr-force>${sp('Продължи въпреки това')}</button>` : ''}
  <button class="${B('sec')} w" data-opr-v="${x.rec ? 'rec' : 'all'}" data-opr-p="${p.id}"><span>${sp(x.rec ? 'Препоръчани групи' : 'Подходящи групи')} · ${x.rec || x.all}</span></button></div></div>
  ${dayRow(p)}${adminRow(p)}${langRow(p)}</div>`;
@@ -331,7 +331,7 @@ window.OGPR = (() => {
     const d = byDays(p);
     const row = (x) => { const f = full(x.g); return `<div class="orw"><span class="oflag">${flag(ctry(x.g) === 'bg' ? 'bg' : ctry(x.g))}</span><div class="otx"><b>${gname(x.g)}</b><small>${reason(x.s)}</small>${f ? `<small style="color:var(--warn)">${sp(FULL[f])}</small>` : ''}</div><span class="otag k">${raw(OGG.postLang(x.g).toUpperCase())}</span></div>`; };
     const sec = (t, L, none) => L.length || none ? `<div class="otree"><span>${sp(t)}</span><span class="n">${L.length}</span></div><div class="ocd" style="margin-top:4px">${L.map(row).join('') || `<span class="s">${sp(none)}</span>`}</div>` : '';
-    return `${back('Реклама')}<h1>${sp('План по дни')}</h1><p class="s" style="margin:0">${sp('До 5 групи на ден. В една група от Огледко излизат само няколко обяви на ден, за да не я дразним.')}</p>
+    return `${back('Реклама')}<h1>${sp('План по дни')}</h1><p class="s" style="margin:0">${sp('До 5 групи на ден. В една група от Veksa излизат само няколко обяви на ден, за да не я дразним.')}</p>
  ${sec('Днес', d.now, pace().over ? 'Достатъчно за днес. Продължете утре: така Facebook не блокира профила.' : 'За днес групите са заети. Продължаваме утре.')}${sec('Утре', d.tom)}${sec('След това', d.rest)}`;
   }
   // Recommended groups with the score and its parts.
@@ -343,7 +343,7 @@ window.OGPR = (() => {
       const g = x.g, s = x.s, f = full(g), now = has(d.now, x), tom = has(d.tom, x), can = ['todo', 'due', 'open'].includes(x.st);
       const tag = x.st === 'done' ? `<span class="otag ok">✓ ${raw(OGG.ddmm(H.posts()[p.id + '|' + g.id]))}</span>` : x.st === 'pend' ? '<span class="otag w">⏳</span>' : now ? `<span class="otag ok">${sp('днес')}</span>` : tom ? `<span class="otag k">${sp('утре')}</span>` : '';
       const note = [g.members ? `${raw(num(g.members))} ${sp('участници')}` : '', live(g) != null ? sp(ALIVE[live(g)]) : '', `${sp('Текст на')} ${raw(OGG.postLang(g).toUpperCase())}`, s.v ? `${raw(String(s.v))} ${sp('прегледа на този имот')}` : s.posted ? sp('още няма прегледи оттук') : '', s.rej ? `${sp('откази:')} ${raw(String(s.rej))}` : '', f ? sp(FULL[f]) : ''].filter(Boolean).join(' · ');
-      const a = s.all, res = !a ? '' : a.posts ? `${sp('Всички обяви от Огледко за 90 дни:')} ${raw(String(a.posts))} · ${sp('прегледи:')} ${raw(String(a.views))} · ${sp('заявки:')} ${raw(String(a.leads))}` : sp('Тук още няма обяви от Огледко: оценка по средата.');
+      const a = s.all, res = !a ? '' : a.posts ? `${sp('Всички обяви от Veksa за 90 дни:')} ${raw(String(a.posts))} · ${sp('прегледи:')} ${raw(String(a.views))} · ${sp('заявки:')} ${raw(String(a.leads))}` : sp('Тук още няма обяви от Veksa: оценка по средата.');
       return `<details class="oscr"><summary><span class="oflag">${flag(ctry(g))}</span><span class="otx"><b>${gname(g)}</b><small>${reason(s)}</small></span>${tag}<span class="osum" data-noi18n>${s.sum}</span></summary>
 <div class="obrk">${s.parts.map(([l, v, mx]) => `${sp(l)}<i><u class="${v < 0 ? 'neg' : ''}" style="width:${Math.round(Math.abs(v) / mx * 100)}%"></u></i><em data-noi18n>${v < 0 ? '−' + -v : v}</em>`).join('')}</div>
 ${res ? `<div class="s" style="margin-bottom:4px">${res}</div>` : ''}<div class="s">${note}</div>${can && !f ? `<div class="oacts"><button class="${B('sec')}" data-opr-one="${g.id}">${sp(x.st === 'due' ? 'Вдигни отново' : 'Отвори')}</button></div>` : ''}</details>`;

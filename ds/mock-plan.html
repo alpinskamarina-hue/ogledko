@@ -57,7 +57,7 @@ h2{font:700 21px var(--font-display);margin:0 0 4px}.mute{color:var(--ink-500)}
 /* phone */
 .col{display:flex;flex-direction:column;align-items:center}.row .col{width:420px}.ov{width:1180px;border-radius:14px}.side .btn{white-space:normal}
 .row{display:flex;gap:40px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
-.ph{width:370px;background:var(--linen-100);border-radius:38px;overflow:hidden;border:10px solid #1b1a17;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);height:640px;position:relative}
+.ph{width:370px;background:var(--linen-100);border-radius:38px;overflow:hidden;border:10px solid #0f172a;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);height:640px;position:relative}
 .ph .top{padding:14px 18px 10px;border-bottom:1px solid var(--linen-300);font-weight:800;display:flex;gap:10px;align-items:center}
 .ph .bd{padding:14px 16px}
 .ph .hero{height:200px;border-radius:14px;background:var(--A) center/cover;position:relative}
@@ -103,7 +103,7 @@ h2{font:700 21px var(--font-display);margin:0 0 4px}.mute{color:var(--ink-500)}
 .arrow{font:700 40px var(--font-display);color:var(--red-600)}
 </style>
 <div class="wrap">
-<div class="h0">План-схема квартиры — макет<small>Огледко Pro (карточка объекта) и Owner (мастер). Схему рисуем сами по комнатам и площадям, ИИ только подсказывает по фото. Интерфейс на BG/RU/EN, здесь русский.</small></div>
+<div class="h0">План-схема квартиры — макет<small>Veksa Pro (карточка объекта) и Owner (мастер). Схему рисуем сами по комнатам и площадям, ИИ только подсказывает по фото. Интерфейс на BG/RU/EN, здесь русский.</small></div>
 
 <!-- 1. Pro: rooms -->
 <div class="col" id="s1"><div class="dk"><div class="bar"><i></i><i></i><i></i><span>ogledko.app/app/#prop · VAR-10457</span></div>
@@ -118,7 +118,7 @@ h2{font:700 21px var(--font-display);margin:0 0 4px}.mute{color:var(--ink-500)}
 <div style="display:flex;gap:10px;margin-top:16px"><button class="btn p">Дальше: подсказки по фото</button><button class="btn g">Пропустить</button></div>
 </div>
 <div><div class="pv"><div class="hd"><b>Предпросмотр</b><span class="mute">меняется, пока вы правите</span></div><div id="pv1"></div></div>
-<div class="oldbox"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#c8102e" stroke-width="1.75" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 12h8V4M12 16v4M16 12h4"/></svg><div style="flex:1"><b>Есть старый план из нотариального акта или от застройщика?</b><span class="mute">Сфотографируйте его — ИИ перерисует точнее, с настоящим расположением комнат.</span></div><button class="btn s sm">Загрузить фото плана</button></div>
+<div class="oldbox"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1f5bd8" stroke-width="1.75" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 12h8V4M12 16v4M16 12h4"/></svg><div style="flex:1"><b>Есть старый план из нотариального акта или от застройщика?</b><span class="mute">Сфотографируйте его — ИИ перерисует точнее, с настоящим расположением комнат.</span></div><button class="btn s sm">Загрузить фото плана</button></div>
 </div></div></div></div>
 <div class="cap">1. Pro: шаг «Комнаты»<small>Новая вкладка «План-схема» в карточке объекта. Список комнат заполняется сам из числа комнат, площади и фото по комнатам; брокер только правит. Справа сразу видна схема.</small></div></div>
 
@@ -152,7 +152,7 @@ h2{font:700 21px var(--font-display);margin:0 0 4px}.mute{color:var(--ink-500)}
 <div class="note" style="margin-top:12px">На схеме всегда стоит «Примерная схема, не в масштабе». Убрать эту пометку нельзя.</div>
 <div style="display:flex;gap:8px;margin-top:14px"><button class="btn p sm" style="flex:1;justify-content:center">Сохранить</button><button class="btn s sm" style="flex:1;justify-content:center">Скачать PNG</button></div>
 </div></div></div>
-<div class="cap">3. Pro: готовая схема<small>Рисуем сами (SVG в стиле Огледко), поэтому мгновенно и бесплатно. 2–3 варианта расположения, перетаскивание комнат, мебель и площади вкл/выкл. Попадает на живую ссылку, портал и в PDF.</small></div></div>
+<div class="cap">3. Pro: готовая схема<small>Рисуем сами (SVG в стиле Veksa), поэтому мгновенно и бесплатно. 2–3 варианта расположения, перетаскивание комнат, мебель и площади вкл/выкл. Попадает на живую ссылку, портал и в PDF.</small></div></div>
 
 <!-- 4. Owner phones -->
 <div class="row" id="s4">
@@ -201,8 +201,8 @@ function plan(o){o=Object.assign({S:44,furn:true,area:true,fx:false,fy:false,min
  const S=o.S,ml=o.mini?6:46,mt=o.mini?6:40,mr=o.mini?6:22,mb=o.mini?6:(o.stamp?(S<35?44:58):20);
  const X=x=>ml+(o.fx?W-x:x)*S, Y=y=>mt+(o.fy?H-y:y)*S;
  const R=(x,y,w,h)=>{const a=X(x),b=X(x+w),c=Y(y),d=Y(y+h);return{x:Math.min(a,b),y:Math.min(c,d),w:Math.abs(b-a),h:Math.abs(d-c)}};
- const ink=o.old?'#44506a':'#1b1a17',red=o.old?'#44506a':'#c8102e',thin=o.old?'#5b6580':'#8a8174';
- const bg=o.old?'#f3efe4':'#fffdf8';
+ const ink=o.old?'#44506a':'#0f172a',red=o.old?'#44506a':'#1f5bd8',thin=o.old?'#5b6580':'#8a8174';
+ const bg=o.old?'#f3efe4':'#ffffff';
  let s='';const L=(x1,y1,x2,y2,st)=>s+=`<line x1="${X(x1)}" y1="${Y(y1)}" x2="${X(x2)}" y2="${Y(y2)}" ${st}/>`;
  const rect=(x,y,w,h,st)=>{const q=R(x,y,w,h);s+=`<rect x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}" ${st}/>`};
  // floor fills
@@ -232,7 +232,7 @@ function plan(o){o=Object.assign({S:44,furn:true,area:true,fx:false,fy:false,min
  // terrace rail
  s+=`<polyline points="${[[0,4.4],[0,6.2],[4.5,6.2],[4.5,6]].map(([x,y])=>X(x)+','+Y(y)).join(' ')}" fill="none" stroke="${ink}" stroke-width="${o.mini?1:1.6}" stroke-dasharray="${o.mini?'2 2':'5 3'}"/>`;
  // openings
- const gap=(x1,y1,x2,y2,w)=>L(x1,y1,x2,y2,`stroke="${o.old?bg:'#fffdf8'}" stroke-width="${w+2}"`);
+ const gap=(x1,y1,x2,y2,w)=>L(x1,y1,x2,y2,`stroke="${o.old?bg:'#ffffff'}" stroke-width="${w+2}"`);
  const win=(x1,y1,x2,y2)=>{gap(x1,y1,x2,y2,ow);const h=y1===y2,d=ow/2/S*.55;
    if(h){L(x1,y1-d,x2,y2-d,`stroke="${ink}" stroke-width="1"`);L(x1,y1+d,x2,y2+d,`stroke="${ink}" stroke-width="1"`);L(x1,y1,x2,y2,`stroke="${red}" stroke-width="${o.mini?1:1.6}"`);}
    else{L(x1-d,y1,x2-d,y2,`stroke="${ink}" stroke-width="1"`);L(x1+d,y1,x2+d,y2,`stroke="${ink}" stroke-width="1"`);L(x1,y1,x2,y2,`stroke="${red}" stroke-width="${o.mini?1:1.6}"`);}
@@ -253,19 +253,19 @@ function plan(o){o=Object.assign({S:44,furn:true,area:true,fx:false,fy:false,min
  if(!o.mini)ROOMS.forEach(r=>{const x=X(r.lx),y=Y(r.ly);
   if(o.old){const nm={liv:'Дневна',bed:'Спалня',bath:'Баня',ward:'Гардероб',cor:'Коридор',ter:'Тераса'}[r.k],ar={liv:'28,60',bed:'16,72',bath:'4,76',ward:'2,72',cor:'8,40',ter:'7,10'}[r.k];
    s+=`<text x="${x}" y="${y}" text-anchor="middle" font-family="Caveat" font-weight="700" font-size="${S*.42}" fill="#2c3b66">${nm}</text><text x="${x}" y="${y+S*.42}" text-anchor="middle" font-family="Caveat" font-size="${S*.4}" fill="#2c3b66">${ar}</text>`;return;}
-  const sm=r.k==='ward'||r.k==='bath';const fz=sm?Math.max(S*.21,7):Math.max(S*.3,9.5);if(S<30&&r.k==='ward'){s+=`<text x="${x}" y="${y+3}" text-anchor="middle" font-family="Manrope" font-weight="800" font-size="8" fill="#c8102e">${r.a} м²</text>`;return;}
-  s+=`<text x="${x}" y="${y}" text-anchor="middle" font-family="Unbounded" font-weight="600" font-size="${fz}" fill="#1b1a17">${r.n}</text>`;
-  if(o.area)s+=`<text x="${x}" y="${y+fz*1.35}" text-anchor="middle" font-family="Manrope" font-weight="800" font-size="${fz*1.05}" fill="#c8102e">${r.a} м²</text>`;});
+  const sm=r.k==='ward'||r.k==='bath';const fz=sm?Math.max(S*.21,7):Math.max(S*.3,9.5);if(S<30&&r.k==='ward'){s+=`<text x="${x}" y="${y+3}" text-anchor="middle" font-family="Manrope" font-weight="800" font-size="8" fill="#1f5bd8">${r.a} м²</text>`;return;}
+  s+=`<text x="${x}" y="${y}" text-anchor="middle" font-family="Unbounded" font-weight="600" font-size="${fz}" fill="#0f172a">${r.n}</text>`;
+  if(o.area)s+=`<text x="${x}" y="${y+fz*1.35}" text-anchor="middle" font-family="Manrope" font-weight="800" font-size="${fz*1.05}" fill="#1f5bd8">${r.a} м²</text>`;});
  // dims, compass, stamp
  if(!o.mini&&!o.old){const dy=mt-18;s+=`<line x1="${X(0)}" y1="${dy}" x2="${X(12)}" y2="${dy}" stroke="#8a8174" stroke-width="1"/>`;
   [0,12].forEach(v=>s+=`<line x1="${X(v)}" y1="${dy-5}" x2="${X(v)}" y2="${dy+5}" stroke="#8a8174"/>`);
-  s+=`<rect x="${(X(0)+X(12))/2-26}" y="${dy-9}" width="52" height="18" fill="#fffdf8"/><text x="${(X(0)+X(12))/2}" y="${dy+4}" text-anchor="middle" font-family="Manrope" font-weight="700" font-size="11.5" fill="#6b6155">≈ 12 м</text>`;
+  s+=`<rect x="${(X(0)+X(12))/2-26}" y="${dy-9}" width="52" height="18" fill="#ffffff"/><text x="${(X(0)+X(12))/2}" y="${dy+4}" text-anchor="middle" font-family="Manrope" font-weight="700" font-size="11.5" fill="#6b6155">≈ 12 м</text>`;
   const dx=ml-20;s+=`<line x1="${dx}" y1="${Y(0)}" x2="${dx}" y2="${Y(6)}" stroke="#8a8174"/>`;[0,6].forEach(v=>s+=`<line x1="${dx-5}" y1="${Y(v)}" x2="${dx+5}" y2="${Y(v)}" stroke="#8a8174"/>`);
-  s+=`<text transform="translate(${dx+4},${(Y(0)+Y(6))/2}) rotate(-90)" text-anchor="middle" font-family="Manrope" font-weight="700" font-size="11.5" fill="#6b6155" style="paint-order:stroke" stroke="#fffdf8" stroke-width="6">≈ 6 м</text>`;
+  s+=`<text transform="translate(${dx+4},${(Y(0)+Y(6))/2}) rotate(-90)" text-anchor="middle" font-family="Manrope" font-weight="700" font-size="11.5" fill="#6b6155" style="paint-order:stroke" stroke="#ffffff" stroke-width="6">≈ 6 м</text>`;
   if(o.stamp){const sy=mt+H*S+16,sx=ml;
    const sh=S<35?24:34,tf=S<35?9.5:12,ty=S<35?16:22;s+=`<g transform="translate(${sx},${sy})"><rect width="${W*S}" height="${sh}" rx="8" fill="#fff" stroke="#e4dccb"/>`;
-   for(let i=0;i<5;i++)s+=`<path d="M${10+i*7} ${sh/2-2.5} l5 5 m0 -5 l-5 5" stroke="#c8102e" stroke-width="1.4"/>`;
-   s+=`<text x="50" y="${ty}" font-family="Unbounded" font-weight="600" font-size="${tf}" fill="#1b1a17">Примерная схема · не в масштабе</text>`+(S>=40?`<text x="${W*S-12}" y="${ty}" text-anchor="end" font-family="Manrope" font-weight="600" font-size="11.5" fill="#6b6155">${S>=50?'площади со слов продавца · ogledko.app':'площади со слов продавца'}</text>`:'')+`</g>`;
+   for(let i=0;i<5;i++)s+=`<path d="M${10+i*7} ${sh/2-2.5} l5 5 m0 -5 l-5 5" stroke="#1f5bd8" stroke-width="1.4"/>`;
+   s+=`<text x="50" y="${ty}" font-family="Unbounded" font-weight="600" font-size="${tf}" fill="#0f172a">Примерная схема · не в масштабе</text>`+(S>=40?`<text x="${W*S-12}" y="${ty}" text-anchor="end" font-family="Manrope" font-weight="600" font-size="11.5" fill="#6b6155">${S>=50?'площади со слов продавца · ogledko.app':'площади со слов продавца'}</text>`:'')+`</g>`;
    const cx=X(o.fx?.6:11.4),cy=mt-22;}
   const cx=ml+W*S+4,cy=mt+H*S-30;
  }

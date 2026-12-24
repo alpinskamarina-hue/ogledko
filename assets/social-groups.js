@@ -1,4 +1,4 @@
-// Огледко: shared helpers for the catalog of social groups (056_social_groups.sql).
+// Veksa: shared helpers for the catalog of social groups (056_social_groups.sql).
 // Used by the admin catalog (/adm/groups/) and the owner cabinet ("Публикувай в групи").
 window.OGG = (() => {
   const ALL = 'Вся България';
