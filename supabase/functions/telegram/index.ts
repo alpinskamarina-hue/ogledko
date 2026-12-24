@@ -4083,10 +4083,15 @@ async function kPage(url: string) {
     } else await r.body?.cancel();
   } catch (_) { /* ниже Firecrawl */ }
   const FC = Deno.env.get("FIRECRAWL_API_KEY"); if (!FC) return "";
-  try {
-    const r = await fetch("https://api.firecrawl.dev/v2/scrape", { method: "POST", headers: { authorization: "Bearer " + FC, "content-type": "application/json" }, body: JSON.stringify({ url, formats: ["markdown"], onlyMainContent: true, timeout: 25000 }), signal: AbortSignal.timeout(30000) });
-    const j: any = await r.json().catch(() => ({})); return String(j?.data?.markdown ?? "");
-  } catch (_) { return ""; }
+  // вторая попытка с паузой на отрисовку: сайты вроде nra.bg иногда не успевают с первого раза
+  for (const waitFor of [0, 4000]) try {
+    const r = await fetch("https://api.firecrawl.dev/v2/scrape", { method: "POST", headers: { authorization: "Bearer " + FC, "content-type": "application/json" }, body: JSON.stringify({ url, formats: ["markdown"], onlyMainContent: true, waitFor, timeout: 30000 }), signal: AbortSignal.timeout(35000) });
+    const j: any = await r.json().catch(() => ({})), t = String(j?.data?.markdown ?? "");
+    if (t.trim().length > 200) return t;
+    console.warn("kPage", r.status, url.slice(0, 120), String(j?.error ?? "empty").slice(0, 200));
+    if ([401, 402, 403].includes(r.status)) return t;
+  } catch (e) { console.warn("kPage", url.slice(0, 120), String((e as Error)?.message ?? e).slice(0, 200)); }
+  return "";
 }
 const kNorm = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}%€]+/gu, "");
 async function kalinaFacts(id: string) {
