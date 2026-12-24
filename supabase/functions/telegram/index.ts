@@ -4043,6 +4043,7 @@ const K_DOCS: Record<string, [string, string]> = {
   notary_tariff: ["https://notary-chamber.bg/sites/default/files/tarifa_za_notarialnite_taksi_km_zakona_za_notariusite_i_notarialnata_deynost.pdf", "Notary fees tariff (table by property value, in leva)"],
   registry_tariff: ["https://www.registryagency.bg/media/filer_public/2026/01/07/tarifa_za_drzhavnite_taksi_sbirani_ot_agentsiiata_po_vpisvaniiata.pdf", "Registry Agency tariff 2026: registration of deeds, certificates, searches"],
   local_taxes_law: ["https://lex.bg/laws/ldoc/2134174720", "Local Taxes and Fees Act (ЗМДТ): acquisition tax limits, annual property tax, waste fee, tax valuation, who pays"],
+  nra_property_tax: ["https://nra.bg/wps/portal/nra/taxes/mestni-danatsi-i-taksi/sgradi-i-smet", "National Revenue Agency guide: annual property tax and waste fee, rates, who pays, deadlines"],
   income_tax_law: ["https://lex.bg/laws/ldoc/2135538631", "Personal Income Tax Act (ЗДДФЛ): tax on sale of property and the 3/5-year exemption, rental income"],
   foreigners_law: ["https://lex.bg/laws/ldoc/2134455296", "Foreigners Act (ЗЧРБ): visa D, residence permits, grounds, pensioners"],
   ownership_law: ["https://lex.bg/laws/ldoc/2122102787", "Ownership Act (ЗС): who may own land, foreigners, co-ownership"],
@@ -4069,7 +4070,8 @@ const kHtmlText = (h: string) => h.replace(/<(script|style|nav|header|footer|nos
   .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#(\d+);/g, (_, n) => { try { return String.fromCodePoint(+n); } catch { return " "; } });
 async function kPage(url: string) {
   // сначала напрямую (HTML), потом через Firecrawl (PDF и сайты, которые рисуются скриптом)
-  if (!/\.(pdf|docx?|xlsx?)(\?|$)/i.test(url)) try {
+  // nra.bg рисуется скриптом: напрямую приходит только меню, поэтому сразу Firecrawl
+  if (!/\.(pdf|docx?|xlsx?)(\?|$)/i.test(url) && !/^https?:\/\/([\w-]+\.)*nra\.bg\//i.test(url)) try {
     const r = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 (compatible; OgledkoBot/1.0; +https://ogledko.app)", accept: "text/html" }, redirect: "follow", signal: AbortSignal.timeout(12000) });
     if (r.ok && /html/.test(r.headers.get("content-type") ?? "")) {
       const b = new Uint8Array(await r.arrayBuffer()), head = new TextDecoder("latin1").decode(b.slice(0, 3000));
