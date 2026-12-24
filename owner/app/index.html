@@ -357,8 +357,8 @@ function w3(p){const ph=p.photos||[],rb=p.rooms_by||{},ck=W.checks;if(ph.some(x=
   <div class="t">${sel('room_'+i,rb[x]||'',['',...new Set([...OGT.photoRooms(p.type,isRent(p)),...ROOMS])],o=>o?o:'Стая…').replace('<select ','<select data-room="'+esc(x)+'" ')}${c&&c.tip?`<small style="margin-top:4px">${esc(c.tip)}</small>`:''}${i>0?`<button class="btn g sm" style="padding:0;min-height:26px" data-phcov="${i}">Направи корица</button>`:''}${ph.length>1?OGS.arrows('oph',i,ph.length,'oar'):''}${PHAI.state.busy[x]||PHAI.state.batch?'':`<button class="btn g sm" style="padding:0;min-height:26px" data-phai="${i}">${PHAI.btnText(p,x)}</button>`}</div></div>`}).join('')}
   <div class="shot empty"><div class="im" data-phadd>+</div><div class="t">Добави снимки<small>до 20, от телефона или компютъра</small></div></div></div>
  <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn s" data-phchk ${ph.length?'':'disabled'}>Дана, провери снимките</button><span class="s" id="phmsg"></span></div>
- ${W.score!=null?`<div class="tip ${W.score>=70?'ok':''}"><span class="av" style="width:30px;height:30px;font-size:11px">Р</span><div><b>${T('Оценка на снимките:')} ${Math.round(W.score)}/100</b>${W.score>=70?'Снимките са добри за публикуване.':'Поправете отбелязаните снимки и ще получите повече запитвания.'}</div></div>`:''}
- ${ph.length?PHAI.eqCard(p,{av:'<span class="av" style="width:30px;height:30px;font-size:11px">Р</span>',btn:'btn s sm',link:'btn g sm'}):''}
+ ${W.score!=null?`<div class="tip ${W.score>=70?'ok':''}"><span class="av" style="width:30px;height:30px;font-size:11px">Д</span><div><b>${T('Оценка на снимките:')} ${Math.round(W.score)}/100</b>${W.score>=70?'Снимките са добри за публикуване.':'Поправете отбелязаните снимки и ще получите повече запитвания.'}</div></div>`:''}
+ ${ph.length?PHAI.eqCard(p,{av:'<span class="av" style="width:30px;height:30px;font-size:11px">Д</span>',btn:'btn s sm',link:'btn g sm'}):''}
  ${OGT.isRes(p.type)?`<div class="card" style="margin-top:14px"><b style="display:block;margin-bottom:6px">${T('План-схема')}</b>${OGFP.card(p,{btn:'btn p sm',btn2:'btn s sm'})}</div>`:''}`}
 const dLang=()=>W.dlang||(['bg','ru','en'].includes(OG_LANG)?OG_LANG:'bg');
 function w4(p){const lg=dLang();const v={bg:p.desc_bg,ru:p.desc_ru,en:p.desc_en}[lg]||'';
@@ -378,7 +378,7 @@ const w7=p=>`<h2 style="font-size:22px">Как продаваме</h2><p class="
   <button type="button" class="way ${W.way==='open'?'on':''}" data-way="open"><b>Сам, отворен за брокери</b><span>Брокер с купувач може да ви изпрати предложение. Вие решавате.</span></button>
   <button type="button" class="way ${W.way==='broker'?'on':''}" data-way="broker"><b>Повикай брокер</b><span>До 3 брокери от района получават заявката и ви пишат в кабинета.</span></button>
  </div>
- <div class="tip ok" style="margin-top:16px"><span class="av" style="width:30px;height:30px;font-size:11px">Р</span><div><b>${plus()?'Дана ще отговаря на купувачите':'На купувачите отговаряте вие'}</b>${plus()?'24/7, на техния език, и ще записва огледи в удобните ви часове.':'Ще получите известие за всяко запитване. С Плюс Дана отговаря вместо вас.'}</div></div>`;
+ <div class="tip ok" style="margin-top:16px"><span class="av" style="width:30px;height:30px;font-size:11px">Д</span><div><b>${plus()?'Дана ще отговаря на купувачите':'На купувачите отговаряте вие'}</b>${plus()?'24/7, на техния език, и ще записва огледи в удобните ви часове.':'Ще получите известие за всяко запитване. С Плюс Дана отговаря вместо вас.'}</div></div>`;
 
 function readStep(){const p=W.p,v=id=>{const e=$(id);return e?e.value.trim():undefined},num=x=>x===''||x==null?null:Number(String(x).replace(/\s/g,'').replace(',','.'));
  if(W.step===1){p.type=v('w_type');p.city=v('w_city');p.district=v('w_district')||null;p.address=v('w_address')||null}

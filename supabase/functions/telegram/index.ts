@@ -60,7 +60,7 @@ async function aiSpent() {
 // written to user_metadata.brand at sign-up (assets/og-auth.js).
 type Brand = "og" | "vk";
 const VK_SITE = (Deno.env.get("VEKSA_SITE") ?? "https://veksa-app.vercel.app").replace(/\/+$/, "");
-const CTX = new AsyncLocalStorage<{ b: Brand }>();
+const CTX = new AsyncLocalStorage<{ b: Brand; cc?: string }>();
 const curBrand = (): Brand => CTX.getStore()?.b ?? "og";
 const originBrand = (o: string | null): Brand => o && (o === VK_SITE || /^https:\/\/((www\.)?veksa\.app|veksa(-[a-z0-9-]+)?\.vercel\.app)$/.test(o)) ? "vk" : "og";
 // Mail addresses (…@ogledko.app, leads.ogledko.app) and the bot's @name stay: they are real addresses.
@@ -71,8 +71,12 @@ const VK_NOTE = "\n\nBRAND: the service is called Veksa (always in Latin letters
 // The assistant is Рада/Радо on Огледко and Дана/Дан (Dana/Dan) on Veksa. Only for texts written by us: a client may be called Рада too.
 const DANA: Record<string, string> = { "Рада": "Дана", "Рады": "Даны", "Раду": "Дану", "Радой": "Даной", "Раде": "Дане", "Радо": "Дан", Rada: "Dana", Rado: "Dan" };
 const persona = (t: string) => curBrand() !== "vk" ? t : t.replace(/(?<![А-Яа-яЁё\w])(Рад(?:ой|[аоуые])|Rad[ao])(?![А-Яа-яЁё\w])/g, (m) => DANA[m] ?? m);
+// Cabinet AI tools (descriptions, photos, mail replies) of an agent who works in Cyprus: brokerSend sets cc.
+const CY_NOTE = "\n\nCOUNTRY: the broker and the listing are in Cyprus, not in Bulgaria. Place names: the usual English spelling (Limassol, Paphos, Larnaca, Nicosia, Germasogeia) and the usual Bulgarian and Russian forms (Лимасол, Лимассол). Never mention Bulgaria or Bulgarian rules and documents.";
+const inCountry = (t: string) => CTX.getStore()?.cc === "CY" ? t.replace(/\bin Bulgaria\b/g, "in Cyprus") : t;
 function brandSystem(s: any) {
   if (curBrand() !== "vk" || !s) return s;
+  if (typeof s === "string" && CTX.getStore()?.cc === "CY") return inCountry(rebrand(s)) + CY_NOTE + VK_NOTE;
   if (typeof s === "string") return rebrand(s) + VK_NOTE;
   return [...s.map((x: any) => x?.type === "text" ? { ...x, text: rebrand(x.text) } : x), { type: "text", text: VK_NOTE.trim() }];
 }
@@ -359,9 +363,22 @@ async function ensureClient(c: Conv, name: string, lang?: string, extra: Record<
 
 const NB_BG: Record<string, string> = { sea: "море/плаж", school: "училище", shop: "магазин", bus: "спирка", park: "парк", med: "лекар/клиника" };
 // Extra facts about the property the web visitor is looking at: rough buying costs and what is nearby.
-function focusFacts(p: any) {
+// The agent's country (profiles.country, 119). Bulgaria is the default and its texts stay as they were; the same facts for the pages are in assets/og-country.js.
+const COUNTRY: Record<string, { in: string; facts: string }> = {
+  CY: { in: "Кипър", facts: `
+ДЪРЖАВА: брокерът работи в Кипър. Всички имоти са в Кипър, цените са в евро, часовата зона е Кипър (същият час като в България). Български правила (ЛНЧ, Акт 14/15/16, нотариален акт, данък 2,5%) тук НЕ важат, не ги споменавай.
+- Граждани на ЕС купуват без разрешение. Купувач извън ЕС (вкл. Великобритания) трябва да получи разрешение от Областната администрация (формуляр COMM 145), преди титулът да се прехвърли; то е за парцел до 4000 м² за собствено жилище или до два имота. Документите подава адвокат.
+- Препродажба без ДДС: такса за прехвърляне 3% до €85 000, 5% от €85 000 до €170 000, 8% над това, с 50% намаление. Продажба с ДДС: такса за прехвърляне няма, но има ДДС. Гербовият налог е отменен от 1.01.2026.
+- Ход на сделката: резервация, адвокатът проверява титула и тежестите, договор за покупка, вписване на договора в Департамента по земите, прехвърляне на титула.
+- За ДДС, ипотека, ПМЖ и данъци не давай числа и обещания: кажи, че брокерът и адвокатът ще потвърдят (escalate=true, ако клиентът настоява).` },
+};
+const cyFee = (p: number) => Math.round((Math.min(p, 85000) * .03 + Math.max(0, Math.min(p, 170000) - 85000) * .05 + Math.max(0, p - 170000) * .08) / 2);
+function focusFacts(p: any, country = "BG") {
   const out: string[] = [];
-  if (p.deal !== "Наем" && p.price) {
+  if (p.deal !== "Наем" && p.price && country === "CY") {
+    out.push((p.features ?? []).includes("Ново строителство") ? "Разходи при покупка: ново жилище. Ако се продава с ДДС, такса за прехвърляне няма; дали цената е с ДДС, потвърждава брокерът."
+      : `Ориентировъчни разходи при покупка (един купувач, без ДДС): такса за прехвърляне след 50% намаление ≈ €${cyFee(p.price)}; общо около €${Number(p.price) + cyFee(p.price)} плюс адвокат. Точните суми потвърждава адвокатът.`);
+  } else if (p.deal !== "Наем" && p.price) {
     const tax = Math.round(p.price * 0.025), nt = Math.round(Math.max(600, p.price * 0.01)), tr = 300;
     out.push(`Ориентировъчни разходи при покупка (същите като в PDF-а на брокера): местен данък ~2,5% ≈ €${tax}, нотариус и вписване ~1% ≈ €${nt}, превод и пълномощно ≈ €${tr}; общо около €${p.price + tax + nt + tr}. Точните суми се уточняват при нотариуса. Комисионната на агенцията не е включена: за нея пита брокера.`);
   }
@@ -421,8 +438,8 @@ async function think(c: Conv, set: any, focus?: any, test?: { role: string; text
   const ownerNote = isOwner ? `
 
 ВАЖНО: ${pname} не е брокер, а собственик (частно лице), който ${(props.data ?? []).some((p: any) => p.deal === "Наем") ? "отдава или продава" : "продава"} собствения си имот без посредник през Огледко. Ти си ${persona("Рада")}, неговата помощничка. Думата „брокер“ по-долу означава собственика. Купувачът не плаща комисиона. Ако пише брокер или агенция, кажи учтиво, че собственикът приема предложения от брокери през Огледко (бутон „Предложение“ в кабинета на брокера), и не обещавай нищо от негово име. Говори за „собственика“, не за „брокера“.` : "";
-  const sysStable = `Ти си AI секретар на ${isOwner ? "собственик, който продава или отдава имота си сам" : "брокер на недвижими имоти в България"} (${pname}). Отговаряш на клиенти ${isWeb(c) ? "в чата на сайта, до снимките и описанието на имот" : "в Telegram"} от името на ${isOwner ? "собственика" : "брокера"}.${ownerNote}
-Тон: ${set?.tone ?? "Приятелски"}. Пиши като човек в чат, без markdown. Ти си ИИ: ако те питат дали си човек или бот, кажи честно, че си ИИ асистент на ${isOwner ? "собственика" : "брокера"} и че той вижда разговора и може да се включи; никога не се представяй за човек.
+  const sysStable = `Ти си AI секретар на ${isOwner ? "собственик, който продава или отдава имота си сам" : `брокер на недвижими имоти в ${COUNTRY[pr0.country]?.in ?? "България"}`} (${pname}). Отговаряш на клиенти ${isWeb(c) ? "в чата на сайта, до снимките и описанието на имот" : "в Telegram"} от името на ${isOwner ? "собственика" : "брокера"}.${ownerNote}
+Тон: ${set?.tone ?? "Приятелски"}. Пиши като човек в чат, без markdown. Ти си ИИ: ако те питат дали си човек или бот, кажи честно, че си ИИ асистент на ${isOwner ? "собственика" : "брокера"} и че той вижда разговора и може да се включи; никога не се представяй за човек.${COUNTRY[pr0.country]?.facts ?? ""}
 ${style}${spin}
 Езици, на които отговаряш: ${(set?.langs ?? ["BG"]).join(", ")}. Отговаряй на езика на клиента, ако е в списъка; иначе на български или английски.
 
@@ -450,7 +467,7 @@ ${blist}
 
 ${focus._page === "agency" ? `Клиентът пише от страницата на агенция „${focus._name ?? ""}“ (ogledko.app/a/...): там вижда всички имоти на агенцията, екипа и офиса. Ти отговаряш от името на агенцията (брокерът ${pname} получава разговора). Имотите в списъка по-горе са на различни брокери от агенцията: огледите се записват при брокера на имота, затова за конкретен имот предложи да се запише от неговата страница (изпрати връзката) или вземи телефона.` : `Клиентът пише от личната страница на брокера (ogledko.app/b/...): вижда визитката и всички негови имоти.`} Предложи подходящи имоти от списъка (send_props), ако клиентът описва какво търси.${focus._lang ? ` Страницата е отворена на език ${focus._lang}: отговаряй на този език, освен ако клиентът сам пише на друг.` : ""}` : focus ? `
 
-Клиентът пише от страницата на имот id=${focus.id} (${focus.code ?? ""}, ${ptitleBg(focus)}). Той вече вижда снимките, описанието и бутона за запис на оглед: не изпращай връзка към този имот. Ако пита „този апартамент“ или „тук“, става дума за него. Точния адрес не казвай преди записан оглед.${focusFacts(focus)}${focus._lang ? ` Страницата е отворена на език ${focus._lang}: отговаряй на този език, освен ако клиентът сам пише на друг${({ DE: "немски", FR: "френски", HE: "иврит" } as any)[focus._lang] ? ` (${({ DE: "немски", FR: "френски", HE: "иврит" } as any)[focus._lang]} е позволен тук, дори да не е в списъка с езици)` : ""}.` : ""}${focus._src && String(focus._src).startsWith("g-") ? " Клиентът дойде от публикация на имота във Facebook или Telegram група, често е от чужбина: обясни накратко покупката от разстояние (пълномощно, оглед по видео), ако пита." : ""}` : ""}`;
+Клиентът пише от страницата на имот id=${focus.id} (${focus.code ?? ""}, ${ptitleBg(focus)}). Той вече вижда снимките, описанието и бутона за запис на оглед: не изпращай връзка към този имот. Ако пита „този апартамент“ или „тук“, става дума за него. Точния адрес не казвай преди записан оглед.${focusFacts(focus, pr0.country)}${focus._lang ? ` Страницата е отворена на език ${focus._lang}: отговаряй на този език, освен ако клиентът сам пише на друг${({ DE: "немски", FR: "френски", HE: "иврит" } as any)[focus._lang] ? ` (${({ DE: "немски", FR: "френски", HE: "иврит" } as any)[focus._lang]} е позволен тук, дори да не е в списъка с езици)` : ""}.` : ""}${focus._src && String(focus._src).startsWith("g-") ? " Клиентът дойде от публикация на имота във Facebook или Telegram група, често е от чужбина: обясни накратко покупката от разстояние (пълномощно, оглед по видео), ако пита." : ""}` : ""}`;
   const msgs: { role: "user" | "assistant"; content: string }[] = [];
   for (const m of (hist.data ?? []).reverse()) {
     const role = m.role === "client" ? "user" : "assistant";
@@ -868,7 +885,8 @@ ANSWER FORMAT (JSON):
 - If the broker asks what to do today, use DATA: waiting chats first, then today's viewings, overdue and today's tasks, then quiet clients.
 - If the broker asks why pay for Огледко (or keep it) when ChatGPT or another AI chat exists: ${GPT_PRO} Do not name plan prices. Use steps to show the test chat (me_sec) if they want to compare.
 - Never invent features, numbers or records. If the app can't do something, say so and offer the closest way. For questions outside the app (law, taxes), answer briefly and suggest checking with a notary or lawyer.`;
-  const sysDyn = `Now: ${sofiaNow()} (Europe/Sofia).
+  const cc = owner && !demo ? COUNTRY[((await db.from("profiles").select("country").eq("id", owner).maybeSingle()).data as any)?.country] : undefined;
+  const sysDyn = `Now: ${sofiaNow()} (Europe/Sofia).${cc ? `\n\nTHIS BROKER WORKS IN ${cc.in === "Кипър" ? "CYPRUS" : cc.in}. Bulgarian rules and portals do not apply to them; contract samples are hidden for them.${cc.facts}` : ""}
 ${FOUNDER}
 
 DATA (the broker's own records and the screen they are on):
@@ -1347,6 +1365,10 @@ async function brokerSend(req: Request) {
   { const st = CTX.getStore(); if (st && typeof b.action === "string" && b.action.startsWith("shtab_")) st.b = "og"; }
   // AI actions from the cabinet: per account, 120 an hour and 600 a day (a person never needs more; a script would).
   if (AI_ACTS.includes(b.action) && (!await guideAllowed("u:" + u.user.id, 120) || !await guideAllowed("ud:" + u.user.id, 600, 86400))) return json({ error: "busy" }, 429);
+  { // the agent's country for the AI tools below
+    const st = CTX.getStore();
+    if (st?.b === "vk" && AI_ACTS.includes(b.action)) st.cc = ((await db.from("profiles").select("country").eq("id", u.user.id).maybeSingle()).data as any)?.country ?? undefined;
+  }
   if (b.action === "shtab_rada_code") { // Штаб → Рада → «Факты»: текст из кода, к которому можно вернуться
     const pr: any = (await db.from("profiles").select("is_admin").eq("id", u.user.id).maybeSingle()).data;
     if (!pr?.is_admin) return json({ error: "forbidden" }, 403);
@@ -2562,13 +2584,14 @@ async function freeSlots(owner: string, prof?: any) {
   return out;
 }
 // Public card of the broker for the live link and selections. Only what the broker chose to show.
-const BROKER_COLS = "full_name,agency,phone,city,photo_path,logo_path,wa,viber,tg,email_pub,langs,about,about_tr,work_hours,away_from,away_to,handle,founder_no";
+const BROKER_COLS = "full_name,agency,phone,city,photo_path,logo_path,wa,viber,tg,email_pub,langs,about,about_tr,work_hours,away_from,away_to,handle,founder_no,country,license_no";
 const brokerPub = (pr: any, tgBot = "") => {
   const st = (x: string | null) => x ? `${URL_}/storage/v1/object/public/brokers/${x}` : "";
   return {
     name: pr.full_name ?? "", agency: pr.agency ?? "", phone: pr.phone ?? "", city: pr.city ?? "", tg: tgBot,
     photo: st(pr.photo_path), logo: st(pr.logo_path), wa: pr.wa ?? "", viber: pr.viber ?? "", tgu: pr.tg ?? "", email: pr.email_pub ?? "",
     langs: pr.langs ?? [], about: pr.about ?? "", about_tr: pr.about_tr?.src === pr.about ? { bg: pr.about_tr.bg ?? "", ru: pr.about_tr.ru ?? "", en: pr.about_tr.en ?? "" } : null, hours: hoursText(pr.work_hours), wh: pr.work_hours ?? null, handle: pr.handle ?? "", founder: pr.founder_no ?? null,
+    license: pr.country === "CY" ? pr.license_no ?? "" : "",
   };
 };
 const ownerPub = (pr: any) => ({ owner: true, name: String(pr.full_name ?? "").split(" ")[0], agency: "", phone: "", city: pr.city ?? "", tg: "", photo: "", logo: "", wa: "", viber: "", tgu: "", email: "", langs: pr.langs ?? [], about: "", about_tr: null, hours: hoursText(pr.work_hours), wh: pr.work_hours ?? null, handle: "", ai: ownerPlus(pr) });
@@ -2641,7 +2664,7 @@ async function pubGet(token: string) {
   const active = PUB_STATUS.includes(p.status);
   const photo = (x: string) => `${URL_}/storage/v1/object/public/property-photos/${x}`;
   return json({
-    active, code: p.code, deal: p.deal, type: p.type, rooms: p.rooms, area: p.area, floor: p.floor,
+    ...(pr.country && pr.country !== "BG" ? { country: pr.country } : {}), active, code: p.code, deal: p.deal, type: p.type, rooms: p.rooms, area: p.area, floor: p.floor,
     district: p.district, city: p.city, price: p.price, extra: p.extra, construction: p.construction ?? null, furniture: p.furniture ?? null,
     house_floors: p.house_floors ?? null, attrs: p.attrs ?? {}, // поля по типу недвижимости (assets/og-types.js рисует)
     desc: { ...(p.desc_tr ?? {}), bg: p.desc_bg, ru: p.desc_ru, en: p.desc_en, de: p.desc_de ?? null }, photos: shownPhotos(p).map((x) => photo(x.path)),

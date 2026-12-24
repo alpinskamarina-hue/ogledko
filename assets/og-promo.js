@@ -299,7 +299,7 @@ window.OGPR = (() => {
       .concat(known.filter((c) => !n[c]).slice(0, 4).map((c) => `<button disabled>${flag(c)} <span>${cname(c)}: ${sp('още няма групи')}</span></button>`));
     return `<div class="ocd"><b style="font-size:16px">${sp(sale(p) ? 'Къде търсим купувач' : 'Къде търсим наемател')}</b>
  <div class="omk">${Object.keys(MK).map((k) => `<button class="${m === k ? 'on' : ''}" aria-pressed="${m === k}" data-opr-m="${k}" data-opr-p="${id}">${sp(MK[k][0])}<small>${sp(MK[k][1])}</small></button>`).join('')}</div>
- <div class="orada"><i>Р</i><div>${m === r ? '' : sp('Вие избрахте друго.') + ' '}${sp(radaText(p))}${m === r ? '' : ` <button class="link" data-opr-m="${r}" data-opr-p="${id}">${sp('Върни')}</button>`}</div></div>
+ <div class="orada"><i>Д</i><div>${m === r ? '' : sp('Вие избрахте друго.') + ' '}${sp(radaText(p))}${m === r ? '' : ` <button class="link" data-opr-m="${r}" data-opr-p="${id}">${sp('Върни')}</button>`}</div></div>
  ${hint(p, m, cs, n)}${m === 'bg' ? '' : `<div class="s" style="margin-top:12px">${sp('Държави')}</div><div class="octs">${chips.join('')}</div>`}
  ${lost.length ? `<div class="s" style="margin-top:10px">${sp('Изключени в България:')} ${lost.map((k) => k === 'city' ? raw(p.city) : sp(AUD[k].l)).join(', ')} · <button class="link" data-opr-m="${m}" data-opr-p="${id}">${sp('Включи ги')}</button></div>` : ''}
  <button class="link" style="margin-top:10px;min-height:32px" data-opr-open="0" data-opr-p="${id}">${sp('Готово, скрий')}</button></div>`;

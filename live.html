@@ -19,7 +19,8 @@
 <script src="/assets/og-infra.js?v=2"></script>
 <script src="/assets/og-types.js?v=2"></script>
 <script src="/assets/floorplan.js?v=2"></script>
-<script src="/assets/gmap.js?v=2"></script>
+<script src="/assets/og-country.js?v=1"></script>
+<script src="/assets/gmap.js?v=3"></script>
 <script src="/assets/og-gallery.js?v=3"></script>
 <script src="/assets/og-share.js?v=1"></script>
 <script src="/assets/og-mortgage.js?v=1"></script>
@@ -273,12 +274,12 @@ const fD=(iso,o)=>new Intl.DateTimeFormat(LOC[lg],{timeZone:tz,...o}).format(new
 const dayKey=iso=>new Intl.DateTimeFormat('en-CA',{timeZone:tz}).format(new Date(iso));
 function eur(n){return '€'+Math.round(n).toLocaleString(LOC[lg]).replace(/ | /g,' ')}
 // Mortgage calculator (assets/og-mortgage.js): sale with a price, active listing.
-const mgOn=()=>D&&D.deal==='Продажба'&&+D.price>=5000&&D.active&&window.OGMG;
+const mgOn=()=>D&&D.deal==='Продажба'&&+D.price>=5000&&D.active&&window.OGMG&&(D.country||'BG')==='BG'; // the calculator knows Bulgarian rates and fees only
 // Portal visitors (mostly from abroad) see the rough total and whether a foreigner can buy. Same rates as the PDF.
-function portalBoxes(){if(D.deal!=='Продажба'||!D.price)return '';const p=+D.price,tax=p*.025,nt=Math.max(600,p*.01),tr=300;
+function portalBoxes(){if(D.deal!=='Продажба'||!D.price)return '';const p=+D.price,tax=p*.025,nt=Math.max(600,p*.01),tr=300;const cx=window.OGC&&OGC.costs(D.country,p,(D.features||[]).includes('Ново строителство'),lg);
  const r=(k,v,c='')=>`<div class="kv" style="grid-template-columns:1fr auto${c}"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
- return `<div class="card"><div class="lb">${esc(t('cT'))}</div>${r(t('cP'),eur(p))}${r(t('cTax'),eur(tax))}${r(t('cNot'),eur(nt))}${r(t('cTr'),eur(tr))}${r(t('cCom'),t('cComV'))}<div style="border-top:1px dashed var(--line,#ddd);margin-top:6px;padding-top:6px">${r(t('cTot'),'≈ '+eur(p+tax+nt+tr)+' +')}</div><div class="mute" style="font-size:12px;margin-top:4px">${esc(t('cNote'))}</div></div>
- <div class="card"><div class="lb">${esc(t('fT'))}</div><div style="font-size:15px">${esc(t('fA'))}</div></div>`}
+ return `<div class="card"><div class="lb">${esc(t('cT'))}</div>${r(t('cP'),eur(p))}${cx?cx.rows.map(([k,v])=>r(k,typeof v==='number'?eur(v):v)).join(''):r(t('cTax'),eur(tax))+r(t('cNot'),eur(nt))+r(t('cTr'),eur(tr))}${r(t('cCom'),t('cComV'))}<div style="border-top:1px dashed var(--line,#ddd);margin-top:6px;padding-top:6px">${r(t('cTot'),'≈ '+eur(p+(cx?cx.extra:tax+nt+tr))+' +')}</div><div class="mute" style="font-size:12px;margin-top:4px">${esc(cx?cx.note:t('cNote'))}</div></div>
+ <div class="card"><div class="lb">${esc(t('fT'))}</div><div style="font-size:15px">${esc(cx?OGC.get(D.country).faq[lg==='bg'||lg==='ru'?lg:'en'][0].a:t('fA'))}</div></div>`}
 // German page: Bulgarian names in Latin letters (Чайка → Chayka), floor "3 от 5" → "3/5".
 const PL=x=>(lg==='de'||lg==='fr'||lg==='he')&&x&&window.OG_SLUG?String(x).replace(/[а-яёъь]+/gi,w=>{const l=OG_SLUG.lat(w);return w[0]!==w[0].toLowerCase()?l.charAt(0).toUpperCase()+l.slice(1):l}):x;
 const PF=x=>(lg==='de'||lg==='fr'||lg==='he')&&x?String(x).replace(/\s+от\s+/,'/'):x;
@@ -304,7 +305,7 @@ function brokerCard(b){if(b.owner)return `<div class="card"><div class="broker">
  const lq=lg!=='bg'?'?l='+lg:'',bH=b.handle?`/b/${encodeURIComponent(b.handle)}/${lq}`:'',agN=(b.ag&&b.ag.name)||b.agency||'',aH=b.ag&&b.ag.slug?`/a/${encodeURIComponent(b.ag.slug)}/${lq}`:'';
  const lnk=(h,inner,cls,lbl)=>h?`<a class="${cls}" href="${esc(h)}"${lbl?` aria-label="${esc(lbl)}"`:''}>${inner}</a>`:(cls?`<span class="${cls}">${inner}</span>`:inner);
  const agEl=agN?lnk(aH,`${ICM('obj')}<span>${esc(agN)}</span>${aH?'<b class="go">→</b>':''}`,'bag'+(aH?' on':'')):'';
- return `<div class="card"><div class="broker">${bH?`<a class="bav-l" href="${esc(bH)}" aria-label="${esc(b.name)}">${avatar(b)}</a>`:avatar(b)}<div style="flex:1;min-width:0"><div class="n">${lnk(bH,esc(b.name),bH?'bname':'')}${b.founder&&window.OGF?' '+OGF.chip(b.founder,lg):''}</div>${agEl}${b.city?`<div class="a">${esc(b.city)}</div>`:''}</div>${b.logo?lnk(aH,`<img class="blogo" src="${esc(b.logo)}" alt="${esc(agN)}">`,aH?'blogo-l':'',agN):''}</div>
+ return `<div class="card"><div class="broker">${bH?`<a class="bav-l" href="${esc(bH)}" aria-label="${esc(b.name)}">${avatar(b)}</a>`:avatar(b)}<div style="flex:1;min-width:0"><div class="n">${lnk(bH,esc(b.name),bH?'bname':'')}${b.founder&&window.OGF?' '+OGF.chip(b.founder,lg):''}</div>${agEl}${b.city?`<div class="a">${esc(b.city)}</div>`:''}${b.license?`<div class="a">${esc({bg:'Рег. № / лиценз',ru:'Рег. № / лицензия'}[lg]||'Reg. No. / licence')}: ${esc(b.license)}</div>`:''}</div>${b.logo?lnk(aH,`<img class="blogo" src="${esc(b.logo)}" alt="${esc(agN)}">`,aH?'blogo-l':'',agN):''}</div>
   ${(b.langs||[]).length?`<div class="blangs">${b.langs.map(l=>`<b>${esc(l)}</b>`).join('')}<span>${esc(t('speaks'))}</span></div>`:''}
   ${b.about?`<div class="babout">${esc((b.about_tr&&(b.about_tr[lg]||((lg==='de'||lg==='fr'||lg==='he')&&b.about_tr.en)))||b.about)}</div>`:''}
   ${ms.length?`<div class="bms">${ms.join('')}</div>`:''}

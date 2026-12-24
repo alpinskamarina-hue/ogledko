@@ -131,7 +131,7 @@
  <div style="display:grid;gap:12px"><div class="card"><h3 style="margin:0 0 8px">${esc(T('Път до клиент', 'Путь до клиента', 'Path to a client'))}</h3>
   ${[[T('Отвориха', 'Открыли', 'Opened'), d.people], [T('Над 1 мин', 'Дольше 1 мин', 'Over 1 min'), d.long], [T('Клиенти', 'Клиенты', 'Clients'), d.clients]].map(([l, n]) => `<div class="fn"><span>${esc(l)}</span><em><i style="width:${Math.max(2, pct(n, d.people))}%"></i></em><span>${n}</span></div>`).join('')}</div>
   ${d.hosts.length ? `<div class="card"><h3 style="margin:0 0 6px">${esc(T('Дошли сами, без отметка', 'Пришли сами, без метки', 'Came on their own, no mark'))}</h3>${d.hosts.map(([h, n]) => `<div class="hl"><span>${esc(h)}</span><b>${n}</b></div>`).join('')}<div class="s" style="margin-top:6px">${esc(T('Сайтът, от който са дошли, когато връзката е без отметка.', 'Сайт, с которого пришли, когда у ссылки нет метки.', 'The site they came from when the link had no mark.'))}</div></div>` : ''}
-  ${t ? `<div class="rada"><span class="av">${esc(window.OGH && OGH.who ? OGH.who()[0] : 'Р')}</span><div>${esc(t)}</div></div>` : ''}</div></div>` + (extra || '');
+  ${t ? `<div class="rada"><span class="av">${esc(window.OGH && OGH.who ? OGH.who()[0] : 'Д')}</span><div>${esc(t)}</div></div>` : ''}</div></div>` + (extra || '');
   }
 
   // ---- «Връзка за реклама» ----

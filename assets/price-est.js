@@ -143,7 +143,7 @@
 
   function nudge(p) {
     if (!X || !p || !X.canEdit(p) || p.deal !== 'Продажба' || est(p).res || est(p).later || !p.city || !p.area) return '';
-    return `<div class="card pe-rada"><span class="pe-av">Р</span><div style="flex:1;min-width:0"><b>Да изчисля ли цена за собственика?</b><div class="s">Ще събера подобни имоти от Veksa и тренда на НСИ. Ако сте видели подобни на други сайтове, добавете връзките — така е по-точно.</div>
+    return `<div class="card pe-rada"><span class="pe-av">Д</span><div style="flex:1;min-width:0"><b>Да изчисля ли цена за собственика?</b><div class="s">Ще събера подобни имоти от Veksa и тренда на НСИ. Ако сте видели подобни на други сайтове, добавете връзките — така е по-точно.</div>
       <div class="pe-acts"><button class="pri" type="button" data-ptab="price">Изчисли</button><button class="sec" type="button" data-pe-later>По-късно</button></div></div></div>`;
   }
 

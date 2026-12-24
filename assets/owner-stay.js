@@ -158,7 +158,7 @@
      ${any ? `<label class="stl">${T('Нашата връзка за Booking и Airbnb')}<div style="display:flex;gap:6px"><input readonly value="${esc(icalUrl(st))}" id="sy_our"><button class="btn s sm" data-stcopy>${T('Копирай')}</button></div></label>
       <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="btn p sm" data-stsync>${T('Запази и синхронизирай')}</button><span class="s">${st.synced_at ? T('Последно') + ': ' + esc(new Date(st.synced_at).toLocaleString(OG_LOC, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) : ''}${st.sync_error ? ' · <b style="color:var(--danger)">' + esc(st.sync_error) + '</b>' : ''}</span></div>
       <div class="s" style="margin-top:6px">${T('Обновява се само на всеки 30 минути.')}</div>` : ''}
-     <div class="stch"><div class="hd2"><span class="lg rd">Р</span><span style="flex:1;min-width:0"><b>${T('Дана отговаря на гостите')}</b><small>${T('знае свободните дати и цените')}</small></span>${sw('rada', st.rada_guests)}</div>
+     <div class="stch"><div class="hd2"><span class="lg rd">Д</span><span style="flex:1;min-width:0"><b>${T('Дана отговаря на гостите')}</b><small>${T('знае свободните дати и цените')}</small></span>${sw('rada', st.rada_guests)}</div>
       <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><span class="tag ok">${T('Сайт и Telegram')}</span><span class="tag w">WhatsApp · ${T('скоро')}</span></div></div>
      <div class="stnote">${T('Брони през Veksa ви струват 3% вместо около 15%. Booking може да остане за нови гости, а на редовните гости давайте връзката на Veksa.')}</div></div>`;
   }
@@ -437,7 +437,7 @@
   function advice(p, st) {
     const A = S.adv[p.id];
     const ask = `<button class="btn ${A ? 's' : 'p'} sm" data-stadv ${S.abusy ? 'disabled' : ''}>${S.abusy ? T('Дана гледа снимките и пазара…') : T(A ? 'Преизчисли' : 'Вземи съветите на Дана')}</button>`;
-    if (!A) return `<div class="card" style="max-width:680px"><div class="strada"><span class="face">Р</span><div><b>${T('Какво да купите и подобрите')}</b><div class="s" style="margin-top:4px">${T('Дана гледа снимките, описанието, календара, забележките на почистващия и подобни жилища наблизо. Дава списък с цена и полза.')}</div></div></div>
+    if (!A) return `<div class="card" style="max-width:680px"><div class="strada"><span class="face">Д</span><div><b>${T('Какво да купите и подобрите')}</b><div class="s" style="margin-top:4px">${T('Дана гледа снимките, описанието, календара, забележките на почистващия и подобни жилища наблизо. Дава списък с цена и полза.')}</div></div></div>
       <div style="margin-top:12px">${ask}</div><div class="s" style="margin-top:8px">${T('Отнема около минута.')}</div></div>`;
     const d = A.data || {}, pt = d.parts || {}, items = (d.items || []).map((x, i) => ({ ...x, i, s: (A.state || {})[i] }));
     const cnt = k => items.filter(x => k === 'all' || x.kind === k).length;
@@ -453,7 +453,7 @@
       <div class="card"><b>${T('Готовност за гости')}</b><div class="stscore"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" class="bg"/><circle cx="50" cy="50" r="45" class="fg" stroke-dasharray="${dash} 283"/></svg><b>${d.score || 0}</b></div>
        <div class="s" style="text-align:center">${esc(d.summary || '')}${d.uplift ? ` <b style="color:var(--ink)">${esc(d.uplift)}</b>` : ''}</div>
        <div class="kv2">${kv.map(([a, b]) => `<span>${T(a)}</span><b>${esc(b)}</b>`).join('')}</div></div>
-      ${d.rada ? `<div class="card strada"><span class="face">Р</span><div class="s" style="color:var(--ink)">${esc(d.rada)}${d.market && d.market.n ? `<div class="s" style="margin-top:4px">${T('Подобни наблизо')}: ${d.market.n}${d.market.low ? ' · €' + d.market.low + (d.market.high && d.market.high !== d.market.low ? '–' + d.market.high : '') + T('/нощ') : ''}</div>` : ''}</div></div>` : ''}
+      ${d.rada ? `<div class="card strada"><span class="face">Д</span><div class="s" style="color:var(--ink)">${esc(d.rada)}${d.market && d.market.n ? `<div class="s" style="margin-top:4px">${T('Подобни наблизо')}: ${d.market.n}${d.market.low ? ' · €' + d.market.low + (d.market.high && d.market.high !== d.market.low ? '–' + d.market.high : '') + T('/нощ') : ''}</div>` : ''}</div></div>` : ''}
       <div class="card">${ask}<div class="s" style="margin-top:6px">${T('Последно')}: ${esc(new Date(A.created_at).toLocaleString(OG_LOC, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))} · ${T('снимки')}: ${d.photos_seen ?? 0}</div><div class="s" style="margin-top:6px">${T('Отзивите на гостите ще влизат в оценката, когато започнем да ги събираме.')}</div></div>
      </div><div><div class="card"><b>${T('Списъкът на Дана')}</b>
       <div class="stchips" style="margin-top:8px">${[['all', 'Всички'], ['buy', 'Купи'], ['do', 'Направи'], ['listing', 'Обява']].map(([k, l]) => `<button class="${S.af === k ? 'on' : ''}" data-staf="${k}">${T(l)} ${cnt(k)}</button>`).join('')}</div>
@@ -557,7 +557,7 @@
       <div class="seg" id="lw_nap" style="margin-top:10px">${[['zddfl', 'ЗДДФЛ, годишна декларация'], ['patent', 'Патентен данък']].map(([k, l]) => `<button class="${st.nap_mode === k ? 'on' : ''}" data-v="${k}">${T(l)}</button>`).join('')}</div>
       <div class="s" style="margin-top:6px">${T(st.nap_mode === 'patent' ? 'Патентен данък: при оборот до 100 000 лв. (51 129 €) за предходната година. Декларация в общината до 31 януари, а годишна декларация по чл. 50 до 30 юни.' : 'НАП приема нощувките като хотелиерска услуга. Физическото лице подава годишна декларация по чл. 50 от ЗДДФЛ (Приложение 2) от 1 март до 30 юни на следващата година.')}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn s sm" data-stnap>${T('Свали справка за годината (CSV)')}</button><button class="btn s sm" data-stlsave>${T('Запази')}</button></div></div>`;
-    return `<div class="stgrid"><div>${status}<div class="card strada"><span class="face">Р</span><div class="s" style="color:var(--ink)">${esc(urgent)}</div></div>${tax}${nap}</div><div>${esti}${cat}
+    return `<div class="stgrid"><div>${status}<div class="card strada"><span class="face">Д</span><div class="s" style="color:var(--ink)">${esc(urgent)}</div></div>${tax}${nap}</div><div>${esti}${cat}
       <div class="stnote">${T('Veksa помага и напомня, но отговорността по закон остава на собственика. Проверявайте сроковете и сумите в общината и НАП.')}</div></div></div>`;
   }
   function dl(name, text) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 500) }

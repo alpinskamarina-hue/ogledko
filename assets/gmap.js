@@ -85,7 +85,7 @@ function autocomplete(input, opts){
       await load(); const { AutocompleteSessionToken, AutocompleteSuggestion } = await google.maps.importLibrary('places');
       if (!tok) tok = new AutocompleteSessionToken();
       const ctr = opts.center && opts.center();
-      const req = { input: q + (opts.suffix ? opts.suffix() : ''), sessionToken: tok, includedRegionCodes: ['bg'], language: lang(), region: 'bg' };
+      const req = { input: q + (opts.suffix ? opts.suffix() : ''), sessionToken: tok, includedRegionCodes: [opts.region || 'bg'], language: lang(), region: opts.region || 'bg' };
       if (ctr) req.locationBias = { center: { lat: ctr[0], lng: ctr[1] }, radius: 20000 };
       const { suggestions } = await AutocompleteSuggestion.fetchAutocompleteSuggestions(req);
       if (my !== seq) return;
@@ -121,10 +121,10 @@ function autocomplete(input, opts){
   input.addEventListener('blur', () => setTimeout(close, 150));
 }
 
-// Free-text address -> point (Geocoding API, Bulgaria only)
-async function geocode(q){
+// Free-text address -> point (Geocoding API, one country: Bulgaria by default)
+async function geocode(q, region = 'bg'){
   await load(); const { Geocoder } = await google.maps.importLibrary('geocoding');
-  const { results } = await new Geocoder().geocode({ address: q, region: 'bg', componentRestrictions: { country: 'BG' }, language: lang() });
+  const { results } = await new Geocoder().geocode({ address: q, region, componentRestrictions: { country: region.toUpperCase() }, language: lang() });
   const r = results && results[0]; if (!r) return null;
   const loc = r.geometry.location;
   return { lat: loc.lat(), lng: loc.lng(), precise: ['ROOFTOP', 'RANGE_INTERPOLATED'].includes(r.geometry.location_type) };
